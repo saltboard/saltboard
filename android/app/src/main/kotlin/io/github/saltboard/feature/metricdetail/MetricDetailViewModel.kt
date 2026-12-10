@@ -92,6 +92,11 @@ data class MetricDetailUiState(
     val dayChart: DayChart? = null,
     val dayLoading: Boolean = false,
     /**
+     * The Day request of a pull-to-refresh failed: the snackbar reports it (the shown Day card
+     * stays). Cleared when the next Day load starts.
+     */
+    val dayError: GarminException? = null,
+    /**
      * Sleep: Garmin's Sleep coach for the shown day (docs/ux-sleep-coach.md), read from the same
      * `dailySleep` response as the Day chart (no extra request); null = no card.
      */
@@ -459,6 +464,7 @@ class MetricDetailViewModel(
                 it.copy(dayChart = null, sleepCoach = null, dayLoading = hasDayChart(metric))
             }
         }
+        if (!quiet) _state.update { it.copy(dayError = null) }
         if (!hasDayChart(metric)) return
         if (quiet) setQuiet(day = true)
         dayJob = viewModelScope.launch {
@@ -470,6 +476,10 @@ class MetricDetailViewModel(
                 } catch (e: GarminException) {
                     // A lost login: SessionManager signs out (reported by the executor).
                     if (e.requiresLogin) return@launch
+                    // A pull reports its failure; a quiet refresh stays silent.
+                    if (keepShown) {
+                        _state.update { if (it.date == date) it.copy(dayError = e) else it }
+                    }
                     // No Day card on failure (the history still shows); a refresh keeps the
                     // shown one.
                     if (keep) return@launch

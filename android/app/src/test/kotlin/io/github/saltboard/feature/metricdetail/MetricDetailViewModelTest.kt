@@ -395,11 +395,33 @@ class MetricDetailViewModelTest {
         val shown = vm.state.value.dayChart
         val states = record(vm)
 
-        repo.dayError = GarminException.Network(IOException("offline"))
+        val offline = GarminException.Network(IOException("offline"))
+        repo.dayError = offline
         vm.refresh()
         advanceUntilIdle()
         assertEquals(shown, vm.state.value.dayChart)
         assertTrue(states.none { it.dayChart == null || it.dayLoading })
+        assertEquals("the pull reports it", offline, vm.state.value.dayError)
+
+        // The next pull clears the report and, when it succeeds, shows nothing.
+        repo.dayError = null
+        vm.refresh()
+        advanceUntilIdle()
+        assertNull(vm.state.value.dayError)
+    }
+
+    @Test
+    fun aFailedQuietDayRefreshReportsNothing() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.summary = DailySummary(restStressPercentage = 50.0, lowStressPercentage = 50.0)
+        val vm = viewModel(DetailMetric.Stress, repo)
+        advanceUntilIdle()
+        repo.fake.stale = true
+        repo.dayError = GarminException.Network(IOException("offline"))
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertNull(vm.state.value.dayError)
+        assertEquals(DayChart.StressSplit(50.0, 50.0, 0.0, 0.0), vm.state.value.dayChart)
     }
 
     @Test
