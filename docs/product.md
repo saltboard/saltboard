@@ -126,8 +126,9 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
   link to the repository's Issues page, opened in the browser (no email address). Android: `AboutLinks.CONTACT_URL`.
 - **Data and privacy:** "Unofficial app" disclaimer (not affiliated with or endorsed by Garmin), where the
   data comes from (Personal API, own key; Garmin Connect still syncs the watch), privacy (stays on the phone,
-  never shared or used to train AI), trademarks notice, an **Open Garmin Connect** link and the **Open-source
-  licences** screen.
+  never shared or used to train AI) followed by a **Full privacy policy** link to the dated `PRIVACY.md` on
+  GitHub, opened in the browser (Android: `AboutLinks.PRIVACY_POLICY_URL`), trademarks notice, an **Open
+  Garmin Connect** link and the **Open-source licences** screen.
 
 ## 4. Metrics and data mapping
 

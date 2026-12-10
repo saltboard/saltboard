@@ -22,6 +22,8 @@
     <string name="settings_source_text">واجهة Personal API الرسمية من Garmin، بمفتاحك الخاص. يعرض Saltboard بياناتك فقط: يبقى تطبيق Garmin Connect هو الأداة لمزامنة ساعتك وإدارة الأجهزة والإعدادات والأهداف.</string>
     <string name="settings_privacy_title">الخصوصية</string>
     <string name="settings_privacy_text">يبقى مفتاحك وبياناتك على هذا الهاتف. لا خادم لـ Saltboard، ولا تحليلات، ولا إعلانات. لا تُشارَك بياناتك أو تُباع أو تُستخدم لتدريب نماذج الذكاء الاصطناعي أبدًا. تُحمَّل الخرائط من OpenFreeMap الذي يرى مناطق الخريطة المعروضة وعنوان IP الخاص بك. يتحقق التطبيق مرة يوميًا لدى GitHub من وجود تحديث مطلوب، ويرى GitHub عنوان IP والوقت وإصدار التطبيق. يُحدَّد المشهد الفني المطابق لمكان النشاط على هذا الهاتف، ولا يُرسَل موقعه إلى أي مكان.</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية الكاملة</string>
+    <string name="settings_privacy_policy_hint">التفاصيل وتاريخ آخر تغيير. يفتح GitHub.</string>
     <string name="settings_trademarks_title">العلامات التجارية</string>
     <string name="settings_trademarks_text">&#x200F;Garmin وGarmin Connect وBody Battery وعلامات Garmin الأخرى علامات تجارية لشركة Garmin Ltd. أو الشركات التابعة لها. يستخدمها Saltboard فقط لبيان مصدر بياناتك.</string>
     <string name="settings_open_connect">فتح Garmin Connect</string>

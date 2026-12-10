@@ -16,6 +16,8 @@
     <string name="settings_source_text">あなた自身のキーを使った、Garmin 公式の Personal API です。Saltboard はデータを表示するだけです。ウォッチの同期やデバイス、設定、目標の管理には引き続き Garmin Connect アプリをお使いください。</string>
     <string name="settings_privacy_title">プライバシー</string>
     <string name="settings_privacy_text">キーとデータはこのスマートフォンにのみ保存されます。Saltboard のサーバー、分析、広告は一切ありません。データが共有、販売されたり、AI モデルの学習に使われたりすることはありません。地図は OpenFreeMap から読み込まれ、OpenFreeMap には表示した地図の範囲と IP アドレスが伝わります。アプリは一日一回、必須アップデートの有無を GitHub に問い合わせます。GitHub には IP アドレス、時刻、アプリのバージョンが見えます。アクティビティの場所に合わせたシーンのイラストはこのスマートフォン上で決められ、位置情報がどこかに送信されることはありません。</string>
+    <string name="settings_privacy_policy">プライバシーポリシー全文</string>
+    <string name="settings_privacy_policy_hint">詳細と最終更新日。GitHub が開きます。</string>
     <string name="settings_trademarks_title">商標</string>
     <string name="settings_trademarks_text">Garmin、Garmin Connect、Body Battery およびその他の Garmin のマークは、Garmin Ltd. またはその子会社の商標です。Saltboard はデータの取得元を示すためにのみ使用しています。</string>
     <string name="settings_open_connect">Garmin Connect を開く</string>
