@@ -58,10 +58,11 @@ val privateSigning: Map<String, String>? = run {
         providers.environmentVariable(it).orNull.orEmpty()
     }
     val missing = values.filterValues { it.isEmpty() }.keys
+    // A dev build is never signed with the release key, even by mistake.
+    check(!prBuild || missing.size == values.size) {
+        "Dev builds (-PprBuild) never use the release key; unset $privateSigningKeys"
+    }
     when {
-        // A dev build is never signed with the release key, even by mistake.
-        prBuild && missing.size < values.size ->
-            error("Dev builds (-PprBuild) never use the release key; unset $privateSigningKeys")
         missing.isEmpty() -> values
         missing.size == values.size -> null
         else -> error("Private signing needs all of $privateSigningKeys; missing: $missing")
