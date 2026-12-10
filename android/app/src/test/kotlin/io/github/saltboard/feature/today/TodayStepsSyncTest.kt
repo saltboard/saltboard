@@ -112,11 +112,11 @@ class TodayStepsSyncTest {
         runCurrent()
         assertEquals(3, repo.summaryRefetches)
         assertFalse(vm.state.value.stepsSyncing)
-        // The same activity never starts it again.
+        // The same activity never starts it again: only the pull's own summary request follows.
         vm.refresh()
         advanceTimeBy(11 * minute)
         runCurrent()
-        assertEquals(3, repo.summaryRefetches)
+        assertEquals(4, repo.summaryRefetches)
     }
 
     @Test

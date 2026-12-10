@@ -12,6 +12,7 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
+import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeGarminRepository
@@ -20,6 +21,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -83,7 +85,8 @@ class TodayViewModelPerCardTest {
         }
 
         override suspend fun sleep(date: LocalDate, refresh: Boolean): DailySleep? {
-            sleepGate?.await()
+            // Only the request to Garmin hangs; a cache read answers at once.
+            if (currentCoroutineContext()[CacheOnlyRequest] == null) sleepGate?.await()
             return fake.sleep(date, refresh)
         }
 
@@ -94,7 +97,9 @@ class TodayViewModelPerCardTest {
             activityType: String?,
             refresh: Boolean,
         ): List<ActivityListItem> {
-            if (range == null) latestGate?.await()
+            if (range == null && currentCoroutineContext()[CacheOnlyRequest] == null) {
+                latestGate?.await()
+            }
             return fake.activities(start, limit, range, activityType, refresh)
         }
 
@@ -198,6 +203,7 @@ class TodayViewModelPerCardTest {
     fun aPartlyCachedDayOpensWithoutThePageSkeleton() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
         prefetchExcept(repo, day, "day/$day/weight")
+        val prefetched = repo.network.size
         val vm = viewModel(repo)
         // Read from the cache before the debounce, before any request.
         runCurrent()
@@ -206,14 +212,15 @@ class TodayViewModelPerCardTest {
         assertFalse(model.heroLoading)
         assertFalse(model.vitalsLoading)
         assertTrue(model.sleep !is Section.Loading)
-        assertTrue(repo.network.isEmpty())
+        assertEquals(prefetched, repo.network.size)
 
         advanceUntilIdle()
         assertEquals(Section.Hidden, vm.shown().weight)
         // Only the missing part went to Garmin; the cached ones were not asked for again.
-        val weight = repo.network.filter { it.startsWith("weight/") }
-        assertEquals(listOf("weight/${DateRange.day(day)}"), weight)
-        assertFalse(repo.network.any { it == "summary/$day" || it == "sleep/$day" })
+        // (The Fitness card's requests aside: prefetch does not make them.)
+        val asked = repo.network.drop(prefetched)
+            .filterNot { it.startsWith("maxmet/") || it.startsWith("fitnessage/") }
+        assertEquals(listOf("weight/${DateRange.day(day)}"), asked)
     }
 
     @Test

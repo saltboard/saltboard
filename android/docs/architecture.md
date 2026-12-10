@@ -364,9 +364,12 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `withContext(NonCancellable)`, because a cancelled coroutine cannot enter `withContext` otherwise. Every class that
   switches threads takes a `CoroutineDispatcher`; `AppContainer.dispatchers` (`AppDispatchers`: `io`, `compute`) passes
   the real ones, tests pass a test dispatcher.
-- **Today** (`feature/today`): `TodayViewModel` loads `day(date)` plus 28 days of `dailySummaries` and
-  `sleepSummaries` (baselines, weekly intensity minutes, insights) in parallel. `TodayModelBuilder` (pure) turns them
-  into `Section`s (Hidden / Failed → inline Retry / Shown); `TodayInsights` applies `docs/health.md` §4.
+- **Today** (`feature/today`): `TodayViewModel` launches each part of the day (`TodayRequests`: the calls of
+  `day(date)` plus 28 days of `dailySummaries` and `sleepSummaries` for baselines, weekly intensity minutes and
+  insights) on its own and merges each arrival into `TodayParts` (a failure keeps the cached value); a conflated
+  builder turns them into `Section`s (Loading → the card's own skeleton / Hidden / Failed → inline Retry / Shown) with
+  `TodayModelBuilder` (pure) on the compute dispatcher. A card loads until every part it reads has settled; the
+  hint card waits for summary, sleep, context and activities. `TodayInsights` applies `docs/health.md` §4.
 - **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
   in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
