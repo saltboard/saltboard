@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. -->
+<resources>
+    <string name="share_show_brand">Tampilkan Saltboard</string>
+    <string name="share_show_brand_hint">Ikon dan nama aplikasi pada gambar. Atribusi Garmin selalu tetap ada.</string>
+    <string name="share_preview_expand">Tampilkan pratinjau lengkap</string>
+</resources>

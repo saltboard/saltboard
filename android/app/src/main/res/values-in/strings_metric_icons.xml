@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. -->
+<resources>
+    <string name="metric_icon_steps">Jejak kaki di pasir</string>
+    <string name="metric_icon_distance">Rute menuju penanda peta</string>
+    <string name="metric_icon_calories">Api</string>
+    <string name="metric_icon_intensity">Petir di atas ombak</string>
+    <string name="metric_icon_body_battery">Baterai</string>
+    <string name="metric_icon_sleep">Bulan di atas laut</string>
+    <string name="metric_icon_heart_rate">Hati</string>
+    <string name="metric_icon_hrv">Hati dengan garis detak</string>
+    <string name="metric_icon_stress">Pengukur di atas air bergelombang</string>
+    <string name="metric_icon_spo2">Tetes darah dengan gelembung oksigen</string>
+    <string name="metric_icon_weight">Timbangan</string>
+    <string name="metric_icon_vo2max">Paru-paru</string>
+    <string name="metric_icon_fitness_age">Jam pasir</string>
+    <string name="metric_icon_duration">Stopwatch</string>
+    <string name="metric_icon_speed">Papan selancar dengan garis kecepatan</string>
+    <string name="metric_icon_elevation">Gelombang dengan panah ke atas</string>
+    <string name="metric_icon_power">Petir</string>
+    <string name="metric_icon_training">Sasaran</string>
+    <string name="metric_icon_swim">Perenang</string>
+    <string name="metric_icon_water_temp">Termometer di laut</string>
+    <string name="metric_icon_waves">Ombak pecah</string>
+    <string name="metric_icon_sweat_loss">Kelapa dengan sedotan</string>
+</resources>

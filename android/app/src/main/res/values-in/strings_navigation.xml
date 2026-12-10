@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_day">Hari</string>
+    <string name="period_week">Minggu</string>
+    <string name="period_month">Bulan</string>
+    <string name="period_today">Hari ini</string>
+    <string name="period_yesterday">Kemarin</string>
+    <string name="period_this_week">Minggu ini</string>
+    <string name="period_this_month">Bulan ini</string>
+    <string name="period_last_week">Minggu lalu</string>
+    <string name="period_last_month">Bulan lalu</string>
+
+    <string name="period_go_to_today">Ke hari ini</string>
+    <string name="period_go_to_this_week">Ke minggu ini</string>
+    <string name="period_go_to_this_month">Ke bulan ini</string>
+    <string name="period_previous_day">Hari sebelumnya</string>
+    <string name="period_next_day">Hari berikutnya</string>
+    <string name="period_previous_week">Minggu sebelumnya</string>
+    <string name="period_next_week">Minggu berikutnya</string>
+    <string name="period_previous_month">Bulan sebelumnya</string>
+    <string name="period_next_month">Bulan berikutnya</string>
+    <string name="period_choose_day">Pilih hari</string>
+    <string name="period_choose_week">Pilih minggu</string>
+    <string name="period_choose_month">Pilih bulan</string>
+    <string name="period_more_options">Opsi lainnya</string>
+
+    <string name="period_previous_year">Tahun sebelumnya</string>
+    <string name="period_next_year">Tahun berikutnya</string>
+    <string name="period_selected">%1$s, dipilih</string>
+    <string name="period_ok">OK</string>
+
+    <string name="period_open_day">Buka hari</string>
+    <string name="period_cell_steps">%1$s, %2$s langkah, %3$d persen dari target</string>
+    <string name="period_cell_no_data">%1$s, tidak ada data</string>
+    <string name="period_cell_activity">, ada aktivitas</string>
+
+    <string name="activities_show">Tampilkan aktivitas</string>
+    <string name="activities_filter_empty">Tidak ada aktivitas yang cocok dengan filter ini</string>
+
+    <string name="freshness_just_now">Baru saja diperbarui</string>
+    <string name="freshness_minutes_ago">Diperbarui %1$d mnt lalu</string>
+    <string name="freshness_hours_ago">Diperbarui %1$d j lalu</string>
+    <string name="freshness_days_ago">Diperbarui %1$d hr lalu</string>
+    <string name="freshness_offline">Offline · diperbarui %1$s</string>
+    <string name="freshness_refresh">Muat ulang</string>
+</resources>

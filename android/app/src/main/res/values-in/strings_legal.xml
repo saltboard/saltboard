@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. The trademark notice follows Garmin's Indonesian wording ("merek
+     dagang dari Garmin Ltd. atau anak perusahaannya"). -->
+<resources>
+    <string name="source_garmin">Data dari Garmin</string>
+    <string name="source_garmin_device">Data dari Garmin %1$s</string>
+    <string name="source_garmin_connect">Data melalui Garmin Connect</string>
+
+    <string name="login_unofficial">Aplikasi pendamping tidak resmi untuk aplikasi Garmin Connect, yang tetap menyinkronkan jam tangan Anda. Tidak berafiliasi dengan atau didukung oleh Garmin.</string>
+
+    <string name="settings_section_legal">Data dan privasi</string>
+    <string name="settings_unofficial_title">Aplikasi tidak resmi</string>
+    <string name="settings_unofficial_text">Saltboard adalah aplikasi pendamping Garmin Connect yang independen dan tidak resmi. Saltboard tidak berafiliasi dengan, didukung, atau disponsori oleh Garmin.</string>
+    <string name="settings_source_title">Asal data Anda</string>
+    <string name="settings_source_text">Personal API resmi dari Garmin, dengan kunci Anda sendiri. Saltboard hanya menampilkan data Anda: tetap gunakan aplikasi Garmin Connect untuk menyinkronkan jam tangan serta mengelola perangkat, setelan, dan target.</string>
+    <string name="settings_privacy_title">Privasi</string>
+    <string name="settings_privacy_text">Kunci dan data Anda tetap berada di ponsel ini. Tanpa server Saltboard, tanpa pelacakan penggunaan, tanpa iklan. Data Anda tidak pernah dibagikan, dijual, atau digunakan untuk melatih model AI. Peta dimuat dari OpenFreeMap, yang dapat melihat area peta yang Anda buka dan alamat IP Anda. Sekali sehari aplikasi menanyakan ke GitHub apakah pembaruan diwajibkan; GitHub dapat melihat alamat IP Anda, waktunya, dan versi aplikasi. Gambar adegan yang sesuai dengan lokasi aktivitas ditentukan di ponsel ini; lokasinya tidak pernah dikirim ke mana pun.</string>
+    <string name="settings_trademarks_title">Merek dagang</string>
+    <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery, dan merek Garmin lainnya adalah merek dagang dari Garmin Ltd. atau anak perusahaannya. Saltboard menggunakannya hanya untuk menyebutkan asal data Anda.</string>
+    <string name="settings_open_connect">Buka Garmin Connect</string>
+    <string name="settings_licenses">Lisensi sumber terbuka</string>
+    <string name="settings_licenses_hint">Library, font, data peta, dan tabel data yang digunakan Saltboard</string>
+
+    <string name="act_open_in_connect">Buka di Garmin Connect</string>
+
+    <string name="licenses_title">Lisensi sumber terbuka</string>
+    <string name="licenses_intro">Saltboard dibuat dengan komponen pihak ketiga berikut. Ketuk salah satunya untuk membaca lisensinya.</string>
+    <string name="licenses_map_data">Data peta dan gaya peta</string>
+    <string name="licenses_data_tables">Data bawaan</string>
+    <string name="licenses_libraries">Library dan font</string>
+    <string name="licenses_open_website">Buka situs web</string>
+</resources>
