@@ -56,7 +56,7 @@ Migration path from today's single Android module:
    (Android) and Foundation (iOS); keep Keystore/Keychain storage platform-specific behind an interface.
 4. Add the iOS targets to `:shared`, publish an XCFramework, run the shared tests on iOS in CI.
 5. Build the SwiftUI app on the framework. Decide KMP vs. native after step 2 with a small spike (one screen end to
-   end), and record it as an ADR.
+   end), and record it as an ADR (template and date: `docs/adr/README.md`).
 
 ## 4. Folder, CI and versions file
 

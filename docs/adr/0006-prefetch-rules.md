@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Swiping to the previous day or opening the Week tab should show data at once. Every request goes to Garmin with the
