@@ -27,6 +27,9 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 | Resolution | `resolution: invalid`, `resolution: duplicate`, `resolution: wontfix`, `resolution: already fixed` | why an issue was closed without a new change |
 | Other | `good first issue`, `help wanted`, `needs owner check`, `idea` | newcomer-friendly; maintainers want help; a build to check on a phone; an idea for later (not scheduled) |
 
+A closed issue carries no `status:` label: the `issue-status-labels.yml` workflow removes them when the issue is
+closed and sets `status: needs triage` when it is reopened. "Done" is the closed state with reason *completed*.
+
 The full list with colours is [.github/labels.yml](.github/labels.yml).
 
 ## Pull requests

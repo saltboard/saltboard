@@ -14,7 +14,7 @@ saltboard/
 │   ├── agents/                     review panel (product, health, legal, design, security, …)
 │   └── skills/                     pr-review, security-audit, licence-audit, release, issue-triage
 ├── .github/
-│   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks
+│   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks, issue labels
 │   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
 ├── audits/                         dated AI audit reports (audits/README.md)
 ├── privacy/                        allowed network hosts, links and dependencies, denied SDKs (privacy check)

@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Issue status labels
+
+# A closed issue carries no "status: …" label, so closed issues never look as if work were going on
+# (CONTRIBUTING.md "Labels"). A reopened issue goes back through triage with "status: needs triage".
+# Only the event payload and the REST API are used: no checkout, no code from the event runs.
+
+on:
+  issues:
+    types: [closed, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-status-labels-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  labels:
+    name: Status labels
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Update labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTION: ${{ github.event.action }}
+          LABELS: ${{ toJSON(github.event.issue.labels) }}
+        run: |
+          set -euo pipefail
+          # Remove every "status: …" label; a label that is already gone (404) is fine.
+          while IFS= read -r name; do
+            [ -n "$name" ] || continue
+            encoded=$(jq -rn --arg s "$name" '$s|@uri')
+            if gh api -X DELETE "repos/$REPO/issues/$ISSUE/labels/$encoded" --silent 2>err.txt; then
+              echo "Removed '$name'"
+            elif grep -q 'HTTP 404' err.txt; then
+              echo "'$name' was already removed"
+            else
+              cat err.txt >&2
+              exit 1
+            fi
+          done < <(printf '%s' "$LABELS" | jq -r '.[].name | select(startswith("status: "))')
+
+          if [ "$ACTION" = "reopened" ]; then
+            gh api -X POST "repos/$REPO/issues/$ISSUE/labels" -f 'labels[]=status: needs triage' --silent
+            echo "Added 'status: needs triage'"
+          fi
