@@ -14,6 +14,7 @@ import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -202,6 +203,43 @@ class I18nFormatTest {
         assertEquals("6,4", Format.decimal(6.4))
         // Portugal groups with a no-break space; Brazil with a dot ("12.345").
         assertEquals("12\u00A0345", Format.integer(12345))
+    }
+
+    // ------------------------------------------------------------ Indonesian
+
+    @Test
+    fun indonesianNumbersAndDates() {
+        use("id-ID")
+        assertEquals("id-ID", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        assertEquals(12345, Format.pluralQuantity("12.345"))
+        assertNull(Format.pluralQuantity("6,4"))
+        val day = LocalDate.of(2026, 12, 6)
+        assertEquals("6 Des", Format.date(day, DateSkeleton.DAY_MONTH))
+        assertEquals("6 Desember", Format.date(day, DateSkeleton.DAY_MONTH_LONG))
+        assertEquals("Desember 2026", Format.date(YearMonth.of(2026, 12), DateSkeleton.MONTH_YEAR))
+        // CLDR writes Indonesian clock times with a dot; paces keep the colon.
+        assertEquals("13.05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        assertEquals("5:07", Format.minutesSeconds(307))
+    }
+
+    @Test
+    fun indonesianCompactUnits() {
+        use("id-ID")
+        FormatSymbols.use(FormatSymbols(hour = "j", minute = "mnt", thousands = "%1\$s rb"))
+        assertEquals("7j 05mnt", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("12 rb", Format.thousands("12"))
+    }
+
+    @Test
+    fun indonesianShipsUnderEitherCode() {
+        // The shipped tag is Android's resource code "in"; a phone may report "id" or "in".
+        for (tag in listOf("id-ID", "in-ID")) {
+            val phone = Locale.forLanguageTag(tag)
+            assertTrue(tag, AppLocale.matches(phone, "in"))
+            assertEquals(phone, AppLocale.resolve(listOf(phone)))
+        }
     }
 
     // ------------------------------------------------------------ digits

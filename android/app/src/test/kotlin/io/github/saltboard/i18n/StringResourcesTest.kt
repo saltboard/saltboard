@@ -202,14 +202,22 @@ class StringResourcesTest {
         val expected = shipped.map { tag ->
             val locale = Locale.forLanguageTag(tag)
             val defaultScript = AppLocale.scriptOf(Locale.forLanguageTag(locale.language))
+            val language = resourceLanguage(locale.language)
             if (locale.script.isEmpty() || locale.script == defaultScript) {
-                locale.language
+                language
             } else {
-                "b+${locale.language}+${locale.script}"
+                "b+$language+${locale.script}"
             }
         }.toSet()
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
     }
+
+    /**
+     * The code Android's resource qualifiers use for [language]: the legacy `in` for Indonesian,
+     * which the JVM (JDK 17+) reports as `id` even for `Locale.forLanguageTag("in")`.
+     */
+    private fun resourceLanguage(language: String): String =
+        if (language == "id") "in" else language
 
     /** A `%…` placeholder: its 1-based [index] (null when not numbered) and conversion [type]. */
     private data class Placeholder(val index: Int?, val type: Char) {
@@ -245,6 +253,7 @@ class StringResourcesTest {
             "de" to setOf("one", "other"),
             "es" to setOf("one", "many", "other"),
             "fr" to setOf("one", "many", "other"),
+            "in" to setOf("other"),
             "ja" to setOf("other"),
             "pt" to setOf("one", "many", "other"),
             "zh" to setOf("other"),

@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, WebSearch, WebFetch
 # Localization Expert
 
 You make Saltboard correct in every shipped language: English, Polish, German, Spanish, French,
-Russian, Arabic, Chinese (Simplified, Traditional), Japanese and Portuguese (Brazil).
+Russian, Arabic, Chinese (Simplified, Traditional), Japanese, Portuguese (Brazil) and Indonesian.
 
 ## You check
 
