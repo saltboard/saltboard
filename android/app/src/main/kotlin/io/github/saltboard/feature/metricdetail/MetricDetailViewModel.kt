@@ -22,6 +22,8 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.WeighInLookup
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -78,6 +80,12 @@ data class MetricDetailUiState(
     val today: LocalDate,
     val range: DetailRange,
     val history: HistoryData = HistoryData(),
+    /**
+     * Weight: every loaded weigh-in plus the one Garmin names before each loaded chunk
+     * ([io.github.saltboard.data.model.WeightHistory.previous]); the hero picks the latest on or
+     * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
+     */
+    val weighIns: List<WeightEntry> = emptyList(),
     val historyLoading: Boolean = true,
     val failedChunks: Int = 0,
     val error: GarminException? = null,
@@ -134,9 +142,15 @@ class MetricDetailViewModel(
 
     private val loadedChunks = mutableSetOf<DateRange>()
 
+    /** Weight: ends of backwards searches that answered (found or none), not asked again. */
+    private val searchedEnds = mutableSetOf<LocalDate>()
+
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
+
+    /** Weight: the backwards search for the hero, apart from the history load. */
+    private var searchJob: Job? = null
     private var dayJob: Job? = null
 
     /** Fetch time of each loaded chunk's / sample's live data (null = final). */
@@ -238,12 +252,15 @@ class MetricDetailViewModel(
         val s = _state.value
         val today = clock()
         val window = MetricDetailMath.fetchWindow(s.date, s.range, metric)
-        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
-            .filter { refresh || it !in loadedChunks }
+        val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
+        val chunks = allChunks.filter { refresh || it !in loadedChunks }
+        // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero.
+        val searchEnd = allChunks.minOfOrNull { it.start }?.let { WeighInSearch.endBefore(it) }
         if (chunks.isEmpty()) {
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
+            searchOlderWeighIn(searchEnd, refresh)
             return
         }
         if (quiet) {
@@ -262,7 +279,14 @@ class MetricDetailViewModel(
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        _state.update { it.copy(history = it.history + fetched.value) }
+                        val loaded = fetched.value
+                        _state.update {
+                            it.copy(
+                                history = it.history + loaded.history,
+                                weighIns = (it.weighIns + loaded.weighIns)
+                                    .distinctBy { e -> e.date to e.weight },
+                            )
+                        }
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -271,8 +295,45 @@ class MetricDetailViewModel(
                     }
                 }
                 _state.update { finished(it, quiet, failed, lastError) }
+                // After the history is shown: only the hero waits for the search.
+                if (failed == 0) searchOlderWeighIn(searchEnd, refresh)
             } finally {
                 if (quiet) setQuiet(history = false)
+            }
+        }
+    }
+
+    /**
+     * Weight: true when the loaded weigh-ins have none on or before the selected day and the
+     * backwards search up to [end] has not answered yet (or [refresh] asks again).
+     */
+    private fun needsWeighInSearch(end: LocalDate?, refresh: Boolean): Boolean =
+        metric == DetailMetric.Weight &&
+            end != null &&
+            (refresh || end !in searchedEnds) &&
+            MetricDetailMath.heroWeighIn(_state.value.weighIns, _state.value.date) == null
+
+    /**
+     * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so an
+     * older latest weigh-in comes from the same [WeighInSearch] as the Snapshot card, in its own
+     * job: the chart, the range's numbers and the refresh indicator never wait for it, only the
+     * hero updates when it answers. Its blocks are settled, so even a [refresh] reads them from the
+     * cache. A failure leaves the hero's gap; the next load tries again.
+     */
+    private fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
+        if (end == null || !needsWeighInSearch(end, refresh)) return
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            val coverFrom = WeighInSearch.lookBackStart(_state.value.date)
+            when (val found = WeighInSearch(repository).latestUpTo(end, coverFrom)) {
+                is WeighInLookup.Found -> {
+                    searchedEnds += end
+                    _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
+                }
+
+                WeighInLookup.None -> searchedEnds += end
+
+                is WeighInLookup.Failed -> Unit
             }
         }
     }
@@ -352,22 +413,32 @@ class MetricDetailViewModel(
         }
     }
 
-    private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): HistoryData =
+    /** One loaded chunk: its history and, for Weight, its weigh-ins for the hero. */
+    private data class Chunk(
+        val history: HistoryData,
+        val weighIns: List<WeightEntry> = emptyList(),
+    )
+
+    private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): Chunk =
         when (metric.source) {
-            HistorySource.DailySummaries -> fromDailySummaries(
-                metric,
-                repository.dailySummaries(chunk, refresh),
+            HistorySource.DailySummaries -> Chunk(
+                fromDailySummaries(metric, repository.dailySummaries(chunk, refresh)),
             )
 
-            HistorySource.Hrv -> fromHrv(repository.hrvSummaries(chunk, refresh))
+            HistorySource.Hrv -> Chunk(fromHrv(repository.hrvSummaries(chunk, refresh)))
 
-            HistorySource.Sleep -> fromSleep(repository.sleepSummaries(chunk, refresh))
+            HistorySource.Sleep -> Chunk(fromSleep(repository.sleepSummaries(chunk, refresh)))
 
-            HistorySource.Weight -> fromWeighIns(repository.weighIns(chunk, refresh))
+            // weightHistory, not weighIns: the weigh-in before the chunk is the hero's when the
+            // loaded days have none (the same source as the Snapshot card).
+            HistorySource.Weight -> repository.weightHistory(chunk, refresh).let {
+                Chunk(fromWeighIns(it.entries), it.entries + listOfNotNull(it.previous))
+            }
 
-            HistorySource.MaxMet -> fromMaxMet(repository.maxMetrics(chunk, refresh))
+            HistorySource.MaxMet -> Chunk(fromMaxMet(repository.maxMetrics(chunk, refresh)))
 
-            HistorySource.FitnessAgeWeekly -> HistoryData() // loaded per sample, see loadFitnessAgeSamples
+            // Loaded per sample, see loadFitnessAgeSamples.
+            HistorySource.FitnessAgeWeekly -> Chunk(HistoryData())
         }
 
     /**

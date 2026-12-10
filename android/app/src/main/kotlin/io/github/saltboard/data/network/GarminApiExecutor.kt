@@ -108,6 +108,27 @@ class GarminApiExecutor(
         }
     }
 
+    /**
+     * [get] for a call whose 404 means "no data here" (a weigh-in search block): the 404 is turned
+     * into a 204 before anything else sees it, so it is cached like one (null) and a settled empty
+     * range is never asked again; a cache-only peek finds it too.
+     */
+    suspend fun <T> getOrEmpty(
+        cacheKey: String,
+        freshness: Freshness,
+        refresh: Boolean,
+        deserializer: DeserializationStrategy<T>,
+        call: suspend () -> Response<ResponseBody>,
+    ): T? = get(cacheKey, freshness, refresh, deserializer) {
+        val response = call()
+        if (response.code() == HTTP_NOT_FOUND) {
+            response.errorBody()?.close()
+            Response.success<ResponseBody>(HTTP_NO_CONTENT, null)
+        } else {
+            response
+        }
+    }
+
     /** Raw body (cached), null when Garmin has no data. */
     suspend fun getRaw(
         cacheKey: String,
@@ -403,6 +424,9 @@ class GarminApiExecutor(
     }
 
     private companion object {
+        const val HTTP_NOT_FOUND = 404
+        const val HTTP_NO_CONTENT = 204
+
         /** A cooldown shorter than this is waited out inside the request (like the 429 retries). */
         const val MAX_INLINE_WAIT_MILLIS = 60_000L
 

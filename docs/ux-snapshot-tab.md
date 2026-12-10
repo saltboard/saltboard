@@ -114,16 +114,23 @@ on text or containers; **weight never coloured**.
 
 | | |
 |---|---|
-| Data | `GET /weight-service/weight/range/{start}/{end}` (≤ 365 days per call): `dailyWeightSummaries` / weigh-ins with `weight`, `bodyFat`, local time, and `previousDateWeight` (the weigh-in before the range, so the latest weigh-in ever costs one call). `GarminRepository.weighIns` + the parsed `previousDateWeight` |
-| Hero | **latest weigh-in** (kg, 1 decimal, units setting) |
-| Line 1 (since when) | "Weighed 14 Jan · 10 months ago" (date + relative, shared formatter) |
-| Line 2 (direction) | **enough data** (≥ 3 weigh-ins in the recent window **and** ≥ 3 in the baseline): mean of recent weigh-ins vs mean of baseline weigh-ins, ±0.5 kg: "0.8 kg lower than the 90 days before" / "About the same as …"; **otherwise**: vs the previous weigh-in with its date: "0.6 kg lower than on 2 Dec" (or nothing when there is none). Arrow + number, **no colour, no judgement words** |
-| Line 3 | body fat of the latest weigh-in when > 0: "Body fat 25.1 %"; line 4 the body-composition change (§2). No BMI, bone, water on this tab |
-| Hint | latest weigh-in > 30 days old, or none: quiet text button "Add a weigh-in in Garmin Connect" → `openGarminConnectApp`; supporting text "In Garmin Connect: Health stats › Weight." |
-| Never weighed | card stays: "No weigh-ins yet" + the hint |
+| Data | `GET /weight-service/weight/range/{start}/{end}` (≤ 365 days per call): `dailyWeightSummaries` / weigh-ins with `weight`, `bodyFat`, local time, and `previousDateWeight` (the latest weigh-in before the range, but **only within about 31 days** of its first day, measured on the live API; null means none in those days, not none ever). A range without weigh-ins answers 200 with an empty list; summaries come newest first. `GarminRepository.weightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range, read from every request part (an empty or 204 oldest part does not lose it); a placeholder `previousDateWeight` (null or 0 weight) is no weigh-in |
+| Backwards search | only when the first-paint days, their first 28-day bucket and the ~31 days before it have no weigh-in: `WeighInSearch` asks epoch-aligned blocks of 364 days (13 × 28, inside the 365-day limit, starts on 28-day bucket starts) up to the day before that bucket, one request each (`weighInBlock`), **newest first, until the blocks cover 5 full years back from today** (`WeighInSearch.LOOK_BACK_YEARS`; the newest block is cut and can be a day long, so this takes **at most 6**), and stops at the first block with a weigh-in (its newest is the latest). A 429 or any failure stops it at once (`Failed`, blocks already answered stay cached); a 404 block is empty and cached like an empty answer. Every block is settled and cached forever, never asked again, also not on a pull-to-refresh (that re-checks only the recent days, where a new weigh-in appears). Only the newest block's key moves, once every 28 days; the cache janitor drops the moved ones (`WeighInSearch.leftoverBlockKeys`). Result: `Found`, `None` (none in the last 5 years) or `Failed` |
+| Latest weigh-in | one rule, `LatestWeighIn` (`data.repository`): the latest real weigh-in on or before the day among the range's weigh-ins and `previous`. The Weight detail hero uses the same rule (§2), so the two never disagree |
+| Hero | **latest weigh-in** of any age (kg, 1 decimal, units setting) |
+| Line 1 (since when) | "Weighed 14 Jan · 10 months ago" (date + relative; the date through `Format.weighInDate`: the year when not this year, "Weighed 3 Mar 2025 · 21 months ago") |
+| Line 2 (direction) | **enough data** (≥ 3 weigh-ins in the recent window **and** ≥ 3 in the baseline): mean of recent weigh-ins vs mean of baseline weigh-ins, ±0.5 kg: "0.8 kg lower than the 90 days before" / "About the same as …"; **otherwise**: vs the previous weigh-in with its date: "0.6 kg lower than on 2 Dec" (or nothing when there is none). Arrow + number, **no colour, no judgement words**. Hidden when out of date |
+| Line 3 | body fat of the latest weigh-in when > 0: "Body fat 25.1 %"; line 4 the body-composition change (§2), hidden when out of date. No BMI, bone, water on this tab |
+| Out of date | latest weigh-in **more than 30 days** before today (`WeighInAge.WEIGHT_HINT_DAYS`, one rule in `core/metric`, shared with the Weight detail): still shown, never hidden. Hero in `onSurfaceVariant` (muted, as a stale VO2max); line 1 starts with a decorative 18 dp `Icons.Outlined.History` (the state is never colour alone); body fat kept; direction (line 2) and composition (line 4) **hidden**, because they would compare old data as if it were current; the hint below. No "Time for a new weigh-in" or other prompt: that reads as coaching (`AGENTS.md`), the existing neutral action is enough |
+| Hint | out of date, or no weigh-in found: quiet text button "Add a weigh-in in Garmin Connect" with a trailing `Icons.AutoMirrored.Rounded.OpenInNew` (it leaves Saltboard) → `openGarminConnectApp`; supporting text "In Garmin Connect: Health stats › Weight." Never a reminder or notification |
+| No weigh-in found | every request succeeded and the search found none in its look-back: card stays, "No weigh-ins in the last 5 years" (`snapshot_weight_none_years`, a plural of `WeighInSearch.LOOK_BACK_YEARS`; the look-back is bounded, so never "no weigh-ins at all", and no arbitrary block date) + the hint |
+| Failed | the weight request or the search failed and nothing is cached: hero `—` (`onSurfaceVariant`, no unit, `ux-empty-states.md`) and "Couldn't load weigh-ins" (`snapshot_weight_failed`); no hint, no chart. **Never** "No weigh-ins in the last 5 years": the account may have weigh-ins |
+| Loading | the Weight card loads **on its own** (`SnapshotRepository.weight`, outside the first paint): the search never holds up the other cards, which show as soon as the first paint answers. Cache first: its cached answer (stale included) shows at once and Garmin refreshes it behind; with nothing cached its own skeleton in the out-of-date layout (hero, date line, body fat, hint), one TalkBack node "Loading weight", so the real card does not push the list; a pull-to-refresh keeps the shown card while it reloads. With "Show weight" off nothing of it is requested (no weigh-ins, no search, also not by prefetch); turned on, the card loads then. Per-card loading of the other cards: #76 |
 | Chart | weigh-in points over the chart span (no line, no smoothing); no band |
 | Not here | weight goal (the API has it; never shown), BMI, "progress" |
-| TalkBack | "Weight, 80.4 kilograms, weighed 14 January, 10 months ago. 0.6 kilograms lower than on 2 December. Body fat 25.1 percent." |
+| TalkBack | one merged node, amounts with unit words: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. 0.6 kilograms lower than on 2 Dec. Body fat 25.1 %." Failed: "Weight, Couldn't load weigh-ins". Icons are decorative |
+| 200 % font, RTL | lines wrap, never truncate; dates and values through `Format` (bidi isolates in right-to-left text) |
+| Share images | show only weigh-ins from the shared day or period, never the latest of any age (an image of a week must not carry a weigh-in from months before) |
 
 ### 1.3 Rules shared by all cards
 
@@ -153,9 +160,10 @@ on text or containers; **weight never coloured**.
 | HRV (28/call) | 5 | +9 | 3 |
 | VO2max (28/call) | 5 (+ older chunks only until the last integer change is found) | +9 | 3 |
 | Daily summaries (365/call) | 1 | 0 | 1 |
-| Weight (365/call, + `previousDateWeight`) | 1 | 0 | 1 |
+| Weight (365/call, + `previousDateWeight`; the Weight card's own load) | 1 | 0 | 1 |
+| Weight backwards search (364/call, only without a weigh-in in the first-paint days and the ~31 days before; settled blocks once ever) | ≤ 6 | 0 | ≤ 6 |
 | Fitness age (1/day) | 2 | 0 | 2 |
-| **Total cold** | **≈ 18** (≈ 30 in the repository's 28-day buckets; ≈ 8 after Today's month warm-up) | **≈ 26 once per install** | **≈ 13** |
+| **Total cold** | **≈ 18** (+ ≤ 6 search blocks; ≈ 36 in the repository's 28-day buckets: first paint ≈ 24, the Weight card's own load 6 + ≤ 6 search blocks; ≈ 8 + the Weight card after Today's month warm-up) | **≈ 26 once per install** | **≈ 13** (+ ≤ 6 search blocks) |
 
 Most of the Weeks set is already cached by Week/Month prefetch. Back-fill: only while the tab is visible, newest
 first, one request at a time, stops on 429, 90 days only on metered networks / Battery or Data Saver (the caption then
@@ -194,7 +202,7 @@ they are: `docs/adr/0004-body-composition-trend-gates.md`.
 
 | Part | Rule |
 |---|---|
-| Hero | latest weigh-in on or before the selected day (kg/lb) + **"Last weigh-in ‹date›"** (year when not this year), never implying it is the selected day's; small line "Body fat 25.1 % · Muscle 41.6 kg" of that weigh-in when present. TalkBack reads the date. |
+| Hero | latest weigh-in on or before the selected day (kg/lb), picked by `LatestWeighIn` from the loaded chunks' weigh-ins and the weigh-in Garmin names before each chunk (`weightHistory`) and, when they hold none on or before that day, the Snapshot card's backwards search (`WeighInSearch`), the Snapshot card's rule; + **"Last weigh-in ‹date›"** (`Format.weighInDate`: year when not this year), never implying it is the selected day's; small line "Body fat 25.1 % · Muscle 41.6 kg" of that weigh-in when present. **Out of date** (more than 30 days before the selected day, `WeighInAge`): muted value and the decorative history icon before the date line; the "Add a weigh-in in Garmin Connect" hint under the hero only when the selected day is today. TalkBack reads the value with its unit word and the date. |
 | Metric switch | M3E connected button group **Weight · Body fat · Muscle** under the range selector; shown only when the loaded history has any body fat or muscle value; not persisted (opens on Weight). |
 | Chart | one metric at a time (no dual y-axis), day axis for every range (7D/30D/90D/1Y): dots = daily weigh-ins, dashed line = 14-day average where ≥ 3 weigh-ins fall in those 14 days. Legend line under the chart. x through `PlotSpan` (RTL mirrors). |
 | Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb). |
@@ -204,7 +212,8 @@ they are: `docs/adr/0004-body-composition-trend-gates.md`.
 
 **Snapshot Weight card**: line 3 stays "Body fat 25.1 %" of the latest weigh-in; new small line 4 when the last
 **90 days** pass the same change rule: "Fat mass 1.2 kg lower · muscle 0.4 kg higher since 2 Sep" ("about the same"
-inside ±0.5 kg; muscle part only with muscle in all 6). Neutral, no colour; read by TalkBack.
+inside ±0.5 kg; muscle part only with muscle in all 6). Neutral, no colour; read by TalkBack. Hidden when the latest
+weigh-in is out of date (§1.2 Weight).
 
 **Not shown**: water %, bone mass, BMI charts; reference ranges; goals; colour; notifications. Rules also in
 `health.md` §2.2.

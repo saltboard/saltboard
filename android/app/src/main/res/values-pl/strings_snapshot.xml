@@ -62,7 +62,14 @@
     <string name="snapshot_ago_today">dziś</string>
     <string name="snapshot_weight_higher_on">O %1$s więcej niż %2$s</string>
     <string name="snapshot_weight_lower_on">O %1$s mniej niż %2$s</string>
-    <string name="snapshot_weight_never">Jeszcze brak pomiarów wagi</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="one">Brak pomiarów wagi w ciągu ostatniego roku</item>
+        <item quantity="few">Brak pomiarów wagi w ciągu ostatnich %1$d lat</item>
+        <item quantity="many">Brak pomiarów wagi w ciągu ostatnich %1$d lat</item>
+        <item quantity="other">Brak pomiarów wagi w ciągu ostatnich %1$d roku</item>
+    </plurals>
+    <string name="snapshot_weight_failed">Nie udało się wczytać pomiarów wagi</string>
+    <string name="snapshot_weight_loading">Wczytywanie wagi</string>
     <string name="snapshot_weight_hint_button">Dodaj pomiar wagi w Garmin Connect</string>
     <string name="snapshot_weight_hint_text">W Garmin Connect: Statystyki zdrowia › Waga.</string>
     <string name="settings_show_weight">Pokazuj wagę</string>

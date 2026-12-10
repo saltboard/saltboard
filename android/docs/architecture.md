@@ -152,7 +152,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
-  key today's requests use); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
+  key today's requests use; plus the Snapshot weigh-in search's moved newest blocks,
+  `WeighInSearch.leftoverBlockKeys`); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
   `garmin-cache/fit-runs/` (parsed FIT extras) above 16 MiB down to 12 MiB, oldest stored first, and deletes
   temp files (`*.tmp`) older than an hour; (3) empties `cacheDir/share/`. The policy is pure
   (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting a settled day only costs one
@@ -237,6 +238,8 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `steps(range)` / `stress(range)` / `hydration(range)` | stats ranges | `List<StepsDay>` / `List<StressDay>` / `List<HydrationDay>` |
 | `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
 | `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
+| `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Snapshot Weight card, Weight detail hero). `previousDateWeight` reaches only ~31 days before the range |
+| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh; the moved newest-block keys are cache-janitor leftovers, `WeighInSearch.leftoverBlockKeys`) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom)` (364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure): `WeighInLookup.Found` / `None` / `Failed` |
 | `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
@@ -417,7 +420,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 |---|---|---|
 | Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the per-day parts of `day(date)`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: `period(range)` + its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
-| Day `D`, after the months: **Snapshot** | one low-priority item: the Snapshot tab's first-paint set of the **remembered** window (`snapshot_window`): sleep, VO2max, daily summaries and weight for recent + baseline days (Months 120, Weeks 35), HRV for the recent window + 28 days, fitness age today and on the window start. Never the 12-month back-fill; not on a metered network. `SnapshotRequests`, `ux-snapshot-tab.md` §1.5 | in 28-day buckets: ≈ 30 cold for Months, ≈ 8 after the month warm-up (shared buckets) |
+| Day `D`, after the months: **Snapshot** | one low-priority item: the Snapshot tab's first-paint set of the **remembered** window (`snapshot_window`): sleep, VO2max, daily summaries and weight for recent + baseline days (Months 120, Weeks 35), HRV for the recent window + 28 days, fitness age today and on the window start; then the Weight card's backwards search, only when those days have no weigh-in, within `historyYears` (`SnapshotRequests.weighInSearchEnd`, `WeighInSearch`). Never the 12-month back-fill; not on a metered network. `SnapshotRequests`, `ux-snapshot-tab.md` §1.5 | in 28-day buckets: ≈ 30 cold for Months, ≈ 8 after the month warm-up (shared buckets); the search ≤ 3 blocks within the history limit, once (settled blocks stay cached) |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
 | Metric detail, activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 

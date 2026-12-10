@@ -5,30 +5,35 @@ package io.github.saltboard.feature.snapshot
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,8 +47,10 @@ import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.SparkPoint
 import io.github.saltboard.core.ui.chart.Sparkline
+import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -52,6 +59,8 @@ import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -59,6 +68,7 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.vibe.MetricIcon
 import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -76,12 +86,16 @@ internal const val STACK_FONT_SCALE = 1.5f
 /** How a direction is judged: the arrow's colour (health.md §6). */
 internal enum class Tone { FAVOURABLE, ATTENTION, NEUTRAL }
 
-/** One text line of a tile, with an optional arrow ([direction]) coloured by [tone]. */
+/**
+ * One text line of a tile, with an optional arrow ([direction]) coloured by [tone] or a decorative
+ * 18 dp [icon] before it.
+ */
 internal data class TileLine(
     val text: String,
     val direction: DirectionKind? = null,
     val tone: Tone = Tone.NEUTRAL,
     val small: Boolean = false,
+    val icon: ImageVector? = null,
 )
 
 /** Opens a metric's detail (1Y for Months, 90D for Weeks); null = tiles are not tappable. */
@@ -154,6 +168,7 @@ private fun Line(line: TileLine) {
         line.direction?.let {
             Icon(arrowOf(it), null, tint = toneColor(line.tone), modifier = Modifier.size(14.dp))
         }
+        line.icon?.let { Icon(it, null, tint = ink, modifier = Modifier.size(18.dp)) }
         Text(line.text, style = style, color = ink)
     }
 }
@@ -793,87 +808,46 @@ internal fun SnapshotWeightCard(
     onAddWeighIn: () -> Unit,
 ) {
     val card = model.weight ?: return
+    // Its own load (with the backwards search) has not answered: the skeleton, same layout.
+    if (card.state == WeightState.Loading) {
+        WeightCardSkeleton()
+        return
+    }
     val units = LocalUnitSystem.current
     val title = stringResource(R.string.today_weight_title)
     val latest = card.latest
     val shown = latest?.let { Format.weightMeasure(it.kg, units) }
-    val symbol = shown?.unit?.symbol
-    fun amount(kg: Double): String =
-        "${Format.decimal(units.weight(abs(kg)))} ${units.weightUnit.symbol}"
-    val lines = buildList {
-        if (latest == null) {
-            add(TileLine(stringResource(R.string.snapshot_weight_never)))
-        } else {
-            add(
-                TileLine(
-                    stringResource(
-                        R.string.snapshot_weighed,
-                        shortDate(latest.date),
-                        relativeAge(latest.date, today),
-                    ),
-                ),
-            )
-        }
-        when (val state = card.state) {
-            WeightState.None -> Unit
-
-            is WeightState.PreviousOnly -> state.previous?.let { prev ->
-                val delta = latest!!.kg - prev.kg
-                val kind = SnapshotAggregation.kindOf(
-                    delta,
-                    SnapshotAggregation.WEIGHT_THRESHOLD_KG,
-                )
-                val day = shortDate(prev.date)
-                val text = when (kind) {
-                    DirectionKind.UP -> stringResource(
-                        R.string.snapshot_weight_higher_on,
-                        amount(delta),
-                        day,
-                    )
-
-                    DirectionKind.DOWN -> stringResource(
-                        R.string.snapshot_weight_lower_on,
-                        amount(delta),
-                        day,
-                    )
-
-                    DirectionKind.SAME -> stringResource(R.string.trends_change_same_on, day)
-                }
-                add(TileLine(text, kind, Tone.NEUTRAL))
-            }
-
-            is WeightState.Windowed -> {
-                val d = state.direction
-                add(TileLine(vsDaysText(d, model.window, amount(d.delta)), d.kind, Tone.NEUTRAL))
-            }
-        }
-        card.bodyFatPercent?.let {
-            add(
-                TileLine(
-                    stringResource(R.string.today_weight_body_fat, Format.decimal(it)),
-                    small = true,
-                ),
-            )
-        }
-        card.composition?.let { add(TileLine(compositionLine(it, ::amount), small = true)) }
+    val failed = stringResource(R.string.snapshot_weight_failed)
+    fun measure(kg: Double) = Measure(Format.decimal(units.weight(abs(kg))), units.weightUnit)
+    fun amount(kg: Double): String = measure(kg).let { "${it.number} ${it.unit.symbol}" }
+    val lines = weightLines(card, model.window, today) { amount(it) }
+    val spokenLines = weightLines(card, model.window, today) { spokenMeasure(measure(it)) }
+        .map { it.text }
+    // One merged node: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. …"; failed:
+    // "Weight, Couldn't load weigh-ins".
+    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
+    val description = if (card.state == WeightState.Failed) {
+        "$title, $failed"
+    } else {
+        (listOf(head) + spokenLines).joinToString(". ")
     }
     SnapshotCard(title) {
         TrendTile(
             title = title,
             glyph = MetricGlyph.Weight,
-            description = listOfNotNull(
-                title,
-                shown?.let {
-                    "${it.number} ${it.unit.symbol}"
-                },
-                *lines.map { it.text }.toTypedArray(),
-            )
-                .joinToString(". "),
+            description = description,
             modifier = Modifier.fillMaxWidth(),
-            hero = if (shown != null) {
-                { Hero(shown.number, symbol) }
-            } else {
-                null
+            hero = when {
+                shown != null -> {
+                    { Hero(shown.number, shown.unit.symbol, muted = card.outOfDate) }
+                }
+
+                // Unknown, not none: `—` in the number style, no unit (ux-empty-states.md).
+                card.state == WeightState.Failed -> {
+                    { Hero(stringResource(R.string.today_value_missing), null, muted = true) }
+                }
+
+                else -> null
             },
             lines = lines,
             chart = if (card.points.isEmpty()) {
@@ -884,19 +858,124 @@ internal fun SnapshotWeightCard(
             caption = if (card.points.isEmpty()) null else chartCaption(model.chartSpan),
             onClick = if (latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
         )
-        if (card.hint) {
-            Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
-                TextButton(onClick = onAddWeighIn) {
-                    Text(stringResource(R.string.snapshot_weight_hint_button))
-                }
-                Text(
-                    stringResource(R.string.snapshot_weight_hint_text),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = SaltboardSpacing.s),
+        if (card.hint) AddWeighInHint(onAddWeighIn)
+    }
+}
+
+/**
+ * The Weight card's lines under the hero, with amounts written by [amount] (symbols on screen,
+ * unit words for TalkBack). Out of date: the history icon and the date (with its year when not
+ * this year), body fat, and no direction or composition line.
+ */
+@Composable
+private fun weightLines(
+    card: WeightCard,
+    window: SnapshotWindow,
+    today: LocalDate,
+    amount: @Composable (Double) -> String,
+): List<TileLine> = buildList {
+    val latest = card.latest
+    val state = card.state
+    when {
+        state == WeightState.None -> add(
+            TileLine(
+                pluralStringResource(
+                    R.plurals.snapshot_weight_none_years,
+                    WeighInSearch.LOOK_BACK_YEARS,
+                    WeighInSearch.LOOK_BACK_YEARS,
+                ),
+            ),
+        )
+
+        latest == null -> add(TileLine(stringResource(R.string.snapshot_weight_failed)))
+
+        else -> add(
+            TileLine(
+                stringResource(
+                    R.string.snapshot_weighed,
+                    Format.weighInDate(latest.date, today),
+                    relativeAge(latest.date, today),
+                ),
+                icon = if (card.outOfDate) Icons.Outlined.History else null,
+            ),
+        )
+    }
+    when (state) {
+        WeightState.Loading, WeightState.None, WeightState.Failed, WeightState.OutOfDate -> Unit
+
+        is WeightState.PreviousOnly -> state.previous?.let { prev ->
+            val delta = latest!!.kg - prev.kg
+            val kind = SnapshotAggregation.kindOf(delta, SnapshotAggregation.WEIGHT_THRESHOLD_KG)
+            val day = shortDate(prev.date)
+            val text = when (kind) {
+                DirectionKind.UP -> stringResource(
+                    R.string.snapshot_weight_higher_on,
+                    amount(delta),
+                    day,
                 )
+
+                DirectionKind.DOWN -> stringResource(
+                    R.string.snapshot_weight_lower_on,
+                    amount(delta),
+                    day,
+                )
+
+                DirectionKind.SAME -> stringResource(R.string.trends_change_same_on, day)
             }
+            add(TileLine(text, kind, Tone.NEUTRAL))
         }
+
+        is WeightState.Windowed -> {
+            val d = state.direction
+            add(TileLine(vsDaysText(d, window, amount(d.delta)), d.kind, Tone.NEUTRAL))
+        }
+    }
+    card.bodyFatPercent?.let {
+        add(
+            TileLine(
+                stringResource(R.string.today_weight_body_fat, Format.decimal(it)),
+                small = true,
+            ),
+        )
+    }
+    card.composition?.let { add(TileLine(compositionLine(it, amount), small = true)) }
+}
+
+/**
+ * The Weight card while nothing is cached: the out-of-date layout (hero, date line, body fat,
+ * hint), the tallest the card has without a chart, so the real card never pushes the list down
+ * by more than its chart. One TalkBack node, "Loading weight" (ux-empty-states.md, Skeleton).
+ */
+@Composable
+internal fun WeightCardSkeleton() {
+    val block = MaterialTheme.colorScheme.surfaceContainerHighest
+    val shape = MaterialTheme.shapes.extraSmall
+    val loading = stringResource(R.string.snapshot_weight_loading)
+    SnapshotCard(
+        stringResource(R.string.today_weight_title),
+        Modifier.clearAndSetSemantics { contentDescription = loading },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(SaltboardSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+        ) {
+            Box(Modifier.width(72.dp).height(18.dp).clip(shape).background(block))
+            Box(Modifier.width(120.dp).height(32.dp).clip(shape).background(block))
+            Box(Modifier.width(200.dp).height(18.dp).clip(shape).background(block))
+            Box(Modifier.width(96.dp).height(14.dp).clip(shape).background(block))
+        }
+        Box(
+            Modifier
+                .width(240.dp)
+                .height(SaltboardSizes.minTouchTarget)
+                .padding(vertical = SaltboardSpacing.xs)
+                .clip(shape)
+                .background(block),
+        )
     }
 }
 
@@ -905,7 +984,10 @@ internal fun SnapshotWeightCard(
  * amounts, never a colour; the muscle part only when every compared weigh-in had muscle mass.
  */
 @Composable
-private fun compositionLine(change: CompositionChange, amount: (Double) -> String): String {
+private fun compositionLine(
+    change: CompositionChange,
+    amount: @Composable (Double) -> String,
+): String {
     val fat = when (change.fatMass.direction) {
         MassDirection.UP -> stringResource(
             R.string.snapshot_fat_mass_higher,
