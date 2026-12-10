@@ -20,6 +20,7 @@
     <string name="action_back">رجوع</string>
     <string name="action_cancel">إلغاء</string>
     <string name="action_retry">إعادة المحاولة</string>
+    <string name="card_failed">تعذّر تحميل %1$s</string>
 
     <!-- Errors -->
     <string name="error_offline">غير متصل · تُعرض البيانات المحفوظة</string>

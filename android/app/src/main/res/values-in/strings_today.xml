@@ -9,7 +9,6 @@
 
     <string name="today_go_to_today_long">Ke hari ini</string>
 
-    <string name="today_part_failed">Tidak dapat memuat %1$s</string>
     <string name="today_loading">Memuat hari ini</string>
     <string name="today_loading_day">Memuat hari tersebut</string>
     <string name="today_loading_hero">Memuat langkah, intensitas, dan Body Battery</string>

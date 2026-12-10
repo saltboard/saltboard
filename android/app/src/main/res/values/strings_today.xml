@@ -10,7 +10,6 @@
     <string name="today_go_to_today_long">Go to today</string>
 
     <!-- States -->
-    <string name="today_part_failed">Couldn\'t load %1$s</string>
     <string name="today_loading">Loading today</string>
     <string name="today_loading_day">Loading this day</string>
     <string name="today_loading_hero">Loading steps, intensity and Body Battery</string>

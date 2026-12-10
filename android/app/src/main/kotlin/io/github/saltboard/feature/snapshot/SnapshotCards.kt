@@ -7,27 +7,31 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +41,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.CompositionChange
@@ -52,6 +57,7 @@ import io.github.saltboard.core.ui.chart.SparkPoint
 import io.github.saltboard.core.ui.chart.Sparkline
 import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.TrendChevron
@@ -60,7 +66,6 @@ import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -68,6 +73,7 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.vibe.MetricIcon
 import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -117,61 +123,86 @@ internal fun TrendTile(
     caption: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    TileFrame(
+        modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        onClick,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        ) {
+            Placeholder {
+                MetricIcon(glyph, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Placeholder(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (onClick != null) TrendChevron(16.dp)
+        }
+        hero?.invoke()
+        lines.forEach { Line(it) }
+        chart?.let { Placeholder(Modifier.fillMaxWidth()) { it() } }
+        caption?.let {
+            Placeholder {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** The frame of a tile: the container, the touch target and the spacing of its rows. */
+@Composable
+private fun TileFrame(
+    modifier: Modifier,
+    onClick: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
             .heightIn(min = 48.dp)
-            .padding(SaltboardSpacing.s)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            .padding(SaltboardSpacing.s),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-        ) {
-            MetricIcon(glyph, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            if (onClick != null) TrendChevron(16.dp)
-        }
-        hero?.invoke()
-        lines.forEach { Line(it) }
-        chart?.invoke()
-        caption?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+        content = content,
+    )
 }
 
 @Composable
 private fun Line(line: TileLine) {
-    val style = if (line.small) {
-        MaterialTheme.typography.labelSmall
-    } else {
-        MaterialTheme.typography.labelMedium
-    }.tabularNumbers()
+    val style = lineStyle(line)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-    ) {
-        line.direction?.let {
-            Icon(arrowOf(it), null, tint = toneColor(line.tone), modifier = Modifier.size(14.dp))
+    Placeholder {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        ) {
+            line.direction?.let {
+                val tint = toneColor(line.tone)
+                Icon(arrowOf(it), null, tint = tint, modifier = Modifier.size(14.dp))
+            }
+            line.icon?.let { Icon(it, null, tint = ink, modifier = Modifier.size(18.dp)) }
+            Text(line.text, style = style, color = ink)
         }
-        line.icon?.let { Icon(it, null, tint = ink, modifier = Modifier.size(18.dp)) }
-        Text(line.text, style = style, color = ink)
     }
 }
+
+/** The text style of a tile line: small lines (notes, the last estimate) are a size smaller. */
+@Composable
+private fun lineStyle(line: TileLine): TextStyle = if (line.small) {
+    MaterialTheme.typography.labelSmall
+} else {
+    MaterialTheme.typography.labelMedium
+}.tabularNumbers()
 
 private fun arrowOf(kind: DirectionKind) = when (kind) {
     DirectionKind.UP -> Icons.Filled.ArrowUpward
@@ -213,8 +244,14 @@ internal fun SnapshotCard(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (onInfo != null) {
-                    IconButton(onClick = onInfo, shapes = IconButtonDefaults.shapes()) {
-                        Icon(Icons.Outlined.Info, stringResource(R.string.snapshot_info))
+                    Placeholder {
+                        IconButton(
+                            onClick = onInfo,
+                            enabled = !LocalSkeleton.current,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(Icons.Outlined.Info, stringResource(R.string.snapshot_info))
+                        }
                     }
                 }
             }
@@ -328,7 +365,7 @@ internal fun validityLine(validity: Validity, window: SnapshotWindow, nights: Bo
 
 @Composable
 internal fun SnapshotFitnessCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
-    val row = model.fitness ?: return
+    val row = model.fitness.cardOrNull ?: return
     SnapshotCard(stringResource(R.string.fitness_card_title)) {
         val vo2Tile = row.vo2
         val vo2: (@Composable (Modifier) -> Unit)? = when {
@@ -485,17 +522,19 @@ private fun AgeTile(tile: FitnessAgeTile, open: OpenMetric, modifier: Modifier) 
 private fun Hero(value: String, unit: String?, muted: Boolean = false) {
     val style = MaterialTheme.typography.headlineMedium.metricNumber()
     val color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    AutoSizeNumber(
-        numberWithUnit(value, unit, style, unitStyle = MaterialTheme.typography.labelLarge),
-        style = style.copy(color = color),
-    )
+    Placeholder {
+        AutoSizeNumber(
+            numberWithUnit(value, unit, style, unitStyle = MaterialTheme.typography.labelLarge),
+            style = style.copy(color = color),
+        )
+    }
 }
 
 // ---------------------------------------------------------------- 2 sleep
 
 @Composable
 internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
-    val card = model.sleep ?: return
+    val card = model.sleep.cardOrNull ?: return
     val window = model.window
     val is24Hour = is24HourClock()
     val title = stringResource(R.string.snapshot_sleep_title)
@@ -642,7 +681,7 @@ internal fun SnapshotRecoveryCard(
     open: OpenMetric,
     onInfo: () -> Unit,
 ) {
-    val row = model.recovery ?: return
+    val row = model.recovery.cardOrNull ?: return
     SnapshotCard(stringResource(R.string.snapshot_recovery_title), onInfo = onInfo) {
         val rhrTile = row.restingHr
         val hrvTile = row.hrv
@@ -762,7 +801,7 @@ private fun HrvView(
         modifier = modifier,
         hero = {
             Hero(value, ms)
-            if (tile.status != null) HrvStatus(tile.status)
+            if (tile.status != null) Placeholder { HrvStatus(tile.status) }
         },
         lines = lines,
         chart = { Sparkline(sparkPoints(tile.chart, model.window, today), band = tile.chart.band) },
@@ -800,66 +839,100 @@ internal fun relativeAge(date: LocalDate, today: LocalDate): String {
     }
 }
 
+/**
+ * The Weight card (§D.6.2 4) in its loaded states; its Failed state ("Couldn't load weigh-ins",
+ * hero `—`) has an inline Retry ([onRetry]) that reloads only this card.
+ */
 @Composable
 internal fun SnapshotWeightCard(
     model: SnapshotModel,
     today: LocalDate,
     open: OpenMetric,
     onAddWeighIn: () -> Unit,
+    onRetry: () -> Unit,
 ) {
     val card = model.weight ?: return
-    // Its own load (with the backwards search) has not answered: the skeleton, same layout.
-    if (card.state == WeightState.Loading) {
-        WeightCardSkeleton()
-        return
-    }
     val units = LocalUnitSystem.current
     val title = stringResource(R.string.today_weight_title)
-    val latest = card.latest
-    val shown = latest?.let { Format.weightMeasure(it.kg, units) }
-    val failed = stringResource(R.string.snapshot_weight_failed)
-    fun measure(kg: Double) = Measure(Format.decimal(units.weight(abs(kg))), units.weightUnit)
-    fun amount(kg: Double): String = measure(kg).let { "${it.number} ${it.unit.symbol}" }
-    val lines = weightLines(card, model.window, today) { amount(it) }
-    val spokenLines = weightLines(card, model.window, today) { spokenMeasure(measure(it)) }
-        .map { it.text }
-    // One merged node: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. …"; failed:
-    // "Weight, Couldn't load weigh-ins".
-    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
-    val description = if (card.state == WeightState.Failed) {
-        "$title, $failed"
-    } else {
-        (listOf(head) + spokenLines).joinToString(". ")
-    }
+    val shown = card.latest?.let { Format.weightMeasure(it.kg, units) }
+    val chart = weightChart(card, model.window, today)
     SnapshotCard(title) {
         TrendTile(
             title = title,
             glyph = MetricGlyph.Weight,
-            description = description,
+            description = weightDescription(card, model.window, today, title, shown),
             modifier = Modifier.fillMaxWidth(),
-            hero = when {
-                shown != null -> {
-                    { Hero(shown.number, shown.unit.symbol, muted = card.outOfDate) }
-                }
-
-                // Unknown, not none: `—` in the number style, no unit (ux-empty-states.md).
-                card.state == WeightState.Failed -> {
-                    { Hero(stringResource(R.string.today_value_missing), null, muted = true) }
-                }
-
-                else -> null
-            },
-            lines = lines,
-            chart = if (card.points.isEmpty()) {
-                null
-            } else {
-                { WeightPoints(card, model.window, today) }
-            },
-            caption = if (card.points.isEmpty()) null else chartCaption(model.chartSpan),
-            onClick = if (latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
+            hero = weightHero(card, shown),
+            lines = weightLines(card, model.window, today) { weightAmount(it, units) },
+            chart = chart,
+            caption = chart?.let { chartCaption(model.chartSpan) },
+            onClick = if (card.latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
         )
-        if (card.hint) AddWeighInHint(onAddWeighIn)
+        if (card.hint) {
+            Placeholder { AddWeighInHint(onAddWeighIn, enabled = !LocalSkeleton.current) }
+        }
+        if (card.state == WeightState.Failed) {
+            TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.action_retry))
+            }
+        }
     }
+}
+
+/** A weight change of [kg] in the user's unit. */
+private fun weightMeasure(kg: Double, units: UnitSystem) =
+    Measure(Format.decimal(units.weight(abs(kg))), units.weightUnit)
+
+/** "0.6 kg": a weight change of [kg] with its unit symbol, as the screen shows it. */
+private fun weightAmount(kg: Double, units: UnitSystem): String =
+    weightMeasure(kg, units).let { "${it.number} ${it.unit.symbol}" }
+
+/**
+ * The Weight card's one merged TalkBack node, amounts with unit words: "Weight, 80.4 kilograms.
+ * Weighed 14 Jan · 10 months ago. …"; failed: "Weight, Couldn't load weigh-ins".
+ */
+@Composable
+private fun weightDescription(
+    card: WeightCard,
+    window: SnapshotWindow,
+    today: LocalDate,
+    title: String,
+    shown: Measure?,
+): String {
+    if (card.state == WeightState.Failed) {
+        return "$title, ${stringResource(R.string.snapshot_weight_failed)}"
+    }
+    val units = LocalUnitSystem.current
+    val spoken = weightLines(card, window, today) { spokenMeasure(weightMeasure(it, units)) }
+    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
+    return (listOf(head) + spoken.map { it.text }).joinToString(". ")
+}
+
+/**
+ * The Weight card's hero: the latest weigh-in (muted when out of date), or `—` in the number
+ * style without a unit when the load failed (unknown, not none: ux-empty-states.md).
+ */
+private fun weightHero(card: WeightCard, shown: Measure?): (@Composable () -> Unit)? = when {
+    shown != null -> {
+        { Hero(shown.number, shown.unit.symbol, muted = card.outOfDate) }
+    }
+
+    card.state == WeightState.Failed -> {
+        { Hero(stringResource(R.string.today_value_missing), null, muted = true) }
+    }
+
+    else -> null
+}
+
+/** The Weight card's chart: single weigh-ins as points, none without any in the chart span. */
+private fun weightChart(
+    card: WeightCard,
+    window: SnapshotWindow,
+    today: LocalDate,
+): (@Composable () -> Unit)? = if (card.points.isEmpty()) {
+    null
+} else {
+    { WeightPoints(card, window, today) }
 }
 
 /**
@@ -941,41 +1014,126 @@ private fun weightLines(
     card.composition?.let { add(TileLine(compositionLine(it, amount), small = true)) }
 }
 
+// ---------------------------------------------------------------- skeletons
+
 /**
- * The Weight card while nothing is cached: the out-of-date layout (hero, date line, body fat,
- * hint), the tallest the card has without a chart, so the real card never pushes the list down
- * by more than its chart. One TalkBack node, "Loading weight" (ux-empty-states.md, Skeleton).
+ * True while a card is laid out as its own skeleton: every [Placeholder] in it is a block of its
+ * content's size, its content laid out but not drawn.
+ */
+private val LocalSkeleton = staticCompositionLocalOf { false }
+
+/**
+ * [content] as it is, or inside a [CardSkeleton] a `surfaceContainerHighest` block of exactly its
+ * size: the content is laid out (so text wraps at the same width and grows with the font) but not
+ * drawn.
  */
 @Composable
-internal fun WeightCardSkeleton() {
-    val block = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shape = MaterialTheme.shapes.extraSmall
-    val loading = stringResource(R.string.snapshot_weight_loading)
-    SnapshotCard(
-        stringResource(R.string.today_weight_title),
-        Modifier.clearAndSetSemantics { contentDescription = loading },
+private fun Placeholder(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (!LocalSkeleton.current) {
+        Box(modifier) { content() }
+        return
+    }
+    Box(
+        modifier
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(SaltboardSpacing.s),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-        ) {
-            Box(Modifier.width(72.dp).height(18.dp).clip(shape).background(block))
-            Box(Modifier.width(120.dp).height(32.dp).clip(shape).background(block))
-            Box(Modifier.width(200.dp).height(18.dp).clip(shape).background(block))
-            Box(Modifier.width(96.dp).height(14.dp).clip(shape).background(block))
+        Box(Modifier.alpha(0f)) { content() }
+    }
+}
+
+/**
+ * One Snapshot [card] in its own state (android/docs/architecture.md §3 "Per-card loading"): its
+ * skeleton while it loads, its failure with an inline Retry ([onRetry] reloads only this card),
+ * or the card itself.
+ */
+@Composable
+internal fun SnapshotCardSlot(
+    card: SnapshotCardKind,
+    model: SnapshotModel,
+    today: LocalDate,
+    open: OpenMetric,
+    onRetry: () -> Unit,
+    onInfo: () -> Unit = {},
+    onAddWeighIn: () -> Unit = {},
+) {
+    val window = model.window
+    when (card) {
+        SnapshotCardKind.FITNESS -> LoadSlot(
+            model.fitness,
+            stringResource(R.string.fitness_card_title),
+            stringResource(R.string.snapshot_fitness_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.fitness(window, today))
+                SnapshotFitnessCard(model.copy(fitness = sample), today, null)
+            },
+        ) { SnapshotFitnessCard(model, today, open) }
+
+        SnapshotCardKind.SLEEP -> LoadSlot(
+            model.sleep,
+            stringResource(R.string.snapshot_sleep_title),
+            stringResource(R.string.snapshot_sleep_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.sleep(window, today))
+                SnapshotSleepCard(model.copy(sleep = sample), today, null)
+            },
+        ) { SnapshotSleepCard(model, today, open) }
+
+        SnapshotCardKind.RECOVERY -> LoadSlot(
+            model.recovery,
+            stringResource(R.string.snapshot_recovery_title),
+            stringResource(R.string.snapshot_recovery_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.recovery(window, today))
+                SnapshotRecoveryCard(model.copy(recovery = sample), today, null, onInfo = {})
+            },
+        ) { SnapshotRecoveryCard(model, today, open, onInfo) }
+
+        SnapshotCardKind.WEIGHT -> if (model.weight?.state == WeightState.Loading) {
+            // Its own load (with the backwards search) has not answered.
+            CardSkeleton(stringResource(R.string.snapshot_weight_loading)) {
+                val sample = model.copy(weight = SnapshotSamples.weight(today))
+                SnapshotWeightCard(sample, today, null, onAddWeighIn = {}, onRetry = {})
+            }
+        } else {
+            SnapshotWeightCard(model, today, open, onAddWeighIn, onRetry)
         }
-        Box(
-            Modifier
-                .width(240.dp)
-                .height(SaltboardSizes.minTouchTarget)
-                .padding(vertical = SaltboardSpacing.xs)
-                .clip(shape)
-                .background(block),
-        )
+    }
+}
+
+/** A card's [load]: [skeleton] while it loads, [FailedCard] when it failed, else [card]. */
+@Composable
+private fun LoadSlot(
+    load: CardLoad<*>,
+    title: String,
+    loading: String,
+    onRetry: () -> Unit,
+    skeleton: @Composable () -> Unit,
+    card: @Composable () -> Unit,
+) {
+    when (load) {
+        CardLoad.Loading -> CardSkeleton(loading, skeleton)
+        is CardLoad.Failed -> FailedCard(title, onRetry)
+        is CardLoad.Ready<*> -> card()
+    }
+}
+
+/**
+ * A card's skeleton while its own sources load and nothing is cached (docs/ux-empty-states.md §2):
+ * [card] is the real card drawn with [SnapshotSamples] values, its texts, icons and charts as
+ * blocks, so the skeleton has the card's layout, wraps like it and follows the font scale. Card
+ * titles stay. TalkBack reads it as one node, [loading] ("Loading sleep"); SnapshotScreen replaces
+ * the nodes with one screen node while every card is loading.
+ */
+@Composable
+private fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalSkeleton provides true) {
+        // Its buttons are disabled in a skeleton: never a focus stop, a tap does nothing, and a
+        // drag starting on it still scrolls the list.
+        Box(Modifier.clearAndSetSemantics { contentDescription = loading }) { card() }
     }
 }
 

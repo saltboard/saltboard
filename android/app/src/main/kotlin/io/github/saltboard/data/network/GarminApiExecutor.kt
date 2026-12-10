@@ -109,9 +109,10 @@ class GarminApiExecutor(
     }
 
     /**
-     * [get] for a call whose 404 means "no data here" (a weigh-in search block): the 404 is turned
-     * into a 204 before anything else sees it, so it is cached like one (null) and a settled empty
-     * range is never asked again; a cache-only peek finds it too.
+     * [get] for a call whose 404 means "no data here" (a day without a fitness age, a weigh-in
+     * search block): the 404 is turned into a 204 before anything else sees it, so it is cached
+     * like one (null) under the usual data-age rules and a settled day or range is never asked
+     * again; a cache-only peek finds it too. Any other error status still throws.
      */
     suspend fun <T> getOrEmpty(
         cacheKey: String,

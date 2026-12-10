@@ -124,8 +124,8 @@ on text or containers; **weight never coloured**.
 | Out of date | latest weigh-in **more than 30 days** before today (`WeighInAge.WEIGHT_HINT_DAYS`, one rule in `core/metric`, shared with the Weight detail): still shown, never hidden. Hero in `onSurfaceVariant` (muted, as a stale VO2max); line 1 starts with a decorative 18 dp `Icons.Outlined.History` (the state is never colour alone); body fat kept; direction (line 2) and composition (line 4) **hidden**, because they would compare old data as if it were current; the hint below. No "Time for a new weigh-in" or other prompt: that reads as coaching (`AGENTS.md`), the existing neutral action is enough |
 | Hint | out of date, or no weigh-in found: quiet text button "Add a weigh-in in Garmin Connect" with a trailing `Icons.AutoMirrored.Rounded.OpenInNew` (it leaves Saltboard) → `openGarminConnectApp`; supporting text "In Garmin Connect: Health stats › Weight." Never a reminder or notification |
 | No weigh-in found | every request succeeded and the search found none in its look-back: card stays, "No weigh-ins in the last 5 years" (`snapshot_weight_none_years`, a plural of `WeighInSearch.LOOK_BACK_YEARS`; the look-back is bounded, so never "no weigh-ins at all", and no arbitrary block date) + the hint |
-| Failed | the weight request or the search failed and nothing is cached: hero `—` (`onSurfaceVariant`, no unit, `ux-empty-states.md`) and "Couldn't load weigh-ins" (`snapshot_weight_failed`); no hint, no chart. **Never** "No weigh-ins in the last 5 years": the account may have weigh-ins |
-| Loading | the Weight card loads **on its own** (`SnapshotRepository.weight`, outside the first paint): the search never holds up the other cards, which show as soon as the first paint answers. Cache first: its cached answer (stale included) shows at once and Garmin refreshes it behind; with nothing cached its own skeleton in the out-of-date layout (hero, date line, body fat, hint), one TalkBack node "Loading weight", so the real card does not push the list; a pull-to-refresh keeps the shown card while it reloads. With "Show weight" off nothing of it is requested (no weigh-ins, no search, also not by prefetch); turned on, the card loads then. Per-card loading of the other cards: #76 |
+| Failed | the weight request or the search failed and nothing is cached: hero `—` (`onSurfaceVariant`, no unit, `ux-empty-states.md`) and "Couldn't load weigh-ins" (`snapshot_weight_failed`) with Retry (reloads only the Weight card); no hint, no chart. **Never** "No weigh-ins in the last 5 years": the account may have weigh-ins |
+| Loading | the Weight card loads **on its own** like every card (§1.5, `SnapshotRepository.weight`): the search never holds up the other cards. Cache first: its cached answer (stale included) shows at once and Garmin refreshes it behind; with nothing cached its own skeleton in the out-of-date layout (hero, date line, body fat, hint), one TalkBack node "Loading weight", so the real card does not push the list; a reload that fails keeps the shown card. With "Show weight" off nothing of it is requested (no weigh-ins, no search, also not by prefetch); turned on, the card loads then |
 | Chart | weigh-in points over the chart span (no line, no smoothing); no band |
 | Not here | weight goal (the API has it; never shown), BMI, "progress" |
 | TalkBack | one merged node, amounts with unit words: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. 0.6 kilograms lower than on 2 Dec. Body fat 25.1 %." Failed: "Weight, Couldn't load weigh-ins". Icons are decorative |
@@ -171,9 +171,29 @@ says "90 days"); settled chunks cached forever. `PrefetchRules`: one low-priorit
 = the first-paint set of the **remembered** window; never the back-fill.
 
 Each card renders as soon as its own sources arrive (Fitness: VO2max, fitness age; Sleep: sleep; Recovery: HRV,
-daily summaries; Weight: weigh-ins), with a skeleton of its final height until then, and fails on its own
-(`android/docs/architecture.md` §3 "Per-card loading"). A window switch keeps the cards whose data is cached and
-shows a skeleton only for the others; the back-fill updates each card on its own.
+daily summaries; Weight: weigh-ins and the backwards search), each loaded by its own `SnapshotRepository` call
+with its own cache-only peek, and fails on its own (`android/docs/architecture.md` §3 "Per-card loading"):
+
+- **Cache first, per card.** A window not shown yet (the tab's first open, also after process death, and a window
+  switch) first reads every card from the cache (stale included) and draws the cached ones in one step; only a
+  card with nothing cached shows its skeleton. Then each card is refreshed from Garmin behind what is shown.
+  A fitness age Garmin has none for (404) is cached as no data, so it never keeps the Fitness card from the
+  cache.
+- **Skeletons.** Each card's skeleton is the card itself drawn with typical sample values (`SnapshotSamples`:
+  Fitness: VO2max with its last change, last estimate and chart beside the fitness age; Sleep: a full window;
+  Recovery: resting HR with a direction beside HRV with its status; Weight: out of date with body fat and the
+  hint), its texts, icons and charts laid out but drawn as `surfaceContainerHighest` blocks. So it has the
+  card's lines, wraps at the same width and grows with the font scale like the card, also in stacked tiles at a
+  large font. A card whose real lines differ from the sample (another state, a shorter or longer date, an extra
+  note) differs by those lines only. TalkBack: one node per loading card ("Loading fitness", "Loading sleep",
+  "Loading recovery", "Loading weight"); while every card is loading, one node "Loading snapshot" replaces them
+  (`ux-empty-states.md` §2).
+- **Failures.** A reload that fails keeps the card shown. With nothing cached, the card shows its own failure
+  with an inline Retry that reloads only that card (Fitness, Sleep, Recovery: "Couldn't load ‹card›" and Retry,
+  `FailedCard`; Weight: its Failed state above, with Retry); the other cards stay. Only a pull-to-refresh also
+  reports a failure in the snackbar (every failed part, the Weight card's too).
+- **Back-fill.** It starts once the Fitness, Sleep and Recovery loads have finished, and each source of each chunk
+  updates its own card's chart as it arrives.
 
 ### 1.6 Accessibility and i18n
 
