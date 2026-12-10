@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
-import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
@@ -253,7 +254,7 @@ fun TrendsScreen(
                                 SaltboardSpacing.gutter,
                             ).withGlassChrome(),
                         ) {
-                            item { PageSkeleton(period) }
+                            item { PageSkeleton(period, isCurrent = index == 0) }
                         }
                     }
                 }
@@ -404,17 +405,7 @@ private fun TrendsPage(
     val context = LocalContext.current
     // Never an empty screen (docs/ux-empty-states.md section 5): a period without data keeps its
     // cards' frames with one hint card on top.
-    val hint = PeriodHint.classify(
-        hasSummary = summary != null,
-        isEmpty = summary?.isEmpty == true,
-        isCurrent = state.isCurrent,
-        loading = state.content.isLoading || state.content.isRefreshing,
-        // A part that failed names the reason before the load has ended.
-        error = error ?: summary?.failed?.error,
-        failedAny = summary?.failed?.any == true,
-        newUser = PeriodHint.isNewUser(summary?.baselineHasData, state.anyActivityEver),
-        settled = summary?.hintReady ?: true,
-    )
+    val hint = PeriodHint.of(state)
     val hintCard: (@Composable () -> Unit)? = hint?.let {
         {
             PeriodHintCard(
@@ -446,7 +437,9 @@ private fun TrendsPage(
                 item(key = "hint") { hintCard() }
             }
 
-            summary == null -> item(key = "skeletons") { PageSkeleton(state.period) }
+            summary == null -> item(key = "skeletons") {
+                PageSkeleton(state.period, state.isCurrent)
+            }
 
             else -> trendsContent(
                 summary,
@@ -473,43 +466,32 @@ private fun LazyListScope.trendsContent(
     onOpenDay: (LocalDate) -> Unit,
     showWeight: Boolean = true,
 ) {
-    val empty = summary.isEmpty
     // The hint card already explains an empty period; the banner and the note would repeat it.
     if (offline && hintCard == null) item(key = "offline") { OfflineBanner() }
-    if (summary.failed.any && hintCard == null) item(key = "partial") { PartialNote() }
+    // The note waits until the parts that can fail have settled: it never flashes mid-load.
+    if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
     // Data-source attribution above the fold (Garmin API Brand Guidelines).
     item(key = "source") { GarminSourceLabel() }
     if (hintCard != null) item(key = "hint") { hintCard() }
-    // Each card shows its own skeleton until its own parts arrive (architecture.md section 3);
-    // the insights, activity types, Fitness and Weight cards appear once loaded.
-    item(key = "insights") { InsightsCard(summary.insights) }
-    item(key = "totals") { TotalsSlot(summary, empty) }
+    // Each card shows its own skeleton until its own parts arrive (architecture.md section 3).
+    // The insights keep their slot with a skeleton until their parts settle and leave it with a
+    // size animation when there is none, so the cards below never jump; the activity types,
+    // Fitness and Weight cards (below the fold) appear once loaded.
+    insightsItem(summary)
+    item(key = "totals") { TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent, onOpenDay) }
     if (summary.period == TrendsPeriod.Month) {
-        item(key = "heat") { CalendarSlot(summary, onOpenDay, empty) }
+        item(key = "heat") {
+            TrendsCardSlot(TrendsCardKind.Calendar, summary, isCurrent, onOpenDay)
+        }
     }
-    item(key = "steps") { StepsSlot(summary, isCurrent) }
-    item(key = "sleep") { SleepSlot(summary, isCurrent) }
+    item(key = "steps") { TrendsCardSlot(TrendsCardKind.Steps, summary, isCurrent, onOpenDay) }
+    item(key = "sleep") { TrendsCardSlot(TrendsCardKind.Sleep, summary, isCurrent, onOpenDay) }
     // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
     item(key = "recovery-title") {
         SectionTitle(stringResource(R.string.trends_recovery_title))
     }
-    item(key = "rhr") {
-        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_resting_hr) {
-            RestingHrCard(it)
-        }
-    }
-    item(key = "hrv") {
-        CardOrSkeleton(summary, TrendsInput.Hrv, R.string.trends_loading_hrv) { HrvCard(it) }
-    }
-    item(key = "bb") {
-        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_body_battery) {
-            BodyBatteryCard(it)
-        }
-    }
-    item(key = "stress") {
-        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_stress) {
-            StressCard(it)
-        }
+    for (kind in RECOVERY_CARDS) {
+        item(key = kind.name) { TrendsCardSlot(kind, summary, isCurrent, onOpenDay) }
     }
     item(key = "types") { ActivityTypesCard(summary) }
     summary.fitness?.let { item(key = "fitness") { TrendsFitnessCard(it) } }
@@ -525,80 +507,80 @@ private fun LazyListScope.trendsContent(
     }
 }
 
-/** A metric card's skeleton with its TalkBack node [label] ("Loading sleep"). */
-@Composable
-private fun CardSkeleton(@StringRes label: Int) {
-    TrendCardSkeleton(Modifier.loadingCard(stringResource(label)))
-}
+/** The recovery cards, in their order on the page. */
+private val RECOVERY_CARDS = listOf(
+    TrendsCardKind.RestingHr,
+    TrendsCardKind.Hrv,
+    TrendsCardKind.BodyBattery,
+    TrendsCardKind.Stress,
+)
 
-/** [card] once its [input] has arrived, else its skeleton ([label] for TalkBack). */
-@Composable
-private fun CardOrSkeleton(
-    summary: TrendsSummary,
-    input: TrendsInput,
-    @StringRes label: Int,
-    card: @Composable (TrendsSummary) -> Unit,
-) {
-    if (summary.loading(input)) CardSkeleton(label) else card(summary)
-}
-
-/** The totals card, its skeleton, or its empty frame for a period without data ([empty]). */
-@Composable
-private fun TotalsSlot(summary: TrendsSummary, empty: Boolean) {
-    when {
-        summary.loading(TrendsInput.Days, TrendsInput.Activities) ->
-            TotalsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_totals)))
-
-        empty -> EmptyTotalsCard(summary)
-
-        else -> TotalsCard(summary)
-    }
-}
-
-/** The Month calendar or its skeleton. */
-@Composable
-private fun CalendarSlot(summary: TrendsSummary, onOpenDay: (LocalDate) -> Unit, empty: Boolean) {
-    if (summary.loading(TrendsInput.Days, TrendsInput.Activities)) {
-        CalendarSkeleton(
-            summary.days,
-            Modifier.loadingCard(stringResource(R.string.trends_loading_calendar)),
+/**
+ * The "partial data" note; it fades in and the cards below move down smoothly.
+ */
+private fun LazyListScope.partialNoteItem() {
+    item(key = "partial") {
+        val motion = MaterialTheme.motionScheme
+        PartialNote(
+            Modifier.animateItem(
+                fadeInSpec = motion.defaultEffectsSpec(),
+                placementSpec = motion.defaultSpatialSpec(),
+                fadeOutSpec = motion.defaultEffectsSpec(),
+            ),
         )
-    } else {
-        HeatGridCard(summary, onOpenDay, showEmpty = empty)
-    }
-}
-
-/** The steps card, its skeleton, or its empty frame ("Today so far" on the current period). */
-@Composable
-private fun StepsSlot(summary: TrendsSummary, isCurrent: Boolean) {
-    when {
-        summary.loading(TrendsInput.Days) -> CardSkeleton(R.string.trends_loading_steps)
-        summary.steps.dailyAverage == null -> EmptyStepsCard(summary, isCurrent)
-        else -> StepsCard(summary)
-    }
-}
-
-/** The sleep card, its skeleton, or its empty frame. */
-@Composable
-private fun SleepSlot(summary: TrendsSummary, isCurrent: Boolean) {
-    when {
-        summary.loading(TrendsInput.Sleep) -> CardSkeleton(R.string.trends_loading_sleep)
-        summary.sleep.hasData -> SleepCard(summary)
-        else -> EmptySleepCard(isCurrent)
     }
 }
 
 /**
- * The page while nothing of its period has arrived: the card skeletons behind one TalkBack node
- * ("Loading this week"), as on Today (docs/ux-empty-states.md section 2).
+ * The insights slot while its parts load or when there is an insight; an empty slot leaves with
+ * a fade while the cards below move up smoothly.
+ */
+private fun LazyListScope.insightsItem(summary: TrendsSummary) {
+    if (!summary.insightsPending && summary.insights.isEmpty()) return
+    item(key = "insights") {
+        val motion = MaterialTheme.motionScheme
+        InsightsSlot(
+            summary,
+            Modifier.animateItem(
+                fadeInSpec = motion.defaultEffectsSpec(),
+                placementSpec = motion.defaultSpatialSpec(),
+                fadeOutSpec = motion.defaultEffectsSpec(),
+            ),
+        )
+    }
+}
+
+/**
+ * The insights card, or its skeleton ("Loading insights") while its parts load; a change of
+ * height animates, so the cards below move smoothly.
  */
 @Composable
-private fun PageSkeleton(period: TrendsPeriod) {
-    val label = when (period) {
-        TrendsPeriod.Week -> stringResource(R.string.trends_loading_week)
-        TrendsPeriod.Month -> stringResource(R.string.trends_loading_month)
+private fun InsightsSlot(summary: TrendsSummary, modifier: Modifier) {
+    val size = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    Box(modifier.animateContentSize(size)) {
+        if (summary.insightsPending) {
+            InsightsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_insights)))
+        } else {
+            InsightsCard(summary.insights)
+        }
     }
-    SkeletonCards(Modifier.loadingCard(label))
+}
+
+/**
+ * The page while nothing of its period has arrived: the card skeletons behind one TalkBack node,
+ * "Loading this week" for the current period ([isCurrent]) and "Loading the week" for another,
+ * as on Today (docs/ux-empty-states.md section 2).
+ */
+@Composable
+private fun PageSkeleton(period: TrendsPeriod, isCurrent: Boolean) {
+    val label = when (period) {
+        TrendsPeriod.Week ->
+            if (isCurrent) R.string.trends_loading_week else R.string.trends_loading_a_week
+
+        TrendsPeriod.Month ->
+            if (isCurrent) R.string.trends_loading_month else R.string.trends_loading_a_month
+    }
+    SkeletonCards(Modifier.loadingCard(stringResource(label)))
 }
 
 @Composable
@@ -632,11 +614,11 @@ private fun OfflineBanner() {
 }
 
 @Composable
-private fun PartialNote() {
+private fun PartialNote(modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.trends_partial),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }

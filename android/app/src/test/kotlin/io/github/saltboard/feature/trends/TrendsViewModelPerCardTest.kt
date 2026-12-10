@@ -181,7 +181,8 @@ class TrendsViewModelPerCardTest {
         assertNotNull(waiting.steps.dailyAverage)
         assertNull(waiting.steps.change)
         assertTrue(waiting.steps.changePending)
-        assertTrue(waiting.restingHr.changePending)
+        // A card without readings ("—") has no change line to wait for.
+        assertFalse(waiting.restingHr.changePending)
         // A running week shows no intensity change: nothing waits for one.
         assertFalse(waiting.intensity.changePending)
 

@@ -511,18 +511,25 @@ internal fun UsualLine(
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
     if (usual == null) {
-        if (pending) {
-            SkeletonLine(
-                MaterialTheme.colorScheme.surfaceContainerHighest,
-                MaterialTheme.typography.bodyMedium,
-                USUAL_PLACEHOLDER_WIDTH,
-            )
-            ChangeLinePlaceholder()
-        }
+        if (pending) UsualLinePlaceholder()
         return
     }
     StatLine(stringResource(R.string.trends_usual_28d), usual)
     ChangeLine(change, Reference.Usual, formatDelta = formatDelta)
+}
+
+/**
+ * The two [UsualLine] lines while their baseline loads (also in a card's skeleton): grey pills
+ * as tall as the lines, so they fill in without moving the card.
+ */
+@Composable
+internal fun UsualLinePlaceholder() {
+    SkeletonLine(
+        MaterialTheme.colorScheme.surfaceContainerHighest,
+        MaterialTheme.typography.bodyMedium,
+        USUAL_PLACEHOLDER_WIDTH,
+    )
+    ChangeLinePlaceholder()
 }
 
 // ---------------------------------------------------------------- sleep

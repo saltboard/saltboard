@@ -187,6 +187,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">جارٍ تحميل هذا الأسبوع</string>
     <string name="trends_loading_month">جارٍ تحميل هذا الشهر</string>
+    <string name="trends_loading_a_week">جارٍ تحميل الأسبوع</string>
+    <string name="trends_loading_a_month">جارٍ تحميل الشهر</string>
+    <string name="trends_loading_insights">جارٍ تحميل الملاحظات</string>
     <string name="trends_loading_totals">جارٍ تحميل المجاميع</string>
     <string name="trends_loading_calendar">جارٍ تحميل التقويم</string>
     <string name="trends_loading_steps">جارٍ تحميل الخطوات</string>

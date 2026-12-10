@@ -189,7 +189,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   holds a card that is cached or has already arrived; other uncached cards may wait out the shared
   cooldown ("Rate limits" above), then each loads or shows its own rate-limited state, never a
   whole-screen state.
-- **Errors.** Everything is a `GarminException` (sealed). Snapshots capture failures per part (`Part.Failed`),
+- **Errors.** Everything is a `GarminException` (sealed). Each part captures its own failure (`Part.Failed`),
   so one failing endpoint never blanks or freezes the other cards ("Per-card loading").
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
@@ -384,8 +384,11 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   refresh). A conflated builder runs `TrendsAggregator`/`TrendMath` (pure, per `docs/health.md`) on the compute
   dispatcher: a pending part counts as no data and is listed in `TrendsSummary.pending`, so a card whose own parts are
   pending shows its own skeleton; a change or "usual" line waiting for the comparison period or the baseline keeps its
-  place with a placeholder (`changePending`, `baselinePending`); insights, Fitness and Weight are built once their
-  parts have settled, and the hint card waits for the period's parts and the baseline (`hintReady`).
+  place with a placeholder (`changePending`, `baselinePending`, only where a value is known); insights, Fitness and
+  Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
+  `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
+  parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
+  (`hintReady`). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`).
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
   dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
   with tooltip and haptics; frames measured from the label sizes.

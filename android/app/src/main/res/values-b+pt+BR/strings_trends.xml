@@ -151,6 +151,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">Carregando esta semana</string>
     <string name="trends_loading_month">Carregando este mês</string>
+    <string name="trends_loading_a_week">Carregando a semana</string>
+    <string name="trends_loading_a_month">Carregando o mês</string>
+    <string name="trends_loading_insights">Carregando observações</string>
     <string name="trends_loading_totals">Carregando totais</string>
     <string name="trends_loading_calendar">Carregando calendário</string>
     <string name="trends_loading_steps">Carregando passos</string>

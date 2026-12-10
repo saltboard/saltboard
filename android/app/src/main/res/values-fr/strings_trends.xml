@@ -149,6 +149,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">Chargement de cette semaine</string>
     <string name="trends_loading_month">Chargement de ce mois</string>
+    <string name="trends_loading_a_week">Chargement de la semaine</string>
+    <string name="trends_loading_a_month">Chargement du mois</string>
+    <string name="trends_loading_insights">Chargement des observations</string>
     <string name="trends_loading_totals">Chargement des totaux</string>
     <string name="trends_loading_calendar">Chargement du calendrier</string>
     <string name="trends_loading_steps">Chargement des pas</string>

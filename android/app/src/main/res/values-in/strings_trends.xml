@@ -137,6 +137,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">Memuat minggu ini</string>
     <string name="trends_loading_month">Memuat bulan ini</string>
+    <string name="trends_loading_a_week">Memuat minggu</string>
+    <string name="trends_loading_a_month">Memuat bulan</string>
+    <string name="trends_loading_insights">Memuat catatan</string>
     <string name="trends_loading_totals">Memuat total</string>
     <string name="trends_loading_calendar">Memuat kalender</string>
     <string name="trends_loading_steps">Memuat langkah</string>

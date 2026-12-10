@@ -124,6 +124,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">正在載入本週</string>
     <string name="trends_loading_month">正在載入本月</string>
+    <string name="trends_loading_a_week">正在載入該週</string>
+    <string name="trends_loading_a_month">正在載入該月</string>
+    <string name="trends_loading_insights">正在載入提示</string>
     <string name="trends_loading_totals">正在載入合計</string>
     <string name="trends_loading_calendar">正在載入日曆</string>
     <string name="trends_loading_steps">正在載入步數</string>

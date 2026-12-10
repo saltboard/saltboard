@@ -68,6 +68,24 @@ enum class PeriodHint {
         }
 
         /**
+         * The hint of the page of [state]: [classify] with its summary, where a part that failed
+         * names the reason ([FailedParts.error]) before the load has ended.
+         */
+        fun of(state: TrendsUiState): PeriodHint? {
+            val summary = state.content.data
+            return classify(
+                hasSummary = summary != null,
+                isEmpty = summary?.isEmpty == true,
+                isCurrent = state.isCurrent,
+                loading = state.content.isLoading || state.content.isRefreshing,
+                error = state.content.error ?: summary?.failed?.error,
+                failedAny = summary?.failed?.any == true,
+                newUser = isNewUser(summary?.baselineHasData, state.anyActivityEver),
+                settled = summary?.hintReady ?: true,
+            )
+        }
+
+        /**
          * True when an empty current period belongs to a new user: the 28 days before it have no
          * watch data ([baselineHasData] false, not unknown) and Garmin lists no activity at all
          * ([anyActivityEver] false, not unknown). Unknown never shows the Welcome card.

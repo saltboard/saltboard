@@ -160,6 +160,9 @@
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
     <string name="trends_loading_week">Wczytywanie tego tygodnia</string>
     <string name="trends_loading_month">Wczytywanie tego miesiąca</string>
+    <string name="trends_loading_a_week">Wczytywanie tygodnia</string>
+    <string name="trends_loading_a_month">Wczytywanie miesiąca</string>
+    <string name="trends_loading_insights">Wczytywanie wskazówek</string>
     <string name="trends_loading_totals">Wczytywanie podsumowania</string>
     <string name="trends_loading_calendar">Wczytywanie kalendarza</string>
     <string name="trends_loading_steps">Wczytywanie kroków</string>
