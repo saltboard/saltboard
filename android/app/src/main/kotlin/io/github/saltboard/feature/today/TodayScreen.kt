@@ -87,7 +87,8 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 /**
  * TODAY (product.md "Today", docs/ux-period-navigation.md): pinned period top bar (date title opens the
  * picker, ⟲ ‹ › actions), a day pager (swipe right for earlier days), pull-to-refresh, and the cards in
- * priority order. Each card hides when its part has no data and shows an inline Retry when its part failed.
+ * priority order. Each card loads on its own: its skeleton until its parts arrive, hidden when they have
+ * no data, an inline Retry when they failed (android/docs/architecture.md section 3).
  *
  * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day, [onBack] shows a
  * back arrow and no settings (the nav bar is hidden there). [reselectSignal] changes when the Today tab is tapped
@@ -352,9 +353,9 @@ private fun DayContent(
     // Re-read on every composition: the morning card and the evening line depend on the wall clock.
     val now = LocalTime.now()
     val dayState = state.dayState(now)
-    // Never an empty screen (docs/ux-empty-states.md section 1): the skeleton while the first
-    // request runs, else the day's full layout; an error without any data still draws it, with "—"
-    // and a hint card.
+    // Never an empty screen (docs/ux-empty-states.md section 1): the page skeleton until the first
+    // part arrives, then the day's full layout with a skeleton per card still loading; an error
+    // without any data still draws it, with "—" and a hint card.
     val model = state.content.data
         ?: state.content.error?.takeUnless { it.requiresLogin }?.let {
             TodayModelBuilder.unknown(state.date, it)
@@ -439,9 +440,7 @@ private fun TodayLoading(isToday: Boolean) {
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
         item(key = "source") { DaySourceHeader() }
-        item(key = "skeleton") {
-            TodaySkeleton(Modifier.clearAndSetSemantics { contentDescription = label })
-        }
+        item(key = "skeleton") { TodaySkeleton(Modifier.loadingCard(label)) }
     }
 }
 
@@ -522,17 +521,21 @@ private fun DayCards(
             }
         }
         item(key = "hero") {
-            HeroCard(
-                model.hero,
-                isToday = isToday,
-                animateFill = animateFill,
-                onOpen = onOpen,
-                missing = missing,
-                caloriesCaption = caloriesCaption(dayState, model.hero.calories, isToday),
-                zeroDay = hint != null,
-                stepsSyncing = isToday && state.stepsSyncing,
-                countUp = countUp,
-            )
+            if (model.heroLoading) {
+                HeroSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_hero)))
+            } else {
+                HeroCard(
+                    model.hero,
+                    isToday = isToday,
+                    animateFill = animateFill,
+                    onOpen = onOpen,
+                    missing = missing,
+                    caloriesCaption = caloriesCaption(dayState, model.hero.calories, isToday),
+                    zeroDay = hint != null,
+                    stepsSyncing = isToday && state.stepsSyncing,
+                    countUp = countUp,
+                )
+            }
         }
         when {
             hint != null -> item(key = "hint") {
@@ -558,6 +561,10 @@ private fun DayCards(
                 SleepNotSyncedCard { openGarminConnectApp(context) }
             }
 
+            model.sleep is Section.Loading -> item(key = "sleep") {
+                SleepSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_sleep)))
+            }
+
             model.sleep is Section.Hidden -> item(key = "sleep-none") {
                 NoSleepCard(isToday, onOpen)
             }
@@ -566,11 +573,23 @@ private fun DayCards(
                 SleepCard(it, showTonight, onOpen)
             }
         }
-        item(key = "vitals") { VitalsRow(model.vitals, onOpen, missing) }
+        item(key = "vitals") {
+            if (model.vitalsLoading) {
+                VitalsSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_vitals)))
+            } else {
+                VitalsRow(model.vitals, onOpen, missing)
+            }
+        }
         val latest = state.latestActivity
         when {
             dayState == DayDataState.NewUser -> item(key = "activities-none") {
                 NoActivitiesYetCard()
+            }
+
+            model.activities is Section.Loading -> item(key = "activities") {
+                ActivitiesSkeleton(
+                    Modifier.loadingCard(stringResource(R.string.today_loading_activities)),
+                )
             }
 
             model.activities is Section.Hidden && latest != null -> item(key = "latest-activity") {
@@ -650,6 +669,14 @@ private fun DayCards(
 }
 
 /**
+ * One TalkBack node for a skeleton: "Loading sleep" for a card, "Loading today" for the page
+ * (docs/ux-empty-states.md section 2). Its blocks are not read, and nothing is announced when
+ * the card arrives.
+ */
+private fun Modifier.loadingCard(label: String): Modifier =
+    clearAndSetSemantics { contentDescription = label }
+
+/**
  * This section, or hidden when it failed while the whole day is unreachable (the hint card
  * explains).
  */
@@ -664,7 +691,9 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.section(
     content: @Composable (T) -> Unit,
 ) {
     when (section) {
-        Section.Hidden -> Unit
+        // Below the fold a card appears in its fixed slot once loaded; above the fold the
+        // callers draw the card's own skeleton instead.
+        Section.Loading, Section.Hidden -> Unit
         is Section.Failed -> item(key = key) { FailedCard(stringResource(titleRes), onRetry) }
         is Section.Shown -> item(key = key) { content(section.value) }
     }

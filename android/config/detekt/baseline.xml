@@ -13,7 +13,6 @@
     <ID>ComplexCondition:MetricDetailViewModel.kt$MetricDetailViewModel$s.historyLoading || s.dayLoading || quietHistory || quietDay</ID>
     <ID>ComplexCondition:PredictiveBackFrame.kt$controller.active &amp;&amp; id == controller.outgoingId &amp;&amp; seekingOut &amp;&amp; !controller.confirmed</ID>
     <ID>ComplexCondition:SceneSetting.kt$SceneClassifier$lat == null || lon == null || lat.isNaN() || lon.isNaN()</ID>
-    <ID>ComplexCondition:TodayViewModel.kt$TodayViewModel$!refresh &amp;&amp; shown != null &amp;&amp; (snapshot.errors.isNotEmpty() || contextPart is Part.Failed)</ID>
     <ID>ComplexCondition:TrackMap.kt$TrackGeometry.Companion$lat.isNaN() || lon.isNaN() || lat !in -90.0..90.0 || lon !in -180.0..180.0</ID>
     <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenSettings: () -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:ActivityChartsModel.kt$ActivityCharts$private fun buildScope( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, ): ActivityChartsUi?</ID>
@@ -77,7 +76,7 @@
     <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable private fun CaloriesRow( hero: HeroModel, isToday: Boolean, onOpen: (DetailMetric) -&gt; Unit, caption: CaloriesCaption?, spokenReason: String, countUp: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable private fun RingMetric( icon: ImageVector, label: String, unit: String, subLine: String?, value: Int?, goal: Int?, color: Color, description: String, modifier: Modifier = Modifier, missingUnit: String = unit, animateFill: Boolean = false, countUp: Boolean = false, showGoal: Boolean = true, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
-    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build( snapshot: DaySnapshot, context: TodayContext?, zone: ZoneId = ZoneId.systemDefault(), ): TodayModel</ID>
+    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel</ID>
     <ID>CyclomaticComplexMethod:TodayScreen.kt$@Composable private fun DayCards( model: TodayModel, state: TodayUiState, dayState: DayDataState, now: LocalTime, animateFill: Boolean, countUp: Boolean, listState: LazyListState, onOpen: (DetailMetric) -&gt; Unit, onRefresh: () -&gt; Unit, onOpenActivity: (Long) -&gt; Unit, onToday: () -&gt; Unit, updateBanner: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TodayViewModel.kt$TodayViewModel$private fun load(refresh: Boolean, debounce: Boolean = !refresh)</ID>
     <ID>CyclomaticComplexMethod:TodayViewModel.kt$TodayViewModel$private fun startStepsSync(date: LocalDate, activityId: Long, behind: Boolean)</ID>
@@ -115,7 +114,7 @@
     <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
-    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build( snapshot: DaySnapshot, context: TodayContext?, zone: ZoneId = ZoneId.systemDefault(), ): TodayModel</ID>
+    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel</ID>
     <ID>LongMethod:TodayViewModel.kt$TodayViewModel$private fun load(refresh: Boolean, debounce: Boolean = !refresh)</ID>
     <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize( period: TrendsPeriod, current: PeriodSnapshot, previous: PeriodSnapshot?, baselineDays: List&lt;DailySummaryV2&gt;?, today: LocalDate, fitnessAge: FitnessAge? = null, ): TrendsSummary</ID>
     <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>

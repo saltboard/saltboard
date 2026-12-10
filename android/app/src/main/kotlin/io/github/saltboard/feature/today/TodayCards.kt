@@ -1992,111 +1992,149 @@ private fun heroDecoration(surfArt: Boolean): CardDecoration =
 // ---------------------------------------------------------------- skeleton
 
 /**
- * First load without cache (docs/ux-home.md section 7): the final layout with ring tracks in their
- * hues, grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity
- * row, so nothing shifts when the data arrives. The hero mirrors [HeroCard] and [RingMetric] (same
- * paddings, gaps and text line heights through [SkeletonLine]), so the rings sit exactly where the
- * loaded rings will.
+ * The page skeleton while nothing of the day has arrived (docs/ux-home.md section 7): the card
+ * skeletons in the final layout, so nothing shifts when the data arrives.
  */
 @Composable
 internal fun TodaySkeleton(modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap)) {
+        HeroSkeleton()
+        SleepSkeleton()
+        VitalsSkeleton()
+        ActivitiesSkeleton()
+    }
+}
+
+/**
+ * The hero while its parts load: ring tracks in their hues, grey blocks for the numbers and the
+ * calories bar. It mirrors [HeroCard] and [RingMetric] (same paddings, gaps and text line heights
+ * through [SkeletonLine]), so the rings sit exactly where the loaded rings will.
+ */
+@Composable
+internal fun HeroSkeleton(modifier: Modifier = Modifier) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     val series = SaltboardTheme.colors
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap)) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        // Same padding and decoration inset as the loaded hero, but no wave: the heights match.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .cardDecorationInset(
+                    heroDecoration(LocalSurfArt.current),
+                    HeroPadding.calculateBottomPadding(),
+                )
+                .padding(HeroPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
         ) {
-            // Same padding and decoration inset as the loaded hero, but no wave: the heights match.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                val hues = listOf(
+                    series.seriesSteps,
+                    series.seriesIntensity,
+                    series.seriesBattery,
+                )
+                hues.forEach { color ->
+                    Column(
+                        Modifier.weight(1f).padding(SaltboardSpacing.xxs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+                    ) {
+                        val track = series.seriesTrack(
+                            color,
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                        )
+                        RingCanvas(
+                            track,
+                            color,
+                            0f,
+                            RingStroke,
+                            Modifier.widthIn(max = RingSize).fillMaxWidth().aspectRatio(1f),
+                        )
+                        SkeletonLine(block, MaterialTheme.typography.titleSmall, 64.dp)
+                        SkeletonLine(block, MaterialTheme.typography.labelMedium, 48.dp)
+                    }
+                }
+            }
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .cardDecorationInset(
-                        heroDecoration(LocalSurfArt.current),
-                        HeroPadding.calculateBottomPadding(),
-                    )
-                    .padding(HeroPadding),
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
+                Modifier.padding(horizontal = SaltboardSpacing.xxs),
+                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    val hues = listOf(
-                        series.seriesSteps,
-                        series.seriesIntensity,
-                        series.seriesBattery,
-                    )
-                    hues.forEach { color ->
+                Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                    SkeletonLine(block, MaterialTheme.typography.titleLarge, 180.dp)
+                }
+                SkeletonBlock(block, null, 10.dp)
+                SkeletonLine(block, MaterialTheme.typography.labelLarge, 220.dp)
+            }
+        }
+    }
+}
+
+/** The sleep card while its parts load: grey blocks for the title, the duration and the stages. */
+@Composable
+internal fun SleepSkeleton(modifier: Modifier = Modifier) {
+    val block = MaterialTheme.colorScheme.surfaceContainerHighest
+    SaltboardCard(modifier = modifier) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
+        ) {
+            SkeletonBlock(block, 104.dp, 14.dp)
+            SkeletonBlock(block, 190.dp, 30.dp)
+            SkeletonBlock(block, null, 12.dp)
+            SkeletonBlock(block, null, 24.dp)
+        }
+    }
+}
+
+/**
+ * The vitals row while its parts load: three tiles laid out like [VitalsRow] (three in a row, or
+ * 2 + 1 at a large font), so the row keeps its height when the values arrive.
+ */
+@Composable
+internal fun VitalsSkeleton(modifier: Modifier = Modifier) {
+    val block = MaterialTheme.colorScheme.surfaceContainerHighest
+    val tiles = VitalTile.entries
+    val perRow = CompactLayout.gridColumns(tiles.size, windowWidthDp(), currentFontScale())
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        tiles.chunked(perRow).forEach { row ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                repeat(row.size) {
+                    SaltboardCard(modifier = Modifier.weight(1f)) {
                         Column(
-                            Modifier.weight(1f).padding(SaltboardSpacing.xxs),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                            Modifier.padding(SaltboardSpacing.s),
                             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
                         ) {
-                            val track = series.seriesTrack(
-                                color,
-                                MaterialTheme.colorScheme.surfaceContainerHighest,
-                            )
-                            RingCanvas(
-                                track,
-                                color,
-                                0f,
-                                RingStroke,
-                                Modifier.widthIn(max = RingSize).fillMaxWidth().aspectRatio(1f),
-                            )
-                            SkeletonLine(block, MaterialTheme.typography.titleSmall, 64.dp)
-                            SkeletonLine(block, MaterialTheme.typography.labelMedium, 48.dp)
+                            SkeletonLine(block, MaterialTheme.typography.labelMedium, 54.dp)
+                            SkeletonLine(block, MaterialTheme.typography.headlineSmall, 44.dp)
+                            SkeletonLine(block, MaterialTheme.typography.labelMedium, 64.dp)
                         }
                     }
                 }
-                Column(
-                    Modifier.padding(horizontal = SaltboardSpacing.xxs),
-                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-                ) {
-                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                        SkeletonLine(block, MaterialTheme.typography.titleLarge, 180.dp)
-                    }
-                    SkeletonBlock(block, null, 10.dp)
-                    SkeletonLine(block, MaterialTheme.typography.labelLarge, 220.dp)
-                }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        SaltboardCard {
-            Column(
-                Modifier.padding(SaltboardSpacing.cardPadding),
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-            ) {
-                SkeletonBlock(block, 104.dp, 14.dp)
-                SkeletonBlock(block, 190.dp, 30.dp)
-                SkeletonBlock(block, null, 12.dp)
-                SkeletonBlock(block, null, 24.dp)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    }
+}
+
+/** The activities card while its part loads: a title block and one activity row. */
+@Composable
+internal fun ActivitiesSkeleton(modifier: Modifier = Modifier) {
+    val block = MaterialTheme.colorScheme.surfaceContainerHighest
+    SaltboardCard(modifier = modifier) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
         ) {
-            repeat(3) {
-                SaltboardCard(modifier = Modifier.weight(1f)) {
-                    Column(
-                        Modifier.padding(SaltboardSpacing.s),
-                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                    ) {
-                        SkeletonLine(block, MaterialTheme.typography.labelMedium, 54.dp)
-                        SkeletonLine(block, MaterialTheme.typography.headlineSmall, 44.dp)
-                        SkeletonLine(block, MaterialTheme.typography.labelMedium, 64.dp)
-                    }
-                }
-            }
-        }
-        SaltboardCard {
-            Column(
-                Modifier.padding(SaltboardSpacing.cardPadding),
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-            ) {
-                SkeletonBlock(block, 104.dp, 14.dp)
-                SkeletonBlock(block, 190.dp, 30.dp)
-            }
+            SkeletonBlock(block, 104.dp, 14.dp)
+            SkeletonBlock(block, 190.dp, 30.dp)
         }
     }
 }

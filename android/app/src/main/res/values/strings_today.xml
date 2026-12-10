@@ -13,6 +13,10 @@
     <string name="today_part_failed">Couldn\'t load %1$s</string>
     <string name="today_loading">Loading today</string>
     <string name="today_loading_day">Loading this day</string>
+    <string name="today_loading_hero">Loading steps, intensity and Body Battery</string>
+    <string name="today_loading_sleep">Loading sleep</string>
+    <string name="today_loading_vitals">Loading resting heart rate, HRV and stress</string>
+    <string name="today_loading_activities">Loading activities</string>
     <string name="today_disclaimer">Saltboard shows trends from your Garmin device, not medical advice. If you feel unwell, talk to a doctor.</string>
 
     <!-- Units -->
