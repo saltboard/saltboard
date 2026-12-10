@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.fakeTokens
 import java.time.Instant
@@ -18,18 +19,23 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * A day Garmin has no fitness age for answers 404 (architecture.md §3 "No data"): it is cached as
- * no data under the usual data-age rules, so a settled day is never asked again and the Snapshot
- * peek finds it (the Fitness card draws from the cache). Real repository, executor and OkHttp
- * clients over a fake transport that answers 404 to every fitness-age request.
+ * no data under the usual data-age rules, so a settled day is never asked again, today's answer is
+ * asked again once it is stale, and the Snapshot peek finds both (the Fitness card draws from the
+ * cache). Any other error still fails and is not cached. Real repository, executor and OkHttp
+ * clients over a fake transport that answers [status] to every request.
  */
 class FitnessAgeCacheTest {
     private val today = LocalDate.parse("2026-12-05")
     private var clock = Instant.parse("2026-12-05T10:00:00Z").toEpochMilli()
     private var requests = 0
+
+    /** What the fake Garmin answers, with an empty body. */
+    private var status = 404
 
     private fun repository(): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -41,8 +47,8 @@ class FitnessAgeCacheTest {
                 Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
-                    .code(404)
-                    .message("HTTP 404")
+                    .code(status)
+                    .message("HTTP $status")
                     .body("".toResponseBody())
                     .build()
             }
@@ -71,17 +77,35 @@ class FitnessAgeCacheTest {
         assertNull(repo.fitnessAge(today))
         assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
-        // An hour later the window's start day is settled: never asked again.
-        clock += 60 * 60_000L
+        // The window's start day is settled: never asked again.
         assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
-        // The cache-only peek finds both days (today's stale one included), no request.
+        // Six minutes later today's "no data" is stale: the peek still finds it (no request) ...
+        clock += 6 * 60_000L
         val peeked = repo.cachedOnly {
             repo.fitnessAge(today)
             repo.fitnessAge(start)
             true
         }
         assertEquals(true, peeked)
+        assertEquals(2, requests)
+        // ... and the next load asks Garmin again; the settled day still is not.
+        assertNull(repo.fitnessAge(today))
+        assertNull(repo.fitnessAge(start))
+        assertEquals(3, requests)
+    }
+
+    @Test
+    fun anotherErrorStillFailsAndIsNotCached() = runBlocking {
+        val repo = repository()
+        status = 500
+        val start = today.minusDays(SnapshotWindow.MONTHS.baselineDays.toLong())
+        assertTrue(runCatching { repo.fitnessAge(start) }.exceptionOrNull() is GarminException.Http)
+        assertEquals(1, requests)
+        assertNull(repo.cachedOnly { repo.fitnessAge(start) })
+        // Garmin answers 404 now: asked again, then cached as no data.
+        status = 404
+        assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
     }
 }

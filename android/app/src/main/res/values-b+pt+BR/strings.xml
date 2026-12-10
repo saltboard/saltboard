@@ -18,6 +18,7 @@
     <string name="action_back">Voltar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_retry">Tentar de novo</string>
+    <string name="card_failed">Não foi possível carregar %1$s</string>
 
     <string name="error_offline">Sem conexão · mostrando dados salvos</string>
     <string name="error_offline_no_data">Você está sem conexão. Conecte-se à internet e tente de novo.</string>

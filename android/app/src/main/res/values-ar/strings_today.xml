@@ -12,7 +12,6 @@
     <string name="today_go_to_today_long">الانتقال إلى اليوم</string>
 
     <!-- States -->
-    <string name="today_part_failed">تعذّر تحميل %1$s</string>
     <string name="today_loading">جارٍ تحميل اليوم</string>
     <string name="today_loading_day">جارٍ تحميل هذا اليوم</string>
     <string name="today_loading_hero">جارٍ تحميل الخطوات والشدة وBody Battery</string>

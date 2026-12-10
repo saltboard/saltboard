@@ -19,6 +19,7 @@
     <string name="action_back">Wstecz</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_retry">Ponów</string>
+    <string name="card_failed">Nie udało się wczytać: %1$s</string>
 
     <!-- Errors -->
     <string name="error_offline">Offline · zapisane dane</string>

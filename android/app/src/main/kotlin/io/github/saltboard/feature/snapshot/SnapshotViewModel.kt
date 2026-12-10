@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,6 +92,9 @@ class SnapshotViewModel(
     private var weightJob: Job? = null
     private var backfillJob: Job? = null
 
+    /** Inline Retries of single cards; a new load replaces them. */
+    private val retryJobs = mutableListOf<Job>()
+
     /** Only a visible tab back-fills (§D.6.5); a hidden one keeps what it has. */
     private var visible = true
 
@@ -159,6 +163,29 @@ class SnapshotViewModel(
     /** Pull-to-refresh: the current chunks only (settled ones come from the cache). */
     fun refresh() = load(refresh = true)
 
+    /**
+     * The inline Retry of a [card] whose load failed with nothing cached: reloads only that card
+     * (its skeleton meanwhile); the others stay as they are.
+     */
+    fun retry(card: SnapshotCardKind) {
+        val (window, showWeight) = settings ?: return
+        if (dataWindow != window) return
+        if (card == SnapshotCardKind.WEIGHT) {
+            if (!showWeight) return
+            weight = null
+            rebuild()
+            loadWeight(window, refresh = false, peek = false)
+            return
+        }
+        data = when (card) {
+            SnapshotCardKind.FITNESS -> data.copy(fitness = null)
+            SnapshotCardKind.SLEEP -> data.copy(sleep = null)
+            else -> data.copy(recovery = null)
+        }
+        rebuild()
+        retryJobs += viewModelScope.launch { loadCard(card, window, refresh = false) }
+    }
+
     fun onVisible() {
         visible = true
         startBackfill()
@@ -173,15 +200,28 @@ class SnapshotViewModel(
         val (window, showWeight) = settings ?: return
         loadJob?.cancel()
         backfillJob?.cancel()
+        retryJobs.forEach { it.cancel() }
+        retryJobs.clear()
         cardsLoaded = false
         _state.update { it.copy(window = window, isRefreshing = refresh, error = null) }
         loadJob = viewModelScope.launch {
-            if (dataWindow != window) showCached(window, showWeight)
+            val peeked = dataWindow != window
+            if (peeked) showCached(window, showWeight)
             // "Show weight" off hides the card everywhere: no weight request, no search.
-            if (showWeight) loadWeight(window, refresh)
-            val errors = loadCards(window, refresh)
+            if (showWeight) loadWeight(window, refresh, peek = !peeked)
+            val errors = coroutineScope {
+                val cards = listOf(
+                    SnapshotCardKind.FITNESS,
+                    SnapshotCardKind.SLEEP,
+                    SnapshotCardKind.RECOVERY,
+                )
+                cards.map { async { loadCard(it, window, refresh) } }.awaitAll().flatten()
+            }
             cardsLoaded = true
-            _state.update { it.copy(isRefreshing = false, error = errors.firstOrNull()) }
+            // A pull-to-refresh reports a failure (the Weight card's may be reported already).
+            _state.update {
+                it.copy(isRefreshing = false, error = it.error ?: errors.firstOrNull())
+            }
             startBackfill()
         }
     }
@@ -204,57 +244,66 @@ class SnapshotViewModel(
     }
 
     /**
-     * The Fitness, Sleep and Recovery cards of [window], each drawn as soon as its own sources
-     * answer; a failed part keeps the value shown. Returns the errors to report: on a
-     * pull-to-refresh every failed part, otherwise only those with nothing shown for them.
+     * The Fitness, Sleep or Recovery [card] of [window], drawn as soon as its own sources answer; a
+     * failed part keeps the value shown, and with nothing shown the card shows its own failure.
+     * An answer for a window no longer shown is dropped. Returns the errors to report: every
+     * failed part on a pull-to-refresh, none on an automatic load (the card shows them).
      */
-    private suspend fun loadCards(
+    private suspend fun loadCard(
+        card: SnapshotCardKind,
         window: SnapshotWindow,
         refresh: Boolean,
-    ): List<GarminException> = coroutineScope {
-        val fitness = async {
-            val loaded = snapshots.fitness(window, refresh)
-            val shown = loaded.keeping(data.fitness)
-            data = data.copy(fitness = shown)
-            rebuild()
-            (if (refresh) loaded else shown).errors
+    ): List<GarminException> {
+        val errors = when (card) {
+            SnapshotCardKind.FITNESS -> {
+                val loaded = snapshots.fitness(window, refresh)
+                if (dataWindow != window) return emptyList()
+                data = data.copy(fitness = loaded.keeping(data.fitness))
+                loaded.errors
+            }
+
+            SnapshotCardKind.SLEEP -> {
+                val loaded = snapshots.sleep(window, refresh)
+                if (dataWindow != window) return emptyList()
+                data = data.copy(sleep = loaded.orShown(data.sleep))
+                listOfNotNull(loaded.errorOrNull)
+            }
+
+            else -> {
+                val loaded = snapshots.recovery(window, refresh)
+                if (dataWindow != window) return emptyList()
+                data = data.copy(recovery = loaded.keeping(data.recovery))
+                loaded.errors
+            }
         }
-        val sleep = async {
-            val loaded = snapshots.sleep(window, refresh)
-            val shown = loaded.orShown(data.sleep)
-            data = data.copy(sleep = shown)
-            rebuild()
-            listOfNotNull((if (refresh) loaded else shown).errorOrNull)
-        }
-        val recovery = async {
-            val loaded = snapshots.recovery(window, refresh)
-            val shown = loaded.keeping(data.recovery)
-            data = data.copy(recovery = shown)
-            rebuild()
-            (if (refresh) loaded else shown).errors
-        }
-        fitness.await() + sleep.await() + recovery.await()
+        rebuild()
+        return if (refresh) errors else emptyList()
     }
 
     /**
-     * The Weight card of [window] on its own: its cached answer at once (when it has none yet),
-     * then the repository's, each drawn when it arrives. A failed load keeps the card shown, so it
-     * never falls back to its skeleton or to "couldn't load" over a cached weigh-in.
+     * The Weight card of [window] on its own: with [peek], its cached answer at once (when it has
+     * none yet), then the repository's, each drawn when it arrives. A failed load keeps the card
+     * shown, so it never falls back to its skeleton or to "couldn't load" over a cached weigh-in;
+     * a pull-to-refresh reports the failure.
      */
-    private fun loadWeight(window: SnapshotWindow, refresh: Boolean) {
+    private fun loadWeight(window: SnapshotWindow, refresh: Boolean, peek: Boolean = true) {
         weightJob?.cancel()
         if (weightWindow != window) {
             weight = null
             weightWindow = window
         }
         weightJob = viewModelScope.launch {
-            if (!refresh && weight == null) {
+            if (peek && !refresh && weight == null) {
                 snapshots.cachedWeight(window)?.let {
                     weight = it
                     rebuild()
                 }
             }
-            weight = snapshots.weight(window, refresh).keeping(weight)
+            val loaded = snapshots.weight(window, refresh)
+            if (weightWindow != window) return@launch
+            val error = loaded.error
+            if (refresh && error != null) _state.update { it.copy(error = it.error ?: error) }
+            weight = loaded.keeping(weight)
             rebuild()
         }
     }

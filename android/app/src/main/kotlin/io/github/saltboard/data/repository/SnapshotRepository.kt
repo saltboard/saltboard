@@ -59,10 +59,6 @@ data class SnapshotRecovery(
     }
 }
 
-/** This part, or [shown] when this one failed and [shown] holds a value: a reload never blanks. */
-fun <T> Part<T>.orShown(shown: Part<T>?): Part<T> =
-    if (this is Part.Failed && shown is Part.Loaded) shown else this
-
 /**
  * Older days the back-fill adds for the 12-point charts (docs/ux-snapshot-tab.md §1.5), one
  * source per back-fill step, so each card's chart grows on its own. Days the cards already have
@@ -108,8 +104,12 @@ data class SnapshotData(
  * weigh-in (null when it was not needed).
  */
 data class SnapshotWeight(val history: Part<WeightHistory>, val older: WeighInLookup? = null) {
+    /** Why the weigh-ins or the backwards search failed; null when both answered. */
+    val error: GarminException?
+        get() = history.errorOrNull ?: (older as? WeighInLookup.Failed)?.error
+
     /** The weigh-ins or the backwards search failed. */
-    val failed: Boolean get() = history is Part.Failed || older is WeighInLookup.Failed
+    val failed: Boolean get() = error != null
 
     /** This answer, or [shown] when this one failed and [shown] did not: a reload never blanks. */
     fun keeping(shown: SnapshotWeight?): SnapshotWeight =

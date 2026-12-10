@@ -7,7 +7,6 @@
 <resources>
     <string name="chart_goal">目標</string>
     <string name="today_go_to_today_long">轉到今天</string>
-    <string name="today_part_failed">無法載入%1$s</string>
     <string name="today_loading">正在載入今天的資料</string>
     <string name="today_loading_day">正在載入這一天的資料</string>
     <string name="today_loading_hero">正在載入步數、強度和身體能量指數</string>

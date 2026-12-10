@@ -519,9 +519,10 @@ Week/Month), because mobile data costs the user money.
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
    from the cache on its own, so the peek shows every cached part, and only a part missing from the cache
    shows its own placeholder (§3 "Per-card loading"); a fitness age Garmin has none for (404) is cached as no
-   data (§3 "No data"), so it never holds a card back. The pager draws the pages during the swipe and the swiped-to page starts with that content, not
-   Loading; a page not in memory reads the cache before the 300 ms debounce. Stale cached data is shown at once
-   and refreshed behind the wavy bar; fresh data shows no indicator.
+   data (§3 "No data"), so it never holds a card back. The pager draws the pages during the swipe and the
+   swiped-to page starts with that content, not Loading; a page not in memory reads the cache before the
+   300 ms debounce. Stale cached data is shown at once and refreshed behind the wavy bar; fresh data shows no
+   indicator.
 10. **Privacy.** Prefetch fetches only the user's own data from the Garmin host; nothing new leaves the device.
 
 ### 10.3 Shape (Android)

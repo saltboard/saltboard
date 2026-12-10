@@ -578,7 +578,7 @@ class SnapshotAggregationTest {
     }
 
     @Test
-    fun aFailedPartIsNeverNeverEstimatedAndShowsNoOlderDaysAlone() {
+    fun aFailedPartIsAFailedCardNeverNeverEstimatedOrOlderDaysAlone() {
         val offline = Part.Failed(GarminException.Network(IOException("offline")))
         val older = SnapshotHistory(sleep = listOf(sleepNight(today.minusDays(200))))
         val data = SnapshotData(
@@ -588,10 +588,11 @@ class SnapshotAggregationTest {
         )
         val model =
             SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)
-        // A failed VO2max request is not "Garmin has never estimated VO2max": the card is hidden.
-        assertEquals(CardLoad.Ready(null), model.fitness)
-        // Back-filled nights alone would call the recent window empty: hidden too.
-        assertEquals(CardLoad.Ready(null), model.sleep)
+        // A failed VO2max request is not "Garmin has never estimated VO2max": the card failed
+        // (its inline Retry).
+        assertEquals(CardLoad.Failed(offline.error), model.fitness)
+        // Back-filled nights alone would call the recent window empty: failed too.
+        assertEquals(CardLoad.Failed(offline.error), model.sleep)
     }
 
     @Test

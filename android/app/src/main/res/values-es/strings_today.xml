@@ -8,7 +8,6 @@
 
     <string name="today_go_to_today_long">Ir a hoy</string>
 
-    <string name="today_part_failed">No se pudo cargar %1$s</string>
     <string name="today_loading">Cargando hoy</string>
     <string name="today_loading_day">Cargando este día</string>
     <string name="today_loading_hero">Cargando pasos, intensidad y Body Battery</string>

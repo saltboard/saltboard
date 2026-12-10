@@ -151,15 +151,36 @@ fun SnapshotScreen(
                     val model = state.model
                     if (model == null || model.allLoading) {
                         // Every card is loading: one TalkBack node for the screen.
-                        item(key = "loading") { SnapshotLoading(state.showWeight) }
+                        item(key = "loading") {
+                            SnapshotLoading(state.window, state.showWeight, today)
+                        }
                     } else {
-                        item(key = "fitness") { SnapshotFitnessCard(model, today, open) }
-                        item(key = "sleep") { SnapshotSleepCard(model, today, open) }
+                        val retry = { card: SnapshotCardKind -> viewModel.retry(card) }
+                        item(key = "fitness") {
+                            SnapshotFitnessCard(model, today, open) {
+                                retry(SnapshotCardKind.FITNESS)
+                            }
+                        }
+                        item(key = "sleep") {
+                            SnapshotSleepCard(model, today, open) { retry(SnapshotCardKind.SLEEP) }
+                        }
                         item(key = "recovery") {
-                            SnapshotRecoveryCard(model, today, open) { showInfo = true }
+                            SnapshotRecoveryCard(
+                                model,
+                                today,
+                                open,
+                                onInfo = { showInfo = true },
+                                onRetry = { retry(SnapshotCardKind.RECOVERY) },
+                            )
                         }
                         item(key = "weight") {
-                            SnapshotWeightCard(model, today, open) { openGarminConnectApp(context) }
+                            SnapshotWeightCard(
+                                model,
+                                today,
+                                open,
+                                onAddWeighIn = { openGarminConnectApp(context) },
+                                onRetry = { retry(SnapshotCardKind.WEIGHT) },
+                            )
                         }
                         item(key = "footer") {
                             Text(
@@ -185,16 +206,17 @@ fun SnapshotScreen(
  * (docs/ux-empty-states.md §2); then each loading card is its own node.
  */
 @Composable
-private fun SnapshotLoading(showWeight: Boolean) {
+internal fun SnapshotLoading(window: SnapshotWindow, showWeight: Boolean, today: LocalDate) {
     val loading = stringResource(R.string.snapshot_loading)
+    val model = SnapshotSamples.loading(window, showWeight)
     Column(
         Modifier.clearAndSetSemantics { contentDescription = loading },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
-        FitnessCardSkeleton()
-        SleepCardSkeleton()
-        RecoveryCardSkeleton()
-        if (showWeight) WeightCardSkeleton()
+        SnapshotFitnessCard(model, today, null) {}
+        SnapshotSleepCard(model, today, null) {}
+        SnapshotRecoveryCard(model, today, null, onInfo = {}, onRetry = {})
+        SnapshotWeightCard(model, today, null, onAddWeighIn = {}, onRetry = {})
     }
 }
 

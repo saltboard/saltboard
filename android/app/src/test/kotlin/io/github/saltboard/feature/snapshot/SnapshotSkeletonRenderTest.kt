@@ -7,17 +7,28 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
-import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,18 +37,17 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Each Snapshot card's skeleton has the height of the card it stands for (docs/ux-empty-states.md
- * §2, no layout jump when the card arrives): the real cards are rendered with synthetic models in
- * the layout the skeletons draw (Fitness: VO2max with its last change and estimate beside the
- * fitness age; Sleep: a full window; Recovery: resting HR with a direction beside HRV with its
- * status; Weight: out of date with body fat and the hint) and measured against their skeletons.
- * Each loading card is one TalkBack node.
+ * Each Snapshot card's skeleton has the height of the card it stands for (docs/ux-snapshot-tab.md
+ * §1.5, no layout jump when the card arrives): the real card drawn with the typical
+ * [SnapshotSamples] values is measured against its skeleton on a 360 dp phone at 100 % and 200 %
+ * font (where lines wrap and half tiles stack) and at 600 dp. Each loading card is one TalkBack
+ * node; while every card loads, one screen node replaces them.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [35],
-    qualifiers = "w600dp-h2400dp-mdpi",
+    qualifiers = "w600dp-h3000dp-mdpi",
     application = android.app.Application::class,
 )
 class SnapshotSkeletonRenderTest {
@@ -45,10 +55,7 @@ class SnapshotSkeletonRenderTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val today = LocalDate.parse("2026-03-15")
-    private val chart = ChartSeries(
-        (0L..11L).map { ChartPoint(today.withDayOfMonth(1).minusMonths(11 - it), 50.0 + it) },
-        band = 48.0..52.0,
-    )
+    private val window = SnapshotWindow.MONTHS
 
     private fun model(
         fitness: CardLoad<FitnessRow> = CardLoad.Loading,
@@ -56,7 +63,7 @@ class SnapshotSkeletonRenderTest {
         recovery: CardLoad<RecoveryRow> = CardLoad.Loading,
         weight: WeightCard? = null,
     ) = SnapshotModel(
-        window = SnapshotWindow.MONTHS,
+        window = window,
         fitness = fitness,
         sleep = sleep,
         recovery = recovery,
@@ -65,124 +72,117 @@ class SnapshotSkeletonRenderTest {
         chartSpan = ChartSpan.MONTHS_12,
     )
 
-    private val fitness = FitnessRow(
-        vo2 = Vo2MaxTile(
-            latest = 48,
-            latestDate = today.minusDays(3),
-            fromRun = true,
-            step = Vo2Step(47, 48, today.minusDays(20)),
-            unchangedSince = null,
-            stale = false,
-            direction = null,
-            directionSince = today.minusDays(90),
-            chart = chart,
-        ),
-        vo2Never = false,
-        fitnessAge = FitnessAgeTile(
-            age = 35,
-            startAge = 36,
-            startDate = today.minusDays(90),
-            actualAge = 41,
-        ),
+    /** One card: the real one with the sample values, its skeleton and its TalkBack label. */
+    private class Case(
+        val loading: String,
+        val real: @Composable () -> Unit,
+        val skeleton: @Composable () -> Unit,
     )
 
-    private val sleep = SleepCard(
-        validity = Validity(28, 20, ValidityState.OK),
-        meanSeconds = 7 * 3600.0,
-        direction = Direction(DirectionKind.UP, 25 * 60.0),
-        nights = 28,
-        longNights = 17,
-        scoreMean = 80.0,
-        scoreDirection = Direction(DirectionKind.SAME, 1.0),
-        timing = SleepTiming(LocalTime.of(23, 10), LocalTime.of(6, 40), 20),
-        hotSeasonNote = false,
-        chart = chart,
-    )
-
-    private val recovery = RecoveryRow(
-        restingHr = RestingHrTile(
-            validity = Validity(28, 20, ValidityState.OK),
-            meanBpm = 52.0,
-            direction = Direction(DirectionKind.UP, 4.0, today.minusDays(9)),
-            hotSeasonNote = false,
-            chart = chart,
+    private val cases = listOf(
+        Case(
+            "Loading fitness",
+            real = {
+                val row = SnapshotSamples.fitness(window, today)
+                SnapshotFitnessCard(model(fitness = CardLoad.Ready(row)), today, null) {}
+            },
+            skeleton = { SnapshotFitnessCard(model(), today, null) {} },
         ),
-        hrv = HrvTile(
-            weeklyAvg = 50,
-            status = "BALANCED",
-            statusSince = today.minusDays(40),
-            statusDays = 25,
-            windowDays = 30,
-            chart = chart,
+        Case(
+            "Loading sleep",
+            real = {
+                val card = SnapshotSamples.sleep(window, today)
+                SnapshotSleepCard(model(sleep = CardLoad.Ready(card)), today, null) {}
+            },
+            skeleton = { SnapshotSleepCard(model(), today, null) {} },
+        ),
+        Case(
+            "Loading recovery",
+            real = {
+                val row = SnapshotSamples.recovery(window, today)
+                SnapshotRecoveryCard(model(recovery = CardLoad.Ready(row)), today, null, {}, {})
+            },
+            skeleton = { SnapshotRecoveryCard(model(), today, null, {}, {}) },
+        ),
+        Case(
+            "Loading weight",
+            real = {
+                val card = SnapshotSamples.weight(today)
+                SnapshotWeightCard(model(weight = card), today, null, {}, {})
+            },
+            skeleton = {
+                val loading = WeightCard(null, null, WeightState.Loading, emptyList())
+                SnapshotWeightCard(model(weight = loading), today, null, {}, {})
+            },
         ),
     )
 
-    private val weight = WeightCard(
-        latest = WeighIn(today.minusDays(40), 80.4),
-        bodyFatPercent = 25.1,
-        state = WeightState.OutOfDate,
-        points = emptyList(),
-    )
+    @Test
+    fun skeletonsHaveTheCardsHeightOnAPhone() = assertSameHeights(widthDp = 360, fontScale = 1f)
 
     @Test
-    fun theFitnessSkeletonHasTheCardsHeight() = assertSameHeight(
-        real = { SnapshotFitnessCard(model(fitness = CardLoad.Ready(fitness)), today, null) },
-        skeleton = { SnapshotFitnessCard(model(), today, null) },
-        loading = "Loading fitness",
-    )
+    fun skeletonsHaveTheCardsHeightAt200PercentFont() =
+        assertSameHeights(widthDp = 360, fontScale = 2f)
 
     @Test
-    fun theSleepSkeletonHasTheCardsHeight() = assertSameHeight(
-        real = { SnapshotSleepCard(model(sleep = CardLoad.Ready(sleep)), today, null) },
-        skeleton = { SnapshotSleepCard(model(), today, null) },
-        loading = "Loading sleep",
-    )
+    fun skeletonsHaveTheCardsHeightOnAWideScreen() =
+        assertSameHeights(widthDp = 600, fontScale = 1f)
 
     @Test
-    fun theRecoverySkeletonHasTheCardsHeight() = assertSameHeight(
-        real = {
-            SnapshotRecoveryCard(model(recovery = CardLoad.Ready(recovery)), today, null) {}
-        },
-        skeleton = { SnapshotRecoveryCard(model(), today, null) {} },
-        loading = "Loading recovery",
-    )
+    fun everyCardLoadingIsOneScreenNode() {
+        render(widthDp = 360, fontScale = 1f) { SnapshotLoading(window, true, today) }
+        compose.onNodeWithContentDescription("Loading snapshot").assertExists()
+        compose.onNodeWithContentDescription("Loading sleep").assertDoesNotExist()
+    }
 
-    @Test
-    fun theWeightSkeletonHasTheOutOfDateCardsHeight() = assertSameHeight(
-        real = { SnapshotWeightCard(model(weight = weight), today, null) {} },
-        skeleton = {
-            val loading = WeightCard(null, null, WeightState.Loading, emptyList())
-            SnapshotWeightCard(model(weight = loading), today, null) {}
-        },
-        loading = "Loading weight",
-    )
+    /** Every card in [cases] against its skeleton in a window [widthDp] wide at [fontScale]. */
+    private fun assertSameHeights(widthDp: Int, fontScale: Float) {
+        var case by mutableStateOf(cases.first())
+        render(widthDp, fontScale) {
+            Column(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().testTag(REAL)) { case.real() }
+                Box(Modifier.fillMaxWidth().testTag(SKELETON)) { case.skeleton() }
+            }
+        }
+        cases.forEach { next ->
+            compose.runOnIdle { case = next }
+            compose.waitForIdle()
+            val real = height(REAL)
+            val skeleton = height(SKELETON)
+            val what = "${next.loading} at $widthDp dp, ${fontScale}x: card $real, skeleton $skeleton"
+            assertTrue(what, real > 0f)
+            assertEquals(what, real, skeleton, 1f)
+            compose.onNodeWithContentDescription(next.loading).assertExists()
+        }
+    }
 
-    /** Renders [real] above [skeleton] at the window's width and compares their heights. */
-    private fun assertSameHeight(
-        real: @Composable () -> Unit,
-        skeleton: @Composable () -> Unit,
-        loading: String,
-    ) {
+    /** [content] in a window [widthDp] wide (mdpi: 1 px = 1 dp) at [fontScale]. */
+    private fun render(widthDp: Int, fontScale: Float, content: @Composable () -> Unit) {
         compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                Column(Modifier.fillMaxWidth()) {
-                    Box(Modifier.fillMaxWidth().testTag(REAL)) { real() }
-                    Box(Modifier.fillMaxWidth().testTag(SKELETON)) { skeleton() }
+            CompositionLocalProvider(
+                LocalWindowInfo provides FixedWindow(IntSize(widthDp, HEIGHT_DP)),
+                LocalDensity provides Density(1f, fontScale),
+            ) {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    Box(Modifier.width(widthDp.dp)) { content() }
                 }
             }
         }
         compose.waitForIdle()
-        val realHeight = height(REAL)
-        val skeletonHeight = height(SKELETON)
-        assertEquals(loading, realHeight, skeletonHeight, 1f)
-        compose.onNodeWithContentDescription(loading).assertExists()
     }
 
     private fun height(tag: String): Float =
         compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height
 
+    /** A window of a fixed size: the width [io.github.saltboard.core.ui.windowWidthDp] reads. */
+    private class FixedWindow(private val size: IntSize) : WindowInfo {
+        override val isWindowFocused: Boolean = true
+        override val containerSize: IntSize get() = size
+    }
+
     private companion object {
         const val REAL = "real"
         const val SKELETON = "skeleton"
+        const val HEIGHT_DP = 3000
     }
 }

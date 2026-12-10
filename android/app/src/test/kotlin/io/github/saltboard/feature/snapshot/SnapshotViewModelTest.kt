@@ -169,6 +169,14 @@ class SnapshotViewModelTest {
         snapshots.weight(window)
     }
 
+    private val SnapshotModel.failedCards: List<String>
+        get() = listOfNotNull(
+            "fitness".takeIf { fitness is CardLoad.Failed },
+            "sleep".takeIf { sleep is CardLoad.Failed },
+            "recovery".takeIf { recovery is CardLoad.Failed },
+            "weight".takeIf { weight?.state == WeightState.Failed },
+        )
+
     private val SnapshotModel.loadingCards: List<String>
         get() = listOfNotNull(
             "fitness".takeIf { fitness == CardLoad.Loading },
@@ -273,6 +281,39 @@ class SnapshotViewModelTest {
         assertEquals(SnapshotWindow.WEEKS, model.window)
         assertNotNull(model.sleep.cardOrNull)
         assertEquals(listOf("fitness", "recovery", "weight"), model.loadingCards)
+        // The Months requests still waiting answer now: they never land in the Weeks cards.
+        repo.release()
+        advanceUntilIdle()
+        val weeks = vm.state.value.model!!
+        assertEquals(SnapshotWindow.WEEKS, weeks.window)
+        assertTrue(weeks.loadingCards.isEmpty())
+        // Weeks counts 7 nights (Months 30).
+        assertEquals(SnapshotWindow.WEEKS.recentDays, weeks.sleep.cardOrNull!!.nights)
+        assertEquals(SnapshotWindow.WEEKS.recentDays, weeks.recovery.cardOrNull!!.hrv!!.windowDays)
+        vm.finish()
+    }
+
+    @Test
+    fun aWindowSwitchReloadThatFailsKeepsTheCachedCardsWithoutAnError() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        SnapshotWindow.entries.forEach { warm(repo, it) }
+        val window = MutableStateFlow(SnapshotWindow.MONTHS)
+        val vm = viewModel(repo, window = window)
+        advanceUntilIdle()
+        // Garmin fails every request from now on; the Weeks cards are cached.
+        repo.failing = { GarminException.Http(500, it) }
+        window.value = SnapshotWindow.WEEKS
+        advanceUntilIdle()
+        val state = vm.state.value
+        val model = state.model!!
+        assertEquals(SnapshotWindow.WEEKS, model.window)
+        assertTrue(model.loadingCards.isEmpty())
+        assertTrue(model.failedCards.isEmpty())
+        assertNotNull(model.sleep.cardOrNull)
+        assertEquals(80.2, model.weight!!.latest!!.kg, 1e-9)
+        // An automatic load reports nothing: the cards show what they have.
+        assertNull(state.error)
         vm.finish()
     }
 
@@ -297,15 +338,64 @@ class SnapshotViewModelTest {
     }
 
     @Test
-    fun aFailedPartWithNothingCachedHidesOnlyItsCard() = runTest(dispatcher) {
+    fun aFailedCardWithNothingCachedShowsItsFailureAndRetriesOnItsOwn() = runTest(dispatcher) {
         val repo = GatedRepo()
         val error = GarminException.Http(500, "hrv")
         repo.failing = { if (it == "hrv" || it == "days") error else null }
         val vm = viewModel(repo)
         advanceUntilIdle()
+        val failed = vm.state.value
+        assertEquals(CardLoad.Failed(error), failed.model!!.recovery)
+        assertEquals(listOf("recovery"), failed.model.failedCards)
+        assertNotNull(failed.model.sleep.cardOrNull)
+        // The card says it failed; no snackbar on an automatic load.
+        assertNull(failed.error)
+        // Retry: only the Recovery card reloads (its skeleton meanwhile).
+        repo.failing = { null }
+        repo.holds = { name, _ -> name == "hrv" }
+        val before = repo.fake.network.size
+        vm.retry(SnapshotCardKind.RECOVERY)
+        advanceUntilIdle()
+        assertEquals(CardLoad.Loading, vm.state.value.model!!.recovery)
+        repo.release()
+        advanceUntilIdle()
+        val retried = vm.state.value.model!!
+        assertNotNull(retried.recovery.cardOrNull)
+        assertTrue(retried.failedCards.isEmpty())
+        val sent = repo.fake.network.drop(before)
+        assertTrue(sent.toString(), sent.isNotEmpty())
+        val recoveryOnly = sent.all { it.startsWith("hrvs/") || it.startsWith("summaries/") }
+        assertTrue(sent.toString(), recoveryOnly)
+        vm.finish()
+    }
+
+    @Test
+    fun aFailedWeightCardRetriesOnItsOwn() = runTest(dispatcher) {
+        val fake = FakeGarminRepository()
+        fake.weightError = GarminException.Network(IOException("offline"))
+        val vm = viewModel(fake)
+        advanceUntilIdle()
+        assertEquals(WeightState.Failed, vm.state.value.model!!.weight!!.state)
+        fake.weightError = null
+        fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        vm.retry(SnapshotCardKind.WEIGHT)
+        advanceUntilIdle()
+        assertEquals(80.2, vm.state.value.model!!.weight!!.latest!!.kg, 1e-9)
+        vm.finish()
+    }
+
+    @Test
+    fun aFailedWeightReloadOnPullKeepsTheCardAndReportsTheError() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val error = GarminException.Http(500, "weight")
+        repo.failing = { if (it == "weight") error else null }
+        vm.refresh()
+        advanceUntilIdle()
         val state = vm.state.value
-        assertEquals(CardLoad.Ready(null), state.model!!.recovery)
-        assertNotNull(state.model.sleep.cardOrNull)
+        assertEquals(80.2, state.model!!.weight!!.latest!!.kg, 1e-9)
         assertEquals(error, state.error)
         vm.finish()
     }
@@ -331,7 +421,7 @@ class SnapshotViewModelTest {
     }
 
     @Test
-    fun aDayWithoutAFitnessAgeStillDrawsTheFitnessCard() = runTest(dispatcher) {
+    fun aFailedFitnessAgeStillDrawsTheFitnessCard() = runTest(dispatcher) {
         val repo = GatedRepo()
         repo.failing = { if (it == "fitnessage") GarminException.Http(500, "fitnessage") else null }
         val vm = viewModel(repo)

@@ -5,6 +5,7 @@ package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.CompositionChange
 import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -210,17 +211,22 @@ data class WeightCard(
     val outOfDate: Boolean get() = state == WeightState.OutOfDate
 }
 
+/** The Snapshot cards that load, fail and retry on their own. */
+enum class SnapshotCardKind { FITNESS, SLEEP, RECOVERY, WEIGHT }
+
 /**
  * A Snapshot card's load (android/docs/architecture.md §3 "Per-card loading"): [Loading] until its
- * own sources first answer (its skeleton), then [Ready]; a null [Ready.card] is hidden (no data,
- * or its load failed with nothing cached).
+ * own sources first answer (its skeleton), then [Ready] (a null [Ready.card] is hidden: no data),
+ * or [Failed] when a source failed and nothing is left to show (its inline Retry).
  */
 sealed interface CardLoad<out T> {
     data object Loading : CardLoad<Nothing>
 
     data class Ready<T>(val card: T?) : CardLoad<T>
 
-    /** The card to draw; null while it loads or when it is hidden. */
+    data class Failed(val error: GarminException) : CardLoad<Nothing>
+
+    /** The card to draw; null while it loads, when it is hidden or failed. */
     val cardOrNull: T? get() = (this as? Ready<T>)?.card
 }
 
