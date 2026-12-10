@@ -104,20 +104,19 @@ class DiskResponseCache(
         CachedResponse(text.takeIf { it != NO_DATA }, file.lastModified())
     }
 
-    override suspend fun put(key: String, body: String?, nowMillis: Long) =
-        withContext(io) {
-            dir.mkdirs()
-            val file = fileFor(key)
-            // A temp file of its own per write: two writers never share one.
-            val tmp = File.createTempFile(file.name, ".tmp", dir)
-            tmp.writeText(body ?: NO_DATA)
-            tmp.setLastModified(nowMillis)
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                tmp.renameTo(file)
-            }
-            Unit
+    override suspend fun put(key: String, body: String?, nowMillis: Long) = withContext(io) {
+        dir.mkdirs()
+        val file = fileFor(key)
+        // A temp file of its own per write: two writers never share one.
+        val tmp = File.createTempFile(file.name, ".tmp", dir)
+        tmp.writeText(body ?: NO_DATA)
+        tmp.setLastModified(nowMillis)
+        if (!tmp.renameTo(file)) {
+            file.delete()
+            tmp.renameTo(file)
         }
+        Unit
+    }
 
     override suspend fun remove(keys: Collection<String>) = withContext(io) {
         keys.forEach { fileFor(it).delete() }
@@ -128,10 +127,9 @@ class DiskResponseCache(
      * files): deletes abandoned temp files and, above [maxBytes], the oldest responses down to
      * [targetBytes]. Returns the number of files deleted.
      */
-    suspend fun trim(maxBytes: Long, targetBytes: Long, nowMillis: Long): Int =
-        withContext(io) {
-            CachePruning.trimDirectory(dir, maxBytes, targetBytes, nowMillis, ::isResponseFile)
-        }
+    suspend fun trim(maxBytes: Long, targetBytes: Long, nowMillis: Long): Int = withContext(io) {
+        CachePruning.trimDirectory(dir, maxBytes, targetBytes, nowMillis, ::isResponseFile)
+    }
 
     override suspend fun clear() = withContext(io) {
         dir.deleteRecursively()

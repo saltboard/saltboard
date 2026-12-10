@@ -35,10 +35,8 @@ interface ShareOptionsStore : LocalDataWiper {
  * (`AppContainer.shareOptions`). A save that started before the sign-out writes nothing afterwards
  * ([fence]).
  */
-class DataStoreShareOptionsStore(
-    context: Context,
-    private val fence: SessionFence,
-) : ShareOptionsStore {
+class DataStoreShareOptionsStore(context: Context, private val fence: SessionFence) :
+    ShareOptionsStore {
     private val store = context.applicationContext.shareOptionsDataStore
 
     override suspend fun load(sport: String): String? = store.data.first()[key(sport)]
