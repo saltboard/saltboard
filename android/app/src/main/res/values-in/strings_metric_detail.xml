@@ -27,7 +27,7 @@
     <string name="metric_empty_range_year">Tidak ada data dalam setahun terakhir</string>
     <string name="metric_empty_range_all">Tidak ada data dalam 3 tahun terakhir</string>
     <string name="metric_why_empty_title">Mengapa %1$s kosong?</string>
-    <string name="metric_why_empty_hrv">Garmin mengukur HRV saat malam hari pada jam tangan yang mendukungnya. Diperlukan beberapa malam pelacakan tidur sebelum nilai pertama muncul.</string>
+    <string name="metric_why_empty_hrv">Garmin mengukur HRV pada malam hari pada jam tangan yang mendukungnya. Diperlukan beberapa malam pelacakan tidur sebelum nilai pertama muncul.</string>
     <string name="metric_why_empty_spo2">Pembacaan Pulse Ox muncul jika Pulse Ox aktif di setelan jam tangan Anda dan jam tangan Anda mendukungnya.</string>
     <string name="metric_why_empty_sleep">Garmin memberi skor tidur pada jam tangan yang mendukung skor tidur, setelah jam tangan dipakai semalaman saat tidur.</string>
     <string name="metric_why_empty_weight">Penimbangan dari timbangan Garmin Index atau yang dimasukkan di Garmin Connect muncul di sini.</string>
@@ -35,7 +35,7 @@
     <string name="metric_why_empty_fitness_age">Garmin menghitung usia kebugaran dari profil, aktivitas, dan VO2 max Anda.</string>
     <string name="metric_above_usual">lebih tinggi dari biasanya (%1$s)</string>
     <string name="metric_below_usual">lebih rendah dari biasanya (%1$s)</string>
-    <string name="metric_same_as_usual">Hampir sama dengan biasanya (%1$s)</string>
+    <string name="metric_same_as_usual">Hampir sama seperti biasanya (%1$s)</string>
     <string name="metric_building_baseline">Menyusun nilai dasar Anda</string>
     <string name="metric_sleep_excellent">Sangat baik</string>
     <string name="metric_sleep_good">Baik</string>
@@ -55,10 +55,10 @@
     <string name="metric_event_nap">Tidur siang</string>
     <string name="metric_event_other">Peristiwa</string>
 
-    <string name="metric_range_7d">7H</string>
-    <string name="metric_range_30d">30H</string>
-    <string name="metric_range_90d">90H</string>
-    <string name="metric_range_1y">1T</string>
+    <string name="metric_range_7d">7 hr</string>
+    <string name="metric_range_30d">30 hr</string>
+    <string name="metric_range_90d">90 hr</string>
+    <string name="metric_range_1y">1 thn</string>
     <string name="metric_range_7d_long">7 hari terakhir</string>
     <string name="metric_range_30d_long">30 hari terakhir</string>
     <string name="metric_range_90d_long">90 hari terakhir</string>
@@ -87,11 +87,11 @@
 
     <string name="metric_about_title">Tentang metrik ini</string>
     <string name="metric_about_heart_rate">Denyut jantung istirahat adalah denyut jantung terendah Anda yang umum saat beristirahat, diukur sepanjang hari. Grafik Hari menampilkan denyut jantung Anda sepanjang hari.</string>
-    <string name="metric_about_hrv">Variasi jarak antardenyut jantung saat Anda tidur. Nilai yang lebih tinggi dari biasanya umumnya berarti Anda sudah pulih dengan baik.</string>
+    <string name="metric_about_hrv">Variasi jeda antardenyut jantung saat Anda tidur. Nilai yang lebih tinggi dari biasanya umumnya berarti Anda sudah pulih dengan baik.</string>
     <string name="metric_about_body_battery">Perkiraan Garmin dalam skala 0–100 tentang cadangan energi Anda.</string>
     <string name="metric_about_stress">Perkiraan Garmin dalam skala 0–100 tentang seberapa keras tubuh Anda bekerja, berdasarkan variabilitas denyut jantung. 0–25 istirahat, 26–50 rendah, 51–75 sedang, 76–100 tinggi.</string>
     <string name="metric_about_spo2">Perkiraan rata-rata oksigen darah dari sensor pergelangan tangan. Pembacaan di pergelangan bervariasi, jadi perhatikan trennya, bukan nilai tunggal.</string>
-    <string name="metric_about_sleep">Total waktu tidur setiap malam, tidak termasuk waktu terjaga. Sebagian besar orang dewasa paling baik tidur 7 jam atau lebih.</string>
+    <string name="metric_about_sleep">Total waktu tidur setiap malam, tidak termasuk waktu terjaga. Sebagian besar orang dewasa paling bugar dengan tidur 7 jam atau lebih.</string>
     <string name="metric_about_steps">Langkah yang dihitung jam tangan Anda setiap hari.</string>
     <string name="metric_about_intensity">Menit aktivitas intensitas sedang ditambah dua kali menit intensitas tinggi. WHO menyarankan setidaknya 150 menit per minggu.</string>
     <string name="metric_about_active_kcal">Energi yang terbakar karena bergerak, di luar pembakaran saat istirahat.</string>
@@ -113,11 +113,11 @@
     <string name="sleep_coach_vs_baseline">%1$s vs nilai dasar Anda %2$s</string>
     <string name="sleep_coach_same_as_baseline">Sama dengan nilai dasar Anda %1$s</string>
     <string name="sleep_coach_bedtime">Saran waktu tidur dari Garmin: %1$s</string>
-    <string name="sleep_coach_timing_aligned">Waktu tidur terakhir: sesuai dengan jendela Garmin</string>
-    <string name="sleep_coach_timing_not_aligned">Waktu tidur terakhir: tidak sesuai dengan jendela Garmin</string>
+    <string name="sleep_coach_timing_aligned">Waktu tidur terakhir: sesuai dengan jendela waktu tidur Garmin</string>
+    <string name="sleep_coach_timing_not_aligned">Waktu tidur terakhir: tidak sesuai dengan jendela waktu tidur Garmin</string>
     <string name="sleep_coach_info">Tentang Garmin Sleep Coach</string>
     <string name="sleep_coach_info_bedtime">Garmin menyarankan jendela waktu tidur yang memberi ruang untuk kebutuhan tidur Anda. Saltboard menampilkannya seperti yang dikirim Garmin; ini bukan saran medis.</string>
-    <string name="sleep_coach_info_baseline">Nilai dasar Anda adalah kebutuhan tidur yang biasa menurut Garmin. Garmin menaikkan atau menurunkan kebutuhan malam ini setelah tidur, tidur siang, HRV, dan latihan baru-baru ini.</string>
+    <string name="sleep_coach_info_baseline">Nilai dasar Anda adalah kebutuhan tidur yang biasa menurut Garmin. Garmin menaikkan atau menurunkan kebutuhan malam ini berdasarkan tidur, tidur siang, HRV, dan latihan baru-baru ini.</string>
     <string name="sleep_coach_info_window">Jendela tidur optimal Garmin: %1$s</string>
     <string name="sleep_coach_info_midpoints">Pertengahan tidur terakhir Anda: %1$s. Pertengahan jendela Garmin: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin membandingkan waktu tidur terakhir Anda dengan jendela ini, yang didasarkan pada pola tidur Anda yang biasa.</string>

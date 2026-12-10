@@ -28,7 +28,7 @@
     <string name="share_privacy_note">Gambar dibuat di ponsel ini dan hanya dikirim ke tujuan yang Anda pilih. Gambar menampilkan tanggal, bukan waktu mulai, dan tidak berisi data lokasi. Ketuk metrik pada pratinjau untuk menggantinya.</string>
     <string name="share_save">Simpan gambar</string>
     <string name="share_share">Bagikan…</string>
-    <string name="share_saved">Disimpan ke Foto</string>
+    <string name="share_saved">Disimpan ke Galeri</string>
     <string name="share_failed">Tidak dapat membuat gambar</string>
     <string name="share_chooser_title">Bagikan gambar aktivitas</string>
     <string name="share_metric_time">Waktu</string>

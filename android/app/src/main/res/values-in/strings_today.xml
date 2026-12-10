@@ -12,7 +12,7 @@
     <string name="today_part_failed">Tidak dapat memuat %1$s</string>
     <string name="today_loading">Memuat hari ini</string>
     <string name="today_loading_day">Memuat hari tersebut</string>
-    <string name="today_disclaimer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, bicarakan dengan dokter.</string>
+    <string name="today_disclaimer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, konsultasikan dengan dokter.</string>
 
     <string name="today_ring_steps">Langkah</string>
     <string name="today_ring_body_battery">Body Battery</string>
@@ -44,17 +44,17 @@
     <string name="hint_recent_day_title">Belum ada data dari jam tangan Anda</string>
     <string name="hint_recent_day_body">Jika Anda memakainya pada %1$s, sinkronkan dengan Garmin Connect, lalu tarik ke bawah untuk memuat ulang.</string>
     <string name="hint_old_day_title">Tidak ada data jam tangan untuk hari tersebut</string>
-    <string name="hint_old_day_body">Jam tangan Anda tidak mengirim apa pun untuk %1$s. Hari libur dari air?</string>
+    <string name="hint_old_day_body">Jam tangan Anda tidak mengirim apa pun untuk %1$s. Libur main air hari itu?</string>
     <string name="hint_offline_title">Anda sedang offline</string>
     <string name="hint_offline_body_today">Angka hari ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_offline_body_day">Angka hari tersebut dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_offline_body_week">Angka minggu ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_offline_body_month">Angka bulan ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_failed_title">Tidak dapat menghubungi Garmin</string>
-    <string name="hint_failed_body">Garmin tidak menjawab. Data Anda aman di sana — coba lagi sebentar lagi.</string>
+    <string name="hint_failed_body">Garmin tidak merespons. Data Anda aman di sana — coba lagi sebentar lagi.</string>
     <string name="hint_rate_limited_title">Garmin perlu jeda</string>
-    <string name="hint_rate_limited_body">Terlalu banyak permintaan untuk saat ini. Saltboard mencoba lagi pukul %1$s.</string>
-    <string name="hint_rate_limited_body_soon">Terlalu banyak permintaan untuk saat ini. Saltboard segera mencoba lagi.</string>
+    <string name="hint_rate_limited_body">Terlalu banyak permintaan untuk saat ini. Saltboard akan mencoba lagi pukul %1$s.</string>
+    <string name="hint_rate_limited_body_soon">Terlalu banyak permintaan untuk saat ini. Saltboard akan segera mencoba lagi.</string>
     <string name="hint_sleep_title">Tidur</string>
 
     <string name="reason_not_synced">Belum sinkron</string>
@@ -104,7 +104,7 @@
     <string name="today_sleep_need_met">Kebutuhan tidur Garmin %1$s · terpenuhi</string>
     <string name="today_sleep_need_short">Kebutuhan tidur Garmin %1$s · kurang %2$s</string>
     <string name="today_sleep_tonight">Malam ini: kebutuhan tidur Garmin %1$s</string>
-    <string name="today_sleep_tonight_bedtime">Malam ini: kebutuhan tidur Garmin %1$s · tidur %2$s</string>
+    <string name="today_sleep_tonight_bedtime">Malam ini: kebutuhan tidur Garmin %1$s · waktu tidur %2$s</string>
     <string name="today_sleep_not_synced">Tidur tadi malam belum ada di Garmin. Buka Garmin Connect untuk menyinkronkan jam tangan Anda, lalu tarik untuk memuat ulang.</string>
     <string name="today_sleep_card_a11y">Tidur, %1$s</string>
 
@@ -121,7 +121,7 @@
     <string name="today_vitals_below_usual">%1$s di bawah biasanya</string>
     <string name="today_vitals_above_usual">%1$s di atas biasanya</string>
     <string name="today_vitals_about_usual">seperti biasanya</string>
-    <string name="today_vitals_trend_usual">biasa</string>
+    <string name="today_vitals_trend_usual">seperti biasa</string>
     <string name="today_vitals_trend_above">di atas biasanya</string>
     <string name="today_vitals_trend_below">di bawah biasanya</string>
 
@@ -147,9 +147,9 @@
     <string name="today_weight_latest_at">Penimbangan terakhir pukul %1$s</string>
 
     <string name="today_insight_r1">Denyut jantung istirahat Anda naik dan HRV di bawah biasanya. Tubuh Anda mungkin sedang terbebani, jadi pertimbangkan hari yang ringan.</string>
-    <string name="today_insight_r2">Denyut jantung istirahat Anda lebih tinggi dari biasanya selama beberapa hari. Kurang istirahat, panas, atau minggu yang sibuk bisa berpengaruh.</string>
+    <string name="today_insight_r2">Denyut jantung istirahat Anda lebih tinggi dari biasanya dalam beberapa hari terakhir. Kurang istirahat, panas, atau minggu yang sibuk bisa berpengaruh.</string>
     <string name="today_insight_r3">Anda tidur kurang dari 6 jam. Tidur lebih awal malam ini dapat membantu pemulihan.</string>
-    <string name="today_insight_r4">Beberapa malam dengan tidur singkat minggu ini. Sebagian besar orang dewasa paling baik tidur 7 jam atau lebih.</string>
+    <string name="today_insight_r4">Beberapa malam dengan tidur singkat minggu ini. Sebagian besar orang dewasa paling bugar dengan tidur 7 jam atau lebih.</string>
     <string name="today_insight_r5">Anda sudah mencapai 150 menit intensitas minggu ini. Kerja bagus 🤙</string>
     <string name="today_insight_r6">%1$d menit intensitas lagi untuk mencapai 150 minggu ini.</string>
     <string name="today_insight_r7">Sinyal pemulihan Anda terlihat stabil dibandingkan biasanya.</string>

@@ -39,7 +39,7 @@
     <string name="snapshot_sleep_score_same">Skor tidur %1$s · hampir sama</string>
     <string name="snapshot_sleep_timing">Biasanya %1$s · bervariasi sekitar %2$s</string>
     <string name="snapshot_sleep_hot">Bulan-bulan panas dapat memperpendek tidur.</string>
-    <string name="snapshot_building">Menyusun nilai biasa Anda · %1$s</string>
+    <string name="snapshot_building">Menyusun nilai dasar Anda · %1$s</string>
     <string name="snapshot_too_few_nights_7">Tidak cukup malam dalam 7 hari terakhir</string>
     <string name="snapshot_too_few_nights_30">Tidak cukup malam dalam 30 hari terakhir</string>
     <string name="snapshot_too_few_days_7">Tidak cukup hari dalam 7 hari terakhir</string>
@@ -62,8 +62,8 @@
     <string name="snapshot_hrv_share">%1$s pada %2$s</string>
     <string name="snapshot_weighed">Ditimbang %1$s · %2$s</string>
     <string name="snapshot_ago_today">hari ini</string>
-    <string name="snapshot_weight_higher_on">%1$s lebih tinggi dibanding %2$s</string>
-    <string name="snapshot_weight_lower_on">%1$s lebih rendah dibanding %2$s</string>
+    <string name="snapshot_weight_higher_on">%1$s lebih berat dibanding %2$s</string>
+    <string name="snapshot_weight_lower_on">%1$s lebih ringan dibanding %2$s</string>
     <string name="snapshot_weight_never">Belum ada penimbangan</string>
     <string name="snapshot_weight_hint_button">Tambahkan penimbangan di Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>

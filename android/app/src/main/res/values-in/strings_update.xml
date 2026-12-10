@@ -21,9 +21,9 @@
     <string name="settings_updates_stable">Stabil</string>
     <string name="settings_updates_stable_hint">Sekali sehari, mencari rilis stabil baru.</string>
     <string name="settings_updates_nightly">Nightly</string>
-    <string name="settings_updates_nightly_hint">Sekali sehari, rilis stabil yang lebih baru dan build nightly: dibuat setiap malam dari perubahan terbaru, mungkin rusak.</string>
+    <string name="settings_updates_nightly_hint">Sekali sehari, rilis stabil yang lebih baru dan build nightly: dibuat setiap malam dari perubahan terbaru, mungkin bermasalah.</string>
     <string name="settings_updates_canary">Canary</string>
-    <string name="settings_updates_canary_hint">Sekali sehari, rilis stabil yang lebih baru dan build canary: dibuat setelah setiap perubahan, paling mungkin rusak.</string>
+    <string name="settings_updates_canary_hint">Sekali sehari, rilis stabil yang lebih baru dan build canary: dibuat setelah setiap perubahan, paling mungkin bermasalah.</string>
     <string name="settings_updates_privacy_title">Yang dilihat GitHub</string>
     <string name="settings_updates_privacy">Pemeriksaan pembaruan menghubungi GitHub paling banyak sekali sehari dan tidak mengirim ID akun atau perangkat; GitHub dapat melihat alamat IP Anda, waktunya, dan versi aplikasi. Pemeriksaan pembaruan wajib (sekali sehari) selalu aktif.</string>
 </resources>

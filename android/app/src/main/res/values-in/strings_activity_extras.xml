@@ -8,11 +8,11 @@
      as in Garmin's Indonesian swim terminology. -->
 <resources>
     <string name="settings_surf_art">Ilustrasi</string>
-    <string name="settings_surf_art_hint">Adegan olahraga, gambar kartu, dan perbandingan seru</string>
+    <string name="settings_surf_art_hint">Ilustrasi olahraga, gambar kartu, dan perbandingan seru</string>
 
-    <string name="act_sweat_loss">Keringat hilang</string>
+    <string name="act_sweat_loss">Keringat yang hilang</string>
     <string name="act_sweat_garmin_estimate">Perkiraan Garmin</string>
-    <string name="act_sweat_info_text">Keringat hilang adalah perkiraan Garmin tentang cairan yang Anda keluarkan selama aktivitas ini. Garmin tidak memublikasikan cara menghitungnya, jadi anggap saja sebagai panduan kasar. Ini bukan anjuran minum.</string>
+    <string name="act_sweat_info_text">Keringat yang hilang adalah perkiraan Garmin tentang cairan yang Anda keluarkan selama aktivitas ini. Garmin tidak memublikasikan cara menghitungnya, jadi anggap saja sebagai panduan kasar. Ini bukan anjuran minum.</string>
 
     <plurals name="cmp_palms">
         <item quantity="other">≈ %1$s pohon kelapa</item>
@@ -98,13 +98,13 @@
     <string name="act_map_of_lap">Peta lap %1$d</string>
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
-    <string name="act_whole_session">Sesi</string>
-    <string name="act_whole_run">Seluruh sesi lari</string>
-    <string name="act_whole_walk">Seluruh sesi jalan kaki</string>
-    <string name="act_whole_hike">Seluruh sesi hiking</string>
-    <string name="act_whole_ride">Seluruh sesi bersepeda</string>
-    <string name="act_whole_swim">Seluruh sesi renang</string>
-    <string name="act_whole_activity">Seluruh aktivitas</string>
+    <string name="act_whole_session">Keseluruhan</string>
+    <string name="act_whole_run">Keseluruhan</string>
+    <string name="act_whole_walk">Keseluruhan</string>
+    <string name="act_whole_hike">Keseluruhan</string>
+    <string name="act_whole_ride">Keseluruhan</string>
+    <string name="act_whole_swim">Keseluruhan</string>
+    <string name="act_whole_activity">Keseluruhan</string>
     <plurals name="act_count_runs">
         <item quantity="other">%1$d putaran</item>
     </plurals>
@@ -126,7 +126,7 @@
     <string name="act_fit_title_runs">Putaran tidak dapat dimuat</string>
     <string name="act_fit_title_laps">Lap tidak dapat dimuat</string>
     <string name="act_fit_title_details">Beberapa detail tidak dapat dimuat</string>
-    <string name="act_fit_offline">Anda sedang offline. Putaran, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard mencoba lagi saat Anda kembali online.</string>
+    <string name="act_fit_offline">Anda sedang offline. Putaran, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard akan mencoba lagi saat Anda kembali online.</string>
     <string name="act_fit_rate_limited">Garmin sedang sibuk, jadi file aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh. Coba lagi dalam satu menit.</string>
     <string name="act_fit_failed">File aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh dari Garmin.</string>
     <string name="act_fit_no_file">Garmin tidak memiliki file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>

@@ -38,7 +38,7 @@
     <string name="act_filter_groups">Kelompok</string>
     <string name="act_filter_types">Jenis</string>
     <string name="act_filter_more">Lainnya (%1$d)</string>
-    <string name="act_filter_less">Lebih sedikit</string>
+    <string name="act_filter_less">Tampilkan lebih sedikit</string>
     <string name="act_filter_done">Selesai</string>
     <string name="act_filter_reading">Membaca riwayat aktivitas Anda…</string>
     <string name="act_filter_still_reading">Riwayat masih dibaca, jumlahnya bisa bertambah.</string>

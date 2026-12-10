@@ -76,7 +76,7 @@
     <string name="channel_nightly_description">Build nightly</string>
     <string name="channel_canary_description">Build canary</string>
     <string name="channel_dev_description">Build pengembangan</string>
-    <string name="settings_build">Dibuat %1$s · %2$s</string>
+    <string name="settings_build">Build %1$s · %2$s</string>
     <string name="settings_releases">Rilis di GitHub</string>
     <string name="settings_made_by">Dibuat oleh %1$s</string>
     <string name="settings_contributors">Kontributor</string>
