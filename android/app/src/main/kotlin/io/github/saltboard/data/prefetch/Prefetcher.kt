@@ -3,13 +3,15 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.LatestWeighIn
-import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.PeriodCall
+import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.SnapshotRequests
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
@@ -73,8 +75,8 @@ fun interface PrefetchTarget {
 
 /**
  * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context), and
- * `period(range)` of the period and its comparison period plus the baseline and the fitness age
- * Week/Month load ([ScreenRequests]), so a prefetched page can be shown from the cache alone.
+ * [PeriodCalls] for a week or month (the period's and its comparison period's own parts plus the
+ * baseline and the fitness age), so a prefetched page can be shown from the cache alone.
  * Through the normal repository and executor: the cache answers settled data for free, and the
  * executor's per-key lock joins a running foreground request.
  */
@@ -96,15 +98,8 @@ class RepositoryPrefetchTarget(
         }
 
         is PrefetchItem.Period -> listOf(item.range, item.previous).flatMap { r ->
-            listOf(
-                PrefetchPart(item, "period/$r/days") { repository.dailySummaries(r) },
-                PrefetchPart(item, "period/$r/sleep") { repository.sleepSummaries(r) },
-                PrefetchPart(item, "period/$r/hrv") { repository.hrvSummaries(r) },
-                PrefetchPart(item, "period/$r/activities") { repository.activitiesIn(r) },
-                PrefetchPart(item, "period/$r/maxmet") { repository.maxMetrics(r) },
-                PrefetchPart(item, "period/$r/weight") { repository.weighIns(r) },
-            )
-        }.distinctBy { it.key } + periodExtras(item)
+            PeriodCalls.own.map { call -> periodPart(item, call, r) }
+        }.distinctBy { it.key } + PeriodCalls.context.map { periodPart(item, it, item.range) }
 
         is PrefetchItem.Snapshot -> snapshotParts(item)
     }
@@ -158,15 +153,11 @@ class RepositoryPrefetchTarget(
         )
     }
 
-    private fun periodExtras(item: PrefetchItem.Period): List<PrefetchPart> {
-        val r = item.range
-        val baseline = ScreenRequests.periodBaseline(r)
-        val fitnessDate = ScreenRequests.periodFitnessDate(r, today())
-        return listOf(
-            PrefetchPart(item, "period/$r/baseline") { repository.dailySummaries(baseline) },
-            PrefetchPart(item, "period/$r/fitnessage") { repository.fitnessAge(fitnessDate) },
-        )
-    }
+    /** [call] of [range], keyed `period/<range>/<name>`. */
+    private fun periodPart(item: PrefetchItem, call: PeriodCall<*>, range: DateRange) =
+        PrefetchPart(item, "period/$range/${call.name}") {
+            call.load(repository, range, today())
+        }
 }
 
 /**
