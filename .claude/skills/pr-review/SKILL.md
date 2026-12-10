@@ -66,7 +66,7 @@ Mark each line OK / finding / n.a. in the report.
 - **Privacy lists**: a change to `privacy/` (hosts, links, dependencies, denylist) answers the questions in
   `privacy/README.md`; reviewers check what that file lists; nothing is removed from the denylist.
 - **Docs**: specs and `PRIVACY.md` updated in the same PR when behaviour, data or hosts change, with its
-  `Last updated:` date set to the merge day; `CHANGELOG.md` untouched (release-please owns it).
+  `Last updated:` date set to the merge day (UTC); `CHANGELOG.md` untouched (release-please owns it).
 - **Licences**: the result of the licence audit (section 3); new third-party components in `NOTICE` and
   `OpenSourceNotices.kt`.
 

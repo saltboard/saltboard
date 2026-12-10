@@ -115,8 +115,8 @@ is governed by Garmin's own privacy policy.
 ## Changes to this policy
 
 This policy can change in later versions of Saltboard. This file always holds the current version, and its
-"Last updated" date says when its content last changed. Every earlier version and the exact changes are in the
-[Git history of this file](https://github.com/saltboard/saltboard/commits/main/PRIVACY.md). Changes are made by
+"Last updated" date (UTC) says when its content last changed. Every earlier version and the exact changes are in
+the [Git history of this file](https://github.com/saltboard/saltboard/commits/main/PRIVACY.md). Changes are made by
 pull request, and a change to what data Saltboard handles is also named in the summary at the top of the
 release notes of the version that includes it.
 

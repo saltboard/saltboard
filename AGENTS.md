@@ -32,7 +32,7 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   `raw.githubusercontent.com` (force-update file) and `api.github.com` (opt-in update check)
   (`privacy/hosts.txt`). A new host, permission or dependency needs a privacy review and an update
   to `PRIVACY.md` and the lists in `privacy/` in the same PR (`privacy/README.md`). A change to `PRIVACY.md`
-  sets its `Last updated:` date to the merge day.
+  sets its `Last updated:` date to the merge day (UTC).
 - Key and token only encrypted with the Android Keystore (AES-256-GCM, StrongBox when available);
   never logged, never in plain storage, URLs, intents, backups or screenshots. Sign-out wipes
   everything.

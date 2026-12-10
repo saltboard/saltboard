@@ -131,6 +131,15 @@ jobs:
       - name: Network hosts and tracking SDKs (allowlist)
         run: tools/check-allowlist.sh
 
+      - name: Allowlist script (tests)
+        run: tools/test-check-allowlist.sh
+
+      - name: Next-version script (tests)
+        run: tools/test-next-version.sh
+
+      - name: Release-notes changes script (tests)
+        run: tools/test-build-changes.sh
+
       # privacy/README.md: a PR that changes PRIVACY.md also moves its "Last updated:" date.
       - name: PRIVACY.md date (Last updated)
         if: github.event_name == 'pull_request'
@@ -142,19 +151,10 @@ jobs:
             old=$(git show "$BASE_SHA:PRIVACY.md" | grep -m1 '^Last updated: ' || true)
             new=$(grep -m1 -E '^Last updated: [0-9]{4}-[0-9]{2}-[0-9]{2}\.$' PRIVACY.md || true)
             if [ -z "$new" ] || [ "$new" = "$old" ]; then
-              echo "::error file=PRIVACY.md::PRIVACY.md changed: set 'Last updated: YYYY-MM-DD.' to the merge day."
+              echo "::error file=PRIVACY.md::PRIVACY.md changed: set 'Last updated: YYYY-MM-DD.' to the merge day (UTC)."
               exit 1
             fi
           fi
-
-      - name: Allowlist script (tests)
-        run: tools/test-check-allowlist.sh
-
-      - name: Next-version script (tests)
-        run: tools/test-next-version.sh
-
-      - name: Release-notes changes script (tests)
-        run: tools/test-build-changes.sh
 
       - name: Workflows (actionlint)
         run: |

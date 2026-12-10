@@ -62,6 +62,6 @@ anti-tracking section (2.9) in full and an approval from the owner (`.github/COD
 
 `PRIVACY.md` is the full, current privacy policy, and its `Last updated: YYYY-MM-DD.` line says when its content
 last changed. A pull request that changes the content of `PRIVACY.md` sets that date to the day it is merged
-(ISO 8601), so the date always matches the file's Git history. The "PRIVACY.md date" step of the CI
+(ISO 8601, UTC), so the date always matches the file's Git history. The "PRIVACY.md date" step of the CI
 "Repository checks" job fails a pull request that changes `PRIVACY.md` but not that line. A change to what data
 the app handles is also named in the release summary (`release` skill).
