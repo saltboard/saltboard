@@ -6,8 +6,8 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
