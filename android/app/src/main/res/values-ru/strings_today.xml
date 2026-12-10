@@ -11,6 +11,10 @@
     <string name="today_part_failed">Не удалось загрузить: %1$s</string>
     <string name="today_loading">Загрузка сегодняшнего дня</string>
     <string name="today_loading_day">Загрузка этого дня</string>
+    <string name="today_loading_hero">Загрузка шагов, интенсивности и Body Battery</string>
+    <string name="today_loading_sleep">Загрузка сна</string>
+    <string name="today_loading_vitals">Загрузка пульса покоя, ВСР и стресса</string>
+    <string name="today_loading_activities">Загрузка занятий</string>
     <string name="today_disclaimer">Saltboard показывает тренды с вашего устройства Garmin, а не медицинские рекомендации. Если вы плохо себя чувствуете, обратитесь к врачу.</string>
 
     <string name="today_ring_steps">Шаги</string>

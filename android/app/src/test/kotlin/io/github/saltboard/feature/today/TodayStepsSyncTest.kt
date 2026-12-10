@@ -6,9 +6,7 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySummary
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
@@ -68,12 +66,6 @@ class TodayStepsSyncTest {
         }
 
         override suspend fun activitiesIn(range: DateRange, refresh: Boolean) = activities
-
-        override suspend fun day(date: LocalDate, refresh: Boolean): DaySnapshot =
-            fake.day(date, refresh).copy(
-                summary = Part.Loaded(summary),
-                activities = Part.Loaded(activities),
-            )
     }
 
     private fun TestScope.viewModel(repo: SyncRepository) = TodayViewModel(
@@ -120,11 +112,11 @@ class TodayStepsSyncTest {
         runCurrent()
         assertEquals(3, repo.summaryRefetches)
         assertFalse(vm.state.value.stepsSyncing)
-        // The same activity never starts it again.
+        // The same activity never starts it again: only the pull's own summary request follows.
         vm.refresh()
         advanceTimeBy(11 * minute)
         runCurrent()
-        assertEquals(3, repo.summaryRefetches)
+        assertEquals(4, repo.summaryRefetches)
     }
 
     @Test

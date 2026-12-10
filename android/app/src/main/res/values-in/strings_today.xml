@@ -12,6 +12,10 @@
     <string name="today_part_failed">Tidak dapat memuat %1$s</string>
     <string name="today_loading">Memuat hari ini</string>
     <string name="today_loading_day">Memuat hari tersebut</string>
+    <string name="today_loading_hero">Memuat langkah, intensitas, dan Body Battery</string>
+    <string name="today_loading_sleep">Memuat tidur</string>
+    <string name="today_loading_vitals">Memuat HR istirahat, HRV, dan stres</string>
+    <string name="today_loading_activities">Memuat aktivitas</string>
     <string name="today_disclaimer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, konsultasikan dengan dokter.</string>
 
     <string name="today_ring_steps">Langkah</string>

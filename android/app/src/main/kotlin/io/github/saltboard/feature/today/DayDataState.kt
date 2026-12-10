@@ -19,7 +19,10 @@ import java.time.temporal.ChronoUnit
 
 /** The state of one shown day; [hint] is the one hint card it shows, if any. */
 sealed interface DayDataState {
-    /** The first request is in flight and nothing is cached: the skeleton. */
+    /**
+     * Not known yet: nothing has arrived (the page skeleton), or a part the state reads is still
+     * loading (each card shows its own state, no hint card).
+     */
     data object Loading : DayDataState
 
     /** The key or token was rejected: the app goes to Login (no hint card). */
@@ -94,10 +97,11 @@ sealed interface DayDataState {
 
         /**
          * The state of the day described by [facts], by the rules of docs/ux-empty-states.md
-         * section 3, checked in this order: login, no data because of an error, loading, a new
-         * user, today without a sync, today without last night (before noon), a past day without
-         * data, then partial / full. A date after today (clock or time zone changed while the app
-         * was open) is treated as today.
+         * section 3, checked in this order: login, no data because of an error, loading (also
+         * while a part the hint reads has not settled, [DayFacts.settled]), a new user, today
+         * without a sync, today without last night (before noon), a past day without data, then
+         * partial / full. A date after today (clock or time zone changed while the app was open)
+         * is treated as today.
          */
         fun classify(facts: DayFacts): DayDataState {
             val error = if (facts.hasModel) {
@@ -123,7 +127,7 @@ sealed interface DayDataState {
                     else -> FailedNoCache
                 }
             }
-            if (!facts.hasModel) return Loading
+            if (facts.undecided) return Loading
             val day = if (facts.date.isAfter(facts.today)) facts.today else facts.date
             val nothing = !facts.hasWellness && !facts.hasSleep && !facts.hasActivities
             val neverSynced = facts.contextHasWellness == false && facts.anyActivityEver == false
@@ -198,7 +202,12 @@ data class DayFacts(
     val anyActivityEver: Boolean? = null,
     /** When a 429 cool-down ends (epoch millis); null when unknown. */
     val rateLimitedUntilMillis: Long? = null,
-)
+    /** Summary, sleep, context and activities have settled ([TodayModel.hintReady]). */
+    val settled: Boolean = true,
+) {
+    /** No model yet, or a part the hint reads has not settled: no state can be decided. */
+    val undecided: Boolean get() = !hasModel || !settled
+}
 
 /** The hint cards of Today (docs/ux-empty-states.md section 4.2), one at a time. */
 enum class DayHint {
@@ -224,6 +233,37 @@ enum class MissingReason {
 
     /** The request failed and nothing is cached. */
     NotLoaded,
+}
+
+/** What the slot under the hero shows (docs/ux-empty-states.md section 4). */
+enum class SleepSlot {
+    /** The day's hint card stands in for the sleep card. */
+    Hint,
+
+    /** Today's morning "last night isn't in Garmin yet" card. */
+    MorningCard,
+
+    /** The sleep card's skeleton. */
+    Skeleton,
+
+    /** The compact "no sleep recorded" card. */
+    NoSleep,
+
+    /** The sleep card, or its inline Retry when sleep failed. */
+    Card,
+}
+
+/**
+ * The slot under the hero for [model] on a day in [state]. Until the hint is decided
+ * ([TodayModel.hintReady]) only a shown or failed sleep card replaces the skeleton, so the slot
+ * never shows a card that the hint or the morning card then replaces (no flash, no jump).
+ */
+fun sleepSlot(model: TodayModel, state: DayDataState): SleepSlot = when {
+    state.hint != null -> SleepSlot.Hint
+    state == DayDataState.TodaySleepMissing -> SleepSlot.MorningCard
+    model.sleep is Section.Shown || model.sleep is Section.Failed -> SleepSlot.Card
+    model.sleep is Section.Loading || !model.hintReady -> SleepSlot.Skeleton
+    else -> SleepSlot.NoSleep
 }
 
 /** The reason line of a "—" on a day in [state]; [isToday] tells "not synced" from "no reading". */

@@ -52,6 +52,7 @@ feature/snapshot/SnapshotViewModel.kt -> data.network.GarminException #10
 feature/snapshot/SnapshotViewModel.kt -> data.prefetch.PrefetchConditions #40
 feature/today/DayDataState.kt -> data.network.GarminException #10
 feature/today/TodayModel.kt -> data.network.GarminException #10
+feature/today/TodayParts.kt -> data.network.GarminException #10
 feature/today/TodayViewModel.kt -> data.network.GarminException #10
 feature/today/TodayViewModel.kt -> data.prefetch.PrefetchFocus #14
 feature/today/TodayViewModel.kt -> data.prefetch.PrefetchItem #14

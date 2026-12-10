@@ -8,10 +8,12 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SnapshotRequests
 import io.github.saltboard.data.repository.WeighInSearch
+import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.feature.today.Baselines
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
@@ -36,12 +38,8 @@ class RepositoryPrefetchTargetTest {
         val day = LocalDate.parse("2026-11-20")
         val parts = RepositoryPrefetchTarget(repo) { today }.parts(PrefetchItem.Day(day))
         parts.forEach { it.fetch() }
-        val context = ScreenRequests.dayContext(day)
-        val shown = repo.cachedOnly {
-            repo.day(day)
-            repo.dailySummaries(context)
-            repo.sleepSummaries(context)
-        }
+        // Today reads every DayCalls part on its own (and needs the 28-day context).
+        val shown = repo.cachedOnly { DayCalls.all.map { it.load(repo, day) } }
         assertNotNull("misses: ${repo.misses}", shown)
         assertTrue(repo.misses.isEmpty())
     }
@@ -69,7 +67,10 @@ class RepositoryPrefetchTargetTest {
     fun cacheOnlyNeverGoesToTheNetwork() = runTest {
         val repo = FakeGarminRepository()
         val day = LocalDate.parse("2026-11-20")
-        assertEquals(null, repo.cachedOnly { repo.day(day) })
+        val parts = repo.cachedOnly {
+            DayCalls.day.map { call -> loadPart { call.load(repo, day) } }
+        }
+        assertEquals(null, parts)
         assertTrue(repo.network.isEmpty())
         assertEquals(7, repo.misses.size)
     }

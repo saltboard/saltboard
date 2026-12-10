@@ -103,9 +103,6 @@ interface GarminRepository {
 
     // ---------------------------------------------------------------- aggregates for screens
 
-    /** Everything Today needs, loaded in parallel; a failing part does not fail the others. */
-    suspend fun day(date: LocalDate, refresh: Boolean = false): DaySnapshot
-
     /** Everything Week/Month need, loaded in parallel; a failing part does not fail the others. */
     suspend fun period(range: DateRange, refresh: Boolean = false): PeriodSnapshot
 

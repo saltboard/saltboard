@@ -12,8 +12,8 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.saltboard.SaltboardApplication
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
@@ -38,17 +38,15 @@ class FreshDataWorker(context: Context, params: WorkerParameters) :
         if (!container.credentials.hasApiKey.first()) return Result.success()
         val repository = container.repository
         val today = LocalDate.now()
+        // The parts of today and yesterday, and today's 28-day context (only its live tail,
+        // yesterday + today, is requested): the same calls as Today (DayCalls).
+        val calls = listOf(today, today.minusDays(1)).flatMap { date ->
+            DayCalls.day.map { it to date }
+        } + DayCalls.context.map { it to today }
         val errors: List<GarminException> = coroutineScope {
-            val days = listOf(today, today.minusDays(1)).map { date ->
-                async { repository.day(date).errors }
-            }
-            // Today's baselines (28 days): only the live tail (yesterday + today) is requested.
-            val baselineRange = DateRange(today.minusDays(TODAY_CONTEXT_DAYS), today)
-            val ranges = listOf(
-                async { loadPart { repository.dailySummaries(baselineRange) }.errorOrNull },
-                async { loadPart { repository.sleepSummaries(baselineRange) }.errorOrNull },
-            )
-            days.awaitAll().flatten() + ranges.awaitAll().filterNotNull()
+            calls.map { (call, date) ->
+                async { loadPart { call.load(repository, date) }.errorOrNull }
+            }.awaitAll().filterNotNull()
         }
         if (errors.any { it.requiresLogin }) {
             // The executor already reported it: the session signs out (key, token, cache), so the
@@ -68,9 +66,6 @@ class FreshDataWorker(context: Context, params: WorkerParameters) :
 
     companion object {
         private const val UNIQUE_NAME = "saltboard-fresh-data"
-
-        /** Same window as Today's baselines (TodayViewModel). */
-        private const val TODAY_CONTEXT_DAYS = 28L
 
         /** Starts (or keeps) the hourly job. Safe to call on every app start. */
         fun schedule(context: Context) {
