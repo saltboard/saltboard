@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
      (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
-     exactly as in values/. Strings that combine an act_noun_* (passada, volta, km, intervalo: mixed genders)
+     exactly as in values/. Strings that combine an act_noun_* (corrida, volta, km, intervalo: mixed genders)
      use gender-neutral words (anterior, seguinte, veloz) or a colon form. -->
 <resources>
     <string name="settings_surf_art">Ilustrações</string>
@@ -89,11 +89,11 @@
     <string name="act_scope_next">%1$s seguinte</string>
     <string name="act_scope_previous">%1$s anterior</string>
 
-    <string name="act_noun_run">passada</string>
+    <string name="act_noun_run">corrida</string>
     <string name="act_noun_lap">volta</string>
     <string name="act_noun_split">km</string>
     <string name="act_noun_interval">intervalo</string>
-    <string name="act_noun_run_title">Passada</string>
+    <string name="act_noun_run_title">Corrida</string>
     <string name="act_noun_lap_title">Volta</string>
     <string name="act_noun_split_title">km</string>
     <string name="act_noun_interval_title">Intervalo</string>
@@ -111,9 +111,9 @@
     <string name="act_whole_swim">Natação inteira</string>
     <string name="act_whole_activity">Atividade inteira</string>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d passada</item>
-        <item quantity="many">%1$d de passadas</item>
-        <item quantity="other">%1$d passadas</item>
+        <item quantity="one">%1$d corrida</item>
+        <item quantity="many">%1$d de corridas</item>
+        <item quantity="other">%1$d corridas</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d volta</item>
@@ -136,12 +136,12 @@
     <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Estatísticas de tudo.</string>
 
-    <string name="act_fit_title_runs">As passadas não carregaram</string>
+    <string name="act_fit_title_runs">As corridas não carregaram</string>
     <string name="act_fit_title_laps">As voltas não carregaram</string>
     <string name="act_fit_title_details">Alguns detalhes não carregaram</string>
-    <string name="act_fit_offline">Você está sem conexão. As passadas, as voltas e o modelo do relógio vêm do arquivo da atividade, que o Saltboard baixa da Garmin uma vez. Ele tenta de novo quando a conexão voltar.</string>
-    <string name="act_fit_rate_limited">A Garmin está ocupada agora, então não foi possível baixar o arquivo da atividade com as passadas, as voltas e o modelo do relógio. Tente de novo em um minuto.</string>
-    <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as passadas, as voltas e o modelo do relógio.</string>
-    <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as passadas, as voltas e o modelo do relógio não aparecem.</string>
-    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as passadas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_offline">Você está sem conexão. As corridas, as voltas e o modelo do relógio vêm do arquivo da atividade, que o Saltboard baixa da Garmin uma vez. Ele tenta de novo quando a conexão voltar.</string>
+    <string name="act_fit_rate_limited">A Garmin está ocupada agora, então não foi possível baixar o arquivo da atividade com as corridas, as voltas e o modelo do relógio. Tente de novo em um minuto.</string>
+    <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as corridas, as voltas e o modelo do relógio.</string>
+    <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as corridas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as corridas, as voltas e o modelo do relógio não aparecem.</string>
 </resources>

@@ -3,7 +3,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
      (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
-     exactly as in values/. A "run" (active segment of a water or snow session) is "passada". -->
+     exactly as in values/. A "run" (active segment of a water or snow session) is "corrida", as in Garmin's
+     pt-BR manuals ("corridas de esqui"); "passada" is a stride. -->
 <resources>
     <string name="act_loading_more">Carregando mais atividades</string>
 
@@ -62,18 +63,18 @@
     <string name="act_session_of">Sessão %1$d de %2$d nesse dia</string>
     <string name="act_water_hr_note">A frequência cardíaca do pulso é menos precisa na água</string>
     <string name="act_water_hr_sheet">A água e os movimentos rápidos dos braços atrapalham o sensor óptico de frequência cardíaca do relógio, então as leituras na água podem ficar baixas demais ou oscilar. Uma cinta peitoral pareada com o relógio é mais precisa.</string>
-    <string name="act_hr_avg_max_sheet">FC média é a média da atividade, passada ou volta que você está vendo; FC máx. é a leitura mais alta.</string>
+    <string name="act_hr_avg_max_sheet">FC média é a média da atividade, corrida ou volta que você está vendo; FC máx. é a leitura mais alta.</string>
     <string name="act_hr_not_recorded">Frequência cardíaca: não registrada por este dispositivo</string>
     <string name="act_hot_season_note">Corrida em época de calor. Ritmo e FC não são diretamente comparáveis com meses mais frescos.</string>
     <string name="act_gps_approx_note">O GPS se desvia na água, então a distância é aproximada.</string>
     <string name="act_elevation_unreliable_note">O relógio registrou uma altitude inválida, então o ganho de elevação não é confiável.</string>
     <string name="act_hr_chart_description">Frequência cardíaca durante a atividade: média de %1$s, máxima de %2$s batimentos por minuto</string>
     <string name="act_speed_chart_description">Velocidade durante a atividade: máxima de %1$s</string>
-    <string name="act_chart_runs_legend">As áreas sombreadas são passadas</string>
+    <string name="act_chart_runs_legend">As áreas sombreadas são corridas</string>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">A área sombreada marca %1$d passada.</item>
-        <item quantity="many">As áreas sombreadas marcam %1$d de passadas.</item>
-        <item quantity="other">As áreas sombreadas marcam %1$d passadas.</item>
+        <item quantity="one">A área sombreada marca %1$d corrida.</item>
+        <item quantity="many">As áreas sombreadas marcam %1$d de corridas.</item>
+        <item quantity="other">As áreas sombreadas marcam %1$d corridas.</item>
     </plurals>
 
     <string name="act_stat_duration">Duração</string>
@@ -102,21 +103,21 @@
     <string name="act_stat_stroke_rate">Ritmo de braçadas</string>
     <string name="act_stat_stroke_distance">Dist. por braçada</string>
     <string name="act_stat_water_temp">Temp. da água</string>
-    <string name="act_stat_total_runs">Total de passadas</string>
-    <string name="act_stat_longest_run">Passada mais longa</string>
+    <string name="act_stat_total_runs">Total de corridas</string>
+    <string name="act_stat_longest_run">Corrida mais longa</string>
     <string name="act_stat_active_time">Ativo</string>
 
-    <string name="act_runs_title">Passadas</string>
-    <string name="act_runs_hint">Toque em uma passada para vê-la no mapa</string>
-    <string name="act_run_number">Passada %1$d</string>
+    <string name="act_runs_title">Corridas</string>
+    <string name="act_runs_hint">Toque em uma corrida para vê-la no mapa</string>
+    <string name="act_run_number">Corrida %1$d</string>
     <string name="act_run_longest">Mais longa</string>
     <string name="act_run_avg">méd. %1$s</string>
     <string name="act_run_max">máx. %1$s</string>
     <string name="act_run_selected">Mostrada no mapa</string>
 
     <string name="act_scope_session_cd">Sessão inteira</string>
-    <string name="act_map_of_run">Mapa da passada %1$d</string>
-    <string name="act_run_no_gps">Sem GPS para esta passada</string>
+    <string name="act_map_of_run">Mapa da corrida %1$d</string>
+    <string name="act_run_no_gps">Sem GPS para esta corrida</string>
 
     <string name="act_chart_heart_rate">Frequência cardíaca</string>
     <string name="act_chart_speed">Velocidade</string>
