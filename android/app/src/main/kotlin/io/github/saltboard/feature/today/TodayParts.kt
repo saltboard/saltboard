@@ -126,11 +126,13 @@ class DayRequest<T> internal constructor(
 
     /**
      * The part of [date] from the cache alone (stale entries included, never the network);
-     * null when it is not cached (architecture.md section 10.2 rule 9).
+     * null when it is not cached or cannot be read: only the network load decides that a card
+     * failed (architecture.md section 10.2 rule 9).
      */
     suspend fun peek(repository: GarminRepository, date: LocalDate): Arrival? =
         repository.cachedOnly { load(repository, date, refresh = false) }
-            ?.let { fetched -> Arrival(key, fetched.value.errorOrNull) { merge(it, fetched) } }
+            ?.takeIf { it.value is Part.Loaded }
+            ?.let { fetched -> Arrival(key, error = null) { merge(it, fetched) } }
 }
 
 /** A part that has arrived: its [error] (null = loaded) and how it merges into the day's parts. */

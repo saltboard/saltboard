@@ -694,7 +694,9 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.section(
         // Below the fold a card appears in its fixed slot once loaded; above the fold the
         // callers draw the card's own skeleton instead.
         Section.Loading, Section.Hidden -> Unit
+
         is Section.Failed -> item(key = key) { FailedCard(stringResource(titleRes), onRetry) }
+
         is Section.Shown -> item(key = key) { content(section.value) }
     }
 }
