@@ -15,6 +15,10 @@
     <string name="today_part_failed">تعذّر تحميل %1$s</string>
     <string name="today_loading">جارٍ تحميل اليوم</string>
     <string name="today_loading_day">جارٍ تحميل هذا اليوم</string>
+    <string name="today_loading_hero">جارٍ تحميل الخطوات والشدة وBody Battery</string>
+    <string name="today_loading_sleep">جارٍ تحميل النوم</string>
+    <string name="today_loading_vitals">جارٍ تحميل نبض الراحة وHRV والتوتر</string>
+    <string name="today_loading_activities">جارٍ تحميل الأنشطة</string>
     <string name="today_disclaimer">يعرض Saltboard اتجاهات من جهاز Garmin الخاص بك، وليست نصيحة طبية. عند الشعور بتوعك، يُرجى استشارة طبيب.</string>
 
     <!-- Hero -->

@@ -68,7 +68,7 @@ io.github.saltboard
 │   ├── sync/FreshDataWorker             hourly background refresh of today + yesterday (WorkManager)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
-│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DaySnapshot/PeriodSnapshot/Part
+│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodSnapshot/Part
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -104,7 +104,7 @@ break, so the list only shrinks: a change that removes a break deletes its line,
 Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiState>)
                                                    │  suspend calls
                                             GarminRepository  ── chunks ranges (GarminLimits), clips to today,
-                                                   │                merges + sorts, builds DaySnapshot/PeriodSnapshot
+                                                   │                merges + sorts, builds PeriodSnapshot
                                             GarminApiExecutor ── cache lookup (CachePolicy) → token → call → decode
                                               │          │
                                       ResponseCache   GarminApi (Retrofit) ── OkHttp: Accept */*, User-Agent, Bearer
@@ -224,7 +224,6 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 
 | Function | Endpoint | Returns |
 |---|---|---|
-| `day(date)` | summary, sleep, HRV, HR, Body Battery, activities, weigh-ins in parallel | `DaySnapshot` (each a `Part`) |
 | `period(range)` | dailysummaries v2, sleep summaries, HRV, activities, maxmet, weigh-ins in parallel | `PeriodSnapshot` (each a `Part`) |
 | `dailySummary(date)` | `usersummary/daily` | `DailySummary?` |
 | `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
@@ -248,8 +247,11 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `heartRateZones()` / `userSettings()` | profile | `List<HeartRateZones>` / `UserSettings?` |
 | `clearCache()` | — | |
 
-`day` and `period` bundle a screen's parts for prefetch, the cache peek and tests; a screen consumes the parts
-one by one and never awaits the whole snapshot before its first render (§3 "Per-card loading").
+`DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
+weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataWorker` load each one
+on its own, so they ask for the same cache keys. `period` bundles Week/Month's parts for prefetch, the cache peek and
+tests; a screen consumes the parts one by one and never awaits the whole snapshot before its first render (§3
+"Per-card loading").
 
 Model rules: every field nullable with a default; integers use `GInt`/`GLong` (accept `12` and `12.0`);
 add fields freely — unknown keys are ignored. Field names must come from `fixtures/personal-api`.
@@ -367,9 +369,14 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `withContext(NonCancellable)`, because a cancelled coroutine cannot enter `withContext` otherwise. Every class that
   switches threads takes a `CoroutineDispatcher`; `AppContainer.dispatchers` (`AppDispatchers`: `io`, `compute`) passes
   the real ones, tests pass a test dispatcher.
-- **Today** (`feature/today`): `TodayViewModel` loads `day(date)` plus 28 days of `dailySummaries` and
-  `sleepSummaries` (baselines, weekly intensity minutes, insights) in parallel. `TodayModelBuilder` (pure) turns them
-  into `Section`s (Hidden / Failed → inline Retry / Shown); `TodayInsights` applies `docs/health.md` §4.
+- **Today** (`feature/today`): `TodayViewModel` launches each part of the day (`TodayRequests` over `DayCalls`,
+  with the 28-day context for baselines, weekly intensity minutes and insights) on its own and merges each arrival
+  into one `TodayParts` per day in memory (a failure keeps the cached value; a cache peek only fills gaps); a
+  conflated builder turns them into `Section`s (Loading → the card's own skeleton / Hidden / Failed → inline Retry /
+  Shown) with `TodayModelBuilder` (pure) on the compute dispatcher. A card loads until every part it reads has
+  settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
+  without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
+  that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
 - **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
   in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
@@ -418,7 +425,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
-| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the per-day parts of `day(date)`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
+| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: `period(range)` + its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Day `D`, after the months: **Snapshot** | one low-priority item: the Snapshot tab's first-paint set of the **remembered** window (`snapshot_window`): sleep, VO2max, daily summaries and weight for recent + baseline days (Months 120, Weeks 35), HRV for the recent window + 28 days, fitness age today and on the window start; then the Weight card's backwards search, only when those days have no weigh-in, within `historyYears` (`SnapshotRequests.weighInSearchEnd`, `WeighInSearch`). Never the 12-month back-fill; not on a metered network. `SnapshotRequests`, `ux-snapshot-tab.md` §1.5 | in 28-day buckets: ≈ 30 cold for Months, ≈ 8 after the month warm-up (shared buckets); the search ≤ 3 blocks within the history limit, once (settled blocks stay cached) |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
@@ -523,7 +530,7 @@ Week/Month), because mobile data costs the user money.
 - `data/prefetch/PrefetchConditions` — reads power/network/thermal state (Android APIs behind an interface, so the
   planner and queue are testable with a fake).
 - `data/prefetch/Prefetcher` — app-scoped queue in `AppContainer`: focus handling, budget, cooldown checks,
-  foreground-idle gate; calls `GarminRepository` per-part functions (not `day()` as a whole, so items can stop
+  foreground-idle gate; calls `GarminRepository` per-part functions (one `DayCalls` call per part for a day, so items can stop
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
   focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
   tests run the real `Prefetcher` over the fake repository).

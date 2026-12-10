@@ -11,7 +11,6 @@ import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -33,7 +32,7 @@ class TodaySectionsTest {
         hrv: Part<HrvDay?> = Part.Loaded(null),
         heartRate: Part<HeartRateDay?> = Part.Loaded(null),
         weighIns: Part<List<WeightEntry>> = Part.Loaded(emptyList()),
-    ) = DaySnapshot(
+    ) = TodayParts(
         date = date,
         summary = summary,
         sleep = Part.Loaded<DailySleep?>(null),
@@ -44,7 +43,7 @@ class TodaySectionsTest {
         weighIns = weighIns,
     )
 
-    private fun build(s: DaySnapshot) = TodayModelBuilder.build(s, null, ZoneOffset.UTC)
+    private fun build(s: TodayParts) = TodayModelBuilder.build(s, null, ZoneOffset.UTC)
 
     private fun sample(hours: Double, bpm: Int) = JsonArray(
         listOf(JsonPrimitive(midnight + (hours * 3_600_000).toLong()), JsonPrimitive(bpm)),

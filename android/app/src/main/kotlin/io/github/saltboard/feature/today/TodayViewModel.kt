@@ -15,12 +15,8 @@ import io.github.saltboard.data.prefetch.PrefetchFocus
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
-import io.github.saltboard.data.repository.DaySnapshot
-import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.ScreenRequests
-import io.github.saltboard.data.repository.loadPart
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -28,7 +24,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -56,7 +57,7 @@ data class TodayUiState(
     val updatedAtMillis: Long? = null,
     /** Garmin could not be reached on the last request: the header says "Offline · updated 14:05". */
     val offline: Boolean = false,
-    /** The below-the-fold Fitness card of [date]; loaded after the day (null = hidden or not loaded yet). */
+    /** The below-the-fold Fitness card of [date]; loaded beside the day (null = hidden or not yet). */
     val fitness: FitnessCardModel? = null,
     /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.5). */
     val latestActivity: LatestActivity? = null,
@@ -111,6 +112,7 @@ data class TodayUiState(
                 contextHasWellness = model?.contextHasWellness,
                 anyActivityEver = anyActivityEver,
                 rateLimitedUntilMillis = rateLimitedUntilMillis.takeIf { it > 0 },
+                settled = model?.hintReady ?: true,
             ),
         )
     }
@@ -161,14 +163,22 @@ class TodayViewModel(
     private var loadJob: Job? = null
 
     /**
-     * Last loaded models (and their fetch time), so swiping to a day shows it at once: days shown before and
-     * the neighbours of the shown day read from the cache.
+     * The parts of each day in memory: the one copy that loads, cache peeks and the steps
+     * refetch merge into (on the main dispatcher), so none of them overwrites another's newer
+     * part.
      */
-    private val recent = LinkedHashMap<LocalDate, Pair<TodayModel, Long?>>()
+    private val parts = HashMap<LocalDate, TodayParts>()
+
+    /**
+     * Models built from [parts], newest last, so swiping to a day shows it at once: days shown
+     * before and the neighbours of the shown day read from the cache.
+     */
+    private val recent = LinkedHashMap<LocalDate, TodayModel>()
 
     /** Fitness cards already built, by date (VO2max changes rarely; fitness age is one call per day). */
     private val fitnessByDate = HashMap<LocalDate, FitnessCardModel?>()
-    private var extrasJob: Job? = null
+    private var fitnessJob: Job? = null
+    private var latestActivityJob: Job? = null
     private var neighboursJob: Job? = null
 
     /** The timed re-fetch of today's summary after a newer activity ([StepsSyncCheck]). */
@@ -215,14 +225,18 @@ class TodayViewModel(
             return
         }
         if (loadJob?.isActive == true) return
-        val stale = when {
-            current.content.data == null -> current.content.error != null
-
-            // retry a failed first load quietly
-            else -> repository.isStale(current.updatedAtMillis, current.date)
+        if (current.content.data != null && needsRefresh(current.date, current.updatedAtMillis)) {
+            load(refresh = false, debounce = false)
         }
-        if (stale) load(refresh = false, debounce = false)
     }
+
+    /**
+     * Whether the shown [date] should be fetched again: its live data is stale, or a card failed
+     * with nothing cached (it is retried quietly; offline or in a 429 cool-down the request fails
+     * at once).
+     */
+    private fun needsRefresh(date: LocalDate, updatedAtMillis: Long?): Boolean =
+        repository.isStale(updatedAtMillis, date) || parts[date]?.errors?.isNotEmpty() == true
 
     fun showDate(date: LocalDate) {
         val today = clock()
@@ -233,9 +247,9 @@ class TodayViewModel(
             it.copy(
                 date = clamped,
                 today = today,
-                content = UiState(data = cached?.first, isLoading = cached == null),
+                content = UiState(data = cached, isLoading = cached == null),
                 isUserRefresh = false,
-                updatedAtMillis = cached?.second,
+                updatedAtMillis = parts[clamped]?.updatedAtMillis,
                 fitness = fitnessByDate[clamped],
                 latestActivity = null,
                 anyActivityEver = null,
@@ -254,11 +268,14 @@ class TodayViewModel(
 
     private fun load(refresh: Boolean, debounce: Boolean = !refresh) {
         loadJob?.cancel()
+        neighboursJob?.cancel()
+        fitnessJob?.cancel()
+        latestActivityJob?.cancel()
         val date = _state.value.date
         _state.update {
-            // A shown model is refreshed behind the wavy bar only when it is stale; a fresh one (a cached
-            // neighbour, a settled day) is just re-read from the cache without any indicator.
-            val stale = it.content.data != null && repository.isStale(it.updatedAtMillis, date)
+            // A shown model is refreshed behind the wavy bar only when it needs it; a fresh one
+            // (a cached neighbour, a settled day) is re-read from the cache without an indicator.
+            val stale = it.content.data != null && needsRefresh(date, it.updatedAtMillis)
             it.copy(
                 today = clock(),
                 content = it.content.copy(isRefreshing = refresh || stale, error = null),
@@ -266,120 +283,144 @@ class TodayViewModel(
             )
         }
         loadJob = viewModelScope.launch {
-            // Nothing in memory: show what the cache has (prefetched) at once, before the debounce.
-            if (!refresh && _state.value.content.data == null) {
-                peek(date)?.let { (model, updatedAt) -> showPeeked(date, model, updatedAt) }
-            }
+            // Show every card the cache has at once, before the debounce (also for a day that is
+            // only partly in memory).
+            if (!refresh && !complete(date)) peekInto(date)
+            val shownBefore = _state.value.content.data != null
             // Debounce fast swipes: a page that is swiped past within 300 ms costs no requests.
             if (debounce) delay(settleMillis)
-            val fetched = fetch(date, refresh)
-            val (snapshot, contextPart) = fetched.value
-            val loginError =
-                snapshot.loginError
-                    ?: (contextPart as? Part.Failed)?.error?.takeIf { it.requiresLogin }
-            if (loginError != null) {
-                // The executor already told SessionManager, which signs out and shows Login.
-                return@launch
+            if (refresh || !fitnessByDate.containsKey(date)) loadFitness(date, refresh)
+            val failures = loadParts(date, refresh)
+            val loaded = partsOf(date)
+            // A pull or Retry reports what failed; an automatic refresh keeps the cached values
+            // quietly (the header shows how old they are), and a first load reports the cards
+            // that failed without a cached value.
+            val error = when {
+                refresh -> failures.firstOrNull() ?: unreachableError()
+                shownBefore -> null
+                else -> loaded.errors.firstOrNull()
             }
-            val shown = _state.value.content.data
-            if (!refresh && shown != null &&
-                (snapshot.errors.isNotEmpty() || contextPart is Part.Failed)
-            ) {
-                // An automatic refresh that failed keeps the numbers on screen (stale-while-revalidate); the
-                // header still shows how old they are. A pull or Retry reports the error instead.
-                _state.update {
-                    if (it.date !=
-                        date
-                    ) {
-                        it
-                    } else {
-                        it.copy(content = it.content.copy(isRefreshing = false))
-                    }
-                }
-                // The shown numbers stay: prefetch around them anyway (it checks the network itself).
-                if (_state.value.date == date) reportFocus(PrefetchFocus.Day(date))
-                return@launch
-            }
-            val model =
-                withContext(compute) {
-                    TodayModelBuilder.build(snapshot, contextPart.valueOrNull)
-                }
-            remember(date, model, fetched.updatedAtMillis)
-            val error = snapshot.errors.firstOrNull() ?: if (refresh) unreachableError() else null
             _state.update {
                 if (it.date != date) {
                     it
                 } else {
                     it.copy(
-                        content = UiState(data = model, error = error),
+                        content = it.content.copy(isRefreshing = false, error = error),
                         isUserRefresh = false,
-                        updatedAtMillis = fetched.updatedAtMillis,
+                        updatedAtMillis = loaded.updatedAtMillis,
                     )
                 }
             }
-            if (date == clock()) onTodayLoaded(date, snapshot)
-            loadExtras(date, model, refresh)
+            if (date == clock()) onTodayLoaded(date, loaded)
             preloadNeighbours(date)
             // The focused day has loaded: prefetch its neighbours (architecture.md section 10).
             reportFocus(PrefetchFocus.Day(date))
         }
     }
 
-    /** The day and its 28-day context, with the age of the live data used. */
-    private suspend fun fetch(
-        date: LocalDate,
-        refresh: Boolean,
-    ): Fetched<Pair<DaySnapshot, Part<TodayContext>>> = repository.withDataAge {
+    /**
+     * Loads every part of [date] on its own (architecture.md section 3 "Per-card loading"): each
+     * arrival is merged into [parts] at once (a failure keeps a cached value) and the model is
+     * rebuilt off the main thread, conflated, so a slow or failing request holds only its own
+     * card. Returns the errors of the day's own parts. A lost login cancels the load: the session
+     * shows Login.
+     */
+    private suspend fun loadParts(date: LocalDate, refresh: Boolean): List<GarminException> {
+        val load = currentCoroutineContext().job
+        // Only the latest parts are built: arrivals during a build collapse into the next one.
+        val arrivals = Channel<Unit>(Channel.CONFLATED)
+        val failures = mutableListOf<GarminException>()
         coroutineScope {
-            val day = async { repository.day(date, refresh) }
-            val context = async {
-                loadPart {
-                    val range = ScreenRequests.dayContext(date)
-                    coroutineScope {
-                        val days = async { repository.dailySummaries(range, refresh) }
-                        val sleep = async { repository.sleepSummaries(range, refresh) }
-                        TodayContext(days.await(), sleep.await())
+            val builder = launch { arrivals.consumeEach { rebuild(date) } }
+            coroutineScope {
+                for (request in TodayRequests.all) {
+                    launch {
+                        val arrival = request.arrive(repository, date, refresh)
+                        val error = arrival.error
+                        // The executor already told SessionManager: it signs out, Login shows.
+                        if (error?.requiresLogin == true) {
+                            load.cancel()
+                            return@launch
+                        }
+                        // Every arrival resumes on the ViewModel's main dispatcher, one at a time.
+                        if (error != null && arrival.key != DayPart.Context) failures += error
+                        parts[date] = arrival.into(partsOf(date))
+                        arrivals.send(Unit)
+                        if (arrival.key == DayPart.Activities) onActivities(date, refresh)
                     }
                 }
             }
-            day.await() to context.await()
+            arrivals.close()
+            builder.join()
         }
+        return failures.toList()
     }
+
+    /** The parts of [date] in memory; none yet when it was never read. */
+    private fun partsOf(date: LocalDate): TodayParts = parts[date] ?: TodayParts(date)
+
+    /** True when every part of [date] is in memory: nothing more to read from the cache. */
+    private fun complete(date: LocalDate): Boolean = parts[date]?.allSettled == true
 
     /**
-     * The model of [date] built from the cache alone (prefetched or seen before), with its fetch time; null
-     * when anything is not cached. Never goes to Garmin.
+     * Builds the model of [date]'s parts off the main thread and shows it, unless newer parts
+     * arrived meanwhile (whoever merged them builds again). [fromCache]: the parts were read from
+     * the cache, so a day shown for the first time refreshes behind the wavy bar only if stale.
      */
-    private suspend fun peek(date: LocalDate): Pair<TodayModel, Long?>? {
-        val fetched = repository.cachedOnly { fetch(date, refresh = false) } ?: return null
-        val (snapshot, contextPart) = fetched.value
-        if (snapshot.errors.isNotEmpty() || contextPart is Part.Failed) return null
-        val context = contextPart.valueOrNull
-        val model = withContext(compute) { TodayModelBuilder.build(snapshot, context) }
-        return model to fetched.updatedAtMillis
-    }
-
-    /** Shows a model read from the cache for [date] while it is still loading (refresh bar only if stale). */
-    private fun showPeeked(date: LocalDate, model: TodayModel, updatedAt: Long?) {
-        remember(date, model, updatedAt)
+    private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
+        val built = partsOf(date)
+        if (!built.anyArrived) return
+        val model = withContext(compute) { TodayModelBuilder.build(built) }
+        if (parts[date] !== built) return
+        remember(date, model)
+        val updatedAt = built.updatedAtMillis
         _state.update {
-            if (it.date != date || it.content.data != null) {
+            if (it.date != date) {
                 it
             } else {
-                val stale = repository.isStale(updatedAt, date)
+                val first = it.content.data == null
+                val stale = first && fromCache && repository.isStale(updatedAt, date)
                 it.copy(
-                    content = UiState(data = model, isRefreshing = stale),
+                    content = it.content.copy(
+                        data = model,
+                        isLoading = false,
+                        isRefreshing = it.content.isRefreshing || stale,
+                    ),
                     updatedAtMillis = updatedAt,
                 )
             }
         }
     }
 
-    /** Keeps [model] of [date] in [recent] (newest last, at most [MAX_RECENT]) and updates the neighbours. */
-    private fun remember(date: LocalDate, model: TodayModel, updatedAt: Long?) {
+    /**
+     * Fills the parts of [date] that are not in memory from the cache (prefetched or seen
+     * before), each read on its own, so a part missing from the cache leaves only its own card
+     * loading (architecture.md section 10.2 rule 9), and shows them. A part already in memory is
+     * never replaced. Never goes to Garmin.
+     */
+    private suspend fun peekInto(date: LocalDate) {
+        val cached = coroutineScope {
+            TodayRequests.all.map { async { it.peek(repository, date) } }
+                .awaitAll()
+                .fold(TodayParts(date)) { found, arrival -> arrival?.into(found) ?: found }
+        }
+        val current = partsOf(date)
+        val filled = current.filledFrom(cached)
+        if (filled == current) return
+        parts[date] = filled
+        rebuild(date, fromCache = true)
+    }
+
+    /** Keeps [model] of [date] in [recent] (newest last, at most [MAX_RECENT]); updates the pager. */
+    private fun remember(date: LocalDate, model: TodayModel) {
         recent.remove(date)
-        recent[date] = model to updatedAt
-        while (recent.size > MAX_RECENT) recent.remove(recent.keys.first())
+        recent[date] = model
+        while (recent.size > MAX_RECENT) {
+            val oldest = recent.keys.first()
+            recent.remove(oldest)
+            // Its parts go too, unless it is the day on screen.
+            if (oldest != _state.value.date) parts.remove(oldest)
+        }
         publishNeighbours()
     }
 
@@ -387,7 +428,7 @@ class TodayViewModel(
     private fun publishNeighbours() {
         _state.update { s ->
             val days = listOf(s.date.minusDays(1), s.date.plusDays(1))
-            val neighbours = days.mapNotNull { d -> recent[d]?.let { d to it.first } }.toMap()
+            val neighbours = days.mapNotNull { d -> recent[d]?.let { d to it } }.toMap()
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }
@@ -397,8 +438,7 @@ class TodayViewModel(
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
             for (day in listOf(date.minusDays(1), date.plusDays(1))) {
-                if (day.isAfter(clock()) || day in recent) continue
-                peek(day)?.let { (model, updatedAt) -> remember(day, model, updatedAt) }
+                if (!day.isAfter(clock()) && !complete(day)) peekInto(day)
             }
         }
     }
@@ -406,24 +446,28 @@ class TodayViewModel(
     /** Prefetch finished [date]: if it is the shown day or next to it, read it from the cache now. */
     private suspend fun onPrefetched(date: LocalDate) {
         val shown = _state.value.date
-        if (date in recent || date !in shown.minusDays(1)..shown.plusDays(1)) return
-        peek(date)?.let { (model, updatedAt) ->
-            if (date == _state.value.date) {
-                showPeeked(date, model, updatedAt)
-            } else {
-                remember(date, model, updatedAt)
-            }
-        }
+        if (complete(date) || date !in shown.minusDays(1)..shown.plusDays(1)) return
+        peekInto(date)
     }
 
     /**
-     * Today's [snapshot] has loaded: when its newest activity is not in the summary yet (or, when
-     * that cannot be told, the activity is new since the last load), the summary is fetched again
-     * after 1, 3 and 10 minutes (docs/ux-home.md section 5.7). A summary that caught up ends it.
+     * Today's activities part arrived: without an activity, the newest one of any day is looked
+     * up for the "Latest activity" row (docs/ux-home.md section 5.5), beside the other parts.
      */
-    private fun onTodayLoaded(date: LocalDate, snapshot: DaySnapshot) {
-        val activities = snapshot.activities.valueOrNull ?: return
-        val summaryPart = snapshot.summary
+    private fun onActivities(date: LocalDate, refresh: Boolean) {
+        val activities = partsOf(date).activities?.valueOrNull ?: return
+        if (date == clock() && activities.isEmpty()) lookUpLatestActivity(date, refresh)
+    }
+
+    /**
+     * Today's [loaded] parts have settled: when its newest activity is not in the summary yet (or,
+     * when that cannot be told, the activity is new since the last load), the summary is fetched
+     * again after 1, 3 and 10 minutes (docs/ux-home.md section 5.7). A summary that caught up ends
+     * it.
+     */
+    private fun onTodayLoaded(date: LocalDate, loaded: TodayParts) {
+        val activities = loaded.activities?.valueOrNull ?: return
+        val summaryPart = loaded.summary ?: return
         if (summaryPart is Part.Failed) return
         val previous = todayActivities
         todayActivities = activities
@@ -460,27 +504,15 @@ class TodayViewModel(
                 val status = repository.syncStatus.value
                 val blocked = status.offline || status.isRateLimited(System.currentTimeMillis())
                 if (!visible || blocked || _state.value.date != date) continue
-                val summary = try {
-                    repository.dailySummary(date, refresh = true)
-                } catch (e: GarminException) {
-                    // A lost login: SessionManager signs out (reported by the executor).
-                    if (e.requiresLogin) return@launch
-                    continue
-                }
-                // The rest of the day is unchanged: rebuild it from the cache, no more requests.
-                peek(date)?.let { (model, updatedAt) ->
-                    remember(date, model, updatedAt)
-                    _state.update {
-                        if (it.date != date) {
-                            it
-                        } else {
-                            it.copy(
-                                content = it.content.copy(data = model),
-                                updatedAtMillis = updatedAt,
-                            )
-                        }
-                    }
-                }
+                val fetched = TodayRequests.summary.load(repository, date, refresh = true)
+                val error = fetched.value.errorOrNull
+                // A lost login: SessionManager signs out (reported by the executor).
+                if (error?.requiresLogin == true) return@launch
+                if (error != null) continue
+                val summary = fetched.value.valueOrNull
+                // The rest of the day is unchanged: rebuild it with the new summary, no requests.
+                parts[date] = TodayRequests.summary.merge(partsOf(date), fetched)
+                rebuild(date)
                 val activities = todayActivities.orEmpty()
                 if (StepsSyncCheck.check(summary, activities) == StepsSync.CaughtUp) break
             }
@@ -526,43 +558,49 @@ class TodayViewModel(
     }
 
     /**
-     * Below-the-fold extras, after the day itself so they never delay it: the Fitness card (VO2max of the last
-     * 90 days, or the last year when there is none, plus the day's fitness age) and, on today without
-     * activities, the newest activity. Failures hide the card silently; the day's own errors are reported.
+     * The newest activity of any day (`activities/search`, `limit=1`) for today without
+     * activities: the "Latest activity" row, and whether the account has any activity at all
+     * ([DayDataState.NewUser]). A failure hides the row silently.
      */
-    private fun loadExtras(date: LocalDate, model: TodayModel, refresh: Boolean) {
-        extrasJob?.cancel()
-        val isToday = date == clock()
-        extrasJob = viewModelScope.launch {
-            if (isToday && model.activities is Section.Hidden) {
-                val found = runCatchingGarmin {
-                    repository.activities(start = 0, limit = 1, refresh = refresh)
-                }
-                val latest = found
-                    ?.firstOrNull()
-                    ?.let {
-                        LatestActivity(
-                            TodayModelBuilder.activityRow(it),
-                            it.startLocalDateTime?.toLocalDate(),
-                        )
-                    }
-                _state.update {
-                    if (it.date != date) {
-                        it
-                    } else {
-                        it.copy(latestActivity = latest, anyActivityEver = found?.isNotEmpty())
-                    }
-                }
+    private fun lookUpLatestActivity(date: LocalDate, refresh: Boolean) {
+        latestActivityJob?.cancel()
+        latestActivityJob = viewModelScope.launch {
+            val found = runCatchingGarmin {
+                repository.activities(start = 0, limit = 1, refresh = refresh)
             }
-            if (refresh || !fitnessByDate.containsKey(date)) {
-                val card = loadFitness(date, refresh)
-                fitnessByDate[date] = card
-                _state.update { if (it.date != date) it else it.copy(fitness = card) }
+            val latest = found
+                ?.firstOrNull()
+                ?.let {
+                    LatestActivity(
+                        TodayModelBuilder.activityRow(it),
+                        it.startLocalDateTime?.toLocalDate(),
+                    )
+                }
+            _state.update {
+                if (it.date != date) {
+                    it
+                } else {
+                    it.copy(latestActivity = latest, anyActivityEver = found?.isNotEmpty())
+                }
             }
         }
     }
 
-    private suspend fun loadFitness(date: LocalDate, refresh: Boolean): FitnessCardModel? {
+    /**
+     * The below-the-fold Fitness card of [date] (VO2max of the last 90 days, or the last year
+     * when there is none, plus the day's fitness age), loaded beside the day's parts so it never
+     * waits for them. A failure hides the card silently.
+     */
+    private fun loadFitness(date: LocalDate, refresh: Boolean) {
+        fitnessJob?.cancel()
+        fitnessJob = viewModelScope.launch {
+            val card = fitnessCard(date, refresh)
+            fitnessByDate[date] = card
+            _state.update { if (it.date != date) it else it.copy(fitness = card) }
+        }
+    }
+
+    private suspend fun fitnessCard(date: LocalDate, refresh: Boolean): FitnessCardModel? {
         val recentRange = DateRange(date.minusDays(FitnessMath.CHANGE_DAYS.toLong()), date)
         var days = runCatchingGarmin { repository.maxMetrics(recentRange, refresh) }.orEmpty()
         if (FitnessMath.latestOnOrBefore(FitnessMath.vo2Estimates(days), date) == null) {

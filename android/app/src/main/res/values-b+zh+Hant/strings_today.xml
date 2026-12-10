@@ -10,6 +10,10 @@
     <string name="today_part_failed">無法載入%1$s</string>
     <string name="today_loading">正在載入今天的資料</string>
     <string name="today_loading_day">正在載入這一天的資料</string>
+    <string name="today_loading_hero">正在載入步數、強度和身體能量指數</string>
+    <string name="today_loading_sleep">正在載入睡眠</string>
+    <string name="today_loading_vitals">正在載入靜止心率、HRV 和壓力</string>
+    <string name="today_loading_activities">正在載入活動</string>
     <string name="today_disclaimer">Saltboard 顯示的是來自你的 Garmin 裝置的趨勢，並非醫療建議。如感到不適，請咨詢醫生。</string>
     <string name="today_ring_steps">步數</string>
     <string name="today_ring_body_battery">身體能量指數</string>

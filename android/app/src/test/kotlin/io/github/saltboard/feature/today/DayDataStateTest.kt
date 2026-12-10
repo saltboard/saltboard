@@ -11,7 +11,6 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -44,6 +43,7 @@ class DayDataStateTest {
         contextHasWellness: Boolean? = true,
         anyActivityEver: Boolean? = null,
         rateLimitedUntilMillis: Long? = null,
+        settled: Boolean = true,
     ) = DayFacts(
         date = date,
         today = today,
@@ -58,6 +58,7 @@ class DayDataStateTest {
         contextHasWellness = contextHasWellness,
         anyActivityEver = anyActivityEver,
         rateLimitedUntilMillis = rateLimitedUntilMillis,
+        settled = settled,
     )
 
     private fun classify(f: DayFacts) = DayDataState.classify(f)
@@ -68,6 +69,29 @@ class DayDataStateTest {
     fun firstRequestInFlightWithoutCacheIsLoading() {
         assertEquals(DayDataState.Loading, classify(facts(hasModel = false, loading = true)))
         assertNull(DayDataState.Loading.hint)
+    }
+
+    @Test
+    fun noHintUntilItsPartsHaveSettled() {
+        // Summary loaded without watch data, sleep still loading: "Not synced yet" would flash.
+        assertEquals(DayDataState.Loading, classify(facts(settled = false)))
+        assertEquals(DayDataState.TodayNothingSynced, classify(facts(settled = true)))
+        // A failed summary without a cache is known at once: the error hint needs only it.
+        assertEquals(
+            DayDataState.OfflineNoCache,
+            classify(facts(summaryError = offline, settled = false)),
+        )
+    }
+
+    @Test
+    fun aModelWithCardsStillLoadingHasNoHintYet() {
+        val parts = TodayParts(today, summary = Part.Loaded(null))
+        val model = TodayModelBuilder.build(parts, ZoneOffset.UTC)
+        val state = TodayUiState(date = today, today = today)
+            .copy(content = UiState(data = model))
+            .dayState(morning)
+        assertEquals(DayDataState.Loading, state)
+        assertNull(state.hint)
     }
 
     @Test
@@ -289,7 +313,7 @@ class DayDataStateTest {
         return requireNotNull(GarminJson.decodeGarmin(DailySummary.serializer(), text))
     }
 
-    private fun snapshotOf(summary: DailySummary, date: LocalDate) = DaySnapshot(
+    private fun snapshotOf(summary: DailySummary, date: LocalDate) = TodayParts(
         date = date,
         summary = Part.Loaded(summary),
         sleep = Part.Loaded(null),

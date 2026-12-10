@@ -10,6 +10,10 @@
     <string name="today_part_failed">%1$sを読み込めませんでした</string>
     <string name="today_loading">今日のデータを読み込み中</string>
     <string name="today_loading_day">この日のデータを読み込み中</string>
+    <string name="today_loading_hero">歩数、運動強度、Body Battery を読み込み中</string>
+    <string name="today_loading_sleep">睡眠を読み込み中</string>
+    <string name="today_loading_vitals">安静時心拍、HRV、ストレスを読み込み中</string>
+    <string name="today_loading_activities">アクティビティを読み込み中</string>
     <string name="today_disclaimer">Saltboard は Garmin デバイスからの傾向を表示するもので、医学的なアドバイスではありません。体調が優れないときは医師に相談してください。</string>
     <string name="today_ring_steps">歩数</string>
     <string name="today_ring_body_battery">Body Battery</string>

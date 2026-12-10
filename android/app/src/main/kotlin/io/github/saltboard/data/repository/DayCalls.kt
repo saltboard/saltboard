@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.repository
+
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.BodyBatteryDay
+import io.github.saltboard.data.model.DailySleep
+import io.github.saltboard.data.model.DailySummary
+import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.HeartRateDay
+import io.github.saltboard.data.model.HrvDay
+import io.github.saltboard.data.model.WeightEntry
+import java.time.LocalDate
+
+/**
+ * One request behind a day (the Today screen). [name] names it in prefetch keys
+ * (`day/<date>/<name>`).
+ */
+class DayCall<T> internal constructor(
+    val name: String,
+    private val call: suspend GarminRepository.(LocalDate, Boolean) -> T,
+) {
+    /** Asks [repository] for this part of [date] (from the cache when it is fresh, else Garmin). */
+    suspend fun load(repository: GarminRepository, date: LocalDate, refresh: Boolean = false): T =
+        repository.call(date, refresh)
+}
+
+/**
+ * The requests behind one day, defined once: Today, prefetch (`RepositoryPrefetchTarget`) and the
+ * fresh-data worker ask for the same cache keys (architecture.md section 10.1). Each one is loaded
+ * on its own, so one slow or failing request holds only its own card (section 3 "Per-card
+ * loading").
+ */
+object DayCalls {
+    val summary = DayCall<DailySummary?>("summary") { d, r -> dailySummary(d, r) }
+    val sleep = DayCall<DailySleep?>("sleep") { d, r -> this.sleep(d, r) }
+    val hrv = DayCall<HrvDay?>("hrv") { d, r -> this.hrv(d, r) }
+    val heartRate = DayCall<HeartRateDay?>("hr") { d, r -> this.heartRate(d, r) }
+    val bodyBattery = DayCall<BodyBatteryDay?>("bb") { d, r ->
+        this.bodyBattery(DateRange.day(d), r).firstOrNull()
+    }
+    val activities = DayCall<List<ActivityListItem>>("activities") { d, r ->
+        activitiesIn(DateRange.day(d), r)
+    }
+    val weighIns = DayCall<List<WeightEntry>>("weight") { d, r ->
+        this.weighIns(DateRange.day(d), r)
+    }
+
+    /** The daily summaries of the day's 28-day context ([ScreenRequests.dayContext]). */
+    val contextDays = DayCall<List<DailySummaryV2>>("context-days") { d, r ->
+        dailySummaries(ScreenRequests.dayContext(d), r)
+    }
+
+    /** The nights of the day's 28-day context ([ScreenRequests.dayContext]). */
+    val contextSleep = DayCall<List<DailySleep>>("context-sleep") { d, r ->
+        sleepSummaries(ScreenRequests.dayContext(d), r)
+    }
+
+    /** The day's own parts. */
+    val day: List<DayCall<*>> =
+        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, weighIns)
+
+    /** The 28-day context (baselines, weekly intensity, insights). */
+    val context: List<DayCall<*>> = listOf(contextDays, contextSleep)
+
+    /** Everything a day needs. */
+    val all: List<DayCall<*>> = day + context
+}
