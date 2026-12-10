@@ -93,6 +93,9 @@ class DefaultGarminRepository(
         const val RANGE_MAXMET = "maxmet/range"
         const val RANGE_WEIGHT = "weight/range"
 
+        /** Cache key prefix of [weighInBlock]: one key per aligned search block. */
+        const val WEIGHT_BLOCK = "weight/block"
+
         /** Every bucketed range call's key prefix: the calls whose keys follow [requestRanges]. */
         val RANGED_NAMES = listOf(
             RANGE_SUMMARY,
@@ -396,6 +399,24 @@ class DefaultGarminRepository(
         val before = all + responses.mapNotNull { it?.previousDateWeight }
         val previous = LatestWeighIn.of(before, clipped.start.minusDays(1))
         return WeightHistory(entries, previous)
+    }
+
+    override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+        val clipped = block.clipTo(today()) ?: return emptyList()
+        require(clipped.dayCount <= GarminLimits.WEIGHT_DAYS) { "Range too long for weight" }
+        // Settled blocks are cached forever (Freshness.Days); 404 = no weigh-ins in the block.
+        val response = try {
+            executor.get(
+                "$WEIGHT_BLOCK/${clipped.start}/${clipped.endInclusive}",
+                maxAge(clipped.endInclusive),
+                refresh,
+                WeightRange.serializer(),
+            ) { api.weightRange(clipped.start, clipped.endInclusive) }
+        } catch (e: GarminException.NotFound) {
+            null
+        }
+        return response?.entries().orEmpty()
+            .filter { entry -> entry.localDate?.let { it in clipped } ?: true }
     }
 
     override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? {

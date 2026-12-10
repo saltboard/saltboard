@@ -67,6 +67,14 @@ interface GarminRepository {
      */
     suspend fun weightHistory(range: DateRange, refresh: Boolean = false): WeightHistory =
         WeightHistory(weighIns(range, refresh), null)
+
+    /**
+     * The weigh-ins of one aligned search [block] ([WeighInSearch.blocks], at most 365 days) in a
+     * single request, not in 28-day buckets, so the backwards search for the latest weigh-in costs
+     * one call per block. A block Garmin answers with 404 is empty. The default reads [weighIns].
+     */
+    suspend fun weighInBlock(block: DateRange, refresh: Boolean = false): List<WeightEntry> =
+        weighIns(block, refresh)
     suspend fun wellnessActivities(range: DateRange, refresh: Boolean = false): RawJson?
 
     // ---------------------------------------------------------------- activities

@@ -366,6 +366,56 @@ class DefaultGarminRepositoryTest {
         }
     }
 
+    @Test
+    fun theWeighInSearchCostsOneRequestPerBlockAndStopsAtTheFirstWeighIn() = runBlocking {
+        val end = WeighInSearch.endBefore(today.minusDays(119))
+        val blocks = WeighInSearch.blocks(end)
+        // The second block holds two weigh-ins; the newest wins.
+        val repo = repository { request ->
+            val path = request.url.encodedPath
+            if ("/${blocks[1].start}/" in path) {
+                Answer(
+                    body = """{"dailyWeightSummaries":[{"allWeightMetrics":[
+                        ${weightMetric(blocks[1].start.plusDays(40).toString(), 81000)},
+                        ${weightMetric(blocks[1].start.plusDays(90).toString(), 80500)}]}]}""",
+                )
+            } else {
+                Answer(body = """{"dailyWeightSummaries":[]}""")
+            }
+        }
+        val search = WeighInSearch(repo)
+        val found = search.latestUpTo(end) as WeighInLookup.Found
+        assertEquals(blocks[1].start.plusDays(90), found.weighIn.localDate)
+        assertEquals(2, requests.size)
+        // One request per block, the whole block (≤ 365 days), aligned with the 28-day buckets.
+        assertEquals(
+            blocks.take(2).map { "/weight-service/weight/range/${it.start}/${it.endInclusive}" },
+            paths,
+        )
+        assertTrue(blocks.all { it.dayCount <= 365 && it.start.toEpochDay() % 28 == 0L })
+        // Settled blocks are cached forever: the second search asks nothing.
+        requests.clear()
+        assertTrue(search.latestUpTo(end) is WeighInLookup.Found)
+        assertEquals(0, requests.size)
+    }
+
+    @Test
+    fun theWeighInSearchEndsAfterFiveEmptyBlocks() = runBlocking {
+        val end = WeighInSearch.endBefore(today.minusDays(119))
+        val blocks = WeighInSearch.blocks(end)
+        // Nothing anywhere (an empty range is 200 with an empty list; 404 counts as empty too).
+        val empty = repository { request ->
+            if ("/${blocks[2].start}/" in request.url.encodedPath) {
+                Answer(code = 404, body = "")
+            } else {
+                Answer(body = """{"dailyWeightSummaries":[],"previousDateWeight":null}""")
+            }
+        }
+        val none = WeighInSearch(empty).latestUpTo(end)
+        assertEquals(WeighInLookup.NoneSince(blocks.last().start), none)
+        assertEquals(WeighInSearch.MAX_BLOCKS, requests.size)
+    }
+
     /** Snapshot tab cost (ux-snapshot-tab.md §1.5, §1 S2), counted at the HTTP level. */
     @Test
     fun snapshotRequestBudget() = runBlocking {
