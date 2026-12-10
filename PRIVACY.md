@@ -1,10 +1,10 @@
 # Privacy
 
+Last updated: 2026-12-10.
+
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
 your phone and stays there.
-
-Last updated: 2026-12-10.
 
 This page describes the Android app as built from this repository. It is checked on every pull request (the
 `pr-review` and `security-audit` skills, and the host/dependency allowlist check in CI).
@@ -117,8 +117,8 @@ is governed by Garmin's own privacy policy.
 This policy can change in later versions of Saltboard. This file always holds the current version, and its
 "Last updated" date says when its content last changed. Every earlier version and the exact changes are in the
 [Git history of this file](https://github.com/saltboard/saltboard/commits/main/PRIVACY.md). Changes are made by
-pull request, and a change to what data Saltboard handles is also named in the release notes and
-[CHANGELOG.md](CHANGELOG.md).
+pull request, and a change to what data Saltboard handles is also named in the summary at the top of the
+release notes of the version that includes it.
 
 ## Contact
 
