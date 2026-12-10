@@ -53,6 +53,7 @@ UTC = dt.timezone.utc
 
 # Test copies: name -> source fixture. Identical copies are written as-is, the rest are trimmed.
 TEST_COPIES = {
+    "weight_range_empty.json": "weight_range_empty.json",
     "activity_summary_swimming.json": "activity_open_water_swimming_summary.json",
     "activity_summary_wakesurfing.json": "activity_wakesurfing_summary.json",
     "fitness_age_day.json": "fitness_age_day.json",
@@ -1314,6 +1315,9 @@ def main():
         "user_settings.json": build_user_settings,
         "weight_range_year.json": build_weight_range,
         "weight_all_year.json": build_weight_all,
+        # A range without weigh-ins (more than 31 days before the first one): 200, an empty list and
+        # no previousDateWeight; kept as written (#46).
+        "weight_range_empty.json": lambda t: t,
         "activity_search_page.json": build_search_page,
         "hydration_daily_week.json": lambda t: t,
         "wellness_activities_28d.json": lambda t: t,

@@ -64,25 +64,22 @@ import kotlin.math.abs
  */
 
 /**
- * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day)
- * and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg" when the scale measured them.
+ * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day;
+ * its year when not this year) and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg" when the
+ * scale measured them.
  */
 @Composable
-internal fun weightHeroLines(state: MetricDetailUiState): List<String> {
-    val weighIn = MetricDetailMath.heroWeighIn(state.history, state.date) ?: return emptyList()
-    val day = weighIn.first
+internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<String> {
     val composition = listOfNotNull(
-        state.history.bodyFat[day]?.let {
+        weighIn.bodyFatPercent?.let {
             stringResource(R.string.today_weight_body_fat, Format.decimal(it))
         },
-        state.history.muscle[day]?.let {
-            stringResource(R.string.composition_muscle_value, massText(it))
-        },
+        weighIn.muscle?.let { stringResource(R.string.composition_muscle_value, massText(it)) },
     ).joinToString(" · ")
     return listOfNotNull(
         stringResource(
             R.string.composition_last_weigh_in,
-            MetricDetailMath.weighInDateText(day, state.today),
+            Format.weighInDate(weighIn.date, today),
         ),
         composition.takeIf { it.isNotEmpty() },
     )

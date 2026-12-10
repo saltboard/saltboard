@@ -24,6 +24,7 @@ import io.github.saltboard.data.model.StepsDay
 import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.CacheOnlyRequest
@@ -44,7 +45,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * its name and arguments, like a cache key. A key not yet in [cached] is a "network request": it is recorded
  * in [network] and then cached. Inside [GarminRepository.cachedOnly] a key that is not cached is a miss
  * (recorded in [misses]), as in the real executor; a request made by prefetch is reported to its
- * [PrefetchRequest] first (budget). All data is empty (nulls and empty lists).
+ * [PrefetchRequest] first (budget). All data is empty (nulls and empty lists) except the weigh-ins
+ * set in [weights] and [weightPrevious].
  */
 class FakeGarminRepository : GarminRepository {
     /** Keys answered from the cache. */
@@ -58,6 +60,15 @@ class FakeGarminRepository : GarminRepository {
 
     /** What [isStale] answers. */
     var stale = false
+
+    /** Weigh-ins the weight calls answer, each in the ranges that hold its day. */
+    var weights: List<WeightEntry> = emptyList()
+
+    /** The weigh-in [weightHistory] names before every range (Garmin's `previousDateWeight`). */
+    var weightPrevious: WeightEntry? = null
+
+    /** Thrown by the weight calls instead of an answer (a failed request with nothing cached). */
+    var weightError: GarminException? = null
 
     override val syncStatus = MutableStateFlow(SyncStatus())
 
@@ -118,7 +129,14 @@ class FakeGarminRepository : GarminRepository {
         call("maxmet/$range", emptyList())
 
     override suspend fun weighIns(range: DateRange, refresh: Boolean): List<WeightEntry> =
-        call("weight/$range", emptyList())
+        weightHistory(range, refresh).entries
+
+    /** Like the real repository: one key per range; [weights] of the range and [weightPrevious]. */
+    override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
+        weightError?.let { throw it }
+        val entries = weights.filter { entry -> entry.localDate?.let { it in range } ?: false }
+        return call("weight/$range", WeightHistory(entries, weightPrevious))
+    }
 
     override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? =
         call("wellness/$range", null)

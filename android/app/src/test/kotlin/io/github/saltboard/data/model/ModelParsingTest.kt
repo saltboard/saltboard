@@ -160,6 +160,16 @@ class ModelParsingTest {
     }
 
     @Test
+    fun anEmptyWeightRange() {
+        // A range without weigh-ins: 200 with an empty list and, more than ~31 days before the
+        // next earlier weigh-in, no previousDateWeight (#46).
+        val range = parse("weight_range_empty.json", WeightRange.serializer())
+        assertTrue(range.entries().isEmpty())
+        assertNull(range.previousDateWeight)
+        assertNull(range.nextDateWeight)
+    }
+
+    @Test
     fun profile() {
         val zones = parse("hr_zones.json", ListSerializer(HeartRateZones.serializer()))
         assertEquals(5, zones.first().floors.size)

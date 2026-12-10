@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
@@ -21,6 +22,9 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.SnapshotRepository
+import io.github.saltboard.feature.snapshot.SnapshotAggregation
+import io.github.saltboard.feature.snapshot.WeighIn
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
 import java.time.Instant
@@ -28,6 +32,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -78,6 +83,14 @@ class MetricDetailViewModelTest {
 
         /** The fitness-age call with this 1-based number fails with a 429. */
         var rateLimitedCall: Int? = null
+
+        /** Weigh-in search blocks wait for this gate (the Weight hero's backwards search). */
+        var blockGate: CompletableDeferred<Unit>? = null
+
+        override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+            blockGate?.await()
+            return fake.weighInBlock(block, refresh)
+        }
 
         private fun <T> day(value: T): T {
             dayCalls++
@@ -500,6 +513,102 @@ class MetricDetailViewModelTest {
         assertEquals(mapOf(day to 82.0), data.secondary)
         assertEquals(mapOf(day to "GOOD"), data.labels)
         assertEquals(mapOf(day to 8.0), data.goal)
+    }
+
+    @Test
+    fun weightHeroUsesTheWeighInBeforeTheLoadedDaysLikeTheSnapshot() = runTest(dispatcher) {
+        // Regression (#46): weigh-ins only before the loaded chunks left the hero empty, while
+        // Garmin's previousDateWeight names the latest one.
+        val repo = Repo()
+        val march = WeightEntry(
+            calendarDate = "2026-03-03",
+            date = ms("2026-03-03T07:00:00Z"),
+            weight = 81_400.0,
+            bodyFat = 24.0,
+        )
+        repo.fake.weightPrevious = march
+
+        suspend fun snapshotLatest() = SnapshotAggregation.weight(
+            SnapshotWindow.MONTHS,
+            SnapshotRepository(repo.fake) { today }.weight(SnapshotWindow.MONTHS),
+            today,
+        ).latest
+
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        val state = vm.state.value
+        // Never plotted: it lies before the range.
+        assertTrue(state.history.primary.isEmpty())
+        val hero = MetricDetailMath.heroWeighIn(state.weighIns, state.date)!!
+        assertEquals(LocalDate.parse("2026-03-03"), hero.date)
+        assertEquals(81.4, hero.weight, 1e-9)
+        assertEquals(24.0, hero.bodyFatPercent!!, 1e-9)
+        assertTrue(hero.outOfDate)
+        assertEquals(snapshotLatest(), WeighIn(hero.date, hero.weight))
+
+        // A weigh-in inside the loaded days wins over the one before them, on both screens.
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2026-11-20",
+                date = ms("2026-11-20T07:00:00Z"),
+                weight = 80_200.0,
+            ),
+        )
+        repo.fake.cached.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        val fresh = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2026-11-20"), fresh.date)
+        assertFalse(fresh.outOfDate)
+        assertEquals(snapshotLatest(), WeighIn(fresh.date, fresh.weight))
+    }
+
+    @Test
+    fun weightHeroSearchesBackLikeTheSnapshotWhenTheChunksHaveNone() = runTest(dispatcher) {
+        // Garmin's previousDateWeight reaches only ~31 days back: an older latest weigh-in comes
+        // from the backwards search, the same one the Snapshot card runs.
+        val repo = Repo()
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2024-05-01",
+                date = ms("2024-05-01T07:00:00Z"),
+                weight = 82_000.0,
+            ),
+        )
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2024-05-01"), hero.date)
+        assertTrue(hero.outOfDate)
+        assertTrue(vm.state.value.history.primary.isEmpty())
+        val snapshot = SnapshotAggregation.weight(
+            SnapshotWindow.MONTHS,
+            SnapshotRepository(repo.fake) { today }.weight(SnapshotWindow.MONTHS),
+            today,
+        )
+        assertEquals(snapshot.latest, WeighIn(hero.date, hero.weight))
+    }
+
+    @Test
+    fun theWeighInSearchNeverHoldsUpTheWeightHistory() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2024-05-01",
+                date = ms("2024-05-01T07:00:00Z"),
+                weight = 82_000.0,
+            ),
+        )
+        repo.blockGate = CompletableDeferred()
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        // The chart, its empty state and the refresh indicator are done; only the hero waits.
+        assertFalse(vm.state.value.historyLoading)
+        assertNull(MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today))
+        repo.blockGate!!.complete(Unit)
+        advanceUntilIdle()
+        val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2024-05-01"), hero.date)
     }
 
     @Test

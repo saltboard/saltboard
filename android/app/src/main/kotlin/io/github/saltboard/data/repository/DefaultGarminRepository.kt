@@ -93,6 +93,9 @@ class DefaultGarminRepository(
         const val RANGE_MAXMET = "maxmet/range"
         const val RANGE_WEIGHT = "weight/range"
 
+        /** Cache key prefix of [weighInBlock]: one key per aligned search block. */
+        const val WEIGHT_BLOCK = "weight/block"
+
         /** Every bucketed range call's key prefix: the calls whose keys follow [requestRanges]. */
         val RANGED_NAMES = listOf(
             RANGE_SUMMARY,
@@ -389,11 +392,27 @@ class DefaultGarminRepository(
             .sortedBy { it.date ?: 0L }
         val entries = all.filter { entry -> entry.localDate?.let { it in clipped } ?: true }
         // The latest weigh-in before the range: an earlier one of the first bucket, else Garmin's
-        // `previousDateWeight` of the first bucket (the one before the bucket starts).
-        val before = all.filter { it.localDate?.isBefore(clipped.start) == true } +
-            listOfNotNull(responses.firstOrNull()?.previousDateWeight)
-        val previous = before.filter { (it.weightKg ?: 0.0) > 0.0 }.maxByOrNull { it.date ?: 0L }
+        // `previousDateWeight`. Every part's previousDateWeight that lies before the range is a
+        // real earlier weigh-in, so the latest of them is right even when the oldest part has no
+        // body (204) or names none: an empty part holds no weigh-in to skip. Placeholders (null
+        // or 0 weight) are no weigh-in (LatestWeighIn.isReal).
+        val before = all + responses.mapNotNull { it?.previousDateWeight }
+        val previous = LatestWeighIn.of(before, clipped.start.minusDays(1))
         return WeightHistory(entries, previous)
+    }
+
+    override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+        val clipped = block.clipTo(today()) ?: return emptyList()
+        require(clipped.dayCount <= GarminLimits.WEIGHT_DAYS) { "Range too long for weight" }
+        // Settled blocks are cached forever (Freshness.Days); a 404 is cached as an empty block.
+        val response = executor.getOrEmpty(
+            "$WEIGHT_BLOCK/${clipped.start}/${clipped.endInclusive}",
+            maxAge(clipped.endInclusive),
+            refresh,
+            WeightRange.serializer(),
+        ) { api.weightRange(clipped.start, clipped.endInclusive) }
+        return response?.entries().orEmpty()
+            .filter { entry -> entry.localDate?.let { it in clipped } ?: true }
     }
 
     override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? {
@@ -543,8 +562,12 @@ class DefaultGarminRepository(
 
     override suspend fun clearCache() = cache.clear()
 
-    /** [leftoverKeys] for today: what the cache janitor drops at app start. */
-    fun leftoverKeys(): List<String> = leftoverKeys(today())
+    /**
+     * [leftoverKeys] for today and the weigh-in search's moved newest blocks
+     * ([WeighInSearch.leftoverBlockKeys]): what the cache janitor drops at app start.
+     */
+    fun leftoverKeys(): List<String> =
+        leftoverKeys(today()) + WeighInSearch.leftoverBlockKeys(today())
 
     // ---------------------------------------------------------------- freshness
 

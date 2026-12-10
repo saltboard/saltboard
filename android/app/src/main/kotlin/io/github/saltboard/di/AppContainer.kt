@@ -27,6 +27,7 @@ import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.data.prefetch.AndroidPrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchGate
+import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.prefs.AppPreferences
@@ -184,11 +185,17 @@ class AppContainer(context: Context) {
 
             override fun isCoolingDown() = executor.isCoolingDown()
         }
+        // One set of rules for the queue and the parts it plans (historyYears bounds the search).
+        val rules = PrefetchRules.App
         Prefetcher(
-            target = RepositoryPrefetchTarget(repository, snapshotWindow = {
-                snapshotWindow.value
-            }),
+            target = RepositoryPrefetchTarget(
+                repository,
+                snapshotWindow = { snapshotWindow.value },
+                showWeight = { showWeight.value },
+                rules = rules,
+            ),
             gate = gate,
+            rules = rules,
             conditions = prefetchConditions,
             scope = appScope,
             dispatcher = dispatchers.io.limitedParallelism(1),
@@ -197,6 +204,11 @@ class AppContainer(context: Context) {
 
     /** Network, battery and thermal state for prefetch and the Snapshot back-fill. */
     val prefetchConditions: PrefetchConditions by lazy { AndroidPrefetchConditions(appContext) }
+
+    /** The "Show weight" setting, kept current for prefetch (no weight parts while it is off). */
+    private val showWeight: StateFlow<Boolean> by lazy {
+        preferences.showWeight.stateIn(appScope, SharingStarted.Eagerly, true)
+    }
 
     /** The Snapshot tab's remembered window, kept current for prefetch (its first-paint set). */
     private val snapshotWindow: StateFlow<SnapshotWindow> by lazy {

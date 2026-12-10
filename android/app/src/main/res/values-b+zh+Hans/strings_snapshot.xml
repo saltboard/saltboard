@@ -62,7 +62,11 @@
     <string name="snapshot_ago_today">今天</string>
     <string name="snapshot_weight_higher_on">比 %2$s 多 %1$s</string>
     <string name="snapshot_weight_lower_on">比 %2$s 少 %1$s</string>
-    <string name="snapshot_weight_never">尚无称重记录</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="other">过去 %1$d 年内没有称重记录</item>
+    </plurals>
+    <string name="snapshot_weight_failed">无法加载称重记录</string>
+    <string name="snapshot_weight_loading">正在加载体重</string>
     <string name="snapshot_weight_hint_button">在 Garmin Connect 中添加称重</string>
     <string name="snapshot_weight_hint_text">在 Garmin Connect 中：健康统计 › 体重。</string>
     <string name="settings_show_weight">显示体重</string>

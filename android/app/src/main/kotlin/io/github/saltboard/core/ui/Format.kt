@@ -433,6 +433,25 @@ object Format {
         formatter(skeleton, locale).format(date)
 
     /**
+     * The day of a weigh-in, as the Snapshot Weight card and the Weight detail hero write it:
+     * `14 Jan` in [today]'s year, `14 Jan 2025` otherwise, so an old weigh-in never reads as this
+     * year's. One isolated run in right-to-left text (Bidi).
+     */
+    fun weighInDate(weighIn: LocalDate, today: LocalDate, locale: Locale = locale()): String =
+        Bidi.isolate(
+            date(
+                weighIn,
+                if (weighIn.year == today.year) {
+                    DateSkeleton.DAY_MONTH
+                } else {
+                    DateSkeleton.DAY_MONTH_YEAR
+                },
+                locale,
+            ),
+            locale,
+        )
+
+    /**
      * A range of dates written the locale's way for a CLDR [skeleton] (docs/ux-i18n.md 3.3), by
      * ICU's `DateIntervalFormat`: the fields both ends share are written once, in the locale's
      * order and with its range separator: [DateSkeleton.DAY_MONTH] gives `1–7 Dec` (en-GB),
