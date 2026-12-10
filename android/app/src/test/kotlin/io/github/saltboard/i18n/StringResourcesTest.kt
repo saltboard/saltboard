@@ -25,7 +25,10 @@ import org.w3c.dom.Element
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
  *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
- *   (`values-b+zh+Hans` is `zh-Hans`).
+ *   (`values-b+zh+Hans` is `zh-Hans`);
+ * - every folder defines `translation_machine_made` once, `true` exactly when its string files
+ *   carry the MACHINE-MADE header (English: `false`), so Settings → Language says "Translated with
+ *   AI" only for a translation that is still machine-made.
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -212,6 +215,42 @@ class StringResourcesTest {
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
     }
 
+    @Test
+    fun machineMadeFlagMatchesTheHeader() {
+        val problems = mutableListOf<String>()
+        for (folder in listOf("values") + translationFolders.keys) {
+            val files = File(res, folder)
+                .listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }
+                .orEmpty()
+            val marked = files.filter { file ->
+                MACHINE_MADE in file.readText().substringBefore("<resources")
+            }
+            val flags = files.flatMap { file ->
+                val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                    .parse(file).documentElement
+                val bools = root.getElementsByTagName("bool")
+                (0 until bools.length).map { bools.item(it) as Element }
+                    .filter { it.getAttribute("name") == MACHINE_MADE_FLAG }
+                    .map { it.textContent.trim() }
+            }
+            if (flags.size != 1) {
+                problems += "$folder: define $MACHINE_MADE_FLAG once (found ${flags.size})"
+                continue
+            }
+            val want = if (folder == "values") {
+                if (marked.isNotEmpty()) problems += "values: English is never MACHINE-MADE"
+                false
+            } else {
+                marked.isNotEmpty()
+            }
+            if (flags.single() != want.toString()) {
+                problems += "$folder: $MACHINE_MADE_FLAG is ${flags.single()}, the header says " +
+                    "$want (${marked.size} of ${files.size} files marked $MACHINE_MADE)"
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     /**
      * The code Android's resource qualifiers use for [language]: the legacy `in` for Indonesian,
      * which the JVM (JDK 17+) reports as `id` even for `Locale.forLanguageTag("in")`.
@@ -240,6 +279,12 @@ class StringResourcesTest {
         val QUOTED = Regex("\"([^\"]+)\"")
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
+
+        /** The header of a string file whose translation is pending native-speaker review. */
+        const val MACHINE_MADE = "MACHINE-MADE"
+
+        /** The `bool` resource Settings → Language reads (docs/ux-i18n.md 5). */
+        const val MACHINE_MADE_FLAG = "translation_machine_made"
 
         /**
          * Plural forms Android picks for whole numbers, per CLDR (docs/ux-i18n.md 4). "other" is

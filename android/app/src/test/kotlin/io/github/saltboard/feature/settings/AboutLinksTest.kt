@@ -3,12 +3,18 @@
 
 package io.github.saltboard.feature.settings
 
+import io.github.saltboard.core.ui.AppLocale
 import java.net.URI
+import java.net.URLDecoder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Settings > About: the creator credit, the "Contact & feedback" link and the maintainer email. */
+/**
+ * Settings > About: the creator credit, the "Contact & feedback" link and the maintainer email;
+ * Settings > Language: the "Report a translation mistake" link.
+ */
 class AboutLinksTest {
     @Test
     fun contactIsAnHttpsLinkOnGitHub() {
@@ -39,5 +45,61 @@ class AboutLinksTest {
     @Test
     fun authorNameKeepsThePolishLetter() {
         assertEquals("Bartłomiej Krukowski", AboutLinks.AUTHOR_NAME)
+    }
+
+    @Test
+    fun translationMistakeOpensTheIssueFormWithLanguageAndVersion() {
+        assertEquals(
+            "https://github.com/saltboard/saltboard/issues/new" +
+                "?template=translation_mistake.yml&language=pl&version=0.1.0-beta.1%20%2857%29",
+            AboutLinks.translationMistakeUrl("pl", "0.1.0-beta.1", 57),
+        )
+    }
+
+    @Test
+    fun translationMistakeCarriesOnlyTemplateLanguageAndVersion() {
+        val uri = URI(AboutLinks.translationMistakeUrl("zh-Hant", "1.2.0-nightly.20261207", 120))
+        assertEquals("https", uri.scheme)
+        assertEquals("github.com", uri.host)
+        assertEquals("/saltboard/saltboard/issues/new", uri.path)
+        assertEquals(
+            mapOf(
+                "template" to "translation_mistake.yml",
+                "language" to "zh-Hant",
+                "version" to "1.2.0-nightly.20261207 (120)",
+            ),
+            query(uri),
+        )
+    }
+
+    @Test
+    fun translationMistakeEncodesTheVersion() {
+        val url = AboutLinks.translationMistakeUrl("ar", "1.0.0+dev & co=1", 3)
+        assertTrue(url, url.endsWith("&version=1.0.0%2Bdev%20%26%20co%3D1%20%283%29"))
+        assertEquals("1.0.0+dev & co=1 (3)", query(URI(url))["version"])
+    }
+
+    @Test
+    fun translationMistakeWorksForEveryShippedLanguage() {
+        for (tag in AppLocale.SHIPPED) {
+            val url = AboutLinks.translationMistakeUrl(tag, "1.0.0", 1)
+            assertEquals(tag, query(URI(url))["language"])
+        }
+    }
+
+    @Test
+    fun translationMistakeRejectsAFullLocale() {
+        // Region and extensions would tell GitHub the user's country: only shipped tags go in.
+        for (tag in listOf("pl-PL", "zh-Hant-TW", "ar-EG-u-nu-arab", "ko", "")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                AboutLinks.translationMistakeUrl(tag, "1.0.0", 1)
+            }
+        }
+    }
+
+    /** The decoded query parameters of [uri]. */
+    private fun query(uri: URI): Map<String, String> = uri.rawQuery.split('&').associate { pair ->
+        val (key, value) = pair.split('=', limit = 2)
+        key to URLDecoder.decode(value, "UTF-8")
     }
 }
