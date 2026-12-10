@@ -230,8 +230,10 @@ android {
         // compares scripts: "zh" (implied Hans) keeps values-b+zh+Hans and zh-rCN; "b+zh+Hant" keeps
         // values-b+zh+Hant and the libraries' zh-rTW/zh-rHK strings (CjkResourcesTest checks both).
         // "pt" keeps values-b+pt+BR (Portugal falls back to it) and the libraries' pt-rPT strings.
+        // "in" is Android's legacy resource code for Indonesian (id): values-in, in the app and in
+        // the libraries.
         localeFilters += listOf(
-            "en", "pl", "ar", "ru", "de", "es", "fr", "zh", "b+zh+Hant", "ja", "pt",
+            "en", "pl", "ar", "ru", "de", "es", "fr", "zh", "b+zh+Hant", "ja", "pt", "in",
             "en-rXA", "ar-rXB",
         )
     }

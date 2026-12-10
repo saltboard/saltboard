@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. "Usia kebugaran" is Garmin's Indonesian term for fitness age. -->
+<resources>
+    <string name="fitness_card_title">Kebugaran</string>
+    <string name="fitness_card_subtitle">Perkiraan Garmin</string>
+    <string name="fitness_vo2max">VO2max</string>
+    <string name="fitness_age">Usia kebugaran</string>
+    <string name="fitness_unit_years">tahun</string>
+    <string name="fitness_unit_vo2max_spoken">mililiter per kilogram per menit</string>
+    <string name="fitness_updated">Diperbarui %1$s · %2$s</string>
+    <string name="fitness_sport_run">lari</string>
+    <string name="fitness_sport_ride">bersepeda</string>
+    <string name="fitness_stale">Perkiraan terakhir %1$d hari lalu. Lari di luar ruangan akan memperbaruinya.</string>
+    <string name="fitness_actual_age">Usia sebenarnya %1$d</string>
+    <string name="fitness_achievable">Dapat dicapai %1$d</string>
+    <string name="fitness_vo2_a11y">VO2max, %1$s mililiter per kilogram per menit. %2$s</string>
+    <string name="fitness_age_a11y">Usia kebugaran, %1$d tahun. %2$s</string>
+
+    <string name="fitness_change">%1$s dalam %2$s</string>
+    <string name="fitness_change_same">Hampir sama selama %1$s</string>
+    <string name="fitness_change_same_short">Hampir sama</string>
+    <string name="fitness_change_this_period">%1$s vs periode sebelumnya</string>
+    <string name="fitness_period_30d">30 hari</string>
+    <string name="fitness_period_90d">90 hari</string>
+    <string name="fitness_period_1y">setahun</string>
+    <string name="fitness_period_all">3 tahun</string>
+
+    <string name="fitness_vo2_running_estimate">Perkiraan lari · terakhir diperbarui %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">Perkiraan bersepeda · terakhir diperbarui %1$s</string>
+    <string name="fitness_vo2_none">Belum ada perkiraan VO2max. Garmin memperkirakannya setelah lari atau jalan kaki di luar ruangan dengan denyut jantung.</string>
+    <string name="fitness_vo2_legend">Titik = hari saat Garmin memperbarui perkiraan. Garis putus-putus = belum ada perkiraan baru sejak itu.</string>
+    <string name="fitness_vo2_no_new">Tidak ada perkiraan baru dalam rentang ini</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s (lari)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (bersepeda)</string>
+    <string name="fitness_running">Lari</string>
+    <string name="fitness_cycling">Bersepeda</string>
+    <string name="fitness_lowest">Terendah</string>
+    <string name="fitness_highest">Tertinggi</string>
+    <string name="fitness_updates">Pembaruan</string>
+    <string name="fitness_vo2_chart_desc">VO2max selama %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</string>
+    <string name="fitness_about_vo2">Perkiraan Garmin tentang jumlah oksigen terbanyak yang dapat digunakan tubuh Anda saat upaya maksimal, per kilogram berat badan per menit. Jam tangan Anda memperkirakannya dari denyut jantung dan pace saat lari dan jalan kaki di luar ruangan (atau bersepeda dengan pengukur daya). Sesi wakesurf dan renang tidak memperbaruinya. Nilai yang lebih tinggi umumnya berarti lebih bugar; bandingkan dengan tren Anda sendiri.</string>
+
+    <string name="fitness_age_line">Usia sebenarnya %1$d · dapat dicapai %2$d · perkiraan Garmin</string>
+    <string name="fitness_age_line_no_achievable">Usia sebenarnya %1$d · perkiraan Garmin</string>
+    <string name="fitness_age_line_estimate">Perkiraan Garmin</string>
+    <string name="fitness_age_none">Tidak ada usia kebugaran dari Garmin untuk rentang ini.</string>
+    <string name="fitness_weekly">mingguan · %1$s</string>
+    <string name="fitness_partial">Beberapa minggu tidak dapat dimuat</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s tahun</string>
+    <string name="fitness_ref_actual">Usia sebenarnya %1$d</string>
+    <string name="fitness_ref_achievable">Dapat dicapai %1$d</string>
+    <string name="fitness_age_chart_desc">Usia kebugaran selama %1$s: %2$d sampel mingguan, dari %3$s hingga %4$s tahun.</string>
+    <string name="fitness_factors_title">Yang diperhatikan Garmin</string>
+    <string name="fitness_factor_vigorous_minutes">Menit intensitas tinggi / minggu</string>
+    <string name="fitness_factor_vigorous_days">Hari intensitas tinggi / minggu</string>
+    <string name="fitness_factor_rhr">Denyut jantung istirahat</string>
+    <string name="fitness_factor_body_fat">Lemak tubuh</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">Rata-rata %1$d minggu · target Garmin %2$s</string>
+    <string name="fitness_factor_target">Target Garmin %1$s</string>
+    <string name="fitness_factor_reading">Pembacaan dari %1$s</string>
+    <string name="fitness_factor_older">pembacaan lama</string>
+    <string name="fitness_about_age">Perkiraan Garmin tentang perbandingan kebugaran Anda dengan orang-orang dari berbagai usia. Pada jam tangan terbaru, perkiraan ini menggabungkan VO2max Anda dengan denyut jantung istirahat, aktivitas intensitas tinggi, dan lemak tubuh atau BMI. Garmin tidak memublikasikan rumusnya, jadi anggap sebagai tren, bukan hasil pengukuran.</string>
+
+    <string name="metric_range_all">Semua</string>
+    <string name="metric_range_all_long">3 tahun terakhir, mingguan</string>
+</resources>

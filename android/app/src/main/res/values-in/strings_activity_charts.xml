@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Pace</string>
+    <string name="act_chart_elevation">Ketinggian</string>
+    <string name="act_chart_cadence">Cadence</string>
+    <string name="unit_spm">spm</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_spm_spoken">langkah per menit</string>
+    <string name="unit_rpm_spoken">putaran per menit</string>
+    <string name="unit_bpm_spoken">denyut per menit</string>
+    <string name="act_chart_summary">Rata-rata %1$s · terendah %2$s · tertinggi %3$s</string>
+    <string name="act_chart_summary_pace">Rata-rata %1$s · tercepat %2$s · paling lambat %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Rata-rata %3$s, terendah %4$s, tertinggi %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Rata-rata %3$s, tercepat %4$s, paling lambat %5$s.</string>
+    <string name="act_chart_over_distance">menurut jarak</string>
+    <string name="act_chart_over_time">menurut waktu</string>
+    <string name="act_chart_laps_legend">Pita berarsir: lap berselang-seling</string>
+    <string name="act_chart_laps_description">Pita berarsir menandai lap secara berselang-seling.</string>
+    <string name="act_chart_time_axis">mnt</string>
+    <string name="act_chart_expand">Tampilkan grafik</string>
+    <string name="act_chart_collapse">Sembunyikan grafik</string>
+    <string name="act_chart_expanded">Diluaskan</string>
+    <string name="act_chart_collapsed">Diciutkan</string>
+    <string name="act_chart_elevation_hidden">Tidak ada grafik ketinggian: jam tangan merekam ketinggian yang tidak valid.</string>
+    <string name="act_zones_title">Waktu di zona denyut jantung</string>
+    <string name="act_zones_source_watch">Zona jam tangan Anda</string>
+    <string name="act_zones_source_default">Zona bawaan Garmin dari denyut jantung maks. %1$s bpm</string>
+    <string name="act_zones_counted">Dihitung dari rekaman denyut jantung</string>
+    <string name="act_zones_below">Di bawah zona 1: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zona %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d%%</string>
+    <string name="act_zone_row_spoken">Zona %1$d, %2$s, %3$s, %4$d persen</string>
+    <string name="act_zone_range_spoken">%1$d sampai %2$d denyut per menit</string>
+    <string name="act_zone_range_open_spoken">%1$d denyut per menit atau lebih</string>
+    <string name="act_zones_chart_description">Menit di setiap zona denyut jantung. Waktu terbanyak di zona %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zona %1$d · %2$s · %3$d%%</string>
+</resources>
