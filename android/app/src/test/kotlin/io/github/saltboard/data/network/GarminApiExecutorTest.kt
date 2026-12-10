@@ -15,11 +15,13 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.DataAgeCollector
 import io.github.saltboard.data.repository.SyncStatusTracker
 import io.github.saltboard.data.repository.runCacheOnly
+import io.github.saltboard.testing.RecordingDispatcher
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -112,6 +114,7 @@ class GarminApiExecutorTest {
     private fun TestScope.executor(
         maxRetries: Int = 3,
         cache: ResponseCache = this@GarminApiExecutorTest.cache,
+        compute: CoroutineDispatcher = StandardTestDispatcher(testScheduler),
     ) = GarminApiExecutor(
         tokens = tokens,
         cache = cache,
@@ -121,6 +124,7 @@ class GarminApiExecutorTest {
         zone = { ZoneOffset.UTC },
         status = status,
         io = StandardTestDispatcher(testScheduler),
+        compute = compute,
         onAuthFailure = { reported += it },
     )
 
@@ -446,8 +450,9 @@ class GarminApiExecutorTest {
     }
 
     @Test
-    fun getDecodesTheBody() = runTest {
-        val executor = executor()
+    fun getDecodesTheBodyOnTheComputeDispatcher() = runTest {
+        val compute = RecordingDispatcher(StandardTestDispatcher(testScheduler))
+        val executor = executor(compute = compute)
         val items = executor.get(
             "list",
             FRESH,
@@ -457,6 +462,7 @@ class GarminApiExecutorTest {
             ok("""[{"activityId": 7, "startTimeLocal": "2026-12-01 08:00:00"}]""")
         }
         assertEquals(listOf(7L), items?.map { it.activityId })
+        assertTrue(compute.dispatches > 0)
     }
 
     // ------------------------------------------------------------------ offline

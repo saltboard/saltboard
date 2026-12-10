@@ -60,6 +60,8 @@ class GarminApiExecutor(
     private val status: SyncStatusTracker = SyncStatusTracker(),
     /** Where requests run and backoffs wait; tests pass a test dispatcher (virtual time). */
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Where responses are decoded (activity details are large); tests pass a test dispatcher. */
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
     /**
      * Told about every error that needs a new login, then the error is thrown as usual. Must return
      * at once (the session signs out in its own scope).
@@ -98,7 +100,7 @@ class GarminApiExecutor(
         val body = getRaw(cacheKey, freshness, refresh, call)
         return try {
             // Decode off the main thread: activity details are large.
-            withContext(Dispatchers.Default) { GarminJson.decodeGarmin(deserializer, body) }
+            withContext(compute) { GarminJson.decodeGarmin(deserializer, body) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

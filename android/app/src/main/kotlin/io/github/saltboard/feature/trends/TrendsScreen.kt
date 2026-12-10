@@ -108,7 +108,12 @@ fun TrendsScreen(
     onOpenActivities: (ActivityGroup, DateRange) -> Unit = { _, _ -> },
 ) {
     val viewModel = saltboardViewModel(key = "trends-${period.name}") {
-        TrendsViewModel(period, it.repository, prefetcher = it.prefetcher)
+        TrendsViewModel(
+            period,
+            it.repository,
+            prefetcher = it.prefetcher,
+            compute = it.dispatchers.compute,
+        )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Back in the foreground / tab shown: refetch the current period if its live days are stale.

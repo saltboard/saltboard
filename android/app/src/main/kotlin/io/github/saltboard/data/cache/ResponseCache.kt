@@ -11,6 +11,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -89,10 +90,14 @@ class MemoryResponseCache(
  * time is the time the response was stored (the cache policy reads it), never the time it was last
  * read.
  */
-class DiskResponseCache(private val dir: File) : ResponseCache {
+class DiskResponseCache(
+    private val dir: File,
+    /** File reads and writes; tests pass a test dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : ResponseCache {
     private fun fileFor(key: String): File = File(dir, fileName(key))
 
-    override suspend fun get(key: String): CachedResponse? = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String): CachedResponse? = withContext(io) {
         val file = fileFor(key)
         if (!file.exists()) return@withContext null
         val text = runCatching { file.readText() }.getOrNull() ?: return@withContext null
@@ -100,7 +105,7 @@ class DiskResponseCache(private val dir: File) : ResponseCache {
     }
 
     override suspend fun put(key: String, body: String?, nowMillis: Long) =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             dir.mkdirs()
             val file = fileFor(key)
             // A temp file of its own per write: two writers never share one.
@@ -114,7 +119,7 @@ class DiskResponseCache(private val dir: File) : ResponseCache {
             Unit
         }
 
-    override suspend fun remove(keys: Collection<String>) = withContext(Dispatchers.IO) {
+    override suspend fun remove(keys: Collection<String>) = withContext(io) {
         keys.forEach { fileFor(it).delete() }
     }
 
@@ -124,11 +129,11 @@ class DiskResponseCache(private val dir: File) : ResponseCache {
      * [targetBytes]. Returns the number of files deleted.
      */
     suspend fun trim(maxBytes: Long, targetBytes: Long, nowMillis: Long): Int =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             CachePruning.trimDirectory(dir, maxBytes, targetBytes, nowMillis, ::isResponseFile)
         }
 
-    override suspend fun clear() = withContext(Dispatchers.IO) {
+    override suspend fun clear() = withContext(io) {
         dir.deleteRecursively()
         Unit
     }
