@@ -204,6 +204,11 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         manifestPlaceholders["appLabel"] = "@string/app_name"
+        // Dev builds (both build types): own applicationId and label, next to the real app.
+        if (prBuild) {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Saltboard Dev"
+        }
         // Only arm64 phones are supported: keeps the APK small (MapLibre ships native libs).
         ndk {
             abiFilters += "arm64-v8a"
@@ -251,8 +256,6 @@ android {
             // Pseudo-locales en-XA and ar-XB (docs/ux-i18n.md 6): Developer options → Languages.
             isPseudoLocalesEnabled = true
             if (prBuild) {
-                applicationIdSuffix = ".dev"
-                manifestPlaceholders["appLabel"] = "Saltboard Dev"
                 signingConfig = null
             }
         }
@@ -267,10 +270,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
-            if (prBuild) {
-                applicationIdSuffix = ".dev"
-                manifestPlaceholders["appLabel"] = "Saltboard Dev"
-            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

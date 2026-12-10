@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
  * - **Update check** (Settings → Updates, Off by default; only on the `github` channel): on app
  *   start, at most once per 24 h, asks the GitHub Releases API for the newest release of the chosen
  *   update channel (Stable / Nightly / Canary, ADR 0012).
- * - **Dev builds** ([devBuild], the debug "Saltboard Dev" app built for a pull request) do neither:
+ * - **Dev builds** ([devBuild], the "Saltboard Dev" app built for a pull request) do neither:
  *   no request at all, never blocked, no Updates setting (ADR 0012).
  *
  * Every failure (network, HTTP status, malformed JSON, wrong schema) is ignored: the stored state
