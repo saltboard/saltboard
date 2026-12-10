@@ -199,7 +199,7 @@ class ActivityDetailViewModel(
             val fetched = repository.withDataAge {
                 loadPart { repository.activityDetails(activityId, refresh = false) }
             }
-            applyDetails(fetched, summaryFetchedAt = null, quiet = false)
+            applyDetails(fetched, quiet = false)
         }
     }
 
@@ -261,59 +261,19 @@ class ActivityDetailViewModel(
                         loadPart { repository.activityDetails(activityId, refresh) }
                     }
                 }
-                val fetched = repository.withDataAge {
+                val summary = repository.withDataAge {
                     loadPart { repository.activity(activityId, refresh) }
                 }
-                val activity = fetched.value
-                val error: GarminException? = activity.errorOrNull
-                if (error?.requiresLogin == true) {
-                    // The executor already told SessionManager, which signs out and shows Login.
-                    detailsPart.cancel()
-                    return@launch
-                }
-                val summary = activity.valueOrNull
-                val summaryFetchedAt = summary?.let { fetched.fetchedAtMillis ?: nowMillis() }
-                if (summaryFetchedAt != null) fetchedAtMillis = summaryFetchedAt
-                val previous = _state.value.data
-                val data =
-                    summary?.let {
-                        ActivityDetailData(
-                            it,
-                            previous?.details,
-                            previous?.sessions,
-                            previous?.runs,
-                            previous?.fit ?: FitExtrasState.Loading,
-                            units,
-                            detailsState = when (val shown = previous?.detailsState) {
-                                null -> DetailsState.Loading
-                                is DetailsState.Failed -> shown.copy(retrying = true)
-                                else -> shown
-                            },
-                        )
-                    }
-                        ?: previous
+                val data = publishSummary(summary, quiet)
                 if (data == null) {
-                    // Nothing to show the details with: the screen shows the summary's error.
                     detailsPart.cancel()
-                    _state.value = UiState(isLoading = false, error = error)
                     return@launch
-                }
-                // A quiet refresh never shows its error: the numbers on screen stay as they were.
-                val shownError = if (quiet && previous != null) null else error
-                _state.update {
-                    UiState(
-                        data = data,
-                        isLoading = false,
-                        // A pull keeps its indicator until the details are in too.
-                        isRefreshing = it.isRefreshing,
-                        error = shownError,
-                    )
                 }
                 // A failed download is tried again on any refresh; a loaded or missing file never
                 // is.
                 startFit(data, force = refresh && data.fit is FitExtrasState.Failed)
                 launch { loadSessions(data, refresh && !quiet) }
-                applyDetails(detailsPart.await(), summaryFetchedAt, quiet)
+                applyDetails(detailsPart.await(), quiet)
             } finally {
                 if (quiet) _revalidating.value = false
             }
@@ -321,23 +281,68 @@ class ActivityDetailViewModel(
     }
 
     /**
+     * Publishes the summary part and returns the data now shown; null = nothing to show the
+     * details with (a lost login, or a failed first load whose error the screen shows).
+     */
+    private fun publishSummary(
+        fetched: Fetched<Part<Activity?>>,
+        quiet: Boolean,
+    ): ActivityDetailData? {
+        val error: GarminException? = fetched.value.errorOrNull
+        // The executor already told SessionManager, which signs out and shows Login.
+        if (error?.requiresLogin == true) return null
+        val summary = fetched.value.valueOrNull
+        if (summary != null) fetchedAtMillis = fetched.fetchedAtMillis ?: nowMillis()
+        val previous = _state.value.data
+        val data =
+            summary?.let {
+                ActivityDetailData(
+                    it,
+                    previous?.details,
+                    previous?.sessions,
+                    previous?.runs,
+                    previous?.fit ?: FitExtrasState.Loading,
+                    units,
+                    detailsState = when (val shown = previous?.detailsState) {
+                        null -> DetailsState.Loading
+                        is DetailsState.Failed -> shown.copy(retrying = true)
+                        else -> shown
+                    },
+                )
+            }
+                ?: previous
+        if (data == null) {
+            _state.value = UiState(isLoading = false, error = error)
+            return null
+        }
+        // A quiet refresh never shows its error: the numbers on screen stay as they were.
+        val shownError = if (quiet && previous != null) null else error
+        _state.update {
+            UiState(
+                data = data,
+                isLoading = false,
+                // A pull keeps its indicator until the details are in too.
+                isRefreshing = it.isRefreshing,
+                error = shownError,
+            )
+        }
+        return data
+    }
+
+    /**
      * Publishes the details part. A success replaces the shown details; a failure keeps details
      * already shown (a pull reports it in the snackbar, a quiet refresh says nothing) and otherwise
-     * shows the details notice. [summaryFetchedAt] = the fetch time of the summary loaded with
-     * them.
+     * shows the details notice.
      */
-    private fun applyDetails(
-        fetched: Fetched<Part<ActivityDetails?>>,
-        summaryFetchedAt: Long?,
-        quiet: Boolean,
-    ) {
+    private fun applyDetails(fetched: Fetched<Part<ActivityDetails?>>, quiet: Boolean) {
         val part = fetched.value
         val error = part.errorOrNull
         // A lost login: SessionManager signs out and shows Login.
         if (error?.requiresLogin == true) return
         if (error == null) {
+            // The shown data is as old as its oldest part.
             val at = fetched.fetchedAtMillis ?: nowMillis()
-            fetchedAtMillis = listOfNotNull(summaryFetchedAt ?: fetchedAtMillis, at).min()
+            fetchedAtMillis = listOfNotNull(fetchedAtMillis, at).min()
         }
         _state.update { state ->
             val data = state.data ?: return@update state.copy(isRefreshing = false)
