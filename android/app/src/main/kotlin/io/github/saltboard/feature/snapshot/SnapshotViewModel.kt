@@ -92,8 +92,8 @@ class SnapshotViewModel(
     private var weightJob: Job? = null
     private var backfillJob: Job? = null
 
-    /** Inline Retries of single cards; a new load replaces them. */
-    private val retryJobs = mutableListOf<Job>()
+    /** The inline Retry of each card, one at a time; a new load replaces them. */
+    private val retryJobs = mutableMapOf<SnapshotCardKind, Job>()
 
     /** Only a visible tab back-fills (§D.6.5); a hidden one keeps what it has. */
     private var visible = true
@@ -183,7 +183,10 @@ class SnapshotViewModel(
             else -> data.copy(recovery = null)
         }
         rebuild()
-        retryJobs += viewModelScope.launch { loadCard(card, window, refresh = false) }
+        retryJobs.remove(card)?.cancel()
+        val job = viewModelScope.launch { loadCard(card, window, refresh = false) }
+        retryJobs[card] = job
+        job.invokeOnCompletion { if (retryJobs[card] === job) retryJobs.remove(card) }
     }
 
     fun onVisible() {
@@ -200,8 +203,9 @@ class SnapshotViewModel(
         val (window, showWeight) = settings ?: return
         loadJob?.cancel()
         backfillJob?.cancel()
-        retryJobs.forEach { it.cancel() }
+        val retries = retryJobs.values.toList()
         retryJobs.clear()
+        retries.forEach { it.cancel() }
         cardsLoaded = false
         _state.update { it.copy(window = window, isRefreshing = refresh, error = null) }
         loadJob = viewModelScope.launch {

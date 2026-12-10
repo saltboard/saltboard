@@ -35,6 +35,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -245,7 +247,11 @@ internal fun SnapshotCard(
                 )
                 if (onInfo != null) {
                     Placeholder {
-                        IconButton(onClick = onInfo, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = onInfo,
+                            enabled = !LocalSkeleton.current,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(Icons.Outlined.Info, stringResource(R.string.snapshot_info))
                         }
                     }
@@ -864,7 +870,9 @@ internal fun SnapshotWeightCard(
             caption = chart?.let { chartCaption(model.chartSpan) },
             onClick = if (card.latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
         )
-        if (card.hint) Placeholder { AddWeighInHint(onAddWeighIn) }
+        if (card.hint) {
+            Placeholder { AddWeighInHint(onAddWeighIn, enabled = !LocalSkeleton.current) }
+        }
         if (card.state == WeightState.Failed) {
             TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.action_retry))
@@ -1125,7 +1133,21 @@ private fun LoadSlot(
 @Composable
 private fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkeleton provides true) {
-        Box(Modifier.clearAndSetSemantics { contentDescription = loading }) { card() }
+        Box(
+            Modifier
+                .clearAndSetSemantics { contentDescription = loading }
+                // Laid out, never used: no touch reaches the invisible card (its buttons are
+                // disabled in a skeleton, so no keyboard, D-pad or Switch Access stop either).
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent(PointerEventPass.Initial)
+                                .changes
+                                .forEach { it.consume() }
+                        }
+                    }
+                },
+        ) { card() }
     }
 }
 

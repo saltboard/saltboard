@@ -4,9 +4,11 @@
 package io.github.saltboard.feature.snapshot
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,13 +16,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -117,6 +131,45 @@ class SnapshotSkeletonRenderTest {
         render(widthDp = 360, fontScale = 1f) { SnapshotLoading(window, true, today) }
         compose.onNodeWithContentDescription("Loading snapshot").assertExists()
         compose.onNodeWithContentDescription("Loading sleep").assertDoesNotExist()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aSkeletonIsNeverAFocusStopAndTakesEveryTouch() {
+        val before = FocusRequester()
+        var afterFocused = false
+        var consumed = false
+        render(widthDp = 360, fontScale = 1f) {
+            Column {
+                Box(Modifier.size(48.dp).focusRequester(before).focusable())
+                // The Recovery card (info button) and the Weight card (hint button), loading.
+                Box(
+                    Modifier.testTag(SKELETON).pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Main)
+                                if (event.changes.any { it.isConsumed }) consumed = true
+                            }
+                        }
+                    },
+                ) {
+                    SnapshotCardSlot(SnapshotCardKind.RECOVERY, loading, today, null, onRetry = {})
+                }
+                SnapshotCardSlot(SnapshotCardKind.WEIGHT, loading, today, null, onRetry = {})
+                Box(
+                    Modifier.size(48.dp).onFocusChanged { afterFocused = it.isFocused }.focusable(),
+                )
+            }
+        }
+        compose.runOnIdle { before.requestFocus() }
+        // Tab from the box before the skeletons goes straight to the box after them.
+        compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+        compose.waitForIdle()
+        assertTrue("the focus stopped inside a skeleton", afterFocused)
+        // A tap on the skeleton never reaches its (invisible) card: the skeleton consumes it.
+        compose.onNodeWithTag(SKELETON).performTouchInput { click(center) }
+        compose.waitForIdle()
+        assertTrue("a touch reached the skeleton's card", consumed)
     }
 
     /** Every card in [cases] against its skeleton in a window [widthDp] wide at [fontScale]. */
