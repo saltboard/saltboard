@@ -251,12 +251,12 @@ class SnapshotRepository(
         withWeight: Boolean = true,
         onPart: suspend (SnapshotHistory) -> Unit,
     ) {
-        for (chunk in SnapshotRequests.backfill(window, today(), constrained)) {
-            for (part in backfillParts(chunk, withWeight)) {
-                when (val result = loadPart { part() }) {
-                    is Part.Loaded -> onPart(result.value)
-                    is Part.Failed -> if (result.error is GarminException.RateLimited) return
-                }
+        val parts = SnapshotRequests.backfill(window, today(), constrained)
+            .flatMap { backfillParts(it, withWeight) }
+        for (part in parts) {
+            when (val result = loadPart { part() }) {
+                is Part.Loaded -> onPart(result.value)
+                is Part.Failed -> if (result.error is GarminException.RateLimited) return
             }
         }
     }

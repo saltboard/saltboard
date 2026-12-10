@@ -21,6 +21,7 @@ import io.github.saltboard.data.repository.SnapshotRepository
 import io.github.saltboard.data.repository.SnapshotRequests
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.finish
+import io.github.saltboard.testing.loadCards
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -164,9 +165,7 @@ class SnapshotViewModelTest {
     /** Loads every card of [window] into the cache, as an earlier visit or prefetch did. */
     private suspend fun warm(repo: GarminRepository, window: SnapshotWindow) {
         val snapshots = SnapshotRepository(repo) { today }
-        snapshots.fitness(window)
-        snapshots.sleep(window)
-        snapshots.recovery(window)
+        snapshots.loadCards(window)
         snapshots.weight(window)
     }
 

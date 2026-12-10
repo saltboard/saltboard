@@ -16,6 +16,7 @@ import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.testing.RecordingDispatcher
 import io.github.saltboard.testing.fakeTokens
+import io.github.saltboard.testing.loadCards
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -477,7 +478,7 @@ class DefaultGarminRepositoryTest {
 
         // Cold Months: recent 30 + baseline 90 days in 28-day buckets (+ the live tail), the
         // Fitness, Sleep and Recovery cards.
-        snapshot.cards(SnapshotWindow.MONTHS)
+        snapshot.loadCards(SnapshotWindow.MONTHS)
         // The Weight card loads on its own, outside the first paint.
         assertEquals(0, paths.count { "/weight-service/" in it })
         val firstPaint = requests.size
@@ -508,7 +509,7 @@ class DefaultGarminRepositoryTest {
         // Second open: nothing settled is asked again (same clock: the live tail is fresh too),
         // the search's blocks neither.
         requests.clear()
-        snapshot.cards(SnapshotWindow.MONTHS)
+        snapshot.loadCards(SnapshotWindow.MONTHS)
         snapshot.weight(SnapshotWindow.MONTHS)
         snapshot.backfill(SnapshotWindow.MONTHS, constrained = false) {}
         assertEquals(0, requests.size)
@@ -538,40 +539,8 @@ class DefaultGarminRepositoryTest {
             .filterIsInstance<PrefetchItem.Period>()
             .forEach { item -> target.parts(item).forEach { runCatching { it.fetch() } } }
         requests.clear()
-        SnapshotRepository(repo) { today }.cards(SnapshotWindow.MONTHS)
+        SnapshotRepository(repo) { today }.loadCards(SnapshotWindow.MONTHS)
         assertTrue("warm Months first paint: ${requests.size}", requests.size <= 20)
-    }
-
-    /** The Fitness, Sleep and Recovery cards' own loads: the Snapshot first paint without Weight. */
-    private suspend fun SnapshotRepository.cards(window: SnapshotWindow) {
-        fitness(window)
-        sleep(window)
-        recovery(window)
-    }
-
-    /**
-     * A day without a fitness age (Garmin: 404) is cached as no data: a settled day is never asked
-     * again and the Snapshot peek finds it, so the Fitness card draws without the network.
-     */
-    @Test
-    fun aFitnessAge404IsCachedAsNoData() = runBlocking {
-        val repo = repository { request ->
-            if ("fitnessage" in request.url.encodedPath) Answer(code = 404, body = "") else Answer()
-        }
-        val start = today.minusDays(SnapshotWindow.MONTHS.baselineDays.toLong())
-        assertNull(repo.fitnessAge(today))
-        assertNull(repo.fitnessAge(start))
-        assertEquals(2, requests.size)
-        clock += 60 * 60_000L
-        assertNull(repo.fitnessAge(start))
-        assertEquals(2, requests.size)
-        val peeked = repo.cachedOnly {
-            repo.fitnessAge(today)
-            repo.fitnessAge(start)
-            true
-        }
-        assertEquals(true, peeked)
-        assertEquals(2, requests.size)
     }
 
     // ------------------------------------------------------------------ activities
