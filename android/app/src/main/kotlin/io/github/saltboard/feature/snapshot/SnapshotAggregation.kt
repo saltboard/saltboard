@@ -13,10 +13,12 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.LatestWeighIn
-import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
+import io.github.saltboard.data.repository.SnapshotWeight
+import io.github.saltboard.data.repository.WeighInLookup
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -95,7 +97,7 @@ object SnapshotAggregation {
             fitness = fitness,
             sleep = sleep(window, data.sleep, today),
             recovery = RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null },
-            weight = if (showWeight) weight(window, data.weight, today) else null,
+            weight = if (showWeight) weight(window, data.weight, today, data.weightChart) else null,
             hotSeason = hotSeason(window, today),
             chartSpan = chartSpan,
         )
@@ -457,23 +459,35 @@ object SnapshotAggregation {
     // ---------------------------------------------------------------- 4 weight
 
     /**
-     * Weight card (§D.6.2 4) from the first paint's weight [part]: a failure is
-     * [WeightState.Failed] (`—`, "Couldn't load weigh-ins"), never "No weigh-ins yet".
+     * Weight card (§D.6.2 4) from its own load [weight] (null while it runs:
+     * [WeightState.Loading]) and the back-filled [chart] weigh-ins. Without a weigh-in in the
+     * loaded days or the ~31 days before them, the backwards search's answer decides. A failure is
+     * [WeightState.Failed] (`—`, "Couldn't load weigh-ins"), never "no weigh-ins".
      */
-    fun weight(window: SnapshotWindow, part: Part<WeightHistory>, today: LocalDate): WeightCard =
-        when (part) {
-            is Part.Loaded -> weight(window, part.value, today)
-
-            is Part.Failed -> WeightCard(
-                latest = null,
-                bodyFatPercent = null,
-                state = WeightState.Failed,
-                points = emptyList(),
-            )
+    fun weight(
+        window: SnapshotWindow,
+        weight: SnapshotWeight?,
+        today: LocalDate,
+        chart: List<WeightEntry> = emptyList(),
+    ): WeightCard {
+        val load = weight ?: return emptyCard(WeightState.Loading)
+        val loaded = load.history.valueOrNull?.let { it.copy(entries = it.entries + chart) }
+            ?: return emptyCard(WeightState.Failed)
+        if (LatestWeighIn.of(loaded, today) != null) return weight(window, loaded, today)
+        return when (val older = load.older) {
+            is WeighInLookup.Found -> weight(window, loaded.copy(previous = older.weighIn), today)
+            is WeighInLookup.NoneSince -> emptyCard(WeightState.None(older.since))
+            is WeighInLookup.Failed -> emptyCard(WeightState.Failed)
+            null -> emptyCard(WeightState.Loading)
         }
+    }
+
+    private fun emptyCard(state: WeightState) =
+        WeightCard(latest = null, bodyFatPercent = null, state = state, points = emptyList())
 
     /**
-     * Weight card (§D.6.2 4): the latest weigh-in of any age ([LatestWeighIn]); out of date
+     * Weight card (§D.6.2 4) of a [history] that holds the latest weigh-in ([LatestWeighIn];
+     * without one the card is still [WeightState.Loading], the search decides); out of date
      * ([WeighInAge]) it has no direction and no composition line; otherwise window means when both
      * windows have ≥ 3 weigh-ins, else the previous weigh-in, and the fat-mass / muscle change of
      * the last 90 days when [BodyCompositionMath.change] allows it (§E.3, overrides §D's "never a
@@ -485,15 +499,13 @@ object SnapshotAggregation {
             .distinctBy { it.date to it.weight }
             .sortedWith(LatestWeighIn.ORDER)
         val weighIns = all.map { WeighIn(it.localDate!!, it.weightKg!!) }
-        val latestEntry = LatestWeighIn.of(history, today)
-        val latest = latestEntry?.let { WeighIn(it.localDate!!, it.weightKg!!) }
+        val latestEntry = LatestWeighIn.of(history, today) ?: return emptyCard(WeightState.Loading)
+        val latest = WeighIn(latestEntry.localDate!!, latestEntry.weightKg!!)
         val recentRange = window.recent(today)
         val baselineRange = window.baseline(today)
         val recent = weighIns.filter { it.date in recentRange }.map { it.kg }
         val baseline = weighIns.filter { it.date in baselineRange }.map { it.kg }
         val state = when {
-            latest == null -> WeightState.None
-
             WeighInAge.isOutOfDate(latest.date, today) -> WeightState.OutOfDate
 
             recent.size >= WEIGHT_MIN_WEIGH_INS && baseline.size >= WEIGHT_MIN_WEIGH_INS -> {
@@ -506,7 +518,7 @@ object SnapshotAggregation {
         val chartStart = window.chartStart(today)
         return WeightCard(
             latest = latest,
-            bodyFatPercent = latestEntry?.bodyFat?.takeIf { it > 0.0 },
+            bodyFatPercent = latestEntry.bodyFat?.takeIf { it > 0.0 },
             state = state,
             points = weighIns.filter { !it.date.isBefore(chartStart) }
                 .map { ChartPoint(it.date, it.kg) },

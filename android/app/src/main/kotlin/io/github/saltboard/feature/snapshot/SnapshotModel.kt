@@ -152,8 +152,17 @@ data class WeighIn(val date: LocalDate, val kg: Double)
 
 /** What the weight card says under its hero (§D.6.2 4). */
 sealed interface WeightState {
-    /** Every weight request succeeded and Garmin has no weigh-in: "No weigh-ins yet". */
-    data object None : WeightState
+    /**
+     * The Weight card's own load (with its backwards search) has not answered yet: its skeleton
+     * in the out-of-date layout, while the other cards already show.
+     */
+    data object Loading : WeightState
+
+    /**
+     * Every weight request succeeded and the search found no weigh-in back to [since] (the
+     * look-back is bounded, so never "no weigh-ins at all"): "No weigh-ins since ‹date›".
+     */
+    data class None(val since: LocalDate) : WeightState
 
     /**
      * The weight request failed and nothing is cached: hero `—`, "Couldn't load weigh-ins". Never
@@ -179,7 +188,8 @@ sealed interface WeightState {
 
 /**
  * Weight card. [latest] is the latest weigh-in of any age (null when [state] is
- * [WeightState.None] or [WeightState.Failed]); [bodyFatPercent] its body fat when above 0.
+ * [WeightState.Loading], [WeightState.None] or [WeightState.Failed]); [bodyFatPercent] its body fat
+ * when above 0.
  * [points] are single weigh-ins for the chart (no line, no band). [composition] is the fat-mass /
  * muscle change of the last [SnapshotAggregation.COMPOSITION_DAYS] days (ux-snapshot-tab.md §2),
  * null when there are too few weigh-ins with body fat or the latest is out of date.
@@ -191,8 +201,8 @@ data class WeightCard(
     val points: List<ChartPoint>,
     val composition: CompositionChange? = null,
 ) {
-    /** "Add a weigh-in in Garmin Connect": never weighed, or the latest is out of date. */
-    val hint: Boolean get() = state == WeightState.None || state == WeightState.OutOfDate
+    /** "Add a weigh-in in Garmin Connect": no weigh-in found, or the latest is out of date. */
+    val hint: Boolean get() = state is WeightState.None || state == WeightState.OutOfDate
 
     /** The latest weigh-in is out of date: muted hero and the history icon. */
     val outOfDate: Boolean get() = state == WeightState.OutOfDate

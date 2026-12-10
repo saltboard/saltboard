@@ -35,11 +35,17 @@ sealed interface WeighInLookup {
 class WeighInSearch(private val repository: GarminRepository) {
     /**
      * The latest weigh-in on or before [end], searched block by block, or why there is none. Any
-     * failure ends the search ([WeighInLookup.Failed]); a 429 is never retried here.
+     * failure ends the search ([WeighInLookup.Failed]); a 429 is never retried here. Blocks that
+     * start before [notBefore] are left out (prefetch's history limit).
      */
-    suspend fun latestUpTo(end: LocalDate, refresh: Boolean = false): WeighInLookup {
+    suspend fun latestUpTo(
+        end: LocalDate,
+        refresh: Boolean = false,
+        notBefore: LocalDate? = null,
+    ): WeighInLookup {
         var since = end.plusDays(1)
-        for (block in blocks(end)) {
+        val searched = blocks(end).takeWhile { notBefore == null || !it.start.isBefore(notBefore) }
+        for (block in searched) {
             val entries = try {
                 repository.weighInBlock(block, refresh)
             } catch (e: CancellationException) {
@@ -80,8 +86,8 @@ class WeighInSearch(private val repository: GarminRepository) {
          * The last day the search covers for a load whose weight starts on [firstDay]: the day
          * before the 28-day bucket that holds it. [GarminRepository.weightHistory] reads that whole
          * bucket, and its `previousDateWeight` the ~31 days before the bucket, so the search only
-         * has to look further back. The day moves once per bucket, so the newest block's key changes
-         * every 28 days and the older blocks' never.
+         * has to look further back. The day moves once per bucket, so the newest block's key
+         * changes every 28 days and the older blocks' never.
          */
         fun endBefore(firstDay: LocalDate): LocalDate {
             val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()

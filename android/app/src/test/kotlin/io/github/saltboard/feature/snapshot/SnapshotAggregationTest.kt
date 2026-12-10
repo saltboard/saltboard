@@ -18,6 +18,8 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
+import io.github.saltboard.data.repository.SnapshotWeight
+import io.github.saltboard.data.repository.WeighInLookup
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -376,9 +378,14 @@ class SnapshotAggregationTest {
         val noFat = weighIn(today, 80.0, fat = 0.0)
         val noFatCard = weight(SnapshotWindow.WEEKS, WeightHistory(listOf(noFat), null))
         assertNull(noFatCard.bodyFatPercent)
-        // Never weighed.
-        val never = weight(SnapshotWindow.WEEKS, WeightHistory(emptyList(), null))
-        assertEquals(WeightState.None, never.state)
+        // No weigh-in found back to the search's oldest block.
+        val since = d("2021-12-01")
+        val never = SnapshotAggregation.weight(
+            SnapshotWindow.WEEKS,
+            SnapshotWeight(nothing, WeighInLookup.NoneSince(since)),
+            today,
+        )
+        assertEquals(WeightState.None(since), never.state)
         assertNull(never.latest)
         assertTrue(never.hint)
     }
@@ -391,19 +398,66 @@ class SnapshotAggregationTest {
         val card = weight(window, WeightHistory(emptyList(), before))
         assertNotEquals(WeightState.None, card.state)
         assertEquals(WeighIn(d("2025-11-30"), 79.2), card.latest)
-        // The previous weigh-in counts only when it is real: a placeholder is none.
+        // The previous weigh-in counts only when it is real: with a placeholder the backwards
+        // search decides, and the card waits for it.
         val placeholder = WeightEntry(calendarDate = null, date = null, weight = null)
+        val waiting = SnapshotWeight(Part.Loaded(WeightHistory(emptyList(), placeholder)))
         assertEquals(
-            WeightState.None,
-            weight(window, WeightHistory(emptyList(), placeholder)).state,
+            WeightState.Loading,
+            SnapshotAggregation.weight(window, waiting, today).state,
         )
+    }
+
+    private val nothing = Part.Loaded(WeightHistory(emptyList(), null))
+
+    @Test
+    fun theWeightCardLoadsOnItsOwnAndTheSearchDecidesWithoutRecentWeighIns() {
+        val window = SnapshotWindow.MONTHS
+        // Its own load has not answered: the skeleton.
+        assertEquals(WeightState.Loading, SnapshotAggregation.weight(window, null, today).state)
+        // Nothing in the loaded days: the search's weigh-in, out of date, with its body fat.
+        val march = weighIn(d("2025-03-03"), 79.2, fat = 24.0)
+        val found = SnapshotAggregation.weight(
+            window,
+            SnapshotWeight(nothing, WeighInLookup.Found(march)),
+            today,
+        )
+        assertEquals(WeighIn(d("2025-03-03"), 79.2), found.latest)
+        assertEquals(WeightState.OutOfDate, found.state)
+        assertEquals(24.0, found.bodyFatPercent!!, eps)
+        // The search failed (a 429): "Couldn't load", never "no weigh-ins".
+        val failed = SnapshotAggregation.weight(
+            window,
+            SnapshotWeight(nothing, WeighInLookup.Failed(GarminException.RateLimited(30))),
+            today,
+        )
+        assertEquals(WeightState.Failed, failed.state)
+        // A weigh-in in the loaded days: the search's answer is not used.
+        val recent = weighIn(today.minusDays(3), 80.0)
+        val loaded = SnapshotAggregation.weight(
+            window,
+            SnapshotWeight(
+                Part.Loaded(WeightHistory(listOf(recent), null)),
+                WeighInLookup.Found(march),
+            ),
+            today,
+        )
+        assertEquals(WeighIn(today.minusDays(3), 80.0), loaded.latest)
+        // Back-filled weigh-ins join the chart.
+        val chart = SnapshotAggregation.weight(
+            window,
+            SnapshotWeight(Part.Loaded(WeightHistory(listOf(recent), null))),
+            today,
+            chart = listOf(weighIn(today.minusDays(200), 81.0)),
+        )
+        assertEquals(2, chart.points.size)
     }
 
     @Test
     fun aFailedWeightRequestIsNotNeverWeighed() {
         val failed = SnapshotAggregation.weight(
             SnapshotWindow.MONTHS,
-            Part.Failed(GarminException.Network(IOException("offline"))),
+            SnapshotWeight(Part.Failed(GarminException.Network(IOException("offline")))),
             today,
         )
         assertEquals(WeightState.Failed, failed.state)
@@ -414,7 +468,7 @@ class SnapshotAggregationTest {
         // Through build(), from SnapshotData.
         val data = SnapshotData(
             loadedFrom = today.minusDays(119),
-            weight = Part.Failed(GarminException.Network(IOException("offline"))),
+            weight = SnapshotWeight(Part.Failed(GarminException.Network(IOException("offline")))),
         )
         val model = SnapshotAggregation.build(
             SnapshotWindow.MONTHS,
@@ -474,7 +528,7 @@ class SnapshotAggregationTest {
     fun buildHidesWeightWhenTheSettingIsOff() {
         val data = SnapshotData(
             loadedFrom = today.minusDays(119),
-            weight = Part.Loaded(WeightHistory(listOf(weighIn(today, 80.0)), null)),
+            weight = SnapshotWeight(Part.Loaded(WeightHistory(listOf(weighIn(today, 80.0)), null))),
         )
         val shown =
             SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)

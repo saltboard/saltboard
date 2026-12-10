@@ -22,6 +22,8 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.WeighInLookup
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -140,6 +142,9 @@ class MetricDetailViewModel(
 
     private val loadedChunks = mutableSetOf<DateRange>()
 
+    /** Weight: ends of backwards searches that answered (found or none), not asked again. */
+    private val searchedEnds = mutableSetOf<LocalDate>()
+
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
@@ -244,9 +249,11 @@ class MetricDetailViewModel(
         val s = _state.value
         val today = clock()
         val window = MetricDetailMath.fetchWindow(s.date, s.range, metric)
-        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
-            .filter { refresh || it !in loadedChunks }
-        if (chunks.isEmpty()) {
+        val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
+        val chunks = allChunks.filter { refresh || it !in loadedChunks }
+        // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero.
+        val searchEnd = allChunks.minOfOrNull { it.start }?.let { WeighInSearch.endBefore(it) }
+        if (chunks.isEmpty() && !needsWeighInSearch(searchEnd, refresh)) {
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
@@ -283,10 +290,40 @@ class MetricDetailViewModel(
                         lastError = e
                     }
                 }
+                if (failed == 0) searchOlderWeighIn(searchEnd, refresh)
                 _state.update { finished(it, quiet, failed, lastError) }
             } finally {
                 if (quiet) setQuiet(history = false)
             }
+        }
+    }
+
+    /**
+     * Weight: true when the loaded weigh-ins have none on or before the selected day and the
+     * backwards search up to [end] has not answered yet (or [refresh] asks again).
+     */
+    private fun needsWeighInSearch(end: LocalDate?, refresh: Boolean): Boolean =
+        metric == DetailMetric.Weight &&
+            end != null &&
+            (refresh || end !in searchedEnds) &&
+            MetricDetailMath.heroWeighIn(_state.value.weighIns, _state.value.date) == null
+
+    /**
+     * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so an
+     * older latest weigh-in comes from the same [WeighInSearch] as the Snapshot card. A failure
+     * leaves the hero's gap; the next load tries again.
+     */
+    private suspend fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
+        if (end == null || !needsWeighInSearch(end, refresh)) return
+        when (val found = WeighInSearch(repository).latestUpTo(end, refresh)) {
+            is WeighInLookup.Found -> {
+                searchedEnds += end
+                _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
+            }
+
+            is WeighInLookup.NoneSince -> searchedEnds += end
+
+            is WeighInLookup.Failed -> Unit
         }
     }
 

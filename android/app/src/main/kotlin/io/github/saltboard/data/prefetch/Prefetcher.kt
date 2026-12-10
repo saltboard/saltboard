@@ -8,8 +8,11 @@ import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SnapshotRequests
+import io.github.saltboard.data.repository.WeighInLookup
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -113,7 +116,10 @@ class RepositoryPrefetchTarget(
         is PrefetchItem.Snapshot -> snapshotParts(item)
     }
 
-    /** The Snapshot first paint of the remembered window, one part per call. */
+    /**
+     * The Snapshot first paint of the remembered window, one part per call, and the Weight card's
+     * backwards search (≤ [WeighInSearch.MAX_BLOCKS] calls, once: settled blocks stay cached).
+     */
     private fun snapshotParts(item: PrefetchItem): List<PrefetchPart> {
         val window = snapshotWindow()
         val day = today()
@@ -126,6 +132,18 @@ class RepositoryPrefetchTarget(
             PrefetchPart(item, "snapshot/$w/maxmet") { repository.maxMetrics(span) },
             PrefetchPart(item, "snapshot/$w/days") { repository.dailySummaries(span) },
             PrefetchPart(item, "snapshot/$w/weight") { repository.weightHistory(span) },
+            // The Weight card's backwards search, only when the span has no weigh-in (cached
+            // span, so no extra call to find out), within the history limit; a failure stops
+            // prefetch like any other part.
+            PrefetchPart(item, "snapshot/$w/weigh-in-search") {
+                if (LatestWeighIn.of(repository.weightHistory(span), day) == null) {
+                    val found = WeighInSearch(repository).latestUpTo(
+                        SnapshotRequests.weighInSearchEnd(window, day),
+                        notBefore = day.minusYears(PrefetchRules.App.historyYears),
+                    )
+                    if (found is WeighInLookup.Failed) throw found.error
+                }
+            },
         ) + SnapshotRequests.fitnessDays(window, day).map { d ->
             PrefetchPart(item, "snapshot/$w/fitnessage/$d") { repository.fitnessAge(d) }
         }

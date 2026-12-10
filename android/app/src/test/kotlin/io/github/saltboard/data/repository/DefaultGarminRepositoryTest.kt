@@ -434,22 +434,31 @@ class DefaultGarminRepositoryTest {
         snapshot.firstPaint(SnapshotWindow.MONTHS)
         val cold = requests.size
         assertTrue("cold Months first paint: $cold", cold <= COLD_MONTHS_BUDGET)
-        // The latest weigh-in of any age costs nothing extra: one weight call per bucket part.
+        // The Weight card loads on its own, outside the first paint.
+        assertEquals(0, paths.count { "/weight-service/" in it })
+
+        // Its cost: one weight call per bucket part of the same days and, with no weigh-in there,
+        // the backwards search's blocks (at most five, here all empty).
+        requests.clear()
+        val weight = snapshot.weight(SnapshotWindow.MONTHS)
         val weightParts = DefaultGarminRepository.requestRanges(
             SnapshotRequests.firstPaint(SnapshotWindow.MONTHS, today),
             DefaultGarminRepository.BUCKET_DAYS,
             today,
         )
-        assertEquals(weightParts.size, paths.count { "/weight-service/" in it })
+        assertTrue(weight.older is WeighInLookup.NoneSince)
+        assertEquals(weightParts.size + WeighInSearch.MAX_BLOCKS, requests.size)
 
         // The back-fill to 12 months, once.
         requests.clear()
         snapshot.backfill(SnapshotWindow.MONTHS, SnapshotData(today), constrained = false) {}
         assertTrue("back-fill: ${requests.size}", requests.size <= BACKFILL_BUDGET)
 
-        // Second open: nothing settled is asked again (same clock: the live tail is fresh too).
+        // Second open: nothing settled is asked again (same clock: the live tail is fresh too),
+        // the search's blocks neither.
         requests.clear()
         snapshot.firstPaint(SnapshotWindow.MONTHS)
+        snapshot.weight(SnapshotWindow.MONTHS)
         snapshot.backfill(SnapshotWindow.MONTHS, SnapshotData(today), constrained = false) {}
         assertEquals(0, requests.size)
         // Constrained (metered, Battery or Data Saver): no back-fill at all.
@@ -683,9 +692,10 @@ class DefaultGarminRepositoryTest {
         const val USER_AGENT = "Saltboard-test"
 
         /**
-         * Cold Months first paint: 4 sources × 6 bucket calls (120 days in 28-day buckets + the
-         * live tail), HRV 4, fitness age 2. The spec's ≈ 18 assumed 365-day summary/weight calls; after
-         * Today's month warm-up it is ≈ 8 (snapshotAfterTheMonthWarmUp).
+         * Cold Months first paint: 3 sources × 6 bucket calls (120 days in 28-day buckets + the
+         * live tail), HRV 4, fitness age 2; the Weight card's own load adds its 6 calls and at most
+         * WeighInSearch.MAX_BLOCKS. After Today's month warm-up it is ≈ 8
+         * (snapshotAfterTheMonthWarmUp).
          */
         const val COLD_MONTHS_BUDGET = 30
 

@@ -10,6 +10,7 @@ import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.repository.SnapshotData
 import io.github.saltboard.data.repository.SnapshotRepository
+import io.github.saltboard.data.repository.SnapshotWeight
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,8 +42,10 @@ data class SnapshotUiState(
 /**
  * The Snapshot tab (docs/ux-snapshot-tab.md §1): shows the cached first paint of the remembered
  * window at once (stale included), loads it from Garmin behind it, then back-fills the 12-point
- * charts one chunk at a time while the tab is visible (§D.6.5). Not date-scoped: no pages, no
- * neighbours; the prefetch focus stays with Today/Week/Month.
+ * charts one chunk at a time while the tab is visible (§D.6.5). The Weight card loads on its own
+ * ([SnapshotRepository.weight], cache first too): its backwards search never holds up the other
+ * cards, which show as soon as the first paint answers. Not date-scoped: no pages, no neighbours;
+ * the prefetch focus stays with Today/Week/Month.
  *
  * @param windowFlow the remembered window (`snapshot_window`); [saveWindow] stores the toggle.
  * @param showWeight the app-wide "Show weight" setting.
@@ -67,6 +70,11 @@ class SnapshotViewModel(
     /** The window [data] was loaded for (a toggle mid-load must not draw the old data). */
     private var dataWindow: SnapshotWindow? = null
     private var loadJob: Job? = null
+
+    /** The Weight card's own load and the window it belongs to. */
+    private var weight: SnapshotWeight? = null
+    private var weightWindow: SnapshotWindow? = null
+    private var weightJob: Job? = null
     private var backfillJob: Job? = null
 
     /** Only a visible tab back-fills (§D.6.5); a hidden one keeps what it has. */
@@ -117,6 +125,7 @@ class SnapshotViewModel(
                 error = null,
             )
         }
+        loadWeight(window, refresh)
         loadJob = viewModelScope.launch {
             // Cache first: a window opened before shows its cards at once instead of a skeleton.
             if (!refresh && dataWindow != window) {
@@ -134,6 +143,29 @@ class SnapshotViewModel(
             val error = loaded.errors.firstOrNull()
             _state.update { it.copy(isLoading = false, isRefreshing = false, error = error) }
             startBackfill()
+        }
+    }
+
+    /**
+     * The Weight card of [window] on its own: its cached answer at once (a window not shown
+     * before), then the repository's, each drawn when it arrives. A cached answer stays until the
+     * new one replaces it, so the card never falls back to its skeleton.
+     */
+    private fun loadWeight(window: SnapshotWindow, refresh: Boolean) {
+        weightJob?.cancel()
+        if (weightWindow != window) {
+            weight = null
+            weightWindow = window
+        }
+        weightJob = viewModelScope.launch {
+            if (!refresh && weight == null) {
+                snapshots.cachedWeight(window)?.let {
+                    weight = it
+                    rebuild()
+                }
+            }
+            weight = snapshots.weight(window, refresh)
+            rebuild()
         }
     }
 
@@ -155,7 +187,9 @@ class SnapshotViewModel(
 
     private suspend fun rebuild() {
         val (window, showWeight) = settings ?: return
-        val current = data?.takeIf { dataWindow == window } ?: return
+        val current = data?.takeIf { dataWindow == window }
+            ?.copy(weight = weight.takeIf { weightWindow == window })
+            ?: return
         val span = when {
             window == SnapshotWindow.WEEKS -> ChartSpan.WEEKS_12
             constrained() -> ChartSpan.DAYS_90

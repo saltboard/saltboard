@@ -806,6 +806,11 @@ internal fun SnapshotWeightCard(
     onAddWeighIn: () -> Unit,
 ) {
     val card = model.weight ?: return
+    // Its own load (with the backwards search) has not answered: the skeleton, same layout.
+    if (card.state == WeightState.Loading) {
+        WeightCardSkeleton()
+        return
+    }
     val units = LocalUnitSystem.current
     val title = stringResource(R.string.today_weight_title)
     val latest = card.latest
@@ -868,11 +873,18 @@ private fun weightLines(
     amount: @Composable (Double) -> String,
 ): List<TileLine> = buildList {
     val latest = card.latest
+    val state = card.state
     when {
-        card.state == WeightState.Failed ->
-            add(TileLine(stringResource(R.string.snapshot_weight_failed)))
+        state is WeightState.None -> add(
+            TileLine(
+                stringResource(
+                    R.string.snapshot_weight_none_since,
+                    Format.weighInDate(state.since, today),
+                ),
+            ),
+        )
 
-        latest == null -> add(TileLine(stringResource(R.string.snapshot_weight_never)))
+        latest == null -> add(TileLine(stringResource(R.string.snapshot_weight_failed)))
 
         else -> add(
             TileLine(
@@ -885,8 +897,8 @@ private fun weightLines(
             ),
         )
     }
-    when (val state = card.state) {
-        WeightState.None, WeightState.Failed, WeightState.OutOfDate -> Unit
+    when (state) {
+        WeightState.Loading, is WeightState.None, WeightState.Failed, WeightState.OutOfDate -> Unit
 
         is WeightState.PreviousOnly -> state.previous?.let { prev ->
             val delta = latest!!.kg - prev.kg

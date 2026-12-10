@@ -65,7 +65,7 @@
     <string name="snapshot_ago_today">hoje</string>
     <string name="snapshot_weight_higher_on">%1$s a mais que em %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s a menos que em %2$s</string>
-    <string name="snapshot_weight_never">Nenhuma pesagem ainda</string>
+    <string name="snapshot_weight_none_since">Nenhuma pesagem desde %1$s</string>
     <string name="snapshot_weight_failed">Não foi possível carregar as pesagens</string>
     <string name="snapshot_weight_hint_button">Adicionar uma pesagem no Garmin Connect</string>
     <string name="snapshot_weight_hint_text">No Garmin Connect: Estatísticas de saúde › Peso.</string>
