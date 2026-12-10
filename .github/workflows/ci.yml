@@ -155,5 +155,15 @@ jobs:
           pip install --quiet yamllint==1.37.1
           yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
 
+      - name: ADR dates
+        # Every ADR has a **Date:** line (template: docs/adr/README.md).
+        run: |
+          missing=$(grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md || true)
+          if [ -n "$missing" ]; then
+            echo "::error::ADRs without a '**Date:** YYYY-MM-DD' line (template: docs/adr/README.md):"
+            echo "$missing"
+            exit 1
+          fi
+
       - name: Markdown (markdownlint)
         run: npx --yes markdownlint-cli2@0.18.1

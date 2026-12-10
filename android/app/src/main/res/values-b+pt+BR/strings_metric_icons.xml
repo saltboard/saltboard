@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Pegadas na areia</string>
+    <string name="metric_icon_distance">Rota até um marcador no mapa</string>
+    <string name="metric_icon_calories">Chama</string>
+    <string name="metric_icon_intensity">Raio sobre uma onda</string>
+    <string name="metric_icon_body_battery">Bateria</string>
+    <string name="metric_icon_sleep">Lua sobre o mar</string>
+    <string name="metric_icon_heart_rate">Coração</string>
+    <string name="metric_icon_hrv">Coração com linha de batimento</string>
+    <string name="metric_icon_stress">Medidor sobre água agitada</string>
+    <string name="metric_icon_spo2">Gota de sangue com bolhas de oxigênio</string>
+    <string name="metric_icon_weight">Balança</string>
+    <string name="metric_icon_vo2max">Pulmões</string>
+    <string name="metric_icon_fitness_age">Ampulheta</string>
+    <string name="metric_icon_duration">Cronômetro</string>
+    <string name="metric_icon_speed">Prancha de surfe com linhas de velocidade</string>
+    <string name="metric_icon_elevation">Ondulação com seta para cima</string>
+    <string name="metric_icon_power">Raio</string>
+    <string name="metric_icon_training">Alvo</string>
+    <string name="metric_icon_swim">Nadador</string>
+    <string name="metric_icon_water_temp">Termômetro no mar</string>
+    <string name="metric_icon_waves">Onda quebrando</string>
+    <string name="metric_icon_sweat_loss">Coco com canudo</string>
+</resources>

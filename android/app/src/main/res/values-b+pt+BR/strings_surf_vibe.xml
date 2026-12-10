@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">Entre com sua chave da Personal API da Garmin</string>
+    <string name="login_clipboard_note">Depois que você entrar, o Saltboard remove a chave colada da área de transferência. O histórico da área de transferência do teclado ainda pode guardar uma cópia.</string>
+    <string name="login_clipboard_cleared">Chave removida da área de transferência</string>
+
+    <string name="activities_end">Essas são todas as atividades</string>
+    <string name="activities_end_since">Essas são todas as atividades desde %1$s</string>
+    <string name="activities_end_filtered_since">Essas são todas as atividades correspondentes desde %1$s</string>
+
+    <string name="settings_footer">Feito para dias de wakesurf</string>
+</resources>

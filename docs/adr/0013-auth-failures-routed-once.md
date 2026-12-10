@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 A rejected, revoked or expired Personal API key must send the user to Login with an explanation and wipe what

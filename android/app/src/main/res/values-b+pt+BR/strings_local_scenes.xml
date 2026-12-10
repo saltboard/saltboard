@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="surf_mode">Modo surfe</string>
+    <string name="share_surf_mode_hint_off">A cena combina com o lugar onde você estava: %1$s. Ative para a cena de surfe tropical, agora e nos próximos compartilhamentos.</string>
+    <string name="share_surf_mode_hint_on">Cena de surfe tropical, onde quer que você estivesse. Também usada nos próximos compartilhamentos.</string>
+    <string name="settings_surf_mode_hint">Sempre cenas de surfe tropicais nas imagens compartilhadas e na arte das atividades. Desativado: a cena combina com o lugar onde a atividade começou, definido neste celular.</string>
+    <string name="scene_setting_tropical">um litoral tropical</string>
+    <string name="scene_setting_coast">um litoral frio</string>
+    <string name="scene_setting_countryside">o campo</string>
+    <string name="scene_setting_winter">neve</string>
+    <string name="scene_setting_mountains">as montanhas</string>
+    <string name="scene_setting_desert">o deserto</string>
+</resources>
