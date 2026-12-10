@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Garmin Index scales estimate body fat and muscle by bioimpedance. A single reading can be off by several percentage

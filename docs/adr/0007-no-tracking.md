@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Saltboard shows health data. Users install it because it keeps that data on their phone. Analytics, crash reporting

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-# Versions verified against Google Maven / Maven Central on 2026-12-03.
+# Versions come from Google Maven / Maven Central; Dependabot keeps them current.
 # AGP 9.5 uses built-in Kotlin: there is no org.jetbrains.kotlin.android plugin. The Kotlin
 # compiler version comes from the compose/serialization plugins below (KGP is aligned to them).
 [versions]
@@ -23,13 +23,13 @@ retrofit = "3.0.0"
 maplibre = "13.8.0"
 junit = "4.13.2"
 # Share-image previews only (test classpath, never shipped): JVM rendering of the real ShareCard
-# (docs/code-quality-tooling.md 6). 4.16.1 checked on 2026-12-06.
+# (docs/code-quality-tooling.md 3).
 robolectric = "4.18.1"
 # Garmin FIT SDK: build time only, never a runtime dependency. The generateGarminProductCodes task reads its
 # product names only with -PfitProductNames=true (local builds for a maintainer's own device, never released or
 # shared; no workflow sets it); FIT Protocol License Agreement, not Apache-2.0 (see NOTICE). Dependabot bumps it.
 garminFit = "21.223.0"
-# Code quality (docs/code-quality-tooling.md), checked on the Gradle Plugin Portal / GitHub on 2026-12-04.
+# Code quality (docs/code-quality-tooling.md); versions from the Gradle Plugin Portal / GitHub.
 spotless = "8.12.0"
 ktlint = "1.8.0"
 kover = "0.9.11"

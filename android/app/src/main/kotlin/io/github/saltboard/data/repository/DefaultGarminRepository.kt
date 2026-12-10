@@ -40,6 +40,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -57,6 +58,8 @@ class DefaultGarminRepository(
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** Where the activity file is written to disk; tests pass their own dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : GarminRepository {
 
     // ---------------------------------------------------------------- helpers
@@ -458,7 +461,7 @@ class DefaultGarminRepository(
 
     override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
         val body = executor.stream("activity/$id/file") { api.activityFile(id) } ?: return false
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             try {
                 body.use { b ->
                     target.parentFile?.mkdirs()

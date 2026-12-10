@@ -41,6 +41,7 @@ io.github.saltboard
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
 │   ├── metric/                          pure health rules: activity totals, body composition, fitness, Sleep Coach, DetailMetric
 │   ├── units/                           UnitSystem, ClockFormat
+│   ├── coroutines/                      suspendRunCatching (cancellation-safe runCatching), AppDispatchers (io, compute)
 │   ├── legal/OpenSourceNotices          the in-app licence screen's data
 │   └── ui/                              shared UI only (no data access)
 │       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity colors), Type, Spacing, Theme, ActivityIcons
@@ -339,8 +340,13 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `fullScreenMessageRes()` never promises saved data when there is none. Sign-out wipes the local data first, in a
   `NonCancellable` block, so it cannot stop halfway.
 - **Requests:** range calls use epoch-aligned 28-day buckets (stable cache keys); Today debounces swipes (300 ms);
-  parallel 401s cause one token exchange; decoding and aggregation run on `Dispatchers.Default`; Activities paging
+  parallel 401s cause one token exchange; decoding and aggregation run on the compute dispatcher; Activities paging
   bypasses the cache after a refresh.
+- **Coroutines:** a block that suspends is wrapped in `suspendRunCatching`, never `runCatching` (which also catches
+  the cancellation, so a closed screen's load would carry on); clean-up in `finally` that suspends runs in
+  `withContext(NonCancellable)`, because a cancelled coroutine cannot enter `withContext` otherwise. Every class that
+  switches threads takes a `CoroutineDispatcher`; `AppContainer.dispatchers` (`AppDispatchers`: `io`, `compute`) passes
+  the real ones, tests pass a test dispatcher.
 - **Today** (`feature/today`): `TodayViewModel` loads `day(date)` plus 28 days of `dailySummaries` and
   `sleepSummaries` (baselines, weekly intensity minutes, insights) in parallel. `TodayModelBuilder` (pure) turns them
   into `Section`s (Hidden / Failed → inline Retry / Shown); `TodayInsights` applies `docs/health.md` §4.

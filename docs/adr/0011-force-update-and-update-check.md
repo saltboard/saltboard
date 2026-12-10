@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Saltboard is installed from GitHub Releases, so no store can stop a broken or unsafe version. If a release mishandles the

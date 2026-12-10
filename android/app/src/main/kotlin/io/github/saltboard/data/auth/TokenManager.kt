@@ -6,6 +6,7 @@ package io.github.saltboard.data.auth
 import io.github.saltboard.data.network.GarminEndpoints
 import io.github.saltboard.data.network.GarminException
 import java.io.IOException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,8 +28,10 @@ class HttpTokenExchanger(
     private val client: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
     private val url: String = GarminEndpoints.TOKEN_URL,
+    /** The blocking HTTP call; tests pass a test dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : TokenExchanger {
-    override suspend fun exchange(apiKey: String): AccessToken = withContext(Dispatchers.IO) {
+    override suspend fun exchange(apiKey: String): AccessToken = withContext(io) {
         val request = Request.Builder()
             .url(url)
             .post(ByteArray(0).toRequestBody(null))

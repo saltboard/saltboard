@@ -27,7 +27,9 @@ skipped).
    touches (auth, storage, network, manifest, dependencies, sharing, CI workflows, signing).
 3. Compare with `main`: new hosts, permissions, dependencies, exported components, workflow permissions.
 4. Read the CI result of the "Allowlist" check (`tools/check-allowlist.sh`); if the PR changes a list in
-   `privacy/`, it must answer the questions in `privacy/README.md` and update `PRIVACY.md` in the same PR.
+   `privacy/`, it must answer the questions in `privacy/README.md` and update `PRIVACY.md` in the same PR. A PR
+   that changes the content of `PRIVACY.md` sets its `Last updated:` date to the merge day (UTC); CI checks the
+   line.
 5. Post the report as a PR review comment (section 4). Verdict **Block** stops the merge.
 
 ### Mode B: whole repository (`security-audit repo`)

@@ -140,6 +140,22 @@ jobs:
       - name: Release-notes changes script (tests)
         run: tools/test-build-changes.sh
 
+      # privacy/README.md: a PR that changes PRIVACY.md also moves its "Last updated:" date.
+      - name: PRIVACY.md date (Last updated)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
+          if ! git diff --quiet "$BASE_SHA" HEAD -- PRIVACY.md; then
+            old=$(git show "$BASE_SHA:PRIVACY.md" | grep -m1 '^Last updated: ' || true)
+            new=$(grep -m1 -E '^Last updated: [0-9]{4}-[0-9]{2}-[0-9]{2}\.$' PRIVACY.md || true)
+            if [ -z "$new" ] || [ "$new" = "$old" ]; then
+              echo "::error file=PRIVACY.md::PRIVACY.md changed: set 'Last updated: YYYY-MM-DD.' to the merge day (UTC)."
+              exit 1
+            fi
+          fi
+
       - name: Workflows (actionlint)
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
@@ -154,6 +170,16 @@ jobs:
         run: |
           pip install --quiet yamllint==1.37.1
           yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
+
+      - name: ADR dates
+        # Every ADR has a **Date:** line (template: docs/adr/README.md).
+        run: |
+          missing=$(grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md || true)
+          if [ -n "$missing" ]; then
+            echo "::error::ADRs without a '**Date:** YYYY-MM-DD' line (template: docs/adr/README.md):"
+            echo "$missing"
+            exit 1
+          fi
 
       - name: Markdown (markdownlint)
         run: npx --yes markdownlint-cli2@0.18.1

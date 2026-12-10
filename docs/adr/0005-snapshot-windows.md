@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 The Snapshot tab shows slow-moving signals (sleep, resting HR, HRV, VO2max, fitness age, weight). Comparing one day

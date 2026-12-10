@@ -89,6 +89,7 @@ fun SnapshotScreen(
             showWeight = it.preferences.showWeight,
             saveWindow = it.preferences::setSnapshotWindow,
             conditions = it.prefetchConditions,
+            compute = it.dispatchers.compute,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

@@ -4,6 +4,7 @@
 package io.github.saltboard.data.update
 
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -19,14 +20,18 @@ fun interface UpdateHttp {
 }
 
 /**
- * [UpdateHttp] over its own OkHttp client (ADR 0011, PRIVACY.md "Update checks"): 3 s connect and
+ * [UpdateHttp] over its own OkHttp client (ADR 0011, PRIVACY.md "Updates"): 3 s connect and
  * 3 s read timeouts, no cookies, no cache, no redirects (a redirect would reach a host that is not
  * on the allowlist, so it counts as a failure), and only a minimal User-Agent: no identifier of
  * the user or the device is ever sent.
  */
-class OkHttpUpdateHttp(private val client: OkHttpClient) : UpdateHttp {
+class OkHttpUpdateHttp(
+    private val client: OkHttpClient,
+    /** The blocking HTTP call; tests pass a test dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : UpdateHttp {
     override suspend fun get(url: String, accept: String, maxBytes: Long): String? =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             runCatching {
                 val request = Request.Builder().url(url).header("Accept", accept).get().build()
                 client.newCall(request).execute().use { response ->

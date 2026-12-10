@@ -2,10 +2,12 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
-The app was built on and for current phones and set `minSdk = 35` (Android 15). That excluded many phones that are
-still in use. Android 12 (API 31) brought dynamic colour (Material You), `RenderEffect` blur and the system splash
+A minimum of Android 15 (`minSdk = 35`), the level the newest phones run, would exclude many phones that are still
+in use. Android 12 (API 31) brought dynamic colour (Material You), `RenderEffect` blur and the system splash
 screen, which the design relies on; below 31 the app would need a second look and more fallbacks.
 
 ## Decision
@@ -13,7 +15,7 @@ screen, which the design relies on; below 31 the app would need a second look an
 - `minSdk` is **31**. Every API newer than 31 gets a version check or a fallback; there is no slowdown on newer
   Android versions and no security trade-off: the key and token stay encrypted with the Android Keystore
   (AES-256-GCM, StrongBox when available, API 28+).
-- The API 31–34 audit (2026-12-06) found no direct platform call above 31 in the app code; the newer features
+- The app code makes no direct platform call above API 31; the newer features
   are either AndroidX-gated or manifest attributes older versions ignore:
   - per-app language (`android:localeConfig`, API 33): on Android 12 the app follows the phone's language list
     (`AppLocale` picks the first shipped language); there is no in-app language picker.

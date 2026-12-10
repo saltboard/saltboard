@@ -5,7 +5,8 @@ These rules apply to people and to every AI coding agent (Claude Code, Codex, Co
 
 Saltboard shows a person's **own** Garmin data, read with **their own** Personal API key. Open source
 (Apache-2.0), Android; if an iOS app is started, `docs/ios-plan.md` applies. Layout: `docs/repo-structure.md`;
-docs index: `docs/README.md`; decisions: `docs/adr/`. Android rules: `android/AGENTS.md`.
+docs index: `docs/README.md`; decisions: `docs/adr/` (a new ADR follows the template in `docs/adr/README.md`,
+including its date). Android rules: `android/AGENTS.md`.
 Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 
 ## Product rules
@@ -30,7 +31,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - Network hosts are only `personal.connectapi.garmin.com`, `tiles.openfreemap.org` and, for updates (ADR 0011),
   `raw.githubusercontent.com` (force-update file) and `api.github.com` (opt-in update check)
   (`privacy/hosts.txt`). A new host, permission or dependency needs a privacy review and an update
-  to `PRIVACY.md` and the lists in `privacy/` in the same PR (`privacy/README.md`).
+  to `PRIVACY.md` and the lists in `privacy/` in the same PR (`privacy/README.md`). A change to `PRIVACY.md`
+  sets its `Last updated:` date to the merge day (UTC).
 - Key and token only encrypted with the Android Keystore (AES-256-GCM, StrongBox when available);
   never logged, never in plain storage, URLs, intents, backups or screenshots. Sign-out wipes
   everything.

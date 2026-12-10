@@ -324,8 +324,8 @@ object MetricDetailMath {
 
     /**
      * The weigh-in the Weight hero shows: the latest on or before [date], with its own day. The
-     * hero labels that day ("Last weigh-in 14 Jan"), never the selected day (regression: a January
-     * weigh-in read as "Today · Sun 6 Dec").
+     * hero labels that day ("Last weigh-in 14 Jan"), never the selected day, so an older weigh-in
+     * never reads as today's.
      */
     fun heroWeighIn(history: HistoryData, date: LocalDate): Pair<LocalDate, Double>? =
         latestOnOrBefore(history.primary, date)

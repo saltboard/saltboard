@@ -5,6 +5,7 @@ package io.github.saltboard.di
 
 import android.content.Context
 import io.github.saltboard.BuildConfig
+import io.github.saltboard.core.coroutines.AppDispatchers
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.ui.map.clearMapTileCache
 import io.github.saltboard.data.activities.ActivityIndexStore
@@ -29,6 +30,7 @@ import io.github.saltboard.data.prefetch.PrefetchGate
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
@@ -54,8 +56,14 @@ import kotlinx.coroutines.withContext
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
+    /**
+     * The real dispatchers, chosen here only: every class below that switches threads gets them,
+     * and tests give the same classes a test dispatcher instead.
+     */
+    val dispatchers = AppDispatchers(io = Dispatchers.IO, compute = Dispatchers.Default)
+
     /** Lives as long as the process (session state, cache maintenance). */
-    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.compute)
 
     val preferences: AppPreferences by lazy { AppPreferences(appContext) }
 
@@ -72,7 +80,7 @@ class AppContainer(context: Context) {
     }
 
     val tokenManager: TokenManager by lazy {
-        TokenManager(credentials, HttpTokenExchanger(baseHttpClient))
+        TokenManager(credentials, HttpTokenExchanger(baseHttpClient, io = dispatchers.io))
     }
 
     /**
@@ -86,7 +94,7 @@ class AppContainer(context: Context) {
      */
     private val sessionFence = SessionFence()
 
-    private val diskCache by lazy { DiskResponseCache(cacheDir) }
+    private val diskCache by lazy { DiskResponseCache(cacheDir, dispatchers.io) }
 
     private val cache: ResponseCache by lazy {
         TwoLevelResponseCache(MemoryResponseCache(), diskCache, sessionFence)
@@ -100,6 +108,8 @@ class AppContainer(context: Context) {
             cache,
             sessionFence,
             status = syncStatus,
+            io = dispatchers.io,
+            compute = dispatchers.compute,
             // Every lost login goes to the session once (it signs out and Login explains why).
             onAuthFailure = { session.reportAuthFailure(it) },
         )
@@ -107,7 +117,13 @@ class AppContainer(context: Context) {
 
     private val defaultRepository: DefaultGarminRepository by lazy {
         val api = HttpClients.retrofit(HttpClients.api(baseHttpClient, tokenManager))
-        DefaultGarminRepository(api, executor, cache, statusTracker = syncStatus)
+        DefaultGarminRepository(
+            api,
+            executor,
+            cache,
+            statusTracker = syncStatus,
+            io = dispatchers.io,
+        )
     }
 
     val repository: GarminRepository get() = defaultRepository
@@ -117,16 +133,29 @@ class AppContainer(context: Context) {
 
     /** The FIT extras of opened activities (Activity detail and Share). */
     val activityRuns: ActivityRunsStore by lazy {
-        ActivityRunsStore(repository, fitExtrasDir, sessionFence)
+        ActivityRunsStore(
+            repository,
+            fitExtrasDir,
+            sessionFence,
+            io = dispatchers.io,
+            compute = dispatchers.compute,
+        )
     }
 
     /** The local type/year index of all activities (Activities tab and its filtered lists). */
     val activityIndex: ActivityIndexStore by lazy {
-        ActivityIndexStore(repository, File(cacheDir, "activity-index.json"), sessionFence)
+        ActivityIndexStore(
+            repository,
+            File(cacheDir, "activity-index.json"),
+            sessionFence,
+            io = dispatchers.io,
+        )
     }
 
     /** The Share screen's choices per sport. */
-    val shareOptions: ShareOptionsStore by lazy { ShareOptionsStore(appContext, sessionFence) }
+    val shareOptions: ShareOptionsStore by lazy {
+        DataStoreShareOptionsStore(appContext, sessionFence)
+    }
 
     /**
      * Bounded cache size policy (architecture.md section 3, "Cache pruning"): leftover range
@@ -141,6 +170,7 @@ class AppContainer(context: Context) {
             leftoverKeys = { defaultRepository.leftoverKeys() },
             // Share images are handed over once; never keep them (docs/ux-activity-extras.md 3.4).
             emptyDirs = listOf(ShareFiles.directory(appContext.cacheDir)),
+            io = dispatchers.io,
         )
     }
 
@@ -161,7 +191,7 @@ class AppContainer(context: Context) {
             gate = gate,
             conditions = prefetchConditions,
             scope = appScope,
-            dispatcher = Dispatchers.IO.limitedParallelism(1),
+            dispatcher = dispatchers.io.limitedParallelism(1),
         )
     }
 
@@ -181,7 +211,7 @@ class AppContainer(context: Context) {
     val updates: UpdateChecker by lazy {
         UpdateChecker(
             store = DataStoreUpdateStore(appContext),
-            http = OkHttpUpdateHttp(OkHttpUpdateHttp.client(userAgent)),
+            http = OkHttpUpdateHttp(OkHttpUpdateHttp.client(userAgent), dispatchers.io),
             installedVersion = BuildConfig.VERSION_NAME,
             channel = BuildConfig.UPDATE_CHANNEL,
             scope = appScope,
@@ -201,7 +231,7 @@ class AppContainer(context: Context) {
             activityRuns,
             // Share images.
             LocalDataWiper {
-                withContext(Dispatchers.IO) { ShareFiles.clean(appContext.cacheDir) }
+                withContext(dispatchers.io) { ShareFiles.clean(appContext.cacheDir) }
             },
             LocalDataWiper { clearMapTileCache(appContext) },
             shareOptions,

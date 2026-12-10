@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 The attribution "Data from Garmin [device model]" needs the watch's name. The Personal API names no device model; an

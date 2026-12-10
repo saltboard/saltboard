@@ -21,7 +21,7 @@ activities above the fold and a fixed order. Every value is compared with the pe
 | D3 | Icons: steps → **footprints**, intensity → **lightning bolt**, Body Battery → **battery** (no bolt), calories → **flame**, sleep → **moon**. | Distinct silhouettes. The flame stays free for calories, and a heart-beat would clash with the HR card. |
 | D4 | Calories: a **stacked bar (active + resting = total)** under the rings, in its identity colour `seriesCalories` (sunset coral). Distance sits on the same row. | It reuses the activity-detail component (`ux-activity-extras.md` §6). |
 | D5 | Sleep card: duration hero, score + qualifier, bed–wake times, **stage bar** (no timeline: the data is not in the Personal API), and a **"Garmin sleep need"** line. | Honest: Garmin's figure, labelled as Garmin's, with a factual comparison and no advice. |
-| D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning was verified against Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
+| D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning matches Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
 | D7 | VO2max + fitness age: a **Fitness** card below the fold. | They change weekly at most, so they are not glance metrics. |
 | D8 | Insights ("Highlights", at most 2) go **below the fold**. | Scores first, words second. The vitals tiles already carry the trend colour. |
 | D9 | No customisation (hide/reorder). | One well-chosen layout. |
@@ -249,7 +249,7 @@ later, so Today briefly shows a new run with the steps from before it.
 - **Detection** (today only): the daily summary's `wellnessEndTimeGmt` is where its wellness data ends — for a
   whole day midnight, for today the last watch sync Garmin has processed (`usersummary_daily_early_morning.json`:
   00:28 shortly after midnight; Garmin's own app API also fills `lastSyncTimestampGMT`, which matches it to the
-  minute, but the Personal API returns it as `null` so far — used only when present). The newest activity of the
+  minute, but the Personal API returns it as `null` — used only when present). The newest activity of the
   day ends at `beginTimestamp` (else `startTimeGMT`) + elapsed time. It is **behind** when it ended more than
   2 minutes after the summary's end (Garmin cuts the end to the minute; the uploading sync comes after the
   activity). No summary, `includesWellnessData: false` or no end time = **cannot tell**.

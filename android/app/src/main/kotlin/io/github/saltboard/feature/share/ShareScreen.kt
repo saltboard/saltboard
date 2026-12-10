@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
@@ -256,7 +257,7 @@ private fun ShareBody(
     val savedText = stringResource(R.string.share_saved)
     val failedText = stringResource(R.string.share_failed)
 
-    suspend fun render(): Bitmap? = runCatching {
+    suspend fun render(): Bitmap? = suspendRunCatching {
         val image = layer.toImageBitmap().asAndroidBitmap()
         val f = options.format
         // Software copy at the exact pixel size (layers can be hardware bitmaps and off by a pixel after rounding).

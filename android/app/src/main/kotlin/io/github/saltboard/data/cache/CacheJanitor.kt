@@ -5,6 +5,7 @@ package io.github.saltboard.data.cache
 
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -28,6 +29,8 @@ class CacheJanitor(
     private val leftoverKeys: () -> Collection<String>,
     private val emptyDirs: List<File> = emptyList(),
     private val nowMillis: () -> Long = System::currentTimeMillis,
+    /** File deletion; tests pass a test dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /** What one [run] deleted (for tests). */
     data class Report(
@@ -52,7 +55,7 @@ class CacheJanitor(
             )
         }
         val fitFiles = step {
-            withContext(Dispatchers.IO) {
+            withContext(io) {
                 CachePruning.trimDirectory(
                     fitExtrasDir,
                     CachePruning.FIT_EXTRAS_MAX_BYTES,
@@ -62,7 +65,7 @@ class CacheJanitor(
             }
         }
         val other = step {
-            withContext(Dispatchers.IO) {
+            withContext(io) {
                 emptyDirs.sumOf { dir ->
                     dir.listFiles().orEmpty().count { it.isFile && it.delete() }
                 }
