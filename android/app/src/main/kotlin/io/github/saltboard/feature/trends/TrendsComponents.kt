@@ -263,10 +263,21 @@ internal fun ChangeLine(
     pending: Boolean = false,
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
-    if (change == null) {
-        if (pending) ChangeLinePlaceholder(modifier)
-        return
+    when {
+        change != null -> ChangeText(change, reference, modifier, onDate, formatDelta)
+        pending -> ChangeLinePlaceholder(modifier)
     }
+}
+
+/** The [ChangeLine] of a known [change]. */
+@Composable
+private fun ChangeText(
+    change: Change,
+    reference: Reference,
+    modifier: Modifier,
+    onDate: LocalDate?,
+    formatDelta: (Double) -> String,
+) {
     val color = toneColor(change.tone)
     val word = if (onDate != null) {
         val day = Format.date(onDate, DateSkeleton.DAY_MONTH)

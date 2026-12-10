@@ -482,74 +482,33 @@ private fun LazyListScope.trendsContent(
     if (hintCard != null) item(key = "hint") { hintCard() }
     // Each card shows its own skeleton until its own parts arrive (architecture.md section 3);
     // the insights, activity types, Fitness and Weight cards appear once loaded.
-    val days = TrendsInput.Days
     item(key = "insights") { InsightsCard(summary.insights) }
-    item(key = "totals") {
-        when {
-            summary.loading(days, TrendsInput.Activities) ->
-                TotalsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_totals)))
-
-            empty -> EmptyTotalsCard(summary)
-
-            else -> TotalsCard(summary)
-        }
-    }
+    item(key = "totals") { TotalsSlot(summary, empty) }
     if (summary.period == TrendsPeriod.Month) {
-        item(key = "heat") {
-            if (summary.loading(days, TrendsInput.Activities)) {
-                CalendarSkeleton(
-                    summary.days,
-                    Modifier.loadingCard(stringResource(R.string.trends_loading_calendar)),
-                )
-            } else {
-                HeatGridCard(summary, onOpenDay, showEmpty = empty)
-            }
-        }
+        item(key = "heat") { CalendarSlot(summary, onOpenDay, empty) }
     }
-    item(key = "steps") {
-        when {
-            summary.loading(days) -> CardSkeleton(R.string.trends_loading_steps)
-            summary.steps.dailyAverage == null -> EmptyStepsCard(summary, isCurrent)
-            else -> StepsCard(summary)
-        }
-    }
-    item(key = "sleep") {
-        when {
-            summary.loading(TrendsInput.Sleep) -> CardSkeleton(R.string.trends_loading_sleep)
-            summary.sleep.hasData -> SleepCard(summary)
-            else -> EmptySleepCard(isCurrent)
-        }
-    }
+    item(key = "steps") { StepsSlot(summary, isCurrent) }
+    item(key = "sleep") { SleepSlot(summary, isCurrent) }
     // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
     item(key = "recovery-title") {
         SectionTitle(stringResource(R.string.trends_recovery_title))
     }
     item(key = "rhr") {
-        if (summary.loading(days)) {
-            CardSkeleton(R.string.trends_loading_resting_hr)
-        } else {
-            RestingHrCard(summary)
+        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_resting_hr) {
+            RestingHrCard(it)
         }
     }
     item(key = "hrv") {
-        if (summary.loading(TrendsInput.Hrv)) {
-            CardSkeleton(R.string.trends_loading_hrv)
-        } else {
-            HrvCard(summary)
-        }
+        CardOrSkeleton(summary, TrendsInput.Hrv, R.string.trends_loading_hrv) { HrvCard(it) }
     }
     item(key = "bb") {
-        if (summary.loading(days)) {
-            CardSkeleton(R.string.trends_loading_body_battery)
-        } else {
-            BodyBatteryCard(summary)
+        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_body_battery) {
+            BodyBatteryCard(it)
         }
     }
     item(key = "stress") {
-        if (summary.loading(days)) {
-            CardSkeleton(R.string.trends_loading_stress)
-        } else {
-            StressCard(summary)
+        CardOrSkeleton(summary, TrendsInput.Days, R.string.trends_loading_stress) {
+            StressCard(it)
         }
     }
     item(key = "types") { ActivityTypesCard(summary) }
@@ -570,6 +529,63 @@ private fun LazyListScope.trendsContent(
 @Composable
 private fun CardSkeleton(@StringRes label: Int) {
     TrendCardSkeleton(Modifier.loadingCard(stringResource(label)))
+}
+
+/** [card] once its [input] has arrived, else its skeleton ([label] for TalkBack). */
+@Composable
+private fun CardOrSkeleton(
+    summary: TrendsSummary,
+    input: TrendsInput,
+    @StringRes label: Int,
+    card: @Composable (TrendsSummary) -> Unit,
+) {
+    if (summary.loading(input)) CardSkeleton(label) else card(summary)
+}
+
+/** The totals card, its skeleton, or its empty frame for a period without data ([empty]). */
+@Composable
+private fun TotalsSlot(summary: TrendsSummary, empty: Boolean) {
+    when {
+        summary.loading(TrendsInput.Days, TrendsInput.Activities) ->
+            TotalsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_totals)))
+
+        empty -> EmptyTotalsCard(summary)
+
+        else -> TotalsCard(summary)
+    }
+}
+
+/** The Month calendar or its skeleton. */
+@Composable
+private fun CalendarSlot(summary: TrendsSummary, onOpenDay: (LocalDate) -> Unit, empty: Boolean) {
+    if (summary.loading(TrendsInput.Days, TrendsInput.Activities)) {
+        CalendarSkeleton(
+            summary.days,
+            Modifier.loadingCard(stringResource(R.string.trends_loading_calendar)),
+        )
+    } else {
+        HeatGridCard(summary, onOpenDay, showEmpty = empty)
+    }
+}
+
+/** The steps card, its skeleton, or its empty frame ("Today so far" on the current period). */
+@Composable
+private fun StepsSlot(summary: TrendsSummary, isCurrent: Boolean) {
+    when {
+        summary.loading(TrendsInput.Days) -> CardSkeleton(R.string.trends_loading_steps)
+        summary.steps.dailyAverage == null -> EmptyStepsCard(summary, isCurrent)
+        else -> StepsCard(summary)
+    }
+}
+
+/** The sleep card, its skeleton, or its empty frame. */
+@Composable
+private fun SleepSlot(summary: TrendsSummary, isCurrent: Boolean) {
+    when {
+        summary.loading(TrendsInput.Sleep) -> CardSkeleton(R.string.trends_loading_sleep)
+        summary.sleep.hasData -> SleepCard(summary)
+        else -> EmptySleepCard(isCurrent)
+    }
 }
 
 /**

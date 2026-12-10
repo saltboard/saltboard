@@ -507,7 +507,7 @@ object TrendsAggregator {
             },
             baselineHasData = baselineDays?.any { it.hasWellnessData },
             pending = pending,
-            hintReady = parts.settled(*TrendsInput.own.toTypedArray(), TrendsInput.Baseline),
+            hintReady = (TrendsInput.own + TrendsInput.Baseline).none { it in pending },
         )
     }
 
