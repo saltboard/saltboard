@@ -246,6 +246,7 @@ class StringResourcesTest {
             "es" to setOf("one", "many", "other"),
             "fr" to setOf("one", "many", "other"),
             "ja" to setOf("other"),
+            "pt" to setOf("one", "many", "other"),
             "zh" to setOf("other"),
         )
     }

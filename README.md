@@ -23,8 +23,8 @@ friendlier view. It is a hobby project, unofficial and not affiliated with Garmi
   [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) with a key only you
   have.
 - **A companion to Garmin Connect**: read-only, it never writes to your Garmin account.
-- **Ten languages**: English, Polish, German, Spanish, French, Russian, Arabic, Chinese (Simplified and
-  Traditional), Japanese.
+- **Eleven languages**: English, Polish, German, Spanish, French, Russian, Arabic, Chinese (Simplified and
+  Traditional), Japanese, Portuguese (Brazil).
 
 ## Screenshots
 

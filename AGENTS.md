@@ -5,7 +5,8 @@ These rules apply to people and to every AI coding agent (Claude Code, Codex, Co
 
 Saltboard shows a person's **own** Garmin data, read with **their own** Personal API key. Open source
 (Apache-2.0), Android; if an iOS app is started, `docs/ios-plan.md` applies. Layout: `docs/repo-structure.md`;
-docs index: `docs/README.md`; decisions: `docs/adr/`. Android rules: `android/AGENTS.md`.
+docs index: `docs/README.md`; decisions: `docs/adr/` (a new ADR follows the template in `docs/adr/README.md`,
+including its date). Android rules: `android/AGENTS.md`.
 Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 
 ## Product rules
