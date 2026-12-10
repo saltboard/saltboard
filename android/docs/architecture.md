@@ -176,8 +176,20 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   steps. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
   fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
   hidden, offline or in the 429 cool-down) and shows "Steps still syncing" meanwhile (`docs/ux-home.md` §5.7).
+- **Per-card loading.** A screen is a set of cards, and each card has its own state: loading (its own
+  placeholder, or its cached value while it refreshes), shown, empty (hidden, or shown with `—`/`0` as
+  `docs/ux-empty-states.md` says) or failed (its cached value, else an inline Retry). The ViewModel launches
+  each part (one endpoint or range) on its own and publishes it as soon as it returns; a card updates once its
+  own parts have arrived, and the screen state is rebuilt on each arrival, off the main thread. No screen
+  awaits all its parts before the first render. The cache peek (`cachedOnly`, §10.2 rule 9) shows every card
+  that is cached; only the uncached ones show their placeholder. An automatic refresh replaces the parts that
+  succeeded and keeps the cached value of the parts that failed (a pull-to-refresh also reports the error).
+  A slow or failing request holds only its own card; the other cards stay rendered and usable. A 429 never
+  holds a card that is cached or has already arrived; other uncached cards may wait out the shared
+  cooldown ("Rate limits" above), then each loads or shows its own rate-limited state, never a
+  whole-screen state.
 - **Errors.** Everything is a `GarminException` (sealed). Snapshots capture failures per part (`Part.Failed`),
-  so one failing endpoint never blanks the screen.
+  so one failing endpoint never blanks or freezes the other cards ("Per-card loading").
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
@@ -212,7 +224,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | Function | Endpoint | Returns |
 |---|---|---|
 | `day(date)` | summary, sleep, HRV, HR, Body Battery, activities, weigh-ins in parallel | `DaySnapshot` (each a `Part`) |
-| `period(range)` | dailysummaries v2, sleep summaries, HRV, activities, maxmet, weigh-ins in parallel | `PeriodSnapshot` |
+| `period(range)` | dailysummaries v2, sleep summaries, HRV, activities, maxmet, weigh-ins in parallel | `PeriodSnapshot` (each a `Part`) |
 | `dailySummary(date)` | `usersummary/daily` | `DailySummary?` |
 | `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
 | `hrv(date)` | `hrv/{date}` | `HrvDay?` |
@@ -235,6 +247,9 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `heartRateZones()` / `userSettings()` | profile | `List<HeartRateZones>` / `UserSettings?` |
 | `clearCache()` | — | |
 
+`day` and `period` bundle a screen's parts for prefetch, the cache peek and tests; a screen consumes the parts
+one by one and never awaits the whole snapshot before its first render (§3 "Per-card loading").
+
 Model rules: every field nullable with a default; integers use `GInt`/`GLong` (accept `12` and `12.0`);
 add fields freely — unknown keys are ignored. Field names must come from `fixtures/personal-api`.
 Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by position.
@@ -245,6 +260,8 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
    (`navigation/SaltboardApp.kt`). Top-level tabs go into `TopLevelDestination`.
 2. ViewModel: `class XViewModel(repository, …) : ViewModel()` exposing `StateFlow<XUiState>`;
    load in `init`, `refresh()` for pull-to-refresh, cancel the previous load job when inputs change.
+   Load, refresh and fail per card: each part is launched on its own and published when it returns (§3
+   "Per-card loading").
    Never sign out on an error: a `requiresLogin` error is already routed to the session (§3, "Auth and
    session"); just stop that load without an error card.
 3. Screen: `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has
@@ -388,12 +405,13 @@ wait that cache hits skip and a new focus or foreground request ends; **no reque
 throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
 in code (`PrefetchRules`, §10.1).
 
-**Coding and review rule ("Feels instant", `AGENTS.md`)**: every screen shows cached data immediately and refreshes
-in the background without blanking; it prefetches what the user is likely to open next (neighbouring periods, the
-next tab's data, details of visible list items when cheap) by adding its neighbours to `PrefetchRules`, or the PR
-says why there are none; skeletons keep the real layout (no jumps); no network on the main thread and no request
-the cache or an in-flight request already covers; the prefetch/caching policy has a unit test. The `pr-review` skill
-checks this ("Performance & caching").
+**Coding and review rule ("Feels instant", `AGENTS.md`)**: every card shows its cached data or its own placeholder
+immediately and refreshes in the background without blanking (§3 "Per-card loading"); every screen prefetches what
+the user is likely to open next (neighbouring periods, the next tab's data, details of visible list items when
+cheap) by adding its neighbours to `PrefetchRules`, or the PR says why there are none; skeletons keep the real
+layout (no jumps); no network on the main thread and no request the cache or an in-flight request already covers;
+the prefetch/caching policy has a unit test. The `pr-review` skill checks this
+("Performance & caching").
 
 ### 10.1 What is prefetched
 
@@ -487,11 +505,12 @@ Week/Month), because mobile data costs the user money.
    a failed prefetch is silent. It reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
-   (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). The pager draws
-   them during the swipe and the swiped-to page starts with that content, not Loading; a page not in memory
-   reads the cache before the 300 ms debounce. Week/Month read the fitness age on its own when peeking: a
-   missing one (404, never cached) does not keep the period from being drawn. Stale cached data is shown at once and refreshed behind the
-   wavy bar; fresh data shows no indicator.
+   (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
+   from the cache on its own, so the peek shows every cached part, and only a part missing from the cache (a
+   miss, or a 404 such as a fitness age, which is never cached) shows its own placeholder (§3 "Per-card
+   loading"). The pager draws the pages during the swipe and the swiped-to page starts with that content, not
+   Loading; a page not in memory reads the cache before the 300 ms debounce. Stale cached data is shown at once
+   and refreshed behind the wavy bar; fresh data shows no indicator.
 10. **Privacy.** Prefetch fetches only the user's own data from the Garmin host; nothing new leaves the device.
 
 ### 10.3 Shape (Android)
