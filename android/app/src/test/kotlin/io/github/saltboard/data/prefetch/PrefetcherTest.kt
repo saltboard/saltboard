@@ -233,7 +233,10 @@ class PrefetcherTest {
     /** A week in the past, so both its neighbours are planned. */
     private val pastWeek = PrefetchFocus.Period(DateRange.isoWeek(focusDay), PeriodKind.Week)
 
-    /** Regression: days do not use up the shared session budget, so Week/Month get neighbours. */
+    /**
+     * Regression: days that use up their session budget leave Week/Month their own, so periods
+     * still get neighbours.
+     */
     @Test
     fun daysDoNotUseUpTheBudgetOfWeeksAndMonths() = runTest {
         val target = FakeTarget(partsPerItem = 30)
@@ -248,8 +251,8 @@ class PrefetcherTest {
     }
 
     /**
-     * Regression: a new focus does not wait out the per-minute budget of the old one, so after
-     * 20 day requests a Week focus whose parts are all cached shows at once.
+     * Regression: a new focus ends the wait for the old focus's per-minute budget, so after 20 day
+     * requests the Week and its uncached neighbours are prefetched at once.
      */
     @Test
     fun newFocusDoesNotWaitOutTheMinuteBudgetOfTheOldOne() = runTest {

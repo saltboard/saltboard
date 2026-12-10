@@ -176,8 +176,9 @@ class TrendsViewModelPrefetchTest {
     }
 
     /**
-     * Regression: with session budgets switched on, a day prefetch does not use up the whole
-     * budget, so Week still gets its neighbours after it and swiping does not show a skeleton.
+     * Regression: with session budgets switched on, Week still gets its neighbours after day
+     * prefetches have spent the whole session budget (days and periods are budgeted separately),
+     * so swiping does not show a skeleton.
      */
     @Test
     fun previousWeekIsPrefetchedAndPublishedAfterDayPrefetch() = runTest(dispatcher) {
