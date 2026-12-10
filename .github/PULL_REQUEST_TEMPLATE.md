@@ -25,6 +25,12 @@ e.g. "flowchart LR; Screen --> ViewModel --> Repository --> Cache". Delete this 
 
 <!-- UI changes: before/after, light and dark, synthetic data only. Delete if not a UI change. -->
 
+## Owner check (optional)
+
+<!-- What the owner looks at on a phone after merge, one checkbox per check (screen, language, font size,
+light/dark), e.g. "- [ ] Week: the sleep card in Arabic at 200 % font". Problems found become new issues that
+link this PR. Delete if nothing needs a look on a phone. -->
+
 ## Checklist
 
 - [ ] PR title follows Conventional Commits

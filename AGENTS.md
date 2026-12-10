@@ -69,9 +69,12 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **Every change starts as an issue.** When the owner reports a bug, asks for a fix or proposes a feature,
   open an issue first (English; template; labels from `.github/labels.yml`: one `type:`, a `priority:`, and
   `status: accepted` when the owner asked for it, otherwise `status: needs triage`). Work only on
-  `status: accepted` issues; set `status: in progress` when starting. Things for the owner to check on a
-  phone → an issue labelled `needs owner check`; ideas for later → `idea`. Triage with the `issue-triage` skill;
-  the owner decides.
+  `status: accepted` issues; set `status: in progress` when starting. Ideas for later → `idea`. Triage with
+  the `issue-triage` skill; the owner decides.
+- **Owner check**: a change that needs a look on a phone lists what to look at as a checklist in its PR's
+  "Owner check" section; the owner builds and checks it after merge, and every problem found becomes a new
+  issue that links the PR (no separate issue per change). A check that no PR covers → an issue labelled
+  `needs owner check`.
 - **Lifecycle**: issue → branch `<type>/<issue>-<slug>` → draft PR with `Closes #<issue>` in the description
   (GitHub closes the issue on merge) → review → the owner is happy → squash merge (the branch is deleted
   automatically) → issue closed. If the owner changes their mind, close the PR without merging and close the
@@ -79,7 +82,7 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **Closed issues** carry no `status:` label (a workflow removes them on close and sets `status: needs triage` on
   reopen); "done" is the closed state with reason *completed*.
 - **Pull requests only**, never direct pushes to `main`. Draft PR early, PR template filled in
-  (Problem → Solution → Diagram → Tests → Screenshots).
+  (Problem → Solution → Diagram → Tests → Screenshots → Owner check).
 - **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
   commit message.
 - **Before every merge**: the `pr-review` skill (which always runs `security-audit` and `licence-audit` in PR
