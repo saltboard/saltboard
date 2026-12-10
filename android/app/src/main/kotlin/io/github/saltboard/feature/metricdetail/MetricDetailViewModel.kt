@@ -198,8 +198,9 @@ class MetricDetailViewModel(
     fun nextDay() = showDate(_state.value.date.plusDays(1))
     fun goToToday() = showDate(clock())
 
+    /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
     fun refresh() {
-        loadDay(refresh = true)
+        loadDay(refresh = true, keepShown = true)
         loadHistory(refresh = true)
     }
 
@@ -215,6 +216,7 @@ class MetricDetailViewModel(
     fun refreshIfStale() {
         val s = _state.value
         if (s.historyLoading || s.dayLoading || quietHistory || quietDay) return
+        if (dayJob?.isActive == true) return
         val today = clock()
         if (today != s.today) _state.update { it.copy(today = today) }
         val staleChunks = chunkAges
@@ -442,13 +444,16 @@ class MetricDetailViewModel(
         }
 
     /**
-     * Loads the selected day's chart. [quiet] = an automatic refresh: the shown chart stays until
-     * the new one arrives, and a failure keeps it.
+     * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar); [keepShown] =
+     * a pull-to-refresh of the same day. Both keep the shown chart until the new one arrives, and a
+     * failure keeps it; a skeleton shows only when nothing is shown yet.
      */
-    private fun loadDay(refresh: Boolean, quiet: Boolean = false) {
+    private fun loadDay(refresh: Boolean, quiet: Boolean = false, keepShown: Boolean = false) {
         dayJob?.cancel()
         val date = _state.value.date
-        if (!quiet) {
+        val shown = _state.value.let { it.dayChart != null || it.sleepCoach != null }
+        val keep = quiet || (keepShown && shown)
+        if (!keep) {
             dayAge = null
             _state.update {
                 it.copy(dayChart = null, sleepCoach = null, dayLoading = hasDayChart(metric))
@@ -465,8 +470,9 @@ class MetricDetailViewModel(
                 } catch (e: GarminException) {
                     // A lost login: SessionManager signs out (reported by the executor).
                     if (e.requiresLogin) return@launch
-                    // No Day card on failure (the history still shows); a quiet refresh keeps it.
-                    if (quiet) return@launch
+                    // No Day card on failure (the history still shows); a refresh keeps the
+                    // shown one.
+                    if (keep) return@launch
                     DayData(null)
                 }
                 _state.update {
