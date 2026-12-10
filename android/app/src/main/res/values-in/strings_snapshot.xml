@@ -64,7 +64,8 @@
     <string name="snapshot_ago_today">hari ini</string>
     <string name="snapshot_weight_higher_on">%1$s lebih berat dibanding %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s lebih ringan dibanding %2$s</string>
-    <string name="snapshot_weight_never">Belum ada penimbangan</string>
+    <string name="snapshot_weight_none_since">Tidak ada penimbangan sejak %1$s</string>
+    <string name="snapshot_weight_failed">Tidak dapat memuat penimbangan</string>
     <string name="snapshot_weight_hint_button">Tambahkan penimbangan di Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>
     <string name="settings_show_weight">Tampilkan berat badan</string>
