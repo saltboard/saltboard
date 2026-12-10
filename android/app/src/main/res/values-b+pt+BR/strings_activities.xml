@@ -41,7 +41,7 @@
         <item quantity="other">%d minutos</item>
     </plurals>
     <string name="act_summary_in_water_spoken">%1$s na água</string>
-    <string name="act_summary_of_which_in_water_spoken">das quais %1$s na água</string>
+    <string name="act_summary_of_which_in_water_spoken">sendo %1$s na água</string>
     <string name="act_summary_active_kcal_spoken">%1$s quilocalorias ativas</string>
     <string name="act_filter_groups">Grupos</string>
     <string name="act_filter_types">Tipos</string>
@@ -100,7 +100,7 @@
     <string name="act_stat_intensity_minutes">Intensidade</string>
     <string name="act_stat_swolf">SWOLF</string>
     <string name="act_stat_strokes">Braçadas</string>
-    <string name="act_stat_stroke_rate">Ritmo de braçadas</string>
+    <string name="act_stat_stroke_rate">Índice de braçadas</string>
     <string name="act_stat_stroke_distance">Dist. por braçada</string>
     <string name="act_stat_water_temp">Temp. da água</string>
     <string name="act_stat_total_runs">Total de corridas</string>
@@ -150,7 +150,7 @@
     <string name="act_type_kiteboarding">Kitesurf</string>
     <string name="act_type_windsurfing">Windsurf</string>
     <string name="act_type_sailing">Vela</string>
-    <string name="act_type_strength_training">Musculação</string>
+    <string name="act_type_strength_training">Treinamento de força</string>
     <string name="act_type_indoor_cardio">Cardio indoor</string>
     <string name="act_type_hiit">HIIT</string>
     <string name="act_type_yoga">Ioga</string>

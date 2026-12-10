@@ -46,6 +46,6 @@
     <string name="freshness_minutes_ago">Atualizado há %1$d min</string>
     <string name="freshness_hours_ago">Atualizado há %1$d h</string>
     <string name="freshness_days_ago">Atualizado há %1$d d</string>
-    <string name="freshness_offline">Sem conexão · atualizado %1$s</string>
+    <string name="freshness_offline">Sem conexão · última atualização: %1$s</string>
     <string name="freshness_refresh">Atualizar</string>
 </resources>

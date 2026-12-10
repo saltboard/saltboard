@@ -95,7 +95,7 @@
 
     <string name="trends_bb_avg_high">Máxima diária média</string>
     <string name="trends_bb_avg_low">Mínima diária média</string>
-    <string name="trends_bb_high_desc">Máxima diária do Body Battery</string>
+    <string name="trends_bb_high_desc">Máxima diária da Body Battery</string>
 
     <string name="trends_stress_rest">Repouso</string>
     <string name="trends_stress_low">Baixo</string>
@@ -121,7 +121,7 @@
 
     <string name="trends_insight_positive">Boa notícia</string>
     <string name="trends_insight_info">Observação</string>
-    <string name="trends_insight_attention">Atenção</string>
+    <string name="trends_insight_attention">Fique de olho</string>
     <string name="trends_insight_intensity_reached">Você chegou a 150 minutos de intensidade nesta semana. Mandou bem 🤙</string>
     <string name="trends_insight_intensity_to_go">Faltam %1$d minutos de intensidade para chegar a 150 nesta semana.</string>
     <string name="trends_insight_intensity_month">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de 150.</string>

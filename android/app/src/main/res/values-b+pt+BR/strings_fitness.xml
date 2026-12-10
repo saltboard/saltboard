@@ -11,7 +11,7 @@
     <string name="fitness_age">Idade de condicionamento físico</string>
     <string name="fitness_unit_years">anos</string>
     <string name="fitness_unit_vo2max_spoken">mililitros por quilograma por minuto</string>
-    <string name="fitness_updated">Atualizado %1$s · %2$s</string>
+    <string name="fitness_updated">Atualizado em %1$s · %2$s</string>
     <string name="fitness_sport_run">corrida</string>
     <string name="fitness_sport_ride">ciclismo</string>
     <string name="fitness_stale">Última estimativa há %1$d dias. Uma corrida ao ar livre a atualiza.</string>
@@ -62,7 +62,7 @@
     <string name="fitness_factor_bmi">IMC</string>
     <string name="fitness_factor_average_target">Média de %1$d semanas · meta da Garmin %2$s</string>
     <string name="fitness_factor_target">Meta da Garmin %1$s</string>
-    <string name="fitness_factor_reading">Leitura de %1$s</string>
+    <string name="fitness_factor_reading">Leitura em %1$s</string>
     <string name="fitness_factor_older">leitura mais antiga</string>
     <string name="fitness_about_age">Estimativa da Garmin de como o seu condicionamento se compara com o de pessoas de diferentes idades. Nos relógios atuais, ela combina o VO2 máximo com a frequência cardíaca em repouso, a atividade vigorosa e a gordura corporal ou o IMC. A Garmin não publica a fórmula, então trate-a como tendência, não como medição.</string>
 

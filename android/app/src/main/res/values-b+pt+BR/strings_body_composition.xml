@@ -8,7 +8,7 @@
     <string name="composition_body_fat">Gordura corporal</string>
     <string name="composition_muscle">Músculo</string>
     <string name="composition_muscle_value">Músculo %1$s</string>
-    <string name="composition_last_weigh_in">Última pesagem %1$s</string>
+    <string name="composition_last_weigh_in">Última pesagem em %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
     <string name="composition_legend_trend">Os pontos são pesagens. A linha tracejada é a média de 14 dias (3 ou mais pesagens).</string>
     <string name="composition_legend_no_trend">Os pontos são pesagens. A linha da média de 14 dias precisa de 3 pesagens em 14 dias.</string>

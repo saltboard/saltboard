@@ -39,7 +39,7 @@
     <string name="act_laps_pool">Piscina de %1$s</string>
     <string name="act_laps_tap_lap">toque em uma volta para destacá-la</string>
     <string name="act_laps_tap_km">toque em um km</string>
-    <string name="act_laps_tap_interval">toque em um intervalo para ver as piscinas</string>
+    <string name="act_laps_tap_interval">toque em um intervalo para ver as extensões</string>
     <string name="act_laps_faster">mais rápido</string>
     <string name="act_laps_slower">mais lento</string>
     <string name="act_laps_elevation_note">Sombreado = perfil de elevação</string>
@@ -62,7 +62,7 @@
     <string name="act_col_elev">Elev. ↑ / ↓</string>
     <string name="act_col_swolf">SWOLF</string>
     <string name="act_lap_rest">Descanso %1$s</string>
-    <string name="act_lap_length">Piscina %1$d</string>
+    <string name="act_lap_length">Extensão %1$d</string>
     <string name="act_step_warmup">Aquecimento</string>
     <string name="act_step_cooldown">Desaquecimento</string>
     <string name="act_step_recovery">Recuperação</string>
@@ -74,13 +74,13 @@
         <item quantity="many">Mostrar todas as %1$d de voltas</item>
         <item quantity="other">Mostrar todas as %1$d voltas</item>
     </plurals>
-    <string name="act_laps_show_lengths">Mostrar piscinas</string>
-    <string name="act_laps_hide_lengths">Ocultar piscinas</string>
+    <string name="act_laps_show_lengths">Mostrar extensões</string>
+    <string name="act_laps_hide_lengths">Ocultar extensões</string>
     <string name="act_lap_faster_by">%1$s mais rápido que a média</string>
     <string name="act_lap_slower_by">%1$s mais lento que a média</string>
     <string name="act_lap_same_as_avg">igual à média</string>
     <string name="act_lap_hr_spoken">frequência cardíaca %1$d</string>
-    <string name="act_laps_chart_description">%1$s comparado com a média de %2$s.</string>
+    <string name="act_laps_chart_description">%1$s em comparação com a média de %2$s.</string>
     <string name="act_laps_chart_fastest">Mais veloz: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Menos veloz: %1$s %2$d, %3$s.</string>
     <string name="act_laps_chart_pace">Ritmo por volta</string>
@@ -107,7 +107,7 @@
     <string name="act_whole_run">Corrida inteira</string>
     <string name="act_whole_walk">Caminhada inteira</string>
     <string name="act_whole_hike">Trilha inteira</string>
-    <string name="act_whole_ride">Pedal inteiro</string>
+    <string name="act_whole_ride">Pedalada inteira</string>
     <string name="act_whole_swim">Natação inteira</string>
     <string name="act_whole_activity">Atividade inteira</string>
     <plurals name="act_count_runs">
@@ -134,7 +134,7 @@
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
     <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.</string>
-    <string name="act_scope_announce_whole">%1$s, %2$s. Estatísticas de tudo.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Mostrando todas as estatísticas.</string>
 
     <string name="act_fit_title_runs">As corridas não carregaram</string>
     <string name="act_fit_title_laps">As voltas não carregaram</string>
