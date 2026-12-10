@@ -37,8 +37,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,6 +62,7 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -665,14 +664,6 @@ private fun DayCards(
         }
     }
 }
-
-/**
- * One TalkBack node for a skeleton: "Loading sleep" for a card, "Loading today" for the page
- * (docs/ux-empty-states.md section 2). Its blocks are not read, and nothing is announced when
- * the card arrives.
- */
-private fun Modifier.loadingCard(label: String): Modifier =
-    clearAndSetSemantics { contentDescription = label }
 
 /**
  * This section, or hidden when it failed while the whole day is unreachable (the hint card

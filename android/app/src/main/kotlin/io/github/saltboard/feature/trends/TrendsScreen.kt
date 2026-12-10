@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +73,7 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -251,7 +253,7 @@ fun TrendsScreen(
                                 SaltboardSpacing.gutter,
                             ).withGlassChrome(),
                         ) {
-                            item { SkeletonCards() }
+                            item { PageSkeleton(period) }
                         }
                     }
                 }
@@ -407,9 +409,11 @@ private fun TrendsPage(
         isEmpty = summary?.isEmpty == true,
         isCurrent = state.isCurrent,
         loading = state.content.isLoading || state.content.isRefreshing,
-        error = error,
+        // A part that failed names the reason before the load has ended.
+        error = error ?: summary?.failed?.error,
         failedAny = summary?.failed?.any == true,
         newUser = PeriodHint.isNewUser(summary?.baselineHasData, state.anyActivityEver),
+        settled = summary?.hintReady ?: true,
     )
     val hintCard: (@Composable () -> Unit)? = hint?.let {
         {
@@ -442,7 +446,7 @@ private fun TrendsPage(
                 item(key = "hint") { hintCard() }
             }
 
-            summary == null -> item(key = "skeletons") { SkeletonCards() }
+            summary == null -> item(key = "skeletons") { PageSkeleton(state.period) }
 
             else -> trendsContent(
                 summary,
@@ -476,31 +480,78 @@ private fun LazyListScope.trendsContent(
     // Data-source attribution above the fold (Garmin API Brand Guidelines).
     item(key = "source") { GarminSourceLabel() }
     if (hintCard != null) item(key = "hint") { hintCard() }
+    // Each card shows its own skeleton until its own parts arrive (architecture.md section 3);
+    // the insights, activity types, Fitness and Weight cards appear once loaded.
+    val days = TrendsInput.Days
     item(key = "insights") { InsightsCard(summary.insights) }
-    item(key = "totals") { if (empty) EmptyTotalsCard(summary) else TotalsCard(summary) }
+    item(key = "totals") {
+        when {
+            summary.loading(days, TrendsInput.Activities) ->
+                TotalsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_totals)))
+
+            empty -> EmptyTotalsCard(summary)
+
+            else -> TotalsCard(summary)
+        }
+    }
     if (summary.period == TrendsPeriod.Month) {
-        item(key = "heat") { HeatGridCard(summary, onOpenDay, showEmpty = empty) }
+        item(key = "heat") {
+            if (summary.loading(days, TrendsInput.Activities)) {
+                CalendarSkeleton(
+                    summary.days,
+                    Modifier.loadingCard(stringResource(R.string.trends_loading_calendar)),
+                )
+            } else {
+                HeatGridCard(summary, onOpenDay, showEmpty = empty)
+            }
+        }
     }
     item(key = "steps") {
-        if (summary.steps.dailyAverage ==
-            null
-        ) {
-            EmptyStepsCard(summary, isCurrent)
-        } else {
-            StepsCard(summary)
+        when {
+            summary.loading(days) -> CardSkeleton(R.string.trends_loading_steps)
+            summary.steps.dailyAverage == null -> EmptyStepsCard(summary, isCurrent)
+            else -> StepsCard(summary)
         }
     }
     item(key = "sleep") {
-        if (summary.sleep.hasData) SleepCard(summary) else EmptySleepCard(isCurrent)
+        when {
+            summary.loading(TrendsInput.Sleep) -> CardSkeleton(R.string.trends_loading_sleep)
+            summary.sleep.hasData -> SleepCard(summary)
+            else -> EmptySleepCard(isCurrent)
+        }
     }
     // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
     item(key = "recovery-title") {
         SectionTitle(stringResource(R.string.trends_recovery_title))
     }
-    item(key = "rhr") { RestingHrCard(summary) }
-    item(key = "hrv") { HrvCard(summary) }
-    item(key = "bb") { BodyBatteryCard(summary) }
-    item(key = "stress") { StressCard(summary) }
+    item(key = "rhr") {
+        if (summary.loading(days)) {
+            CardSkeleton(R.string.trends_loading_resting_hr)
+        } else {
+            RestingHrCard(summary)
+        }
+    }
+    item(key = "hrv") {
+        if (summary.loading(TrendsInput.Hrv)) {
+            CardSkeleton(R.string.trends_loading_hrv)
+        } else {
+            HrvCard(summary)
+        }
+    }
+    item(key = "bb") {
+        if (summary.loading(days)) {
+            CardSkeleton(R.string.trends_loading_body_battery)
+        } else {
+            BodyBatteryCard(summary)
+        }
+    }
+    item(key = "stress") {
+        if (summary.loading(days)) {
+            CardSkeleton(R.string.trends_loading_stress)
+        } else {
+            StressCard(summary)
+        }
+    }
     item(key = "types") { ActivityTypesCard(summary) }
     summary.fitness?.let { item(key = "fitness") { TrendsFitnessCard(it) } }
     if (showWeight) item(key = "weight") { WeightCard(summary) }
@@ -513,6 +564,25 @@ private fun LazyListScope.trendsContent(
             textAlign = TextAlign.Center,
         )
     }
+}
+
+/** A metric card's skeleton with its TalkBack node [label] ("Loading sleep"). */
+@Composable
+private fun CardSkeleton(@StringRes label: Int) {
+    TrendCardSkeleton(Modifier.loadingCard(stringResource(label)))
+}
+
+/**
+ * The page while nothing of its period has arrived: the card skeletons behind one TalkBack node
+ * ("Loading this week"), as on Today (docs/ux-empty-states.md section 2).
+ */
+@Composable
+private fun PageSkeleton(period: TrendsPeriod) {
+    val label = when (period) {
+        TrendsPeriod.Week -> stringResource(R.string.trends_loading_week)
+        TrendsPeriod.Month -> stringResource(R.string.trends_loading_month)
+    }
+    SkeletonCards(Modifier.loadingCard(label))
 }
 
 @Composable

@@ -85,7 +85,6 @@
     <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun TrendLineChart( values: List&lt;Double?&gt;, xLabels: List&lt;String?&gt;, description: String, tooltip: (Int) -&gt; String?, formatTick: (Double) -&gt; String, modifier: Modifier = Modifier, color: Color = SaltboardTheme.colors.seriesSteps, bandLow: List&lt;Double?&gt;? = null, bandHigh: List&lt;Double?&gt;? = null, bandColor: Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), highlightIndex: Int? = null, height: Dp = SaltboardSizes.chartInCard, futureFrom: Int? = null, )</ID>
     <ID>CyclomaticComplexMethod:TrendsAggregation.kt$TrendsAggregator$fun insights( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats, sleep: SleepStats, vo2: Vo2MaxStats?, ): List&lt;TrendInsight&gt;</ID>
     <ID>CyclomaticComplexMethod:TrendsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrendsScreen( period: TrendsPeriod, onOpenSettings: () -&gt; Unit, onOpenDay: (LocalDate) -&gt; Unit = {}, reselectSignal: Int = 0, onOpenMetric: (DetailMetric, LocalDate, DetailRange) -&gt; Unit = { _, _, _ -&gt; }, onOpenActivities: (ActivityGroup, DateRange) -&gt; Unit = { _, _ -&gt; }, )</ID>
-    <ID>CyclomaticComplexMethod:TrendsViewModel.kt$TrendsViewModel$private fun load(refresh: Boolean, debounce: Boolean = false)</ID>
     <ID>CyclomaticComplexMethod:UnitsText.kt$@Composable fun spokenMeasure(measure: Measure): String</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:SemVer.kt$SemVer.Companion$val (major, minor, patch, pre) = match.destructured</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneBoundsRenderTest.kt$ShareSceneBoundsRenderTest$val (l, t, r, b) = place.subjectRect(subject, f.widthPx)</ID>
@@ -114,7 +113,7 @@
     <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
     <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel</ID>
-    <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize( period: TrendsPeriod, current: PeriodSnapshot, previous: PeriodSnapshot?, baselineDays: List&lt;DailySummaryV2&gt;?, today: LocalDate, fitnessAge: FitnessAge? = null, ): TrendsSummary</ID>
+    <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary</ID>
     <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( typeKey: String?, streams: ActivityStreams?, zones: HrZones?, laps: List&lt;LapWindow&gt;, units: UnitSystem, elevationUnreliable: Boolean, bandLaps: List&lt;LapWindow&gt; = laps, )</ID>
@@ -123,7 +122,7 @@
     <ID>LongParameterList:DefaultGarminRepository.kt$DefaultGarminRepository$( name: String, range: DateRange, maxDays: Int, refresh: Boolean, deserializer: DeserializationStrategy&lt;R&gt;, call: suspend (LocalDate, LocalDate) -&gt; retrofit2.Response&lt;okhttp3.ResponseBody&gt;, )</ID>
     <ID>LongParameterList:DefaultGarminRepository.kt$DefaultGarminRepository$( name: String, range: DateRange, maxDays: Int, refresh: Boolean, deserializer: DeserializationStrategy&lt;R&gt;, items: (R) -&gt; List&lt;T&gt;, dateOf: (T) -&gt; String?, call: suspend (LocalDate, LocalDate) -&gt; retrofit2.Response&lt;okhttp3.ResponseBody&gt;, )</ID>
     <ID>LongParameterList:Glass.kt$( layer: GraphicsLayer, sources: List&lt;GlassSource&gt;, origin: Offset, size: IntSize, density: Density, layoutDirection: LayoutDirection, background: Color, )</ID>
-    <ID>LongParameterList:PeriodHint.kt$PeriodHint.Companion$( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, )</ID>
+    <ID>LongParameterList:PeriodHint.kt$PeriodHint.Companion$( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, settled: Boolean = true, )</ID>
     <ID>LongParameterList:PeriodSubtitleWidths.kt$PeriodSubtitleWidths$( maxWidth: Int, badge: Int, gap: Int, separator: Int, period: Int, freshness: Int?, minPart: Int, )</ID>
     <ID>LongParameterList:PredictiveBackTransform.kt$PredictiveBackTransform$( progress: Float, commit: Float, fade: Float, edge: SwipeEdge, width: Float, height: Float, touchDeltaY: Float, minMargin: Float, maxOffsetY: Float, maxCorner: Float, )</ID>
     <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** The privacy-trimmed track (or the whole one when "Hide start and end" is off). */ val route: List&lt;LatLon&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;ShareMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, )</ID>
@@ -134,7 +133,6 @@
     <ID>LongParameterList:TrendCharts.kt$( measurer: TextMeasurer, style: TextStyle, tooltipStyle: TextStyle, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, count: Int, )</ID>
     <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( days: List&lt;LocalDate&gt;, cur: Map&lt;LocalDate, DailySummaryV2&gt;, prev: List&lt;DailySummaryV2&gt;, base: List&lt;DailySummaryV2&gt;, threshold: Double, polarity: Polarity, value: (DailySummaryV2) -&gt; Double?, )</ID>
     <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats, sleep: SleepStats, vo2: Vo2MaxStats?, )</ID>
-    <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( range: DateRange, today: LocalDate, current: PeriodSnapshot, previous: PeriodSnapshot?, vo2: Vo2MaxStats?, fitnessAge: FitnessAge?, )</ID>
     <ID>LoopWithTooManyJumpStatements:ActivityChartsModel.kt$ActivityCharts$for</ID>
     <ID>LoopWithTooManyJumpStatements:FitHrZones.kt$FitHrZones$for</ID>
     <ID>LoopWithTooManyJumpStatements:GarminProducts.kt$GarminProductTable$for</ID>
@@ -156,7 +154,7 @@
     <ID>ReturnCount:FitHrZones.kt$FitHrZones$internal fun zonesFromHighs(highs: List&lt;Long?&gt;): HrZones?</ID>
     <ID>ReturnCount:GarminProductNaming.kt$GarminProductNaming$fun displayName(code: String): String?</ID>
     <ID>ReturnCount:KeyClipboard.kt$AndroidKeyClipboard$override fun clearIfHolds(key: String): Boolean</ID>
-    <ID>ReturnCount:PeriodHint.kt$PeriodHint.Companion$fun classify( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, ): PeriodHint?</ID>
+    <ID>ReturnCount:PeriodHint.kt$PeriodHint.Companion$fun classify( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, settled: Boolean = true, ): PeriodHint?</ID>
     <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
     <ID>ReturnCount:TrackMap.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
@@ -195,10 +193,10 @@
     <ID>TooGenericExceptionCaught:Glass.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginViewModel.kt$LoginViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MapTileCache.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Part.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Prefetcher.kt$Prefetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ShareFiles.kt$ShareFiles$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Snapshots.kt$e: Exception</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("Keystore unavailable")</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("StrongBox unavailable")</ID>
     <ID>UseCheckOrError:SessionManagerTest.kt$SessionManagerTest$throw IllegalStateException("disk")</ID>

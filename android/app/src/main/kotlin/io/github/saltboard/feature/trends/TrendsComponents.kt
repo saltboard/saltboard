@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
@@ -34,6 +35,7 @@ import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChangeDirection
 import io.github.saltboard.core.ui.components.ChangeIndicator
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -250,6 +252,7 @@ private fun Reference.nounRes(): Int = when (this) {
  * Arrow + signed number + word, colored by tone (health.md 6: never color alone).
  * [formatDelta] formats the signed delta (e.g. "+3 bpm"); percentages are formatted automatically.
  * With [onDate] the line names the day it compares with ("Lower than on 2 Dec"), not [reference].
+ * [pending]: what it compares with is still loading, so a placeholder keeps the line's place.
  */
 @Composable
 internal fun ChangeLine(
@@ -257,9 +260,13 @@ internal fun ChangeLine(
     reference: Reference,
     modifier: Modifier = Modifier,
     onDate: LocalDate? = null,
+    pending: Boolean = false,
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
-    if (change == null) return
+    if (change == null) {
+        if (pending) ChangeLinePlaceholder(modifier)
+        return
+    }
     val color = toneColor(change.tone)
     val word = if (onDate != null) {
         val day = Format.date(onDate, DateSkeleton.DAY_MONTH)
@@ -295,6 +302,22 @@ internal fun ChangeLine(
         modifier,
     )
 }
+
+/**
+ * A change line still waiting for the comparison period or the baseline: a grey pill as tall as
+ * the line, so the line fills in without moving the card (docs/ux-empty-states.md section 2).
+ */
+@Composable
+internal fun ChangeLinePlaceholder(modifier: Modifier = Modifier) {
+    SkeletonLine(
+        MaterialTheme.colorScheme.surfaceContainerHighest,
+        MaterialTheme.typography.labelLarge,
+        CHANGE_PLACEHOLDER_WIDTH,
+        modifier,
+    )
+}
+
+private val CHANGE_PLACEHOLDER_WIDTH = 160.dp
 
 // ---------------------------------------------------------------- layout pieces
 

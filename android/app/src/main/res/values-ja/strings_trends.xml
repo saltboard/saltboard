@@ -120,4 +120,16 @@
     <string name="trends_chart_a11y_head_total">%2$sの%1$s、%3$s、合計 %4$s。</string>
     <string name="trends_chart_a11y_stats">平均 %1$s、最高 %2$s（%3$s）、最低 %4$s（%5$s）。</string>
     <string name="trends_chart_desc_empty">%1$s：この期間のデータはありません。</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">今週のデータを読み込み中</string>
+    <string name="trends_loading_month">今月のデータを読み込み中</string>
+    <string name="trends_loading_totals">合計を読み込み中</string>
+    <string name="trends_loading_calendar">カレンダーを読み込み中</string>
+    <string name="trends_loading_steps">歩数を読み込み中</string>
+    <string name="trends_loading_sleep">睡眠を読み込み中</string>
+    <string name="trends_loading_resting_hr">安静時心拍を読み込み中</string>
+    <string name="trends_loading_hrv">HRV を読み込み中</string>
+    <string name="trends_loading_body_battery">Body Battery を読み込み中</string>
+    <string name="trends_loading_stress">ストレスを読み込み中</string>
 </resources>

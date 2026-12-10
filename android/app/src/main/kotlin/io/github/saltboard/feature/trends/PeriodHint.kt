@@ -40,7 +40,8 @@ enum class PeriodHint {
          * and an [error] picks the offline / failed / rate-limit card. A built summary that
          * [isEmpty] shows the error card only when one of its parts failed ([failedAny]); otherwise
          * it is a period without data, [isCurrent] telling "nothing synced yet" from "no watch
-         * data", and [newUser] turning "nothing synced yet" into the Welcome card. A login error
+         * data", and [newUser] turning "nothing synced yet" into the Welcome card. While the
+         * summary's parts have not [settled], no hint is decided (it would flash). A login error
          * shows nothing (the app goes to Login).
          */
         fun classify(
@@ -51,12 +52,13 @@ enum class PeriodHint {
             error: GarminException?,
             failedAny: Boolean,
             newUser: Boolean = false,
+            settled: Boolean = true,
         ): PeriodHint? {
             if (error?.requiresLogin == true) return null
             if (!hasSummary) {
                 return if (loading || error == null) null else errorHint(error)
             }
-            if (!isEmpty) return null
+            if (!isEmpty || !settled) return null
             if (failedAny) return errorHint(error)
             return when {
                 !isCurrent -> NoWatchData

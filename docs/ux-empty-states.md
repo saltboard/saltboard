@@ -181,6 +181,11 @@ No full-screen "No data for this period". The period's cards keep their frames:
 - **Measurement cards** (Sleep, Recovery): `—` + "per night · no nights synced yet" / "no readings this week".
 - **Month calendar:** all cells drawn; days without data are plain (no tint); future cells not clickable (as now).
 - Fitness, Weight and Insights cards stay hidden when they have nothing.
+- **Loading** (§2): each card shows its own skeleton until its own parts arrive (TalkBack "Loading sleep"; while
+  nothing of the period has arrived, one page node "Loading this week" / "…this month"). A change line ("vs last
+  week") or "usual" line still waiting for the previous period or the 28-day baseline keeps its height with a grey
+  placeholder and fills in later. Insights, Fitness, Weight and activity types appear once loaded. The hint card is
+  decided only after the period's parts and the baseline have arrived, so it never flashes.
 - A **partly** empty period shows no hint card; empty days simply show as gaps, and averages say "‹3› of 7 days".
 
 ## 6. Metric detail

@@ -153,4 +153,16 @@
     <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, total %4$s.</string>
     <string name="trends_chart_a11y_stats">Average %1$s, highest %2$s on %3$s, lowest %4$s on %5$s.</string>
     <string name="trends_chart_desc_empty">%1$s: no data for this period.</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">Loading this week</string>
+    <string name="trends_loading_month">Loading this month</string>
+    <string name="trends_loading_totals">Loading totals</string>
+    <string name="trends_loading_calendar">Loading calendar</string>
+    <string name="trends_loading_steps">Loading steps</string>
+    <string name="trends_loading_sleep">Loading sleep</string>
+    <string name="trends_loading_resting_hr">Loading resting heart rate</string>
+    <string name="trends_loading_hrv">Loading HRV</string>
+    <string name="trends_loading_body_battery">Loading Body Battery</string>
+    <string name="trends_loading_stress">Loading stress</string>
 </resources>

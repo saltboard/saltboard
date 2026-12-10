@@ -133,4 +133,16 @@
     <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, total %4$s.</string>
     <string name="trends_chart_a11y_stats">Rata-rata %1$s, tertinggi %2$s pada %3$s, terendah %4$s pada %5$s.</string>
     <string name="trends_chart_desc_empty">%1$s: tidak ada data untuk periode ini.</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">Memuat minggu ini</string>
+    <string name="trends_loading_month">Memuat bulan ini</string>
+    <string name="trends_loading_totals">Memuat total</string>
+    <string name="trends_loading_calendar">Memuat kalender</string>
+    <string name="trends_loading_steps">Memuat langkah</string>
+    <string name="trends_loading_sleep">Memuat tidur</string>
+    <string name="trends_loading_resting_hr">Memuat HR istirahat</string>
+    <string name="trends_loading_hrv">Memuat HRV</string>
+    <string name="trends_loading_body_battery">Memuat Body Battery</string>
+    <string name="trends_loading_stress">Memuat stres</string>
 </resources>

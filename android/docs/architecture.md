@@ -68,7 +68,7 @@ io.github.saltboard
 │   ├── sync/FreshDataWorker             hourly background refresh of today + yesterday (WorkManager)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
-│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodSnapshot/Part
+│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -104,7 +104,7 @@ break, so the list only shrinks: a change that removes a break deletes its line,
 Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiState>)
                                                    │  suspend calls
                                             GarminRepository  ── chunks ranges (GarminLimits), clips to today,
-                                                   │                merges + sorts, builds PeriodSnapshot
+                                                   │                merges + sorts
                                             GarminApiExecutor ── cache lookup (CachePolicy) → token → call → decode
                                               │          │
                                       ResponseCache   GarminApi (Retrofit) ── OkHttp: Accept */*, User-Agent, Bearer
@@ -224,7 +224,6 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 
 | Function | Endpoint | Returns |
 |---|---|---|
-| `period(range)` | dailysummaries v2, sleep summaries, HRV, activities, maxmet, weigh-ins in parallel | `PeriodSnapshot` (each a `Part`) |
 | `dailySummary(date)` | `usersummary/daily` | `DailySummary?` |
 | `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
 | `hrv(date)` | `hrv/{date}` | `HrvDay?` |
@@ -249,9 +248,10 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
 weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataWorker` load each one
-on its own, so they ask for the same cache keys. `period` bundles Week/Month's parts for prefetch, the cache peek and
-tests; a screen consumes the parts one by one and never awaits the whole snapshot before its first render (§3
-"Per-card loading").
+on its own, so they ask for the same cache keys. `PeriodCalls` does the same for a week or month: the period's own
+parts (daily summaries, sleep, HRV, activities, maxmet, weigh-ins with the weigh-in before the period), loaded for
+the shown period and its comparison period, plus the 28-day baseline and the fitness age at the period's end; Week,
+Month and prefetch load each one on its own (§3 "Per-card loading").
 
 Model rules: every field nullable with a default; integers use `GInt`/`GLong` (accept `12` and `12.0`);
 add fields freely — unknown keys are ignored. Field names must come from `fixtures/personal-api`.
@@ -377,8 +377,15 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
-- **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
-  in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
+- **Week and Month** (`feature/trends`): `TrendsViewModel` launches each part of the page (`TrendsRequests` over
+  `PeriodCalls`: the period's own parts, the comparison period's, the 28-day baseline and the fitness age) on its own
+  and merges each arrival into one `TrendsParts` per period in memory, by the same rules as Today (a failure keeps the
+  cached value; a cache peek only fills gaps; a part that failed with nothing cached is retried by the next automatic
+  refresh). A conflated builder runs `TrendsAggregator`/`TrendMath` (pure, per `docs/health.md`) on the compute
+  dispatcher: a pending part counts as no data and is listed in `TrendsSummary.pending`, so a card whose own parts are
+  pending shows its own skeleton; a change or "usual" line waiting for the comparison period or the baseline keeps its
+  place with a placeholder (`changePending`, `baselinePending`); insights, Fitness and Weight are built once their
+  parts have settled, and the hint card waits for the period's parts and the baseline (`hintReady`).
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
   dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
   with tooltip and haptics; frames measured from the label sizes.
@@ -426,14 +433,14 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
 | Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
-| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: `period(range)` + its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
+| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Day `D`, after the months: **Snapshot** | one low-priority item: the Snapshot tab's first-paint set of the **remembered** window (`snapshot_window`): sleep, VO2max, daily summaries and weight for recent + baseline days (Months 120, Weeks 35), HRV for the recent window + 28 days, fitness age today and on the window start; then the Weight card's backwards search, only when those days have no weigh-in, within `historyYears` (`SnapshotRequests.weighInSearchEnd`, `WeighInSearch`). Never the 12-month back-fill; not on a metered network. `SnapshotRequests`, `ux-snapshot-tab.md` §1.5 | in 28-day buckets: ≈ 30 cold for Months, ≈ 8 after the month warm-up (shared buckets); the search ≤ 3 blocks within the history limit, once (settled blocks stay cached) |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
 | Metric detail, activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
 The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
 fetches the per-day endpoints. An item prefetches **everything its page is built from** (the ranges are defined once, in
-`ScreenRequests`, for the screens and prefetch), so the page can be built from the cache alone.
+`DayCalls`, `PeriodCalls` and `ScreenRequests`, for the screens and prefetch), so the page can be built from the cache alone.
 
 **The rules are a configuration in code, not a setting**: `PrefetchRules` (`data/prefetch/`) holds every
 knob, and `PrefetchRules.App` is what the app runs with. To change the scope, change the
@@ -530,7 +537,7 @@ Week/Month), because mobile data costs the user money.
 - `data/prefetch/PrefetchConditions` — reads power/network/thermal state (Android APIs behind an interface, so the
   planner and queue are testable with a fake).
 - `data/prefetch/Prefetcher` — app-scoped queue in `AppContainer`: focus handling, budget, cooldown checks,
-  foreground-idle gate; calls `GarminRepository` per-part functions (one `DayCalls` call per part for a day, so items can stop
+  foreground-idle gate; calls `GarminRepository` per-part functions (one `DayCalls` or `PeriodCalls` call per part, so items can stop
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
   focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
   tests run the real `Prefetcher` over the fake repository).

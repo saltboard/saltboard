@@ -120,4 +120,16 @@
     <string name="trends_chart_a11y_head_total">%2$s%1$s，%3$s，合計 %4$s。</string>
     <string name="trends_chart_a11y_stats">平均 %1$s，最高 %2$s（%3$s），最低 %4$s（%5$s）。</string>
     <string name="trends_chart_desc_empty">%1$s：此時段沒有資料。</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">正在載入本週</string>
+    <string name="trends_loading_month">正在載入本月</string>
+    <string name="trends_loading_totals">正在載入合計</string>
+    <string name="trends_loading_calendar">正在載入日曆</string>
+    <string name="trends_loading_steps">正在載入步數</string>
+    <string name="trends_loading_sleep">正在載入睡眠</string>
+    <string name="trends_loading_resting_hr">正在載入靜止心率</string>
+    <string name="trends_loading_hrv">正在載入 HRV</string>
+    <string name="trends_loading_body_battery">正在載入身體能量指數</string>
+    <string name="trends_loading_stress">正在載入壓力</string>
 </resources>

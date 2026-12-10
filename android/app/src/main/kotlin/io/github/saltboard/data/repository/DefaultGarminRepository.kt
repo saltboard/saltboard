@@ -42,8 +42,6 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
@@ -516,28 +514,7 @@ class DefaultGarminRepository(
         api.userSettings()
     }
 
-    // ---------------------------------------------------------------- aggregates
-
-    override suspend fun period(range: DateRange, refresh: Boolean): PeriodSnapshot =
-        coroutineScope {
-            val daysJob = async { loadPart { dailySummaries(range, refresh) } }
-            val sleepJob = async { loadPart { sleepSummaries(range, refresh) } }
-            val hrvJob = async { loadPart { hrvSummaries(range, refresh) } }
-            val activitiesJob = async { loadPart { activitiesIn(range, refresh) } }
-            val maxMetricsJob = async { loadPart { maxMetrics(range, refresh) } }
-            val weightJob = async { loadPart { weightHistory(range, refresh) } }
-            val weight = weightJob.await()
-            PeriodSnapshot(
-                range = range,
-                days = daysJob.await(),
-                sleep = sleepJob.await(),
-                hrv = hrvJob.await(),
-                activities = activitiesJob.await(),
-                maxMetrics = maxMetricsJob.await(),
-                weighIns = weight.map { it.entries },
-                weighInBefore = weight.valueOrNull?.previous,
-            )
-        }
+    // ---------------------------------------------------------------- cache
 
     override suspend fun clearCache() = cache.clear()
 

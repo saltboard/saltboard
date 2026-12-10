@@ -99,6 +99,8 @@ import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.SaltboardShapeBadge
+import io.github.saltboard.core.ui.components.SkeletonBlock
+import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.durationText
@@ -2138,37 +2140,6 @@ internal fun ActivitiesSkeleton(modifier: Modifier = Modifier) {
         }
     }
 }
-
-@Composable
-private fun SkeletonBlock(color: Color, width: Dp?, height: Dp) {
-    Box(
-        (if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
-            .heightIn(min = height)
-            .clip(CircleShape)
-            .background(color),
-    )
-}
-
-/**
- * A grey pill as tall as one line of [style] (measured with an invisible space, so it follows the
- * font scale): the skeleton's stand-in for a line of text, keeping the loaded layout's heights.
- */
-@Composable
-private fun SkeletonLine(color: Color, style: TextStyle, width: Dp) {
-    Box(Modifier.width(width)) {
-        Text(" ", style = style, color = Color.Transparent, maxLines = 1)
-        Box(
-            Modifier
-                .matchParentSize()
-                .padding(vertical = SKELETON_LINE_INSET)
-                .clip(CircleShape)
-                .background(color),
-        )
-    }
-}
-
-/** Space above and below a [SkeletonLine] pill inside its line, so it reads as text, not a bar. */
-private val SKELETON_LINE_INSET = 3.dp
 
 // ---------------------------------------------------------------- previews (412 / 360 dp, font 2.0, light / dark)
 

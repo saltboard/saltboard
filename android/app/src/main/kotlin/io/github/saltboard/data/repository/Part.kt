@@ -3,13 +3,6 @@
 
 package io.github.saltboard.data.repository
 
-import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.DailySleep
-import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import kotlinx.coroutines.CancellationException
 
@@ -37,21 +30,4 @@ suspend fun <T> loadPart(block: suspend () -> T): Part<T> = try {
     Part.Failed(e)
 } catch (e: Exception) {
     Part.Failed(GarminException.Unexpected(e))
-}
-
-/** Data for the Week and Month screens. Lists are sorted oldest first (activities newest first). */
-data class PeriodSnapshot(
-    val range: DateRange,
-    val days: Part<List<DailySummaryV2>>,
-    val sleep: Part<List<DailySleep>>,
-    val hrv: Part<List<HrvSummary>>,
-    val activities: Part<List<ActivityListItem>>,
-    val maxMetrics: Part<List<MaxMetDay>>,
-    val weighIns: Part<List<WeightEntry>>,
-    /** The latest weigh-in before [range] (Garmin's `previousDateWeight`); null = none. */
-    val weighInBefore: WeightEntry? = null,
-) {
-    private val parts get() = listOf(days, sleep, hrv, activities, maxMetrics, weighIns)
-    val errors: List<GarminException> get() = parts.mapNotNull { it.errorOrNull }
-    val loginError: GarminException? get() = errors.firstOrNull { it.requiresLogin }
 }
