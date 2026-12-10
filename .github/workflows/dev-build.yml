@@ -19,8 +19,9 @@ run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}${{
 # poisoning of main). Its only output is the unsigned APK as a short-lived intermediate artifact named
 # "dev-unsigned-pr<N>-<k>-<sha>"; the signing job treats that file as untrusted data. The run name carries
 # the inputs pinned by dev-build-command.yml (PR, build number, head SHA, " debug" for the debug variant): the
-# signing job reads them from there, never from anything this job writes, and refuses an APK whose debuggable
-# flag does not match the variant. The workflow file itself always comes from the default branch.
+# signing job reads them from there, never from anything this job writes, and refuses a debug variant that is
+# not debuggable and a release variant with any android:debuggable attribute in its manifest. The workflow
+# file itself always comes from the default branch.
 
 on:
   workflow_dispatch:

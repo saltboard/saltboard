@@ -17,9 +17,10 @@ name: Dev build sign
 #   suffix) from its run name, which dev-build.yml sets from those dispatch inputs (PR code cannot change it).
 # - sign: the only job with the dev key (environment "dev"), read-only token. It downloads the intermediate
 #   artifact by its exact name "dev-unsigned-pr<N>-<k>-<sha>" and treats the APK as untrusted data: one file,
-#   size-capped, package io.github.saltboard.dev, versionName ending in "dev.pr<N>.<k>", not yet signed, and
-#   debuggable exactly when the variant is "debug": PR code controls the manifest, so this check (not the
-#   build) guarantees that a default "/build" APK is not debuggable.
+#   size-capped, package io.github.saltboard.dev, versionName ending in "dev.pr<N>.<k>", not yet signed. PR
+#   code controls the manifest, so the debuggable flag is checked here, not trusted from the build: the
+#   "debug" variant must be debuggable (aapt2 badging), the default "release" variant must have no
+#   android:debuggable attribute at all in its binary manifest (aapt2 xmltree), whatever its value.
 #   Only build-tools binaries (zipalign, aapt2, apksigner) touch it; nothing in it is executed.
 # - comment: write token for the sticky comment, no secrets, no environment; it handles only validated values.
 # What gets signed is still code from the PR: that is the point of a dev build, and why "/build" is accepted
@@ -165,9 +166,20 @@ jobs:
           [ "${name:-}" = "io.github.saltboard.dev" ] || fail "package '${name:-}', expected io.github.saltboard.dev"
           [[ "${version:-}" =~ ^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z.]{1,60}[.]|-)dev\.pr${PR}\.${K}$ ]] \
             || fail "versionName '${version:-}' is not a dev build of PR #$PR ($K)"
-          # "application-debuggable" is printed exactly when the manifest has android:debuggable="true".
-          if grep -qx 'application-debuggable' badging.txt; then debuggable=debug; else debuggable=release; fi
-          [ "$debuggable" = "$VARIANT" ] || fail "debuggable flag does not match the $VARIANT variant"
+          # Debuggable flag. Debug variant: badging prints "application-debuggable" for the default
+          # configuration. Release variant: AGP never writes android:debuggable (id 0x0101000f) for a
+          # non-debuggable build, so the attribute must be absent from the binary manifest; that also rules
+          # out a resource reference with a configuration-specific value, which badging resolves only for the
+          # default configuration.
+          if [ "$VARIANT" = debug ]; then
+            grep -qx 'application-debuggable' badging.txt || fail "the debug variant is not debuggable"
+          else
+            "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt || fail "no binary manifest"
+            if grep -q 'application-debuggable' badging.txt; then fail "the release variant is debuggable"; fi
+            if grep -q '(0x0101000f)' manifest.txt; then
+              fail "the release variant has an android:debuggable attribute"
+            fi
+          fi
           if unzip -Z1 "$apk" | grep -qE '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$' || "$tools/apksigner" verify "$apk" > /dev/null 2>&1; then
             fail "the APK is already signed"
           fi
