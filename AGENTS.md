@@ -71,6 +71,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   (GitHub closes the issue on merge) → review → the owner is happy → squash merge (the branch is deleted
   automatically) → issue closed. If the owner changes their mind, close the PR without merging and close the
   issue as **not planned** with a one-line comment and `resolution: wontfix`; delete the branch.
+- **Closed issues** carry no `status:` label (a workflow removes them on close and sets `status: needs triage` on
+  reopen); "done" is the closed state with reason *completed*.
 - **Pull requests only**, never direct pushes to `main`. Draft PR early, PR template filled in
   (Problem → Solution → Diagram → Tests → Screenshots).
 - **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
