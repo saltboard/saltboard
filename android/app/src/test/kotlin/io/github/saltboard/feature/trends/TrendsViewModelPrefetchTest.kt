@@ -176,9 +176,8 @@ class TrendsViewModelPrefetchTest {
     }
 
     /**
-     * Bug 2026-12-05 ("preloading of neighbouring weeks and months does not seem to work"): Today's day
-     * prefetch had used the whole session budget, so Week got no neighbours and swiping showed a skeleton.
-     * Budgets are off in the app now; with them switched on, neighbours still come after a day prefetch.
+     * Regression: with session budgets switched on, a day prefetch does not use up the whole
+     * budget, so Week still gets its neighbours after it and swiping does not show a skeleton.
      */
     @Test
     fun previousWeekIsPrefetchedAndPublishedAfterDayPrefetch() = runTest(dispatcher) {

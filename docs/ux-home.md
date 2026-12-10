@@ -249,7 +249,7 @@ later, so Today briefly shows a new run with the steps from before it.
 - **Detection** (today only): the daily summary's `wellnessEndTimeGmt` is where its wellness data ends — for a
   whole day midnight, for today the last watch sync Garmin has processed (`usersummary_daily_early_morning.json`:
   00:28 shortly after midnight; Garmin's own app API also fills `lastSyncTimestampGMT`, which matches it to the
-  minute, but the Personal API returns it as `null` so far — used only when present). The newest activity of the
+  minute, but the Personal API returns it as `null` — used only when present). The newest activity of the
   day ends at `beginTimestamp` (else `startTimeGMT`) + elapsed time. It is **behind** when it ended more than
   2 minutes after the summary's end (Garmin cuts the end to the minute; the uploading sync comes after the
   activity). No summary, `includesWellnessData: false` or no end time = **cannot tell**.

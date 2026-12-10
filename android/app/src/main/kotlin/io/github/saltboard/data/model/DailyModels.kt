@@ -65,7 +65,7 @@ data class DailySummary(
      * a newly listed activity (StepsSyncCheck, docs/ux-home.md section 5.7).
      */
     val wellnessEndTimeGmt: String? = null,
-    /** Last watch sync (UTC); filled by Garmin's own app API, so far `null` in the Personal API. */
+    /** Last watch sync (UTC); filled by Garmin's own app API, `null` in the Personal API. */
     val lastSyncTimestampGMT: String? = null,
 ) {
     /** Garmin's intensity minutes: vigorous minutes count double. */
