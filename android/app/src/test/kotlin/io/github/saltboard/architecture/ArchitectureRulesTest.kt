@@ -241,7 +241,8 @@ class ArchitectureRulesTest {
         val UPDATE_FEATURES = setOf("settings", "update")
 
         /** Pure `core` packages: no UI. */
-        val PURE_CORE = listOf("core.time", "core.stats", "core.metric", "core.units")
+        val PURE_CORE =
+            listOf("core.time", "core.stats", "core.metric", "core.units", "core.coroutines")
 
         /** The rules for every package outside `feature`. */
         val RULES = listOf(
