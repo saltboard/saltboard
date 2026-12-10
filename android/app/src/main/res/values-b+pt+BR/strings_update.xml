@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="update_required_title">Atualização obrigatória</string>
+    <string name="update_required_body">Esta versão do Saltboard (%1$s) não é mais compatível. Instale a versão %2$s ou mais recente para continuar.</string>
+    <string name="update_required_why">Por quê?</string>
+    <string name="update_message_label">Nota dos desenvolvedores (em inglês)</string>
+    <string name="update_action_update">Atualizar</string>
+    <string name="update_action_not_now">Agora não</string>
+    <string name="update_recommended_title">Atualização recomendada</string>
+    <string name="update_recommended_body">Recomendamos o Saltboard %1$s ou mais recente. Atualize quando puder.</string>
+    <string name="update_available_title">Versão %1$s disponível</string>
+    <string name="update_available_body">Há uma nova versão do Saltboard no GitHub.</string>
+    <string name="settings_section_updates">Atualizações</string>
+    <string name="settings_updates_off">Desativado</string>
+    <string name="settings_updates_off_hint">Nunca consulta o GitHub sobre novas versões.</string>
+    <string name="settings_updates_stable">Estável</string>
+    <string name="settings_updates_stable_hint">Uma vez por dia, procura uma nova versão estável.</string>
+    <string name="settings_updates_nightly">Nightly</string>
+    <string name="settings_updates_nightly_hint">Uma vez por dia, versões estáveis mais novas e a build nightly: gerada toda noite com as últimas mudanças, pode estar quebrada.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Uma vez por dia, versões estáveis mais novas e a build canary: gerada após cada mudança, é a que mais pode estar quebrada.</string>
+    <string name="settings_updates_privacy_title">O que o GitHub vê</string>
+    <string name="settings_updates_privacy">A verificação de atualizações consulta o GitHub no máximo uma vez por dia e não envia nenhuma conta nem ID do dispositivo; o GitHub vê o seu endereço IP, o horário e a versão do app. A verificação de atualização obrigatória (uma vez por dia) está sempre ativa.</string>
+</resources>

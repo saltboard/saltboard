@@ -179,6 +179,31 @@ class I18nFormatTest {
         assertEquals("12\u202Fk", Format.thousands("12"))
     }
 
+    @Test
+    fun brazilianPortugueseNumbersAndCompactUnits() {
+        use("pt-BR")
+        assertEquals("pt-BR", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        assertEquals(12345, Format.pluralQuantity("12.345"))
+        assertNull(Format.pluralQuantity("6,4"))
+        FormatSymbols.use(FormatSymbols(minute = "min", thousands = "%1\$s mil"))
+        assertEquals("7h 05min", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("12 mil", Format.thousands("12"))
+    }
+
+    @Test
+    fun aPortuguesePhoneFormatsInItsOwnRegion() {
+        // Portugal shows the Brazilian strings (the only Portuguese shipped) with its own formats.
+        val portugal = Locale.forLanguageTag("pt-PT")
+        assertEquals("pt-PT", AppLocale.resolve(listOf(portugal)).toLanguageTag())
+        use("pt-PT")
+        assertEquals("pt-PT", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        // Portugal groups with a no-break space; Brazil with a dot ("12.345").
+        assertEquals("12\u00A0345", Format.integer(12345))
+    }
+
     // ------------------------------------------------------------ digits
 
     @Test

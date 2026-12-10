@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="nav_today">Hoje</string>
+    <string name="nav_week">Semana</string>
+    <string name="nav_month">Mês</string>
+    <string name="nav_activities">Atividades</string>
+
+    <string name="action_back">Voltar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_retry">Tentar de novo</string>
+
+    <string name="error_offline">Sem conexão · mostrando dados salvos</string>
+    <string name="error_offline_no_data">Você está sem conexão. Conecte-se à internet e tente de novo.</string>
+    <string name="error_rate_limited">A Garmin está ocupada. Tente de novo em um minuto.</string>
+    <string name="error_key_rejected">Sua chave foi recusada ou expirou</string>
+    <string name="error_not_available">Não disponível para esta conta</string>
+    <string name="error_unexpected_response">A Garmin enviou dados que o Saltboard ainda não entende</string>
+    <string name="error_refresh_failed">Não foi possível atualizar</string>
+
+    <string name="login_tagline">Seus dados Garmin, lindos de ver.</string>
+    <string name="login_key_label">Chave da Personal API</string>
+    <string name="login_paste">Colar</string>
+    <string name="login_show_key">Mostrar chave</string>
+    <string name="login_hide_key">Ocultar chave</string>
+    <string name="login_sign_in">Entrar</string>
+    <string name="login_create_key">Criar uma chave</string>
+    <string name="login_note">A chave fica neste celular. As chaves expiram após o prazo escolhido na criação (até um ano).</string>
+    <string name="login_error_empty">Cole sua chave da Personal API</string>
+    <string name="login_error_rejected">A Garmin recusou esta chave. Confira a chave ou crie uma nova.</string>
+    <string name="login_error_other">Não foi possível entrar. Tente de novo.</string>
+    <string name="login_error_session_expired">Sua chave foi recusada ou expirou. Entre de novo.</string>
+
+    <string name="activities_empty">Nenhuma atividade ainda. Que tal pegar uma onda?</string>
+    <string name="activity_title">Atividade</string>
+
+    <string name="metric_steps">Passos</string>
+    <string name="metric_distance">Distância</string>
+    <string name="metric_intensity_minutes">Minutos de intensidade</string>
+    <string name="metric_active_kcal">Calorias ativas</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Estresse</string>
+    <string name="metric_resting_hr">Frequência cardíaca em repouso</string>
+    <string name="metric_sleep_score">Pontuação do sono</string>
+
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">min</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <string name="hrv_balanced">Equilibrado</string>
+    <string name="hrv_unbalanced">Desequilibrado</string>
+    <string name="hrv_low">Baixo</string>
+    <string name="hrv_poor">Fraco</string>
+    <string name="hrv_building">Criando faixa de base</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="settings_section_key">Chave da API</string>
+    <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido na criação (até um ano). Crie uma nova antes que a sua expire.</string>
+    <string name="settings_replace_key">Substituir chave</string>
+    <string name="settings_replace_key_hint">Remove a chave atual e abre a tela de entrada</string>
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_dynamic_color">Usar cores do papel de parede</string>
+    <string name="settings_floating_bar">Barra flutuante (experimental)</string>
+    <string name="settings_floating_bar_hint">Uma barra de navegação translúcida e desfocada que flutua sobre o conteúdo. Fica fosca em vez de desfocada quando a Economia de bateria ou a redução de transparência está ativa.</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <string name="channel_beta_description">Versão beta</string>
+    <string name="channel_nightly_description">Build noturna</string>
+    <string name="channel_canary_description">Build canary</string>
+    <string name="channel_dev_description">Build de desenvolvimento</string>
+    <string name="settings_build">Gerada em %1$s · %2$s</string>
+    <string name="settings_releases">Versões no GitHub</string>
+    <string name="settings_made_by">Feito por %1$s</string>
+    <string name="settings_contributors">Colaboradores</string>
+    <string name="settings_contact">Contato e feedback</string>
+    <string name="settings_email">Enviar e-mail ao mantenedor</string>
+    <string name="settings_clear_cache">Limpar dados salvos</string>
+    <string name="settings_cache_cleared">Dados salvos apagados</string>
+    <string name="settings_log_out">Sair</string>
+    <string name="settings_log_out_title">Sair?</string>
+    <string name="settings_log_out_text">Isso remove sua chave da API e todos os dados salvos deste celular.</string>
+
+    <string name="hint_open_garmin_connect">Abrir o Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outro app</string>
+</resources>
