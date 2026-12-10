@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.today
 
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
@@ -12,10 +11,11 @@ import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.DayCall
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import kotlinx.coroutines.async
@@ -74,10 +74,29 @@ data class TodayParts(
     /** Fetch time of the oldest live data on hand ("Updated 3 min ago"); null when all final. */
     val updatedAtMillis: Long? get() = fetchedAt.values.minOrNull()
 
-    /** Errors of the day's own parts that failed without a cached value (not the context's). */
+    /**
+     * Errors of the day's own parts that failed without a cached value (not the context's): their
+     * cards show Retry, and the next automatic refresh asks for them again.
+     */
     val errors: List<GarminException>
         get() = DayPart.entries.filter { it != DayPart.Context }
             .mapNotNull { part(it)?.errorOrNull }
+
+    /**
+     * These parts with the gaps filled from [cached] (a cache peek): a part already on hand, newer
+     * or failed, is never replaced.
+     */
+    fun filledFrom(cached: TodayParts): TodayParts = copy(
+        summary = summary ?: cached.summary,
+        sleep = sleep ?: cached.sleep,
+        hrv = hrv ?: cached.hrv,
+        heartRate = heartRate ?: cached.heartRate,
+        bodyBattery = bodyBattery ?: cached.bodyBattery,
+        activities = activities ?: cached.activities,
+        weighIns = weighIns ?: cached.weighIns,
+        context = context ?: cached.context,
+        fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
+    )
 
     /**
      * [part] of [key] arrived, fetched at [updatedAtMillis] (null = final data). A failure never
@@ -98,12 +117,12 @@ data class TodayParts(
 }
 
 /**
- * The request of one [DayPart]: the same repository call as [GarminRepository.day] and the
- * prefetcher make, so the cache keys and the number of requests are the same.
+ * The request of one [DayPart], made through the shared [DayCalls], so Today, prefetch and the
+ * fresh-data worker ask for the same cache keys.
  */
 class DayRequest<T> internal constructor(
     val key: DayPart,
-    private val call: suspend GarminRepository.(LocalDate, Boolean) -> T,
+    private val call: suspend (GarminRepository, LocalDate, Boolean) -> T,
     private val read: TodayParts.() -> Part<T>?,
     private val write: TodayParts.(Part<T>) -> TodayParts,
 ) {
@@ -112,7 +131,7 @@ class DayRequest<T> internal constructor(
         repository: GarminRepository,
         date: LocalDate,
         refresh: Boolean,
-    ): Fetched<Part<T>> = repository.withDataAge { loadPart { repository.call(date, refresh) } }
+    ): Fetched<Part<T>> = repository.withDataAge { loadPart { call(repository, date, refresh) } }
 
     /** [parts] with [fetched] merged in by the rule of [TodayParts.merged]. */
     fun merge(parts: TodayParts, fetched: Fetched<Part<T>>): TodayParts =
@@ -144,62 +163,51 @@ class Arrival(
     fun into(parts: TodayParts): TodayParts = apply(parts)
 }
 
-/** The requests behind Today's cards, one per [DayPart]. */
+/**
+ * The requests behind Today's cards, one per [DayPart]: the shared [DayCalls], with the two
+ * context calls loaded together as one part.
+ */
 object TodayRequests {
-    val summary = DayRequest<DailySummary?>(
-        DayPart.Summary,
-        { d, r -> dailySummary(d, r) },
-        { summary },
-        { copy(summary = it) },
-    )
-    val sleep = DayRequest<DailySleep?>(
-        DayPart.Sleep,
-        { d, r -> sleep(d, r) },
-        { sleep },
-        { copy(sleep = it) },
-    )
-    val hrv = DayRequest<HrvDay?>(DayPart.Hrv, { d, r -> hrv(d, r) }, { hrv }, { copy(hrv = it) })
-    val heartRate = DayRequest<HeartRateDay?>(
-        DayPart.HeartRate,
-        { d, r -> heartRate(d, r) },
-        { heartRate },
-        { copy(heartRate = it) },
-    )
-    val bodyBattery = DayRequest<BodyBatteryDay?>(
-        DayPart.BodyBattery,
-        { d, r -> bodyBattery(DateRange.day(d), r).firstOrNull() },
-        { bodyBattery },
-        { copy(bodyBattery = it) },
-    )
-    val activities = DayRequest<List<ActivityListItem>>(
-        DayPart.Activities,
-        { d, r -> activitiesIn(DateRange.day(d), r) },
-        { activities },
-        { copy(activities = it) },
-    )
-    val weighIns = DayRequest<List<WeightEntry>>(
-        DayPart.WeighIns,
-        { d, r -> weighIns(DateRange.day(d), r) },
-        { weighIns },
-        { copy(weighIns = it) },
-    )
+    val summary: DayRequest<DailySummary?> =
+        request(DayPart.Summary, DayCalls.summary, { summary }) { copy(summary = it) }
+    val sleep: DayRequest<DailySleep?> =
+        request(DayPart.Sleep, DayCalls.sleep, { sleep }) { copy(sleep = it) }
+    val hrv: DayRequest<HrvDay?> =
+        request(DayPart.Hrv, DayCalls.hrv, { hrv }) { copy(hrv = it) }
+    val heartRate: DayRequest<HeartRateDay?> =
+        request(DayPart.HeartRate, DayCalls.heartRate, { heartRate }) { copy(heartRate = it) }
+    val bodyBattery: DayRequest<BodyBatteryDay?> =
+        request(DayPart.BodyBattery, DayCalls.bodyBattery, { bodyBattery }) {
+            copy(bodyBattery = it)
+        }
+    val activities: DayRequest<List<ActivityListItem>> =
+        request(DayPart.Activities, DayCalls.activities, { activities }) { copy(activities = it) }
+    val weighIns: DayRequest<List<WeightEntry>> =
+        request(DayPart.WeighIns, DayCalls.weighIns, { weighIns }) { copy(weighIns = it) }
 
-    /** The 28-day context ([ScreenRequests.dayContext]): summaries and sleep, in parallel. */
-    val context = DayRequest<TodayContext>(
+    /** The 28-day context: its summaries and nights, in parallel. */
+    val context: DayRequest<TodayContext> = DayRequest(
         DayPart.Context,
-        { d, r ->
-            val range = ScreenRequests.dayContext(d)
+        { repository, d, r ->
             coroutineScope {
-                val days = async { dailySummaries(range, r) }
-                val nights = async { sleepSummaries(range, r) }
+                val days = async { DayCalls.contextDays.load(repository, d, r) }
+                val nights = async { DayCalls.contextSleep.load(repository, d, r) }
                 TodayContext(days.await(), nights.await())
             }
         },
         { context },
-        { copy(context = it) },
-    )
+    ) { copy(context = it) }
 
     /** Every request, in the order of [DayPart]. */
     val all: List<DayRequest<*>> =
         listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, weighIns, context)
+
+    /** The request of [key] made through the shared [call]. */
+    private fun <T> request(
+        key: DayPart,
+        call: DayCall<T>,
+        read: TodayParts.() -> Part<T>?,
+        write: TodayParts.(Part<T>) -> TodayParts,
+    ): DayRequest<T> =
+        DayRequest(key, { repository, d, r -> call.load(repository, d, r) }, read, write)
 }

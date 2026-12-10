@@ -235,6 +235,37 @@ enum class MissingReason {
     NotLoaded,
 }
 
+/** What the slot under the hero shows (docs/ux-empty-states.md section 4). */
+enum class SleepSlot {
+    /** The day's hint card stands in for the sleep card. */
+    Hint,
+
+    /** Today's morning "last night isn't in Garmin yet" card. */
+    MorningCard,
+
+    /** The sleep card's skeleton. */
+    Skeleton,
+
+    /** The compact "no sleep recorded" card. */
+    NoSleep,
+
+    /** The sleep card, or its inline Retry when sleep failed. */
+    Card,
+}
+
+/**
+ * The slot under the hero for [model] on a day in [state]. Until the hint is decided
+ * ([TodayModel.hintReady]) only a shown or failed sleep card replaces the skeleton, so the slot
+ * never shows a card that the hint or the morning card then replaces (no flash, no jump).
+ */
+fun sleepSlot(model: TodayModel, state: DayDataState): SleepSlot = when {
+    state.hint != null -> SleepSlot.Hint
+    state == DayDataState.TodaySleepMissing -> SleepSlot.MorningCard
+    model.sleep is Section.Shown || model.sleep is Section.Failed -> SleepSlot.Card
+    model.sleep is Section.Loading || !model.hintReady -> SleepSlot.Skeleton
+    else -> SleepSlot.NoSleep
+}
+
 /** The reason line of a "—" on a day in [state]; [isToday] tells "not synced" from "no reading". */
 fun missingReason(state: DayDataState, isToday: Boolean): MissingReason = when {
     state == DayDataState.OfflineNoCache -> MissingReason.Offline

@@ -5,17 +5,12 @@ package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
-import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.HeartRateDay
-import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 
 /** Result of loading one part of a screen: the data (null = no data) or the failure. */
@@ -42,34 +37,6 @@ suspend fun <T> loadPart(block: suspend () -> T): Part<T> = try {
     Part.Failed(e)
 } catch (e: Exception) {
     Part.Failed(GarminException.Unexpected(e))
-}
-
-/** Data for the Today screen (one calendar day). */
-data class DaySnapshot(
-    val date: LocalDate,
-    val summary: Part<DailySummary?>,
-    val sleep: Part<DailySleep?>,
-    val hrv: Part<HrvDay?>,
-    val heartRate: Part<HeartRateDay?>,
-    val bodyBattery: Part<BodyBatteryDay?>,
-    val activities: Part<List<ActivityListItem>>,
-    val weighIns: Part<List<WeightEntry>>,
-) {
-    private val parts get() = listOf(
-        summary,
-        sleep,
-        hrv,
-        heartRate,
-        bodyBattery,
-        activities,
-        weighIns,
-    )
-
-    /** Errors of the parts that failed (show one snackbar, keep the rest on screen). */
-    val errors: List<GarminException> get() = parts.mapNotNull { it.errorOrNull }
-
-    /** First error that requires logging in again, if any. */
-    val loginError: GarminException? get() = errors.firstOrNull { it.requiresLogin }
 }
 
 /** Data for the Week and Month screens. Lists are sorted oldest first (activities newest first). */

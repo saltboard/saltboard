@@ -85,6 +85,21 @@ class TodayPartsTest {
         assertTrue(all.allSettled)
     }
 
+    @Test
+    fun aCachePeekOnlyFillsTheGaps() {
+        val inMemory = TodayRequests.summary.merge(TodayParts(date), Fetched(summary(900), 5_000L))
+        val cached = TodayRequests.summary.merge(TodayParts(date), Fetched(summary(100), 1_000L))
+            .let { TodayRequests.hrv.merge(it, Fetched(Part.Loaded(null), 2_000L)) }
+        val filled = inMemory.filledFrom(cached)
+        // The newer summary and its fetch time stay; the missing HRV comes from the cache.
+        assertEquals(summary(900), filled.summary)
+        assertEquals(Part.Loaded(null), filled.hrv)
+        assertEquals(mapOf(DayPart.Summary to 5_000L, DayPart.Hrv to 2_000L), filled.fetchedAt)
+        // A failed part is never replaced by a peek either.
+        val failed = TodayRequests.hrv.merge(TodayParts(date), Fetched(Part.Failed(error), null))
+        assertEquals(Part.Failed(error), failed.filledFrom(cached).hrv)
+    }
+
     /** [this] with [key] failed with [error] (only for parts not yet arrived). */
     private fun TodayParts.copyFailed(key: DayPart, error: GarminException): TodayParts {
         val failed = Part.Failed(error)

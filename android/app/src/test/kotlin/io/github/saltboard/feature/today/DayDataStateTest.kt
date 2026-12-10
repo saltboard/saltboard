@@ -11,7 +11,6 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -314,7 +313,7 @@ class DayDataStateTest {
         return requireNotNull(GarminJson.decodeGarmin(DailySummary.serializer(), text))
     }
 
-    private fun snapshotOf(summary: DailySummary, date: LocalDate) = DaySnapshot(
+    private fun snapshotOf(summary: DailySummary, date: LocalDate) = TodayParts(
         date = date,
         summary = Part.Loaded(summary),
         sleep = Part.Loaded(null),

@@ -3,10 +3,13 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
+import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -116,5 +119,46 @@ class TodayCardLoadingTest {
         assertEquals(Section.Loading, model.bodyBatteryStress)
         // Unknown, not failed: no "—" reason from an error.
         assertNull(model.summaryError)
+    }
+
+    /** [model] of [date] as the screen classifies it at [now]. */
+    private fun slot(model: TodayModel, now: LocalTime): SleepSlot {
+        val state = TodayUiState(date = date, today = date)
+            .copy(content = UiState(data = model))
+            .dayState(now)
+        return sleepSlot(model, state)
+    }
+
+    @Test
+    fun theSleepSlotWaitsForTheHintInsteadOfFlashingAWrongCard() {
+        val noData = Part.Loaded<DailySummary?>(DailySummary(includesWellnessData = false))
+        // Summary, sleep and context have no data, activities still load: no "No sleep" card
+        // that "Not synced yet" then replaces, and no hero text that the hint then changes.
+        val pending = build(partsWithout(DayPart.Activities).copy(summary = noData))
+        assertEquals(SleepSlot.Skeleton, slot(pending, LocalTime.NOON))
+        assertTrue(pending.heroLoading)
+        val settled = build(partsWithout().copy(summary = noData))
+        assertEquals(SleepSlot.Hint, slot(settled, LocalTime.NOON))
+        assertFalse(settled.heroLoading)
+    }
+
+    @Test
+    fun theMorningCardNeverFollowsANoSleepCard() {
+        val morning = LocalTime.of(7, 30)
+        // Watch data, no night yet, activities still load: the skeleton, then the morning card.
+        val pending = build(partsWithout(DayPart.Activities))
+        assertEquals(SleepSlot.Skeleton, slot(pending, morning))
+        // A day with watch data never holds the hero for the hint.
+        assertFalse(pending.heroLoading)
+        assertEquals(SleepSlot.MorningCard, slot(build(partsWithout()), morning))
+        // After noon the compact "no sleep" card, once the hint is decided.
+        assertEquals(SleepSlot.NoSleep, slot(build(partsWithout()), LocalTime.of(15, 0)))
+    }
+
+    @Test
+    fun aShownOrFailedSleepCardNeedsNoHint() {
+        val error = GarminException.Http(500, "/sleep")
+        val failed = build(partsWithout(DayPart.Activities).copy(sleep = Part.Failed(error)))
+        assertEquals(SleepSlot.Card, slot(failed, LocalTime.NOON))
     }
 }

@@ -537,12 +537,12 @@ private fun DayCards(
                 )
             }
         }
-        when {
-            hint != null -> item(key = "hint") {
+        when (sleepSlot(model, dayState)) {
+            SleepSlot.Hint -> item(key = "hint") {
                 // Leaves with a fade + size change when a refresh brings the data
                 // (ux-empty-states.md 3).
                 DayHintCard(
-                    hint = hint,
+                    hint = checkNotNull(hint),
                     date = state.date,
                     rateLimitedUntilMillis =
                         (dayState as? DayDataState.RateLimitedNoCache)?.retryAtMillis,
@@ -557,19 +557,17 @@ private fun DayCards(
                 )
             }
 
-            dayState == DayDataState.TodaySleepMissing -> item(key = "sleep-not-synced") {
+            SleepSlot.MorningCard -> item(key = "sleep-not-synced") {
                 SleepNotSyncedCard { openGarminConnectApp(context) }
             }
 
-            model.sleep is Section.Loading -> item(key = "sleep") {
+            SleepSlot.Skeleton -> item(key = "sleep") {
                 SleepSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_sleep)))
             }
 
-            model.sleep is Section.Hidden -> item(key = "sleep-none") {
-                NoSleepCard(isToday, onOpen)
-            }
+            SleepSlot.NoSleep -> item(key = "sleep-none") { NoSleepCard(isToday, onOpen) }
 
-            else -> section("sleep", model.sleep, R.string.today_sleep_title, onRefresh) {
+            SleepSlot.Card -> section("sleep", model.sleep, R.string.today_sleep_title, onRefresh) {
                 SleepCard(it, showTonight, onOpen)
             }
         }

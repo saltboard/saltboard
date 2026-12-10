@@ -27,7 +27,6 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.CacheOnlyRequest
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.PeriodSnapshot
@@ -146,21 +145,6 @@ class FakeGarminRepository : GarminRepository {
         call("hrzones", emptyList())
 
     override suspend fun userSettings(refresh: Boolean): UserSettings? = call("settings", null)
-
-    /** Like the real repository: the per-part calls, a failing part does not fail the others. */
-    override suspend fun day(date: LocalDate, refresh: Boolean): DaySnapshot {
-        val day = DateRange.day(date)
-        return DaySnapshot(
-            date = date,
-            summary = loadPart { dailySummary(date, refresh) },
-            sleep = loadPart { sleep(date, refresh) },
-            hrv = loadPart { hrv(date, refresh) },
-            heartRate = loadPart { heartRate(date, refresh) },
-            bodyBattery = loadPart { bodyBattery(day, refresh).firstOrNull() },
-            activities = loadPart { activitiesIn(day, refresh) },
-            weighIns = loadPart { weighIns(day, refresh) },
-        )
-    }
 
     /** Like the real repository: the per-part calls, a failing part does not fail the others. */
     override suspend fun period(range: DateRange, refresh: Boolean): PeriodSnapshot =

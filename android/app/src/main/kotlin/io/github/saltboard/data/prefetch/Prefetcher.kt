@@ -3,10 +3,10 @@
 
 package io.github.saltboard.data.prefetch
 
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SnapshotRequests
@@ -69,7 +69,7 @@ fun interface PrefetchTarget {
 }
 
 /**
- * The same calls as the screens: `day(date)` per part plus Today's 28-day context, and
+ * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context), and
  * `period(range)` of the period and its comparison period plus the baseline and the fitness age
  * Week/Month load ([ScreenRequests]), so a prefetched page can be shown from the cache alone.
  * Through the normal repository and executor: the cache answers settled data for free, and the
@@ -82,21 +82,10 @@ class RepositoryPrefetchTarget(
     private val today: () -> LocalDate = { LocalDate.now() },
 ) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
-        is PrefetchItem.Day -> {
-            val d = item.date
-            val day = DateRange.day(d)
-            val context = ScreenRequests.dayContext(d)
-            listOf(
-                PrefetchPart(item, "day/$d/summary") { repository.dailySummary(d) },
-                PrefetchPart(item, "day/$d/sleep") { repository.sleep(d) },
-                PrefetchPart(item, "day/$d/hrv") { repository.hrv(d) },
-                PrefetchPart(item, "day/$d/hr") { repository.heartRate(d) },
-                PrefetchPart(item, "day/$d/bb") { repository.bodyBattery(day) },
-                PrefetchPart(item, "day/$d/activities") { repository.activitiesIn(day) },
-                PrefetchPart(item, "day/$d/weight") { repository.weighIns(day) },
-                PrefetchPart(item, "day/$d/context-days") { repository.dailySummaries(context) },
-                PrefetchPart(item, "day/$d/context-sleep") { repository.sleepSummaries(context) },
-            )
+        is PrefetchItem.Day -> DayCalls.all.map { call ->
+            PrefetchPart(item, "day/${item.date}/${call.name}") {
+                call.load(repository, item.date)
+            }
         }
 
         is PrefetchItem.Period -> listOf(item.range, item.previous).flatMap { r ->

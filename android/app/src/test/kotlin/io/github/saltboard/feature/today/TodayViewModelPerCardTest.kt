@@ -9,6 +9,8 @@ import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
+import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
@@ -105,6 +107,18 @@ class TodayViewModelPerCardTest {
 
         override suspend fun activitiesIn(range: DateRange, refresh: Boolean) =
             activities(0, ACTIVITY_PAGE, range, null, refresh)
+
+        /** A VO2max estimate on [vo2Date] (none when null), so the Fitness card has something. */
+        var vo2Date: LocalDate? = null
+
+        override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            fake.maxMetrics(range, refresh)
+            val date = vo2Date?.takeIf { it in range.start..range.endInclusive }
+                ?: return emptyList()
+            return listOf(
+                MaxMetDay(MaxMetValue(calendarDate = "$date", vo2MaxPreciseValue = VO2)),
+            )
+        }
     }
 
     private fun viewModel(repo: GarminRepository, initial: LocalDate = day) = TodayViewModel(
@@ -160,7 +174,7 @@ class TodayViewModelPerCardTest {
         assertFalse(vm.state.value.content.isRefreshing)
     }
 
-    /** Regression: one failing endpoint froze every card until a manual pull. */
+    /** Regression (#75): a failing part never holds back the other cards on an auto-refresh. */
     @Test
     fun aFailedPartOnAutoRefreshKeepsItsCachedValueWhileTheOthersUpdate() = runTest(dispatcher) {
         val repo = ScriptedRepository()
@@ -290,19 +304,65 @@ class TodayViewModelPerCardTest {
 
     @Test
     fun fitnessDoesNotWaitForTheLatestActivityLookup() = runTest(dispatcher) {
-        val repo = ScriptedRepository().apply { latestGate = CompletableDeferred() }
+        val repo = ScriptedRepository().apply {
+            latestGate = CompletableDeferred()
+            vo2Date = today
+        }
         val vm = viewModel(repo, initial = today)
         advanceUntilIdle()
-        // Today has no activity: the lookup runs (held here), and Fitness has loaded meanwhile.
+        // Today has no activity: the lookup runs (held here), and the Fitness card is shown
+        // meanwhile.
         assertNull(vm.state.value.anyActivityEver)
-        assertTrue(repo.fake.network.any { it.startsWith("maxmet/") })
+        assertNotNull(vm.state.value.fitness)
         repo.latestGate?.complete(Unit)
         advanceUntilIdle()
         assertEquals(false, vm.state.value.anyActivityEver)
     }
 
+    @Test
+    fun aCardThatFailedWithNothingCachedIsRetriedQuietly() = runTest(dispatcher) {
+        // A settled day: its data is final and never stale.
+        val repo = ScriptedRepository().apply { hrvError = GarminException.Http(500, "/hrv") }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertTrue(vm.shown().vitals.failed)
+        assertNull(vm.shown().vitals.hrv)
+
+        repo.hrvError = null
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(40, vm.shown().vitals.hrv?.lastNight)
+        assertFalse(vm.shown().vitals.failed)
+        assertNull(vm.state.value.content.error)
+        // Nothing failed any more: no further refresh.
+        val asked = repo.fake.network.size
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(asked, repo.fake.network.size)
+    }
+
+    @Test
+    fun aDayPartlyInMemoryReadsTheRestFromTheCacheBeforeTheDebounce() = runTest(dispatcher) {
+        val repo = FakeGarminRepository()
+        val previous = day.minusDays(1)
+        prefetchExcept(repo, previous, "day/$previous/sleep")
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertEquals(Section.Loading, vm.state.value.neighbours[previous]?.sleep)
+        // The night reaches the cache later (another screen, the worker).
+        repo.sleep(previous)
+        val asked = repo.network.size
+        vm.showDate(previous)
+        runCurrent()
+        assertTrue(vm.shown().sleep !is Section.Loading)
+        assertEquals(asked, repo.network.size)
+    }
+
     private companion object {
         /** Page size of the fake's `activitiesIn`. */
         const val ACTIVITY_PAGE = 100
+
+        /** A synthetic VO2max value. */
+        const val VO2 = 52.0
     }
 }

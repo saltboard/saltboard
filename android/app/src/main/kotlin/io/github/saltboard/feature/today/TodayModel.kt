@@ -260,10 +260,12 @@ object TodayModelBuilder {
     /**
      * The model of the day from the [parts] that have arrived. A card is [Section.Loading] (the
      * hero and the vitals row: their loading flag) until every part it reads has settled, so it
-     * never shows a half-built value: hero = summary, Body Battery, context; sleep = sleep,
-     * context; vitals = summary, HRV, heart rate, context; heart rate = heart rate, summary; Body
-     * Battery & stress = summary, Body Battery, context; more vitals = summary; activities and
-     * weight = their own part. Insights wait for every part but the weigh-ins.
+     * never shows a half-built value: hero = summary, Body Battery, context, and on a day without
+     * watch data also the parts of the hint ([TodayModel.hintReady]: its calories caption and
+     * zero sentences follow the day's state); sleep = sleep, context; vitals = summary, HRV,
+     * heart rate, context; heart rate = heart rate, summary; Body Battery & stress = summary, Body
+     * Battery, context; more vitals = summary; activities and weight = their own part. Insights
+     * wait for summary, sleep, HRV, heart rate, activities and context.
      */
     fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel {
         val date = parts.date
@@ -592,6 +594,11 @@ object TodayModelBuilder {
         val sleepLast7 =
             (6 downTo 1).mapNotNull { sleepByDate[date.minusDays(it.toLong())]?.sleepTimeSeconds } +
                 listOfNotNull(sleepNight?.sleepTimeSeconds)
+        // Every hint state but the error ones (decided from the failed summary alone) needs a day
+        // without watch data, so a day with it never waits for the hint (ux-empty-states.md 3).
+        val hintReady =
+            parts.settled(DayPart.Summary, DayPart.Sleep, DayPart.Activities, DayPart.Context)
+        val hasWellness = DayDataState.hasWellnessData(summary)
         val insightsReady = parts.settled(
             DayPart.Summary,
             DayPart.Sleep,
@@ -639,14 +646,14 @@ object TodayModelBuilder {
             moreVitals = moreVitals,
             sleepMissing = parts.sleep is Part.Loaded && sleepNight == null,
             summaryError = summaryPart?.errorOrNull,
-            hasWellness = DayDataState.hasWellnessData(summary),
+            hasWellness = hasWellness,
             contextHasWellness = context?.days?.any { DayDataState.hasWellnessData(it) },
             activityTotals = activityTotals(activityItems),
-            heroLoading = !parts.settled(DayPart.Summary, DayPart.BodyBattery, DayPart.Context),
+            heroLoading = !parts.settled(DayPart.Summary, DayPart.BodyBattery, DayPart.Context) ||
+                (!hintReady && !hasWellness && summaryPart !is Part.Failed),
             vitalsLoading =
                 !parts.settled(DayPart.Summary, DayPart.Hrv, DayPart.HeartRate, DayPart.Context),
-            hintReady =
-                parts.settled(DayPart.Summary, DayPart.Sleep, DayPart.Activities, DayPart.Context),
+            hintReady = hintReady,
         )
     }
 

@@ -499,27 +499,6 @@ class DefaultGarminRepository(
 
     // ---------------------------------------------------------------- aggregates
 
-    override suspend fun day(date: LocalDate, refresh: Boolean): DaySnapshot = coroutineScope {
-        val summaryJob = async { loadPart { dailySummary(date, refresh) } }
-        val sleepJob = async { loadPart { sleep(date, refresh) } }
-        val hrvJob = async { loadPart { hrv(date, refresh) } }
-        val heartRateJob = async { loadPart { heartRate(date, refresh) } }
-        val bodyBatteryJob =
-            async { loadPart { bodyBattery(DateRange.day(date), refresh).firstOrNull() } }
-        val activitiesJob = async { loadPart { activitiesIn(DateRange.day(date), refresh) } }
-        val weighInsJob = async { loadPart { weighIns(DateRange.day(date), refresh) } }
-        DaySnapshot(
-            date = date,
-            summary = summaryJob.await(),
-            sleep = sleepJob.await(),
-            hrv = hrvJob.await(),
-            heartRate = heartRateJob.await(),
-            bodyBattery = bodyBatteryJob.await(),
-            activities = activitiesJob.await(),
-            weighIns = weighInsJob.await(),
-        )
-    }
-
     override suspend fun period(range: DateRange, refresh: Boolean): PeriodSnapshot =
         coroutineScope {
             val daysJob = async { loadPart { dailySummaries(range, refresh) } }
