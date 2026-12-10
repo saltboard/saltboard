@@ -459,18 +459,18 @@ object SnapshotAggregation {
     // ---------------------------------------------------------------- 4 weight
 
     /**
-     * Weight card (§D.6.2 4) from its own load [weight] (null while it runs:
+     * Weight card (§D.6.2 4) from its own load [card] (null while it runs:
      * [WeightState.Loading]) and the back-filled [chart] weigh-ins. Without a weigh-in in the
      * loaded days or the ~31 days before them, the backwards search's answer decides. A failure is
      * [WeightState.Failed] (`—`, "Couldn't load weigh-ins"), never "no weigh-ins".
      */
     fun weight(
         window: SnapshotWindow,
-        weight: SnapshotWeight?,
+        card: SnapshotWeight?,
         today: LocalDate,
         chart: List<WeightEntry> = emptyList(),
     ): WeightCard {
-        val load = weight ?: return emptyCard(WeightState.Loading)
+        val load = card ?: return emptyCard(WeightState.Loading)
         val loaded = load.history.valueOrNull?.let { it.copy(entries = it.entries + chart) }
             ?: return emptyCard(WeightState.Failed)
         if (LatestWeighIn.of(loaded, today) != null) return weight(window, loaded, today)
