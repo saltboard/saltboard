@@ -27,8 +27,8 @@ feature/activitydetail/ActivityChartsModel.kt -> data.fit.HrZones #15
 feature/activitydetail/ActivityChartsSection.kt -> data.fit.HrZoneSource #15
 feature/activitydetail/ActivityDetailModel.kt -> data.fit.ActivityRun #15
 feature/activitydetail/ActivityDetailModel.kt -> data.fit.ActivityRuns #15
-feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProductNames #15
-feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProducts #15
+feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProductNames #40
+feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProducts #40
 feature/activitydetail/ActivityDetailViewModel.kt -> data.fit.ActivityRuns #15
 feature/activitydetail/ActivityDetailViewModel.kt -> data.fit.ActivityRunsStore #15
 feature/activitydetail/ActivityDetailViewModel.kt -> data.fit.FitFileResult #15
@@ -44,8 +44,8 @@ feature/metricdetail/MetricDetailViewModel.kt -> data.network.GarminException #1
 feature/settings/SettingsScreen.kt -> data.network.GarminEndpoints #10
 feature/settings/SettingsViewModel.kt -> data.prefs.AppPreferences #40
 feature/share/ShareContent.kt -> data.fit.ActivityRuns #15
-feature/share/ShareContent.kt -> data.fit.GarminProductNames #15
-feature/share/ShareContent.kt -> data.fit.GarminProducts #15
+feature/share/ShareContent.kt -> data.fit.GarminProductNames #40
+feature/share/ShareContent.kt -> data.fit.GarminProducts #40
 feature/share/ShareViewModel.kt -> data.fit.ActivityRunsStore #15
 feature/share/ShareViewModel.kt -> data.network.GarminException #10
 feature/share/ShareViewModel.kt -> data.prefs.ShareOptionsStore #40
