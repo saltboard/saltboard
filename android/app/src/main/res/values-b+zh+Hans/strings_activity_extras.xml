@@ -129,6 +129,8 @@
     <string name="act_loading_speed_chart">正在加载速度图表</string>
     <string name="act_details_title">地图和图表未加载</string>
     <string name="act_details_offline">你已离线。恢复联网后将加载地图和图表。</string>
-    <string name="act_details_rate_limited">Garmin 目前正忙。请一分钟后重试。</string>
     <string name="act_details_failed">Garmin 未发送地图和图表。请稍后重试。</string>
+    <string name="act_details_title_charts">图表未加载</string>
+    <string name="act_details_offline_charts">你已离线。恢复联网后将加载图表。</string>
+    <string name="act_details_failed_charts">Garmin 未发送图表。请稍后重试。</string>
 </resources>

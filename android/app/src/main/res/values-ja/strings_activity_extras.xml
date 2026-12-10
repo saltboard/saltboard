@@ -129,6 +129,8 @@
     <string name="act_loading_speed_chart">速度のグラフを読み込んでいます</string>
     <string name="act_details_title">地図とグラフを読み込めませんでした</string>
     <string name="act_details_offline">オフラインです。接続が戻ると地図とグラフを読み込みます。</string>
-    <string name="act_details_rate_limited">Garmin が混み合っています。1 分後にもう一度お試しください。</string>
     <string name="act_details_failed">Garmin から地図とグラフが届きませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="act_details_title_charts">グラフを読み込めませんでした</string>
+    <string name="act_details_offline_charts">オフラインです。接続が戻るとグラフを読み込みます。</string>
+    <string name="act_details_failed_charts">Garmin からグラフが届きませんでした。しばらくしてからもう一度お試しください。</string>
 </resources>

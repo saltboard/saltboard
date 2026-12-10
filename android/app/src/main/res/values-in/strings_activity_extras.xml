@@ -136,6 +136,8 @@
     <string name="act_loading_speed_chart">Memuat grafik kecepatan</string>
     <string name="act_details_title">Peta dan grafik tidak dapat dimuat</string>
     <string name="act_details_offline">Anda sedang offline. Peta dan grafik dimuat saat Anda kembali online.</string>
-    <string name="act_details_rate_limited">Garmin sedang sibuk. Coba lagi dalam satu menit.</string>
     <string name="act_details_failed">Garmin tidak mengirim peta dan grafik. Coba lagi sebentar lagi.</string>
+    <string name="act_details_title_charts">Grafik tidak dapat dimuat</string>
+    <string name="act_details_offline_charts">Anda sedang offline. Grafik dimuat saat Anda kembali online.</string>
+    <string name="act_details_failed_charts">Garmin tidak mengirim grafik. Coba lagi sebentar lagi.</string>
 </resources>

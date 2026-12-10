@@ -98,15 +98,28 @@ sealed interface DetailsState {
 
 /**
  * The hint card in place of the map and charts after the details failed: [reason] picks the
- * sentence, [retrying] disables Retry while a new attempt runs.
+ * sentence, [withMap] = the summary promises a track, so the card names the map as well as the
+ * charts; [retrying] disables Retry while a new attempt runs.
  */
-data class DetailsNotice(val reason: FitReason, val retrying: Boolean = false) {
+data class DetailsNotice(
+    val reason: FitReason,
+    val withMap: Boolean,
+    val retrying: Boolean = false,
+) {
+    /** Title of the hint card ("Map and charts didn't load", "Charts didn't load"). */
+    @get:StringRes
+    val titleRes: Int get() =
+        if (withMap) R.string.act_details_title else R.string.act_details_title_charts
+
     /** The reason sentence (body of the card). */
     @get:StringRes
     val bodyRes: Int get() = when (reason) {
-        FitReason.Offline -> R.string.act_details_offline
-        FitReason.RateLimited -> R.string.act_details_rate_limited
-        else -> R.string.act_details_failed
+        FitReason.Offline ->
+            if (withMap) R.string.act_details_offline else R.string.act_details_offline_charts
+
+        FitReason.RateLimited -> R.string.error_rate_limited
+
+        else -> if (withMap) R.string.act_details_failed else R.string.act_details_failed_charts
     }
 
     companion object {
@@ -125,17 +138,19 @@ data class DetailsNotice(val reason: FitReason, val retrying: Boolean = false) {
                 is GarminException.RateLimited -> FitReason.RateLimited
                 else -> FitReason.Failed
             }
-            return DetailsNotice(reason, failed.retrying)
+            return DetailsNotice(reason, withMap = ui.expectsTrack, retrying = failed.retrying)
         }
     }
 }
 
 /**
- * Loads one activity. Refresh-on-return (android/docs/architecture.md section 3, "Smart
- * auto-refresh"): [refreshIfStale] runs whenever the screen is shown again and, behind the content
- * (no spinner over it), retries a failed first load or FIT download and reloads an activity whose
- * day is still live (today, or yesterday before noon) once its data is older than the cache policy
- * allows. An activity of a settled day is final and never reloaded on its own.
+ * Loads one activity, each part on its own (android/docs/architecture.md section 3, "Per-card
+ * loading"): the summary, the details, the FIT extras and the wakesurf sessions. Refresh-on-return
+ * ("Smart auto-refresh"): [refreshIfStale] runs whenever the screen is shown again and, behind the
+ * content (no spinner over it), retries a failed first load, details download or FIT download and
+ * reloads an activity whose day is still live (today, or yesterday before noon) once its data is
+ * older than the cache policy allows. An activity of a settled day is final and never reloaded on
+ * its own.
  */
 class ActivityDetailViewModel(
     private val activityId: Long,
@@ -156,10 +171,17 @@ class ActivityDetailViewModel(
      */
     val revalidating: StateFlow<Boolean> = _revalidating.asStateFlow()
 
+    /**
+     * The summary and the details of one load; active until both are published, so a details
+     * Retry waits for it (its notice shows Retry disabled meanwhile).
+     */
     private var loadJob: Job? = null
 
     /** A Retry of the details alone ([retryDetails]); a full load carries its own details part. */
     private var detailsJob: Job? = null
+
+    /** The wakesurf sessions of a load, apart from [loadJob] so they never hold a Retry. */
+    private var sessionsJob: Job? = null
     private var fitJob: Job? = null
 
     /**
@@ -192,9 +214,10 @@ class ActivityDetailViewModel(
 
     /** Retry of the details notice: asks for the details (track and series) again, nothing else. */
     fun retryDetails() {
-        val failed = _state.value.data?.detailsState as? DetailsState.Failed ?: return
+        if (_state.value.data?.detailsState !is DetailsState.Failed) return
+        // A load in flight asks for the details itself (its notice already shows Retry disabled).
         if (loadJob?.isActive == true || detailsJob?.isActive == true) return
-        setDetailsState(failed.copy(retrying = true))
+        markDetailsRetrying()
         detailsJob = viewModelScope.launch {
             val fetched = repository.withDataAge {
                 loadPart { repository.activityDetails(activityId, refresh = false) }
@@ -249,6 +272,9 @@ class ActivityDetailViewModel(
     private fun load(refresh: Boolean, quiet: Boolean) {
         loadJob?.cancel()
         detailsJob?.cancel()
+        sessionsJob?.cancel()
+        // A details notice already shown disables its Retry while this load asks again.
+        markDetailsRetrying()
         if (quiet) {
             _revalidating.value = true
         } else {
@@ -272,7 +298,7 @@ class ActivityDetailViewModel(
                 // A failed download is tried again on any refresh; a loaded or missing file never
                 // is.
                 startFit(data, force = refresh && data.fit is FitExtrasState.Failed)
-                launch { loadSessions(data, refresh && !quiet) }
+                sessionsJob = viewModelScope.launch { loadSessions(data, refresh && !quiet) }
                 applyDetails(detailsPart.await(), quiet)
             } finally {
                 if (quiet) _revalidating.value = false
@@ -303,11 +329,7 @@ class ActivityDetailViewModel(
                     previous?.runs,
                     previous?.fit ?: FitExtrasState.Loading,
                     units,
-                    detailsState = when (val shown = previous?.detailsState) {
-                        null -> DetailsState.Loading
-                        is DetailsState.Failed -> shown.copy(retrying = true)
-                        else -> shown
-                    },
+                    detailsState = previous?.detailsState ?: DetailsState.Loading,
                 )
             }
                 ?: previous
@@ -360,6 +382,11 @@ class ActivityDetailViewModel(
             val reported = error?.takeIf { shown && !quiet && state.isRefreshing }
             state.copy(data = next, isRefreshing = false, error = state.error ?: reported)
         }
+    }
+
+    private fun markDetailsRetrying() {
+        val failed = _state.value.data?.detailsState as? DetailsState.Failed ?: return
+        setDetailsState(failed.copy(retrying = true))
     }
 
     private fun setDetailsState(details: DetailsState) {

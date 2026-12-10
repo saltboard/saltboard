@@ -194,7 +194,12 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
-  file (404, 204) or it cannot be read.
+  file (404, 204) or it cannot be read. The activity details (track and series) load on their own after the
+  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`ActivityDetailViewModel.kt`). A failure
+  with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
+  didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
+  any details request runs. A failed pull keeps shown details and reports the error in the snackbar; no details on
+  Garmin (404) is final and shows nothing.
 - **Auth and session** (ADR 0013). A lost login is routed once, by the data layer, never by a screen.
   `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
   every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`

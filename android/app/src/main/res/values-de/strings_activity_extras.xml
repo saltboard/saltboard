@@ -140,6 +140,8 @@
     <string name="act_loading_speed_chart">Geschwindigkeitsdiagramm wird geladen</string>
     <string name="act_details_title">Karte und Diagramme nicht geladen</string>
     <string name="act_details_offline">Du bist offline. Karte und Diagramme laden, sobald du wieder online bist.</string>
-    <string name="act_details_rate_limited">Garmin ist gerade ausgelastet. Versuche es in einer Minute erneut.</string>
     <string name="act_details_failed">Garmin hat Karte und Diagramme nicht gesendet. Versuche es gleich noch einmal.</string>
+    <string name="act_details_title_charts">Diagramme nicht geladen</string>
+    <string name="act_details_offline_charts">Du bist offline. Die Diagramme laden, sobald du wieder online bist.</string>
+    <string name="act_details_failed_charts">Garmin hat die Diagramme nicht gesendet. Versuche es gleich noch einmal.</string>
 </resources>

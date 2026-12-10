@@ -91,6 +91,7 @@ import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
@@ -1176,13 +1177,7 @@ internal fun ChartPlaceholder(
     emptyHint: String? = null,
 ) {
     if (loading) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(SaltboardSizes.chartOnDetail)
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
+        ChartSkeleton()
     } else {
         val grid = MaterialTheme.colorScheme.outlineVariant
         Box(

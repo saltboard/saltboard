@@ -314,7 +314,8 @@ data class ActivityDetailUi(
     val charts: ScopedCharts? = null,
     /**
      * The summary has a start position, so the details should bring a GPS track: the map header
-     * keeps its place while they load.
+     * keeps its place while they load. Rarely wrong: a track without a start position adds the
+     * header late, a start position without a track removes it.
      */
     val expectsTrack: Boolean = false,
     /** The summary has an average heart rate, so the details should bring the heart-rate series. */
@@ -867,6 +868,89 @@ fun buildActivityDetailUi(
         expectsTrack = summary.startLatitude != null && summary.startLongitude != null,
         expectsHeartRate = (summary.averageHR ?: 0.0) > 0.0,
         expectsSpeed = speedChart && (summary.averageSpeed ?: 0.0) > 0.0,
+    )
+}
+
+/**
+ * Where the details (track and series) hold a place on screen, from what the summary promises
+ * ([ActivityDetailUi.expectsTrack] and the charts) and where the details stand. Pure, so the screen
+ * only draws it.
+ *
+ * @property mapPending the map header keeps its 40 % with a placeholder while the details load.
+ * @property mapFailed the map header keeps its place with a failure icon; the details notice says
+ *   why.
+ * @property chartsPending the details are loading: the promised charts show placeholders
+ *   ([pendingCharts]).
+ */
+data class DetailsLayout(
+    val hasTrack: Boolean,
+    val mapPending: Boolean,
+    val mapFailed: Boolean,
+    val chartsPending: Boolean,
+) {
+    /** The 40 % map header shows: the track, or its placeholder. */
+    val hasHeader: Boolean get() = hasTrack || mapPending || mapFailed
+
+    companion object {
+        /**
+         * The layout for [ui] while the details are [pending] (loading, nothing shown yet) or
+         * [failed] (a details notice is shown).
+         */
+        fun of(ui: ActivityDetailUi, pending: Boolean, failed: Boolean): DetailsLayout {
+            val placeForMap = !ui.hasTrack && ui.expectsTrack
+            return DetailsLayout(
+                hasTrack = ui.hasTrack,
+                mapPending = placeForMap && pending,
+                mapFailed = placeForMap && failed,
+                chartsPending = pending,
+            )
+        }
+    }
+}
+
+/**
+ * The placeholder of one details chart; [note] = the real card has a note line under its title
+ * ([heartRateCardHasNote], [speedCardHasNote]), so the placeholder draws one too.
+ */
+data class ChartSlot(val note: Boolean)
+
+/** The details charts that show placeholders in one scope; null = none for that chart. */
+data class PendingCharts(val heartRate: ChartSlot?, val speed: ChartSlot?)
+
+/**
+ * The heart-rate card has a note line under its title: the water-sport caveat ([waterHrCaveat])
+ * or the legend of shaded runs ([runBands]).
+ */
+fun heartRateCardHasNote(waterHrCaveat: Boolean, runBands: Boolean): Boolean =
+    waterHrCaveat || runBands
+
+/** The speed card has a note line under its title: the legend of shaded runs ([runBands]). */
+fun speedCardHasNote(runBands: Boolean): Boolean = runBands
+
+/**
+ * The chart placeholders of one scope while the details load: a chart the summary promises
+ * ([ActivityDetailUi.expectsHeartRate], [ActivityDetailUi.expectsSpeed]) that is not shown yet
+ * ([heartRateShown], [speedShown]) and that the FIT charts do not replace ([fitHasHeartRate],
+ * [fitHasSpeed]). [runBands] = the scope shades runs, which adds the legend line.
+ */
+fun DetailsLayout.pendingCharts(
+    ui: ActivityDetailUi,
+    heartRateShown: Boolean,
+    speedShown: Boolean,
+    fitHasHeartRate: Boolean,
+    fitHasSpeed: Boolean,
+    runBands: Boolean,
+): PendingCharts {
+    if (!chartsPending) return PendingCharts(null, null)
+    val heartRate = ui.expectsHeartRate && !heartRateShown && !fitHasHeartRate
+    val speed = ui.expectsSpeed && !speedShown && !fitHasSpeed
+    return PendingCharts(
+        heartRate = if (heartRate) {
+            ChartSlot(heartRateCardHasNote(ui.waterHrCaveat, runBands))
+        } else {
+            null
+        },
+        speed = if (speed) ChartSlot(speedCardHasNote(runBands)) else null,
     )
 }
 

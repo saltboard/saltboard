@@ -147,6 +147,8 @@
     <string name="act_loading_speed_chart">Cargando el gráfico de velocidad</string>
     <string name="act_details_title">No se cargaron el mapa ni los gráficos</string>
     <string name="act_details_offline">Estás sin conexión. El mapa y los gráficos se cargan cuando vuelvas a tener conexión.</string>
-    <string name="act_details_rate_limited">Garmin está ocupado ahora. Inténtalo de nuevo en un minuto.</string>
     <string name="act_details_failed">Garmin no envió el mapa ni los gráficos. Inténtalo de nuevo en un momento.</string>
+    <string name="act_details_title_charts">No se cargaron los gráficos</string>
+    <string name="act_details_offline_charts">Estás sin conexión. Los gráficos se cargan cuando vuelvas a tener conexión.</string>
+    <string name="act_details_failed_charts">Garmin no envió los gráficos. Inténtalo de nuevo en un momento.</string>
 </resources>

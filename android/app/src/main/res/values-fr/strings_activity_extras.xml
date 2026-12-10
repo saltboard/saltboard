@@ -147,6 +147,8 @@
     <string name="act_loading_speed_chart">Chargement du graphique de vitesse</string>
     <string name="act_details_title">Carte et graphiques non chargés</string>
     <string name="act_details_offline">Vous êtes hors ligne. La carte et les graphiques se chargent dès votre retour en ligne.</string>
-    <string name="act_details_rate_limited">Garmin est occupé. Réessayez dans une minute.</string>
     <string name="act_details_failed">Garmin n’a pas envoyé la carte et les graphiques. Réessayez dans un instant.</string>
+    <string name="act_details_title_charts">Graphiques non chargés</string>
+    <string name="act_details_offline_charts">Vous êtes hors ligne. Les graphiques se chargent dès votre retour en ligne.</string>
+    <string name="act_details_failed_charts">Garmin n’a pas envoyé les graphiques. Réessayez dans un instant.</string>
 </resources>

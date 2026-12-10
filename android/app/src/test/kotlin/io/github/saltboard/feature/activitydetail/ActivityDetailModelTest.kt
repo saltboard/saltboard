@@ -267,6 +267,101 @@ class ActivityDetailModelTest {
     }
 
     @Test
+    fun theMapHeaderHoldsItsPlaceOnlyWhenTheSummaryPromisesATrack() {
+        val gps = buildActivityDetailUi(
+            io.github.saltboard.data.model.Activity(
+                activityTypeDTO = ActivityType(typeKey = "wakesurfing"),
+                summaryDTO = ActivitySummary(startLatitude = -33.05, startLongitude = 68.25),
+            ),
+            null,
+            null,
+        )
+        val pending = DetailsLayout.of(gps, pending = true, failed = false)
+        assertTrue(pending.mapPending)
+        assertFalse(pending.mapFailed)
+        assertTrue(pending.hasHeader)
+        val failed = DetailsLayout.of(gps, pending = false, failed = true)
+        assertTrue(failed.mapFailed)
+        assertTrue(failed.hasHeader)
+        // Loaded without a track: no header.
+        assertFalse(DetailsLayout.of(gps, pending = false, failed = false).hasHeader)
+
+        val noGps = buildActivityDetailUi(
+            io.github.saltboard.data.model.Activity(
+                activityTypeDTO = ActivityType(typeKey = "wakesurfing"),
+                summaryDTO = ActivitySummary(),
+            ),
+            null,
+            null,
+        )
+        assertFalse(DetailsLayout.of(noGps, pending = true, failed = false).hasHeader)
+    }
+
+    @Test
+    fun chartPlaceholdersHaveTheRealCardsNoteLine() {
+        val wakesurf = buildActivityDetailUi(
+            io.github.saltboard.data.model.Activity(
+                activityTypeDTO = ActivityType(typeKey = "wakesurfing"),
+                summaryDTO = ActivitySummary(averageHR = 120.0, averageSpeed = 4.0),
+            ),
+            null,
+            null,
+        )
+        val pending = DetailsLayout.of(wakesurf, pending = true, failed = false)
+        val charts = pending.pendingCharts(
+            wakesurf,
+            heartRateShown = false,
+            speedShown = false,
+            fitHasHeartRate = false,
+            fitHasSpeed = false,
+            runBands = false,
+        )
+        // Water-sport heart rate carries the caveat line; speed has none without runs.
+        assertTrue(wakesurf.waterHrCaveat)
+        assertEquals(ChartSlot(note = true), charts.heartRate)
+        assertEquals(ChartSlot(note = false), charts.speed)
+
+        val withRuns = pending.pendingCharts(
+            wakesurf,
+            heartRateShown = false,
+            speedShown = false,
+            fitHasHeartRate = false,
+            fitHasSpeed = false,
+            runBands = true,
+        )
+        assertEquals("the runs legend line", ChartSlot(note = true), withRuns.speed)
+
+        // Shown, replaced by a FIT chart, or the details are in: no placeholder.
+        val none = pending.pendingCharts(
+            wakesurf,
+            heartRateShown = true,
+            speedShown = false,
+            fitHasHeartRate = false,
+            fitHasSpeed = true,
+            runBands = false,
+        )
+        assertEquals(PendingCharts(null, null), none)
+        val loaded = DetailsLayout.of(wakesurf, pending = false, failed = false).pendingCharts(
+            wakesurf,
+            heartRateShown = false,
+            speedShown = false,
+            fitHasHeartRate = false,
+            fitHasSpeed = false,
+            runBands = false,
+        )
+        assertEquals(PendingCharts(null, null), loaded)
+    }
+
+    @Test
+    fun theRealChartCardsHaveANoteLineInTheSameCases() {
+        assertTrue(heartRateCardHasNote(waterHrCaveat = true, runBands = false))
+        assertTrue(heartRateCardHasNote(waterHrCaveat = false, runBands = true))
+        assertFalse(heartRateCardHasNote(waterHrCaveat = false, runBands = false))
+        assertTrue(speedCardHasNote(runBands = true))
+        assertFalse(speedCardHasNote(runBands = false))
+    }
+
+    @Test
     fun attributionFollowsTheDeviceMaker() {
         val activity = { maker: String? ->
             io.github.saltboard.data.model.Activity(

@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -75,6 +77,7 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.glass.GlassTopBarContainer
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -273,6 +276,38 @@ fun SkeletonCards(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/**
+ * A chart while its data loads: a `surfaceContainerHighest` block of the chart's [height], no text
+ * (docs/ux-empty-states.md section 2). Metric detail's History and Day cards and Activity detail's
+ * chart placeholders use it, so a loading chart has the size of the real one.
+ */
+@Composable
+fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartOnDetail) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    )
+}
+
+/**
+ * A text line while its text loads: a `surfaceContainerHighest` block [width] wide and as tall as
+ * one line of [style], so the real line takes its place without a jump.
+ */
+@Composable
+fun SkeletonTextLine(style: TextStyle, width: Dp, modifier: Modifier = Modifier) {
+    val height = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Box(
+        modifier
+            .width(width)
+            .height(height)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    )
 }
 
 /** First load of a list without cache: [rows] list-row skeletons (48 dp glyph block + 2 text bars). */

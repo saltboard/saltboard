@@ -154,6 +154,8 @@
     <string name="act_loading_speed_chart">Загрузка графика скорости</string>
     <string name="act_details_title">Карта и графики не загрузились</string>
     <string name="act_details_offline">Нет подключения. Карта и графики загрузятся, когда сеть появится.</string>
-    <string name="act_details_rate_limited">Garmin сейчас перегружен. Попробуйте через минуту.</string>
     <string name="act_details_failed">Garmin не прислал карту и графики. Попробуйте чуть позже.</string>
+    <string name="act_details_title_charts">Графики не загрузились</string>
+    <string name="act_details_offline_charts">Нет подключения. Графики загрузятся, когда сеть появится.</string>
+    <string name="act_details_failed_charts">Garmin не прислал графики. Попробуйте чуть позже.</string>
 </resources>
