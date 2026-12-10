@@ -99,7 +99,11 @@ data class WeightEntry(
 @Serializable
 data class WeightRange(
     val dailyWeightSummaries: List<DailyWeightSummary>? = null,
-    /** The latest weigh-in before the range's first day (Garmin looks back without a limit). */
+    /**
+     * The latest weigh-in before the range's first day. How far back Garmin looks is not documented
+     * and not yet measured; it can be missing, or a placeholder with null fields when there is
+     * none ([io.github.saltboard.data.repository.LatestWeighIn.isReal] tells them apart).
+     */
     val previousDateWeight: WeightEntry? = null,
     /** The first weigh-in after the range's last day, if any. */
     val nextDateWeight: WeightEntry? = null,
@@ -111,9 +115,9 @@ data class WeightRange(
 }
 
 /**
- * Weigh-ins of a range, oldest first, and [previous], the latest weigh-in before the range (from
- * Garmin's `previousDateWeight` or an earlier weigh-in of the same request bucket), so "vs ‹date›"
- * needs no extra call.
+ * Weigh-ins of a range, oldest first, and [previous], the latest real weigh-in before the range
+ * (an earlier weigh-in of the same request bucket, else Garmin's `previousDateWeight`), so "vs
+ * ‹date›" and the latest weigh-in of any age need no extra call. Null when Garmin names none.
  */
 data class WeightHistory(val entries: List<WeightEntry>, val previous: WeightEntry?)
 

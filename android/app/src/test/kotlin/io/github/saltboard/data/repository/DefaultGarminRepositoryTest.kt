@@ -315,6 +315,57 @@ class DefaultGarminRepositoryTest {
         assertEquals(LocalDate.parse("2026-09-01"), previous?.localDate)
     }
 
+    /** A synthetic weigh-in at 07:00 local time on [day] as Garmin writes it. */
+    private fun weightMetric(day: String, grams: Int) =
+        """{"calendarDate":"$day","date":${Instant.parse("${day}T07:00:00Z").toEpochMilli()},""" +
+            """"weight":$grams.0}"""
+
+    @Test
+    fun weightHistoryKeepsThePreviousWeighInWhenTheOldestPartIsEmpty() = runBlocking {
+        // Regression (#46): the oldest bucket answered 204 or named no previousDateWeight, so the
+        // latest weigh-in of any age was lost and the Snapshot said "No weigh-ins yet".
+        val range = DateRange(LocalDate.parse("2026-10-20"), LocalDate.parse("2026-11-20"))
+        val parts = DefaultGarminRepository.requestRanges(
+            range,
+            DefaultGarminRepository.BUCKET_DAYS,
+            today,
+        )
+        assertTrue("parts: $parts", parts.size >= 2)
+        val oldest = "/${parts.first().start}/"
+        val newer = """{"dailyWeightSummaries":[],
+            "previousDateWeight":${weightMetric("2026-09-01", 82000)}}"""
+        for (emptyOldest in listOf(null, """{"dailyWeightSummaries":[]}""")) {
+            val repo = repository { request ->
+                if (oldest in request.url.encodedPath) {
+                    Answer(body = emptyOldest)
+                } else {
+                    Answer(body = newer)
+                }
+            }
+            val previous = repo.weightHistory(range).previous
+            assertEquals("oldest: $emptyOldest", 82.0, previous?.weightKg)
+            assertEquals(LocalDate.parse("2026-09-01"), previous?.localDate)
+        }
+    }
+
+    @Test
+    fun aPlaceholderPreviousWeighInIsNoWeighIn() = runBlocking {
+        val placeholders = listOf(
+            """{"calendarDate":null,"date":null,"weight":null}""",
+            """{"calendarDate":"2026-09-01","weight":0.0}""",
+        )
+        for (placeholder in placeholders) {
+            val repo = repository {
+                Answer(
+                    body = """{"dailyWeightSummaries":[],"previousDateWeight":$placeholder}""",
+                )
+            }
+            val history = repo.weightHistory(DateRange.day(LocalDate.parse("2026-11-20")))
+            assertNull(placeholder, history.previous)
+            assertTrue(history.entries.isEmpty())
+        }
+    }
+
     /** Snapshot tab cost (ux-snapshot-tab.md §1.5, §1 S2), counted at the HTTP level. */
     @Test
     fun snapshotRequestBudget() = runBlocking {
@@ -333,6 +384,13 @@ class DefaultGarminRepositoryTest {
         snapshot.firstPaint(SnapshotWindow.MONTHS)
         val cold = requests.size
         assertTrue("cold Months first paint: $cold", cold <= COLD_MONTHS_BUDGET)
+        // The latest weigh-in of any age costs nothing extra: one weight call per bucket part.
+        val weightParts = DefaultGarminRepository.requestRanges(
+            SnapshotRequests.firstPaint(SnapshotWindow.MONTHS, today),
+            DefaultGarminRepository.BUCKET_DAYS,
+            today,
+        )
+        assertEquals(weightParts.size, paths.count { "/weight-service/" in it })
 
         // The back-fill to 12 months, once.
         requests.clear()

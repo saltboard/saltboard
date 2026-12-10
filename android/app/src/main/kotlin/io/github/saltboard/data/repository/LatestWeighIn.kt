@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.repository
+
+import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
+import java.time.LocalDate
+
+/**
+ * The one rule for "the latest weigh-in" (docs/ux-snapshot-tab.md §1.2 Weight, §2): the Snapshot
+ * Weight card and the Weight detail hero both pick it here, from the weigh-ins of a range plus
+ * Garmin's `previousDateWeight` ([WeightHistory.previous]), so the two screens never disagree.
+ */
+object LatestWeighIn {
+    /**
+     * True for a real weigh-in: a weight above 0 and a day. Garmin can send `previousDateWeight`
+     * as a placeholder whose fields are null or 0; that is no weigh-in.
+     */
+    fun isReal(entry: WeightEntry?): Boolean =
+        entry != null && (entry.weightKg ?: 0.0) > 0.0 && entry.localDate != null
+
+    /**
+     * The latest real weigh-in among [entries] on or before [day] (by its own local day, then its
+     * time), or null when there is none.
+     */
+    fun of(entries: Iterable<WeightEntry>, day: LocalDate): WeightEntry? = entries
+        .filter { isReal(it) && !it.localDate!!.isAfter(day) }
+        .maxWithOrNull(compareBy<WeightEntry> { it.localDate }.thenBy { it.date ?: 0L })
+
+    /** The latest real weigh-in of [history] on or before [day]: its entries, else its previous. */
+    fun of(history: WeightHistory, day: LocalDate): WeightEntry? =
+        of(history.entries + listOfNotNull(history.previous), day)
+}

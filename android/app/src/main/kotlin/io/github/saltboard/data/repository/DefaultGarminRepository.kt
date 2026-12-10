@@ -389,10 +389,12 @@ class DefaultGarminRepository(
             .sortedBy { it.date ?: 0L }
         val entries = all.filter { entry -> entry.localDate?.let { it in clipped } ?: true }
         // The latest weigh-in before the range: an earlier one of the first bucket, else Garmin's
-        // `previousDateWeight` of the first bucket (the one before the bucket starts).
-        val before = all.filter { it.localDate?.isBefore(clipped.start) == true } +
-            listOfNotNull(responses.firstOrNull()?.previousDateWeight)
-        val previous = before.filter { (it.weightKg ?: 0.0) > 0.0 }.maxByOrNull { it.date ?: 0L }
+        // `previousDateWeight`. Every part's previousDateWeight that lies before the range is a
+        // real earlier weigh-in, so the latest of them is right even when the oldest part has no
+        // body (204) or names none: an empty part holds no weigh-in to skip. Placeholders (null
+        // or 0 weight) are no weigh-in (LatestWeighIn.isReal).
+        val before = all + responses.mapNotNull { it?.previousDateWeight }
+        val previous = LatestWeighIn.of(before, clipped.start.minusDays(1))
         return WeightHistory(entries, previous)
     }
 
