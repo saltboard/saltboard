@@ -47,7 +47,6 @@ feature/share/ShareContent.kt -> data.fit.ActivityRuns #15
 feature/share/ShareContent.kt -> data.fit.GarminProductNames #40
 feature/share/ShareContent.kt -> data.fit.GarminProducts #40
 feature/share/ShareViewModel.kt -> data.fit.ActivityRunsStore #15
-feature/share/ShareViewModel.kt -> data.network.GarminException #10
 feature/share/ShareViewModel.kt -> data.prefs.ShareOptionsStore #40
 feature/snapshot/SnapshotViewModel.kt -> data.network.GarminException #10
 feature/snapshot/SnapshotViewModel.kt -> data.prefetch.PrefetchConditions #40

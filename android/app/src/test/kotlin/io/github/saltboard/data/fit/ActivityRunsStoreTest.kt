@@ -11,6 +11,9 @@ import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -22,7 +25,8 @@ import org.junit.Test
 
 /**
  * The single [ActivityRunsStore] serialises loads of the same activity: Activity detail and Share
- * opening it together download the FIT file once and both get the parsed result.
+ * opening it together download the FIT file once and both get the parsed result. A cancelled load
+ * leaves no temp file behind.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivityRunsStoreTest {
@@ -73,6 +77,34 @@ class ActivityRunsStoreTest {
         assertEquals(5, (a as FitFileResult.Loaded).runs.runs.size)
         assertEquals(
             listOf("$ACTIVITY_ID.json"),
+            dir.walkTopDown().filter { it.isFile }.map { it.name }.toList(),
+        )
+    }
+
+    @Test
+    fun aLoadCancelledMidDownloadStillDeletesTheTempFile() = runTest {
+        val downloading = CompletableDeferred<Unit>()
+        val repo = object : GarminRepository by FakeGarminRepository() {
+            override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+                target.parentFile?.mkdirs()
+                target.writeBytes(byteArrayOf(1, 2, 3))
+                downloading.complete(Unit)
+                awaitCancellation()
+            }
+        }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+
+        val load = launch { store.load(ACTIVITY_ID) }
+        runCurrent()
+        assertTrue(downloading.isCompleted)
+        assertTrue(File(dir, "$ACTIVITY_ID.download.tmp").isFile)
+
+        load.cancelAndJoin()
+
+        assertTrue(load.isCancelled)
+        assertEquals(
+            emptyList<String>(),
             dir.walkTopDown().filter { it.isFile }.map { it.name }.toList(),
         )
     }

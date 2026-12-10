@@ -187,8 +187,6 @@
     <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
     <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
-    <ID>SwallowedException:ShareViewModel.kt$ShareViewModel$e: Exception</ID>
-    <ID>SwallowedException:ShareViewModel.kt$ShareViewModel$e: GarminException</ID>
     <ID>SwallowedException:TodayViewModel.kt$TodayViewModel$e: GarminException</ID>
     <ID>SwallowedException:TrendsViewModel.kt$TrendsViewModel$e: GarminException</ID>
     <ID>ThrowsCount:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
@@ -204,7 +202,6 @@
     <ID>TooGenericExceptionCaught:Prefetcher.kt$Prefetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ShareFiles.kt$ShareFiles$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ShareViewModel.kt$ShareViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Snapshots.kt$e: Exception</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("Keystore unavailable")</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("StrongBox unavailable")</ID>

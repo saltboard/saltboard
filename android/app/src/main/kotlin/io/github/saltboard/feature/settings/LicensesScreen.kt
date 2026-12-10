@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import io.github.saltboard.R
+import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.legal.OpenSourceNotices
 import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
@@ -161,11 +162,11 @@ fun LicenseTextScreen(license: OssLicense, onBack: () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val text by produceState<String?>(initialValue = null, license) {
         value = license.asset?.let { asset ->
-            withContext(Dispatchers.IO) {
-                runCatching {
+            suspendRunCatching {
+                withContext(Dispatchers.IO) {
                     context.assets.open(asset).bufferedReader().use { it.readText() }
-                }.getOrNull()
-            }
+                }
+            }.getOrNull()
         }
     }
     Scaffold(

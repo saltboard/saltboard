@@ -19,22 +19,35 @@ private val Context.shareOptionsDataStore: DataStore<Preferences> by preferences
 
 /**
  * The Share screen's choices (format, style, map mode, privacy switches) remembered per sport
- * (docs/ux-activity-extras.md 3.1). Stores an opaque text per [sport] key; no activity data, no place.
- * One instance per process (`AppContainer.shareOptions`). Sign-out forgets every choice ([wipe]): the
- * keys name the user's sports. A save that started before the sign-out writes nothing afterwards
+ * (docs/ux-activity-extras.md 3.1): an opaque text per sport key; no activity data, no place.
+ * Sign-out forgets every choice ([wipe]): the keys name the user's sports.
+ */
+interface ShareOptionsStore : LocalDataWiper {
+    /** The saved text for [sport], or null when nothing was saved yet. */
+    suspend fun load(sport: String): String?
+
+    /** Remembers [encoded] for [sport]. */
+    suspend fun save(sport: String, encoded: String)
+}
+
+/**
+ * [ShareOptionsStore] in its own DataStore file. One instance per process
+ * (`AppContainer.shareOptions`). A save that started before the sign-out writes nothing afterwards
  * ([fence]).
  */
-class ShareOptionsStore(context: Context, private val fence: SessionFence) : LocalDataWiper {
+class DataStoreShareOptionsStore(
+    context: Context,
+    private val fence: SessionFence,
+) : ShareOptionsStore {
     private val store = context.applicationContext.shareOptionsDataStore
 
-    /** The saved text for [sport], or null when nothing was saved yet. */
-    suspend fun load(sport: String): String? = store.data.first()[key(sport)]
+    override suspend fun load(sport: String): String? = store.data.first()[key(sport)]
 
     /**
-     * Remembers [encoded] for [sport]. Dropped when the session ends before the write gets its turn
-     * (a save queued behind the sign-out wipe).
+     * Dropped when the session ends before the write gets its turn (a save queued behind the
+     * sign-out wipe).
      */
-    suspend fun save(sport: String, encoded: String) {
+    override suspend fun save(sport: String, encoded: String) {
         val session = fence.generation()
         fence.write(session) { store.edit { it[key(sport)] = encoded } }
     }
