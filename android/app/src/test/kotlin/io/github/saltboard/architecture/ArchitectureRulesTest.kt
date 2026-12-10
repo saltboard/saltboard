@@ -7,6 +7,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,8 +25,8 @@ import org.junit.Test
  * - `di` never uses `feature` or `navigation`.
  *
  * Known violations are listed in `src/test/resources/architecture-allowlist.txt`, one per line
- * with the issue that removes it. The test fails on a violation that is not listed and on a
- * listed one that no longer exists, so the list only shrinks.
+ * with the issue that removes it (`#1` or higher). The test fails on a violation that is not
+ * listed and on a listed one that no longer exists, so the list only shrinks.
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -64,6 +65,28 @@ class ArchitectureRulesTest {
     fun allowlistHasNoDuplicates() {
         val dupes = allowlist.groupBy { it }.filterValues { it.size > 1 }.keys
         assertTrue("Duplicate lines in $ALLOWLIST: $dupes", dupes.isEmpty())
+    }
+
+    @Test
+    fun allowlistLinesNeedAnIssueNumber() {
+        assertEquals(
+            Entry("feature/x/A.kt", "data.network.GarminException"),
+            parseAllowlistLine("feature/x/A.kt -> data.network.GarminException #10"),
+        )
+        listOf(
+            "feature/x/A.kt -> data.network.GarminException #0",
+            "feature/x/A.kt -> data.network.GarminException #07",
+            "feature/x/A.kt -> data.network.GarminException #",
+            "feature/x/A.kt -> data.network.GarminException",
+        ).forEach { line ->
+            val error = assertThrows(IllegalStateException::class.java) {
+                parseAllowlistLine(line)
+            }
+            assertTrue(
+                "'$line' is not in the message: ${error.message}",
+                error.message.orEmpty().contains("'$line'"),
+            )
+        }
     }
 
     @Test
@@ -147,12 +170,18 @@ class ArchitectureRulesTest {
         return stream.bufferedReader().readLines()
             .map { it.trim() }
             .filter { it.isNotEmpty() && !it.startsWith("#") }
-            .map { line ->
-                val match = checkNotNull(ALLOWLIST_LINE.matchEntire(line)) {
-                    "$ALLOWLIST: '$line' is not '<file>.kt -> <target> #<issue>'"
-                }
-                Entry(match.groupValues[1], match.groupValues[2])
-            }
+            .map(::parseAllowlistLine)
+    }
+
+    /**
+     * One allowlist line as an [Entry]. The issue number must be `#1` or higher, so every listed
+     * break names the issue that removes it.
+     */
+    private fun parseAllowlistLine(line: String): Entry {
+        val match = checkNotNull(ALLOWLIST_LINE.matchEntire(line)) {
+            "$ALLOWLIST: '$line' is not '<file>.kt -> <target> #<issue>' (issue #1 or higher)"
+        }
+        return Entry(match.groupValues[1], match.groupValues[2])
     }
 
     /** A reference from [file] (path below the base package) in [sourcePackage] to [target]. */
@@ -189,7 +218,7 @@ class ArchitectureRulesTest {
 
         val PACKAGE = Regex("""package ([\w.]+)""")
         val REFERENCE = Regex("""\bio\.github\.saltboard\.(\w+(?:\.\w+)*)""")
-        val ALLOWLIST_LINE = Regex("""(\S+\.kt) -> (\S+) +#\d+""")
+        val ALLOWLIST_LINE = Regex("""(\S+\.kt) -> (\S+) +#[1-9]\d*""")
 
         val QUALIFIED_SAMPLE =
             """
