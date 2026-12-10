@@ -149,7 +149,7 @@ object GarminEndpoints {
 
 /**
  * Maximum number of days per request (both ends included). Documented limits where Garmin states
- * them; otherwise the largest range verified with a real call (2026-12-02): weight 1 year, HRV/maxmet 28 days.
+ * them; otherwise the largest range a real call has confirmed: weight 1 year, HRV/maxmet 28 days.
  */
 object GarminLimits {
     const val DAILY_SUMMARIES_DAYS = 365
@@ -162,7 +162,7 @@ object GarminLimits {
     const val MAXMET_DAYS = 28
     const val WEIGHT_DAYS = 365
 
-    /** 28 days verified (`wellness_activities_28d`); 31 was never tried. */
+    /** 28 days verified (`wellness_activities_28d`); 31 is untested. */
     const val WELLNESS_ACTIVITIES_DAYS = 28
 
     /** Page size of the activity search. */

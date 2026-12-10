@@ -20,7 +20,7 @@ fun interface UpdateHttp {
 }
 
 /**
- * [UpdateHttp] over its own OkHttp client (ADR 0011, PRIVACY.md "Update checks"): 3 s connect and
+ * [UpdateHttp] over its own OkHttp client (ADR 0011, PRIVACY.md "Updates"): 3 s connect and
  * 3 s read timeouts, no cookies, no cache, no redirects (a redirect would reach a host that is not
  * on the allowlist, so it counts as a failure), and only a minimal User-Agent: no identifier of
  * the user or the device is ever sent.
