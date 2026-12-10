@@ -374,7 +374,8 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   into one `TodayParts` per day in memory (a failure keeps the cached value; a cache peek only fills gaps); a
   conflated builder turns them into `Section`s (Loading → the card's own skeleton / Hidden / Failed → inline Retry /
   Shown) with `TodayModelBuilder` (pure) on the compute dispatcher. A card loads until every part it reads has
-  settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. A card
+  settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
+  without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
 - **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
   in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
