@@ -92,9 +92,12 @@ class SnapshotViewModel(
                     when {
                         windowChanged -> load(refresh = false)
 
-                        // "Show weight" turned on: the Weight card loads now, the rest is kept.
+                        // "Show weight" turned on: the Weight card loads now and the back-fill
+                        // runs again for its chart (the other sources come from the cache).
                         weightShown -> {
                             loadWeight(next.first, refresh = false)
+                            backfillJob?.cancel()
+                            startBackfill()
                             rebuild()
                         }
 
@@ -186,11 +189,11 @@ class SnapshotViewModel(
     }
 
     private fun startBackfill() {
-        val (window, _) = settings ?: return
+        val (window, showWeight) = settings ?: return
         val current = data?.takeIf { dataWindow == window } ?: return
         if (!visible || backfillJob?.isActive == true) return
         backfillJob = viewModelScope.launch {
-            snapshots.backfill(window, current, constrained()) { merged ->
+            snapshots.backfill(window, current, constrained(), showWeight) { merged ->
                 data = merged
                 rebuild()
             }

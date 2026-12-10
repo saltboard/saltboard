@@ -179,10 +179,11 @@ class SnapshotRepository(
         }
 
     /**
-     * One back-fill [chunk]: the chart sources, one request at a time. Stops at the first 429 (the
-     * remaining parts are skipped); the caller stops the back-fill on [SnapshotData.rateLimited].
+     * One back-fill [chunk]: the chart sources, one request at a time, the weigh-ins only
+     * [withWeight] ("Show weight" on). Stops at the first 429 (the remaining parts are skipped);
+     * the caller stops the back-fill on [SnapshotData.rateLimited].
      */
-    suspend fun backfillChunk(chunk: DateRange): SnapshotData {
+    suspend fun backfillChunk(chunk: DateRange, withWeight: Boolean = true): SnapshotData {
         val errors = mutableListOf<GarminException>()
 
         suspend fun <T> part(empty: T, block: suspend () -> T): T {
@@ -197,7 +198,8 @@ class SnapshotRepository(
         val hrv = part(emptyList()) { repository.hrvSummaries(chunk) }
         val maxMet = part(emptyList()) { repository.maxMetrics(chunk) }
         val days = part(emptyList()) { repository.dailySummaries(chunk) }
-        val weight = part(WeightHistory(emptyList(), null)) { repository.weightHistory(chunk) }
+        val none = WeightHistory(emptyList(), null)
+        val weight = if (withWeight) part(none) { repository.weightHistory(chunk) } else none
         return SnapshotData(
             loadedFrom = chunk.start,
             sleep = sleep,
@@ -211,17 +213,19 @@ class SnapshotRepository(
 
     /**
      * Back-fills the charts of [window] after [data], newest chunk first, calling [onChunk] with
-     * the merged data after each one. Stops on a 429. Nothing when [constrained] (§D.6.5).
+     * the merged data after each one. Stops on a 429. Nothing when [constrained] (§D.6.5). The
+     * weigh-ins only [withWeight] ("Show weight" on: a hidden card costs no request).
      */
     suspend fun backfill(
         window: SnapshotWindow,
         data: SnapshotData,
         constrained: Boolean,
+        withWeight: Boolean = true,
         onChunk: suspend (SnapshotData) -> Unit,
     ): SnapshotData {
         var merged = data
         for (chunk in SnapshotRequests.backfill(window, today(), constrained)) {
-            val older = backfillChunk(chunk)
+            val older = backfillChunk(chunk, withWeight)
             merged = merged.plusOlder(older)
             onChunk(merged)
             if (older.rateLimited) break

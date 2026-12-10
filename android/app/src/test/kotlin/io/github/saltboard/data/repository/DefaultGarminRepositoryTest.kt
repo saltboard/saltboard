@@ -425,8 +425,9 @@ class DefaultGarminRepositoryTest {
         val cached = snapshot.cachedWeight(SnapshotWindow.MONTHS)
         assertNotNull(cached)
         assertEquals(none, cached!!.older)
-        // A pull-to-refresh asks the recent days again, never a settled block.
+        // A pull-to-refresh a minute later asks the recent days again, never a settled block.
         requests.clear()
+        clock += 60_000L
         snapshot.weight(SnapshotWindow.MONTHS, refresh = true)
         val blockPaths = blocks.map { "/${it.start}/${it.endInclusive}" }
         assertTrue(requests.isNotEmpty())
