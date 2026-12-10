@@ -1,6 +1,6 @@
 # 0010. Betas carry a `-beta.N` suffix until a community-approved 1.0.0
 
-**Status:** Accepted (amended 2026-12-07: SemVer pre-release suffix and the channel badge)
+**Status:** Accepted
 
 **Date:** 2026-12-10
 

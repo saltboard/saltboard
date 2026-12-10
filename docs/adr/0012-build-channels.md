@@ -30,7 +30,7 @@ when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts betw
   real app. Both keys exist only as Actions secrets (`android/docs/release-signing.md`).
 - The moving nightly pointer is `nightly-latest`, not `nightly`: git cannot hold a tag `nightly` next to
   `nightly/…` tags.
-- Dev builds keep PR code and the dev key apart (amended 2026-12-07): `dev-build-command.yml` (`issue_comment`,
+- Dev builds keep PR code and the dev key apart: `dev-build-command.yml` (`issue_comment`,
   never checks out code) accepts `/build` only from repository **admins** (permission `admin` through the
   collaborators API; write and maintain are not enough, because the build is signed) and pins the PR head commit;
   `dev-build.yml` (`workflow_dispatch`) builds exactly that commit with `contents: read`, no secrets and a

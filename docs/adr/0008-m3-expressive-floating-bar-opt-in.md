@@ -8,7 +8,7 @@
 
 The Android app should feel native and current. Material 3 Expressive (M3E) adds shape morphing, an expressive motion
 scheme, emphasized type and new components on top of M3. A translucent, blurred navigation bar floating above the
-content was also built as an experiment; it costs legibility work and has platform limits.
+content is an experiment; it costs legibility work and has platform limits.
 
 ## Decision
 
