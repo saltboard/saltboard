@@ -469,22 +469,8 @@ class MetricDetailViewModel(
         if (quiet) setQuiet(day = true)
         dayJob = viewModelScope.launch {
             try {
-                val day = try {
-                    val fetched = repository.withDataAge { fetchDay(date, refresh) }
-                    dayAge = fetched.updatedAtMillis
-                    fetched.value
-                } catch (e: GarminException) {
-                    // A lost login: SessionManager signs out (reported by the executor).
-                    if (e.requiresLogin) return@launch
-                    // A pull reports its failure; a quiet refresh stays silent.
-                    if (keepShown) {
-                        _state.update { if (it.date == date) it.copy(dayError = e) else it }
-                    }
-                    // No Day card on failure (the history still shows); a refresh keeps the
-                    // shown one.
-                    if (keep) return@launch
-                    DayData(null)
-                }
+                val day = fetchDayOrKeep(date, refresh, keep, report = keepShown)
+                    ?: return@launch
                 _state.update {
                     if (it.date != date) {
                         it
@@ -496,6 +482,28 @@ class MetricDetailViewModel(
                 if (quiet) setQuiet(day = false)
             }
         }
+    }
+
+    /**
+     * The Day data of [date], or null when the shown Day card stays as it is: a lost login
+     * (SessionManager signs out, reported by the executor) or a failed refresh that [keep]s the
+     * shown card. A failure is reported in [MetricDetailUiState.dayError] when [report] (a pull);
+     * otherwise it shows no Day card (the history still shows).
+     */
+    private suspend fun fetchDayOrKeep(
+        date: LocalDate,
+        refresh: Boolean,
+        keep: Boolean,
+        report: Boolean,
+    ): DayData? = try {
+        val fetched = repository.withDataAge { fetchDay(date, refresh) }
+        dayAge = fetched.updatedAtMillis
+        fetched.value
+    } catch (e: GarminException) {
+        if (!e.requiresLogin && report) {
+            _state.update { if (it.date == date) it.copy(dayError = e) else it }
+        }
+        if (e.requiresLogin || keep) null else DayData(null)
     }
 
     /** The Day card's chart and, for Sleep, the Sleep coach from the same response. */
