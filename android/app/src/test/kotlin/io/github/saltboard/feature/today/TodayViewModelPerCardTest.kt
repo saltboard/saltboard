@@ -247,7 +247,9 @@ class TodayViewModelPerCardTest {
         val neighbour = vm.state.value.neighbours[previous]
         assertNotNull(neighbour)
         assertEquals(Section.Loading, neighbour!!.sleep)
-        assertFalse(neighbour.heroLoading)
+        assertFalse(neighbour.vitalsLoading)
+        // The fake day has no watch data: its hero waits for the hint's parts (sleep).
+        assertTrue(neighbour.heroLoading)
 
         val states = record(vm)
         vm.showDate(previous)
@@ -259,7 +261,7 @@ class TodayViewModelPerCardTest {
         assertTrue(vm.shown().sleep !is Section.Loading)
     }
 
-    /** The parts are the same requests as `day()` plus the context: each asked for once. */
+    /** The parts are the shared DayCalls, as prefetch makes them: each asked for once. */
     @Test
     fun everyPartIsRequestedOnce() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
