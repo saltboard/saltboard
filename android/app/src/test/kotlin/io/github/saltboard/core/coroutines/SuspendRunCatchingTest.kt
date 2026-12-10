@@ -8,6 +8,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -20,7 +21,8 @@ import org.junit.Test
 
 /**
  * [suspendRunCatching] turns failures into [Result.failure] like `runCatching`, but lets a
- * cancellation through, so a cancelled coroutine stops instead of carrying on.
+ * cancellation through, also one that ends in another exception, so a cancelled coroutine stops
+ * instead of carrying on.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuspendRunCatchingTest {
@@ -70,6 +72,22 @@ class SuspendRunCatchingTest {
         assertTrue(started.isCompleted)
         job.cancel()
         runCurrent()
+        assertTrue(job.isCancelled)
+        assertFalse(carriedOn)
+    }
+
+    @Test
+    fun aFailureAfterTheCoroutineWasCancelledStopsIt() = runTest {
+        var carriedOn = false
+        val job = launch {
+            suspendRunCatching {
+                // A cancelled call that fails with something other than a cancellation.
+                coroutineContext.job.cancel()
+                throw IOException("synthetic")
+            }
+            carriedOn = true
+        }
+        job.join()
         assertTrue(job.isCancelled)
         assertFalse(carriedOn)
     }
