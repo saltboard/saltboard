@@ -27,12 +27,14 @@ object AppLocale {
      * Languages with translated strings (BCP 47 tags: an ISO 639 code, plus the script where one
      * language ships in two, or the region a translation is written for: `pt-BR`), English first.
      * A region does not limit [matches]: a Portuguese phone in Portugal gets the Brazilian strings
-     * (Android falls back to them too) and keeps its own formats. Must match
+     * (Android falls back to them too) and keeps its own formats. Indonesian is `in`, the legacy
+     * code of Android's resource folders (`values-in`); [matches] still accepts `id`, because
+     * `Locale` reports one code for both (`in` on Android, `id` on the JVM). Must match
      * `res/xml/locales_config.xml`, the `values-*` folders (`values-b+zh+Hans`, `values-b+pt+BR`)
      * and `localeFilters` in `app/build.gradle.kts` (checked by `StringResourcesTest`).
      */
     val SHIPPED: List<String> =
-        listOf("en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR")
+        listOf("en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "in")
 
     /**
      * The languages [current] treats as translated. Tests widen it to check how a language's own

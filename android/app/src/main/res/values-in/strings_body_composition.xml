@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">Lemak tubuh</string>
+    <string name="composition_muscle">Otot</string>
+    <string name="composition_muscle_value">Otot %1$s</string>
+    <string name="composition_last_weigh_in">Penimbangan terakhir %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">Titik adalah penimbangan. Garis putus-putus adalah rata-rata 14 hari (3 penimbangan atau lebih).</string>
+    <string name="composition_legend_no_trend">Titik adalah penimbangan. Garis rata-rata 14 hari memerlukan 3 penimbangan dalam 14 hari.</string>
+    <string name="composition_empty_hint">Lemak tubuh dan otot berasal dari timbangan Garmin Index. Entri manual hanya berisi berat badan.</string>
+    <string name="composition_change_title">Perubahan komposisi tubuh</string>
+    <string name="composition_fat_mass">Massa lemak</string>
+    <string name="composition_change_lower">%1$s lebih rendah</string>
+    <string name="composition_change_higher">%1$s lebih tinggi</string>
+    <string name="composition_change_same">Hampir sama</string>
+    <string name="composition_change_needs">Memerlukan %1$s penimbangan dengan lemak tubuh, berjarak setidaknya %2$s minggu.</string>
+    <string name="composition_change_caption">%1$s · rata-rata dari %2$s penimbangan pertama dan terakhir dengan lemak tubuh</string>
+    <string name="composition_recomposition">Berat badan hampir sama, dengan massa lemak lebih sedikit dan otot lebih banyak.</string>
+    <string name="composition_about">Lemak tubuh dan otot adalah perkiraan dari bioimpedansi timbangan Anda. Satu pembacaan bisa meleset beberapa persen dan berubah mengikuti hidrasi, makanan, dan olahraga. Tren selama beberapa minggu, dengan penimbangan dalam kondisi yang sama (misalnya pagi hari sebelum makan), lebih dapat diandalkan.</string>
+    <string name="snapshot_fat_mass_lower">Massa lemak %1$s lebih rendah</string>
+    <string name="snapshot_fat_mass_higher">Massa lemak %1$s lebih tinggi</string>
+    <string name="snapshot_fat_mass_same">Massa lemak hampir sama</string>
+    <string name="snapshot_muscle_lower">otot %1$s lebih rendah</string>
+    <string name="snapshot_muscle_higher">otot %1$s lebih tinggi</string>
+    <string name="snapshot_muscle_same">otot hampir sama</string>
+    <string name="snapshot_composition_since">%1$s sejak %2$s</string>
+</resources>

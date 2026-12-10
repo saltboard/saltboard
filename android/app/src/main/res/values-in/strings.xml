@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. Register: "Anda", as in Garmin's Indonesian manuals. -->
+<resources>
+    <string name="nav_today">Hari ini</string>
+    <string name="nav_week">Minggu</string>
+    <string name="nav_month">Bulan</string>
+    <string name="nav_activities">Aktivitas</string>
+
+    <string name="action_back">Kembali</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_retry">Coba lagi</string>
+
+    <string name="error_offline">Offline · menampilkan data tersimpan</string>
+    <string name="error_offline_no_data">Anda sedang offline. Sambungkan ke internet, lalu coba lagi.</string>
+    <string name="error_rate_limited">Garmin sedang sibuk. Coba lagi dalam satu menit.</string>
+    <string name="error_key_rejected">Kunci Anda ditolak atau sudah kedaluwarsa</string>
+    <string name="error_not_available">Tidak tersedia untuk akun ini</string>
+    <string name="error_unexpected_response">Garmin mengirim data yang belum dipahami Saltboard</string>
+    <string name="error_refresh_failed">Tidak dapat memuat ulang</string>
+
+    <string name="login_tagline">Data Garmin Anda, tampil memikat.</string>
+    <string name="login_key_label">Kunci Personal API</string>
+    <string name="login_paste">Tempel</string>
+    <string name="login_show_key">Tampilkan kunci</string>
+    <string name="login_hide_key">Sembunyikan kunci</string>
+    <string name="login_sign_in">Masuk</string>
+    <string name="login_create_key">Buat kunci</string>
+    <string name="login_note">Kunci tetap tersimpan di ponsel ini. Kunci kedaluwarsa setelah jangka waktu yang Anda pilih saat membuatnya (paling lama satu tahun).</string>
+    <string name="login_error_empty">Tempel kunci Personal API Anda</string>
+    <string name="login_error_rejected">Garmin menolak kunci ini. Periksa kunci tersebut atau buat kunci baru.</string>
+    <string name="login_error_other">Tidak dapat masuk. Coba lagi.</string>
+    <string name="login_error_session_expired">Kunci Anda ditolak atau sudah kedaluwarsa. Masuk lagi.</string>
+
+    <string name="activities_empty">Belum ada aktivitas. Saatnya mengejar ombak?</string>
+    <string name="activity_title">Aktivitas</string>
+
+    <string name="metric_steps">Langkah</string>
+    <string name="metric_distance">Jarak</string>
+    <string name="metric_intensity_minutes">Menit intensitas</string>
+    <string name="metric_active_kcal">Kalori aktif</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stres</string>
+    <string name="metric_resting_hr">Denyut jantung istirahat</string>
+    <string name="metric_sleep_score">Skor tidur</string>
+
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kkal</string>
+    <string name="unit_min">mnt</string>
+    <string name="unit_h">j</string>
+    <string name="unit_m">mnt</string>
+    <string name="unit_vo2max">ml/kg/mnt</string>
+
+    <string name="hrv_balanced">Seimbang</string>
+    <string name="hrv_unbalanced">Tidak Seimbang</string>
+    <string name="hrv_low">Rendah</string>
+    <string name="hrv_poor">Buruk</string>
+    <string name="hrv_building">Menyusun rentang dasar</string>
+
+    <string name="settings_title">Setelan</string>
+    <string name="settings_section_key">Kunci API</string>
+    <string name="settings_key_note">Kunci Personal API kedaluwarsa setelah jangka waktu yang Anda pilih saat membuatnya (paling lama satu tahun). Buat kunci baru sebelum kunci Anda kedaluwarsa.</string>
+    <string name="settings_replace_key">Ganti kunci</string>
+    <string name="settings_replace_key_hint">Menghapus kunci saat ini dan membuka halaman masuk</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_dynamic_color">Gunakan warna wallpaper</string>
+    <string name="settings_floating_bar">Bilah mengambang (eksperimental)</string>
+    <string name="settings_floating_bar_hint">Bilah navigasi tembus pandang dengan efek blur yang mengambang di atas konten. Saat Penghemat Baterai atau pengurangan transparansi aktif, efek blur diganti tampilan kaca buram.</string>
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <string name="channel_beta_description">Versi beta</string>
+    <string name="channel_nightly_description">Build nightly</string>
+    <string name="channel_canary_description">Build canary</string>
+    <string name="channel_dev_description">Build pengembangan</string>
+    <string name="settings_build">Build %1$s · %2$s</string>
+    <string name="settings_releases">Rilis di GitHub</string>
+    <string name="settings_made_by">Dibuat oleh %1$s</string>
+    <string name="settings_contributors">Kontributor</string>
+    <string name="settings_contact">Kontak &amp; masukan</string>
+    <string name="settings_email">Kirim email ke pengelola</string>
+    <string name="settings_clear_cache">Hapus data tersimpan</string>
+    <string name="settings_cache_cleared">Data tersimpan dihapus</string>
+    <string name="settings_log_out">Keluar</string>
+    <string name="settings_log_out_title">Keluar?</string>
+    <string name="settings_log_out_text">Tindakan ini menghapus kunci API Anda dan semua data tersimpan dari ponsel ini.</string>
+
+    <string name="hint_open_garmin_connect">Buka Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Buka Garmin Connect, membuka aplikasi lain</string>
+</resources>
