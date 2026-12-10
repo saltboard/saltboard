@@ -17,8 +17,10 @@
     <string name="act_filter_period_cd">Filtro de período: %1$s</string>
     <string name="act_filter_none">nenhum</string>
     <string name="act_filter_option">%1$s · %2$s</string>
+    <!-- Portuguese "one" also covers 0, which reaches this label for a selected type with no activities in
+         the period, so "one" uses a count-neutral form. -->
     <plurals name="act_filter_option_cd">
-        <item quantity="one">%1$s, %2$d atividade</item>
+        <item quantity="one">%1$s, atividades: %2$d</item>
         <item quantity="many">%1$s, %2$d de atividades</item>
         <item quantity="other">%1$s, %2$d atividades</item>
     </plurals>
