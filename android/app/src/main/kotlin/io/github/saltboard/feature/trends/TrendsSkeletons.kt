@@ -71,15 +71,20 @@ internal data class CardShape(
  * change line, the chart and the extra lines of [shape], in the card's order.
  */
 @Composable
-internal fun TrendCardSkeleton(shape: CardShape, modifier: Modifier = Modifier) {
+internal fun TrendCardSkeleton(
+    shape: CardShape,
+    period: TrendsPeriod,
+    modifier: Modifier = Modifier,
+) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     val typography = MaterialTheme.typography
+    val reference = period.previousReference()
     SkeletonCard(modifier) {
         SkeletonLine(block, typography.titleMedium, 104.dp)
         HeroSkeleton(block, large = true, label = true)
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
-        ChangeLinePlaceholder()
-        if (shape.secondChange) ChangeLinePlaceholder()
+        ChangeLinePlaceholder(reference)
+        if (shape.secondChange) ChangeLinePlaceholder(reference)
         Box(
             Modifier
                 .fillMaxWidth()
@@ -127,7 +132,7 @@ internal fun TotalsSkeleton(summary: TrendsSummary, modifier: Modifier = Modifie
                             .fillMaxHeight()
                             .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surfaceContainer),
-                    ) { TileSkeleton(block, tile) }
+                    ) { TileSkeleton(block, tile, summary.period.previousReference()) }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -140,7 +145,7 @@ private data class TileShape(val change: Boolean, val bar: Boolean = false)
 
 /** One totals tile, laid out like `TotalTile` and `IntensityTile`. */
 @Composable
-private fun TileSkeleton(block: Color, tile: TileShape) {
+private fun TileSkeleton(block: Color, tile: TileShape, reference: Reference) {
     val typography = MaterialTheme.typography
     Column(
         Modifier
@@ -162,7 +167,7 @@ private fun TileSkeleton(block: Color, tile: TileShape) {
                     .background(block),
             )
         }
-        if (tile.change) ChangeLinePlaceholder()
+        if (tile.change) ChangeLinePlaceholder(reference)
     }
 }
 

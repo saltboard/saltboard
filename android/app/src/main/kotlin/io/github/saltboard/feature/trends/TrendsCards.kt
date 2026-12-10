@@ -529,7 +529,7 @@ internal fun UsualLinePlaceholder() {
         MaterialTheme.typography.bodyMedium,
         USUAL_PLACEHOLDER_WIDTH,
     )
-    ChangeLinePlaceholder()
+    ChangeLinePlaceholder(Reference.Usual)
 }
 
 // ---------------------------------------------------------------- sleep

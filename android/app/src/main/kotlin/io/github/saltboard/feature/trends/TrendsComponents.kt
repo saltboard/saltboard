@@ -6,10 +6,13 @@ package io.github.saltboard.feature.trends
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -265,7 +268,7 @@ internal fun ChangeLine(
 ) {
     when {
         change != null -> ChangeText(change, reference, modifier, onDate, formatDelta)
-        pending -> ChangeLinePlaceholder(modifier)
+        pending -> ChangeLinePlaceholder(reference, modifier)
     }
 }
 
@@ -315,18 +318,36 @@ private fun ChangeText(
 }
 
 /**
- * A change line still waiting for the comparison period or the baseline: a grey pill as tall as
- * the line, so the line fills in without moving the card (docs/ux-empty-states.md section 2).
+ * A change line against [reference] still waiting for the comparison period or the baseline: as
+ * tall as a typical change line laid out (invisibly) at this width, which wraps in a narrow totals
+ * tile, with a grey pill on its first line, so the line fills in without moving the card
+ * (docs/ux-empty-states.md section 2).
  */
 @Composable
-internal fun ChangeLinePlaceholder(modifier: Modifier = Modifier) {
-    SkeletonLine(
-        MaterialTheme.colorScheme.surfaceContainerHighest,
-        MaterialTheme.typography.labelLarge,
-        CHANGE_PLACEHOLDER_WIDTH,
+internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelLarge.tabularNumbers()
+    val word = stringResource(R.string.trends_change_higher, stringResource(reference.nounRes()))
+    // The same row as ChangeIndicator: a 16 dp icon slot, then the text.
+    Row(
         modifier,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+    ) {
+        Spacer(Modifier.size(16.dp))
+        Box {
+            val sample = "${signedPercent(SAMPLE_PERCENT)} · $word"
+            Text(sample, style = style, color = Color.Transparent)
+            SkeletonLine(
+                MaterialTheme.colorScheme.surfaceContainerHighest,
+                style,
+                CHANGE_PLACEHOLDER_WIDTH,
+            )
+        }
+    }
 }
+
+/** The change of the placeholder's invisible sample line ("+10% · Higher than last week"). */
+private const val SAMPLE_PERCENT = 10.0
 
 private val CHANGE_PLACEHOLDER_WIDTH = 160.dp
 
