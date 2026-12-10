@@ -148,6 +148,9 @@ class MetricDetailViewModel(
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
+
+    /** Weight: the backwards search for the hero, apart from the history load. */
+    private var searchJob: Job? = null
     private var dayJob: Job? = null
 
     /** Fetch time of each loaded chunk's / sample's live data (null = final). */
@@ -253,10 +256,11 @@ class MetricDetailViewModel(
         val chunks = allChunks.filter { refresh || it !in loadedChunks }
         // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero.
         val searchEnd = allChunks.minOfOrNull { it.start }?.let { WeighInSearch.endBefore(it) }
-        if (chunks.isEmpty() && !needsWeighInSearch(searchEnd, refresh)) {
+        if (chunks.isEmpty()) {
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
+            searchOlderWeighIn(searchEnd, refresh)
             return
         }
         if (quiet) {
@@ -290,8 +294,9 @@ class MetricDetailViewModel(
                         lastError = e
                     }
                 }
-                if (failed == 0) searchOlderWeighIn(searchEnd, refresh)
                 _state.update { finished(it, quiet, failed, lastError) }
+                // After the history is shown: only the hero waits for the search.
+                if (failed == 0) searchOlderWeighIn(searchEnd, refresh)
             } finally {
                 if (quiet) setQuiet(history = false)
             }
@@ -310,20 +315,25 @@ class MetricDetailViewModel(
 
     /**
      * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so an
-     * older latest weigh-in comes from the same [WeighInSearch] as the Snapshot card. A failure
-     * leaves the hero's gap; the next load tries again.
+     * older latest weigh-in comes from the same [WeighInSearch] as the Snapshot card, in its own
+     * job: the chart, the range's numbers and the refresh indicator never wait for it, only the
+     * hero updates when it answers. Its blocks are settled, so even a [refresh] reads them from the
+     * cache. A failure leaves the hero's gap; the next load tries again.
      */
-    private suspend fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
+    private fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
         if (end == null || !needsWeighInSearch(end, refresh)) return
-        when (val found = WeighInSearch(repository).latestUpTo(end, refresh)) {
-            is WeighInLookup.Found -> {
-                searchedEnds += end
-                _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            when (val found = WeighInSearch(repository).latestUpTo(end)) {
+                is WeighInLookup.Found -> {
+                    searchedEnds += end
+                    _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
+                }
+
+                is WeighInLookup.NoneSince -> searchedEnds += end
+
+                is WeighInLookup.Failed -> Unit
             }
-
-            is WeighInLookup.NoneSince -> searchedEnds += end
-
-            is WeighInLookup.Failed -> Unit
         }
     }
 

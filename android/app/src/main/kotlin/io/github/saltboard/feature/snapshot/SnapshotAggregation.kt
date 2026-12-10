@@ -476,7 +476,7 @@ object SnapshotAggregation {
         if (LatestWeighIn.of(loaded, today) != null) return weight(window, loaded, today)
         return when (val older = load.older) {
             is WeighInLookup.Found -> weight(window, loaded.copy(previous = older.weighIn), today)
-            is WeighInLookup.NoneSince -> emptyCard(WeightState.None(older.since))
+            is WeighInLookup.NoneSince -> emptyCard(WeightState.None)
             is WeighInLookup.Failed -> emptyCard(WeightState.Failed)
             null -> emptyCard(WeightState.Loading)
         }

@@ -39,6 +39,7 @@ import okio.ForwardingSource
 import okio.buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -322,8 +323,8 @@ class DefaultGarminRepositoryTest {
 
     @Test
     fun weightHistoryKeepsThePreviousWeighInWhenTheOldestPartIsEmpty() = runBlocking {
-        // Regression (#46): the oldest bucket answered 204 or named no previousDateWeight, so the
-        // latest weigh-in of any age was lost and the Snapshot said "No weigh-ins yet".
+        // Regression (#46): an oldest part that answers 204 or names no previousDateWeight keeps
+        // the previous weigh-in of a newer part.
         val range = DateRange(LocalDate.parse("2026-10-20"), LocalDate.parse("2026-11-20"))
         val parts = DefaultGarminRepository.requestRanges(
             range,
@@ -414,6 +415,43 @@ class DefaultGarminRepositoryTest {
         val none = WeighInSearch(empty).latestUpTo(end)
         assertEquals(WeighInLookup.NoneSince(blocks.last().start), none)
         assertEquals(WeighInSearch.MAX_BLOCKS, requests.size)
+        // Every block is settled, the 404 one too: a second search asks nothing.
+        requests.clear()
+        assertEquals(none, WeighInSearch(empty).latestUpTo(end))
+        assertEquals(0, requests.size)
+        // The Snapshot's Weight card is then answered from the cache alone.
+        val snapshot = SnapshotRepository(empty) { today }
+        snapshot.weight(SnapshotWindow.MONTHS)
+        val cached = snapshot.cachedWeight(SnapshotWindow.MONTHS)
+        assertNotNull(cached)
+        assertEquals(none, cached!!.older)
+        // A pull-to-refresh asks the recent days again, never a settled block.
+        requests.clear()
+        snapshot.weight(SnapshotWindow.MONTHS, refresh = true)
+        val blockPaths = blocks.map { "/${it.start}/${it.endInclusive}" }
+        assertTrue(requests.isNotEmpty())
+        assertTrue(paths.none { path -> blockPaths.any { it in path } })
+    }
+
+    @Test
+    fun movedNewestSearchBlocksArePrunedAndBlocksInUseAreNot() = runBlocking {
+        val repo = repository { Answer(body = """{"dailyWeightSummaries":[]}""") }
+        val snapshot = SnapshotRepository(repo) { today }
+        SnapshotWindow.entries.forEach { snapshot.weight(it) }
+        val inUse = SnapshotWindow.entries.flatMap { window ->
+            WeighInSearch.blocks(SnapshotRequests.weighInSearchEnd(window, today))
+        }.map { "${DefaultGarminRepository.WEIGHT_BLOCK}/${it.start}/${it.endInclusive}" }
+        val leftovers = repo.leftoverKeys()
+        assertTrue(leftovers.none { it in inUse })
+        // 28 days ago the newest Months block was cut a bucket earlier: that key is pruned.
+        val earlier = SnapshotRequests.weighInSearchEnd(SnapshotWindow.MONTHS, today.minusDays(28))
+        val moved = WeighInSearch.blocks(earlier, maxBlocks = 1).single()
+        if (moved.dayCount < WeighInSearch.BLOCK_DAYS) {
+            val key = "${DefaultGarminRepository.WEIGHT_BLOCK}/${moved.start}/${moved.endInclusive}"
+            assertTrue(key in WeighInSearch.leftoverBlockKeys(today))
+            assertTrue(key in leftovers)
+        }
+        assertTrue(WeighInSearch.leftoverBlockKeys(today).all { it.startsWith("weight/block/") })
     }
 
     /** Snapshot tab cost (ux-snapshot-tab.md §1.5, §1 S2), counted at the HTTP level. */
@@ -432,10 +470,9 @@ class DefaultGarminRepositoryTest {
 
         // Cold Months: recent 30 + baseline 90 days in 28-day buckets (+ the live tail).
         snapshot.firstPaint(SnapshotWindow.MONTHS)
-        val cold = requests.size
-        assertTrue("cold Months first paint: $cold", cold <= COLD_MONTHS_BUDGET)
         // The Weight card loads on its own, outside the first paint.
         assertEquals(0, paths.count { "/weight-service/" in it })
+        val firstPaint = requests.size
 
         // Its cost: one weight call per bucket part of the same days and, with no weigh-in there,
         // the backwards search's blocks (at most five, here all empty).
@@ -448,6 +485,8 @@ class DefaultGarminRepositoryTest {
         )
         assertTrue(weight.older is WeighInLookup.NoneSince)
         assertEquals(weightParts.size + WeighInSearch.MAX_BLOCKS, requests.size)
+        val cold = firstPaint + requests.size
+        assertTrue("cold Months with the Weight card: $cold", cold <= COLD_MONTHS_BUDGET)
 
         // The back-fill to 12 months, once.
         requests.clear()
@@ -692,12 +731,12 @@ class DefaultGarminRepositoryTest {
         const val USER_AGENT = "Saltboard-test"
 
         /**
-         * Cold Months first paint: 3 sources × 6 bucket calls (120 days in 28-day buckets + the
-         * live tail), HRV 4, fitness age 2; the Weight card's own load adds its 6 calls and at most
-         * WeighInSearch.MAX_BLOCKS. After Today's month warm-up it is ≈ 8
-         * (snapshotAfterTheMonthWarmUp).
+         * Cold Months open: the first paint, 3 sources × 6 bucket calls (120 days in 28-day
+         * buckets + the live tail), HRV 4, fitness age 2, plus the Weight card's own load, 6 bucket
+         * calls and at most WeighInSearch.MAX_BLOCKS search blocks: 35. After Today's month
+         * warm-up the first paint is ≈ 8 (snapshotAfterTheMonthWarmUp).
          */
-        const val COLD_MONTHS_BUDGET = 30
+        const val COLD_MONTHS_BUDGET = 35
 
         /** The 12-month back-fill: about 9 chunks × 5 sources, once per install. */
         const val BACKFILL_BUDGET = 45

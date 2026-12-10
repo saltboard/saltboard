@@ -62,7 +62,9 @@
     <string name="snapshot_ago_today">今日</string>
     <string name="snapshot_weight_higher_on">%2$s より %1$s 多い</string>
     <string name="snapshot_weight_lower_on">%2$s より %1$s 少ない</string>
-    <string name="snapshot_weight_none_since">%1$s 以降、体重の記録はありません</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="other">過去 %1$d 年間、体重の記録はありません</item>
+    </plurals>
     <string name="snapshot_weight_failed">体重の記録を読み込めませんでした</string>
     <string name="snapshot_weight_hint_button">Garmin Connect で体重を記録</string>
     <string name="snapshot_weight_hint_text">Garmin Connect: 健康統計 › 体重</string>

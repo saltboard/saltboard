@@ -404,17 +404,13 @@ class DefaultGarminRepository(
     override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
         val clipped = block.clipTo(today()) ?: return emptyList()
         require(clipped.dayCount <= GarminLimits.WEIGHT_DAYS) { "Range too long for weight" }
-        // Settled blocks are cached forever (Freshness.Days); 404 = no weigh-ins in the block.
-        val response = try {
-            executor.get(
-                "$WEIGHT_BLOCK/${clipped.start}/${clipped.endInclusive}",
-                maxAge(clipped.endInclusive),
-                refresh,
-                WeightRange.serializer(),
-            ) { api.weightRange(clipped.start, clipped.endInclusive) }
-        } catch (ignored: GarminException.NotFound) {
-            null
-        }
+        // Settled blocks are cached forever (Freshness.Days); a 404 is cached as an empty block.
+        val response = executor.getOrEmpty(
+            "$WEIGHT_BLOCK/${clipped.start}/${clipped.endInclusive}",
+            maxAge(clipped.endInclusive),
+            refresh,
+            WeightRange.serializer(),
+        ) { api.weightRange(clipped.start, clipped.endInclusive) }
         return response?.entries().orEmpty()
             .filter { entry -> entry.localDate?.let { it in clipped } ?: true }
     }
@@ -566,8 +562,12 @@ class DefaultGarminRepository(
 
     override suspend fun clearCache() = cache.clear()
 
-    /** [leftoverKeys] for today: what the cache janitor drops at app start. */
-    fun leftoverKeys(): List<String> = leftoverKeys(today())
+    /**
+     * [leftoverKeys] for today and the weigh-in search's moved newest blocks
+     * ([WeighInSearch.leftoverBlockKeys]): what the cache janitor drops at app start.
+     */
+    fun leftoverKeys(): List<String> =
+        leftoverKeys(today()) + WeighInSearch.leftoverBlockKeys(today())
 
     // ---------------------------------------------------------------- freshness
 

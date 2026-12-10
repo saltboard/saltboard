@@ -62,7 +62,11 @@
     <string name="snapshot_ago_today">aujourd\'hui</string>
     <string name="snapshot_weight_higher_on">%1$s de plus que le %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s de moins que le %2$s</string>
-    <string name="snapshot_weight_none_since">Aucune pesée depuis le %1$s</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="one">Aucune pesée au cours de la dernière %1$d année</item>
+        <item quantity="many">Aucune pesée au cours des %1$d dernières années</item>
+        <item quantity="other">Aucune pesée au cours des %1$d dernières années</item>
+    </plurals>
     <string name="snapshot_weight_failed">Impossible de charger les pesées</string>
     <string name="snapshot_weight_hint_button">Ajouter une pesée dans Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Dans Garmin Connect : Statistiques de santé › Poids.</string>

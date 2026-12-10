@@ -62,7 +62,9 @@
     <string name="snapshot_ago_today">今天</string>
     <string name="snapshot_weight_higher_on">比 %2$s 多 %1$s</string>
     <string name="snapshot_weight_lower_on">比 %2$s 少 %1$s</string>
-    <string name="snapshot_weight_none_since">自 %1$s 以來沒有體重紀錄</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="other">過去 %1$d 年內沒有體重紀錄</item>
+    </plurals>
     <string name="snapshot_weight_failed">無法載入體重紀錄</string>
     <string name="snapshot_weight_hint_button">在 Garmin Connect 中新增體重</string>
     <string name="snapshot_weight_hint_text">在 Garmin Connect 中：健康統計 › 體重。</string>

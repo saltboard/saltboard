@@ -86,9 +86,24 @@ class SnapshotViewModel(
                 .distinctUntilChanged()
                 .collect { next ->
                     val windowChanged = settings?.first != next.first
+                    val weightShown = next.second && settings?.second == false
                     settings = next
                     _state.update { it.copy(showWeight = next.second) }
-                    if (windowChanged) load(refresh = false) else rebuild()
+                    when {
+                        windowChanged -> load(refresh = false)
+
+                        // "Show weight" turned on: the Weight card loads now, the rest is kept.
+                        weightShown -> {
+                            loadWeight(next.first, refresh = false)
+                            rebuild()
+                        }
+
+                        else -> {
+                            // Turned off: a hidden card costs no request.
+                            if (!next.second) weightJob?.cancel()
+                            rebuild()
+                        }
+                    }
                 }
         }
     }
@@ -114,7 +129,7 @@ class SnapshotViewModel(
     }
 
     private fun load(refresh: Boolean) {
-        val (window, _) = settings ?: return
+        val (window, showWeight) = settings ?: return
         loadJob?.cancel()
         backfillJob?.cancel()
         _state.update {
@@ -125,7 +140,8 @@ class SnapshotViewModel(
                 error = null,
             )
         }
-        loadWeight(window, refresh)
+        // "Show weight" off hides the card everywhere: no weight request, no search.
+        if (showWeight) loadWeight(window, refresh)
         loadJob = viewModelScope.launch {
             // Cache first: a window opened before shows its cards at once instead of a skeleton.
             if (!refresh && dataWindow != window) {

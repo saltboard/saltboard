@@ -4,6 +4,7 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
@@ -36,18 +37,16 @@ class WeighInSearch(private val repository: GarminRepository) {
     /**
      * The latest weigh-in on or before [end], searched block by block, or why there is none. Any
      * failure ends the search ([WeighInLookup.Failed]); a 429 is never retried here. Blocks that
-     * start before [notBefore] are left out (prefetch's history limit).
+     * start before [notBefore] are left out (prefetch's history limit). Every block is settled (it
+     * ends weeks before today), so it always comes from the cache once fetched, also on a
+     * pull-to-refresh: a new weigh-in shows up in the recent days, never in a settled block.
      */
-    suspend fun latestUpTo(
-        end: LocalDate,
-        refresh: Boolean = false,
-        notBefore: LocalDate? = null,
-    ): WeighInLookup {
+    suspend fun latestUpTo(end: LocalDate, notBefore: LocalDate? = null): WeighInLookup {
         var since = end.plusDays(1)
         val searched = blocks(end).takeWhile { notBefore == null || !it.start.isBefore(notBefore) }
         for (block in searched) {
             val entries = try {
-                repository.weighInBlock(block, refresh)
+                repository.weighInBlock(block)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: GarminException) {
@@ -63,8 +62,20 @@ class WeighInSearch(private val repository: GarminRepository) {
         /** Days per block: 13 × 28, inside Garmin's 365-day limit and on 28-day bucket starts. */
         const val BLOCK_DAYS = 364
 
-        /** Blocks searched at most (about five years back). */
+        /**
+         * Blocks searched at most: about one year each, so "No weigh-ins in the last 5 years" when
+         * none of them has one (the search starts weeks before today, so it covers at least that).
+         */
         const val MAX_BLOCKS = 5
+
+        /**
+         * Years with no weigh-in when every block answers empty: [MAX_BLOCKS] blocks of about a
+         * year each, starting weeks before today ("No weigh-ins in the last 5 years").
+         */
+        const val LOOK_BACK_YEARS = MAX_BLOCKS
+
+        /** How many past newest-block ends per Snapshot window [leftoverBlockKeys] looks at. */
+        const val LEFTOVER_LOOKBACK_BUCKETS = 3
 
         /**
          * The blocks up to [end], newest first: epoch-aligned [BLOCK_DAYS]-day blocks, the newest
@@ -93,6 +104,33 @@ class WeighInSearch(private val repository: GarminRepository) {
             val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
             return LocalDate.ofEpochDay(Math.floorDiv(firstDay.toEpochDay(), bucket) * bucket)
                 .minusDays(1)
+        }
+
+        /**
+         * Cache keys of the Snapshot searches' newest blocks that moved on: the newest block is
+         * cut at [SnapshotRequests.weighInSearchEnd], which moves every 28 days, so the cut block
+         * of the [lookbackBuckets] ends before is never asked again (unless it is a whole block,
+         * still searched as an older one). Keys in use today are never listed. Weight detail
+         * searches end on other days; their files are bounded by the cache's size budget.
+         */
+        fun leftoverBlockKeys(
+            today: LocalDate,
+            lookbackBuckets: Int = LEFTOVER_LOOKBACK_BUCKETS,
+        ): List<String> {
+            fun key(block: DateRange) =
+                "${DefaultGarminRepository.WEIGHT_BLOCK}/${block.start}/${block.endInclusive}"
+            val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
+            val ends = SnapshotWindow.entries.map { SnapshotRequests.weighInSearchEnd(it, today) }
+            val inUse = ends.map { key(blocks(it, maxBlocks = 1).single()) }.toSet()
+            val moved = ends.flatMap { end ->
+                (1..lookbackBuckets).map { back ->
+                    blocks(end.minusDays(back * bucket), maxBlocks = 1).single()
+                }
+            }
+            return moved.filter { it.dayCount < BLOCK_DAYS }
+                .map(::key)
+                .filter { it !in inUse }
+                .distinct()
         }
     }
 }

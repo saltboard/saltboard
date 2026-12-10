@@ -159,10 +159,12 @@ sealed interface WeightState {
     data object Loading : WeightState
 
     /**
-     * Every weight request succeeded and the search found no weigh-in back to [since] (the
-     * look-back is bounded, so never "no weigh-ins at all"): "No weigh-ins since ‹date›".
+     * Every weight request succeeded and the backwards search found no weigh-in in its bounded
+     * look-back: "No weigh-ins in the last 5 years"
+     * ([io.github.saltboard.data.repository.WeighInSearch.LOOK_BACK_YEARS]), never "no weigh-ins
+     * at all".
      */
-    data class None(val since: LocalDate) : WeightState
+    data object None : WeightState
 
     /**
      * The weight request failed and nothing is cached: hero `—`, "Couldn't load weigh-ins". Never
@@ -202,7 +204,7 @@ data class WeightCard(
     val composition: CompositionChange? = null,
 ) {
     /** "Add a weigh-in in Garmin Connect": no weigh-in found, or the latest is out of date. */
-    val hint: Boolean get() = state is WeightState.None || state == WeightState.OutOfDate
+    val hint: Boolean get() = state == WeightState.None || state == WeightState.OutOfDate
 
     /** The latest weigh-in is out of date: muted hero and the history icon. */
     val outOfDate: Boolean get() = state == WeightState.OutOfDate

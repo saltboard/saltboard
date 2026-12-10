@@ -20,6 +20,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -80,10 +82,13 @@ class SnapshotViewModelTest {
         weight = kg * 1000,
     )
 
-    private fun TestScope.viewModel(repo: GarminRepository) = SnapshotViewModel(
+    private fun TestScope.viewModel(
+        repo: GarminRepository,
+        showWeight: Flow<Boolean> = flowOf(true),
+    ) = SnapshotViewModel(
         snapshots = SnapshotRepository(repo) { today },
         windowFlow = flowOf(SnapshotWindow.MONTHS),
-        showWeight = flowOf(true),
+        showWeight = showWeight,
         saveWindow = {},
         clock = { today },
         compute = dispatcher,
@@ -137,11 +142,40 @@ class SnapshotViewModelTest {
     }
 
     @Test
-    fun noWeighInBackToTheOldestBlockIsNoneSince() = runTest(dispatcher) {
+    fun aWeightRequestThatNeverAnswersHoldsOnlyTheWeightCard() = runTest(dispatcher) {
+        // Nothing cached and the weigh-ins never answer: the other cards are drawn anyway.
+        val repo = GatedRepo()
+        repo.gate = CompletableDeferred()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertFalse(state.isLoading)
+        assertNotNull(state.model!!.fitness)
+        assertEquals(WeightState.Loading, state.model!!.weight!!.state)
+        vm.finish()
+    }
+
+    @Test
+    fun noWeightRequestWhileShowWeightIsOff() = runTest(dispatcher) {
+        val fake = FakeGarminRepository()
+        val show = MutableStateFlow(false)
+        val vm = viewModel(fake, show)
+        advanceUntilIdle()
+        assertNull(vm.state.value.model!!.weight)
+        assertTrue(fake.network.none { it.startsWith("weight/") })
+        // Turned on: the Weight card loads now.
+        show.value = true
+        advanceUntilIdle()
+        assertTrue(fake.network.any { it.startsWith("weight/") })
+        assertEquals(WeightState.None, vm.state.value.model!!.weight!!.state)
+        vm.finish()
+    }
+
+    @Test
+    fun noWeighInInTheLookBackIsNone() = runTest(dispatcher) {
         val vm = viewModel(FakeGarminRepository())
         advanceUntilIdle()
-        val state = vm.state.value.model!!.weight!!.state
-        assertTrue(state is WeightState.None)
+        assertEquals(WeightState.None, vm.state.value.model!!.weight!!.state)
         vm.finish()
     }
 

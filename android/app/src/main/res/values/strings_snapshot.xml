@@ -63,7 +63,10 @@
     <string name="snapshot_ago_today">today</string>
     <string name="snapshot_weight_higher_on">%1$s higher than on %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s lower than on %2$s</string>
-    <string name="snapshot_weight_none_since">No weigh-ins since %1$s</string>
+    <plurals name="snapshot_weight_none_years">
+        <item quantity="one">No weigh-ins in the last %1$d year</item>
+        <item quantity="other">No weigh-ins in the last %1$d years</item>
+    </plurals>
     <string name="snapshot_weight_failed">Couldn\'t load weigh-ins</string>
     <string name="snapshot_weight_hint_button">Add a weigh-in in Garmin Connect</string>
     <string name="snapshot_weight_hint_text">In Garmin Connect: Health stats › Weight.</string>

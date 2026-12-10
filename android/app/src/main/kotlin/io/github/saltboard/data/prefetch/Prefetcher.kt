@@ -82,6 +82,10 @@ class RepositoryPrefetchTarget(
     private val repository: GarminRepository,
     /** The Snapshot tab's remembered window (DataStore `snapshot_window`). */
     private val snapshotWindow: () -> SnapshotWindow = { SnapshotWindow.MONTHS },
+    /** The app-wide "Show weight" setting: off, the Snapshot's weight parts are not fetched. */
+    private val showWeight: () -> Boolean = { true },
+    /** The rules the [Prefetcher] runs with ([PrefetchRules.historyYears] bounds the search). */
+    private val rules: PrefetchRules = PrefetchRules.App,
     private val today: () -> LocalDate = { LocalDate.now() },
 ) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
@@ -117,8 +121,9 @@ class RepositoryPrefetchTarget(
     }
 
     /**
-     * The Snapshot first paint of the remembered window, one part per call, and the Weight card's
-     * backwards search (≤ [WeighInSearch.MAX_BLOCKS] calls, once: settled blocks stay cached).
+     * The Snapshot first paint of the remembered window, one part per call, and, while "Show
+     * weight" is on, the Weight card's weigh-ins and backwards search (within
+     * [PrefetchRules.historyYears], once: settled blocks stay cached).
      */
     private fun snapshotParts(item: PrefetchItem): List<PrefetchPart> {
         val window = snapshotWindow()
@@ -126,27 +131,41 @@ class RepositoryPrefetchTarget(
         val span = SnapshotRequests.firstPaint(window, day)
         val hrv = SnapshotRequests.firstPaintHrv(window, day)
         val w = window.name
+        val weight = if (showWeight()) weightParts(item, window, day) else emptyList()
         return listOf(
             PrefetchPart(item, "snapshot/$w/sleep") { repository.sleepSummaries(span) },
             PrefetchPart(item, "snapshot/$w/hrv") { repository.hrvSummaries(hrv) },
             PrefetchPart(item, "snapshot/$w/maxmet") { repository.maxMetrics(span) },
             PrefetchPart(item, "snapshot/$w/days") { repository.dailySummaries(span) },
+        ) + SnapshotRequests.fitnessDays(window, day).map { d ->
+            PrefetchPart(item, "snapshot/$w/fitnessage/$d") { repository.fitnessAge(d) }
+        } + weight
+    }
+
+    /**
+     * The Snapshot Weight card's own load: the span's weigh-ins and, only when they have none
+     * (the cached span tells, no extra call), the backwards search within
+     * [PrefetchRules.historyYears]. A failed search stops prefetch like any other failed part.
+     */
+    private fun weightParts(
+        item: PrefetchItem,
+        window: SnapshotWindow,
+        day: LocalDate,
+    ): List<PrefetchPart> {
+        val span = SnapshotRequests.firstPaint(window, day)
+        val w = window.name
+        return listOf(
             PrefetchPart(item, "snapshot/$w/weight") { repository.weightHistory(span) },
-            // The Weight card's backwards search, only when the span has no weigh-in (cached
-            // span, so no extra call to find out), within the history limit; a failure stops
-            // prefetch like any other part.
             PrefetchPart(item, "snapshot/$w/weigh-in-search") {
                 if (LatestWeighIn.of(repository.weightHistory(span), day) == null) {
                     val found = WeighInSearch(repository).latestUpTo(
                         SnapshotRequests.weighInSearchEnd(window, day),
-                        notBefore = day.minusYears(PrefetchRules.App.historyYears),
+                        notBefore = day.minusYears(rules.historyYears),
                     )
                     if (found is WeighInLookup.Failed) throw found.error
                 }
             },
-        ) + SnapshotRequests.fitnessDays(window, day).map { d ->
-            PrefetchPart(item, "snapshot/$w/fitnessage/$d") { repository.fitnessAge(d) }
-        }
+        )
     }
 
     private fun periodExtras(item: PrefetchItem.Period): List<PrefetchPart> {

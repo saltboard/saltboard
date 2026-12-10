@@ -67,6 +67,7 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.vibe.MetricIcon
 import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -875,11 +876,12 @@ private fun weightLines(
     val latest = card.latest
     val state = card.state
     when {
-        state is WeightState.None -> add(
+        state == WeightState.None -> add(
             TileLine(
-                stringResource(
-                    R.string.snapshot_weight_none_since,
-                    Format.weighInDate(state.since, today),
+                pluralStringResource(
+                    R.plurals.snapshot_weight_none_years,
+                    WeighInSearch.LOOK_BACK_YEARS,
+                    WeighInSearch.LOOK_BACK_YEARS,
                 ),
             ),
         )
@@ -898,7 +900,7 @@ private fun weightLines(
         )
     }
     when (state) {
-        WeightState.Loading, is WeightState.None, WeightState.Failed, WeightState.OutOfDate -> Unit
+        WeightState.Loading, WeightState.None, WeightState.Failed, WeightState.OutOfDate -> Unit
 
         is WeightState.PreviousOnly -> state.previous?.let { prev ->
             val delta = latest!!.kg - prev.kg

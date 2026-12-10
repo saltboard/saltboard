@@ -152,7 +152,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
-  key today's requests use); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
+  key today's requests use; plus the Snapshot weigh-in search's moved newest blocks,
+  `WeighInSearch.leftoverBlockKeys`); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
   `garmin-cache/fit-runs/` (parsed FIT extras) above 16 MiB down to 12 MiB, oldest stored first, and deletes
   temp files (`*.tmp`) older than an hour; (3) empties `cacheDir/share/`. The policy is pure
   (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting a settled day only costs one
@@ -238,7 +239,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
 | `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
 | `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Snapshot Weight card, Weight detail hero). `previousDateWeight` reaches only ~31 days before the range |
-| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…`, settled blocks cached forever; 404 = empty) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end)` (364-day blocks, newest first, ≤ 5, stops at the first hit or failure): `WeighInLookup.Found` / `NoneSince(date)` / `Failed` |
+| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh; the moved newest-block keys are cache-janitor leftovers, `WeighInSearch.leftoverBlockKeys`) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end)` (364-day blocks, newest first, ≤ 5, stops at the first hit or failure): `WeighInLookup.Found` / `NoneSince(date)` / `Failed` |
 | `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
