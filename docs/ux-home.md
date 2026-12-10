@@ -284,12 +284,11 @@ later, so Today briefly shows a new run with the steps from before it.
 
 | State | What shows | Mockup |
 |---|---|---|
-| First load, no cache | A skeleton **in the final layout**: three ring *tracks* in their hues with no progress dot (a 0-length arc draws nothing), grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity row. No layout shift when data arrives. | `home-loading-light.png` |
+| First load, no cache | Each card shows its own skeleton **in its final layout** until its own data arrives, then fills in on its own (`ux-empty-states.md` §2): three ring *tracks* in their hues with no progress dot (a 0-length arc draws nothing), grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity row. No layout shift when a card arrives. | `home-loading-light.png` |
 | Refreshing cached data | The surf-wave bar under the top bar (as now). Numbers do not count up again. | — |
 | Today, sleep not synced yet (morning) | The sleep slot shows an **outlined** card: "Last night isn't in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh." plus an `OutlinedButton` **Open Garmin Connect ↗** (launches `com.garmin.android.apps.connectmobile`, or its Play Store page when it is not installed). Shown only for **today** before noon, when `dailySleep` has no data. Later in the day, or on past days, the card hides. | `home-morning-dark.png` |
 | A ring value missing | The ring keeps its track; the centre shows the icon and "No data" (`labelSmall`). The row keeps three columns so that the composition does not jump. | — |
-| A section failed | An inline `FailedCard` with the section title + Retry in the same slot (as now). | — |
-| All failed / no data for the day / offline | As now (full-screen message; offline banner + cache). | — |
+| A section failed | An inline `FailedCard` with the section title + Retry in the same slot; the other cards stay. | — |
 
 ## 8. Colour, light and dark
 

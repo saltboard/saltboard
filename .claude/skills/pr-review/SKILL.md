@@ -52,7 +52,10 @@ Mark each line OK / finding / n.a. in the report.
   refresh in the background without blanking; they define their prefetch neighbours in `PrefetchRules` (or
   the PR says why there are none); 429 cooldown, budgets, metered networks and battery saver are respected;
   no network or disk I/O on the main thread; no redundant fetches (deduplicated against the cache and
-  in-flight requests); a unit test covers the new prefetch/caching policy.
+  in-flight requests); a unit test covers the new prefetch/caching policy. Every card loads, refreshes and
+  fails on its own (`android/docs/architecture.md` §3 "Per-card loading"): no `await` of all parts before the
+  first render, no screen-wide skeleton once any card has data, and a unit test shows that a part that never
+  returns leaves the other cards rendered.
 - **Tests**: new logic has unit tests; a fix has a regression test; fixtures synthetic; tests deterministic
   (no real clock, time zone or locale assumptions); CI green.
 - **Style and lint**: Spotless, Android Lint, detekt, actionlint, yamllint, markdownlint green; no new

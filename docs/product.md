@@ -53,7 +53,8 @@ on top with a back arrow. Login is a separate graph, shown when no key is stored
 - **Date navigation:** Today, Week and Month have a pinned period top bar and a horizontal swipe (pager), 3 years
   back; "Next" is disabled for the current period; tapping the title opens a picker (`ux-period-navigation.md`).
 - **Weeks** run Monday–Sunday (ISO) and months are calendar months, both by local `calendarDate`.
-- **Loading:** the cache shows at once, or skeleton cards if there is none. A thin progress bar
+- **Loading:** card by card: each card shows its cache at once, or its own skeleton if there is none, and fills in
+  when its own data arrives; a slow or failed request never holds back the other cards. A thin progress bar
   under the header marks a running refresh.
 - **Pull-to-refresh** refetches the visible period on every screen.
 - **Empty:** cards without data are hidden; a day or period with nothing synced yet shows zeros plus a hint, never an

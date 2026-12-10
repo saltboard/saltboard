@@ -162,6 +162,11 @@ first, one request at a time, stops on 429, 90 days only on metered networks / B
 says "90 days"); settled chunks cached forever. `PrefetchRules`: one low-priority item after current/previous month
 = the first-paint set of the **remembered** window; never the back-fill.
 
+Each card renders as soon as its own sources arrive (Fitness: VO2max, fitness age; Sleep: sleep; Recovery: HRV,
+daily summaries; Weight: weigh-ins), with a skeleton of its final height until then, and fails on its own
+(`android/docs/architecture.md` §3 "Per-card loading"). A window switch keeps the cards whose data is cached and
+shows a skeleton only for the others; the back-fill updates each card on its own.
+
 ### 1.6 Accessibility and i18n
 
 - Each tile/card is one merged TalkBack node with the texts above; sparklines are decorative; the toggle is a

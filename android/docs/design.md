@@ -305,7 +305,7 @@ ACTIVITY DETAIL                     SETTINGS
 
 **States for all tabs:**
 
-- *Loading with no cache:* 3 skeleton cards.
+- *Loading with no cache:* each card shows its own skeleton of its final size (`docs/ux-empty-states.md` §2).
 - *Refreshing:* the surf-wave bar (section 10).
 - *Empty period:* a centered illustration (outline icon, 96 dp), "No data for this period" and a "Go to today" button.
 - *Error:* a snackbar, with cached data kept on screen.
