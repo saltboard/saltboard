@@ -412,7 +412,7 @@ class DefaultGarminRepository(
                 refresh,
                 WeightRange.serializer(),
             ) { api.weightRange(clipped.start, clipped.endInclusive) }
-        } catch (e: GarminException.NotFound) {
+        } catch (ignored: GarminException.NotFound) {
             null
         }
         return response?.entries().orEmpty()
