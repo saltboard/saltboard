@@ -636,7 +636,7 @@ class DefaultGarminRepositoryTest {
     // ------------------------------------------------------------------ snapshots
 
     @Test
-    fun aDaySnapshotKeepsTheOtherPartsWhenOneFails() = runBlocking {
+    fun aFailingDayPartKeepsTheOtherParts() = runBlocking {
         val repo = repository { request ->
             when {
                 request.url.encodedPath.startsWith("/hrv-service/") -> Answer(code = 500, body = "")
@@ -647,12 +647,18 @@ class DefaultGarminRepositoryTest {
                 else -> Answer()
             }
         }
-        val day = repo.day(today)
-        assertEquals(42, day.summary.valueOrNull?.totalSteps)
-        assertTrue(day.hrv.errorOrNull is GarminException.Http)
-        assertEquals(1, day.errors.size)
-        assertNull(day.loginError)
-        assertEquals(emptyList<Any>(), day.activities.valueOrNull)
+        // Each part of the day is its own request (DayCalls), loaded on its own.
+        val summary = loadPart { DayCalls.summary.load(repo, today) }
+        val hrv = loadPart { DayCalls.hrv.load(repo, today) }
+        val activities = loadPart { DayCalls.activities.load(repo, today) }
+        val others = DayCalls.day
+            .filter { it !in listOf(DayCalls.summary, DayCalls.hrv, DayCalls.activities) }
+            .map { call -> loadPart { call.load(repo, today) } }
+        assertEquals(42, summary.valueOrNull?.totalSteps)
+        assertTrue(hrv.errorOrNull is GarminException.Http)
+        assertFalse(hrv.errorOrNull?.requiresLogin == true)
+        assertEquals(emptyList<Any>(), activities.valueOrNull)
+        assertTrue(others.none { it is Part.Failed })
         assertEquals(7, requests.size)
     }
 

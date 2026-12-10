@@ -15,7 +15,6 @@ import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepNeed
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -35,7 +34,7 @@ class TodayModelTest {
         sleep: Part<DailySleep?> = Part.Loaded(null),
         activities: Part<List<ActivityListItem>> = Part.Loaded(emptyList()),
         weighIns: Part<List<io.github.saltboard.data.model.WeightEntry>> = Part.Loaded(emptyList()),
-    ) = DaySnapshot(
+    ) = TodayParts(
         date = date,
         summary = summary,
         sleep = sleep,

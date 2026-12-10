@@ -6,7 +6,6 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
@@ -52,19 +51,6 @@ class TodayViewModelNavigationTest {
             if (failing) throw GarminException.Network(IOException("offline"))
             return fake.dailySummary(date, refresh)
         }
-
-        override suspend fun day(date: LocalDate, refresh: Boolean) =
-            fake.day(date, refresh).let { snapshot ->
-                if (failing) {
-                    snapshot.copy(
-                        summary = Part.Failed(
-                            GarminException.Network(IOException("offline")),
-                        ),
-                    )
-                } else {
-                    snapshot
-                }
-            }
     }
 
     private var now = today

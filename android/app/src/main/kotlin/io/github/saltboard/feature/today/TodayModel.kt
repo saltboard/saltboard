@@ -13,7 +13,6 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.DaySnapshot
 import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek
 import java.time.Instant
@@ -26,12 +25,22 @@ import java.time.temporal.TemporalAdjusters
 import kotlin.math.roundToInt
 
 /*
- * Display models of the Today screen, built from a DaySnapshot (+ 28 days of context for baselines
- * and insights). Pure Kotlin: composables only render these. Unit-tested in TodayModelTest.
+ * Display models of the Today screen, built from the parts of a day that have arrived (+ 28 days of
+ * context for baselines and insights). Pure Kotlin: composables only render these. Unit-tested in
+ * TodayModelTest.
  */
 
-/** One card of the screen: hidden (no data), failed (show inline retry) or shown. */
+/**
+ * One card of the screen: loading, hidden (no data), failed (show inline retry) or shown
+ * (android/docs/architecture.md section 3 "Per-card loading").
+ */
 sealed interface Section<out T> {
+    /**
+     * A part the card reads has not arrived yet: above the fold the card's own skeleton, below
+     * the fold nothing until it loads.
+     */
+    data object Loading : Section<Nothing>
+
     data object Hidden : Section<Nothing>
     data class Failed(val error: GarminException) : Section<Nothing>
     data class Shown<T>(val value: T) : Section<T>
@@ -194,8 +203,10 @@ data class WeightModel(
 
 /**
  * Everything Today shows for one day. The hero and the vitals row are always there
- * (docs/ux-empty-states.md section 1: never an empty screen); the other cards are [Section]s. The
- * last four properties feed [DayDataState.classify].
+ * (docs/ux-empty-states.md section 1: never an empty screen); the other cards are [Section]s. A
+ * card is loading until every part it reads has arrived ([TodayModelBuilder.build]).
+ * [sleepMissing], [summaryError], [hasWellness], [contextHasWellness] and [hintReady] feed
+ * [DayDataState.classify].
  */
 data class TodayModel(
     val date: LocalDate,
@@ -222,6 +233,15 @@ data class TodayModel(
      * (ux-activity-summaries.md 2).
      */
     val activityTotals: ActivityTotals? = null,
+    /** The hero's parts are still loading: it shows its own skeleton in its final size. */
+    val heroLoading: Boolean = false,
+    /** The vitals row's parts are still loading: it shows its own skeleton. */
+    val vitalsLoading: Boolean = false,
+    /**
+     * Summary, sleep, context and activities have settled, so the hint card can be decided
+     * (docs/ux-empty-states.md section 3): a late part never flashes a wrong hint.
+     */
+    val hintReady: Boolean = true,
 ) {
     /** Garmin has a night of sleep for the day. */
     val hasSleep: Boolean get() = sleep is Section.Shown
@@ -237,13 +257,21 @@ object TodayModelBuilder {
     /** HR samples further apart than this break the line (watch off the wrist). */
     const val HR_GAP_HOURS = 0.25
 
-    fun build(
-        snapshot: DaySnapshot,
-        context: TodayContext?,
-        zone: ZoneId = ZoneId.systemDefault(),
-    ): TodayModel {
-        val date = snapshot.date
-        val summary = snapshot.summary.valueOrNull
+    /**
+     * The model of the day from the [parts] that have arrived. A card is [Section.Loading] (the
+     * hero and the vitals row: their loading flag) until every part it reads has settled, so it
+     * never shows a half-built value: hero = summary, Body Battery, context, and on a day without
+     * watch data also the parts of the hint ([TodayModel.hintReady]: its calories caption and
+     * zero sentences follow the day's state); sleep = sleep, context; vitals = summary, HRV,
+     * heart rate, context; heart rate = heart rate, summary; Body Battery & stress = summary, Body
+     * Battery, context; more vitals = summary; activities and weight = their own part. Insights
+     * wait for summary, sleep, HRV, heart rate, activities and context.
+     */
+    fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel {
+        val date = parts.date
+        val summaryPart = parts.summary
+        val summary = summaryPart?.valueOrNull
+        val context = parts.context?.valueOrNull
         val v2ByDate = context?.days.orEmpty().mapNotNull { d ->
             d.calendarDate?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.to(d) }
         }.toMap()
@@ -323,13 +351,13 @@ object TodayModelBuilder {
             val day = summary?.intensityMinutes ?: v2(date)?.intensityMinutes?.total
             when {
                 day != null -> earlier + day
-                snapshot.summary is Part.Loaded -> earlier
+                summaryPart is Part.Loaded -> earlier
                 else -> null
             }
         }
         // Counters are 0 once Garmin answered for the day, null (shown as "—") only when it did
         // not.
-        val loaded = snapshot.summary is Part.Loaded
+        val loaded = summaryPart is Part.Loaded
         val latestGoal = (1..Baselines.WINDOW_DAYS).firstNotNullOfOrNull { back ->
             v2(date.minusDays(back.toLong()))?.movement?.steps?.goal?.roundToInt()?.positiveOrNull()
         }
@@ -359,15 +387,18 @@ object TodayModelBuilder {
             ) ?: if (loaded) CaloriesModel(0, null, null) else null,
             bodyBatteryHigh =
                 summary?.bodyBatteryHighestValue?.nonNegativeOrNull()
-                    ?: snapshot.bodyBattery.valueOrNull?.highest,
+                    ?: parts.bodyBattery?.valueOrNull?.highest,
             bodyBatteryLow =
                 summary?.bodyBatteryLowestValue?.nonNegativeOrNull()
-                    ?: snapshot.bodyBattery.valueOrNull?.lowest,
+                    ?: parts.bodyBattery?.valueOrNull?.lowest,
         )
 
         // ---- sleep
-        val sleepNight = snapshot.sleep.valueOrNull?.takeIf { it.hasData }
-        val sleep: Section<SleepModel> = when (val part = snapshot.sleep) {
+        val sleepNight = parts.sleep?.valueOrNull?.takeIf { it.hasData }
+        val sleepPart = parts.sleep.takeIf { parts.settled(DayPart.Context) }
+        val sleep: Section<SleepModel> = when (val part = sleepPart) {
+            null -> Section.Loading
+
             is Part.Failed -> Section.Failed(part.error)
 
             is Part.Loaded -> sleepNight?.let { n ->
@@ -397,7 +428,7 @@ object TodayModelBuilder {
         }
 
         // ---- vitals, Body Battery and stress, more vitals
-        val hrvSummary = snapshot.hrv.valueOrNull?.hrvSummary
+        val hrvSummary = parts.hrv?.valueOrNull?.hrvSummary
         val hrvTile = hrvSummary?.takeIf { it.lastNightAvg != null || it.weeklyAvg != null }?.let {
             HrvTile(
                 it.lastNightAvg,
@@ -409,7 +440,7 @@ object TodayModelBuilder {
                 it.baseline?.balancedUpper,
             )
         }
-        val bbDay = snapshot.bodyBattery.valueOrNull
+        val bbDay = parts.bodyBattery?.valueOrNull
         val bbHigh = summary?.bodyBatteryHighestValue?.nonNegativeOrNull() ?: bbDay?.highest
         val bbLow = summary?.bodyBatteryLowestValue?.nonNegativeOrNull() ?: bbDay?.lowest
         val bbTile = if (bbHigh == null && bbLow == null) {
@@ -442,7 +473,7 @@ object TodayModelBuilder {
         }
         val rhr =
             summary?.restingHeartRate?.positiveOrNull()
-                ?: snapshot.heartRate.valueOrNull?.restingHeartRate?.positiveOrNull()
+                ?: parts.heartRate?.valueOrNull?.restingHeartRate?.positiveOrNull()
         val vitalsModel = VitalsModel(
             restingHr = rhr,
             restingHrTrend = Trends.compare(
@@ -455,18 +486,17 @@ object TodayModelBuilder {
             hrv = hrvTile,
             stress = stressTile,
         )
-        val vitalsError = listOf(
-            snapshot.summary,
-            snapshot.hrv,
-            snapshot.heartRate,
-        ).firstNotNullOfOrNull {
-            it.errorOrNull
+        val vitalsError = listOf(parts.summary, parts.hrv, parts.heartRate).firstNotNullOfOrNull {
+            it?.errorOrNull
         }
         val vitals = vitalsModel.copy(failed = vitalsError != null)
-        val bbStressError = listOf(snapshot.summary, snapshot.bodyBattery).firstNotNullOfOrNull {
-            it.errorOrNull
+        val bbStressError = listOf(parts.summary, parts.bodyBattery).firstNotNullOfOrNull {
+            it?.errorOrNull
         }
         val bodyBatteryStress: Section<BodyBatteryStressModel> = when {
+            !parts.settled(DayPart.Summary, DayPart.BodyBattery, DayPart.Context) ->
+                Section.Loading
+
             bbTile != null || stressTile?.restPercent != null -> Section.Shown(
                 BodyBatteryStressModel(bbTile, stressTile),
             )
@@ -476,12 +506,21 @@ object TodayModelBuilder {
             else -> Section.Hidden
         }
         val spo2 = summary?.averageSpo2?.roundToInt()?.positiveOrNull()
-        val moreVitals: Section<MoreVitalsModel> = spo2?.let {
-            Section.Shown(MoreVitalsModel(it, summary?.lowestSpo2?.positiveOrNull()))
-        } ?: Section.Hidden
+        val moreVitals: Section<MoreVitalsModel> = when {
+            summaryPart == null -> Section.Loading
+
+            spo2 != null -> Section.Shown(
+                MoreVitalsModel(spo2, summary?.lowestSpo2?.positiveOrNull()),
+            )
+
+            else -> Section.Hidden
+        }
 
         // ---- heart rate
-        val heartRate: Section<HeartRateModel> = when (val part = snapshot.heartRate) {
+        val heartRatePart = parts.heartRate.takeIf { parts.settled(DayPart.Summary) }
+        val heartRate: Section<HeartRateModel> = when (val part = heartRatePart) {
+            null -> Section.Loading
+
             is Part.Failed -> Section.Failed(part.error)
 
             is Part.Loaded -> {
@@ -509,8 +548,10 @@ object TodayModelBuilder {
         }
 
         // ---- activities (newest first, like the Activities list; no time = last)
-        val activityItems = snapshot.activities.valueOrNull.orEmpty()
-        val activities: Section<List<ActivityRowModel>> = when (val part = snapshot.activities) {
+        val activityItems = parts.activities?.valueOrNull.orEmpty()
+        val activities: Section<List<ActivityRowModel>> = when (val part = parts.activities) {
+            null -> Section.Loading
+
             is Part.Failed -> Section.Failed(part.error)
 
             is Part.Loaded -> if (activityItems.isEmpty()) {
@@ -525,7 +566,9 @@ object TodayModelBuilder {
         }
 
         // ---- weight
-        val weight: Section<WeightModel> = when (val part = snapshot.weighIns) {
+        val weight: Section<WeightModel> = when (val part = parts.weighIns) {
+            null -> Section.Loading
+
             is Part.Failed -> Section.Failed(part.error)
 
             is Part.Loaded -> {
@@ -551,32 +594,44 @@ object TodayModelBuilder {
         val sleepLast7 =
             (6 downTo 1).mapNotNull { sleepByDate[date.minusDays(it.toLong())]?.sleepTimeSeconds } +
                 listOfNotNull(sleepNight?.sleepTimeSeconds)
-        val insights = TodayInsights.evaluate(
-            InsightInput(
-                date = date,
-                restingHrRecent = listOf(
-                    v2(date.minusDays(2))?.heartRate?.restingValue?.positiveOrNull(),
-                    v2(date.minusDays(1))?.heartRate?.restingValue?.positiveOrNull(),
-                    rhr,
-                ),
-                restingHrBaseline = rhrBaseline,
-                hrvStatus = hrvTile?.status,
-                hrvLastNight = hrvTile?.lastNight,
-                hrvBalancedLow = hrvTile?.balancedLow,
-                sleepSecondsLastNight = sleepNight?.sleepTimeSeconds,
-                sleepSecondsLast7 = if (context == null) emptyList() else sleepLast7,
-                weekIntensityMinutes = weekIntensity,
-                stressRecent = listOf(
-                    v2(date.minusDays(2))?.stress?.avgLevel?.nonNegativeOrNull(),
-                    v2(date.minusDays(1))?.stress?.avgLevel?.nonNegativeOrNull(),
-                    stressAvg,
-                ),
-                stressBaseline = stressBaseline,
-                activities = activityItems.map {
-                    InsightActivity(ActivityGroup.fromTypeKey(it.typeKey), it.startLocalDateTime)
-                },
-            ),
+        // Every hint state but the error ones (decided from the failed summary alone) needs a day
+        // without watch data, so a day with it never waits for the hint (ux-empty-states.md 3).
+        val hintReady =
+            parts.settled(DayPart.Summary, DayPart.Sleep, DayPart.Activities, DayPart.Context)
+        val hasWellness = DayDataState.hasWellnessData(summary)
+        val insightsReady = parts.settled(
+            DayPart.Summary,
+            DayPart.Sleep,
+            DayPart.Hrv,
+            DayPart.HeartRate,
+            DayPart.Activities,
+            DayPart.Context,
         )
+        val insightInput = InsightInput(
+            date = date,
+            restingHrRecent = listOf(
+                v2(date.minusDays(2))?.heartRate?.restingValue?.positiveOrNull(),
+                v2(date.minusDays(1))?.heartRate?.restingValue?.positiveOrNull(),
+                rhr,
+            ),
+            restingHrBaseline = rhrBaseline,
+            hrvStatus = hrvTile?.status,
+            hrvLastNight = hrvTile?.lastNight,
+            hrvBalancedLow = hrvTile?.balancedLow,
+            sleepSecondsLastNight = sleepNight?.sleepTimeSeconds,
+            sleepSecondsLast7 = if (context == null) emptyList() else sleepLast7,
+            weekIntensityMinutes = weekIntensity,
+            stressRecent = listOf(
+                v2(date.minusDays(2))?.stress?.avgLevel?.nonNegativeOrNull(),
+                v2(date.minusDays(1))?.stress?.avgLevel?.nonNegativeOrNull(),
+                stressAvg,
+            ),
+            stressBaseline = stressBaseline,
+            activities = activityItems.map {
+                InsightActivity(ActivityGroup.fromTypeKey(it.typeKey), it.startLocalDateTime)
+            },
+        )
+        val insights = if (insightsReady) TodayInsights.evaluate(insightInput) else emptyList()
 
         return TodayModel(
             date = date,
@@ -589,11 +644,16 @@ object TodayModelBuilder {
             insights = insights,
             bodyBatteryStress = bodyBatteryStress,
             moreVitals = moreVitals,
-            sleepMissing = snapshot.sleep is Part.Loaded && sleepNight == null,
-            summaryError = snapshot.summary.errorOrNull,
-            hasWellness = DayDataState.hasWellnessData(summary),
+            sleepMissing = parts.sleep is Part.Loaded && sleepNight == null,
+            summaryError = summaryPart?.errorOrNull,
+            hasWellness = hasWellness,
             contextHasWellness = context?.days?.any { DayDataState.hasWellnessData(it) },
             activityTotals = activityTotals(activityItems),
+            heroLoading = !parts.settled(DayPart.Summary, DayPart.BodyBattery, DayPart.Context) ||
+                (!hintReady && !hasWellness && summaryPart !is Part.Failed),
+            vitalsLoading =
+                !parts.settled(DayPart.Summary, DayPart.Hrv, DayPart.HeartRate, DayPart.Context),
+            hintReady = hintReady,
         )
     }
 

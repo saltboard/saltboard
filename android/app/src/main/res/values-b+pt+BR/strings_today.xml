@@ -12,6 +12,10 @@
     <string name="today_part_failed">Não foi possível carregar %1$s</string>
     <string name="today_loading">Carregando hoje</string>
     <string name="today_loading_day">Carregando este dia</string>
+    <string name="today_loading_hero">Carregando passos, intensidade e Body Battery</string>
+    <string name="today_loading_sleep">Carregando sono</string>
+    <string name="today_loading_vitals">Carregando FC em repouso, VFC e estresse</string>
+    <string name="today_loading_activities">Carregando atividades</string>
     <string name="today_disclaimer">O Saltboard mostra tendências do seu dispositivo Garmin, não orientação médica. Se não se sentir bem, fale com um médico.</string>
 
     <string name="today_ring_steps">Passos</string>
