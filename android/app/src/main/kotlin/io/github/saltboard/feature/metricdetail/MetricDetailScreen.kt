@@ -241,15 +241,7 @@ private fun LazyListScope.detailContent(
             Box(Modifier.weight(1f)) { Hero(state) }
         }
     }
-    // Weight: the latest weigh-in is out of date and the selected day is today (ux-snapshot-tab.md
-    // §2): the Snapshot's neutral "Add a weigh-in in Garmin Connect", never on a past day.
-    val weighIn = MetricDetailMath.heroWeighIn(state.weighIns, state.date)
-    if (metric == DetailMetric.Weight && state.isToday && weighIn?.outOfDate == true) {
-        item(key = "add-weigh-in") {
-            val context = LocalContext.current
-            AddWeighInHint(onClick = { openGarminConnectApp(context) })
-        }
-    }
+    addWeighInHint(state)
     if (state.dayLoading) {
         item(key = "day-loading") { SkeletonCards() }
     } else {
@@ -319,6 +311,20 @@ private fun LazyListScope.detailContent(
     )
     if (whyEmpty) item(key = "why-empty") { WhyEmptyCard(metric) }
     item(key = "about") { AboutCard(metric) }
+}
+
+/**
+ * Weight: the latest weigh-in is out of date and the selected day is today (ux-snapshot-tab.md
+ * §2): the Snapshot's neutral "Add a weigh-in in Garmin Connect", never on a past day.
+ */
+private fun LazyListScope.addWeighInHint(state: MetricDetailUiState) {
+    if (state.metric != DetailMetric.Weight || !state.isToday) return
+    val weighIn = MetricDetailMath.heroWeighIn(state.weighIns, state.date) ?: return
+    if (!weighIn.outOfDate) return
+    item(key = "add-weigh-in") {
+        val context = LocalContext.current
+        AddWeighInHint(onClick = { openGarminConnectApp(context) })
+    }
 }
 
 /**
@@ -413,14 +419,17 @@ private fun Hero(state: MetricDetailUiState) {
     }
     // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol.
     val spokenUnit = unitSpoken(metric) ?: unitOf(metric)
-    val description = listOfNotNull(
-        stringResource(metric.titleRes()),
-        value?.let { formatValue(metric, it) + (spokenUnit?.let { u -> " $u" } ?: "") }
-            ?: gap
-            ?: stringResource(R.string.metric_no_data_day),
-        *weightLines.toTypedArray(),
-        qualifier,
-    ).joinToString(", ")
+    val spokenValue = if (value != null) {
+        listOfNotNull(formatValue(metric, value), spokenUnit).joinToString(" ")
+    } else {
+        gap ?: stringResource(R.string.metric_no_data_day)
+    }
+    val description = buildList {
+        add(stringResource(metric.titleRes()))
+        add(spokenValue)
+        addAll(weightLines)
+        qualifier?.let { add(it) }
+    }.joinToString(", ")
     Column(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
