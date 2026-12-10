@@ -11,7 +11,7 @@ cache.
 | Stable release (`release.yml`), nightly (`nightly.yml`) and canary (`canary.yml`) | private release key (Actions secrets, environment `release`) | `io.github.saltboard` |
 | Dev build of a PR (`/build` comment: built unsigned by `dev-build.yml`, signed by `dev-build-sign.yml`) | dev key (Actions secrets, environment `dev`) | `io.github.saltboard.dev` ("Saltboard Dev") |
 | Local `gradle assembleDebug` | your machine's debug key | `io.github.saltboard` |
-| Local `gradle assembleDebug -PprBuild=true` | none: unsigned (CI signs it with the dev key) | `io.github.saltboard.dev` |
+| Local `gradle assembleRelease -PprBuild=true` (dev build) or `assembleDebug -PprBuild=true` (debuggable dev build) | none: unsigned (CI signs it with the dev key) | `io.github.saltboard.dev` |
 | Local `gradle assembleRelease` | none: the APK is unsigned unless you set the four variables below | `io.github.saltboard` |
 
 Stable, nightly and canary use the **same key**, so a phone can switch between them without reinstalling (one
@@ -112,12 +112,14 @@ so each dev build installs over the previous one. It is a different key from the
 How the key stays away from PR code:
 
 1. `dev-build-command.yml` accepts `/build` only from repository **admins** and pins the PR head commit.
-2. `dev-build.yml` runs the PR's code with a read-only token and **no secrets**, builds `assembleDebug
-   -PprBuild=true` (no signing config, so the APK is unsigned) and uploads it as the one-day artifact
-   `dev-unsigned-pr<N>-<k>-<sha>`.
+2. `dev-build.yml` runs the PR's code with a read-only token and **no secrets**, builds `assembleRelease
+   -PprBuild=true` (not debuggable; `assembleDebug -PprBuild=true` for `/build debug`) with no signing config, so
+   the APK is unsigned, and uploads it as the one-day artifact `dev-unsigned-pr<N>-<k>-<sha>`. With
+   `-PprBuild=true`, Gradle refuses to configure if any release signing variable is set.
 3. `dev-build-sign.yml` (`workflow_run`, **no checkout**, runs only fixed commands from the default branch)
    checks that the run was started by `/build`, downloads that exact artifact, checks the APK (package
-   `io.github.saltboard.dev`, versionName `…dev.pr<N>.<k>`, not yet signed), aligns it with `zipalign`, signs it
+   `io.github.saltboard.dev`, versionName `…dev.pr<N>.<k>`, not yet signed, debuggable exactly when the run name
+   asks for the debug variant), aligns it with `zipalign`, signs it
    with `apksigner` (v2 + v3; minSdk 31 needs no v1) in the environment **`dev`**, verifies the signature and
    uploads `Saltboard-Dev-<version>.apk` (90 days). A separate job without secrets updates the PR comment.
 
@@ -158,7 +160,8 @@ uninstall "Saltboard Dev" once (it holds only test data). The first dev build af
 certificate SHA-256 in its job summary.
 
 **Local builds** never use the dev key: `gradle assembleDebug` signs with your machine's own debug key
-(`~/.android/debug.keystore`), and `-PprBuild=true` builds come out unsigned.
+(`~/.android/debug.keystore`), and `-PprBuild=true` builds (`assembleRelease` or `assembleDebug`) come out
+unsigned.
 
 ## 4. Changing the signing key (rotation)
 

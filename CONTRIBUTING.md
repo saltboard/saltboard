@@ -95,6 +95,11 @@ Build channels ([ADR 0012](docs/adr/0012-build-channels.md); terms in the [gloss
 | Dev | on request: comment **`/build`** on a PR (repository admins only) | a 90-day artifact linked in a PR comment; never a release |
 
 **Dev builds**: `/build` builds the PR's current head; `/build <sha>` builds only if that commit is still the head.
+By default a dev build is **not debuggable** and built like a release (R8, `assembleRelease -PprBuild=true`), so it
+feels like the real app and its data cannot be read with `adb shell run-as`. `/build debug` (or `/build debug <sha>`)
+makes the **debuggable** variant (`assembleDebug -PprBuild=true`: slower, readable stack traces, pseudo-locales) for
+diagnosing a problem; with USB debugging on, its cache and stored key can be read, so use it only when needed. The
+PR comment marks it "(debuggable)".
 Only repository **admins** can start one (a dev build signs the PR's code, so an admin reads the PR first); anyone
 else's `/build` gets a "confused" reaction and nothing runs. The APK is the **Saltboard Dev** app
 (`io.github.saltboard.dev`), which installs next to the real app, never checks for updates and is never blocked by a

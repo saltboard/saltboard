@@ -29,19 +29,23 @@ val appVersionCode: Int =
         ?: providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
         ?: 1
 
-// Dev builds (-PprBuild=true, .github/workflows/dev-build.yml, on demand by a "/build" PR comment): a
-// debug APK with the applicationId suffix ".dev" and launcher label "Saltboard Dev", so it installs next
-// to the real app and never sees its data. BuildConfig.DEV_BUILD = true: no update check, no force
-// update and no Updates setting (ADR 0012). The build is UNSIGNED: the job that runs PR code has no
-// secrets, and a separate trusted job (dev-build-sign.yml) signs the APK with the stable dev key, so
-// consecutive dev builds install over each other (docs/release-signing.md "Dev key").
+// Dev builds (-PprBuild=true, .github/workflows/dev-build.yml, on demand by a "/build" PR comment): an
+// APK with the applicationId suffix ".dev" and launcher label "Saltboard Dev", so it installs next to
+// the real app and never sees its data. BuildConfig.DEV_BUILD = true: no update check, no force update
+// and no Updates setting (ADR 0012). "/build" makes assembleRelease -PprBuild=true: not debuggable and
+// shrunk by R8, so it feels like the real app and `run-as` cannot read its data; "/build debug" makes
+// assembleDebug -PprBuild=true, debuggable, for diagnosing problems (docs/glossary.md "Dev build").
+// Both are UNSIGNED: the job that runs PR code has no secrets, and a separate trusted job
+// (dev-build-sign.yml) signs the APK with the stable dev key, so consecutive dev builds install over
+// each other (docs/release-signing.md "Dev key").
 val prBuild: Boolean = providers.gradleProperty("prBuild").orNull?.toBoolean() ?: false
 val gitSha: String = providers.environmentVariable("GITHUB_SHA").orNull?.take(7) ?: "local"
 
 // Release signing (docs/release-signing.md): the key lives only in GitHub Actions secrets. CI sets these
 // four environment variables for the release build; no key and no password is ever committed.
 // All four or none: a partial set is a configuration error. With none, the release APK is unsigned
-// (local builds); debug builds use the machine's default Android debug key, dev builds (-PprBuild) are unsigned.
+// (local builds); debug builds use the machine's default Android debug key, dev builds (-PprBuild) are
+// unsigned and fail to configure if any of the four is set.
 val privateSigningKeys =
     listOf(
         "SIGNING_STORE_FILE",
@@ -55,6 +59,9 @@ val privateSigning: Map<String, String>? = run {
     }
     val missing = values.filterValues { it.isEmpty() }.keys
     when {
+        // A dev build is never signed with the release key, even by mistake.
+        prBuild && missing.size < values.size ->
+            error("Dev builds (-PprBuild) never use the release key; unset $privateSigningKeys")
         missing.isEmpty() -> values
         missing.size == values.size -> null
         else -> error("Private signing needs all of $privateSigningKeys; missing: $missing")
@@ -254,9 +261,15 @@ android {
             // without it (docs/release-signing.md). R8 shrinks code and resources;
             // keep rules and why: proguard-rules.pro. The mapping file is a CI
             // artifact, to read stack traces from the phone.
+            // With -PprBuild this is the default dev build: the same build with the ".dev" id and label,
+            // unsigned (the release signing config never exists then, see privateSigning).
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
+            if (prBuild) {
+                applicationIdSuffix = ".dev"
+                manifestPlaceholders["appLabel"] = "Saltboard Dev"
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
