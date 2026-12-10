@@ -20,12 +20,12 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   specified (`android/docs/architecture.md` §10).
 - **Feels instant**: every screen shows cached data immediately (cache first, then a background refresh that
   never blanks the screen); each card loads on its own: it shows its cached value or its own placeholder at
-  once, updates when its own request returns and shows its own failure, so no screen waits for all its requests
-  and a slow, failing or rate-limited request delays or blanks only its own card (`android/docs/architecture.md`
-  §3 "Per-card loading"); every screen prefetches what the user is likely to open next (neighbouring
-  days/weeks/months, the next tab's data, details of visible list items when cheap) as defined in
-  `PrefetchRules`, keeps skeletons and placeholders the size of the real content (no layout jumps), and never
-  blocks the UI on the network.
+  once, updates when its own request returns and shows its own failure, so no screen waits for all its
+  requests, a slow or failing request delays or blanks only its own card, and a 429 never holds a card that is
+  cached or already loaded (`android/docs/architecture.md` §3 "Per-card loading"); every screen prefetches
+  what the user is likely to open next (neighbouring days/weeks/months, the next tab's data, details of
+  visible list items when cheap) as defined in `PrefetchRules`, keeps skeletons and placeholders the size of
+  the real content (no layout jumps), and never blocks the UI on the network.
 
 ## Privacy and security (non-negotiable)
 

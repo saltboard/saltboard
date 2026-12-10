@@ -177,15 +177,16 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
   hidden, offline or in the 429 cool-down) and shows "Steps still syncing" meanwhile (`docs/ux-home.md` §5.7).
 - **Per-card loading.** A screen is a set of cards, and each card has its own state: loading (its own
-  placeholder, or its cached value while it refreshes), shown, or failed (its cached value, else an inline
-  Retry). The ViewModel launches each part (one endpoint or range) on its own and publishes it as soon as it
-  returns; a card updates once its own parts have arrived, and the screen state is rebuilt on each arrival, off
-  the main thread. No screen awaits
-  all its parts before the first render. The cache peek (`cachedOnly`, §10.2 rule 9) shows every card that is
-  cached; only the uncached ones show their placeholder. An automatic refresh replaces the parts that
+  placeholder, or its cached value while it refreshes), shown, empty (hidden, or shown with `—`/`0` as
+  `docs/ux-empty-states.md` says) or failed (its cached value, else an inline Retry). The ViewModel launches
+  each part (one endpoint or range) on its own and publishes it as soon as it returns; a card updates once its
+  own parts have arrived, and the screen state is rebuilt on each arrival, off the main thread. No screen
+  awaits all its parts before the first render. The cache peek (`cachedOnly`, §10.2 rule 9) shows every card
+  that is cached; only the uncached ones show their placeholder. An automatic refresh replaces the parts that
   succeeded and keeps the cached value of the parts that failed (a pull-to-refresh also reports the error).
-  A slow request, a failure or a 429 backoff (up to 60 s, "Rate limits" above) holds only its own card; the
-  other cards stay rendered and usable.
+  A slow or failing request holds only its own card; the other cards stay rendered and usable. A 429 never
+  holds a card that is cached or has already arrived; other uncached cards may wait out the shared cooldown
+  ("Rate limits" above), then each shows its own rate-limited state, never a whole-screen state.
 - **Errors.** Everything is a `GarminException` (sealed). Snapshots capture failures per part (`Part.Failed`),
   so one failing endpoint never blanks or freezes the other cards ("Per-card loading").
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
@@ -501,11 +502,12 @@ Week/Month), because mobile data costs the user money.
    a failed prefetch is silent. It reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
-   (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). The pager draws
-   them during the swipe and the swiped-to page starts with that content, not Loading; a page not in memory
-   reads the cache before the 300 ms debounce. Week/Month read the fitness age on its own when peeking: a
-   missing one (404, never cached) does not keep the period from being drawn. Stale cached data is shown at once and refreshed behind the
-   wavy bar; fresh data shows no indicator.
+   (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
+   from the cache on its own, so the peek shows every cached part, and only a part missing from the cache (a
+   miss, or a 404 such as a fitness age, which is never cached) shows its own placeholder (§3 "Per-card
+   loading"). The pager draws the pages during the swipe and the swiped-to page starts with that content, not
+   Loading; a page not in memory reads the cache before the 300 ms debounce. Stale cached data is shown at once
+   and refreshed behind the wavy bar; fresh data shows no indicator.
 10. **Privacy.** Prefetch fetches only the user's own data from the Garmin host; nothing new leaves the device.
 
 ### 10.3 Shape (Android)

@@ -129,9 +129,9 @@ Debug builds are signed with your machine's debug key. Release signing: [android
   no new network host, permission or dependency without a reason in the PR (CI checks an allowlist:
   `privacy/`, how to request an entry: `privacy/README.md`). Details: [AGENTS.md](AGENTS.md), [PRIVACY.md](PRIVACY.md).
 - **Feels instant**: screens show cached data at once, card by card, and refresh in the background without
-  blanking; a slow or failing request holds only its own card; they prefetch what the user is likely
-  to open next through `PrefetchRules`; placeholders keep the layout stable; nothing blocks the UI on the
-  network ([android/docs/architecture.md](android/docs/architecture.md) §3 "Per-card loading", §10).
+  blanking; a slow or failing request holds only its own card; screens prefetch what the user is likely to
+  open next through `PrefetchRules`; placeholders keep the layout stable; nothing blocks the UI on the network
+  ([android/docs/architecture.md](android/docs/architecture.md) §3 "Per-card loading", §10).
 - **Tests**: new features and bug fixes come with unit tests (a bug fix gets a regression test). Fixtures are
   **synthetic** (`fixtures/`, `android/app/src/test/resources/fixtures/`), never a capture of real data.
 - **KDoc** on every public/internal declaration that is not self-evident (why, units, ranges).

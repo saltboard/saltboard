@@ -16,7 +16,8 @@ You keep the codebase simple, testable and consistent.
   `fixtures/`.
 - Cache policy and API respect: settled days cached forever, 429 backoff, prefetch rules, deduplication.
 - Per-card loading (`android/docs/architecture.md` §3): one state per card, parts launched and published on
-  their own; a slow, failing or rate-limited part holds only its own card.
+  their own; a slow or failing part holds only its own card; a 429 never holds a cached or loaded card and
+  never causes a whole-screen state.
 - Dependencies: is a new library worth it (size, maintenance, licence, privacy)? Prefer the platform.
 - Errors, cancellation, process death, configuration changes, offline and empty states.
 - Platform-neutral specs in `docs/` for behaviour, so the code is not the only spec.
