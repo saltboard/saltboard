@@ -44,7 +44,8 @@ gh run list --workflow canary.yml --branch main --limit 3
 
 Edit the release PR so the new `CHANGELOG.md` section starts with 2-5 plain-language sentences for users
 (what is new, what is fixed, anything they must do, e.g. "sign in again"), above the generated list. Keep it
-honest and short; no marketing. Same text goes to the GitHub release notes.
+honest and short; no marketing. Same text goes to the GitHub release notes. If `PRIVACY.md` changed since the
+last release in a way that affects what data is handled, the summary names that change and links `PRIVACY.md`.
 
 ## 4. Merge and verify
 
