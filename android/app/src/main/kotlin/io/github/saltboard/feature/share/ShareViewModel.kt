@@ -5,13 +5,12 @@ package io.github.saltboard.feature.share
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.ActivityRunsStore
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.loadPart
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,18 +64,11 @@ class ShareViewModel(
                 _state.update { it.copy(failed = true) }
                 return@launch
             }
-            val fit = try {
-                runsStore.runs(activityId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: GarminException) {
-                null
-            } catch (e: Exception) {
-                null
-            }
+            // The share image works without the FIT extras (offline, no file): just less detail.
+            val fit = suspendRunCatching { runsStore.runs(activityId) }.getOrNull()
             val content = buildShareContent(summary, details.valueOrNull, fit, unitSystem.first())
             // Remembered per sport (the share-art motif).
-            val saved = runCatching {
+            val saved = suspendRunCatching {
                 optionsStore.load(ShareOptionsPolicy.storeKey(content.typeKey))
             }.getOrNull()
             var options = ShareOptionsPolicy.initial(content.typeKey, saved)
@@ -92,7 +84,7 @@ class ShareViewModel(
         val next = change(_state.value.options)
         _state.update { it.copy(options = next) }
         val key = ShareOptionsPolicy.storeKey(content.typeKey)
-        viewModelScope.launch { runCatching { optionsStore.save(key, next.encode()) } }
+        viewModelScope.launch { suspendRunCatching { optionsStore.save(key, next.encode()) } }
     }
 
     /** Replaces the secondary metric in [slot] (0..2) with the next metric that is not shown yet. */

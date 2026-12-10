@@ -109,6 +109,7 @@ fun TodayScreen(
             it.repository,
             initialDate = initialDate,
             prefetcher = it.prefetcher,
+            compute = it.dispatchers.compute,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

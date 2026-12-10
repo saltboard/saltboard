@@ -14,6 +14,7 @@ import io.github.saltboard.data.prefetch.PrefetchFocus
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
+import io.github.saltboard.testing.RecordingDispatcher
 import io.github.saltboard.testing.fakeTokens
 import java.io.File
 import java.io.IOException
@@ -23,6 +24,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Collections
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType
 import okhttp3.Protocol
@@ -62,6 +65,7 @@ class DefaultGarminRepositoryTest {
     private fun repository(
         zone: ZoneId = ZoneOffset.UTC,
         respondBody: ((Request) -> ResponseBody)? = null,
+        io: CoroutineDispatcher = Dispatchers.IO,
         respond: (Request) -> Answer = { Answer() },
     ): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -94,6 +98,7 @@ class DefaultGarminRepositoryTest {
             today = { today },
             nowMillis = { clock },
             zone = { zone },
+            io = io,
         )
     }
 
@@ -426,13 +431,15 @@ class DefaultGarminRepositoryTest {
     }
 
     @Test
-    fun theActivityFileIsStreamedToTheTarget() = runBlocking {
+    fun theActivityFileIsStreamedToTheTargetOnTheIoDispatcher() = runBlocking {
         val dir = Files.createTempDirectory("saltboard-download").toFile()
         try {
             val target = File(dir, "nested/1.zip")
-            val repo = repository { Answer(body = "PK-synthetic") }
+            val io = RecordingDispatcher(Dispatchers.IO)
+            val repo = repository(io = io) { Answer(body = "PK-synthetic") }
             assertTrue(repo.downloadActivityFile(1L, target))
             assertEquals("PK-synthetic", target.readText())
+            assertTrue(io.dispatches > 0)
             assertEquals("/download-service/files/activity/1", requests.single().url.encodedPath)
 
             val none = repository { Answer(body = null) }

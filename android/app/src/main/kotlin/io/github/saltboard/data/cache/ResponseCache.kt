@@ -11,6 +11,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -89,32 +90,35 @@ class MemoryResponseCache(
  * time is the time the response was stored (the cache policy reads it), never the time it was last
  * read.
  */
-class DiskResponseCache(private val dir: File) : ResponseCache {
+class DiskResponseCache(
+    private val dir: File,
+    /** File reads and writes; tests pass a test dispatcher. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : ResponseCache {
     private fun fileFor(key: String): File = File(dir, fileName(key))
 
-    override suspend fun get(key: String): CachedResponse? = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String): CachedResponse? = withContext(io) {
         val file = fileFor(key)
         if (!file.exists()) return@withContext null
         val text = runCatching { file.readText() }.getOrNull() ?: return@withContext null
         CachedResponse(text.takeIf { it != NO_DATA }, file.lastModified())
     }
 
-    override suspend fun put(key: String, body: String?, nowMillis: Long) =
-        withContext(Dispatchers.IO) {
-            dir.mkdirs()
-            val file = fileFor(key)
-            // A temp file of its own per write: two writers never share one.
-            val tmp = File.createTempFile(file.name, ".tmp", dir)
-            tmp.writeText(body ?: NO_DATA)
-            tmp.setLastModified(nowMillis)
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                tmp.renameTo(file)
-            }
-            Unit
+    override suspend fun put(key: String, body: String?, nowMillis: Long) = withContext(io) {
+        dir.mkdirs()
+        val file = fileFor(key)
+        // A temp file of its own per write: two writers never share one.
+        val tmp = File.createTempFile(file.name, ".tmp", dir)
+        tmp.writeText(body ?: NO_DATA)
+        tmp.setLastModified(nowMillis)
+        if (!tmp.renameTo(file)) {
+            file.delete()
+            tmp.renameTo(file)
         }
+        Unit
+    }
 
-    override suspend fun remove(keys: Collection<String>) = withContext(Dispatchers.IO) {
+    override suspend fun remove(keys: Collection<String>) = withContext(io) {
         keys.forEach { fileFor(it).delete() }
     }
 
@@ -123,12 +127,11 @@ class DiskResponseCache(private val dir: File) : ResponseCache {
      * files): deletes abandoned temp files and, above [maxBytes], the oldest responses down to
      * [targetBytes]. Returns the number of files deleted.
      */
-    suspend fun trim(maxBytes: Long, targetBytes: Long, nowMillis: Long): Int =
-        withContext(Dispatchers.IO) {
-            CachePruning.trimDirectory(dir, maxBytes, targetBytes, nowMillis, ::isResponseFile)
-        }
+    suspend fun trim(maxBytes: Long, targetBytes: Long, nowMillis: Long): Int = withContext(io) {
+        CachePruning.trimDirectory(dir, maxBytes, targetBytes, nowMillis, ::isResponseFile)
+    }
 
-    override suspend fun clear() = withContext(Dispatchers.IO) {
+    override suspend fun clear() = withContext(io) {
         dir.deleteRecursively()
         Unit
     }

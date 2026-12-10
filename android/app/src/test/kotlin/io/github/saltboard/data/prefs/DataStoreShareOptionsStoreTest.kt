@@ -17,11 +17,11 @@ import org.junit.Test
  * The share choices are wiped on sign-out, and a save queued behind the wipe writes nothing (the
  * keys name the user's sports).
  */
-class ShareOptionsStoreTest {
+class DataStoreShareOptionsStoreTest {
     @Test
     fun aSaveQueuedBehindTheSignOutWipeIsDropped() = runBlocking {
         val fence = SessionFence()
-        val store = ShareOptionsStore(TestContext.shared, fence)
+        val store = DataStoreShareOptionsStore(TestContext.shared, fence)
         store.wipe()
         store.save(SPORT, "before")
         assertEquals("before", store.load(SPORT))

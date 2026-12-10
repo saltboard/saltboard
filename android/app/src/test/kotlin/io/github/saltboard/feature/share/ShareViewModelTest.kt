@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.lifecycle.viewModelScope
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.json.GarminJson
@@ -12,6 +13,7 @@ import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
@@ -19,9 +21,12 @@ import io.github.saltboard.testing.TestContext
 import io.github.saltboard.testing.finish
 import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -112,7 +117,7 @@ class ShareViewModelTest {
         override suspend fun activityDetails(id: Long, refresh: Boolean): ActivityDetails? = details
     }
 
-    private val store = ShareOptionsStore(TestContext.shared, SessionFence())
+    private val store = DataStoreShareOptionsStore(TestContext.shared, SessionFence())
 
     private val created = mutableListOf<ShareViewModel>()
 
@@ -180,6 +185,48 @@ class ShareViewModelTest {
             optionsStore = store,
         ).also { created += it }
         advanceUntilIdle()
+        assertNull(vm.state.value.content)
+        assertFalse(vm.state.value.failed)
+    }
+
+    /** Holds every load until it is cancelled, and records the cancellation. */
+    private class HeldOptionsStore : ShareOptionsStore {
+        val loading = CompletableDeferred<Unit>()
+        var loadCancelled = false
+
+        override suspend fun load(sport: String): String? {
+            loading.complete(Unit)
+            try {
+                awaitCancellation()
+            } finally {
+                loadCancelled = true
+            }
+        }
+
+        override suspend fun save(sport: String, encoded: String) = Unit
+
+        override suspend fun wipe() = Unit
+    }
+
+    @Test
+    fun closingTheScreenDuringTheOptionsLoadCancelsTheJob() = test {
+        val options = HeldOptionsStore()
+        val repo = ShareRepository(wakesurf, track)
+        val vm = ShareViewModel(
+            activityId = 7L,
+            repository = repo,
+            runsStore = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
+            optionsStore = options,
+        ).also { created += it }
+        advanceUntilIdle()
+        assertTrue(options.loading.isCompleted)
+        val load = vm.viewModelScope.coroutineContext.job.children.single()
+
+        vm.finish()
+
+        assertTrue(load.isCancelled)
+        assertTrue(options.loadCancelled)
+        // The cancelled load stops: it does not carry on as if the options were merely missing.
         assertNull(vm.state.value.content)
         assertFalse(vm.state.value.failed)
     }

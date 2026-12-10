@@ -9,6 +9,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -77,7 +78,9 @@ class ActivityRunsStore(
                 FitFileResult.Loaded(runs)
             }
         } finally {
-            withContext(io) { download.delete() }
+            // Also when the load is cancelled mid-download: a cancelled coroutine cannot enter a
+            // plain withContext, and the half-written file must not stay behind.
+            withContext(NonCancellable + io) { download.delete() }
         }
     }
 
