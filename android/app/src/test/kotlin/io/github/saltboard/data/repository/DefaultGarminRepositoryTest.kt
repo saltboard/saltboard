@@ -541,6 +541,31 @@ class DefaultGarminRepositoryTest {
         assertTrue("warm Months first paint: ${requests.size}", requests.size <= 20)
     }
 
+    /**
+     * A day without a fitness age (Garmin: 404) is cached as no data: a settled day is never asked
+     * again and the Snapshot peek finds it, so the Fitness card draws without the network.
+     */
+    @Test
+    fun aFitnessAge404IsCachedAsNoData() = runBlocking {
+        val repo = repository { request ->
+            if ("fitnessage" in request.url.encodedPath) Answer(code = 404, body = "") else Answer()
+        }
+        val start = today.minusDays(SnapshotWindow.MONTHS.baselineDays.toLong())
+        assertNull(repo.fitnessAge(today))
+        assertNull(repo.fitnessAge(start))
+        assertEquals(2, requests.size)
+        clock += 60 * 60_000L
+        assertNull(repo.fitnessAge(start))
+        assertEquals(2, requests.size)
+        val peeked = repo.cachedOnly {
+            repo.fitnessAge(today)
+            repo.fitnessAge(start)
+            true
+        }
+        assertEquals(true, peeked)
+        assertEquals(2, requests.size)
+    }
+
     // ------------------------------------------------------------------ activities
 
     @Test
