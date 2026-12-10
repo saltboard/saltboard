@@ -745,10 +745,8 @@ private fun ScopeCharts(
         // The details charts the summary promises hold their place while the details load.
         val pending = layout.pendingCharts(
             ui,
-            heartRateShown = hr != null,
-            speedShown = speed != null,
-            fitHasHeartRate = fitCharts?.hasHeartRate == true,
-            fitHasSpeed = fitCharts?.hasSpeed == true,
+            heartRateCovered = hr != null || fitCharts?.hasHeartRate == true,
+            speedCovered = speed != null || fitCharts?.hasSpeed == true,
             runBands = bands.isNotEmpty(),
         )
         pending.heartRate?.let {

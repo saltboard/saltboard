@@ -929,21 +929,19 @@ fun speedCardHasNote(runBands: Boolean): Boolean = runBands
 
 /**
  * The chart placeholders of one scope while the details load: a chart the summary promises
- * ([ActivityDetailUi.expectsHeartRate], [ActivityDetailUi.expectsSpeed]) that is not shown yet
- * ([heartRateShown], [speedShown]) and that the FIT charts do not replace ([fitHasHeartRate],
- * [fitHasSpeed]). [runBands] = the scope shades runs, which adds the legend line.
+ * ([ActivityDetailUi.expectsHeartRate], [ActivityDetailUi.expectsSpeed]) that is not covered yet
+ * ([heartRateCovered], [speedCovered]: shown, or replaced by a FIT chart). [runBands] = the scope
+ * shades runs, which adds the legend line.
  */
 fun DetailsLayout.pendingCharts(
     ui: ActivityDetailUi,
-    heartRateShown: Boolean,
-    speedShown: Boolean,
-    fitHasHeartRate: Boolean,
-    fitHasSpeed: Boolean,
+    heartRateCovered: Boolean,
+    speedCovered: Boolean,
     runBands: Boolean,
 ): PendingCharts {
     if (!chartsPending) return PendingCharts(null, null)
-    val heartRate = ui.expectsHeartRate && !heartRateShown && !fitHasHeartRate
-    val speed = ui.expectsSpeed && !speedShown && !fitHasSpeed
+    val heartRate = ui.expectsHeartRate && !heartRateCovered
+    val speed = ui.expectsSpeed && !speedCovered
     return PendingCharts(
         heartRate = if (heartRate) {
             ChartSlot(heartRateCardHasNote(ui.waterHrCaveat, runBands))

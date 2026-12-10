@@ -310,10 +310,8 @@ class ActivityDetailModelTest {
         val pending = DetailsLayout.of(wakesurf, pending = true, failed = false)
         val charts = pending.pendingCharts(
             wakesurf,
-            heartRateShown = false,
-            speedShown = false,
-            fitHasHeartRate = false,
-            fitHasSpeed = false,
+            heartRateCovered = false,
+            speedCovered = false,
             runBands = false,
         )
         // Water-sport heart rate carries the caveat line; speed has none without runs.
@@ -323,10 +321,8 @@ class ActivityDetailModelTest {
 
         val withRuns = pending.pendingCharts(
             wakesurf,
-            heartRateShown = false,
-            speedShown = false,
-            fitHasHeartRate = false,
-            fitHasSpeed = false,
+            heartRateCovered = false,
+            speedCovered = false,
             runBands = true,
         )
         assertEquals("the runs legend line", ChartSlot(note = true), withRuns.speed)
@@ -334,19 +330,15 @@ class ActivityDetailModelTest {
         // Shown, replaced by a FIT chart, or the details are in: no placeholder.
         val none = pending.pendingCharts(
             wakesurf,
-            heartRateShown = true,
-            speedShown = false,
-            fitHasHeartRate = false,
-            fitHasSpeed = true,
+            heartRateCovered = true,
+            speedCovered = true,
             runBands = false,
         )
         assertEquals(PendingCharts(null, null), none)
         val loaded = DetailsLayout.of(wakesurf, pending = false, failed = false).pendingCharts(
             wakesurf,
-            heartRateShown = false,
-            speedShown = false,
-            fitHasHeartRate = false,
-            fitHasSpeed = false,
+            heartRateCovered = false,
+            speedCovered = false,
             runBands = false,
         )
         assertEquals(PendingCharts(null, null), loaded)
