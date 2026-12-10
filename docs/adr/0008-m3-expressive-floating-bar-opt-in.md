@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 The Android app should feel native and current. Material 3 Expressive (M3E) adds shape morphing, an expressive motion

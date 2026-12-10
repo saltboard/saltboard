@@ -2,6 +2,8 @@
 
 **Status:** Accepted (amended 2026-12-07: SemVer pre-release suffix and the channel badge)
 
+**Date:** 2026-12-10
+
 ## Context
 
 Saltboard is young: screens, settings and features still change as people use it. Calling it 1.0 would promise a

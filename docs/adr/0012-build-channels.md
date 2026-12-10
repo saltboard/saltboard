@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Testers want new code sooner than a release; maintainers want to try a pull request on a phone. Building and

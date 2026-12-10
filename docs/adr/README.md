@@ -20,4 +20,6 @@ deleted but marked **Superseded by NNNN**.
 | [0012](0012-build-channels.md) | Build channels: stable, nightly, canary, on-demand dev builds; matching update channels | Accepted |
 | [0013](0013-auth-failures-routed-once.md) | Auth failures are routed once, by the data layer, to `SessionManager` | Accepted |
 
-Template: `# NNNN. Title`, then **Status**, **Context**, **Decision**, **Consequences**; at most one screen.
+Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, ISO 8601: `YYYY-MM-DD`),
+**Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR
+has its own.

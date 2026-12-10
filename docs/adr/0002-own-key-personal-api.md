@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 Garmin's Personal API gives a person access to their **own** Garmin Connect data with a key they create in Garmin

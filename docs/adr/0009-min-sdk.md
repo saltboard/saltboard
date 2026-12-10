@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Date:** 2026-12-10
+
 ## Context
 
 The app was built on and for current phones and set `minSdk = 35` (Android 15). That excluded many phones that are
