@@ -167,8 +167,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   on Activities (the loaded list's data age: a range ending today after 5 min, open-ended list after 5 min,
   settled ranges never; new activities are merged at the top), metric detail (each history chunk, fitness-age
   sample and the Day chart keep their age; only stale or failed parts are refetched) and activity detail (a
-  failed first load or FIT download is retried; an activity of a live day is reloaded once its fetch time,
-  `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
+  failed first load, details download or FIT download is retried; an activity of a live day is reloaded once
+  its fetch time, `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
   bar, never a spinner, and a failure keeps what is shown. `data/sync/FreshDataWorker`
   (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`) refreshes
   today + yesterday and Today's 28-day context so the app opens fresh. Garmin only has new data after the

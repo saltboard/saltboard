@@ -144,4 +144,11 @@
     <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as corridas, as voltas e o modelo do relógio.</string>
     <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as corridas, as voltas e o modelo do relógio não aparecem.</string>
     <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as corridas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_loading_map">Carregando o mapa</string>
+    <string name="act_loading_heart_rate_chart">Carregando o gráfico de frequência cardíaca</string>
+    <string name="act_loading_speed_chart">Carregando o gráfico de velocidade</string>
+    <string name="act_details_title">O mapa e os gráficos não carregaram</string>
+    <string name="act_details_offline">Você está off-line. O mapa e os gráficos carregam quando você voltar a ficar on-line.</string>
+    <string name="act_details_rate_limited">A Garmin está ocupada agora. Tente de novo em um minuto.</string>
+    <string name="act_details_failed">A Garmin não enviou o mapa e os gráficos. Tente de novo em instantes.</string>
 </resources>

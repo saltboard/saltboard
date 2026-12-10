@@ -182,4 +182,11 @@
     <string name="act_fit_failed">تعذّر تنزيل ملف النشاط الذي يحتوي على الجولات واللفات وطراز الساعة من Garmin.</string>
     <string name="act_fit_no_file">لا يوجد لدى Garmin ملف من الساعة لهذا النشاط، لذا لا تُعرض الجولات واللفات وطراز الساعة.</string>
     <string name="act_fit_unreadable">تعذّر على Saltboard قراءة ملف الساعة لهذا النشاط، لذا لا تُعرض الجولات واللفات وطراز الساعة.</string>
+    <string name="act_loading_map">جارٍ تحميل الخريطة</string>
+    <string name="act_loading_heart_rate_chart">جارٍ تحميل مخطط نبض القلب</string>
+    <string name="act_loading_speed_chart">جارٍ تحميل مخطط السرعة</string>
+    <string name="act_details_title">لم يتم تحميل الخريطة والمخططات</string>
+    <string name="act_details_offline">أنت غير متصل. تُحمَّل الخريطة والمخططات عند عودة الاتصال.</string>
+    <string name="act_details_rate_limited">&#x200F;Garmin مشغول الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
+    <string name="act_details_failed">لم يُرسل Garmin الخريطة والمخططات. يُرجى المحاولة مرة أخرى بعد قليل.</string>
 </resources>

@@ -111,6 +111,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -233,6 +234,9 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                 else -> DetailContent(
                     ui = data.ui,
                     fitNotice = data.fitNotice,
+                    detailsPending = data.detailsPending,
+                    detailsNotice = data.detailsNotice,
+                    onRetryDetails = viewModel::retryDetails,
                     isRefreshing = state.isRefreshing,
                     revalidating = revalidating,
                     onRefresh = viewModel::refresh,
@@ -247,11 +251,20 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
     }
 }
 
+/**
+ * The activity once its summary is in. [detailsPending] = the details (track and series) are still
+ * loading: the map header and the expected charts hold their place with placeholders;
+ * [detailsNotice] = they failed with nothing shown, explained by a hint card whose Retry calls
+ * [onRetryDetails].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailContent(
     ui: ActivityDetailUi,
     fitNotice: FitNotice?,
+    detailsPending: Boolean,
+    detailsNotice: DetailsNotice?,
+    onRetryDetails: () -> Unit,
     isRefreshing: Boolean,
     revalidating: Boolean,
     onRefresh: () -> Unit,
@@ -299,17 +312,21 @@ private fun DetailContent(
     // "Surf mode" keeps the tropical scene wherever the activity was (docs/ux-art.md §4).
     val surfMode by LocalAppContainer.current.preferences.surfMode
         .collectAsStateWithLifecycle(initialValue = false)
-    val headerCard = motif?.takeIf { surfArt && it.isWater && !ui.hasTrack }
+    // The map header keeps its place while the details load, and after they failed, when the
+    // summary promises a track: no layout jump when the track arrives.
+    val mapPending = !ui.hasTrack && ui.expectsTrack && detailsPending
+    val mapFailed = !ui.hasTrack && ui.expectsTrack && detailsNotice != null
+    val hasHeader = ui.hasTrack || mapPending || mapFailed
+    val headerCard = motif?.takeIf { surfArt && it.isWater && !hasHeader }
     val statsDecoration = CardDecorationStrategy.forActivityStats(
         motif,
         surfArt,
         showsHeaderCard = headerCard != null,
     )
-    val hasHeader = ui.hasTrack
 
     BoxWithConstraints(Modifier.fillMaxSize().nestedScroll(toolbarScroll)) {
         // Without GPS just room for the solid top bar.
-        val headerHeight = if (ui.hasTrack) maxHeight * 0.4f else statusTop + TOP_BAR_HEIGHT
+        val headerHeight = if (hasHeader) maxHeight * 0.4f else statusTop + TOP_BAR_HEIGHT
         val headerPx = with(density) { headerHeight.toPx() }.coerceAtLeast(1f)
         // The scope bar sticks under the top bar once it would scroll beneath it.
         val barAreaPx = with(density) { (statusTop + TOP_BAR_HEIGHT).toPx() }
@@ -327,17 +344,25 @@ private fun DetailContent(
                     .graphicsLayer { translationY = -min(scroll.value.toFloat(), headerPx) * 0.5f }
                     .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
             ) {
-                TrackMap(
-                    track = ui.track,
-                    lineColor = activityColor,
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPadding = TrackMapDefaults.cameraPadding(extraTop = statusTop),
-                    runs = mapRuns,
-                    selectedRun = runScope?.number,
-                    accentColor = LONGEST_RUN_ACCENT,
-                    transitColor = transitColor,
-                    runsAreLaps = laps != null,
-                )
+                if (ui.hasTrack) {
+                    TrackMap(
+                        track = ui.track,
+                        lineColor = activityColor,
+                        modifier = Modifier.fillMaxSize(),
+                        cameraPadding = TrackMapDefaults.cameraPadding(extraTop = statusTop),
+                        runs = mapRuns,
+                        selectedRun = runScope?.number,
+                        accentColor = LONGEST_RUN_ACCENT,
+                        transitColor = transitColor,
+                        runsAreLaps = laps != null,
+                    )
+                } else {
+                    MapPlaceholder(
+                        failure = detailsNotice?.takeIf { mapFailed },
+                        iconTopPadding = statusTop + TOP_BAR_HEIGHT,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
 
@@ -352,6 +377,7 @@ private fun DetailContent(
                 // Transparent window onto the header. The map takes no scroll gestures; a tap opens it full screen.
                 val openMapLabel = stringResource(R.string.act_open_map)
                 val mapLabel = runScope?.let { stringResource(scopeNoun.mapOf, it.number) }
+                val loadingMapLabel = stringResource(R.string.act_loading_map)
                 Spacer(
                     Modifier
                         .fillMaxWidth()
@@ -370,6 +396,9 @@ private fun DetailContent(
                                             contentDescription = mapLabel
                                         }
                                     }
+                            } else if (mapPending) {
+                                // One TalkBack node for the loading map (ux-empty-states.md 2).
+                                Modifier.semantics { contentDescription = loadingMapLabel }
                             } else {
                                 Modifier
                             },
@@ -452,6 +481,7 @@ private fun DetailContent(
                     // Runs, laps and the watch model come from the FIT file: say why when they are
                     // missing.
                     fitNotice?.let { FitNoticeView(it, onRetryFit) }
+                    detailsNotice?.let { DetailsNoticeView(it, onRetryDetails) }
                     runs?.let { r ->
                         RunsCard(
                             runs = r,
@@ -509,6 +539,24 @@ private fun DetailContent(
                                 )
                             }
                             speed?.let { SpeedCard(it, color = activityColor, runBands = bands) }
+                            // The details charts the summary promises hold their place while the
+                            // details load.
+                            if (detailsPending) {
+                                if (hr == null && ui.expectsHeartRate &&
+                                    fitCharts?.hasHeartRate != true
+                                ) {
+                                    ChartPlaceholder(
+                                        stringResource(R.string.act_loading_heart_rate_chart),
+                                    )
+                                }
+                                if (speed == null && ui.expectsSpeed &&
+                                    fitCharts?.hasSpeed != true
+                                ) {
+                                    ChartPlaceholder(
+                                        stringResource(R.string.act_loading_speed_chart),
+                                    )
+                                }
+                            }
                             fitCharts?.let {
                                 ActivityChartsSection(
                                     it,
@@ -747,6 +795,87 @@ private fun FitNoticeView(notice: FitNotice, onRetry: () -> Unit) {
             )
         },
     )
+}
+
+/**
+ * Why the map and charts are missing ([DetailsNotice]): a hint card with Retry, disabled while a
+ * retry runs.
+ */
+@Composable
+private fun DetailsNoticeView(notice: DetailsNotice, onRetry: () -> Unit) {
+    SaltboardHintCard(
+        title = stringResource(R.string.act_details_title),
+        body = stringResource(notice.bodyRes),
+        icon = notice.icon(),
+        tone = SaltboardHintTone.Neutral,
+        action = {
+            SaltboardHintActionButton(
+                label = stringResource(R.string.action_retry),
+                onClick = onRetry,
+                icon = SaltboardRetryIcon,
+                enabled = !notice.retrying,
+            )
+        },
+    )
+}
+
+private fun DetailsNotice.icon() =
+    if (reason == FitReason.Offline) Icons.Outlined.CloudOff else Icons.Outlined.ErrorOutline
+
+/**
+ * The map header's surface while the details load, or after they failed ([failure]: its icon,
+ * centred below the top bar ([iconTopPadding]); the hint card below says why). Decorative: the
+ * window above it carries the TalkBack label.
+ */
+@Composable
+private fun MapPlaceholder(
+    failure: DetailsNotice?,
+    iconTopPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        failure?.let {
+            Box(
+                Modifier.fillMaxSize().padding(top = iconTopPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    it.icon(),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A details chart while the details load: the card at the size of a [ChartCard] (title line and a
+ * [SaltboardSizes.chartOnDetail] chart) in skeleton blocks, read by TalkBack as one [label] node.
+ */
+@Composable
+private fun ChartPlaceholder(label: String) {
+    val block = MaterialTheme.colorScheme.surfaceContainerHighest
+    val shape = MaterialTheme.shapes.extraSmall
+    val titleHeight = with(LocalDensity.current) {
+        MaterialTheme.typography.titleMedium.lineHeight.toDp()
+    }
+    SaltboardCard(Modifier.clearAndSetSemantics { contentDescription = label }) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Box(Modifier.width(96.dp).height(titleHeight).clip(shape).background(block))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(SaltboardSizes.chartOnDetail)
+                    .clip(shape)
+                    .background(block),
+            )
+        }
+    }
 }
 
 @Composable

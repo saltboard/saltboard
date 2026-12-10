@@ -142,4 +142,11 @@
     <string name="act_fit_failed">No se pudo descargar de Garmin el archivo de la actividad con las pasadas, las vueltas y el modelo del reloj.</string>
     <string name="act_fit_no_file">Garmin no tiene un archivo del reloj para esta actividad, así que no se muestran las pasadas, las vueltas ni el modelo del reloj.</string>
     <string name="act_fit_unreadable">Saltboard no pudo leer el archivo del reloj de esta actividad, así que no se muestran las pasadas, las vueltas ni el modelo del reloj.</string>
+    <string name="act_loading_map">Cargando el mapa</string>
+    <string name="act_loading_heart_rate_chart">Cargando el gráfico de frecuencia cardiaca</string>
+    <string name="act_loading_speed_chart">Cargando el gráfico de velocidad</string>
+    <string name="act_details_title">No se cargaron el mapa ni los gráficos</string>
+    <string name="act_details_offline">Estás sin conexión. El mapa y los gráficos se cargan cuando vuelvas a tener conexión.</string>
+    <string name="act_details_rate_limited">Garmin está ocupado ahora. Inténtalo de nuevo en un minuto.</string>
+    <string name="act_details_failed">Garmin no envió el mapa ni los gráficos. Inténtalo de nuevo en un momento.</string>
 </resources>

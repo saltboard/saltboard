@@ -312,6 +312,15 @@ data class ActivityDetailUi(
      * the FIT file, per scope (docs/ux-activity-extras.md 5); null when there are none.
      */
     val charts: ScopedCharts? = null,
+    /**
+     * The summary has a start position, so the details should bring a GPS track: the map header
+     * keeps its place while they load.
+     */
+    val expectsTrack: Boolean = false,
+    /** The summary has an average heart rate, so the details should bring the heart-rate series. */
+    val expectsHeartRate: Boolean = false,
+    /** A sport with a speed chart whose summary has an average speed. */
+    val expectsSpeed: Boolean = false,
 ) {
     val hasTrack: Boolean get() = track.size >= 2
 
@@ -789,10 +798,10 @@ fun buildActivityDetailUi(
     val calories = CaloriesBreakdown.of(summary.calories, summary.bmrCalories)
     val notFromGarmin =
         activity.metadataDTO?.manufacturer?.let { !it.equals("GARMIN", ignoreCase = true) } ?: false
-    // Without the details' series, the FIT file's stand in (docs/ux-activity-extras.md 5.1).
-    val speed = if (kind == DetailKind.Wakesurf || kind == DetailKind.WaterSport ||
+    val speedChart = kind == DetailKind.Wakesurf || kind == DetailKind.WaterSport ||
         kind == DetailKind.Cycling
-    ) {
+    // Without the details' series, the FIT file's stand in (docs/ux-activity-extras.md 5.1).
+    val speed = if (speedChart) {
         speedSeries(details, units) ?: fitSpeedSeries(runs?.streams, units)
     } else {
         null
@@ -855,6 +864,9 @@ fun buildActivityDetailUi(
             elevationUnreliable = elevationUnreliable,
             bandLaps = lapWindows(lapsUi?.model?.segments.orEmpty()),
         ),
+        expectsTrack = summary.startLatitude != null && summary.startLongitude != null,
+        expectsHeartRate = (summary.averageHR ?: 0.0) > 0.0,
+        expectsSpeed = speedChart && (summary.averageSpeed ?: 0.0) > 0.0,
     )
 }
 

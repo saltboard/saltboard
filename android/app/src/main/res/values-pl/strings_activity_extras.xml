@@ -157,4 +157,11 @@
     <string name="act_fit_failed">Nie udało się pobrać z Garmina pliku aktywności z przejazdami, okrążeniami i modelem zegarka.</string>
     <string name="act_fit_no_file">Garmin nie ma pliku z zegarka dla tej aktywności, więc przejazdy, okrążenia i model zegarka nie są pokazane.</string>
     <string name="act_fit_unreadable">Saltboard nie mógł odczytać pliku z zegarka dla tej aktywności, więc przejazdy, okrążenia i model zegarka nie są pokazane.</string>
+    <string name="act_loading_map">Wczytywanie mapy</string>
+    <string name="act_loading_heart_rate_chart">Wczytywanie wykresu tętna</string>
+    <string name="act_loading_speed_chart">Wczytywanie wykresu prędkości</string>
+    <string name="act_details_title">Nie wczytano mapy i wykresów</string>
+    <string name="act_details_offline">Jesteś offline. Mapa i wykresy wczytają się po powrocie do sieci.</string>
+    <string name="act_details_rate_limited">Garmin jest teraz zajęty. Spróbuj ponownie za minutę.</string>
+    <string name="act_details_failed">Garmin nie przesłał mapy i wykresów. Spróbuj ponownie za chwilę.</string>
 </resources>

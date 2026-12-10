@@ -230,6 +230,43 @@ class ActivityDetailModelTest {
     }
 
     @Test
+    fun theSummaryTellsWhichDetailsPartsToHoldAPlaceFor() {
+        val activity = { type: String, summary: ActivitySummary ->
+            io.github.saltboard.data.model.Activity(
+                activityTypeDTO = ActivityType(typeKey = type),
+                summaryDTO = summary,
+            )
+        }
+        val ride = buildActivityDetailUi(
+            activity(
+                "road_biking",
+                ActivitySummary(
+                    startLatitude = -33.05,
+                    startLongitude = 68.25,
+                    averageHR = 131.0,
+                    averageSpeed = 7.5,
+                ),
+            ),
+            null,
+            null,
+        )
+        assertTrue(ride.expectsTrack)
+        assertTrue(ride.expectsHeartRate)
+        assertTrue(ride.expectsSpeed)
+        assertFalse("no track before the details", ride.hasTrack)
+
+        // A run has no speed chart; no start position and no heart rate promise nothing.
+        val run = buildActivityDetailUi(
+            activity("running", ActivitySummary(averageSpeed = 3.0, averageHR = 0.0)),
+            null,
+            null,
+        )
+        assertFalse(run.expectsTrack)
+        assertFalse(run.expectsHeartRate)
+        assertFalse(run.expectsSpeed)
+    }
+
+    @Test
     fun attributionFollowsTheDeviceMaker() {
         val activity = { maker: String? ->
             io.github.saltboard.data.model.Activity(

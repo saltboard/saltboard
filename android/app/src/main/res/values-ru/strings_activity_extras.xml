@@ -149,4 +149,11 @@
     <string name="act_fit_failed">Файл занятия с заездами, кругами и моделью часов не удалось скачать из Garmin.</string>
     <string name="act_fit_no_file">У Garmin нет файла с часов для этого занятия, поэтому заезды, круги и модель часов не показаны.</string>
     <string name="act_fit_unreadable">Saltboard не смог прочитать файл с часов для этого занятия, поэтому заезды, круги и модель часов не показаны.</string>
+    <string name="act_loading_map">Загрузка карты</string>
+    <string name="act_loading_heart_rate_chart">Загрузка графика пульса</string>
+    <string name="act_loading_speed_chart">Загрузка графика скорости</string>
+    <string name="act_details_title">Карта и графики не загрузились</string>
+    <string name="act_details_offline">Нет подключения. Карта и графики загрузятся, когда сеть появится.</string>
+    <string name="act_details_rate_limited">Garmin сейчас перегружен. Попробуйте через минуту.</string>
+    <string name="act_details_failed">Garmin не прислал карту и графики. Попробуйте чуть позже.</string>
 </resources>

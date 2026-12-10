@@ -153,4 +153,11 @@
     <string name="act_fit_failed">The activity file with runs, laps and the watch model couldn\'t be downloaded from Garmin.</string>
     <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
     <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
+    <string name="act_loading_map">Loading map</string>
+    <string name="act_loading_heart_rate_chart">Loading heart rate chart</string>
+    <string name="act_loading_speed_chart">Loading speed chart</string>
+    <string name="act_details_title">Map and charts didn\'t load</string>
+    <string name="act_details_offline">You\'re offline. The map and charts load when you\'re back.</string>
+    <string name="act_details_rate_limited">Garmin is busy right now. Try again in a minute.</string>
+    <string name="act_details_failed">Garmin didn\'t send the map and charts. Try again in a moment.</string>
 </resources>

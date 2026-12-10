@@ -135,4 +135,11 @@
     <string name="act_fit_failed">Die Aktivitätsdatei mit Runs, Runden und Uhrenmodell konnte nicht von Garmin heruntergeladen werden.</string>
     <string name="act_fit_no_file">Garmin hat für diese Aktivität keine Datei von der Uhr, daher werden Runs, Runden und Uhrenmodell nicht angezeigt.</string>
     <string name="act_fit_unreadable">Saltboard konnte die Datei von der Uhr für diese Aktivität nicht lesen, daher werden Runs, Runden und Uhrenmodell nicht angezeigt.</string>
+    <string name="act_loading_map">Karte wird geladen</string>
+    <string name="act_loading_heart_rate_chart">Herzfrequenzdiagramm wird geladen</string>
+    <string name="act_loading_speed_chart">Geschwindigkeitsdiagramm wird geladen</string>
+    <string name="act_details_title">Karte und Diagramme nicht geladen</string>
+    <string name="act_details_offline">Du bist offline. Karte und Diagramme laden, sobald du wieder online bist.</string>
+    <string name="act_details_rate_limited">Garmin ist gerade ausgelastet. Versuche es in einer Minute erneut.</string>
+    <string name="act_details_failed">Garmin hat Karte und Diagramme nicht gesendet. Versuche es gleich noch einmal.</string>
 </resources>

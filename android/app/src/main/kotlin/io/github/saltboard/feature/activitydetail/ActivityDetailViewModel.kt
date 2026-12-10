@@ -3,8 +3,10 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.units.UnitSystem
@@ -14,7 +16,9 @@ import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -30,8 +34,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Summary (stats) + details (track, metric series) + that day's sessions + runs and device from the
- * FIT file. Details, sessions and runs may fail alone: the stats still show. [fit] says where the
- * FIT file stands, so missing runs/laps are explained ([fitNotice]) instead of silently absent.
+ * FIT file. Each is a part of its own (android/docs/architecture.md section 3, "Per-card
+ * loading"): the summary shows as soon as it arrives, and details, sessions and runs may load late
+ * or fail alone while the stats stay. [detailsState] says where the details stand, so the map and
+ * charts hold their place while they load and explain a failure ([detailsNotice]); [fit] says where
+ * the FIT file stands, so missing runs/laps are explained ([fitNotice]) instead of silently absent.
  */
 data class ActivityDetailData(
     val activity: Activity,
@@ -41,6 +48,7 @@ data class ActivityDetailData(
     val fit: FitExtrasState = FitExtrasState.Loading,
     /** Units of [ui] (docs/ux-units.md): the VM swaps them in when the setting changes. */
     val units: UnitSystem = UnitSystem.Metric,
+    val detailsState: DetailsState = DetailsState.Loaded,
 ) {
     val ui: ActivityDetailUi by lazy {
         buildActivityDetailUi(activity, details, sessions, runs, units)
@@ -52,6 +60,73 @@ data class ActivityDetailData(
      */
     val fitNotice: FitNotice? by lazy {
         FitNotice.of(fit, activity.typeKey, ui.notFromGarminDevice)
+    }
+
+    /**
+     * True while the details are loading and nothing from them is shown yet: the map and the
+     * charts the summary promises show their placeholders.
+     */
+    val detailsPending: Boolean get() = detailsState == DetailsState.Loading
+
+    /** The card in place of the map and charts when the details failed; null = nothing to say. */
+    val detailsNotice: DetailsNotice? by lazy { DetailsNotice.of(detailsState, ui) }
+}
+
+/**
+ * Where the activity's details (GPS track and metric series) stand. They are the largest download
+ * of the screen and load on their own, after or alongside the summary.
+ */
+sealed interface DetailsState {
+    /** The first request is in flight and nothing is cached: placeholders. */
+    data object Loading : DetailsState
+
+    /** Loaded (possibly empty: no GPS, no series); also a refresh that keeps the shown details. */
+    data object Loaded : DetailsState
+
+    /**
+     * The request failed and no details are shown ([error]); Retry or coming back tries again.
+     * [retrying] = a new attempt is running (the notice stays, its Retry is disabled).
+     */
+    data class Failed(val error: GarminException, val retrying: Boolean = false) : DetailsState
+
+    companion object {
+        /** The state for a failed request: no details on Garmin (404) is final, nothing shown. */
+        fun of(error: GarminException): DetailsState =
+            if (error is GarminException.NotFound) Loaded else Failed(error)
+    }
+}
+
+/**
+ * The hint card in place of the map and charts after the details failed: [reason] picks the
+ * sentence, [retrying] disables Retry while a new attempt runs.
+ */
+data class DetailsNotice(val reason: FitReason, val retrying: Boolean = false) {
+    /** The reason sentence (body of the card). */
+    @get:StringRes
+    val bodyRes: Int get() = when (reason) {
+        FitReason.Offline -> R.string.act_details_offline
+        FitReason.RateLimited -> R.string.act_details_rate_limited
+        else -> R.string.act_details_failed
+    }
+
+    companion object {
+        /**
+         * The notice for [state], or null when there is nothing to say: loading, loaded, a lost
+         * login (the app shows Login), or an activity whose summary promises no track and no
+         * details chart ([ActivityDetailUi.expectsTrack], [ActivityDetailUi.expectsHeartRate],
+         * [ActivityDetailUi.expectsSpeed]), so nothing on screen is missing.
+         */
+        fun of(state: DetailsState, ui: ActivityDetailUi): DetailsNotice? {
+            val failed = state as? DetailsState.Failed ?: return null
+            if (failed.error.requiresLogin) return null
+            if (!ui.expectsTrack && !ui.expectsHeartRate && !ui.expectsSpeed) return null
+            val reason = when (failed.error) {
+                is GarminException.Network -> FitReason.Offline
+                is GarminException.RateLimited -> FitReason.RateLimited
+                else -> FitReason.Failed
+            }
+            return DetailsNotice(reason, failed.retrying)
+        }
     }
 }
 
@@ -82,6 +157,9 @@ class ActivityDetailViewModel(
     val revalidating: StateFlow<Boolean> = _revalidating.asStateFlow()
 
     private var loadJob: Job? = null
+
+    /** A Retry of the details alone ([retryDetails]); a full load carries its own details part. */
+    private var detailsJob: Job? = null
     private var fitJob: Job? = null
 
     /**
@@ -112,6 +190,19 @@ class ActivityDetailViewModel(
      */
     fun refresh() = load(refresh = true, quiet = false)
 
+    /** Retry of the details notice: asks for the details (track and series) again, nothing else. */
+    fun retryDetails() {
+        val failed = _state.value.data?.detailsState as? DetailsState.Failed ?: return
+        if (loadJob?.isActive == true || detailsJob?.isActive == true) return
+        setDetailsState(failed.copy(retrying = true))
+        detailsJob = viewModelScope.launch {
+            val fetched = repository.withDataAge {
+                loadPart { repository.activityDetails(activityId, refresh = false) }
+            }
+            applyDetails(fetched, summaryFetchedAt = null, quiet = false)
+        }
+    }
+
     /** Retry of the FIT notice: downloads the file again. */
     fun retryFit() {
         val data = _state.value.data ?: return
@@ -126,6 +217,7 @@ class ActivityDetailViewModel(
     fun refreshIfStale() {
         val current = _state.value
         if (current.isLoading || current.isRefreshing || loadJob?.isActive == true) return
+        if (detailsJob?.isActive == true) return
         val data = current.data
         if (data == null) {
             // A failed first load (offline when opened): try again on return.
@@ -134,9 +226,10 @@ class ActivityDetailViewModel(
         }
         if (isStale(data)) {
             load(refresh = true, quiet = true)
-        } else if (data.fit is FitExtrasState.Failed) {
-            startFit(data, force = true)
+            return
         }
+        if (data.detailsState is DetailsState.Failed) retryDetails()
+        if (data.fit is FitExtrasState.Failed) startFit(data, force = true)
     }
 
     /**
@@ -148,8 +241,14 @@ class ActivityDetailViewModel(
         return repository.isStale(fetchedAtMillis ?: return false, day)
     }
 
+    /**
+     * Loads the summary and the details as two parts at once. The summary is published as soon as
+     * it returns (header, stats; the FIT file and the sessions start from it); the details follow
+     * when they return, so the largest download never holds the stats.
+     */
     private fun load(refresh: Boolean, quiet: Boolean) {
         loadJob?.cancel()
+        detailsJob?.cancel()
         if (quiet) {
             _revalidating.value = true
         } else {
@@ -157,52 +256,110 @@ class ActivityDetailViewModel(
         }
         loadJob = viewModelScope.launch {
             try {
-                val fetched = repository.withDataAge {
-                    val activityJob =
-                        async { loadPart { repository.activity(activityId, refresh) } }
-                    val detailsJob =
-                        async { loadPart { repository.activityDetails(activityId, refresh) } }
-                    activityJob.await() to detailsJob.await()
+                val detailsPart = async {
+                    repository.withDataAge {
+                        loadPart { repository.activityDetails(activityId, refresh) }
+                    }
                 }
-                val (activity, details) = fetched.value
-                val error: GarminException? = activity.errorOrNull ?: details.errorOrNull
+                val fetched = repository.withDataAge {
+                    loadPart { repository.activity(activityId, refresh) }
+                }
+                val activity = fetched.value
+                val error: GarminException? = activity.errorOrNull
                 if (error?.requiresLogin == true) {
                     // The executor already told SessionManager, which signs out and shows Login.
+                    detailsPart.cancel()
                     return@launch
                 }
                 val summary = activity.valueOrNull
-                if (summary != null) fetchedAtMillis = fetched.fetchedAtMillis ?: nowMillis()
+                val summaryFetchedAt = summary?.let { fetched.fetchedAtMillis ?: nowMillis() }
+                if (summaryFetchedAt != null) fetchedAtMillis = summaryFetchedAt
                 val previous = _state.value.data
                 val data =
                     summary?.let {
                         ActivityDetailData(
                             it,
-                            details.valueOrNull ?: previous?.details,
+                            previous?.details,
                             previous?.sessions,
                             previous?.runs,
                             previous?.fit ?: FitExtrasState.Loading,
                             units,
+                            detailsState = when (val shown = previous?.detailsState) {
+                                null -> DetailsState.Loading
+                                is DetailsState.Failed -> shown.copy(retrying = true)
+                                else -> shown
+                            },
                         )
                     }
                         ?: previous
+                if (data == null) {
+                    // Nothing to show the details with: the screen shows the summary's error.
+                    detailsPart.cancel()
+                    _state.value = UiState(isLoading = false, error = error)
+                    return@launch
+                }
                 // A quiet refresh never shows its error: the numbers on screen stay as they were.
                 val shownError = if (quiet && previous != null) null else error
-                _state.value =
+                _state.update {
                     UiState(
                         data = data,
                         isLoading = false,
-                        isRefreshing = false,
+                        // A pull keeps its indicator until the details are in too.
+                        isRefreshing = it.isRefreshing,
                         error = shownError,
                     )
-                if (data != null) {
-                    // A failed download is tried again on any refresh; a loaded or missing file
-                    // never is.
-                    startFit(data, force = refresh && data.fit is FitExtrasState.Failed)
-                    loadSessions(data, refresh && !quiet)
                 }
+                // A failed download is tried again on any refresh; a loaded or missing file never
+                // is.
+                startFit(data, force = refresh && data.fit is FitExtrasState.Failed)
+                launch { loadSessions(data, refresh && !quiet) }
+                applyDetails(detailsPart.await(), summaryFetchedAt, quiet)
             } finally {
                 if (quiet) _revalidating.value = false
             }
+        }
+    }
+
+    /**
+     * Publishes the details part. A success replaces the shown details; a failure keeps details
+     * already shown (a pull reports it in the snackbar, a quiet refresh says nothing) and otherwise
+     * shows the details notice. [summaryFetchedAt] = the fetch time of the summary loaded with
+     * them.
+     */
+    private fun applyDetails(
+        fetched: Fetched<Part<ActivityDetails?>>,
+        summaryFetchedAt: Long?,
+        quiet: Boolean,
+    ) {
+        val part = fetched.value
+        val error = part.errorOrNull
+        // A lost login: SessionManager signs out and shows Login.
+        if (error?.requiresLogin == true) return
+        if (error == null) {
+            val at = fetched.fetchedAtMillis ?: nowMillis()
+            fetchedAtMillis = listOfNotNull(summaryFetchedAt ?: fetchedAtMillis, at).min()
+        }
+        _state.update { state ->
+            val data = state.data ?: return@update state.copy(isRefreshing = false)
+            val shown = data.detailsState == DetailsState.Loaded
+            val next = when {
+                error == null -> data.copy(
+                    details = part.valueOrNull ?: data.details,
+                    detailsState = DetailsState.Loaded,
+                )
+
+                shown -> data
+
+                else -> data.copy(detailsState = DetailsState.of(error))
+            }
+            val reported = error?.takeIf { shown && !quiet && state.isRefreshing }
+            state.copy(data = next, isRefreshing = false, error = state.error ?: reported)
+        }
+    }
+
+    private fun setDetailsState(details: DetailsState) {
+        _state.update { state ->
+            state.copy(data = state.data?.copy(detailsState = details))
         }
     }
 

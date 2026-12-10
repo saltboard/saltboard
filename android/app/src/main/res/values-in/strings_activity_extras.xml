@@ -131,4 +131,11 @@
     <string name="act_fit_failed">File aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh dari Garmin.</string>
     <string name="act_fit_no_file">Garmin tidak memiliki file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
     <string name="act_fit_unreadable">Saltboard tidak dapat membaca file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
+    <string name="act_loading_map">Memuat peta</string>
+    <string name="act_loading_heart_rate_chart">Memuat grafik denyut jantung</string>
+    <string name="act_loading_speed_chart">Memuat grafik kecepatan</string>
+    <string name="act_details_title">Peta dan grafik tidak dapat dimuat</string>
+    <string name="act_details_offline">Anda sedang offline. Peta dan grafik dimuat saat Anda kembali online.</string>
+    <string name="act_details_rate_limited">Garmin sedang sibuk. Coba lagi dalam satu menit.</string>
+    <string name="act_details_failed">Garmin tidak mengirim peta dan grafik. Coba lagi sebentar lagi.</string>
 </resources>
