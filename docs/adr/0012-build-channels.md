@@ -22,7 +22,8 @@ never get the signing key or a write token. Terms: [glossary](../glossary.md).
 when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts between the last release and the next.
 
 - Stable, nightly and canary are release builds signed with the one release key (environment `release`), so a
-  phone can move between them; dev builds are debug builds with the applicationId suffix `.dev` ("Saltboard Dev"), signed with a separate
+  phone can move between them; dev builds are release-like builds that are not debuggable (`/build debug`: the debuggable variant, for
+  diagnosing problems) with the applicationId suffix `.dev` ("Saltboard Dev"), signed with a separate
   stable **dev key** (environment `dev`), so consecutive dev builds install over each other and never over the
   real app. Both keys exist only as Actions secrets (`android/docs/release-signing.md`).
 - The moving nightly pointer is `nightly-latest`, not `nightly`: git cannot hold a tag `nightly` next to
@@ -33,7 +34,7 @@ when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts betw
   `dev-build.yml` (`workflow_dispatch`) builds exactly that commit with `contents: read`, no secrets and a
   read-only Gradle cache, and uploads an **unsigned** APK as an intermediate artifact; `dev-build-sign.yml`
   (`workflow_run`, no checkout at all) checks that the run was started by `/build` on the default branch, takes
-  the PR, build number and SHA from the run name, verifies the APK (package `.dev`, versionName, unsigned),
+  the PR, build number and SHA from the run name, verifies the APK (package `.dev`, versionName, unsigned, debuggable only for `/build debug`),
   signs it with `apksigner` (v2 + v3) in environment `dev`, and posts the link from a separate job without
   secrets. CI (`ci.yml`) still builds
   and tests every PR, without publishing an APK.

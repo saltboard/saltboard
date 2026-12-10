@@ -4,8 +4,10 @@
 name: Dev build command
 
 # Step 1 of 3 of a dev build: "/build" (or "/build <sha>") as a pull request comment asks for a "Saltboard Dev"
-# APK. dev-build.yml builds it unsigned from the PR code (no secrets), dev-build-sign.yml signs it with the
-# dev key and links it in one sticky PR comment. Dev builds are never GitHub releases.
+# APK: a non-debuggable, release-like build by default, a debuggable one with "/build debug" (or
+# "/build debug <sha>") for diagnosing problems. dev-build.yml builds it unsigned from the PR code (no secrets),
+# dev-build-sign.yml signs it with the dev key and links it in one sticky PR comment. Dev builds are never
+# GitHub releases.
 # Build channels: docs/adr/0012-build-channels.md, docs/glossary.md.
 #
 # Threat model: this workflow runs in the base repository with a write token, so it NEVER checks out or runs
@@ -52,11 +54,13 @@ jobs:
           }
           # The whole comment must be the command; anything else ("/builder", text after it) is ignored.
           body=$(printf '%s' "$BODY" | tr -d '\r' | sed -e 's/[[:space:]]*$//')
-          if [[ ! "$body" =~ ^/build([[:space:]]+([0-9a-f]{7,40}))?$ ]]; then
+          if [[ ! "$body" =~ ^/build([[:space:]]+debug)?([[:space:]]+([0-9a-f]{7,40}))?$ ]]; then
             echo "Not a /build command."
             exit 0
           fi
-          wanted="${BASH_REMATCH[2]}"
+          variant=release
+          [ -z "${BASH_REMATCH[1]}" ] || variant=debug
+          wanted="${BASH_REMATCH[3]}"
 
           permission=$(gh api "repos/$REPO/collaborators/$COMMENTER/permission" --jq .permission 2>/dev/null || true)
           if [ "$permission" != "admin" ]; then
@@ -80,7 +84,10 @@ jobs:
             exit 0
           fi
           react rocket
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "sha=$sha"
+            echo "variant=$variant"
+          } >> "$GITHUB_OUTPUT"
 
       # One sticky comment per PR lists its dev builds; its hidden "k=" marker numbers them (1, 2, 3…), so
       # this job reserves the next number before the build starts. dev-build-sign.yml fills in the row.
@@ -92,6 +99,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
           SHA: ${{ steps.check.outputs.sha }}
+          VARIANT: ${{ steps.check.outputs.variant }}
         run: |
           id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
             --jq '.[] | select(.body | startswith("<!-- saltboard-dev-build -->")) | .id' | head -n 1)
@@ -108,7 +116,8 @@ jobs:
           k = int(m[1]) if (m := re.search(r"<!-- k=(\d{1,5}) -->", body)) else 0
           k += 1
           rows = {int(r[1]): r[0] for r in re.finditer(r"(?m)^\| (\d{1,5}) \|.*\|$", body)}
-          rows[k] = f"| {k} | queued | `{os.environ['SHA'][:7]}` | |"
+          queued = "queued (debuggable)" if os.environ["VARIANT"] == "debug" else "queued"
+          rows[k] = f"| {k} | {queued} | `{os.environ['SHA'][:7]}` | |"
           table = "\n".join(rows[i] for i in sorted(rows, reverse=True)[:20])
           text = (
               f"{MARKER}\n<!-- k={k} -->\n"
@@ -117,7 +126,8 @@ jobs:
               "build installs over an older one): installs next to the real app, "
               "never checks for updates and is never a release. Sign in with your own Personal API key; not for "
               "daily use. Download needs a GitHub sign-in; kept 90 days. Another build: comment `/build` "
-              "(repository admins).\n\n"
+              "(repository admins); `/build debug` makes a debuggable build for diagnosing problems: "
+              "slower, and with USB debugging on its data can be read, so use it only when needed.\n\n"
               "| # | Version | Commit | APK |\n|---|---|---|---|\n"
               f"{table}\n"
           )
@@ -134,6 +144,7 @@ jobs:
           PR: ${{ github.event.issue.number }}
           SHA: ${{ steps.check.outputs.sha }}
           K: ${{ steps.number.outputs.k }}
+          VARIANT: ${{ steps.check.outputs.variant }}
           COMMENT: ${{ steps.number.outputs.comment_id }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
@@ -142,4 +153,5 @@ jobs:
           else
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
           fi
-          gh workflow run dev-build.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR" -f sha="$SHA" -f k="$K"
+          gh workflow run dev-build.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR" -f sha="$SHA" -f k="$K" \
+            -f variant="$VARIANT"

@@ -51,8 +51,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 
 - **CI builds**: `.github/workflows/ci.yml` (JDK 21, pinned Gradle, no wrapper jar) runs `spotlessCheck`,
   `detekt`, `lintRelease`, the unit tests with Kover coverage and `assembleDebug`; `nightly.yml`, `canary.yml`
-  and `release.yml` build the signed release APK; `dev-build.yml` builds a PR's debug APK on a `/build` comment
-  (build channels: `docs/glossary.md`; commands for local runs: `CONTRIBUTING.md`).
+  and `release.yml` build the signed release APK; `dev-build.yml` builds a PR's dev APK on a `/build` comment
+  (not debuggable; `/build debug` makes a debuggable one) (build channels: `docs/glossary.md`; commands for
+  local runs: `CONTRIBUTING.md`).
   Do not commit a Gradle wrapper jar or `local.properties`.
 - JVM unit tests in `app/src/test` (JUnit 4, kotlinx-coroutines-test, fake repository); fixtures are
   synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Line coverage is measured by

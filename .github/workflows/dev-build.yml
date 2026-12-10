@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: Dev build
-run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}"
+run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}${{ inputs.variant == 'debug' && ' debug' || '' }}"
 
 # Step 2 of 3 of a dev build: an UNSIGNED "Saltboard Dev" APK (applicationId io.github.saltboard.dev,
 # -PprBuild=true) of one pull request commit, version "…dev.pr<N>.<k>" (tools/next-version.sh --build).
+# Variant "release" (the default, "/build"): assembleRelease, not debuggable, R8-shrunk, so it feels like the
+# real app and its data cannot be read with `run-as`. Variant "debug" ("/build debug"): assembleDebug,
+# debuggable, for diagnosing problems.
 # Started only by dev-build-command.yml after a "/build" comment from a repository admin; dev-build-sign.yml
 # then signs the APK with the dev key and updates the sticky PR comment. Never a GitHub release.
 # Build channels: docs/adr/0012-build-channels.md; dev key: android/docs/release-signing.md.
@@ -15,8 +18,10 @@ run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}"
 # read-only token, NO secrets, NO environment, no signing key and a read-only Gradle cache (no cache
 # poisoning of main). Its only output is the unsigned APK as a short-lived intermediate artifact named
 # "dev-unsigned-pr<N>-<k>-<sha>"; the signing job treats that file as untrusted data. The run name carries
-# the inputs pinned by dev-build-command.yml (PR, build number, head SHA): the signing job reads them from
-# there, never from anything this job writes. The workflow file itself always comes from the default branch.
+# the inputs pinned by dev-build-command.yml (PR, build number, head SHA, " debug" for the debug variant): the
+# signing job reads them from there, never from anything this job writes, and refuses a debug variant that is
+# not debuggable and a release variant with any android:debuggable attribute in its manifest. The workflow
+# file itself always comes from the default branch.
 
 on:
   workflow_dispatch:
@@ -30,6 +35,11 @@ on:
       k:
         description: Build number within the PR (1, 2, 3…)
         required: true
+      variant:
+        description: "release: not debuggable (default); debug: debuggable"
+        type: choice
+        options: [release, debug]
+        default: release
 
 permissions:
   contents: read
@@ -51,10 +61,12 @@ jobs:
           PR: ${{ inputs.pr }}
           SHA: ${{ inputs.sha }}
           K: ${{ inputs.k }}
+          VARIANT: ${{ inputs.variant }}
         run: |
           [[ "$PR" =~ ^[1-9][0-9]{0,6}$ ]] || { echo "::error::bad pr"; exit 1; }
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad sha"; exit 1; }
           [[ "$K" =~ ^[1-9][0-9]{0,4}$ ]] || { echo "::error::bad k"; exit 1; }
+          [[ "$VARIANT" =~ ^(release|debug)$ ]] || { echo "::error::bad variant"; exit 1; }
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,12 +94,15 @@ jobs:
         env:
           PR: ${{ inputs.pr }}
           K: ${{ inputs.k }}
+          VARIANT: ${{ inputs.variant }}
         run: |
           version=$(../tools/next-version.sh --build "dev.pr${PR}.${K}")
+          task=assembleRelease
+          [ "$VARIANT" = release ] || task=assembleDebug
           VERSION_NAME="$version" VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS="$(date +%s%3N)" \
-            gradle --no-daemon assembleDebug -PprBuild=true
+            gradle --no-daemon "$task" -PprBuild=true
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug-unsigned.apk dist/app-dev-unsigned.apk
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT-unsigned.apk" dist/app-dev-unsigned.apk
 
       # Intermediate artifact for dev-build-sign.yml, which finds it by this exact name. One day is enough:
       # the signing job starts as soon as this run completes.

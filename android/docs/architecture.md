@@ -298,9 +298,10 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `gradle/actions/setup-gradle`.
 - Build channels (`docs/adr/0012-build-channels.md`, `docs/glossary.md`):
   - `dev-build-command.yml` → `dev-build.yml` → `dev-build-sign.yml`: on a `/build` PR comment from a repository
-    admin, a debug "Saltboard Dev" APK (`-PprBuild=true`: applicationId suffix `.dev`, `BuildConfig.DEV_BUILD`,
-    no update checks, unsigned), signed by a trusted job with the dev key (environment `dev`) and kept as a
-    90-day artifact linked in a sticky PR comment.
+    admin, a "Saltboard Dev" APK (`-PprBuild=true`: applicationId suffix `.dev`, `BuildConfig.DEV_BUILD`,
+    no update checks, unsigned): `assembleRelease` (not debuggable) by default, `assembleDebug` (debuggable)
+    with `/build debug`. A trusted job signs it with the dev key (environment `dev`) and links it, kept as a
+    90-day artifact, in a sticky PR comment.
   - `nightly.yml` (23:00 UTC if `main` changed, or on demand) and `canary.yml` (every push to `main`):
     `assembleRelease` (R8 code and resource shrinking, keep rules in `app/proguard-rules.pro`; a check that
     `GarminApi` and the app's serializers survive), signed and verified by `.github/actions/signed-apk`. Nightly:
