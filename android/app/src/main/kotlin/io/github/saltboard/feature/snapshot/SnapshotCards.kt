@@ -7,13 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -25,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.CompositionChange
@@ -48,6 +52,7 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.Measure
+import io.github.saltboard.core.ui.chart.SPARKLINE_HEIGHT
 import io.github.saltboard.core.ui.chart.SparkPoint
 import io.github.saltboard.core.ui.chart.Sparkline
 import io.github.saltboard.core.ui.components.AddWeighInHint
@@ -117,15 +122,9 @@ internal fun TrendTile(
     caption: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
-            .heightIn(min = 48.dp)
-            .padding(SaltboardSpacing.s)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+    TileFrame(
+        modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        onClick,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -153,13 +152,31 @@ internal fun TrendTile(
     }
 }
 
+/**
+ * The frame of a tile and of its skeleton: the container, the touch target and the spacing of
+ * its rows, so a skeleton tile is laid out exactly like the real one.
+ */
+@Composable
+private fun TileFrame(
+    modifier: Modifier,
+    onClick: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
+            .heightIn(min = 48.dp)
+            .padding(SaltboardSpacing.s),
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+        content = content,
+    )
+}
+
 @Composable
 private fun Line(line: TileLine) {
-    val style = if (line.small) {
-        MaterialTheme.typography.labelSmall
-    } else {
-        MaterialTheme.typography.labelMedium
-    }.tabularNumbers()
+    val style = lineStyle(line)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -172,6 +189,14 @@ private fun Line(line: TileLine) {
         Text(line.text, style = style, color = ink)
     }
 }
+
+/** The text style of a tile line: small lines (notes, the last estimate) are a size smaller. */
+@Composable
+private fun lineStyle(line: TileLine): TextStyle = if (line.small) {
+    MaterialTheme.typography.labelSmall
+} else {
+    MaterialTheme.typography.labelMedium
+}.tabularNumbers()
 
 private fun arrowOf(kind: DirectionKind) = when (kind) {
     DirectionKind.UP -> Icons.Filled.ArrowUpward
@@ -199,6 +224,8 @@ internal fun SnapshotCard(
     title: String,
     modifier: Modifier = Modifier,
     onInfo: (() -> Unit)? = null,
+    /** The skeleton of a card with an info button: its space, without the button. */
+    infoSpace: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     SaltboardCard(modifier) {
@@ -216,6 +243,8 @@ internal fun SnapshotCard(
                     IconButton(onClick = onInfo, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Outlined.Info, stringResource(R.string.snapshot_info))
                     }
+                } else if (infoSpace) {
+                    Spacer(Modifier.minimumInteractiveComponentSize())
                 }
             }
             content()
@@ -328,7 +357,11 @@ internal fun validityLine(validity: Validity, window: SnapshotWindow, nights: Bo
 
 @Composable
 internal fun SnapshotFitnessCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
-    val row = model.fitness ?: return
+    if (model.fitness == CardLoad.Loading) {
+        FitnessCardSkeleton()
+        return
+    }
+    val row = model.fitness.cardOrNull ?: return
     SnapshotCard(stringResource(R.string.fitness_card_title)) {
         val vo2Tile = row.vo2
         val vo2: (@Composable (Modifier) -> Unit)? = when {
@@ -481,9 +514,13 @@ private fun AgeTile(tile: FitnessAgeTile, open: OpenMetric, modifier: Modifier) 
     )
 }
 
+/** The style of a tile's hero number, shared with the skeleton's hero block. */
+@Composable
+private fun heroStyle(): TextStyle = MaterialTheme.typography.headlineMedium.metricNumber()
+
 @Composable
 private fun Hero(value: String, unit: String?, muted: Boolean = false) {
-    val style = MaterialTheme.typography.headlineMedium.metricNumber()
+    val style = heroStyle()
     val color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
     AutoSizeNumber(
         numberWithUnit(value, unit, style, unitStyle = MaterialTheme.typography.labelLarge),
@@ -495,7 +532,11 @@ private fun Hero(value: String, unit: String?, muted: Boolean = false) {
 
 @Composable
 internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
-    val card = model.sleep ?: return
+    if (model.sleep == CardLoad.Loading) {
+        SleepCardSkeleton()
+        return
+    }
+    val card = model.sleep.cardOrNull ?: return
     val window = model.window
     val is24Hour = is24HourClock()
     val title = stringResource(R.string.snapshot_sleep_title)
@@ -642,7 +683,11 @@ internal fun SnapshotRecoveryCard(
     open: OpenMetric,
     onInfo: () -> Unit,
 ) {
-    val row = model.recovery ?: return
+    if (model.recovery == CardLoad.Loading) {
+        RecoveryCardSkeleton()
+        return
+    }
+    val row = model.recovery.cardOrNull ?: return
     SnapshotCard(stringResource(R.string.snapshot_recovery_title), onInfo = onInfo) {
         val rhrTile = row.restingHr
         val hrvTile = row.hrv
@@ -941,43 +986,184 @@ private fun weightLines(
     card.composition?.let { add(TileLine(compositionLine(it, amount), small = true)) }
 }
 
+// ---------------------------------------------------------------- skeletons
+
+/*
+ * Each card's skeleton while its own sources load and nothing is cached (docs/ux-empty-states.md
+ * §2): the card's usual layout with a block for every line, each block as tall as one line of the
+ * real text style, so the skeleton follows the font scale and the card does not move the list when
+ * it arrives. One TalkBack node per card ("Loading sleep"); SnapshotScreen replaces them with one
+ * screen node while every card is loading.
+ */
+
+/** A skeleton text line of [style], [fraction] of the tile wide, at least [minHeight] tall. */
+@Composable
+private fun SkeletonText(style: TextStyle, fraction: Float, minHeight: Dp = 0.dp) {
+    Box(
+        Modifier
+            .fillMaxWidth(fraction)
+            .heightIn(min = minHeight)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        // One line of the style sets the height; a space draws nothing.
+        Text(" ", style = style, maxLines = 1)
+    }
+}
+
 /**
- * The Weight card while nothing is cached: the out-of-date layout (hero, date line, body fat,
- * hint), the tallest the card has without a chart, so the real card never pushes the list down
- * by more than its chart. One TalkBack node, "Loading weight" (ux-empty-states.md, Skeleton).
+ * A skeleton tile in the layout of [TrendTile]: the title row, the hero, an optional [status]
+ * line (the HRV status), one block per line of [lines] (only their size and icon are read) and,
+ * with [chart], the sparkline and its caption.
  */
 @Composable
-internal fun WeightCardSkeleton() {
-    val block = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shape = MaterialTheme.shapes.extraSmall
-    val loading = stringResource(R.string.snapshot_weight_loading)
-    SnapshotCard(
-        stringResource(R.string.today_weight_title),
-        Modifier.clearAndSetSemantics { contentDescription = loading },
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(SaltboardSpacing.s),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+private fun SkeletonTile(
+    lines: List<TileLine>,
+    modifier: Modifier,
+    status: Boolean = false,
+    chart: Boolean = true,
+) {
+    TileFrame(modifier, onClick = null) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
         ) {
-            Box(Modifier.width(72.dp).height(18.dp).clip(shape).background(block))
-            Box(Modifier.width(120.dp).height(32.dp).clip(shape).background(block))
-            Box(Modifier.width(200.dp).height(18.dp).clip(shape).background(block))
-            Box(Modifier.width(96.dp).height(14.dp).clip(shape).background(block))
+            Box(
+                Modifier
+                    .size(18.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+            SkeletonText(MaterialTheme.typography.labelMedium, SKELETON_TITLE)
         }
-        Box(
-            Modifier
-                .width(240.dp)
-                .height(SaltboardSizes.minTouchTarget)
-                .padding(vertical = SaltboardSpacing.xs)
-                .clip(shape)
-                .background(block),
+        SkeletonText(heroStyle(), SKELETON_HERO)
+        if (status) SkeletonText(MaterialTheme.typography.labelLarge, SKELETON_HERO, 16.dp)
+        lines.forEachIndexed { i, line ->
+            val iconSize = if (line.icon != null) 18.dp else 0.dp
+            SkeletonText(lineStyle(line), SKELETON_LINES[i % SKELETON_LINES.size], iconSize)
+        }
+        if (chart) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(SPARKLINE_HEIGHT)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+            SkeletonText(MaterialTheme.typography.labelSmall, SKELETON_TITLE)
+        }
+    }
+}
+
+/** A skeleton card: the card's title and its tiles, read by TalkBack as [loading] only. */
+@Composable
+private fun SkeletonCard(
+    title: String,
+    loading: String,
+    infoSpace: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    SnapshotCard(
+        title,
+        Modifier.clearAndSetSemantics { contentDescription = loading },
+        infoSpace = infoSpace,
+        content = content,
+    )
+}
+
+private val MEDIUM_LINE = TileLine("")
+private val SMALL_LINE = TileLine("", small = true)
+
+/** Widths of the skeleton's title, hero and lines, as fractions of the tile. */
+private const val SKELETON_TITLE = 0.4f
+private const val SKELETON_HERO = 0.5f
+private val SKELETON_LINES = listOf(0.9f, 0.7f, 0.8f, 0.6f, 0.75f)
+
+/**
+ * The Fitness card's skeleton: a VO2max tile (last change, last estimate, chart) beside a
+ * fitness-age tile (change, actual age), as [SnapshotFitnessCard] draws them.
+ */
+@Composable
+internal fun FitnessCardSkeleton() {
+    SkeletonCard(
+        stringResource(R.string.fitness_card_title),
+        stringResource(R.string.snapshot_fitness_loading),
+    ) {
+        TileRow(
+            { m -> SkeletonTile(listOf(MEDIUM_LINE, SMALL_LINE), m) },
+            { m -> SkeletonTile(listOf(MEDIUM_LINE, SMALL_LINE), m, chart = false) },
         )
     }
 }
+
+/**
+ * The Sleep card's skeleton: the average's caption, direction, long nights, sleep score and usual
+ * times, then the chart, as [SnapshotSleepCard] draws a full window.
+ */
+@Composable
+internal fun SleepCardSkeleton() {
+    SkeletonCard(
+        stringResource(R.string.snapshot_sleep_title),
+        stringResource(R.string.snapshot_sleep_loading),
+    ) {
+        SkeletonTile(
+            listOf(SMALL_LINE, MEDIUM_LINE, MEDIUM_LINE, MEDIUM_LINE, MEDIUM_LINE),
+            Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/**
+ * The Recovery card's skeleton: a resting-HR tile (direction, since) beside an HRV tile (status,
+ * since, share of the window), with the info button's space, as [SnapshotRecoveryCard] draws them.
+ */
+@Composable
+internal fun RecoveryCardSkeleton() {
+    SkeletonCard(
+        stringResource(R.string.snapshot_recovery_title),
+        stringResource(R.string.snapshot_recovery_loading),
+        infoSpace = true,
+    ) {
+        TileRow(
+            { m -> SkeletonTile(listOf(MEDIUM_LINE, MEDIUM_LINE), m) },
+            { m -> SkeletonTile(listOf(MEDIUM_LINE, SMALL_LINE), m, status = true) },
+        )
+    }
+}
+
+/**
+ * The Weight card's skeleton in its out-of-date layout (hero, date line with its icon, body fat,
+ * the hint), the tallest the card has without a chart, so the real card never pushes the list
+ * down by more than its chart.
+ */
+@Composable
+internal fun WeightCardSkeleton() {
+    SkeletonCard(
+        stringResource(R.string.today_weight_title),
+        stringResource(R.string.snapshot_weight_loading),
+    ) {
+        SkeletonTile(
+            listOf(TileLine("", icon = Icons.Outlined.History), SMALL_LINE),
+            Modifier.fillMaxWidth(),
+            chart = false,
+        )
+        // The hint: its text button (a 48 dp touch target) and supporting line.
+        Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
+            Box(
+                Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                SkeletonText(MaterialTheme.typography.labelLarge, SKELETON_HINT)
+            }
+            Box(Modifier.padding(horizontal = SaltboardSpacing.s)) {
+                SkeletonText(MaterialTheme.typography.labelSmall, SKELETON_HINT)
+            }
+        }
+    }
+}
+
+private const val SKELETON_HINT = 0.7f
 
 /**
  * "Fat mass 1.2 kg lower · muscle 0.4 kg higher since 2 Sep" (ux-snapshot-tab.md §2): words and

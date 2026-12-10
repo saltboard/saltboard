@@ -211,15 +211,38 @@ data class WeightCard(
 }
 
 /**
- * Everything the Snapshot tab shows for one [window]. [hotSeason] = exactly one of the compared
- * windows is mostly in the hot season (§D.6.3); [chartSpan] is how much history the charts have.
+ * A Snapshot card's load (android/docs/architecture.md §3 "Per-card loading"): [Loading] until its
+ * own sources first answer (its skeleton), then [Ready]; a null [Ready.card] is hidden (no data,
+ * or its load failed with nothing cached).
+ */
+sealed interface CardLoad<out T> {
+    data object Loading : CardLoad<Nothing>
+
+    data class Ready<T>(val card: T?) : CardLoad<T>
+
+    /** The card to draw; null while it loads or when it is hidden. */
+    val cardOrNull: T? get() = (this as? Ready<T>)?.card
+}
+
+/**
+ * Everything the Snapshot tab shows for one [window], each card with its own state.
+ * [hotSeason] = exactly one of the compared windows is mostly in the hot season (§D.6.3);
+ * [chartSpan] is how much history the charts have. [weight] is null with "Show weight" off; its
+ * own loading state is [WeightState.Loading].
  */
 data class SnapshotModel(
     val window: SnapshotWindow,
-    val fitness: FitnessRow?,
-    val sleep: SleepCard?,
-    val recovery: RecoveryRow?,
+    val fitness: CardLoad<FitnessRow>,
+    val sleep: CardLoad<SleepCard>,
+    val recovery: CardLoad<RecoveryRow>,
     val weight: WeightCard?,
     val hotSeason: Boolean,
     val chartSpan: ChartSpan,
-)
+) {
+    /** Every shown card is still loading: one screen-wide TalkBack node replaces theirs. */
+    val allLoading: Boolean
+        get() {
+            val weightLoading = weight == null || weight.state == WeightState.Loading
+            return weightLoading && listOf(fitness, sleep, recovery).all { it == CardLoad.Loading }
+        }
+}

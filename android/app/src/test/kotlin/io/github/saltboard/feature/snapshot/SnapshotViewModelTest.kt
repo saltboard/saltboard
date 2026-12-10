@@ -5,12 +5,20 @@ package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.data.model.DailySleep
+import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.FitnessAge
+import io.github.saltboard.data.model.HeartRateV2
+import io.github.saltboard.data.model.HrvSummary
+import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SnapshotRepository
+import io.github.saltboard.data.repository.SnapshotRequests
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.finish
 import java.io.IOException
@@ -22,7 +30,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -39,9 +50,12 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The Snapshot tab's loading (docs/ux-snapshot-tab.md §1.5, #46): the Weight card loads on its
- * own, cache first, and its backwards search never holds up the other cards; a failed weight
- * request is "Couldn't load", not "no weigh-ins". Fake repository, synthetic weigh-ins, no network.
+ * The Snapshot tab's loading, card by card (docs/ux-snapshot-tab.md §1.5,
+ * android/docs/architecture.md §3 "Per-card loading"): each card is drawn as soon as its own
+ * sources answer, a cached card shows at once (also after process death and on a window switch),
+ * a failed reload keeps the card, the back-fill updates each card on its own, and the Weight
+ * card's backwards search never holds up the others. Fake repository with synthetic data, virtual
+ * time, no network.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SnapshotViewModelTest {
@@ -55,25 +69,77 @@ class SnapshotViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     /**
-     * Weight calls that go to "Garmin" wait for [gate], the search's blocks for [searchGate];
-     * cache-only peeks answer at once. Every other call answers at once.
+     * Synthetic data for every Snapshot source over the last 400 days, with the caching of
+     * [FakeGarminRepository]. A "Garmin" call (not a cache-only peek) of a source [holds] waits
+     * until [release]; one [failing] names throws instead of answering.
      */
-    private class GatedRepo(val fake: FakeGarminRepository = FakeGarminRepository()) :
+    private inner class GatedRepo(val fake: FakeGarminRepository = FakeGarminRepository()) :
         GarminRepository by fake {
-        var gate: CompletableDeferred<Unit>? = null
-        var searchGate: CompletableDeferred<Unit>? = null
+        var holds: (source: String, range: DateRange?) -> Boolean = { _, _ -> false }
+        var failing: (source: String) -> GarminException? = { null }
+        private val gate = CompletableDeferred<Unit>()
 
-        private suspend fun network() = currentCoroutineContext()[CacheOnlyRequest] == null
+        fun release() = gate.complete(Unit)
 
-        override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
-            if (network()) gate?.await()
-            return fake.weightHistory(range, refresh)
+        private val days = (0L..400L).map { today.minusDays(it) }.reversed()
+
+        private suspend fun <T> source(
+            name: String,
+            range: DateRange?,
+            answer: suspend () -> T,
+        ): T {
+            if (currentCoroutineContext()[CacheOnlyRequest] == null) {
+                if (holds(name, range)) gate.await()
+                failing(name)?.let { throw it }
+            }
+            return answer()
         }
 
-        override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
-            if (network()) searchGate?.await()
-            return fake.weighInBlock(block, refresh)
+        private fun daysIn(range: DateRange) = days.filter { it in range }
+
+        override suspend fun sleepSummaries(range: DateRange, refresh: Boolean): List<DailySleep> =
+            source("sleep", range) {
+                fake.sleepSummaries(range, refresh)
+                daysIn(range).map { DailySleep(calendarDate = "$it", sleepTimeSeconds = 7 * 3600) }
+            }
+
+        override suspend fun hrvSummaries(range: DateRange, refresh: Boolean): List<HrvSummary> =
+            source("hrv", range) {
+                fake.hrvSummaries(range, refresh)
+                daysIn(range).map {
+                    HrvSummary(calendarDate = "$it", weeklyAvg = 50, status = "BALANCED")
+                }
+            }
+
+        override suspend fun dailySummaries(
+            range: DateRange,
+            refresh: Boolean,
+        ): List<DailySummaryV2> = source("days", range) {
+            fake.dailySummaries(range, refresh)
+            daysIn(range).map {
+                DailySummaryV2(calendarDate = "$it", heartRate = HeartRateV2(restingValue = 52))
+            }
         }
+
+        override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> =
+            source("maxmet", range) {
+                fake.maxMetrics(range, refresh)
+                daysIn(range).filter { it.dayOfMonth % 7 == 0 }.map {
+                    MaxMetDay(MaxMetValue(calendarDate = "$it", vo2MaxPreciseValue = 48.2))
+                }
+            }
+
+        override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? =
+            source("fitnessage", null) {
+                fake.fitnessAge(date, refresh)
+                FitnessAge(fitnessAge = 35.0, chronologicalAge = 41)
+            }
+
+        override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory =
+            source("weight", range) { fake.weightHistory(range, refresh) }
+
+        override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> =
+            source("block", block) { fake.weighInBlock(block, refresh) }
     }
 
     private fun weighIn(day: String, kg: Double) = WeightEntry(
@@ -85,33 +151,217 @@ class SnapshotViewModelTest {
     private fun TestScope.viewModel(
         repo: GarminRepository,
         showWeight: Flow<Boolean> = flowOf(true),
+        window: Flow<SnapshotWindow> = flowOf(SnapshotWindow.MONTHS),
     ) = SnapshotViewModel(
         snapshots = SnapshotRepository(repo) { today },
-        windowFlow = flowOf(SnapshotWindow.MONTHS),
+        windowFlow = window,
         showWeight = showWeight,
         saveWindow = {},
         clock = { today },
         compute = dispatcher,
     )
 
+    /** Loads every card of [window] into the cache, as an earlier visit or prefetch did. */
+    private suspend fun warm(repo: GarminRepository, window: SnapshotWindow) {
+        val snapshots = SnapshotRepository(repo) { today }
+        snapshots.fitness(window)
+        snapshots.sleep(window)
+        snapshots.recovery(window)
+        snapshots.weight(window)
+    }
+
+    private val SnapshotModel.loadingCards: List<String>
+        get() = listOfNotNull(
+            "fitness".takeIf { fitness == CardLoad.Loading },
+            "sleep".takeIf { sleep == CardLoad.Loading },
+            "recovery".takeIf { recovery == CardLoad.Loading },
+            "weight".takeIf { weight?.state == WeightState.Loading },
+        )
+
+    // ------------------------------------------------------------------ per card
+
+    @Test
+    fun aPartThatNeverReturnsLeavesTheOtherThreeCardsRendered() = runTest(dispatcher) {
+        val cards = mapOf(
+            "maxmet" to "fitness",
+            "sleep" to "sleep",
+            "hrv" to "recovery",
+            "weight" to "weight",
+        )
+        for ((source, card) in cards) {
+            // Nothing cached; one source never answers.
+            val repo = GatedRepo()
+            repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+            repo.holds = { name, _ -> name == source }
+            val vm = viewModel(repo)
+            advanceUntilIdle()
+            val model = vm.state.value.model!!
+            assertEquals(source, listOf(card), model.loadingCards)
+            assertFalse(source, model.allLoading)
+            if (card != "fitness") assertNotNull(source, model.fitness.cardOrNull)
+            if (card != "sleep") assertNotNull(source, model.sleep.cardOrNull)
+            if (card != "recovery") assertNotNull(source, model.recovery.cardOrNull)
+            if (card != "weight") assertEquals(80.2, model.weight!!.latest!!.kg, 1e-9)
+            // It answers: its card is drawn, the others stay as they are.
+            repo.release()
+            advanceUntilIdle()
+            assertEquals(source, emptyList<String>(), vm.state.value.model!!.loadingCards)
+            vm.finish()
+        }
+    }
+
+    @Test
+    fun aColdOpenAfterProcessDeathShowsTheCachedCardsAtOnce() = runTest(dispatcher) {
+        // An earlier process cached every card (the cache is on disk); Garmin is slow now.
+        val repo = GatedRepo()
+        repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        warm(repo, SnapshotWindow.MONTHS)
+        repo.holds = { _, _ -> true }
+        val window = MutableStateFlow<SnapshotWindow?>(null)
+        val vm = viewModel(repo, window = window.filterNotNull())
+        val states = mutableListOf<SnapshotUiState>()
+        backgroundScope.launch { vm.state.toList(states) }
+        window.value = SnapshotWindow.MONTHS
+        advanceUntilIdle()
+        val models = states.mapNotNull { it.model }
+        assertTrue(models.isNotEmpty())
+        // The first drawn model already has every card: no skeleton at any point.
+        assertTrue(models.all { it.loadingCards.isEmpty() })
+        val shown = models.last()
+        assertNotNull(shown.fitness.cardOrNull)
+        assertNotNull(shown.sleep.cardOrNull)
+        assertNotNull(shown.recovery.cardOrNull)
+        assertEquals(80.2, shown.weight!!.latest!!.kg, 1e-9)
+        assertTrue(repo.fake.misses.isEmpty())
+        vm.finish()
+    }
+
+    @Test
+    fun aWindowSwitchWithWarmedDataShowsNoSkeleton() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        SnapshotWindow.entries.forEach { warm(repo, it) }
+        repo.holds = { _, _ -> true }
+        val window = MutableStateFlow<SnapshotWindow?>(null)
+        val vm = viewModel(repo, window = window.filterNotNull())
+        val states = mutableListOf<SnapshotUiState>()
+        backgroundScope.launch { vm.state.toList(states) }
+        window.value = SnapshotWindow.MONTHS
+        advanceUntilIdle()
+        window.value = SnapshotWindow.WEEKS
+        advanceUntilIdle()
+        val models = states.mapNotNull { it.model }
+        assertTrue(models.all { it.loadingCards.isEmpty() })
+        assertEquals(SnapshotWindow.WEEKS, models.last().window)
+        assertEquals(SnapshotWindow.WEEKS, vm.state.value.window)
+        vm.finish()
+    }
+
+    @Test
+    fun aWindowSwitchShowsSkeletonsOnlyForTheCardsNotCached() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        repo.fake.weights = listOf(weighIn("2026-12-03", 80.2))
+        warm(repo, SnapshotWindow.MONTHS)
+        // Weeks: only its sleep is cached.
+        SnapshotRepository(repo) { today }.sleep(SnapshotWindow.WEEKS)
+        repo.holds = { _, _ -> true }
+        val window = MutableStateFlow(SnapshotWindow.MONTHS)
+        val vm = viewModel(repo, window = window)
+        advanceUntilIdle()
+        window.value = SnapshotWindow.WEEKS
+        advanceUntilIdle()
+        val model = vm.state.value.model!!
+        assertEquals(SnapshotWindow.WEEKS, model.window)
+        assertNotNull(model.sleep.cardOrNull)
+        assertEquals(listOf("fitness", "recovery", "weight"), model.loadingCards)
+        vm.finish()
+    }
+
+    @Test
+    fun aFailedReloadKeepsTheShownCardAndReportsTheError() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val sleep = vm.state.value.model!!.sleep.cardOrNull
+        assertNotNull(sleep)
+        assertNull(vm.state.value.error)
+        // Garmin fails the sleep request on a pull-to-refresh.
+        val error = GarminException.Http(500, "sleep")
+        repo.failing = { if (it == "sleep") error else null }
+        vm.refresh()
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertEquals(sleep, state.model!!.sleep.cardOrNull)
+        assertEquals(error, state.error)
+        assertFalse(state.isRefreshing)
+        vm.finish()
+    }
+
+    @Test
+    fun aFailedPartWithNothingCachedHidesOnlyItsCard() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        val error = GarminException.Http(500, "hrv")
+        repo.failing = { if (it == "hrv" || it == "days") error else null }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertEquals(CardLoad.Ready(null), state.model!!.recovery)
+        assertNotNull(state.model!!.sleep.cardOrNull)
+        assertEquals(error, state.error)
+        vm.finish()
+    }
+
+    @Test
+    fun theBackFillUpdatesEachCardOnItsOwn() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        // The back-fill's older chunks of HRV never answer; its sleep chunk comes first.
+        val firstPaint = SnapshotRequests.firstPaint(SnapshotWindow.MONTHS, today)
+        repo.holds = { name, range ->
+            name == "hrv" && range != null && range.endInclusive < firstPaint.start
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val model = vm.state.value.model!!
+        // The sleep chart has an older month, the HRV chart only the first-paint ones.
+        val sleepPoints = model.sleep.cardOrNull!!.chart.points
+        val hrvPoints = model.recovery.cardOrNull!!.hrv!!.chart.points
+        assertTrue(sleepPoints.first().date < firstPaint.start.withDayOfMonth(1))
+        val hrvStart = SnapshotRequests.firstPaintHrv(SnapshotWindow.MONTHS, today).start
+        assertEquals(hrvStart.withDayOfMonth(1), hrvPoints.first().date)
+        vm.finish()
+    }
+
+    @Test
+    fun aDayWithoutAFitnessAgeStillDrawsTheFitnessCard() = runTest(dispatcher) {
+        val repo = GatedRepo()
+        repo.failing = { if (it == "fitnessage") GarminException.Http(500, "fitnessage") else null }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val row = vm.state.value.model!!.fitness.cardOrNull!!
+        assertNotNull(row.vo2)
+        assertNull(row.fitnessAge)
+        vm.finish()
+    }
+
+    // ------------------------------------------------------------------ weight
+
     @Test
     fun theCachedWeightCardShowsWhileGarminAnswers() = runTest(dispatcher) {
         val repo = GatedRepo()
         repo.fake.weightPrevious = weighIn("2026-03-03", 81.4)
-        // An earlier visit cached the first paint and the Weight card.
-        SnapshotRepository(repo) { today }.firstPaint(SnapshotWindow.MONTHS)
-        SnapshotRepository(repo) { today }.weight(SnapshotWindow.MONTHS)
-        repo.gate = CompletableDeferred()
+        // An earlier visit cached every card.
+        warm(repo, SnapshotWindow.MONTHS)
+        repo.holds = { name, _ -> name == "weight" }
 
         val vm = viewModel(repo)
         advanceUntilIdle()
         // Garmin has not answered the weight: the cached cards, not a skeleton.
-        val cached = vm.state.value
-        assertFalse(cached.isLoading)
-        assertEquals(WeightState.OutOfDate, cached.model!!.weight!!.state)
+        val cached = vm.state.value.model!!
+        assertTrue(cached.loadingCards.isEmpty())
+        assertEquals(WeightState.OutOfDate, cached.weight!!.state)
 
         repo.fake.weights = listOf(weighIn("2026-12-04", 80.2))
-        repo.gate!!.complete(Unit)
+        repo.release()
         advanceUntilIdle()
         val fresh = vm.state.value.model!!.weight!!
         assertEquals(WeighIn(LocalDate.parse("2026-12-04"), 80.2), fresh.latest)
@@ -123,35 +373,19 @@ class SnapshotViewModelTest {
     fun theWeighInSearchNeverHoldsUpTheOtherCards() = runTest(dispatcher) {
         // Nothing cached, no weigh-in in the loaded days: the search runs, slowly.
         val repo = GatedRepo()
-        repo.searchGate = CompletableDeferred()
+        repo.holds = { name, _ -> name == "block" }
         val vm = viewModel(repo)
         advanceUntilIdle()
-        val waiting = vm.state.value
-        assertFalse(waiting.isLoading)
-        assertNotNull(waiting.model!!.fitness)
-        assertEquals(WeightState.Loading, waiting.model!!.weight!!.state)
+        val waiting = vm.state.value.model!!
+        assertEquals(listOf("weight"), waiting.loadingCards)
         // The search finds a weigh-in from last year.
         val old = weighIn("2025-06-10", 79.0)
         repo.fake.weights = listOf(old)
-        repo.searchGate!!.complete(Unit)
+        repo.release()
         advanceUntilIdle()
         val card = vm.state.value.model!!.weight!!
         assertEquals(WeighIn(LocalDate.parse("2025-06-10"), 79.0), card.latest)
         assertEquals(WeightState.OutOfDate, card.state)
-        vm.finish()
-    }
-
-    @Test
-    fun aWeightRequestThatNeverAnswersHoldsOnlyTheWeightCard() = runTest(dispatcher) {
-        // Nothing cached and the weigh-ins never answer: the other cards are drawn anyway.
-        val repo = GatedRepo()
-        repo.gate = CompletableDeferred()
-        val vm = viewModel(repo)
-        advanceUntilIdle()
-        val state = vm.state.value
-        assertFalse(state.isLoading)
-        assertNotNull(state.model!!.fitness)
-        assertEquals(WeightState.Loading, state.model!!.weight!!.state)
         vm.finish()
     }
 
@@ -185,13 +419,13 @@ class SnapshotViewModelTest {
         fake.weightError = GarminException.Network(IOException("offline"))
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val state = vm.state.value
-        val card = state.model!!.weight!!
+        val model = vm.state.value.model!!
+        val card = model.weight!!
         assertEquals(WeightState.Failed, card.state)
         assertNull(card.latest)
         assertFalse(card.hint)
         // The other cards are drawn: only the Weight card says it could not load.
-        assertFalse(state.isLoading)
+        assertTrue(model.loadingCards.isEmpty())
         vm.finish()
     }
 }

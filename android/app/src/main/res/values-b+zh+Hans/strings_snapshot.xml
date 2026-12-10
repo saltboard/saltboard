@@ -66,6 +66,10 @@
         <item quantity="other">过去 %1$d 年内没有称重记录</item>
     </plurals>
     <string name="snapshot_weight_failed">无法加载称重记录</string>
+    <string name="snapshot_loading">正在加载现状</string>
+    <string name="snapshot_fitness_loading">正在加载体能</string>
+    <string name="snapshot_sleep_loading">正在加载睡眠</string>
+    <string name="snapshot_recovery_loading">正在加载恢复</string>
     <string name="snapshot_weight_loading">正在加载体重</string>
     <string name="snapshot_weight_hint_button">在 Garmin Connect 中添加称重</string>
     <string name="snapshot_weight_hint_text">在 Garmin Connect 中：健康统计 › 体重。</string>

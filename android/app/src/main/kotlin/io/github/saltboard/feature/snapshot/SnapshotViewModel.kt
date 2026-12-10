@@ -11,41 +11,50 @@ import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.repository.SnapshotData
 import io.github.saltboard.data.repository.SnapshotRepository
 import io.github.saltboard.data.repository.SnapshotWeight
+import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * What the Snapshot tab shows. [model] is null until the first paint; [error] is the first failed
- * part (a snackbar while cards are shown). [showWeight] is the app-wide setting, known before the
- * model, so the skeleton has a Weight card exactly when the real tab has one.
+ * What the Snapshot tab shows. [model] is null until the remembered window is known (every card's
+ * skeleton); each card in it has its own loading state. [error] is the first failed part with
+ * nothing to show for it (a snackbar while cards are shown; on a pull-to-refresh any failed part).
+ * [showWeight] is the app-wide setting, known before the model, so the skeleton has a Weight card
+ * exactly when the real tab has one.
  */
 data class SnapshotUiState(
     val window: SnapshotWindow = SnapshotWindow.MONTHS,
     val model: SnapshotModel? = null,
-    val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val error: GarminException? = null,
     val showWeight: Boolean = true,
 )
 
 /**
- * The Snapshot tab (docs/ux-snapshot-tab.md §1): shows the cached first paint of the remembered
- * window at once (stale included), loads it from Garmin behind it, then back-fills the 12-point
- * charts one chunk at a time while the tab is visible (§D.6.5). The Weight card loads on its own
- * ([SnapshotRepository.weight], cache first too): its backwards search never holds up the other
- * cards, which show as soon as the first paint answers. Not date-scoped: no pages, no neighbours;
- * the prefetch focus stays with Today/Week/Month.
+ * The Snapshot tab (docs/ux-snapshot-tab.md §1), card by card (android/docs/architecture.md §3
+ * "Per-card loading"): Fitness, Sleep, Recovery and Weight each load on their own and are drawn as
+ * soon as their own sources answer, so a slow source holds only its card. A window not shown yet
+ * first draws every cached card (stale included, also after process death: the cache is on disk)
+ * in one step, and only the others show their skeleton; then each card refreshes behind what is
+ * shown, and a failed part keeps the value already shown. Once the Fitness, Sleep and Recovery
+ * loads have finished, the 12-point charts are back-filled one request at a time while the tab is
+ * visible (§D.6.5), each source updating its card. Not date-scoped: no pages, no neighbours; the
+ * prefetch focus stays with Today/Week/Month.
  *
  * @param windowFlow the remembered window (`snapshot_window`); [saveWindow] stores the toggle.
  * @param showWeight the app-wide "Show weight" setting.
@@ -65,10 +74,15 @@ class SnapshotViewModel(
     val state: StateFlow<SnapshotUiState> = _state.asStateFlow()
 
     private var settings: Pair<SnapshotWindow, Boolean>? = null
-    private var data: SnapshotData? = null
 
-    /** The window [data] was loaded for (a toggle mid-load must not draw the old data). */
+    /** The cards of [dataWindow]; a card is null in it while its first load runs. */
+    private var data = SnapshotData()
+
+    /** The window [data] belongs to (a toggle mid-load must not draw the old window's cards). */
     private var dataWindow: SnapshotWindow? = null
+
+    /** The Fitness, Sleep and Recovery loads of [dataWindow] have finished: back-fill may run. */
+    private var cardsLoaded = false
     private var loadJob: Job? = null
 
     /** The Weight card's own load and the window it belongs to. */
@@ -80,7 +94,31 @@ class SnapshotViewModel(
     /** Only a visible tab back-fills (§D.6.5); a hidden one keeps what it has. */
     private var visible = true
 
+    /** What the model is built from; a newer input cancels the build of an older one. */
+    private val inputs = MutableStateFlow<ModelInputs?>(null)
+
+    private data class ModelInputs(
+        val window: SnapshotWindow,
+        val showWeight: Boolean,
+        val data: SnapshotData,
+        val span: ChartSpan,
+    )
+
     init {
+        viewModelScope.launch {
+            inputs.filterNotNull().collectLatest { input ->
+                val model = withContext(compute) {
+                    SnapshotAggregation.build(
+                        input.window,
+                        input.data,
+                        clock(),
+                        input.span,
+                        input.showWeight,
+                    )
+                }
+                _state.update { it.copy(model = model) }
+            }
+        }
         viewModelScope.launch {
             combine(windowFlow, showWeight) { w, s -> w to s }
                 .distinctUntilChanged()
@@ -135,40 +173,73 @@ class SnapshotViewModel(
         val (window, showWeight) = settings ?: return
         loadJob?.cancel()
         backfillJob?.cancel()
-        _state.update {
-            it.copy(
-                window = window,
-                isLoading = it.model == null || it.model.window != window,
-                isRefreshing = refresh,
-                error = null,
-            )
-        }
-        // "Show weight" off hides the card everywhere: no weight request, no search.
-        if (showWeight) loadWeight(window, refresh)
+        cardsLoaded = false
+        _state.update { it.copy(window = window, isRefreshing = refresh, error = null) }
         loadJob = viewModelScope.launch {
-            // Cache first: a window opened before shows its cards at once instead of a skeleton.
-            if (!refresh && dataWindow != window) {
-                snapshots.cachedFirstPaint(window)?.let { cached ->
-                    data = cached
-                    dataWindow = window
-                    rebuild()
-                    _state.update { it.copy(isLoading = false) }
-                }
-            }
-            val loaded = snapshots.firstPaint(window, refresh)
-            data = loaded
-            dataWindow = window
-            rebuild()
-            val error = loaded.errors.firstOrNull()
-            _state.update { it.copy(isLoading = false, isRefreshing = false, error = error) }
+            if (dataWindow != window) showCached(window, showWeight)
+            // "Show weight" off hides the card everywhere: no weight request, no search.
+            if (showWeight) loadWeight(window, refresh)
+            val errors = loadCards(window, refresh)
+            cardsLoaded = true
+            _state.update { it.copy(isRefreshing = false, error = errors.firstOrNull()) }
             startBackfill()
         }
     }
 
     /**
-     * The Weight card of [window] on its own: its cached answer at once (a window not shown
-     * before), then the repository's, each drawn when it arrives. A cached answer stays until the
-     * new one replaces it, so the card never falls back to its skeleton.
+     * A window not shown yet: every card's cache-only peek at once, drawn in one step, so a cached
+     * card never flashes its skeleton and only the cards with nothing cached show theirs.
+     */
+    private suspend fun showCached(window: SnapshotWindow, showWeight: Boolean) = coroutineScope {
+        val fitness = async { snapshots.cachedFitness(window) }
+        val sleep = async { snapshots.cachedSleep(window) }
+        val recovery = async { snapshots.cachedRecovery(window) }
+        val cachedWeight = async { if (showWeight) snapshots.cachedWeight(window) else null }
+        data = SnapshotData(fitness.await(), sleep.await(), recovery.await())
+        dataWindow = window
+        weightJob?.cancel()
+        weight = cachedWeight.await()
+        weightWindow = window
+        rebuild()
+    }
+
+    /**
+     * The Fitness, Sleep and Recovery cards of [window], each drawn as soon as its own sources
+     * answer; a failed part keeps the value shown. Returns the errors to report: on a
+     * pull-to-refresh every failed part, otherwise only those with nothing shown for them.
+     */
+    private suspend fun loadCards(
+        window: SnapshotWindow,
+        refresh: Boolean,
+    ): List<GarminException> = coroutineScope {
+        val fitness = async {
+            val loaded = snapshots.fitness(window, refresh)
+            val shown = loaded.keeping(data.fitness)
+            data = data.copy(fitness = shown)
+            rebuild()
+            (if (refresh) loaded else shown).errors
+        }
+        val sleep = async {
+            val loaded = snapshots.sleep(window, refresh)
+            val shown = loaded.orShown(data.sleep)
+            data = data.copy(sleep = shown)
+            rebuild()
+            listOfNotNull((if (refresh) loaded else shown).errorOrNull)
+        }
+        val recovery = async {
+            val loaded = snapshots.recovery(window, refresh)
+            val shown = loaded.keeping(data.recovery)
+            data = data.copy(recovery = shown)
+            rebuild()
+            (if (refresh) loaded else shown).errors
+        }
+        fitness.await() + sleep.await() + recovery.await()
+    }
+
+    /**
+     * The Weight card of [window] on its own: its cached answer at once (when it has none yet),
+     * then the repository's, each drawn when it arrives. A failed load keeps the card shown, so it
+     * never falls back to its skeleton or to "couldn't load" over a cached weigh-in.
      */
     private fun loadWeight(window: SnapshotWindow, refresh: Boolean) {
         weightJob?.cancel()
@@ -183,18 +254,18 @@ class SnapshotViewModel(
                     rebuild()
                 }
             }
-            weight = snapshots.weight(window, refresh)
+            weight = snapshots.weight(window, refresh).keeping(weight)
             rebuild()
         }
     }
 
     private fun startBackfill() {
         val (window, showWeight) = settings ?: return
-        val current = data?.takeIf { dataWindow == window } ?: return
-        if (!visible || backfillJob?.isActive == true) return
+        if (!visible || !cardsLoaded || dataWindow != window) return
+        if (backfillJob?.isActive == true) return
         backfillJob = viewModelScope.launch {
-            snapshots.backfill(window, current, constrained(), showWeight) { merged ->
-                data = merged
+            snapshots.backfill(window, constrained(), showWeight) { older ->
+                data = data.copy(history = data.history + older)
                 rebuild()
             }
         }
@@ -204,19 +275,16 @@ class SnapshotViewModel(
     private fun constrained(): Boolean =
         conditions?.current()?.let { !it.allowed || it.metered } ?: false
 
-    private suspend fun rebuild() {
+    /** Builds the model of the current window again (off the main thread, latest inputs only). */
+    private fun rebuild() {
         val (window, showWeight) = settings ?: return
-        val current = data?.takeIf { dataWindow == window }
-            ?.copy(weight = weight.takeIf { weightWindow == window })
-            ?: return
+        if (dataWindow != window) return
         val span = when {
             window == SnapshotWindow.WEEKS -> ChartSpan.WEEKS_12
             constrained() -> ChartSpan.DAYS_90
             else -> ChartSpan.MONTHS_12
         }
-        val model = withContext(compute) {
-            SnapshotAggregation.build(window, current, clock(), span, showWeight)
-        }
-        _state.update { it.copy(window = window, model = model) }
+        val current = data.copy(weight = weight.takeIf { weightWindow == window })
+        inputs.value = ModelInputs(window, showWeight, current, span)
     }
 }
