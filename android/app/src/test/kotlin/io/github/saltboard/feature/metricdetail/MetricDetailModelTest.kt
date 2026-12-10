@@ -8,16 +8,17 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.MassDirection
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.DateSkeleton
-import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.MovementV2
+import io.github.saltboard.data.model.WeightEntry
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -286,26 +287,50 @@ class MetricDetailModelTest {
 
     // ------------------------------------------------------------ weight hero, composition (§E)
 
+    private fun weighIn(day: String, kg: Double, fat: Double? = null, muscleKg: Double? = null) =
+        WeightEntry(
+            calendarDate = day,
+            date = LocalDate.parse(day).atTime(7, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            weight = kg * 1000,
+            bodyFat = fat,
+            muscleMass = muscleKg?.times(1000),
+        )
+
     @Test
     fun weightHeroShowsTheWeighInsOwnDateNotTheSelectedDay() {
         // Regression: the hero read "Today · Sun 6 Dec" over a weigh-in from 14 January.
         val selected = LocalDate.parse("2026-12-06")
-        val january = LocalDate.parse("2026-01-14")
-        val history = HistoryData(
-            primary = mapOf(LocalDate.parse("2026-01-02") to 90.9, january to 93.2),
+        val weighIns = listOf(
+            weighIn("2026-01-02", 90.9),
+            weighIn("2026-01-14", 93.2, fat = 25.1, muscleKg = 41.6),
         )
-        val (day, kg) = MetricDetailMath.heroWeighIn(history, selected)!!
-        assertEquals(january, day)
-        assertEquals(93.2, kg, eps)
-        val locale = java.util.Locale.UK
-        val text = MetricDetailMath.weighInDateText(day, selected, locale)
-        assertEquals(Format.date(january, DateSkeleton.DAY_MONTH, locale), text)
-        assertNotEquals(Format.date(selected, DateSkeleton.DAY_MONTH, locale), text)
-        // Another year shows its year.
-        val older = LocalDate.parse("2025-11-30")
-        val lastYear = MetricDetailMath.weighInDateText(older, selected, locale)
-        assertTrue(lastYear, "2025" in lastYear)
-        assertNull(MetricDetailMath.heroWeighIn(history, LocalDate.parse("2025-12-31")))
+        val hero = MetricDetailMath.heroWeighIn(weighIns, selected)!!
+        assertEquals(LocalDate.parse("2026-01-14"), hero.date)
+        assertEquals(93.2, hero.weight, eps)
+        assertEquals(25.1, hero.bodyFatPercent!!, eps)
+        assertEquals(41.6, hero.muscle!!, eps)
+        assertTrue(hero.outOfDate)
+        assertNotEquals(selected, hero.date)
+        assertNull(MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2025-12-31")))
+        // In pounds: weight and muscle convert, body fat stays a percentage.
+        val factor = DetailMetric.Weight.displayFactor(UnitSystem.Imperial)
+        val pounds = MetricDetailMath.heroWeighIn(weighIns, selected, factor)!!
+        assertEquals(93.2 * factor, pounds.weight, eps)
+        assertEquals(41.6 * factor, pounds.muscle!!, eps)
+        assertEquals(25.1, pounds.bodyFatPercent!!, eps)
+    }
+
+    @Test
+    fun weightHeroIsOutOfDateAfterThirtyDaysBeforeTheSelectedDay() {
+        val weighIns = listOf(weighIn("2026-11-01", 80.0))
+        val fresh = MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2026-12-01"))!!
+        assertFalse(fresh.outOfDate)
+        val old = MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2026-12-02"))!!
+        assertTrue(old.outOfDate)
+        // A placeholder weigh-in (no weight) is none.
+        assertNull(
+            MetricDetailMath.heroWeighIn(listOf(WeightEntry()), LocalDate.parse("2026-12-02")),
+        )
     }
 
     @Test

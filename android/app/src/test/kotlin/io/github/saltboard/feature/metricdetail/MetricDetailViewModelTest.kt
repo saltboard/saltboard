@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.model.BodyBatteryDay
@@ -21,6 +22,9 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.SnapshotRepository
+import io.github.saltboard.feature.snapshot.SnapshotAggregation
+import io.github.saltboard.feature.snapshot.WeighIn
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
 import java.time.Instant
@@ -500,6 +504,54 @@ class MetricDetailViewModelTest {
         assertEquals(mapOf(day to 82.0), data.secondary)
         assertEquals(mapOf(day to "GOOD"), data.labels)
         assertEquals(mapOf(day to 8.0), data.goal)
+    }
+
+    @Test
+    fun weightHeroUsesTheWeighInBeforeTheLoadedDaysLikeTheSnapshot() = runTest(dispatcher) {
+        // Regression (#46): weigh-ins only before the loaded chunks left the hero empty, while
+        // Garmin's previousDateWeight names the latest one.
+        val repo = Repo()
+        val march = WeightEntry(
+            calendarDate = "2026-03-03",
+            date = ms("2026-03-03T07:00:00Z"),
+            weight = 81_400.0,
+            bodyFat = 24.0,
+        )
+        repo.fake.weightPrevious = march
+
+        suspend fun snapshotLatest() = SnapshotAggregation.weight(
+            SnapshotWindow.MONTHS,
+            SnapshotRepository(repo.fake) { today }.firstPaint(SnapshotWindow.MONTHS).weight,
+            today,
+        ).latest
+
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        val state = vm.state.value
+        // Never plotted: it lies before the range.
+        assertTrue(state.history.primary.isEmpty())
+        val hero = MetricDetailMath.heroWeighIn(state.weighIns, state.date)!!
+        assertEquals(LocalDate.parse("2026-03-03"), hero.date)
+        assertEquals(81.4, hero.weight, 1e-9)
+        assertEquals(24.0, hero.bodyFatPercent!!, 1e-9)
+        assertTrue(hero.outOfDate)
+        assertEquals(snapshotLatest(), WeighIn(hero.date, hero.weight))
+
+        // A weigh-in inside the loaded days wins over the one before them, on both screens.
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2026-11-20",
+                date = ms("2026-11-20T07:00:00Z"),
+                weight = 80_200.0,
+            ),
+        )
+        repo.fake.cached.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        val fresh = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2026-11-20"), fresh.date)
+        assertFalse(fresh.outOfDate)
+        assertEquals(snapshotLatest(), WeighIn(fresh.date, fresh.weight))
     }
 
     @Test

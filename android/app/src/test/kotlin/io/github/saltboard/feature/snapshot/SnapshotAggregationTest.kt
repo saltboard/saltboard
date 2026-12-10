@@ -15,13 +15,17 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
+import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -360,13 +364,14 @@ class SnapshotAggregationTest {
 
     @Test
     fun weightLatestOfAnyAgeHintAndBodyFat() {
-        // Only Garmin's previousDateWeight, 10 months old: shown, with the hint.
+        // Only Garmin's previousDateWeight, 10 months old: shown, out of date, with the hint.
         val old = weighIn(d("2026-01-14"), 80.4, fat = 25.1)
         val card = weight(SnapshotWindow.MONTHS, WeightHistory(emptyList(), old))
         assertEquals(WeighIn(d("2026-01-14"), 80.4), card.latest)
         assertEquals(25.1, card.bodyFatPercent!!, eps)
         assertTrue(card.hint)
-        assertEquals(WeightState.PreviousOnly(null), card.state)
+        assertTrue(card.outOfDate)
+        assertEquals(WeightState.OutOfDate, card.state)
         // A scale without body fat sends 0.
         val noFat = weighIn(today, 80.0, fat = 0.0)
         val noFatCard = weight(SnapshotWindow.WEEKS, WeightHistory(listOf(noFat), null))
@@ -376,6 +381,73 @@ class SnapshotAggregationTest {
         assertEquals(WeightState.None, never.state)
         assertNull(never.latest)
         assertTrue(never.hint)
+    }
+
+    @Test
+    fun weighInsOnlyBeforeTheWindowStillShowTheLatest() {
+        // Regression (#46): weigh-ins only outside the loaded window said "No weigh-ins yet".
+        val window = SnapshotWindow.WEEKS
+        val before = weighIn(d("2025-11-30"), 79.2, fat = 24.0)
+        val card = weight(window, WeightHistory(emptyList(), before))
+        assertNotEquals(WeightState.None, card.state)
+        assertEquals(WeighIn(d("2025-11-30"), 79.2), card.latest)
+        // The previous weigh-in counts only when it is real: a placeholder is none.
+        val placeholder = WeightEntry(calendarDate = null, date = null, weight = null)
+        assertEquals(
+            WeightState.None,
+            weight(window, WeightHistory(emptyList(), placeholder)).state,
+        )
+    }
+
+    @Test
+    fun aFailedWeightRequestIsNotNeverWeighed() {
+        val failed = SnapshotAggregation.weight(
+            SnapshotWindow.MONTHS,
+            Part.Failed(GarminException.Network(IOException("offline"))),
+            today,
+        )
+        assertEquals(WeightState.Failed, failed.state)
+        assertNotEquals(WeightState.None, failed.state)
+        assertNull(failed.latest)
+        assertFalse(failed.hint)
+        assertTrue(failed.points.isEmpty())
+        // Through build(), from SnapshotData.
+        val data = SnapshotData(
+            loadedFrom = today.minusDays(119),
+            weight = Part.Failed(GarminException.Network(IOException("offline"))),
+        )
+        val model = SnapshotAggregation.build(
+            SnapshotWindow.MONTHS,
+            data,
+            today,
+            ChartSpan.MONTHS_12,
+        )
+        assertEquals(WeightState.Failed, model.weight!!.state)
+    }
+
+    @Test
+    fun anOutOfDateWeighInHasNoDirectionAndNoComposition() {
+        // Six weigh-ins with body fat 40–88 days ago pass the composition rule (first three vs
+        // last three, 44 days apart); the latest is 40 days old, so neither line shows.
+        fun scale(daysAgo: Long, fat: Double) =
+            weighIn(today.minusDays(daysAgo), 80.0 + daysAgo / 100.0, fat)
+                .copy(muscleMass = 35_000.0)
+        val history = WeightHistory(
+            listOf(88L, 86L, 84L, 44L, 42L, 40L).map { scale(it, 25.0) }.sortedBy { it.date },
+            null,
+        )
+        val card = weight(SnapshotWindow.MONTHS, history)
+        assertEquals(WeightState.OutOfDate, card.state)
+        assertNull(card.composition)
+        assertEquals(today.minusDays(40), card.latest!!.date)
+        assertEquals(25.0, card.bodyFatPercent!!, eps)
+        assertTrue(card.hint)
+        // 30 days is still fresh, 31 is out of date (> WEIGHT_HINT_DAYS).
+        val thirty = weight(SnapshotWindow.MONTHS, WeightHistory(listOf(scale(30L, 25.0)), null))
+        assertFalse(thirty.outOfDate)
+        assertFalse(thirty.hint)
+        val thirtyOne = WeightHistory(listOf(scale(31L, 25.0)), null)
+        assertTrue(weight(SnapshotWindow.MONTHS, thirtyOne).outOfDate)
     }
 
     @Test
@@ -402,7 +474,7 @@ class SnapshotAggregationTest {
     fun buildHidesWeightWhenTheSettingIsOff() {
         val data = SnapshotData(
             loadedFrom = today.minusDays(119),
-            weight = WeightHistory(listOf(weighIn(today, 80.0)), null),
+            weight = Part.Loaded(WeightHistory(listOf(weighIn(today, 80.0)), null)),
         )
         val shown =
             SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)
