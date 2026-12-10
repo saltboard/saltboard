@@ -15,12 +15,16 @@ gh pr list --label "autorelease: pending" --json number,title,url
 gh pr view <n> --json body,files
 gh run list --workflow nightly.yml --branch main --limit 3
 gh run list --workflow canary.yml --branch main --limit 3
+gh issue list --label "type: bug" --state open --limit 200 --json number,title,body
 ```
 
 - The latest nightly built from `main` is green (it runs only on nights when `main` changed; "Run workflow"
   builds one now), the canary of the release PR's base commit is green, and the owner has used a nightly or
-  canary on a phone (no open `needs owner check` issue for it marked as a blocker). Build channels:
-  `docs/glossary.md`.
+  canary on a phone. Build channels: `docs/glossary.md`.
+- Open bugs that link a PR of this release (for example a problem found in its Owner check) are listed for the
+  owner, who decides whether they block the release.
+- The PRs of this release whose "Owner check" section still has unticked boxes (`- [ ]`; read each body with
+  `gh pr view <n> --json body`) are listed for the owner with those boxes; the owner decides.
 - No open `priority: high` bug that this release should include.
 - Run `security-audit` in **repo mode** unless `audits/security/` has a report dated after the last stable
   release, and `licence-audit` in **whole-app mode** unless `audits/licences/` has a report dated after the
@@ -77,6 +81,6 @@ last release in a way that affects what data is handled, the summary names that 
   (data loss, key handling, hammering Garmin's API), raise `minimum` instead: the emergency procedure in
   `docs/public-repo-setup.md` section 8. Never above this released version.
 
-- Close the issues fixed in this release that are still open; comment on `needs owner check` issues with the
-  version.
+- Close the issues fixed in this release that are still open; comment the version on open `needs owner check`
+  issues whose check this release contains.
 - Note anything that went wrong in an issue labelled `type: chore`.
