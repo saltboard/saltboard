@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.settings
 
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -20,18 +21,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.saltboard.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
  * Settings → Data and privacy on Robolectric: the "Full privacy policy" link sits right under the
- * Privacy text, is one action whose label and hint TalkBack reads together, and calls its own
- * callback; the text rows are not actions.
+ * Privacy text, is one action whose label and hint TalkBack reads together, and opens
+ * `PRIVACY.md` in the browser; each text row is one TalkBack node and not an action.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -39,7 +42,6 @@ class LegalGroupTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private var policy = 0
     private var connect = 0
     private var licenses = 0
 
@@ -49,11 +51,7 @@ class LegalGroupTest {
         compose.setContent {
             MaterialTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LegalGroup(
-                        onOpenPrivacyPolicy = { policy++ },
-                        onOpenConnect = { connect++ },
-                        onOpenLicenses = { licenses++ },
-                    )
+                    LegalGroup(onOpenConnect = { connect++ }, onOpenLicenses = { licenses++ })
                 }
             }
         }
@@ -68,13 +66,15 @@ class LegalGroupTest {
     }
 
     @Test
-    fun privacyPolicyLinkOpensOnlyThePolicy() {
+    fun privacyPolicyLinkOpensPrivacyMdInTheBrowser() {
         showGroup()
         compose.onNodeWithText(string(R.string.settings_privacy_policy))
             .performScrollTo()
             .assertHasClickAction()
             .performClick()
-        assertEquals(1, policy)
+        val started = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Uri.parse(AboutLinks.PRIVACY_POLICY_URL), started.data)
+        assertNull(shadowOf(compose.activity).nextStartedActivity)
         assertEquals(0, connect)
         assertEquals(0, licenses)
     }
@@ -93,10 +93,20 @@ class LegalGroupTest {
     }
 
     @Test
-    fun textRowsAreNotActions() {
+    fun eachTextRowIsOneNodeWithoutAnAction() {
         showGroup()
-        compose.onNodeWithText(string(R.string.settings_privacy_text)).assertHasNoClickAction()
-        compose.onNodeWithText(string(R.string.settings_unofficial_text)).assertHasNoClickAction()
+        val rows = listOf(
+            R.string.settings_unofficial_title to R.string.settings_unofficial_text,
+            R.string.settings_source_title to R.string.settings_source_text,
+            R.string.settings_privacy_title to R.string.settings_privacy_text,
+            R.string.settings_trademarks_title to R.string.settings_trademarks_text,
+        )
+        for ((title, text) in rows) {
+            // One node carries both texts, so TalkBack reads headline and text together.
+            compose.onNode(hasText(string(title)) and hasText(string(text)))
+                .assertExists()
+                .assertHasNoClickAction()
+        }
     }
 
     @Test
@@ -108,7 +118,7 @@ class LegalGroupTest {
         compose.onNodeWithText(string(R.string.settings_licenses))
             .performScrollTo()
             .performClick()
-        assertEquals(0, policy)
+        assertNull(shadowOf(compose.activity).nextStartedActivity)
         assertEquals(1, connect)
         assertEquals(1, licenses)
     }

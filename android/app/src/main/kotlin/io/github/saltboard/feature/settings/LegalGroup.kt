@@ -18,9 +18,12 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
@@ -40,18 +43,18 @@ private enum class LegalRow {
  * "Unofficial app" disclaimer, where the data comes from, the privacy summary with the link to the
  * full policy right under it, trademarks, Garmin Connect and the open-source licences.
  *
- * [onOpenPrivacyPolicy] opens `PRIVACY.md` ([AboutLinks.PRIVACY_POLICY_URL]) in the browser,
- * [onOpenConnect] the Garmin Connect app or website, [onOpenLicenses] the licence screen. Text rows
- * have no click action, so TalkBack reads only the three links as buttons. Every row wraps (no
- * `maxLines`) for long languages and 200 % font.
+ * "Full privacy policy" opens `PRIVACY.md` ([AboutLinks.PRIVACY_POLICY_URL]) in the browser,
+ * [onOpenConnect] opens the Garmin Connect app or website, [onOpenLicenses] the licence screen.
+ * Each text row is one TalkBack node (headline and text read together) without a click action, so
+ * TalkBack reads only the three links as buttons. Every row wraps (no `maxLines`) for long
+ * languages and 200 % font.
  */
 @Composable
-internal fun LegalGroup(
-    onOpenPrivacyPolicy: () -> Unit,
-    onOpenConnect: () -> Unit,
-    onOpenLicenses: () -> Unit,
-) {
+internal fun LegalGroup(onOpenConnect: () -> Unit, onOpenLicenses: () -> Unit) {
+    val context = LocalContext.current
     val rows = LegalRow.entries
+    // Headline and text of a text row are one statement: read them together.
+    val textRow = Modifier.semantics(mergeDescendants = true) {}
     val openIcon: @Composable () -> Unit = {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
     }
@@ -64,21 +67,24 @@ internal fun LegalGroup(
             when (row) {
                 LegalRow.Unofficial -> SegmentedListItem(
                     shapes = shapes,
+                    modifier = textRow,
                     supportingContent = { Text(stringResource(R.string.settings_unofficial_text)) },
                 ) { Text(stringResource(R.string.settings_unofficial_title)) }
 
                 LegalRow.Source -> SegmentedListItem(
                     shapes = shapes,
+                    modifier = textRow,
                     supportingContent = { Text(stringResource(R.string.settings_source_text)) },
                 ) { Text(stringResource(R.string.settings_source_title)) }
 
                 LegalRow.Privacy -> SegmentedListItem(
                     shapes = shapes,
+                    modifier = textRow,
                     supportingContent = { Text(stringResource(R.string.settings_privacy_text)) },
                 ) { Text(stringResource(R.string.settings_privacy_title)) }
 
                 LegalRow.PrivacyPolicy -> SegmentedListItem(
-                    onClick = onOpenPrivacyPolicy,
+                    onClick = { openInBrowser(context, AboutLinks.PRIVACY_POLICY_URL) },
                     shapes = shapes,
                     supportingContent = {
                         Text(stringResource(R.string.settings_privacy_policy_hint))
@@ -88,6 +94,7 @@ internal fun LegalGroup(
 
                 LegalRow.Trademarks -> SegmentedListItem(
                     shapes = shapes,
+                    modifier = textRow,
                     supportingContent = { Text(stringResource(R.string.settings_trademarks_text)) },
                 ) { Text(stringResource(R.string.settings_trademarks_title)) }
 
@@ -122,7 +129,7 @@ private fun PreviewLegalGroup(dark: Boolean = false) {
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(SaltboardSpacing.gutter),
         ) {
-            LegalGroup(onOpenPrivacyPolicy = {}, onOpenConnect = {}, onOpenLicenses = {})
+            LegalGroup(onOpenConnect = {}, onOpenLicenses = {})
         }
     }
 }

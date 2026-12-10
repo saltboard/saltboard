@@ -313,7 +313,6 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
 
                 SectionTitle(stringResource(R.string.settings_section_legal))
                 LegalGroup(
-                    onOpenPrivacyPolicy = { openInBrowser(context, AboutLinks.PRIVACY_POLICY_URL) },
                     // The Garmin Connect app when installed, otherwise the website.
                     onOpenConnect = { openGarminConnectApp(context, preferStore = false) },
                     onOpenLicenses = onOpenLicenses,
