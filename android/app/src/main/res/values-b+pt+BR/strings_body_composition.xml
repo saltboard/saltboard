@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">Gordura corporal</string>
+    <string name="composition_muscle">Músculo</string>
+    <string name="composition_muscle_value">Músculo %1$s</string>
+    <string name="composition_last_weigh_in">Última pesagem %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">Os pontos são pesagens. A linha tracejada é a média de 14 dias (3 ou mais pesagens).</string>
+    <string name="composition_legend_no_trend">Os pontos são pesagens. A linha da média de 14 dias precisa de 3 pesagens em 14 dias.</string>
+    <string name="composition_empty_hint">A gordura corporal e o músculo vêm de uma balança Garmin Index. Registros manuais têm só o peso.</string>
+    <string name="composition_change_title">Mudança na composição corporal</string>
+    <string name="composition_fat_mass">Massa de gordura</string>
+    <string name="composition_change_lower">%1$s a menos</string>
+    <string name="composition_change_higher">%1$s a mais</string>
+    <string name="composition_change_same">Praticamente igual</string>
+    <string name="composition_change_needs">São necessárias %1$s pesagens com gordura corporal, com pelo menos %2$s semanas de intervalo.</string>
+    <string name="composition_change_caption">%1$s · médias das primeiras e últimas %2$s pesagens com gordura corporal</string>
+    <string name="composition_recomposition">Peso praticamente igual, com menos massa de gordura e mais músculo.</string>
+    <string name="composition_about">A gordura corporal e o músculo são estimativas da bioimpedância da sua balança. Uma única leitura pode errar alguns por cento e varia com a hidratação, as refeições e o exercício. A tendência ao longo de semanas, com pesagens nas mesmas condições (por exemplo, de manhã antes de comer), é mais confiável.</string>
+    <string name="snapshot_fat_mass_lower">Massa de gordura %1$s a menos</string>
+    <string name="snapshot_fat_mass_higher">Massa de gordura %1$s a mais</string>
+    <string name="snapshot_fat_mass_same">Massa de gordura praticamente igual</string>
+    <string name="snapshot_muscle_lower">músculo %1$s a menos</string>
+    <string name="snapshot_muscle_higher">músculo %1$s a mais</string>
+    <string name="snapshot_muscle_same">músculo praticamente igual</string>
+    <string name="snapshot_composition_since">%1$s desde %2$s</string>
+</resources>

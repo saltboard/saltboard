@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. Strings that combine an act_noun_* (passada, volta, km, intervalo: mixed genders)
+     use gender-neutral words (anterior, seguinte, veloz) or a colon form. -->
+<resources>
+    <string name="settings_surf_art">Ilustrações</string>
+    <string name="settings_surf_art_hint">Cenas de esporte, arte nos cards e comparações divertidas</string>
+
+    <string name="act_sweat_loss">Perda de suor</string>
+    <string name="act_sweat_garmin_estimate">Estimativa da Garmin</string>
+    <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que você perdeu nesta atividade. A Garmin não publica como ela é calculada, então use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s coqueiro</item>
+        <item quantity="many">≈ %1$s de coqueiros</item>
+        <item quantity="other">≈ %1$s coqueiros</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s piscina olímpica</item>
+        <item quantity="many">≈ %1$s de piscinas olímpicas</item>
+        <item quantity="other">≈ %1$s piscinas olímpicas</item>
+    </plurals>
+    <string name="cmp_palm_info">Para comparar: um coqueiro alto tem cerca de 25 m (82 ft).</string>
+    <string name="cmp_pool_info">Para comparar: uma piscina olímpica tem 50 m de comprimento.</string>
+    <string name="act_stat_info_action">Mostrar detalhes</string>
+
+    <string name="act_laps_title">Voltas</string>
+    <string name="act_splits_title">Parciais</string>
+    <string name="act_intervals_title">Intervalos</string>
+    <string name="act_splits_per_km">por km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Volta automática a cada %1$s</string>
+    <string name="act_laps_button">Botão de volta</string>
+    <string name="act_splits_computed">Calculado pelo GPS (nenhuma volta registrada)</string>
+    <string name="act_laps_workout">Etapas do treino do relógio</string>
+    <string name="act_laps_pool">Piscina de %1$s</string>
+    <string name="act_laps_tap_lap">toque em uma volta para destacá-la</string>
+    <string name="act_laps_tap_km">toque em um km</string>
+    <string name="act_laps_tap_interval">toque em um intervalo para ver as piscinas</string>
+    <string name="act_laps_faster">mais rápido</string>
+    <string name="act_laps_slower">mais lento</string>
+    <string name="act_laps_elevation_note">Sombreado = perfil de elevação</string>
+    <string name="act_laps_grey_note">Cinza = aquecimento, recuperação, desaquecimento</string>
+    <string name="act_laps_rest_note">Cinza = descanso</string>
+    <string name="act_laps_fastest">Mais veloz</string>
+    <string name="act_col_lap">Volta</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Intervalo</string>
+    <string name="act_col_step">Etapa</string>
+    <string name="act_col_pace_km">Ritmo /km</string>
+    <string name="act_col_pace_100m">Ritmo /%1$s m</string>
+    <string name="act_col_pace">Ritmo</string>
+    <string name="act_col_vs_avg">vs. méd.</string>
+    <string name="act_col_avg_hr">FC méd.</string>
+    <string name="act_col_dist">Dist.</string>
+    <string name="act_col_time">Tempo</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">W méd.</string>
+    <string name="act_col_elev">Elev. ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">Descanso %1$s</string>
+    <string name="act_lap_length">Piscina %1$d</string>
+    <string name="act_step_warmup">Aquecimento</string>
+    <string name="act_step_cooldown">Desaquecimento</string>
+    <string name="act_step_recovery">Recuperação</string>
+    <string name="act_step_rest">Descanso</string>
+    <string name="act_step_work">Esforço</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="one">Mostrar %1$d volta</item>
+        <item quantity="many">Mostrar todas as %1$d de voltas</item>
+        <item quantity="other">Mostrar todas as %1$d voltas</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Mostrar piscinas</string>
+    <string name="act_laps_hide_lengths">Ocultar piscinas</string>
+    <string name="act_lap_faster_by">%1$s mais rápido que a média</string>
+    <string name="act_lap_slower_by">%1$s mais lento que a média</string>
+    <string name="act_lap_same_as_avg">igual à média</string>
+    <string name="act_lap_hr_spoken">frequência cardíaca %1$d</string>
+    <string name="act_laps_chart_description">%1$s comparado com a média de %2$s.</string>
+    <string name="act_laps_chart_fastest">Mais veloz: %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Menos veloz: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Ritmo por volta</string>
+    <string name="act_laps_chart_speed">Velocidade por volta</string>
+    <string name="act_stat_lap_calories">Calorias · total da volta</string>
+    <string name="act_scope_next">%1$s seguinte</string>
+    <string name="act_scope_previous">%1$s anterior</string>
+
+    <string name="act_noun_run">passada</string>
+    <string name="act_noun_lap">volta</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">intervalo</string>
+    <string name="act_noun_run_title">Passada</string>
+    <string name="act_noun_lap_title">Volta</string>
+    <string name="act_noun_split_title">km</string>
+    <string name="act_noun_interval_title">Intervalo</string>
+    <string name="act_lap_no_gps">Sem GPS para esta volta</string>
+    <string name="act_split_no_gps">Sem GPS para esta parcial</string>
+    <string name="act_interval_no_gps">Sem GPS para este intervalo</string>
+    <string name="act_map_of_lap">Mapa da volta %1$d</string>
+    <string name="act_map_of_split">Mapa da parcial %1$d</string>
+    <string name="act_map_of_interval">Mapa do intervalo %1$d</string>
+    <string name="act_whole_session">Sessão</string>
+    <string name="act_whole_run">Corrida inteira</string>
+    <string name="act_whole_walk">Caminhada inteira</string>
+    <string name="act_whole_hike">Trilha inteira</string>
+    <string name="act_whole_ride">Pedal inteiro</string>
+    <string name="act_whole_swim">Natação inteira</string>
+    <string name="act_whole_activity">Atividade inteira</string>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d passada</item>
+        <item quantity="many">%1$d de passadas</item>
+        <item quantity="other">%1$d passadas</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d volta</item>
+        <item quantity="many">%1$d de voltas</item>
+        <item quantity="other">%1$d voltas</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d km</item>
+        <item quantity="many">%1$d km</item>
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d intervalo</item>
+        <item quantity="many">%1$d de intervalos</item>
+        <item quantity="other">%1$d intervalos</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s %2$d de %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Estatísticas de tudo.</string>
+
+    <string name="act_fit_title_runs">As passadas não carregaram</string>
+    <string name="act_fit_title_laps">As voltas não carregaram</string>
+    <string name="act_fit_title_details">Alguns detalhes não carregaram</string>
+    <string name="act_fit_offline">Você está sem conexão. As passadas, as voltas e o modelo do relógio vêm do arquivo da atividade, que o Saltboard baixa da Garmin uma vez. Ele tenta de novo quando a conexão voltar.</string>
+    <string name="act_fit_rate_limited">A Garmin está ocupada agora, então não foi possível baixar o arquivo da atividade com as passadas, as voltas e o modelo do relógio. Tente de novo em um minuto.</string>
+    <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as passadas, as voltas e o modelo do relógio.</string>
+    <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as passadas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as passadas, as voltas e o modelo do relógio não aparecem.</string>
+</resources>

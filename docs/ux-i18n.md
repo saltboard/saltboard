@@ -2,7 +2,8 @@
 
 Platform-neutral spec. Saltboard follows the phone's language (or the per-app language) and falls
 back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
-Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage) and Japanese.
+Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese and
+Portuguese (Brazil, pt-BR).
 Every rule below is written so the next language only needs strings and the §7 checklist.
 
 ## 1. Decisions
@@ -10,6 +11,7 @@ Every rule below is written so the next language only needs strings and the §7 
 | Question | Decision |
 |---|---|
 | Which language | The first entry of the phone's (or per-app) language list that the app ships; else English. Android does this for strings; [§3.1](#31-one-formatting-locale) makes numbers and dates follow the same choice. |
+| Regional variants | One translation per language unless a region needs its own words. Portuguese ships as Brazilian Portuguese (`values-b+pt+BR`, `pt-BR` in the lists of §5); Portugal gets those strings and keeps its own number and date formats ([§3.1](#31-one-formatting-locale)). |
 | Missing strings | Fall back to English per string. A missing translation is never an error; a wrong placeholder is (§6). |
 | Per-app language | Yes: `locales_config.xml` lists the shipped languages, so Settings → Apps → Saltboard → Language works (Android 13+). No in-app language picker: the system one is enough and keeps one source of truth. |
 | Digits | **The locale's own digits** (Arabic-Indic `١٢٣` in `ar-EG`, Latin in `ar-AE` or when the user picks Latin digits in the phone's regional settings, `-u-nu-latn`). Never mixed on one screen: every number, time and date goes through one formatter that writes the locale's digits (§3.4). |
@@ -102,7 +104,8 @@ The rules of 2.2 and 2.3 already cover them.
 CLDR categories differ: English one/other; Polish and Russian one/few/many/other (`1 aktywność`,
 `2 aktywności`, `5 aktywności`, `1,5 kilometra`); Arabic zero/one/two/few/many/other (`نشاط واحد`, `نشاطان`,
 `٣ أنشطة`, `١١ نشاطًا`, `١٠٠ نشاط`; one and two are written as words without the number); Chinese and
-Japanese other only. §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
+Japanese other only; Spanish, French and Portuguese one/many/other (`many` only for millions:
+`1 milhão de passos`). §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
 neutral "noun: x of y" form (`الأيام: ٣ من ٧`) that is right for every category.
 
 ### 2.6 Numbers, dates and units per locale

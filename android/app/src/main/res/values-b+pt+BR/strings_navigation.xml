@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR; Portugal falls back to it). MACHINE-MADE translation pending native review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/. -->
+<resources>
+    <string name="period_day">Dia</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mês</string>
+    <string name="period_today">Hoje</string>
+    <string name="period_yesterday">Ontem</string>
+    <string name="period_this_week">Esta semana</string>
+    <string name="period_this_month">Este mês</string>
+    <string name="period_last_week">Semana passada</string>
+    <string name="period_last_month">Mês passado</string>
+
+    <string name="period_go_to_today">Ir para hoje</string>
+    <string name="period_go_to_this_week">Ir para esta semana</string>
+    <string name="period_go_to_this_month">Ir para este mês</string>
+    <string name="period_previous_day">Dia anterior</string>
+    <string name="period_next_day">Próximo dia</string>
+    <string name="period_previous_week">Semana anterior</string>
+    <string name="period_next_week">Próxima semana</string>
+    <string name="period_previous_month">Mês anterior</string>
+    <string name="period_next_month">Próximo mês</string>
+    <string name="period_choose_day">Escolher um dia</string>
+    <string name="period_choose_week">Escolher uma semana</string>
+    <string name="period_choose_month">Escolher um mês</string>
+    <string name="period_more_options">Mais opções</string>
+
+    <string name="period_previous_year">Ano anterior</string>
+    <string name="period_next_year">Próximo ano</string>
+    <string name="period_selected">%1$s, selecionado</string>
+    <string name="period_ok">OK</string>
+
+    <string name="period_open_day">Abrir dia</string>
+    <string name="period_cell_steps">%1$s, %2$s passos, %3$d por cento da meta</string>
+    <string name="period_cell_no_data">%1$s, sem dados</string>
+    <string name="period_cell_activity">, atividade</string>
+
+    <string name="activities_show">Mostrar atividades</string>
+    <string name="activities_filter_empty">Nenhuma atividade corresponde a este filtro</string>
+
+    <string name="freshness_just_now">Atualizado agora mesmo</string>
+    <string name="freshness_minutes_ago">Atualizado há %1$d min</string>
+    <string name="freshness_hours_ago">Atualizado há %1$d h</string>
+    <string name="freshness_days_ago">Atualizado há %1$d d</string>
+    <string name="freshness_offline">Sem conexão · atualizado %1$s</string>
+    <string name="freshness_refresh">Atualizar</string>
+</resources>

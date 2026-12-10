@@ -216,8 +216,10 @@ android {
         // en-rXA (long accented text) and ar-rXB (right-to-left) are the debug pseudo-locales. aapt2
         // compares scripts: "zh" (implied Hans) keeps values-b+zh+Hans and zh-rCN; "b+zh+Hant" keeps
         // values-b+zh+Hant and the libraries' zh-rTW/zh-rHK strings (CjkResourcesTest checks both).
+        // "pt" keeps values-b+pt+BR (Portugal falls back to it) and the libraries' pt-rPT strings.
         localeFilters += listOf(
-            "en", "pl", "ar", "ru", "de", "es", "fr", "zh", "b+zh+Hant", "ja", "en-rXA", "ar-rXB",
+            "en", "pl", "ar", "ru", "de", "es", "fr", "zh", "b+zh+Hant", "ja", "pt",
+            "en-rXA", "ar-rXB",
         )
     }
 
