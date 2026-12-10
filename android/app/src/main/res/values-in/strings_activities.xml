@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. A "run" (active segment of a water or snow session) is "putaran", as
+     in Garmin's Indonesian manuals ("putaran ski", "putaran olahraga air"); "lari" is the Running activity. -->
+<resources>
+    <string name="act_loading_more">Memuat aktivitas lainnya</string>
+
+    <string name="act_filter_type">Jenis</string>
+    <string name="act_filter_period">Periode</string>
+    <string name="act_filter_clear_all">Hapus</string>
+    <string name="act_filter_clear_filters">Hapus filter</string>
+    <string name="act_filter_more_selected">%1$s +%2$d</string>
+    <string name="act_filter_type_cd">Filter jenis: %1$s</string>
+    <string name="act_filter_period_cd">Filter periode: %1$s</string>
+    <string name="act_filter_none">tidak ada</string>
+    <string name="act_filter_option">%1$s · %2$s</string>
+    <plurals name="act_filter_option_cd">
+        <item quantity="other">%1$s, %2$d aktivitas</item>
+    </plurals>
+    <plurals name="act_filter_summary_count">
+        <item quantity="other">%1$s aktivitas</item>
+    </plurals>
+    <string name="act_summary_in_water">%1$s di air</string>
+    <string name="act_summary_active_kcal">%1$s kkal aktif</string>
+    <string name="act_summary_cd">Ringkasan: %1$s</string>
+    <plurals name="act_summary_hours_spoken">
+        <item quantity="other">%d jam</item>
+    </plurals>
+    <plurals name="act_summary_minutes_spoken">
+        <item quantity="other">%d menit</item>
+    </plurals>
+    <string name="act_summary_in_water_spoken">%1$s di air</string>
+    <string name="act_summary_of_which_in_water_spoken">termasuk %1$s di air</string>
+    <string name="act_summary_active_kcal_spoken">%1$s kilokalori aktif</string>
+    <string name="act_filter_groups">Kelompok</string>
+    <string name="act_filter_types">Jenis</string>
+    <string name="act_filter_more">Lainnya (%1$d)</string>
+    <string name="act_filter_less">Lebih sedikit</string>
+    <string name="act_filter_done">Selesai</string>
+    <string name="act_filter_reading">Membaca riwayat aktivitas Anda…</string>
+    <string name="act_filter_still_reading">Riwayat masih dibaca, jumlahnya bisa bertambah.</string>
+    <string name="act_filter_no_types">Tidak ada aktivitas dalam periode ini</string>
+    <string name="act_filter_any_time">Kapan saja</string>
+    <string name="act_filter_last_30_days">30 hari terakhir</string>
+    <string name="act_filter_this_year">Tahun ini</string>
+    <string name="act_filter_years">Tahun</string>
+    <string name="act_filter_custom">Rentang khusus…</string>
+    <string name="act_filter_custom_title">Pilih tanggal</string>
+
+    <string name="act_open_map">Buka peta layar penuh</string>
+    <string name="act_close_map">Tutup peta</string>
+    <string name="act_session_of">Sesi %1$d dari %2$d hari itu</string>
+    <string name="act_water_hr_note">Denyut jantung di pergelangan kurang akurat di dalam air</string>
+    <string name="act_water_hr_sheet">Air dan gerakan lengan yang cepat mengganggu sensor optik denyut jantung pada jam tangan, sehingga pembacaan di dalam air bisa terlalu rendah atau melonjak-lonjak. Sabuk dada yang dipasangkan dengan jam tangan lebih akurat.</string>
+    <string name="act_hr_avg_max_sheet">HR rata-rata adalah rata-rata selama aktivitas, putaran, atau lap yang sedang Anda lihat; HR maks. adalah pembacaan tertingginya.</string>
+    <string name="act_hr_not_recorded">Denyut jantung: tidak direkam oleh perangkat ini</string>
+    <string name="act_hot_season_note">Lari di musim panas. Pace dan HR tidak bisa langsung dibandingkan dengan bulan-bulan yang lebih sejuk.</string>
+    <string name="act_gps_approx_note">GPS bergeser di dalam air, jadi jaraknya hanya perkiraan.</string>
+    <string name="act_elevation_unreliable_note">Jam tangan merekam ketinggian yang tidak valid, jadi total pendakian tidak dapat diandalkan.</string>
+    <string name="act_hr_chart_description">Denyut jantung selama aktivitas: rata-rata %1$s, tertinggi %2$s denyut per menit</string>
+    <string name="act_speed_chart_description">Kecepatan selama aktivitas: tertinggi %1$s</string>
+    <string name="act_chart_runs_legend">Area berarsir adalah putaran</string>
+    <plurals name="act_chart_runs_description">
+        <item quantity="other">Area berarsir menandai %1$d putaran.</item>
+    </plurals>
+
+    <string name="act_stat_duration">Durasi</string>
+    <string name="act_stat_session_time">Sesi</string>
+    <string name="act_stat_moving_time">Bergerak</string>
+    <string name="act_stat_distance">Jarak</string>
+    <string name="act_stat_distance_approx">Jarak (perkiraan)</string>
+    <string name="act_stat_avg_pace">Pace rata-rata</string>
+    <string name="act_stat_avg_speed">Kecepatan rata-rata</string>
+    <string name="act_stat_max_speed">Kecepatan maks.</string>
+    <string name="act_stat_avg_hr">HR rata-rata</string>
+    <string name="act_stat_max_hr">HR maks.</string>
+    <string name="act_stat_cadence">Cadence</string>
+    <string name="act_stat_stride">Panjang langkah</string>
+    <string name="act_stat_elevation_gain">Total pendakian</string>
+    <string name="act_stat_power">Daya rata-rata</string>
+    <string name="act_stat_training_effect">Efek aerobik</string>
+    <string name="act_stat_calories">Kalori</string>
+    <string name="act_calories_active">aktif</string>
+    <string name="act_calories_resting">istirahat</string>
+    <string name="act_calories_description">Kalori, total %1$s kilokalori: %2$s aktif, %3$s istirahat</string>
+    <string name="act_stat_steps">Langkah</string>
+    <string name="act_stat_intensity_minutes">Intensitas</string>
+    <string name="act_stat_swolf">Swolf</string>
+    <string name="act_stat_strokes">Stroke</string>
+    <string name="act_stat_stroke_rate">Tingkat stroke</string>
+    <string name="act_stat_stroke_distance">Jarak per stroke</string>
+    <string name="act_stat_water_temp">Suhu air</string>
+    <string name="act_stat_total_runs">Total putaran</string>
+    <string name="act_stat_longest_run">Putaran terpanjang</string>
+    <string name="act_stat_active_time">Aktif</string>
+
+    <string name="act_runs_title">Putaran</string>
+    <string name="act_runs_hint">Ketuk putaran untuk menampilkannya di peta</string>
+    <string name="act_run_number">Putaran %1$d</string>
+    <string name="act_run_longest">Terpanjang</string>
+    <string name="act_run_avg">rata-rata %1$s</string>
+    <string name="act_run_max">maks. %1$s</string>
+    <string name="act_run_selected">Ditampilkan di peta</string>
+
+    <string name="act_scope_session_cd">Seluruh sesi</string>
+    <string name="act_map_of_run">Peta putaran %1$d</string>
+    <string name="act_run_no_gps">Tidak ada GPS untuk putaran ini</string>
+
+    <string name="act_chart_heart_rate">Denyut jantung</string>
+    <string name="act_chart_speed">Kecepatan</string>
+
+    <string name="act_type_running">Lari</string>
+    <string name="act_type_treadmill_running">Lari treadmill</string>
+    <string name="act_type_trail_running">Lari trail</string>
+    <string name="act_type_indoor_running">Lari dalam ruangan</string>
+    <string name="act_type_track_running">Lari lintasan</string>
+    <string name="act_type_walking">Jalan kaki</string>
+    <string name="act_type_casual_walking">Jalan santai</string>
+    <string name="act_type_speed_walking">Jalan cepat</string>
+    <string name="act_type_hiking">Hiking</string>
+    <string name="act_type_mountaineering">Mendaki gunung</string>
+    <string name="act_type_cycling">Bersepeda</string>
+    <string name="act_type_road_biking">Sepeda jalan raya</string>
+    <string name="act_type_mountain_biking">Sepeda gunung</string>
+    <string name="act_type_gravel_cycling">Sepeda gravel</string>
+    <string name="act_type_indoor_cycling">Sepeda dalam ruangan</string>
+    <string name="act_type_e_bike_fitness">E-bike</string>
+    <string name="act_type_lap_swimming">Renang kolam</string>
+    <string name="act_type_open_water_swimming">Renang perairan terbuka</string>
+    <string name="act_type_wakesurfing">Wakesurf</string>
+    <string name="act_type_wakeboarding">Wakeboard</string>
+    <string name="act_type_surfing">Selancar</string>
+    <string name="act_type_stand_up_paddleboarding">SUP</string>
+    <string name="act_type_kayaking">Kayak</string>
+    <string name="act_type_rowing">Mendayung</string>
+    <string name="act_type_indoor_rowing">Mendayung dalam ruangan</string>
+    <string name="act_type_kiteboarding">Kitesurf</string>
+    <string name="act_type_windsurfing">Windsurf</string>
+    <string name="act_type_sailing">Berlayar</string>
+    <string name="act_type_strength_training">Latihan kekuatan</string>
+    <string name="act_type_indoor_cardio">Kardio dalam ruangan</string>
+    <string name="act_type_hiit">HIIT</string>
+    <string name="act_type_yoga">Yoga</string>
+    <string name="act_type_pilates">Pilates</string>
+    <string name="act_type_elliptical">Elliptical</string>
+    <string name="act_type_stair_climbing">Naik tangga</string>
+    <string name="act_type_resort_skiing">Ski</string>
+    <string name="act_type_resort_skiing_snowboarding">Ski dan snowboard</string>
+    <string name="act_type_resort_snowboarding">Snowboard</string>
+    <string name="act_type_padel">Padel</string>
+    <string name="act_type_incident_detected">Insiden terdeteksi</string>
+    <string name="act_type_multi_sport">Multisport</string>
+    <string name="act_type_other">Lainnya</string>
+</resources>

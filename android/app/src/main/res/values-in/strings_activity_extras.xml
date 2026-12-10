@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. Scope nouns: putaran (run), lap, km, interval; Indonesian puts the
+     modifier after the noun ("lap berikutnya") with no agreement, so any noun fits. A pool length is "panjang",
+     as in Garmin's Indonesian swim terminology. -->
+<resources>
+    <string name="settings_surf_art">Ilustrasi</string>
+    <string name="settings_surf_art_hint">Adegan olahraga, gambar kartu, dan perbandingan seru</string>
+
+    <string name="act_sweat_loss">Keringat hilang</string>
+    <string name="act_sweat_garmin_estimate">Perkiraan Garmin</string>
+    <string name="act_sweat_info_text">Keringat hilang adalah perkiraan Garmin tentang cairan yang Anda keluarkan selama aktivitas ini. Garmin tidak memublikasikan cara menghitungnya, jadi anggap saja sebagai panduan kasar. Ini bukan anjuran minum.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="other">≈ %1$s pohon kelapa</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="other">≈ %1$s panjang kolam</item>
+    </plurals>
+    <string name="cmp_palm_info">Sebagai gambaran: pohon kelapa yang tinggi sekitar 25 m (82 ft).</string>
+    <string name="cmp_pool_info">Sebagai gambaran: satu panjang kolam olimpiade adalah 50 m.</string>
+    <string name="act_stat_info_action">Tampilkan detail</string>
+
+    <string name="act_laps_title">Lap</string>
+    <string name="act_splits_title">Split</string>
+    <string name="act_intervals_title">Interval</string>
+    <string name="act_splits_per_km">per km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Lap otomatis setiap %1$s</string>
+    <string name="act_laps_button">Tombol lap</string>
+    <string name="act_splits_computed">Dihitung dari GPS (tidak ada lap yang direkam)</string>
+    <string name="act_laps_workout">Langkah latihan dari jam tangan</string>
+    <string name="act_laps_pool">Kolam %1$s</string>
+    <string name="act_laps_tap_lap">ketuk lap untuk memfokuskannya</string>
+    <string name="act_laps_tap_km">ketuk satu km</string>
+    <string name="act_laps_tap_interval">ketuk interval untuk melihat panjang kolamnya</string>
+    <string name="act_laps_faster">lebih cepat</string>
+    <string name="act_laps_slower">lebih lambat</string>
+    <string name="act_laps_elevation_note">Arsir = profil ketinggian</string>
+    <string name="act_laps_grey_note">Abu-abu = pemanasan, pemulihan, pendinginan</string>
+    <string name="act_laps_rest_note">Abu-abu = istirahat</string>
+    <string name="act_laps_fastest">Tercepat</string>
+    <string name="act_col_lap">Lap</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Interval</string>
+    <string name="act_col_step">Langkah</string>
+    <string name="act_col_pace_km">Pace /km</string>
+    <string name="act_col_pace_100m">Pace /%1$s m</string>
+    <string name="act_col_pace">Pace</string>
+    <string name="act_col_vs_avg">vs rata2</string>
+    <string name="act_col_avg_hr">HR rata2</string>
+    <string name="act_col_dist">Jarak</string>
+    <string name="act_col_time">Waktu</string>
+    <string name="act_col_kmh">km/jam</string>
+    <string name="act_col_avg_w">W rata2</string>
+    <string name="act_col_elev">Elev. ↑ / ↓</string>
+    <string name="act_col_swolf">Swolf</string>
+    <string name="act_lap_rest">Istirahat %1$s</string>
+    <string name="act_lap_length">Panjang %1$d</string>
+    <string name="act_step_warmup">Pemanasan</string>
+    <string name="act_step_cooldown">Pendinginan</string>
+    <string name="act_step_recovery">Pemulihan</string>
+    <string name="act_step_rest">Istirahat</string>
+    <string name="act_step_work">Kerja</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="other">Tampilkan semua %1$d lap</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Tampilkan panjang kolam</string>
+    <string name="act_laps_hide_lengths">Sembunyikan panjang kolam</string>
+    <string name="act_lap_faster_by">%1$s lebih cepat dari rata-rata</string>
+    <string name="act_lap_slower_by">%1$s lebih lambat dari rata-rata</string>
+    <string name="act_lap_same_as_avg">sama dengan rata-rata</string>
+    <string name="act_lap_hr_spoken">denyut jantung %1$d</string>
+    <string name="act_laps_chart_description">%1$s dibandingkan dengan rata-rata %2$s.</string>
+    <string name="act_laps_chart_fastest">Tercepat: %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Paling lambat: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Pace lap</string>
+    <string name="act_laps_chart_speed">Kecepatan lap</string>
+    <string name="act_stat_lap_calories">Kalori · total lap</string>
+    <string name="act_scope_next">%1$s berikutnya</string>
+    <string name="act_scope_previous">%1$s sebelumnya</string>
+
+    <string name="act_noun_run">putaran</string>
+    <string name="act_noun_lap">lap</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">interval</string>
+    <string name="act_noun_run_title">Putaran</string>
+    <string name="act_noun_lap_title">Lap</string>
+    <string name="act_noun_split_title">km</string>
+    <string name="act_noun_interval_title">Interval</string>
+    <string name="act_lap_no_gps">Tidak ada GPS untuk lap ini</string>
+    <string name="act_split_no_gps">Tidak ada GPS untuk split ini</string>
+    <string name="act_interval_no_gps">Tidak ada GPS untuk interval ini</string>
+    <string name="act_map_of_lap">Peta lap %1$d</string>
+    <string name="act_map_of_split">Peta split %1$d</string>
+    <string name="act_map_of_interval">Peta interval %1$d</string>
+    <string name="act_whole_session">Sesi</string>
+    <string name="act_whole_run">Seluruh sesi lari</string>
+    <string name="act_whole_walk">Seluruh sesi jalan kaki</string>
+    <string name="act_whole_hike">Seluruh sesi hiking</string>
+    <string name="act_whole_ride">Seluruh sesi bersepeda</string>
+    <string name="act_whole_swim">Seluruh sesi renang</string>
+    <string name="act_whole_activity">Seluruh aktivitas</string>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d putaran</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="other">%1$d lap</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="other">%1$d interval</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s %2$d dari %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
+
+    <string name="act_fit_title_runs">Putaran tidak dapat dimuat</string>
+    <string name="act_fit_title_laps">Lap tidak dapat dimuat</string>
+    <string name="act_fit_title_details">Beberapa detail tidak dapat dimuat</string>
+    <string name="act_fit_offline">Anda sedang offline. Putaran, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard mencoba lagi saat Anda kembali online.</string>
+    <string name="act_fit_rate_limited">Garmin sedang sibuk, jadi file aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh. Coba lagi dalam satu menit.</string>
+    <string name="act_fit_failed">File aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh dari Garmin.</string>
+    <string name="act_fit_no_file">Garmin tidak memiliki file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
+    <string name="act_fit_unreadable">Saltboard tidak dapat membaca file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
+</resources>
