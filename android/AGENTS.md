@@ -25,6 +25,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   "Documentation" section: a summary fragment first, `[Symbol]` links, units and ranges for numbers, and
   *why* for non-obvious decisions. Composables document their parameters when they are not obvious.
 - Pure logic (models, aggregation, formatting, policies) stays out of composables, in testable functions.
+- ViewModels load, refresh and fail per card, never awaiting all parts before the first state
+  (`android/docs/architecture.md` §3 "Per-card loading").
 
 ## Material 3 Expressive
 

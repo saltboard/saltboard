@@ -2,8 +2,8 @@
 
 Platform-neutral: the same states, rules and copy everywhere. Rule in one line: never an empty screen.
 
-It **takes precedence over** `ux-home.md` §7 (the "A ring value missing", "All failed / no data for the day / offline" rows and
-the morning card's "later in the day it hides" rule), `product.md` "Empty: cards without data are hidden. A fully
+It **takes precedence over** `ux-home.md` §7 (the "A ring value missing" row and the morning card's "later in the
+day it hides" rule), `product.md` "Empty: cards without data are hidden. A fully
 empty period shows 'No data for this period'", and the "Empty range" lines of `ux-metric-detail.md` (§ States).
 `health.md` §1 "Missing is not zero" still holds for **averages, baselines, trends and charts**; this spec only
 adds when a counter may be *displayed* as 0 (§2).
@@ -29,7 +29,7 @@ your watch; once it syncs with Garmin Connect your data appears here".
 
 | | When | Looks like | Never |
 |---|---|---|---|
-| **Skeleton** | The first request for this day/period is in flight and nothing is cached. | The final layout with ring tracks (no arc) and `surfaceContainerHighest` blocks for numbers (`ux-home.md` §7, `TodaySkeleton`). No text, no hint card. One TalkBack node: "Loading today". | Shown after a request has finished, failed or timed out. Never used to mean "no data". |
+| **Skeleton** | Per card: the first request for this card's data is in flight and nothing is cached for it (`android/docs/architecture.md` §3 "Per-card loading"). | The final layout of the card, with ring tracks (no arc) and `surfaceContainerHighest` blocks for numbers (`ux-home.md` §7). No text, no hint card. TalkBack: one node per loading card ("Loading sleep"); one screen node ("Loading today") only while every card is loading. | Shown after the card's request has finished, failed or timed out. Never used to mean "no data". Never screen-wide once any card has data. |
 | **Placeholder `—`** | The value is **unknown**: not synced yet, no reading for that day, the request failed, offline with no cache. | Same slot and size as the number; `—` in the number style at `onSurfaceVariant`, **no unit**, a reason line under it. Rings: track only, no arc. | Mixed with a unit ("— ms"), drawn as an empty space, or used for a known 0. |
 | **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number in `onSurface`; ring track with no arc; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2 max). |
 
@@ -62,6 +62,9 @@ cached activities, and network state.
 | `RecentDayNoData` | 1–2 days before today, no wellness data and no sleep | Nothing from your watch yet |
 | `OldDayNoData` | 3+ days before today, no wellness data and no sleep | No watch data for this day |
 | `Partial` / `Full` | anything else | none |
+
+A hint card is decided only once the parts its state reads (summary, sleep, the 28-day context, activities) have
+settled (loaded or failed); until then no hint card shows, so a late part never flashes a wrong hint.
 
 With a **cache** and an error, the cached day shows as normal with the existing header ("Offline · updated 14:05")
 and snackbar; no hint card. A refresh that brings data removes the hint card with
