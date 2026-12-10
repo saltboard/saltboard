@@ -27,7 +27,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -396,7 +395,7 @@ class SnapshotAggregationTest {
         val window = SnapshotWindow.WEEKS
         val before = weighIn(d("2025-11-30"), 79.2, fat = 24.0)
         val card = weight(window, WeightHistory(emptyList(), before))
-        assertNotEquals(WeightState.None, card.state)
+        assertFalse(card.state is WeightState.None)
         assertEquals(WeighIn(d("2025-11-30"), 79.2), card.latest)
         // The previous weigh-in counts only when it is real: with a placeholder the backwards
         // search decides, and the card waits for it.
@@ -461,7 +460,7 @@ class SnapshotAggregationTest {
             today,
         )
         assertEquals(WeightState.Failed, failed.state)
-        assertNotEquals(WeightState.None, failed.state)
+        assertFalse(failed.state is WeightState.None)
         assertNull(failed.latest)
         assertFalse(failed.hint)
         assertTrue(failed.points.isEmpty())
