@@ -8,8 +8,12 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -19,9 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
@@ -35,6 +38,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -135,27 +139,27 @@ class SnapshotSkeletonRenderTest {
 
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun aSkeletonIsNeverAFocusStopAndTakesEveryTouch() {
+    fun aSkeletonIsNeverAFocusStopAndATapDoesNothing() {
         val before = FocusRequester()
         var afterFocused = false
-        var consumed = false
+        var calls = 0
         render(widthDp = 360, fontScale = 1f) {
             Column {
                 Box(Modifier.size(48.dp).focusRequester(before).focusable())
                 // The Recovery card (info button) and the Weight card (hint button), loading.
-                Box(
-                    Modifier.testTag(SKELETON).pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Main)
-                                if (event.changes.any { it.isConsumed }) consumed = true
-                            }
-                        }
-                    },
-                ) {
-                    SnapshotCardSlot(SnapshotCardKind.RECOVERY, loading, today, null, onRetry = {})
+                listOf(SnapshotCardKind.RECOVERY, SnapshotCardKind.WEIGHT).forEach { card ->
+                    Box(Modifier.testTag(card.name)) {
+                        SnapshotCardSlot(
+                            card,
+                            loading,
+                            today,
+                            open = { calls++ },
+                            onRetry = { calls++ },
+                            onInfo = { calls++ },
+                            onAddWeighIn = { calls++ },
+                        )
+                    }
                 }
-                SnapshotCardSlot(SnapshotCardKind.WEIGHT, loading, today, null, onRetry = {})
                 Box(
                     Modifier.size(48.dp).onFocusChanged { afterFocused = it.isFocused }.focusable(),
                 )
@@ -166,10 +170,34 @@ class SnapshotSkeletonRenderTest {
         compose.onRoot().performKeyInput { pressKey(Key.Tab) }
         compose.waitForIdle()
         assertTrue("the focus stopped inside a skeleton", afterFocused)
-        // A tap on the skeleton never reaches its (invisible) card: the skeleton consumes it.
-        compose.onNodeWithTag(SKELETON).performTouchInput { click(center) }
+        // Taps anywhere on the skeletons (their buttons included) do nothing.
+        listOf(SnapshotCardKind.RECOVERY, SnapshotCardKind.WEIGHT).forEach { card ->
+            compose.onNodeWithTag(card.name).performTouchInput {
+                click(center)
+                click(topRight + Offset(-24f, 24f))
+                click(bottomLeft + Offset(24f, -24f))
+            }
+        }
         compose.waitForIdle()
-        assertTrue("a touch reached the skeleton's card", consumed)
+        assertEquals(0, calls)
+    }
+
+    @Test
+    fun aSwipeStartingOnASkeletonScrollsTheList() {
+        val list = LazyListState()
+        render(widthDp = 360, fontScale = 1f) {
+            LazyColumn(Modifier.height(400.dp), state = list) {
+                items(SnapshotCardKind.entries) { card ->
+                    Box(Modifier.testTag(card.name)) {
+                        SnapshotCardSlot(card, loading, today, null, onRetry = {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag(SnapshotCardKind.FITNESS.name).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        val moved = list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0
+        assertTrue("the list did not scroll", moved)
     }
 
     /** Every card in [cases] against its skeleton in a window [widthDp] wide at [fontScale]. */

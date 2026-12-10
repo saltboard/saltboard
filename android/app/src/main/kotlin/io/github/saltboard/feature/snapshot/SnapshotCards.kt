@@ -35,8 +35,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -1133,21 +1131,9 @@ private fun LoadSlot(
 @Composable
 private fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkeleton provides true) {
-        Box(
-            Modifier
-                .clearAndSetSemantics { contentDescription = loading }
-                // Laid out, never used: no touch reaches the invisible card (its buttons are
-                // disabled in a skeleton, so no keyboard, D-pad or Switch Access stop either).
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            awaitPointerEvent(PointerEventPass.Initial)
-                                .changes
-                                .forEach { it.consume() }
-                        }
-                    }
-                },
-        ) { card() }
+        // Its buttons are disabled in a skeleton: never a focus stop, a tap does nothing, and a
+        // drag starting on it still scrolls the list.
+        Box(Modifier.clearAndSetSemantics { contentDescription = loading }) { card() }
     }
 }
 
