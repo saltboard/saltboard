@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Units, time format and unit symbols. Symbols are Arabic and unique (MeasureUnit.fromSymbol reads them back);
+     spoken units say "one"/"two" as words (كيلومتر واحد، كيلومتران). Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- Units setting (docs/ux-units.md) -->
+    <string name="units_title">الوحدات</string>
+    <string name="units_metric">مترية</string>
+    <string name="units_imperial">إمبراطورية</string>
+    <string name="units_metric_hint">كم، كغ، مل، °م</string>
+    <string name="units_imperial_hint">ميل، رطل، أونصة سائلة، °ف</string>
+    <string name="settings_units_item">نظام القياس</string>
+    <string name="settings_units_hint">المسافة والوتيرة والسرعة والوزن والحجم ودرجة الحرارة والارتفاع</string>
+    <!-- Login: "Units: [Metric | Imperial]" -->
+    <string name="login_units_label">الوحدات</string>
+
+    <!-- Time format setting (docs/ux-units.md 6): System | 12-hour | 24-hour -->
+    <string name="clock_format_system">النظام</string>
+    <string name="clock_format_12h">&#x200F;%1$s ساعة</string>
+    <string name="clock_format_24h">&#x200F;%1$s ساعة</string>
+    <string name="settings_clock_format_item">تنسيق الوقت</string>
+    <string name="settings_clock_format_hint">أوقات النوم والاستيقاظ والبدء. خيار «النظام» يتبع إعداد الهاتف.</string>
+    <!-- Login: "Time: [System | 12-hour | 24-hour]" -->
+    <string name="login_clock_format_label">الوقت</string>
+    <!-- TalkBack: "12-hour, for example 1:05 PM" -->
+    <string name="clock_format_option_a11y">&#x200F;%1$s، على سبيل المثال %2$s</string>
+
+    <!-- Unit symbols drawn after numbers (docs/ux-i18n.md 3.2) -->
+    <string name="unit_symbol_km">كم</string>
+    <string name="unit_symbol_mi">ميل</string>
+    <string name="unit_symbol_m">م</string>
+    <string name="unit_symbol_ft">قدم</string>
+    <string name="unit_symbol_kmh">كم/س</string>
+    <string name="unit_symbol_mph">ميل/س</string>
+    <string name="unit_symbol_per_km">/كم</string>
+    <string name="unit_symbol_per_mi">/ميل</string>
+    <string name="unit_symbol_per_100m">&#x200F;/%1$s م</string>
+    <string name="unit_symbol_kg">كغ</string>
+    <string name="unit_symbol_lb">رطل</string>
+    <string name="unit_symbol_ml">مل</string>
+    <string name="unit_symbol_floz">أونصة س</string>
+    <string name="unit_symbol_celsius">°م</string>
+    <string name="unit_symbol_fahrenheit">°ف</string>
+    <!-- Chart axis number in thousands: "12k" (%1$s = the number already divided by 1,000) -->
+    <string name="format_thousands">&#x200F;%1$s ألف</string>
+
+    <!-- TalkBack, values with decimals ("6.4 kilometers") (docs/ux-i18n.md 4). -->
+    <string name="unit_spoken_km_fraction">&#x200F;%1$s كيلومتر</string>
+    <string name="unit_spoken_mi_fraction">&#x200F;%1$s ميل</string>
+    <string name="unit_spoken_m_fraction">&#x200F;%1$s متر</string>
+    <string name="unit_spoken_ft_fraction">&#x200F;%1$s قدم</string>
+    <string name="unit_spoken_kmh_fraction">&#x200F;%1$s كيلومتر في الساعة</string>
+    <string name="unit_spoken_mph_fraction">&#x200F;%1$s ميل في الساعة</string>
+    <string name="unit_spoken_kg_fraction">&#x200F;%1$s كيلوغرام</string>
+    <string name="unit_spoken_lb_fraction">&#x200F;%1$s رطل</string>
+    <string name="unit_spoken_ml_fraction">&#x200F;%1$s مليلتر</string>
+    <string name="unit_spoken_floz_fraction">&#x200F;%1$s أونصة سائلة</string>
+    <string name="unit_spoken_celsius_fraction">&#x200F;%1$s درجة مئوية</string>
+    <string name="unit_spoken_fahrenheit_fraction">&#x200F;%1$s درجة فهرنهايت</string>
+
+    <!-- Spoken units for TalkBack: "6.4 kilometers", "5:32 per mile" -->
+    <plurals name="unit_spoken_km">
+        <item quantity="zero">&#x200F;%1$s كيلومتر</item>
+        <item quantity="one">كيلومتر واحد</item>
+        <item quantity="two">كيلومتران</item>
+        <item quantity="few">&#x200F;%1$s كيلومترات</item>
+        <item quantity="many">&#x200F;%1$s كيلومترًا</item>
+        <item quantity="other">&#x200F;%1$s كيلومتر</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="zero">&#x200F;%1$s ميل</item>
+        <item quantity="one">ميل واحد</item>
+        <item quantity="two">ميلان</item>
+        <item quantity="few">&#x200F;%1$s أميال</item>
+        <item quantity="many">&#x200F;%1$s ميلًا</item>
+        <item quantity="other">&#x200F;%1$s ميل</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="zero">&#x200F;%1$s متر</item>
+        <item quantity="one">متر واحد</item>
+        <item quantity="two">متران</item>
+        <item quantity="few">&#x200F;%1$s أمتار</item>
+        <item quantity="many">&#x200F;%1$s مترًا</item>
+        <item quantity="other">&#x200F;%1$s متر</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="zero">&#x200F;%1$s قدم</item>
+        <item quantity="one">قدم واحدة</item>
+        <item quantity="two">قدمان</item>
+        <item quantity="few">&#x200F;%1$s أقدام</item>
+        <item quantity="many">&#x200F;%1$s قدمًا</item>
+        <item quantity="other">&#x200F;%1$s قدم</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="zero">&#x200F;%1$s كيلومتر في الساعة</item>
+        <item quantity="one">كيلومتر واحد في الساعة</item>
+        <item quantity="two">كيلومتران في الساعة</item>
+        <item quantity="few">&#x200F;%1$s كيلومترات في الساعة</item>
+        <item quantity="many">&#x200F;%1$s كيلومترًا في الساعة</item>
+        <item quantity="other">&#x200F;%1$s كيلومتر في الساعة</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="zero">&#x200F;%1$s ميل في الساعة</item>
+        <item quantity="one">ميل واحد في الساعة</item>
+        <item quantity="two">ميلان في الساعة</item>
+        <item quantity="few">&#x200F;%1$s أميال في الساعة</item>
+        <item quantity="many">&#x200F;%1$s ميلًا في الساعة</item>
+        <item quantity="other">&#x200F;%1$s ميل في الساعة</item>
+    </plurals>
+    <string name="unit_spoken_per_km">&#x200F;%1$s لكل كيلومتر</string>
+    <string name="unit_spoken_per_mi">&#x200F;%1$s لكل ميل</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="zero">&#x200F;%1$s كيلوغرام</item>
+        <item quantity="one">كيلوغرام واحد</item>
+        <item quantity="two">كيلوغرامان</item>
+        <item quantity="few">&#x200F;%1$s كيلوغرامات</item>
+        <item quantity="many">&#x200F;%1$s كيلوغرامًا</item>
+        <item quantity="other">&#x200F;%1$s كيلوغرام</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="zero">&#x200F;%1$s رطل</item>
+        <item quantity="one">رطل واحد</item>
+        <item quantity="two">رطلان</item>
+        <item quantity="few">&#x200F;%1$s أرطال</item>
+        <item quantity="many">&#x200F;%1$s رطلًا</item>
+        <item quantity="other">&#x200F;%1$s رطل</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="zero">&#x200F;%1$s مليلتر</item>
+        <item quantity="one">مليلتر واحد</item>
+        <item quantity="two">مليلتران</item>
+        <item quantity="few">&#x200F;%1$s مليلترات</item>
+        <item quantity="many">&#x200F;%1$s مليلترًا</item>
+        <item quantity="other">&#x200F;%1$s مليلتر</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="zero">&#x200F;%1$s أونصة سائلة</item>
+        <item quantity="one">أونصة سائلة واحدة</item>
+        <item quantity="two">أونصتان سائلتان</item>
+        <item quantity="few">&#x200F;%1$s أونصات سائلة</item>
+        <item quantity="many">&#x200F;%1$s أونصة سائلة</item>
+        <item quantity="other">&#x200F;%1$s أونصة سائلة</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="zero">&#x200F;%1$s درجة مئوية</item>
+        <item quantity="one">درجة مئوية واحدة</item>
+        <item quantity="two">درجتان مئويتان</item>
+        <item quantity="few">&#x200F;%1$s درجات مئوية</item>
+        <item quantity="many">&#x200F;%1$s درجة مئوية</item>
+        <item quantity="other">&#x200F;%1$s درجة مئوية</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="zero">&#x200F;%1$s درجة فهرنهايت</item>
+        <item quantity="one">درجة فهرنهايت واحدة</item>
+        <item quantity="two">درجتا فهرنهايت</item>
+        <item quantity="few">&#x200F;%1$s درجات فهرنهايت</item>
+        <item quantity="many">&#x200F;%1$s درجة فهرنهايت</item>
+        <item quantity="other">&#x200F;%1$s درجة فهرنهايت</item>
+    </plurals>
+    <!-- Unit words without a number (chart descriptions, metric detail) -->
+    <string name="unit_word_mi">أميال</string>
+    <string name="unit_word_lb">أرطال</string>
+    <string name="unit_word_mph">ميل في الساعة</string>
+
+    <!-- Imperial variants of the laps card (docs/ux-activity-extras.md 2) -->
+    <string name="act_splits_per_mi">لكل ميل</string>
+    <string name="act_laps_tap_mi">النقر على ميل</string>
+    <string name="act_col_mi">ميل</string>
+    <string name="act_col_pace_mi">الوتيرة /ميل</string>
+    <string name="act_col_mph">ميل/س</string>
+    <string name="act_noun_split_mi">ميل</string>
+    <string name="act_noun_split_title_mi">الميل</string>
+    <plurals name="act_count_splits_mi">
+        <item quantity="zero">&#x200F;%1$d ميل</item>
+        <item quantity="one">ميل واحد</item>
+        <item quantity="two">ميلان</item>
+        <item quantity="few">&#x200F;%1$d أميال</item>
+        <item quantity="many">&#x200F;%1$d ميلًا</item>
+        <item quantity="other">&#x200F;%1$d ميل</item>
+    </plurals>
+</resources>

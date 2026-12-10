@@ -1,0 +1,120 @@
+# Privacy
+
+Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
+telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
+your phone and stays there.
+
+Last updated: 2026-12-07.
+
+This page describes the Android app as built from this repository. It is checked on every pull request (the
+`pr-review` and `security-audit` skills, and the host/dependency allowlist check in CI).
+
+## What is stored on your phone
+
+| What | Where | How |
+|---|---|---|
+| Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
+| Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
+| Settings (units, theme, language, filters) | the app's private storage | no personal data |
+| Map tiles | the app's private cache | cached by the map library |
+| Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
+
+- **Android backup and device-to-device transfer are off** for all of Saltboard's data
+  (`allowBackup="false"` and data-extraction rules that exclude everything). Nothing goes to Google Drive or a
+  new phone.
+- The key and token are **never logged**, never written to plain files, never put in URLs or notifications.
+  Release builds do not log network requests at all; debug builds log only redacted request paths (no ids,
+  dates, keys or tokens).
+- The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
+  after signing in clears the clipboard if it still holds the key.
+- **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, share images, and
+  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again.
+- Uninstalling the app deletes everything above.
+
+## Network connections
+
+The app makes HTTPS connections only (cleartext traffic is disabled; only system certificate authorities are
+trusted). These are **all** the hosts it contacts:
+
+| Host | Why | What it sees |
+|---|---|---|
+| `personal.connectapi.garmin.com` | Garmin's official Personal API: exchange your key for a token, read your data | your key/token (it is Garmin's own service), your IP address, the time, and the app's User-Agent `Saltboard-Android/<version>` |
+| `raw.githubusercontent.com` | the force-update file `app-versions.json` from the public repo: at most **once a day**, always on (see "Updates") | your IP address, the time and the User-Agent `Saltboard-Android/<version>` |
+| `api.github.com` | only if you turn on the update check (Settings → Updates; **Off** by default): the list of Saltboard releases, at most once a day | your IP address, the time and the User-Agent `Saltboard-Android/<version>` |
+| `tiles.openfreemap.org` | map tiles for activity maps and shared map images ([OpenFreeMap](https://openfreemap.org)) | your IP address, the time and which map tiles are loaded. The tiles cover the area around the activity you open, so the tile server could infer roughly **where** that activity was; it does **not** receive your track, your key or any Garmin data |
+
+While you are signed in, a background job refreshes today's and yesterday's numbers about once an hour (only
+with a network and when the battery is not low), through the same Garmin host.
+
+Links such as "Open in Garmin Connect", "Create a key", the issue tracker or the licences open in your
+**browser** or the Garmin Connect app; the app itself does not contact those sites.
+
+### Updates
+
+Saltboard has no server, so two small requests to **GitHub** (where the app is published) keep it safe and current.
+Neither carries an identifier: no account, no device id, no Garmin data, no cookies. GitHub, like any web server, sees
+your **IP address**, the **time** and the app's **User-Agent** (`Saltboard-Android/<version>`), and handles them under
+[GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+- **Required-update check (always on).** When the app starts, at most once a day, it downloads the public file
+  `app-versions.json` from `raw.githubusercontent.com` (the `saltboard/saltboard` repository). It names the oldest
+  version that may still be used: if a version had a serious bug (for example in how the key is stored), the app asks
+  you to update before it continues. It may also recommend a newer version with a banner you can close. If the
+  request fails, the app simply carries on. This check cannot be turned off, because it is how a harmful version is
+  stopped; it sends nothing but the request itself.
+- **Update check (optional, Off by default).** Settings → Updates: **Off**, **Stable**, **Nightly** or **Canary**
+  (the update channel; each also offers newer stable releases, see the [glossary](docs/glossary.md)). When on, the
+  app asks `api.github.com` at most once a day for the Saltboard releases of that channel (one request; Canary
+  makes two, for the canary and the latest stable release) and shows a card on Today when a newer one is out. It
+  never downloads or installs anything itself: the card opens the release page in your browser. Leave it Off (or
+  check the [releases page](https://github.com/saltboard/saltboard/releases) yourself) and the app never contacts
+  `api.github.com`. Builds from an app store (if any) have no update check.
+- **Dev builds** ("Saltboard Dev", test builds of a pull request) make **neither** request: no required-update
+  check, no update check and no Updates setting.
+
+## Share images
+
+When you tap Share, Saltboard draws an image on your phone with what you chose to include (for example the route
+map, distance, time and heart rate) and hands it to the app you pick. From then on, that app and the people you
+send it to handle it under their own terms. A route map can reveal where you were; leave the map out if you do
+not want to share that.
+
+## Who is responsible for your data
+
+Saltboard's developers do not receive, see or store any of your data, so they do not act as a data controller
+for it. You decide what the app loads and keep the data on your own phone. These services handle requests the app
+makes on your behalf, each under its own privacy policy:
+
+- **Garmin** (your Garmin Connect account, the Personal API):
+  [Garmin privacy policy](https://www.garmin.com/privacy/connect/).
+- **OpenFreeMap** (map tiles): [openfreemap.org](https://openfreemap.org).
+- **GitHub** (where you download the app, the daily required-update check and, if you turn it on, the update check):
+  [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+The app shows health information (heart rate, sleep, HRV, weight, body composition). Protect your phone with a
+screen lock: anyone who can unlock it can open Saltboard.
+
+## What Saltboard never does
+
+- No analytics, telemetry, "anonymous usage statistics", ads, crash reporting, A/B testing or attribution SDKs.
+- No Google Play services or Firebase.
+- Your data is **never sold, shared or used to train AI models**. Saltboard has no AI features.
+- It never writes to your Garmin account.
+
+## Permissions
+
+`INTERNET` and `ACCESS_NETWORK_STATE` (to skip refreshes when offline, metered or in Data Saver). No location,
+contacts, storage, camera, microphone or notification permissions.
+
+## Your rights
+
+All your data is on your phone and under your control: sign out or uninstall to delete it. Saltboard's
+developers never receive it, so there is nothing for them to export or delete. Garmin's handling of your data
+is governed by Garmin's own privacy policy.
+
+## Changes and contact
+
+Changes to this page are made by pull request and listed in [CHANGELOG.md](CHANGELOG.md). Questions: open an
+[issue](https://github.com/saltboard/saltboard/issues) or email the maintainer at
+[krukowski.bartlomiej@gmail.com](mailto:krukowski.bartlomiej@gmail.com) (never include your key or health data).
+Security problems: see [SECURITY.md](SECURITY.md).

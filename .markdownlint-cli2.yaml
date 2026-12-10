@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# markdownlint configuration (CONTRIBUTING.md), tuned to the project's writing style.
+config:
+  default: true
+  MD013: false          # line length: prose is wrapped by hand at ~110 columns, tables and links are long
+  MD033: false          # inline HTML: <details>, <br>, comments in templates
+  MD041: false          # first line heading: templates start with comments
+  MD024:
+    siblings_only: true # the same subheading under different sections is fine
+  MD036: false          # emphasis used as a short label
+  MD060: false          # table column style: delimiter rows are written compact (|---|)
+globs:
+  - "**/*.md"
+ignores:
+  - "**/node_modules/**"
+  - "**/build/**"
+  - "CHANGELOG.md"      # written by release-please

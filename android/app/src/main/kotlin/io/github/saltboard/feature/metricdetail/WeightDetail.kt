@@ -1,0 +1,374 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.BodyCompositionMath
+import io.github.saltboard.core.metric.CompositionChange
+import io.github.saltboard.core.metric.CompositionMetric
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.MassChange
+import io.github.saltboard.core.metric.MassDirection
+import io.github.saltboard.core.ui.DateSkeleton
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.tabularNumbers
+import java.time.LocalDate
+import kotlin.math.abs
+
+/*
+ * The Weight detail screen's body composition (docs/ux-snapshot-tab.md §2): the hero's
+ * weigh-in date and composition line, the History card with the Weight · Body fat · Muscle switch
+ * (dots + 14-day average), and the composition change card. Pure rules live in MetricDetailMath and
+ * BodyCompositionMath.
+ */
+
+/**
+ * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day)
+ * and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg" when the scale measured them.
+ */
+@Composable
+internal fun weightHeroLines(state: MetricDetailUiState): List<String> {
+    val weighIn = MetricDetailMath.heroWeighIn(state.history, state.date) ?: return emptyList()
+    val day = weighIn.first
+    val composition = listOfNotNull(
+        state.history.bodyFat[day]?.let {
+            stringResource(R.string.today_weight_body_fat, Format.decimal(it))
+        },
+        state.history.muscle[day]?.let {
+            stringResource(R.string.composition_muscle_value, massText(it))
+        },
+    ).joinToString(" · ")
+    return listOfNotNull(
+        stringResource(
+            R.string.composition_last_weigh_in,
+            MetricDetailMath.weighInDateText(day, state.today),
+        ),
+        composition.takeIf { it.isNotEmpty() },
+    )
+}
+
+/** A mass in the user's weight unit (the history is already converted): "41.6 kg". */
+@Composable
+private fun massText(value: Double): String =
+    "${Format.decimal(value)} ${LocalUnitSystem.current.weightUnit.symbol}"
+
+/** A metric value with its unit: "80.4 kg", "25.1 %". */
+@Composable
+private fun compositionValueText(metric: CompositionMetric, value: Double): String = when (metric) {
+    CompositionMetric.BodyFat -> stringResource(
+        R.string.composition_percent_value,
+        Format.decimal(value),
+    )
+
+    else -> massText(value)
+}
+
+@Composable
+private fun compositionLabel(metric: CompositionMetric): String = stringResource(
+    when (metric) {
+        CompositionMetric.Weight -> R.string.trends_weight_title
+        CompositionMetric.BodyFat -> R.string.composition_body_fat
+        CompositionMetric.Muscle -> R.string.composition_muscle
+    },
+)
+
+/**
+ * Weight · Body fat · Muscle: an M3E connected button group like the range selector
+ * (design.md §12), read by TalkBack as radio buttons.
+ */
+@Composable
+private fun CompositionSwitch(
+    metrics: List<CompositionMetric>,
+    selected: CompositionMetric,
+    onSelect: (CompositionMetric) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    Row(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        metrics.forEachIndexed { i, metric ->
+            val isChecked = metric == selected
+            ToggleButton(
+                checked = isChecked,
+                onCheckedChange = {
+                    if (!isChecked) {
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        onSelect(metric)
+                    }
+                },
+                shapes = when (i) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    metrics.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                modifier = Modifier.weight(1f).semantics {
+                    role = Role.RadioButton
+                    this.selected = isChecked
+                },
+            ) {
+                Text(compositionLabel(metric), maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Weight History card (§E.3): range selector, the composition switch (only when the scale measured
+ * body fat or muscle), one metric at a time on a day axis — dots for weigh-ins, a dashed 14-day
+ * average where 3+ weigh-ins fall in 14 days — then min / avg / max of the metric's weigh-ins in
+ * the range.
+ */
+@Composable
+internal fun WeightHistoryCard(
+    state: MetricDetailUiState,
+    onRange: (DetailRange) -> Unit,
+    onShowDay: (LocalDate) -> Unit,
+) {
+    val metrics = MetricDetailMath.compositionMetrics(state.history)
+    var chosen by rememberSaveable { mutableStateOf(CompositionMetric.Weight) }
+    val metric = if (chosen in metrics) chosen else CompositionMetric.Weight
+    val window = MetricDetailMath.window(state.date, state.range)
+    val all = MetricDetailMath.compositionValues(state.history, metric)
+    val values = all.filterKeys { it in window }.toSortedMap()
+    // The trend uses the weigh-ins before the window too, so its line starts at the window's first
+    // day.
+    val trend = remember(all) {
+        BodyCompositionMath.trend(all)
+    }.filterKeys { it in window }.toSortedMap()
+    var selected by remember(values.size, state.range, metric) { mutableStateOf<Int?>(null) }
+    val label = compositionLabel(metric)
+
+    SaltboardCard {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
+            RangeSelector(state.metric.ranges, state.range, onRange)
+            if (metrics.isNotEmpty()) CompositionSwitch(metrics, metric) { chosen = it }
+            if (values.isEmpty()) {
+                ChartPlaceholder(
+                    loading = state.historyLoading,
+                    emptyText = when (state.range) {
+                        DetailRange.Y1, DetailRange.All ->
+                            stringResource(R.string.metric_empty_range_year)
+
+                        else -> stringResource(
+                            R.string.metric_empty_range_days,
+                            label,
+                            state.range.days,
+                        )
+                    },
+                    emptyHint = if (metric == CompositionMetric.Weight) {
+                        stringResource(R.string.metric_empty_range_hint).takeUnless {
+                            state.range.isLong
+                        }
+                    } else {
+                        stringResource(R.string.composition_empty_hint)
+                    },
+                )
+                if (!state.historyLoading) {
+                    val dash = stringResource(R.string.today_value_missing)
+                    StatsTiles(
+                        listOf(
+                            stringResource(R.string.metric_min) to dash,
+                            stringResource(R.string.metric_avg) to dash,
+                            stringResource(R.string.metric_max) to dash,
+                        ),
+                    )
+                }
+                return@Column
+            }
+            val days = values.keys.toList()
+            val tooltips = days.map { d ->
+                "${Format.date(d, DateSkeleton.WEEKDAY_DAY_MONTH)} · " +
+                    compositionValueText(metric, values.getValue(d))
+            }
+            val stats = MetricDetailMath.stats(values.values.toList())!!
+            val description = stringResource(
+                R.string.metric_history_desc,
+                label,
+                values.size,
+                compositionValueText(metric, stats.avg),
+                compositionValueText(metric, stats.min),
+                compositionValueText(metric, stats.max),
+            )
+            SaltboardLineChart(
+                x = days.map { MetricDetailMath.dayIndex(window, it).toDouble() },
+                y = days.map { values.getValue(it) },
+                height = SaltboardSizes.chartOnDetail,
+                color = SaltboardTheme.colors.seriesSteps,
+                xRange = 0.0..(window.days().size - 1).coerceAtLeast(1).toDouble(),
+                xLabels = MetricDetailMath.dayAxisLabels(window, state.range),
+                // Dots only: single weigh-ins are noisy (§E.2); the trend is the joined line.
+                gapThreshold = 0.0,
+                showPoints = true,
+                secondaryX = trend.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
+                secondaryY = trend.values.toList(),
+                secondaryGapThreshold = BodyCompositionMath.TREND_DAYS.toDouble(),
+                tooltip = { i -> tooltips.getOrElse(i) { "" } },
+                contentDescription = description,
+                onSelect = { i -> selected = i },
+            )
+            Text(
+                stringResource(
+                    if (trend.size >= 2) {
+                        R.string.composition_legend_trend
+                    } else {
+                        R.string.composition_legend_no_trend
+                    },
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            selected?.let { i ->
+                val day = days.getOrNull(i) ?: return@let
+                SelectedPointRow(tooltips[i], day, state.date, onShowDay)
+            }
+            StatsTiles(
+                listOf(
+                    stringResource(R.string.metric_min) to compositionValueText(metric, stats.min),
+                    stringResource(R.string.metric_avg) to compositionValueText(metric, stats.avg),
+                    stringResource(R.string.metric_max) to compositionValueText(metric, stats.max),
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * Composition change of the range (§E.3): fat mass, muscle and weight, first 3 vs last 3 weigh-ins
+ * with body fat. Arrow + amount + words, never colour. Shown for 30D and longer once the range has
+ * body fat; with too few weigh-ins it says what it needs.
+ */
+@Composable
+internal fun CompositionChangeCard(state: MetricDetailUiState) {
+    if (state.range.days < DetailRange.D30.days || state.history.bodyFat.isEmpty()) return
+    val threshold = LocalUnitSystem.current.weight(BodyCompositionMath.MASS_THRESHOLD_KG)
+    val change = MetricDetailMath.compositionChange(
+        state.history,
+        state.date,
+        state.range,
+        threshold,
+    )
+    SaltboardCard {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Text(
+                stringResource(R.string.composition_change_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (change == null) {
+                Text(
+                    stringResource(
+                        R.string.composition_change_needs,
+                        Format.integer(2 * BodyCompositionMath.GROUP_SIZE),
+                        Format.integer(BodyCompositionMath.MIN_GROUP_GAP_DAYS / 7),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
+            ChangeRows(change)
+        }
+    }
+}
+
+@Composable
+private fun ChangeRows(change: CompositionChange) {
+    ChangeRow(stringResource(R.string.composition_fat_mass), change.fatMass)
+    change.muscle?.let { ChangeRow(stringResource(R.string.composition_muscle), it) }
+    ChangeRow(stringResource(R.string.trends_weight_title), change.weight)
+    if (change.isRecomposition) {
+        Text(
+            stringResource(R.string.composition_recomposition),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    Text(
+        stringResource(
+            R.string.composition_change_caption,
+            Format.dateRange(change.from, change.to, DateSkeleton.DAY_MONTH_YEAR),
+            Format.integer(BodyCompositionMath.GROUP_SIZE),
+        ),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** "Fat mass   ↓ 1.2 kg lower" — one merged TalkBack node, neutral colour. */
+@Composable
+private fun ChangeRow(label: String, change: MassChange) {
+    val amount = massText(abs(change.deltaKg))
+    val words = when (change.direction) {
+        MassDirection.UP -> stringResource(R.string.composition_change_higher, amount)
+        MassDirection.DOWN -> stringResource(R.string.composition_change_lower, amount)
+        MassDirection.SAME -> stringResource(R.string.composition_change_same)
+    }
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = "$label, $words"
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Icon(
+            when (change.direction) {
+                MassDirection.UP -> Icons.Filled.ArrowUpward
+                MassDirection.DOWN -> Icons.Filled.ArrowDownward
+                MassDirection.SAME -> Icons.Filled.Remove
+            },
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(words, style = MaterialTheme.typography.labelLarge.tabularNumbers())
+    }
+}

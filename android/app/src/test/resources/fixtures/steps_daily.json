@@ -1,0 +1,20 @@
+[
+ {
+  "calendarDate": "2031-02-12",
+  "stepGoal": 10000,
+  "totalDistance": 10360,
+  "totalSteps": 13757
+ },
+ {
+  "calendarDate": "2031-02-13",
+  "stepGoal": 10000,
+  "totalDistance": 7016,
+  "totalSteps": 9182
+ },
+ {
+  "calendarDate": "2031-02-14",
+  "stepGoal": 10000,
+  "totalDistance": 3753,
+  "totalSteps": 5029
+ }
+]

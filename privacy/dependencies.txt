@@ -1,0 +1,19 @@
+# Maven groups allowed on the RELEASE runtime classpath (what ships in the APK). A trailing ".*" also allows
+# sub-groups. A new group needs, in the PR: why, its licence (NOTICE + in-app list), whether it opens
+# network connections and whether it collects anything (security-audit skill, section 2.9).
+# Build-time and test-only dependencies are not listed here.
+#
+# Matches the groups CI resolves on releaseRuntimeClasspath (`reports` artifact, android/build/deps/modules.txt);
+# CI fails on a group that is not listed here.
+androidx.*
+com.google.guava
+com.google.code.gson
+org.jspecify
+org.jetbrains
+org.jetbrains.kotlin
+org.jetbrains.kotlinx
+com.squareup.okhttp3
+com.squareup.okio
+com.squareup.retrofit2
+org.maplibre.gl
+com.jakewharton.timber

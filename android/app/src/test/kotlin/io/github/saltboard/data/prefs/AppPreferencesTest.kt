@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.prefs
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.core.units.ClockFormat
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * "Surf mode", "Show Saltboard", "Time format" and "Floating bar" are remembered
+ * (ux-art.md §4, share 3.2, ux-units.md 6).
+ * The last tab and the Activities filter survive a restart and are forgotten on sign-out
+ * (ux-period-navigation.md 6).
+ */
+class AppPreferencesTest {
+    private val dir: File = Files.createTempDirectory("prefs").toFile()
+    private val scopes = mutableListOf<CoroutineScope>()
+
+    /** A fresh store on the same file, as after an app restart. */
+    private fun open(): AppPreferences = AppPreferences(store()) { "PL" }
+
+    private fun store() = CoroutineScope(Dispatchers.IO + SupervisorJob()).let { scope ->
+        scopes += scope
+        PreferenceDataStoreFactory.create(scope = scope) {
+            File(dir, "saltboard_prefs.preferences_pb")
+        }
+    }
+
+    private suspend fun closeAll() = scopes.forEach { it.coroutineContext[Job]!!.cancelAndJoin() }
+
+    @After
+    fun tearDown() {
+        scopes.forEach { it.cancel() }
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun snapshotWindowIsMonthsByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertEquals(SnapshotWindow.MONTHS, first.snapshotWindow.first())
+        first.setSnapshotWindow(SnapshotWindow.WEEKS)
+        assertEquals(SnapshotWindow.WEEKS, first.snapshotWindow.first())
+        closeAll()
+        assertEquals(SnapshotWindow.WEEKS, open().snapshotWindow.first())
+        assertEquals(SnapshotWindow.MONTHS, SnapshotWindow.fromName("unknown"))
+    }
+
+    @Test
+    fun showWeightIsOnByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertTrue(first.showWeight.first())
+        first.setShowWeight(false)
+        assertFalse(first.showWeight.first())
+        closeAll()
+        assertFalse(open().showWeight.first())
+    }
+
+    @Test
+    fun surfModeIsOffByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertFalse(first.surfMode.first())
+        first.setSurfMode(true)
+        assertTrue(first.surfMode.first())
+        // Close the first store before reopening the file (one active DataStore per file).
+        scopes.forEach { it.coroutineContext[Job]!!.cancelAndJoin() }
+        assertTrue(open().surfMode.first())
+    }
+
+    @Test
+    fun lastTabAndActivitiesFilterAreRememberedAndClearedOnSignOut() = runBlocking {
+        val first = open()
+        assertNull(first.lastTab.first())
+        assertNull(first.activitiesFilter.first())
+        first.setLastTab("Month")
+        first.setActivitiesFilter("{\"groups\":[\"Run\"]}")
+        closeAll()
+
+        val second = open()
+        assertEquals("Month", second.lastTab.first())
+        assertEquals("{\"groups\":[\"Run\"]}", second.activitiesFilter.first())
+        second.setActivitiesFilter(null)
+        assertNull(second.activitiesFilter.first())
+        second.setActivitiesFilter("x")
+        second.clearNavigationState()
+        assertNull(second.lastTab.first())
+        assertNull(second.activitiesFilter.first())
+    }
+
+    @Test
+    fun showSaltboardIsOnByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertTrue(first.shareShowBrand.first())
+        first.setShareShowBrand(false)
+        assertFalse(first.shareShowBrand.first())
+        scopes.forEach { it.coroutineContext[Job]!!.cancelAndJoin() }
+        assertFalse(open().shareShowBrand.first())
+    }
+
+    @Test
+    fun timeFormatIsSystemByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertEquals(ClockFormat.System, first.clockFormat.first())
+        first.setClockFormat(ClockFormat.TwelveHour)
+        assertEquals(ClockFormat.TwelveHour, first.clockFormat.first())
+        scopes.forEach { it.coroutineContext[Job]!!.cancelAndJoin() }
+        val reopened = open()
+        assertEquals(ClockFormat.TwelveHour, reopened.clockFormat.first())
+        reopened.setClockFormat(ClockFormat.TwentyFourHour)
+        assertEquals(ClockFormat.TwentyFourHour, reopened.clockFormat.first())
+    }
+
+    @Test
+    fun floatingBarIsOffByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertFalse(first.useFloatingBar.first())
+        first.setUseFloatingBar(true)
+        closeAll()
+        assertTrue(open().useFloatingBar.first())
+    }
+}

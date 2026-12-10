@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">Wymagana aktualizacja</string>
+    <string name="update_required_body">Ta wersja Saltboard (%1$s) nie jest już obsługiwana. Zainstaluj wersję %2$s lub nowszą, aby kontynuować.</string>
+    <string name="update_required_why">Dlaczego?</string>
+    <string name="update_message_label">Wiadomość od twórców (po angielsku)</string>
+    <string name="update_action_update">Aktualizuj</string>
+    <string name="update_action_not_now">Nie teraz</string>
+    <string name="update_recommended_title">Zalecana aktualizacja</string>
+    <string name="update_recommended_body">Zalecamy Saltboard %1$s lub nowszy. Zaktualizuj, gdy będzie to możliwe.</string>
+    <string name="update_available_title">Dostępna wersja %1$s</string>
+    <string name="update_available_body">Na GitHubie jest nowe wydanie Saltboard.</string>
+    <string name="settings_section_updates">Aktualizacje</string>
+    <string name="settings_updates_off">Wyłączone</string>
+    <string name="settings_updates_off_hint">Nigdy nie pyta GitHuba o nowe wydania.</string>
+    <string name="settings_updates_stable">Stabilne</string>
+    <string name="settings_updates_stable_hint">Raz dziennie sprawdza, czy jest nowe stabilne wydanie.</string>
+    <string name="settings_updates_nightly">Nocne</string>
+    <string name="settings_updates_nightly_hint">Raz dziennie nowsze stabilne wydania i wersja nocna: budowana co noc z najnowszych zmian, może zawierać błędy.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Raz dziennie nowsze stabilne wydania i wersja canary: budowana po każdej zmianie, najczęściej zawiera błędy.</string>
+    <string name="settings_updates_privacy_title">Co widzi GitHub</string>
+    <string name="settings_updates_privacy">Sprawdzanie aktualizacji pyta GitHuba najwyżej raz dziennie i nie wysyła identyfikatora konta ani urządzenia; GitHub widzi Twój adres IP, czas i wersję aplikacji. Sprawdzanie wymaganej aktualizacji (raz dziennie) jest zawsze włączone.</string>
+</resources>

@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+/*
+ * Pure layout rules of the share image's attribution and of the Share screen's pinned preview
+ * (docs/ux-activity-extras.md 3.1, 3.2). No Android dependencies: unit-tested on the JVM.
+ */
+
+/** Vertical padding (px at image scale) of the attribution pill around its 72 px app icon. */
+const val PILL_VERTICAL_PX = 18f
+
+/** Size of the app icon in the pill (px at image scale). */
+const val PILL_ICON_PX = 72f
+
+/** Corner radius of the app icon's rounded square (px). */
+const val PILL_ICON_CORNER_PX = 20f
+
+/** Horizontal padding of the attribution-only label (no icon): its text sits on a fully round pill. */
+const val PILL_TEXT_ONLY_HORIZONTAL_PX = 40f
+
+/**
+ * Start padding that keeps the icon's rounded corner as far from the pill's round end as the
+ * icon's top is from the pill's top. The pill is fully round (radius = [vertical] + [icon] / 2);
+ * the icon's corner arc then sits on a circle concentric with the pill's end when the start
+ * padding is `vertical + icon / 2 - corner`, so the gap is [vertical] all the way round the
+ * corner (18 → 34 px for the 72 px icon with 20 px corners; it was 18 px, cramped at the corner).
+ */
+fun pillIconStartPadding(
+    vertical: Float = PILL_VERTICAL_PX,
+    icon: Float = PILL_ICON_PX,
+    corner: Float = PILL_ICON_CORNER_PX,
+): Float = vertical + icon / 2f - corner
+
+/** Where the shared data comes from, for the "Data from …" line (attribution rule, AGENTS.md). */
+sealed interface ShareSource {
+    /** A Garmin watch whose model is known: "Data from Garmin fenix 8 Solar". */
+    data class GarminDevice(val model: String) : ShareSource
+
+    /** A Garmin device with an unknown model: "Data from Garmin". */
+    data object Garmin : ShareSource
+
+    /** A device of another maker, synced through Garmin Connect: "Data via Garmin Connect". */
+    data object GarminConnect : ShareSource
+
+    companion object {
+        fun of(notFromGarmin: Boolean, deviceModel: String?): ShareSource = when {
+            notFromGarmin -> GarminConnect
+            !deviceModel.isNullOrBlank() -> GarminDevice(deviceModel.trim())
+            else -> Garmin
+        }
+    }
+}
+
+/**
+ * What the attribution pill of the image shows. "Show Saltboard" only adds or removes the app
+ * icon and name: the Garmin [source] line is required on every shared image (Garmin brand
+ * guidelines, AGENTS.md) and cannot be turned off.
+ */
+data class ShareAttribution(val showBrand: Boolean, val source: ShareSource)
+
+/** Preview heights (dp) of the Share screen: full size at rest, and collapsed while options scroll. */
+data class SharePreviewHeights(val expanded: Float, val collapsed: Float) {
+    /** How far (dp) the options must scroll to collapse the preview. */
+    val range: Float get() = expanded - collapsed
+
+    /** The preview height (dp) after [collapse] dp of collapse, clamped to the range. */
+    fun at(collapse: Float): Float = expanded - collapse.coerceIn(0f, range)
+
+    /**
+     * The collapse after the options scroll by [deltaDp] (negative = the content moves up, which
+     * shrinks the preview; positive = pulled down at the list top, which grows it back).
+     */
+    fun collapseBy(collapse: Float, deltaDp: Float): Float =
+        (collapse - deltaDp).coerceIn(0f, range)
+}
+
+/** The preview at rest: its full height. */
+const val SHARE_PREVIEW_MAX_DP = 420f
+
+/** Never smaller than this, so the image stays recognisable. */
+const val SHARE_PREVIEW_MIN_DP = 160f
+
+/**
+ * Preview heights for a [viewportDp]-tall area between the top bar and the action bar. At rest
+ * the preview takes up to 62 % of it (at most [SHARE_PREVIEW_MAX_DP]); while the options scroll
+ * it shrinks to 42 % (at least [SHARE_PREVIEW_MIN_DP]) and stays pinned, so the change being
+ * made is always visible. With a large [fontScale] (≥ 1.5) the options need more room: 52 % and
+ * 36 %. In landscape the viewport is short, so the same fractions give a smaller pinned preview.
+ */
+fun sharePreviewHeights(viewportDp: Float, fontScale: Float = 1f): SharePreviewHeights {
+    val large = fontScale >= 1.5f
+    val expanded = (viewportDp * (if (large) 0.52f else 0.62f))
+        .coerceAtMost(SHARE_PREVIEW_MAX_DP)
+        .coerceAtLeast(SHARE_PREVIEW_MIN_DP)
+    val collapsed = (viewportDp * (if (large) 0.36f else 0.42f))
+        .coerceAtLeast(SHARE_PREVIEW_MIN_DP)
+        .coerceAtMost(expanded)
+    return SharePreviewHeights(expanded, collapsed)
+}

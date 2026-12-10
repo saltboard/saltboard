@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">Вход по ключу Garmin Personal API</string>
+    <string name="login_clipboard_note">После входа Saltboard удалит вставленный ключ из буфера обмена. В истории буфера клавиатуры копия может остаться.</string>
+    <string name="login_clipboard_cleared">Ключ удалён из буфера обмена</string>
+    <string name="activities_end">Это все занятия</string>
+    <string name="activities_end_since">Это все занятия с %1$s</string>
+    <string name="activities_end_filtered_since">Это все подходящие занятия с %1$s</string>
+    <string name="settings_footer">Сделано для дней вейксёрфа</string>
+</resources>

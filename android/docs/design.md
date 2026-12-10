@@ -1,0 +1,734 @@
+# Saltboard — Design spec (Material 3 Expressive)
+
+Read with `docs/product.md` (IA and data are defined there). Target: Compose Material 3 **1.5.0**, Material 3
+Expressive. Why M3E, and why the floating bar is opt-in: `docs/adr/0008-m3-expressive-floating-bar-opt-in.md`.
+
+## 0. Platform facts this spec relies on
+
+- **material3 1.5.0 is stable.** These Expressive components are stable in 1.5.0 (names as in the 1.5.0 API dump; see
+  §12): `ButtonGroup`, `ToggleButton`, `SplitButtonLayout`, `TopAppBar(title, subtitle, …)`,
+  `MediumFlexibleTopAppBar`/`LargeFlexibleTopAppBar`, `HorizontalFloatingToolbar`, `LinearWavyProgressIndicator`/`CircularWavyProgressIndicator`,
+  the `ListItem(onClick, …) { content }` and `SegmentedListItem` overloads, the `shapes = …Defaults.shapes()` overloads of buttons and
+  icon buttons, the `Shapes` M3E steps and the `*Emphasized` type roles. These are still **experimental**
+  (`ExperimentalMaterial3ExpressiveApi`): `LoadingIndicator`, `ContainedLoadingIndicator`, `PullToRefreshDefaults.LoadingIndicator`,
+  `MaterialShapes`/`toShape`/`Morph.toPath`. `AppBarWithSearch` and `ModalBottomSheet` need `ExperimentalMaterial3Api`.
+  [release notes](https://developer.android.com/jetpack/androidx/releases/compose-material3)
+- `MaterialExpressiveTheme` and `MotionScheme.expressive()` sit in `androidx.compose.material3` and are **stable** (no opt-in).
+  [reference](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialExpressiveTheme.composable).
+  The motion scheme is read through `MaterialTheme.motionScheme`; `LocalMotionScheme` is deprecated.
+- **Edge-to-edge is mandatory.** On apps targeting Android 16, `windowOptOutEdgeToEdgeEnforcement` is disabled, and
+  **predictive back** system animations are on by default. Apps that target Android 16 no longer receive `onBackPressed`.
+  [behavior changes 16](https://developer.android.com/about/versions/16/behavior-changes-16)
+- `NavigationSuiteScaffold` (`material3-adaptive-navigation-suite`) with `NavigationSuiteItem`s shows the M3E **short navigation
+  bar** (`NavigationSuiteType.ShortNavigationBarCompact`) when the window is compact and the **wide navigation rail**
+  (`WideNavigationRailCollapsed`) otherwise.
+  [adaptive nav](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation)
+- Dynamic color is available on Android 12+. When it is unavailable, Saltboard falls back to a custom scheme.
+  [M3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3)
+
+Rule: experimental APIs (marked **[exp]** below) are allowed. Isolate each one behind a `Saltboard*` wrapper in
+`core/ui/components/SaltboardExpressive.kt` (`SaltboardLoadingIndicator`, `SaltboardPullToRefreshBox`, `ActivityGlyph`, `SaltboardStateIcon`, …), the only file
+that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touches a single file.
+
+## 1. Principles
+
+1. **Glanceable hero numbers.** Every card leads with one big number. Context follows in this order: goal,
+   delta, qualifier. The chart comes last. You should be able to read the Today screen in 3 seconds at arm's length.
+2. **One accent per screen.** `primary` marks the single most important element: the hero ring on Today and
+   the selected period on Week and Month. Everything else uses neutral surfaces. Activity colors appear
+   only on activity glyphs, track lines and per-type bars.
+3. **Motion with purpose.** Motion explains change: period swipes, ring fills, map fit and the container
+   transform from a list row to its detail. Nothing loops. Nothing runs for more than 500 ms. Motion respects "Remove animations".
+4. **Generous spacing.** Spacing sits on a 4/8 dp grid with 16 dp screen gutters and 12 dp gaps between cards. Each card
+   holds one idea. When in doubt, take something out.
+5. **Data-ink.** Charts use no borders, 3D or legends when a direct label works. Gridlines are faint, and
+   at most 3 of them per chart. Every pixel either encodes data or helps someone read it.
+
+## 2. Tokens
+
+### 2.1 Color
+
+**Brand seed: `#0E7C6B` "Lagoon".** It is a deep teal. It reads as water (wakesurfing, open water) and health without
+borrowing Garmin's blue or the clichéd fitness red/green. It also generates a calm neutral palette that suits dense data.
+Dynamic color is **on by default** (Settings toggle "Use wallpaper colors"). The fallback schemes below follow M3
+tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
+
+| Role | Light | Dark |
+|---|---|---|
+| primary / onPrimary | `#006B5F` / `#FFFFFF` | `#53DBC9` / `#003731` |
+| primaryContainer / on | `#74F8E5` / `#00201C` | `#00574D` / `#74F8E5` |
+| secondary / onSecondary | `#4A635F` / `#FFFFFF` | `#B1CCC6` / `#1C3531` |
+| secondaryContainer / on | `#CCE8E2` / `#05201C` | `#334B47` / `#CCE8E2` |
+| tertiary / onTertiary | `#456179` / `#FFFFFF` | `#ADCAE6` / `#153349` |
+| error / onError | `#BA1A1A` / `#FFFFFF` | `#FFB4AB` / `#690005` |
+| surface / onSurface | `#F7FAF9` / `#171D1C` | `#0E1413` / `#DEE4E2` |
+| onSurfaceVariant | `#3F4947` | `#BEC9C5` |
+| outline / outlineVariant | `#6F7977` / `#BEC9C5` | `#899390` / `#3F4947` |
+| surfaceContainerLow / – / High / Highest | `#F1F4F3` `#EBF0EF` `#E5EAE9` `#E0E3E2` | `#1A2322` `#212B2A` `#2B3534` `#353F3E` |
+
+**Dark surfaces are brand-tinted and stepped** (dark mode must look as colorful as light mode). The container
+levels are far enough apart that cards separate from the background: card (`surfaceContainerLow`) on `surface` 1.16:1,
+hero and tiles (`surfaceContainer`) 1.28:1, `surfaceContainerHighest` 1.71:1. `onSurface` stays 8.4:1 and `onSurfaceVariant`
+6.4:1 even on `surfaceContainerHighest`. With dynamic color on, the dynamic roles keep the chrome (bars, buttons, surfaces).
+
+**Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
+the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so rings and charts stay vivid
+in dark mode and with a low-chroma wallpaper. Rings use one each (steps, intensity minutes, Body Battery) and so do the matching
+Week/Month and metric-detail series. `seriesSteps` is the brand teal and is also the default chart series color and the
+"today / selected bar" accent. Ring tracks are the series color at 24% over `surfaceContainerHighest`
+(`SaltboardColors.seriesTrack`), so an empty ring still shows its hue. Rings always carry labels, so color is never alone.
+
+| Token | Light | Dark | Light contrast (`surface` / `surfaceContainerHighest`) | Dark contrast (`surfaceContainer` / `surfaceContainerHighest`) |
+|---|---|---|---|---|
+| `seriesSteps` | `#00806E` | `#2DE0C4` | 4.6 / 3.8 | 8.7 / 6.5 |
+| `seriesIntensity` | `#A86400` | `#FFB23E` | 4.5 / 3.6 | 8.1 / 6.1 |
+| `seriesBattery` | `#1F6FD1` | `#7AA7FF` | 4.7 / 3.8 | 6.1 / 4.6 |
+| `seriesCalories` | `#B83A4B` | `#FF8A80` | 5.3 / 4.3 | 6.4 / 4.8 |
+
+All ≥ 3:1 (graphics). WCAG 2.x formula. Color-vision check (Machado 2009 simulation at full severity, CIELAB ΔE76, smallest pair):
+dark 55 protan, 49 deutan, 23 tritan (steps–battery, which also differ in lightness); light 46 / 58 / 14. Tonal ring roles such as
+`#53DBC9`, `#B1CCC6`, `#ADCAE6` score 3 / 5 / 6, i.e. indistinguishable. Re-run both checks on any changed value. `seriesCalories` (sunset coral, the calories bar on Today, `docs/ux-home.md` §8): smallest ΔE vs the other series is light 13 (protan, vs steps) and dark 19 (tritan, vs intensity).
+
+**Semantic trend colors.** These are `SaltboardColors` in a `CompositionLocal` and are not part of `ColorScheme`. Each one is ≥ 4.5:1 on `surface` and on
+`surfaceContainerHigh`. Values were checked with the WCAG formula: light ≥ 5.6:1, dark ≥ 8.4:1.
+Never use color alone: always pair it with an arrow icon (↑ ↓ →) and a word ("Better", "Lower", "Steady").
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `trendGood` | `#1A6B3C` | `#7DDB9B` | HRV balanced, resting HR down, goal met |
+| `trendNeutral` | `#5A6461` | `#BEC9C5` | no meaningful change |
+| `trendWarn` | `#8A5000` | `#FFB870` | unbalanced, slightly off |
+| `trendBad` | `#B3261E` | `#FFB4AB` | poor, low |
+
+"Good" is a direction that depends on the metric: lower resting HR is good, and higher HRV is good.
+
+**Activity colors.** Hues come from the Okabe-Ito color-blind-safe set and are tuned for M3 tone. Every activity color always
+appears with a **type icon**. Use these colors only for graphics (≥ 3:1 required). Text always uses `onSurface`.
+
+| Type (`typeKey` group) | Light | Dark | Icon (Material Symbols Rounded) |
+|---|---|---|---|
+| Run (running, treadmill) | `#B35900` | `#FFB067` | `directions_run` |
+| Bike (cycling*) | `#0061A4` | `#9ECAFF` | `directions_bike` |
+| Swim (open water, pool) | `#00739A` | `#7FD0F5` | `pool` |
+| Water sports (wakesurf, wakeboard, SUP) | `#007A5E` | `#5FE0B4` | `surfing` |
+| Walk / hike | `#6750A4` | `#CFBCFF` | `hiking` |
+| Strength / cardio | `#A03B7A` | `#FFAEDA` | `fitness_center` |
+| Other | `#5A6461` | `#BEC9C5` | `exercise` |
+
+Activity colors **do not** follow dynamic color. They are identity colors.
+
+### 2.2 Typography
+
+- **Font: Roboto Flex**, a variable font under the OFL. Bundle it in `res/font/roboto_flex.ttf` for offline use. Do not use
+  downloadable fonts. Pass it through `Typography(fontFamily = SaltboardFontFamily)` (material3 1.5.0), which sets all 30 roles:
+  the 15 baseline roles and the 15 `*Emphasized` roles used by M3E components.
+- **Numbers use the emphasized roles**: `metricNumber()` maps a baseline role to its `*Emphasized` counterpart of the same size and
+  adds `tnum` and weight 600. Card and bar titles may use `title*Emphasized`. Body text never uses an emphasized role.
+- **Numbers always use tabular figures**: `fontFeatureSettings = "tnum"`. They must not jitter while counting up or swiping.
+- Base scale (sp, size/line height): Display 57/64, 45/52, 36/44 · Headline 32/40, 28/36, 24/32 ·
+  Title 22/28, 16/24, 14/20 (Medium) · Body 16/24, 14/20, 12/16 · Label 14/20, 12/16, 11/16 (Medium).
+
+| Element | Role | Tweaks |
+|---|---|---|
+| Today hero number (inside ring) | `displayMediumEmphasized` (`heroNumber()`) | weight 600, `tnum`, tracking −0.5 |
+| Card hero metric | `displaySmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
+| Totals row value | `headlineMediumEmphasized` (`metricNumber()`) | weight 600, `tnum` |
+| Tile value | `headlineSmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
+| Unit next to a number ("km", "bpm", "h") | `titleMedium` | `onSurfaceVariant`, weight 400, baseline-aligned (`Modifier.alignByBaseline()`), 4 dp gap |
+| Card title ("Sleep") | `titleMedium` | `onSurface` |
+| Qualifier / delta ("Good · ↑ 4") | `labelLarge` | trend color |
+| Secondary stat label ("Avg HR") | `labelMedium` | `onSurfaceVariant`, sentence case |
+| Chart axis labels | `labelSmall` | `onSurfaceVariant`, `tnum` |
+| Body/explanations (sheets) | `bodyLarge` / `bodyMedium` | — |
+| Period title in top bar ("December", "1 – 7 Dec", "Today") | `titleLarge` | `tnum`, one line, `TextAutoSize` down to `titleMedium` |
+| Top bar subtitle ("This month", date) | the `TopAppBar` `subtitle` slot style | set by the component |
+
+Unit rule: a unit is **at least two type-scale steps smaller** than its number and never bold.
+Durations are written `7h 32m`, with each unit set smaller. Use emphasized/expressive weights (600) only for numbers and
+never for body text.
+
+### 2.3 Shape, spacing, elevation
+
+- **Corners:** the theme passes an explicit `SaltboardShapes` (`core/ui/theme/Shape.kt`). Use extraSmall 4 for tooltips and the chart scrubber,
+  small 8 for chips and the inner tiles of stat grids, medium 12 for list thumbnails and tiles, large 16 for cards, extraLarge 28
+  for the Today hero, insight messages, sheets, dialogs and the map's bottom corners, and full for rings, FAB and badges. The M3E
+  steps `largeIncreased` 20, `extraLargeIncreased` 32 and `extraExtraLarge` 48 are available. Activity glyph containers use
+  `MaterialShapes.Cookie9Sided` **[exp]** through `ActivityGlyph`; empty and error states put their icon in a `Cookie12Sided`
+  (`SaltboardStateIcon`). Interactive controls use the `shapes = …Defaults.shapes()` overloads so they morph on press or check.
+- **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
+  Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
+- **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
+  (filled, `surfaceContainerLow`, `large`) at 0 dp. The Today hero is one tone higher (`surfaceContainer`) with `extraLarge`
+  corners at 0 dp; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`. No `ElevatedCard`.
+  The top app bar takes `surfaceContainer` when scrolled. Sheets sit at level 1 tone.
+
+### 2.4 Motion
+
+- Root: `MaterialExpressiveTheme(motionScheme = MotionScheme.expressive())` (stable). Components pick up
+  spring specs automatically. Every hand-written animation takes its spec from `MaterialTheme.motionScheme`: no `tween(…)`, no `spring(…)`.
+- Navigation: pushed screens slide in a quarter width (`defaultSpatialSpec`) and fade (`defaultEffectsSpec`); switching tabs only fades.
+- Use the **expressive** springs (`defaultSpatialSpec`, `fastSpatialSpec`) for spatial moves: ring fill, card expand
+  and the shared-element transition from row to detail. Use `defaultEffectsSpec` for color and alpha, because it does not overshoot.
+- Number count-up runs 400 ms with `animateIntAsState(fastSpatialSpec)` and **only on first load**, never on refresh.
+- When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap.
+- Predictive back (M3 predictive-back motion; `navigation/PredictiveBackFrame.kt`, math in
+  `core/ui/components/PredictiveBackTransform.kt`, unit-tested). While the back gesture is dragged on a pushed screen
+  (activity detail, metric detail, Day, filtered activities, Settings, licences, Share), the screen becomes a card: it
+  scales to **90 %**, moves away from the edge the swipe started at by `width / 20 − 8 dp`, follows the finger up or
+  down by at most **24 dp**, and its corners round to `shapes.extraLarge` (28 dp). Progress goes through Material's
+  predictive-back curve (`CubicBezierEasing(0.1, 0.1, 0, 1)`). The screen beneath is already composed by the
+  `NavHost`: it is dimmed with the `scrim` colour at 20 % and slides in from a 4 % parallax offset. On **commit** the
+  card keeps moving (10 % of the width further, to 95 % of its size) on `motionScheme.fastSpatialSpec()` and fades on
+  `fastEffectsSpec()`, while the screen beneath settles; on **cancel** the progress springs back on
+  `fastSpatialSpec()` (a small expressive bounce past full size). Tabs keep a cross-fade with the gesture.
+- System back is never intercepted: the `NavHost` handles the gesture (its predictive transitions are "none" /
+  "keep" for pushed screens) and the card is drawn by observing the activity's `NavigationEventDispatcher`.
+  `PredictiveBackHandler` stays for in-screen overlays only (the full-screen map). Bottom sheets use
+  material3's own `ModalBottomSheet` predictive back (the sheet shrinks with the gesture); dialogs use the
+  platform's. `android:enableOnBackInvokedCallback="true"` is set in the manifest.
+- With "Remove animations" there is no card: the gesture pops at once.
+- Container transform: an activity row (Activities, Today, Day) grows into the activity detail and shrinks
+  back into it (`saltboardSharedContainer`, `sharedBounds` on `defaultSpatialSpec`, the content scaled, not re-measured);
+  list and detail only cross-fade meanwhile. A predictive back gesture uses the card instead.
+- Press feedback on activity rows: the glyph morphs `Cookie9Sided → Circle` (`fastSpatialSpec`).
+
+## 3. Component inventory
+
+| Need | Compose API | Status |
+|---|---|---|
+| Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
+| App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise | stable |
+| Top bar (Today, Week, Month, Day) | `SaltboardPeriodTopBar`: **pinned** `TopAppBar(title, subtitle, …)` (`pinnedScrollBehavior`, never collapses). Title: tappable period title + `arrow_drop_down` (opens the picker, `Role.Button`); subtitle: period subtitle + channel `Badge` ("BETA"/"NIGHTLY"/"CANARY"/"DEV", none on a stable release; `ChannelBadge`) (also opens the picker). Each slot animates. Actions `⟲` (only off the current period) `‹` `›` `⚙` (`⚙` moves into a `⋮` menu at `fontScale > 1.3`) with `IconButtonDefaults.shapes()` (morph on press); ‹ › grouped. Spec: `docs/ux-period-navigation.md` | stable |
+| Top bar (Activities, Settings) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge; small `TopAppBar` without a scroll behavior | stable |
+| Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
+| Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
+| Period swipe | `HorizontalPager` (reverse, current page = latest) on Today, Week and Month; arrows, picker and `⟲` animate the pager; title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
+| Metric tile | `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
+| Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
+| Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
+| Activity type filters | `FilterChip` row | stable |
+| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing avg HR) | stable |
+| Month group headers | sticky `stickyHeader` with `titleSmall` | stable |
+| Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
+| Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |
+| Background refresh (automatic) | `SaltboardRefreshBar`: the surf wave as a 16 dp full-width bar (primary on `secondaryContainer`) under the top bar, never together with the pull indicator | custom |
+| First-load / blocking | `SaltboardContainedLoadingIndicator` (surf wave in a 48 dp `primaryContainer` circle: first load, load more); `SaltboardLoadingIndicator` (uncontained) inside buttons (Login sign-in) | custom |
+| Skeletons | `Card` with `surfaceContainerHighest` blocks, shimmer via `defaultEffectsSpec` alpha | custom |
+| Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action | stable |
+| Offline | Full-width banner row (`surfaceContainerHighest`, `cloud_off` icon) under top bar | custom |
+| Login buttons | `Button` (Sign in), `OutlinedButton` with `open_in_new` (Create a key) | stable |
+| Key field | `OutlinedTextField` (expressive `roundedShape`), `PasswordVisualTransformation`, trailing paste + visibility icons | stable |
+| Settings | `ListItem`s in `Card` groups; `Switch` for dynamic color; `AlertDialog` for log out | stable |
+| Charts | Compose Canvas (`core/ui/chart`) | in-house |
+| Map | MapLibre Native Android in `AndroidView` | library |
+
+## 4. Screens (compact phone, 412 dp wide)
+
+```text
+LOGIN                               TODAY
+┌──────────────────────────┐        ┌──────────────────────────┐
+│                          │        │ Today ▾        ⟲  ‹  › ⚙ │ pinned TopAppBar
+│   [app icon 72dp]        │        │ Thu, 3 Dec · BETA        │ subtitle (⟲ only off today)
+│   Saltboard       BETA   │display │                          │ (› disabled on today)
+│   Your Garmin data,      │        │ ╭──────────────────────╮ │
+│   beautifully.           │body    │ │  ◯ 8 412   ◯ 95  ◯ 62│ │ ElevatedCard: 3 rings
+│ ╭──────────────────────╮ │        │ │  steps    int.min  BB │ │ center ring larger
+│ │ Personal API key  📋👁│ │        │ ╰──────────────────────╯ │
+│ ╰──────────────────────╯ │        │ ╭ Sleep ────────── 82 ─╮ │ score + "Good"
+│ [      Sign in         ] │        │ │ 7h 32m ▇▇▅▅▅▃▃▁ stages│ │
+│ [ Create a key  ↗      ] │        │ ╰──────────────────────╯ │
+│ The key stays on this    │        │ ╭RHR 52╮╭HRV 61╮╭SpO2 96╮│ recovery row
+│ phone. Keys expire …     │label   │ ╰──────╯╰──────╯╰──────╯ │
+└──────────────────────────┘        │ ╭ Heart rate ─────────╮  │
+ Error: field supportingText        │ │ ╱╲__╱╲___ min 48 max…│  │
+ in error color, field shakes once. │ ╰──────────────────────╯ │
+ Signing in: button → LoadingInd.   │ [Today][Week][Month][Act]│ nav bar
+                                    └──────────────────────────┘
+```
+
+The Today sketch above shows the structure only; the current Today layout is specified in `docs/ux-home.md`. Rings are
+ordered steps,
+intensity, Body Battery, in `seriesSteps` (teal, the accent), `seriesIntensity` (amber) and `seriesBattery` (blue) (section 2.1).
+
+```text
+WEEK / MONTH                        ACTIVITIES
+┌──────────────────────────┐        ┌──────────────────────────┐
+│ 1 – 7 Dec ▾     ⟲ ‹ › ⚙ │        │ Activities            ⚙  │
+│ This week · BETA         │        │ DECEMBER 2026            │ sticky header
+│ ┌steps─┬dist──┬kcal─┬min┐│        │ (🏄) Wakesurf      1:12h │ glyph in type color
+│ │58 914│41.2km│3 120│162││ totals │      Wed 3 Dec · 6.4 km  │
+│ └──────┴──────┴─────┴───┘│ (h-scroll│ (🏃) Morning run  42:10 │
+│ ╭ Steps ──── avg 8 416 ─╮│  on 412dp)│      Tue 2 Dec · 7.9 km │
+│ │ ▅ ▇ ▃ ▆ █ ▂ ░  - goal │││        │ ...                      │
+│ │ M T W T F S S         │││        │ NOVEMBER 2026            │
+│ ╰──────────────────────╯│        └──────────────────────────┘
+│ Sleep · Recovery · Types │         Loading more: LoadingIndicator row
+│ · Stress · VO2max · Wt   │         Empty: icon + "No activities yet"
+└──────────────────────────┘
+```
+
+Month adds a **calendar heat-grid** under the totals. It is a 7-column grid of 48 dp cells (`shapes.small`, ripple), tinted `seriesSteps` at 5 alpha steps by
+steps-vs-goal, with a 4 dp dot in `onSurface` on days that have an activity. Today's cell has a 2 dp `seriesSteps` outline.
+Tapping a past day (or today) pushes the **Day** screen (`DayRoute(date)`) on the Month stack: Today's content for that date, a back arrow,
+the date as title and the day arrows, with the nav bar hidden; back returns to the same month and scroll position. Future days are not clickable.
+Each cell is its own TalkBack node ("Wednesday 3 December, 8,412 steps, 84 percent of goal, activity", action "Open day").
+
+```text
+ACTIVITY DETAIL                     SETTINGS
+┌──────────────────────────┐        ┌──────────────────────────┐
+│ ←                    ⋮   │ over map│ ← Settings              │
+│      ~~~ track ~~~       │ 40% h   │ ACCOUNT                  │
+│   ●start      ⚑end       │         │  Display name            │
+│╰────────────────────────╯│ 28dp    │ API KEY                  │
+│ (🏄) Wakesurf            │ bottom  │  Keys are valid 1 year…  │
+│ Sun 2 Mar, 18:25 · Lagoon│ corners │  Create a key ↗          │
+│ ┌1:12:04┬6.4 km─┬31 km/h┐│ stats   │  Replace key             │
+│ │Duration│Dist. │Max spd││ grid    │ APPEARANCE               │
+│ ├────────┼──────┼───────┤│ 3 col   │  Use wallpaper colors [●]│
+│ │132 bpm │171   │ 640   ││         │ ABOUT                    │
+│ ╰────────┴──────┴───────╯│         │Saltboard 0.1.0 BETA·3 Dec│
+│ ╭ Heart rate ──────────╮ │         │  Made by B. Krukowski    │
+│ │                      │ │         │  Contact & feedback ↗    │
+│ │                      │ │         │  Releases on GitHub ↗    │
+│ ╰──────────────────────╯ │         │ [  Log out  ] (error)    │
+└──────────────────────────┘        └──────────────────────────┘
+```
+
+**Detail map behavior:**
+
+- The map is 40% of the screen height and draws edge-to-edge under the status bar. Its bottom corners are 28 dp. On scroll it collapses with parallax
+  (0.5×) down to 0. The `TopAppBar` fades in over the last 20 % of the collapse that brings the content up to the bar, so
+  it is fully solid before any content can scroll under it (content never shows through a top bar, on any screen).
+- The map does not take scroll gestures inside the scroll view. Tap it to open a full-screen map route.
+- With no GPS there is no header image: a plain solid top bar and the title block; a water sport gets the illustrated
+  header card instead (`docs/ux-art.md` §6.3).
+
+**States for all tabs:**
+
+- *Loading with no cache:* 3 skeleton cards.
+- *Refreshing:* the surf-wave bar (section 10).
+- *Empty period:* a centered illustration (outline icon, 96 dp), "No data for this period" and a "Go to today" button.
+- *Error:* a snackbar, with cached data kept on screen.
+- *Card without data:* the card is hidden. Never show "—" placeholders.
+
+### 4.1 Small screens
+
+Saltboard supports windows down to **320 dp** wide (a small phone, or display size "Largest") and fonts up to
+**200 %** (docs/ux-i18n.md §2.8). Every width and font threshold lives in `core/ui/CompactLayout.kt` (pure
+functions, `CompactLayoutTest`); screens read the window width with `windowWidthDp()`
+(`LocalWindowInfo.containerSize`) and the font scale with `currentFontScale()`, never `Configuration.screenWidthDp`.
+
+| Below 360 dp (narrow) or at a large font | Rule |
+|---|---|
+| Navigation bar (M3E short bar and floating bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. Five tabs keep ≥ 48 dp targets at 320 dp. |
+| Floating bar | Side inset 12 dp instead of 20 dp below 360 dp. |
+| Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
+| Half tiles (Snapshot) | Stack from 150 % font, already from 130 % on a narrow phone. |
+| Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
+| Top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
+
+`CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font.
+
+## 5. Charts (Compose Canvas)
+
+- **Form:** use **bars** for discrete daily totals (steps, sleep per night, stress per day, intensity minutes).
+  Use **lines** for continuous signals or trends (all-day HR, resting HR, HRV, activity HR). Use **range bars** for Body
+  Battery high and low. Use a **stacked horizontal bar** for sleep stages and stress proportions. Never use pie charts.
+- **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50%. No vertical gridlines. No chart border.
+- **Axes:** the Y axis sits on the right with 3 labels, rounded to clean numbers. The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
+  hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
+- **Color:** data uses the fixed series colors of section 2.1, never dynamic roles: the default is `seriesSteps`, and non-current
+  bars use it at 40% alpha. **Today's or the selected bar is full `seriesSteps`**,
+  with a 4 dp dot under its label. The goal line is dashed (4/4), 1 dp, `onSurfaceVariant`, labeled "Goal". Sleep stages
+  use tones of `seriesSteps` (deep 30, REM 50, light 70), with awake in `tertiary`. HRV baseline is a band of `secondaryContainer` at 60%.
+  Activity charts use the activity color.
+- **Line:** 2 dp stroke, round joins, no points, area fill gradient from 20% to 0% only for HR.
+- **Bars:** 60% of slot width with 4 dp top corner radius.
+- **Interaction:** tap or drag shows a **marker**: a 1 dp vertical guide and an `extraSmall` tooltip (`inverseSurface`) with the value
+  and unit. A haptic `SegmentTick` fires per step. The tooltip hides on release after 2 s. Charts do not zoom.
+- **Height:** 160 dp in cards, 200 dp on detail.
+
+## 6. Map (MapLibre)
+
+- **Tiles:** OpenFreeMap vector styles, `liberty` for light and `dark` for dark mode. Choose the style with `isSystemInDarkTheme()`.
+  Show attribution with the MapLibre attribution button at the bottom start, 8 dp above the rounded corner.
+- **Track:** the activity color at 5 dp width, with a 7 dp casing underneath (white in light mode, `#0F1514` in dark).
+  Joins and caps are round. Skip `valid == false` points.
+- **Markers:** start is a 14 dp circle filled `#1A6B3C` (`trendGood`) with a 2 dp white ring.
+  End is a 16 dp checkered-flag disk (black and white). The two differ **by shape**, not only by color.
+- **Camera:** fit to bounds with padding of 48 dp on the sides and 48 dp on top plus the status-bar inset,
+  plus 56 dp at the bottom (for the rounded corner). Max zoom 17. No animation on first render.
+  A 250 ms ease applies on rotation.
+- If the device is offline and has no cached tiles, show the track on `surfaceContainerHigh` with no basemap. That is still useful.
+
+## 7. App icon and name
+
+Name: the launcher label (`app_name`) and the in-app wordmark (`app_wordmark`: Login, share image) are both
+"Saltboard"; running text and legal strings say "Saltboard" too, and so do the code identifiers (`Saltboard*`,
+package `io.github.saltboard`, `Theme.Saltboard`).
+
+Concept **"Wave & crossed boards"**, painted flat: the wave is the hero, the boards are smaller, slim and finless. A
+pirate-flag composition: a curling barrel wave takes the place of the skull and two crossed wakesurf
+boards (rounded noses) take the place of the bones. Sources (`src/`), preview sheets (`previews/`) and the
+generator (`tools/`) are in `design/icon/` (see `design/icon/README.md`).
+
+**Flat style.** The app is flat tonal M3 Expressive, so the icon is too: flat fills only — no gradients, glows,
+shadows, bevels or translucent highlights. Depth is replaced by flat tonal shapes (a two-tone wave, a solid tube). The launcher already adds the mask, parallax/pulse motion and its own shadow;
+baked-in depth would double up with it and turn muddy at 48 dp.
+
+Adaptive icon at 108×108 dp, safe zone a 66 dp circle centered at (54,54); every shape stays within 32.6 dp of the center.
+Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or gradients).
+
+- **Background** (`drawable/ic_launcher_background.xml`): one flat deep ocean-teal fill `#0C5272`.
+- **Foreground** (`drawable/ic_launcher_foreground.xml`): a flat aqua barrel wave `#35C9D3` with a pale-aqua lip `#B5F5EC`,
+  a deep tube `#062A44` and an opaque white whitewater line, above two mirror-symmetric crossed wakesurf boards — amber
+  `#FFB23F` on top of coral `#FF6B5B`, cream `#FFF6E6` stringers as plain lines, no fins. The wave is the larger
+  element (about 48 dp wide); the boards are 37 dp long and 0.26 of their length wide, and a background-colour gap
+  separates the coral board from the amber one on top. Key shapes are ≥ 3:1 against the background (coral 3.0:1 is the lowest; numbers in `design/icon/README.md`).
+- **Monochrome** (`drawable/ic_launcher_monochrome.xml`, **themed icons**, Android 13+): the same silhouette in one
+  color; the board overlap is a thin gap and the tube and stringers are cut out, so the layering reads in a single
+  tint. It is fitted into a 54 dp circle (radius 27 dp, smaller than the colour art) so it reads as a glyph on the
+  launcher's tinted container. The launcher tints it from the wallpaper when the user turns themed icons on.
+- The adaptive XML is `mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml` (same content); the manifest uses both.
+- There is no custom splash screen: Android's default launch splash shows this adaptive icon, masked to a circle.
+- The same two layers are drawn in the app: the Login icon (in an M3E Cookie9 shape) and the share image's attribution pill
+  (`painterResource(R.drawable.ic_launcher_background/foreground)`), so they always match the launcher icon.
+- The three drawables are generated (`design/icon/tools`); change the generator, not the long `pathData` strings.
+
+## 8. Accessibility
+
+- **Touch targets** are ≥ 48×48 dp. The top-bar period arrows use `IconButton` (48), and chart scrubbing uses the whole chart height.
+- **Contrast:** text is ≥ 4.5:1 and graphics are ≥ 3:1. Trend and activity colors are always paired with an icon or text.
+- **TalkBack:**
+  - Each metric card is one focus node (`Modifier.semantics(mergeDescendants = true)`), for example
+    "Sleep, score 82, good, 7 hours 32 minutes".
+  - Rings read "Steps 8,412 of 10,000, 84 percent".
+  - Each chart has a `contentDescription` summary ("Steps this week, average 8,416, highest Friday 12,030").
+    It also has `customActions` "Next day" and "Previous day" that announce each bar's value.
+  - Units are spelled out in descriptions ("beats per minute", not "bpm").
+- **Font scale up to 200%:** use no fixed heights on text containers. The totals row wraps into a 2×2 grid when
+  `fontScale > 1.3`. The 3-column stats grid becomes 2 columns. Hero numbers are capped at `fontScale` 1.5 with
+  `TextAutoSize` and a minimum of `headlineLarge`, so they never truncate.
+- Predictive back and "Remove animations" are respected. Edge-to-edge content uses `WindowInsets.safeDrawing`, and nothing interactive sits
+  under the gesture bar.
+
+**Haptics** (Android 16 / M3E): chart scrubbing per step `SegmentTick`; toggles `ToggleOn` / `ToggleOff`; connected button
+group change `SegmentTick`; pull-to-refresh threshold `GestureThresholdActivate`; goal-met badge `Confirm`; login error `Reject`.
+No haptics on scrolling or paging.
+
+## 9. Design-review checklist
+
+1. Edge-to-edge: system bars are transparent, content is inset correctly, and there are no clipped lists on gesture nav and 3-button nav.
+2. Dynamic color on and off both look right in light and dark (4 screenshots per screen).
+3. Each screen has only one `primary`-accented hero, and activity colors appear only on activity elements.
+4. Every number uses `tnum`. Units are ≥ 2 type steps smaller and in `onSurfaceVariant`, and they are baseline-aligned.
+5. Type roles match §2.2. There are no ad-hoc `fontSize` values.
+6. Spacing is on the 4 dp grid: 16 dp gutters, 12 dp card gaps, 24 dp sections.
+7. Cards follow one idea each, in the order hero number → context → chart, and cards with no data are hidden rather than placeholdered.
+8. Charts have ≤ 3 gridlines, highlight today or the selection, and tap reveals the value with a tooltip. Bars and lines follow §5.
+9. Map: the track has a casing, start and end differ by shape, the bounds fit with the specified padding, dark tiles are used in dark mode, and attribution is visible.
+10. Loading, empty, error and offline states exist on every tab and on detail.
+11. Motion uses `MaterialTheme.motionScheme` with no hard-coded `tween`, and everything snaps with animations off.
+12. Predictive back works: back from a pushed screen shows the rounded 90 % card over the dimmed previous screen
+    and springs back on cancel, and back from a sheet shrinks the sheet.
+13. TalkBack: run each screen with the screen reader. Cards are merged and charts are summarized.
+14. 200% font size: nothing is truncated, and grids reflow.
+15. All touch targets are ≥ 48 dp (check with Accessibility Scanner).
+16. Experimental APIs are wrapped, and each `@OptIn` appears in only one file per API.
+17. The adaptive icon is flat (no gradients or shadows) and correct in circle, squircle, rounded-square and themed (monochrome) masks, at 48 dp.
+18. The channel badge matches the build (BETA, NIGHTLY, CANARY, DEV; none on a stable release), and the app is never called "Garmin".
+
+## 10. Surf vibe
+
+> **Naming:** the setting is shown to users as **"Illustrations"** ("Sport scenes, card art and playful
+> comparisons"), because it covers every sport, not only surfing. The docs and code still call it "Surf art"
+> (`settings_surf_art`, `LocalSurfArt`). "Surf mode" keeps its name: it really does force the surf scene.
+
+Saltboard carries a light surf tone on top of M3 Expressive: never instead of it, never at the cost
+of clarity. Palette: the app palette (section 7): deep blue → aqua water, white foam, amber → coral sunset.
+
+- **Loading = a board riding a wave** (`core/ui/vibe/SurfWave.kt`, used only through the `SaltboardExpressive.kt` wrappers, so every
+  screen gets it): a wavy line travels steadily (1.4 s per wavelength) and a small board surfs back and forth on it with
+  `motionScheme.slowSpatialSpec()`, resting on the wave and tilting with its slope. It fills the M3E slots with their sizes
+  and colors: uncontained (`SaltboardLoadingIndicator`, `primary` or the caller's color), contained (`SaltboardContainedLoadingIndicator`,
+  `onPrimaryContainer` on a 48 dp `primaryContainer` circle), pull-to-refresh (a 56×40 dp pill in `IndicatorBox`; pulling
+  raises the wave and the board, over-pulling starts it rolling, refreshing rides it; cross-fade with `defaultEffectsSpec`)
+  and the background refresh bar (16 dp, `primary` behind the board on a `secondaryContainer` track). Indeterminate progress
+  semantics as before (callers' labels unchanged). With "Remove animations" (animator scale 0) it shows a still frame.
+  This is the one sanctioned loop (principle 3 covers transitions, not progress).
+- **Sport art** (`core/ui/vibe/SportArt.kt`, geometry generated into `SportArtData.kt`): flat vector scenes in a 600×216
+  viewport, scaled to the box height and centered; sky, sea and ground bleed far past the sides for wide screens. Water sports:
+  wakesurf (a long wake boat + a ropeless surfer riding its wake upright), wakeboard (towed rider in the air over the wake,
+  handle at the hips), surf (a surfer on a curling wave), kitesurf (a big kite high on long lines, the rider slightly in the
+  air with the bar at the hips), windsurf (a sailor behind the mast on the boom), wingfoil (a rider on the foiling board
+  holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
+  a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
+  and in open water; strength and indoor cardio stay still lifes. People are one-colour silhouettes in the scene ink
+  (`design/sport-art/figures.py`, shared with the sport bands). Boards point their nose where the rider travels, fins
+  under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
+  Other sports: run (coastal road), trail run (hill trail), walk (beach with footprints), hike (peaks with a summit flag),
+  pool swim (lane ropes), open water (course buoys), cycling (road bike), strength (kettlebell and dumbbell on the beach),
+  indoor cardio (heartbeat line over the sea). Mapping from `typeKey`: `SportMotif.fromTypeKey` (treadmill, indoor cycling and
+  rowing count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
+  dark one (dusk sky, light icons); the art follows light/dark but not dynamic color, like the activity colors.
+- **Where (`docs/ux-art.md` §2, §6): art lives only inside cards.** A water sport (`SportMotif.isWater`:
+  wakesurf, wakeboard, surf, kitesurf, windsurf, wingfoil, SUP, waterski) without GPS gets the **illustrated header card**
+  (`SportHeaderCard`): the full-colour scene on top of an `extraLarge` card (136 dp, empty sky cut except for the kite,
+  sail and wing), the scenes' front wave colour (`w4`) continuing below it with a sea-ink scrim, and the title, date ·
+  place and attribution in fixed light ink (≥ 7:1 in light and dark, unit-tested). The card is one TalkBack node; it grows
+  with the font scale and never puts text on the scene. It is the accepted exception to "art never adds height" (its
+  header is still shorter than the 40 % map header). With GPS the map is the header and the title block has no art.
+  Art is never drawn inside stat tiles.
+  List rows (Activities, Today) get a small accent at the bottom of the activity glyph (`ActivityGlyph(motif = …)`): water,
+  a lane rope, hills or a road in the activity color, kept below the icon so its contrast is unchanged; strength and indoor
+  cardio get none.
+- **Micro-moments:** the goal-met ring badge shows the app icon's crossed surfboards (`CrossedBoardsIcon`, a one-color 20 dp
+  glyph in a 30 dp SoftBurst, generated by `tools/generate_boards_badge.py`) instead of a check, and the ring's
+  TalkBack text says "goal met". Copy: "No activities yet. Time to catch a wave?", the 150-intensity-minutes insight ends
+  "Nice work 🤙". Errors, numbers and labels stay plain.
+- **Background art (`docs/ux-art.md` §2, §5):** `SurfScene(variant)` in `core/ui/vibe/SurfScene.kt` draws the island
+  with a palm and two boards, the sun on the horizon and layered waves. Sky, sun, waves, foam and glint are parametric
+  (`SurfSceneLayout.kt`, unit-tested); the island motif is generated into `SurfSceneData.kt`. Two modes: **full** (fixed
+  palette, light dawn / dark dusk with stars) where no text overlaps it, and **tonal** (`primary` blended over `surface`,
+  opaque blends so overlaps never add up; alpha ≤ 0.16 and, with dynamic colour, scaled down at runtime when the
+  strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the empty-state postcard
+  (`SaltboardStateView(postcard = true)`: no data, filtered list, first sync; errors keep the icon), the Settings footer
+  ("Made for wakesurf days", 130 dp to the bottom edge; with the floating bar it also runs behind the bars) and the end of
+  the Activities list (170 dp under "That's every activity since …"; on a short list the item grows to the bottom
+  of the viewport with the beach anchored to its bottom, and the water also runs behind the floating tab bar, so it
+  never stops mid-screen; `listEndMinHeightPx`). Every placement reads `LocalSurfArt` ("Surf art"
+  in Settings, provided by `MainActivity`); the art is cleared from semantics and never sits under a control. With
+  the floating bar the art is content, so it scrolls under the glass chrome like everything else.
+- **Card wave (`docs/ux-art.md` §6.1):** cards get their decoration through
+  `CardDecoration` (`core/ui/vibe/CardDecoration.kt`, a sealed interface: `Wave(size)`, `SportBand(kind)`, `None`);
+  each variant owns its bottom inset, so padding and skeletons follow the variant. To add a variant, implement it
+  there and add its branch to `Modifier.cardDecoration` (`CardWave.kt`). `CardDecorationStrategy.forActivityStats`
+  gives the activity stats card the wave only for a water sport (`SportMotif.isWater`) with GPS, or that sport's band
+  (below); every other sport, and a water sport that shows the header card, keeps a plain card. The Today hero passes
+  `Wave(Hero)` directly (the app's surf mark).
+  The wave: three Stokes-like swells (`cos θ + 0.3 cos 2θ`) in a band 7.5 % of the card width on the hero (24–32 dp)
+  and 6 % on the stats card (20–26 dp), clipped to the card's shape, with a 1.5 dp foam line on the front crest;
+  tones from `tertiaryContainer` (back) and `primaryContainer` (middle, front), each toned to a contrast target
+  against the card with its hue kept (light 1.15 / 1.38 / 1.70:1; `onSurfaceVariant` stays ≥ 4.5:1 on every layer).
+  **Dark mode** is its own design, night water rather than a scaled-down light wave: layers lighter than the card,
+  deep blue at the back to lighter teal at the front (1.20 / 1.45 / 1.80:1, the front held to 1.4–2.2:1 in every
+  tested dark scheme), and a slightly luminous foam line (front tone + `primary`, 2.2:1 against the card), never grey
+  mud and never a glow. The inset keeps the last line 6 dp above the highest crest. A one-shot roll-in with `motionScheme.slowSpatialSpec()`
+  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen.
+- **List-row wave:** "for water activities, a delicate wave background on the list row (a
+  full picture would wreck the layout)". `CardDecorationStrategy.forActivityRow` gives an activity row
+  `Wave(CardWaveSize.Row)` for a water sport (`SportMotif.isWater`) with "Surf art" on, `None` otherwise; the
+  Activities tab and the Today, Week and Month activity lists use it. The band is 3 % of the row width (10–12 dp)
+  inside the row's own bottom padding (no inset, the row keeps its height): two of the card wave's layers (far and
+  near swell) in its back and front tones, drawn translucent over the segmented item's container and clipped to its
+  shape, at alphas that land 1.10 / 1.22:1 light and 1.14 / 1.30:1 dark against the row (`cardWaveRowColors`,
+  tested ≤ 1.25 / 1.35, and text in the strip keeps ≥ 4.5:1). No foam, no figure, no roll-in (rows recycle while
+  scrolling). Preview: `design/card-bands/previews/list-rows.png`.
+- **Sport bands (`docs/ux-art.md` §6.2):** four water sports get a picture at the
+  bottom of the stats card instead of the plain wave: `SportBand(Wakesurf)` (a long, low wake boat about 3.5 rider
+  heights long with a raked bow, a low tower arch and a swim platform; its wake a long wave behind the stern, and a
+  few rider lengths back the surfer rides its face ropeless, board flat on the water, relaxed stance), `SportBand(Wakeboard)` (boat, tow rope, the rider in the air holding the handle), `SportBand(Kite)` (kite in
+  the sky, lines to the rider slightly in the air) and `SportBand(Surf)` (a surfer on a wave whose lip curls over).
+  Mapping: `CardDecorationStrategy.sportBandFor` (wakesurf, wakeboard, kitesurf, surf); windsurf, wingfoil (a
+  hand-held wing, not a kite), SUP and waterski keep `Wave(Stats)`. The band is 13 % of the card width (46–60 dp,
+  49 dp on a 380 dp card); the card wave's three layers fill its bottom 46 %, and a small generated scene
+  (`CardBandData.kt`, viewport `width × 100`) stands on them; its group (boat, rope, rider, kite, wake crest) is centred on the card and kept 12 dp inside it
+ . The
+  inset clears the scene's highest point by 6 dp (`cardBandInsetDp`; 27–46 dp on a 380 dp card, kite tallest), so text
+  never overlaps it, also at 200 % font. Shapes carry roles, not colours (`cardBandColors`): the wave's tones and
+  foam for water, the figure in a calm ink (a shade of the water, not a strong accent: the
+  front wave colour with 35 % grey, toned to 3.1:1 against the front layer, darker in light and lighter in dark, so
+  ≥ 3:1 against every wave tone and the card, WCAG 1.4.11; about 5.3:1 / 5.6:1 against the card) and the kite canopy in a `tertiary` accent (≥ 3.4:1,
+  only over the plain card). The scene rides in with the front layer in the same one-shot roll-in; still with
+  "Remove animations". Decorative: no semantics. **Adding a band:** a scene in `design/card-bands/bands.py`, a
+  `SportBandKind`, a line in `sportBandFor`, regenerate (`gen_kt.py`, `preview.py`). Previews of every band
+  (light/dark, 360/412/600 dp) and of the matching share scenes: `design/card-bands/previews/`.
+- **Share image backdrop:** with "Surf art" on, the story/post backdrop is the activity's own sport scene
+  (`SportArtBackdrop`, `shareScene`), tinted per style (Sunset light paints, Night dark paints, Lagoon light paints under
+  a teal wash, Match theme resolving to Sunset or Night). Without a map or route the scene sits in the empty top slot;
+  with one it moves to the bottom of the image, so the map and route keep priority. The metrics panel and the
+  attribution pill are unchanged. Without "Surf art", or for a sport without a scene, the generic surf backdrop stays.
+  The wakesurf, wakeboard, kite and surf scenes show the same riders as their sport bands, so the card and the
+  shared image tell the same story (in every local scene setting and with Surf mode).
+  The scene is placed by its subject group (`sportSubject`: figure and gear, plus the palms or local side props and
+  the walk scene's sun, unioned over every local setting): whole in the free band next to the text panel and the
+  pill, centred across the image, scaled down only when it would not fit (`shareScenePlacement`,
+  `docs/ux-activity-extras.md` §3.2; real-render previews in `design/share-previews/`). The card clips to its
+  bounds, so the Share preview shows exactly what the exported PNG holds.
+- **Local scenes (`docs/ux-art.md` §7):** the sport scenes follow where the activity started. Six settings:
+  Tropical (default, the scenes above), Coast (dune grass, cool sea, lighthouse), Countryside (green hills, trees),
+  Winter (snow, snowy spruces, pale sky), Mountains (rocky peaks, alpine meadow), Desert (dunes, mesas). Land sports
+  get their own scene per setting (`SportArtLocalData.kt`); water sports keep their geometry and take a cool or cold
+  water palette on the sky, sun, sea and sand layers (also the header card's sea under the text). `SceneClassifier`
+  picks the setting offline (`SceneSetting.kt`, Natural Earth table `SceneRegionData.kt`); "Surf mode" (Settings →
+  Appearance, and a switch on the Share screen) always uses the tropical scenes. Today and the background scenes are
+  unchanged.
+- **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `gen_kt.py`,
+  `gen_local_kt.py`, previews) lives in `design/sport-art/`; the sport bands in `design/card-bands/`; the region table generator is `tools/generate_scene_regions.py`; the
+  background-scene motif generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and a
+  light/dark preview sheet). Change a generator and regenerate rather than editing the data files. Check each change in
+  light and dark at phone size.
+
+### 10.1 Metric icons
+
+One original icon family (no
+third-party art, so nothing in `NOTICE`) in the style of the surfer tab icon and the coconut, generated as
+ImageVectors by `tools/generate_metric_icons.py` into `core/ui/vibe/MetricIcons.kt` (`MetricGlyph`). Sources,
+exported SVGs and the contact sheet: `design/icons/metrics/` (README).
+
+- **Meaning first, surf second.** Each glyph is the standard symbol (heart, flame, bolt, battery, moon, stopwatch,
+  gauge, scale, lungs) with a surf detail; where a surf metaphor would hurt recognition the standard symbol stays and
+  the surf part is only an accent (a sea line, a water level, sand ripples).
+- **Grid:** 24 × 24, live area 2..22, 2-unit strokes, round caps; drawn to read at 18–24 dp (never below 18 dp).
+- **Two variants, both tinted by `Icon(tint = …)` with theme colours:** `mono` (one colour) for M3E icon slots;
+  `duo` (the accent at 45 % alpha) where the design already uses colour: the Today rings and card headers in their
+  series colours and the metric detail hero. The accent is cut back 1 unit so the two parts never touch, and the
+  meaning is carried by the main part alone, drawn at full alpha in the slot's usual tint, so the fainter accent is
+  supporting detail.
+- **Decorative** next to a label (`contentDescription = null`); each glyph has a description string
+  (`strings_metric_icons.xml`, `MetricGlyph.contentDescriptionRes`) for a place where it stands alone.
+- **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `ShareMetricGlyphs.kt`
+  for share metrics; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
+
+| Glyph | Shows | Metrics |
+|---|---|---|
+| `Steps` | footprints over a sand ripple | Steps, cadence, stride length |
+| `Distance` | start dot, wavy wake, map pin | Distance, longest run, distance (approx.) |
+| `Calories` | flame with its inner tongue over a sea line | Active kcal, calories, lap calories |
+| `Intensity` | lightning bolt over a breaking wave | Intensity minutes |
+| `BodyBattery` | upright battery charged to a wavy water level (no bolt) | Body Battery |
+| `Sleep` | crescent moon and a star over a calm sea | Sleep |
+| `HeartRate` | heart crossed by a wave (duo: the lower half is sea) | Heart rate, resting HR, avg/max HR |
+| `Hrv` | outlined heart crossed by an unevenly spaced beat line | HRV |
+| `Stress` | gauge and needle over choppy water | Stress |
+| `Spo2` | blood drop with two oxygen bubbles rising beside it (duo: the bubbles) | Pulse ox (SpO2) |
+| `Weight` | bathroom scale with a dial and a ripple | Weight |
+| `Vo2Max` | two bold lung lobes on a short windpipe, over a wave line | VO2max |
+| `FitnessAge` | hourglass running into a dune of sand | Fitness age |
+| `Duration` | stopwatch holding a water level | Duration, moving / active / session time, time on the water, intervals |
+| `Speed` | surfboard with speed lines | Avg/max speed, avg pace |
+| `Elevation` | swell peaking high with an up arrow | Elevation gain |
+| `Power` | bolt in a ring | Avg power |
+| `Training` | target over a line of sea (a lone fin read as a shark fin) | Aerobic training effect |
+| `Swim` | freestyle swimmer (head, body, arm reaching forward) over a wave line | SWOLF, strokes, stroke rate, distance per stroke, pace /100 m (share) |
+| `WaterTemp` | thermometer standing in the sea | Water temperature |
+| `Waves` | breaking wave: back, crest and a lip curling over the hollow | Total runs (wakesurf), waves (share) |
+| `SweatLoss` | the coconut with a straw (full colour on the sweat tile with Surf art on) | Sweat loss |
+
+Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or a water drop), respiration (a breeze),
+floors (dune steps), training readiness/status (the target).
+
+- **Where:** Today (the three rings, Calories row, Sleep, Heart rate, Body Battery & stress, SpO2 and Weight card
+  headers, the vitals tiles at 18 dp, the Fitness card tiles), the metric detail hero (`duo` in `onSecondaryContainer`
+  on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
+  label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
+  `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the
+  activity type glyphs or state illustrations.
+- The icons do not depend on the "Surf art" switch: they are the app's metric symbols. Only the sweat-loss stat tile
+  swaps its full-colour coconut for the mono one when Surf art is off.
+
+### 10.2 Water-sport type icons and the Activities tab surfer
+
+The water-sport activity glyphs and the Activities tab surfer are drawn for the app (no third-party art, nothing in
+`NOTICE`) by the figure rules of `design/sport-art/README.md`: the rider travels right and faces the nose, fins sit under the tail,
+board riders stand upright-ish (chest up, torso over the board, knees slightly bent, hips pushed back toward the tail,
+arms out), towed riders lean back with the handle at the hips. Before/after sheets: `design/icons/sport-types/`.
+
+- **Type icons** (`core/ui/vibe/WaterSportIcons.kt`, generated by `tools/generate_water_sport_icons.py`): one filled
+  24 dp icon per board or boat water sport — wakesurf (ropeless surfer), surf (the same with a small breaking crest),
+  wakeboard (twin-tip, rope), waterski (ski tip up, rope), kitesurf (crescent kite high on long lines), windsurf (sail
+  taller than the sailor, clew toward the tail), wingfoil (board on its foil, wing held up), SUP (upright paddler, blade
+  ahead of the feet). `ActivityGlyph` shows `SportMotif.typeIcon()` when the row has a motif (Activities, Today,
+  Activity detail) and the group's Material icon otherwise (filter chips, Trends; swims keep the swimmer).
+- **Activities tab** (`core/ui/vibe/SurferIcons.kt`, `tools/generate_surfer_icon.py`): the surfer is the hero (about
+  70 % of the 24 dp box, centred), riding right with the board
+  under the feet, nose a touch down, knees bent, hips back, arms out, over one light wavy water line. Filled (selected):
+  solid figure and board; outlined (unselected): the same figure, the board as an outline; the water line is identical
+  in both. Its weight matches the calendar tab icons and Material's runner at 24 dp.
+
+## 11. Floating bar (experimental)
+
+An opt-in look (Settings → Appearance → "Floating bar (experimental)", stored in DataStore, applied at once): a
+translucent, blurred navigation bar that floats above the content. M3E stays the default and nothing here applies
+with the switch off. Mapping, values and contrast numbers: `floating-bar.md`.
+
+- **Navigation layer only.** The tab bar becomes a floating, translucent milky glass capsule (inset 20 dp, 8 dp above
+  the gesture bar; no rim or bevel, only a very soft shadow; the selection is a very light concentric
+  `secondaryContainer` pill, as the M3 navigation indicator, with a filled icon and an emphasized label) that minimises to the selected tab while reading on and expands on scrolling back or
+  a tap (never with TalkBack on). Top bars keep their M3E content on a full-width glass band. Cards, charts, data and
+  activity colours, sport art and the surf wave stay as in sections 2–10 (no glass in the content layer).
+- **Content under chrome.** Screens use `SaltboardScreenContent` + `withGlassChrome()` so lists scroll under both bars and
+  still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
+- **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 55 %
+  (65 % dark) on the tab bar, flat (no rim or sheen). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
+  "Reduce transparency and blur" or "High contrast text". Sheets: frosted container, larger radius.
+- **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
+- **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; glass parts live in `core/ui/glass/` and
+  `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withGlassChrome()` and `saltboardScaffoldInsets()`.
+
+## 12. Material 3 Expressive: verified APIs and rules
+
+There is no Android SDK in some contributor environments and CI is then the only compiler, so this section lists the
+M3E API names checked against the public API dump of material3 1.5.0 (`compose/material3/material3/api/1.5.0-beta01.txt`
+in AOSP; the API froze at beta01). Release notes: <https://developer.android.com/jetpack/androidx/releases/compose-material3>.
+
+### 12.1 Names
+
+The release notes and the API dump disagree on two names; the dump wins:
+
+| Release-notes name | Name that compiles in 1.5.0 |
+|---|---|
+| `WavyLinearProgressIndicator` / `WavyCircularProgressIndicator` | `LinearWavyProgressIndicator` / `CircularWavyProgressIndicator` |
+| `SplitButton` | `SplitButtonLayout` (+ `SplitButtonDefaults.LeadingButton`/`TrailingButton`) |
+
+- **Still `@ExperimentalMaterial3ExpressiveApi`:** `LoadingIndicator`, `ContainedLoadingIndicator`,
+  `LoadingIndicatorDefaults`, `PullToRefreshDefaults.LoadingIndicator`, `MaterialShapes`, `RoundedPolygon.toShape()`,
+  `Morph.toPath()`, the checked/selected `DropdownMenuItem` variants. `ModalBottomSheet`, `TooltipBox` and
+  `AppBarWithSearch` need `@ExperimentalMaterial3Api`.
+- **Stable, no opt-in:** `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `MaterialTheme.motionScheme`,
+  `ButtonGroup`, `ButtonGroupDefaults.connected{Leading,Middle,Trailing}ButtonShapes()`,
+  `ButtonGroupDefaults.ConnectedSpaceBetween`, `ToggleButton`, `ButtonDefaults.shapes()`, `IconButtonDefaults.shapes()`
+  and the `IconButton`/`FilledTonalIconButton(onClick, shapes, …)` overloads, `TopAppBar(title, subtitle, …)`,
+  `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar`, `HorizontalFloatingToolbar`, `FloatingActionButtonMenu`,
+  `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator`, the `ListItem(onClick, …) { content }` overloads,
+  `SegmentedListItem`, `ListItemDefaults.segmentedShapes(index, count)`, `HorizontalCenteredHeroCarousel`,
+  `Shapes.largeIncreased`/`extraLargeIncreased`/`extraExtraLarge`, the `Typography.*Emphasized` roles, the
+  `Typography(fontFamily = …)` constructor, `NavigationSuiteScaffold(navigationItems = { NavigationSuiteItem(…) }, …)`,
+  `NavigationSuiteType.ShortNavigationBarCompact`/`ShortNavigationBarMedium`/`WideNavigationRailCollapsed`/
+  `WideNavigationRailExpanded`, `DropdownMenuPopup`, `DropdownMenuGroup`, `MenuDefaults.groupShape`/`itemShape`.
+  Shared transitions (`SharedTransitionLayout`, `sharedBounds`, `rememberSharedContentState`) are stable in Compose
+  animation 1.10.
+- **Haptics** (`compose-ui`): `HapticFeedbackType.SegmentTick`, `SegmentFrequentTick`, `ToggleOn`, `ToggleOff`,
+  `Confirm`, `Reject`, `GestureThresholdActivate`, `GestureEnd`, `ContextClick`.
+- **Deprecated:** `ListItem(headlineContent = …)`; use the overload whose headline is the trailing `content` lambda.
+
+**Signature traps:**
+
+- `ButtonGroup(overflowIndicator = …) { … }` is the only public overload and `overflowIndicator` is required. For a
+  connected single-select group, use a `Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.
+  ConnectedSpaceBetween))` of `ToggleButton`s with the connected shapes (the official samples' pattern).
+- `CircularWavyProgressIndicator(progress: () -> Float, …, amplitude: (Float) -> Float, …)`: the determinate overload
+  takes `amplitude` as a lambda; the indeterminate one takes a `Float`.
+- `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing, modifier, containerColor, color, elevation,
+  maxDistance)` is a member of `PullToRefreshDefaults` and experimental.
+
+### 12.2 Rules for every package
+
+1. **Motion:** every animation takes its spec from `MaterialTheme.motionScheme`: `*SpatialSpec` for position, size,
+   scale and shape, `*EffectsSpec` for alpha and colour. No `tween(…)`, no hand-written `spring(…)`. "Remove
+   animations" snaps.
+2. **Shapes:** corners come from `MaterialTheme.shapes`; `MaterialShapes` only through `SaltboardExpressive.kt`
+   wrappers. Interactive controls use the `shapes = …Defaults.shapes()` overloads, so they morph on press or check.
+3. **Typography:** numbers use the `*Emphasized` roles + `tnum` (`metricNumber()`); card and bar titles may use
+   `title*Emphasized`, body text never does. Units stay two steps smaller and regular weight (§2.2).
+4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
+   dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
+   and corner size, not elevation; one `primary` accent per screen (§1).
+5. **Haptics:** never on scrolling or paging.
+6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
+   back; `navigation/PredictiveBackFrame.kt` only observes the gesture to draw the card. `PredictiveBackHandler` only
+   for in-screen overlays. Nothing interactive sits under the gesture bar.
+7. **Experimental APIs:** only `core/ui/components/SaltboardExpressive.kt` opts into
+   `ExperimentalMaterial3ExpressiveApi`.
+8. **Compile safety:** use only the names in §12.1. Push an unverified API in its own commit, so a red build points at
+   one change.

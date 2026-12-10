@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Strings of the Today screen and the shared charts (core/ui/chart). English only. -->
+<resources>
+    <!-- Charts -->
+    <string name="chart_goal">Goal</string>
+
+    <!-- Date navigation -->
+    <string name="today_go_to_today_long">Go to today</string>
+
+    <!-- States -->
+    <string name="today_part_failed">Couldn\'t load %1$s</string>
+    <string name="today_loading">Loading today</string>
+    <string name="today_loading_day">Loading this day</string>
+    <string name="today_disclaimer">Saltboard shows trends from your Garmin device, not medical advice. If you feel unwell, talk to a doctor.</string>
+
+    <!-- Units -->
+
+    <!-- Hero -->
+    <string name="today_ring_steps">Steps</string>
+    <string name="today_ring_body_battery">Body Battery</string>
+    <string name="today_ring_intensity">Intensity</string>
+    <string name="today_ring_of_goal">of %1$s</string>
+    <!-- Steps ring sub-line while today's summary does not count a new activity yet (docs/ux-home.md 5.7) -->
+    <string name="today_steps_syncing">Steps still syncing</string>
+    <string name="today_ring_bb_now">now</string>
+    <string name="today_ring_a11y_no_goal">%1$s %2$s</string>
+    <string name="today_hero_distance">Distance</string>
+    <string name="today_ring_unit_steps">steps</string>
+    <string name="today_ring_unit_min">min</string>
+    <!-- Short: it must fit inside the ring (RingTextLayout). -->
+    <string name="today_ring_bb_end_of_day">day end</string>
+    <string name="today_ring_bb_end_of_day_spoken">end of day</string>
+    <string name="today_ring_intensity_sub_week">this week · of %1$s</string>
+    <string name="today_ring_intensity_sub_day">today · of %1$s</string>
+    <string name="today_ring_bb_high_low">high %1$s · low %2$s</string>
+    <string name="today_ring_a11y_steps">Steps, %1$s of %2$s</string>
+    <string name="today_ring_a11y_steps_met">Steps, %1$s of %2$s, goal met</string>
+    <string name="today_ring_a11y_intensity_week">Intensity minutes this week, %1$s of %2$s</string>
+    <string name="today_ring_a11y_intensity_day">Intensity minutes today, %1$s of %2$s</string>
+    <string name="today_ring_a11y_met">%1$s, goal met</string>
+    <string name="today_ring_a11y_bb">Body Battery, %1$s %2$s</string>
+
+    <!-- Empty, zero and not-synced states (docs/ux-empty-states.md). No emoji: TalkBack reads them aloud. -->
+    <string name="hint_not_synced_title">Not synced yet</string>
+    <string name="hint_not_synced_body">Wear your watch — once it syncs with Garmin Connect, your data shows up here.</string>
+    <string name="hint_not_synced_caption">Then pull down to refresh.</string>
+    <string name="hint_welcome_title">Surf\'s up! Your first wave is on its way</string>
+    <string name="hint_welcome_body">Wear your watch and sync it with Garmin Connect. Steps, sleep and Body Battery show up here after the first sync.</string>
+    <string name="hint_recent_day_title">Nothing from your watch yet</string>
+    <string name="hint_recent_day_body">If you wore it on %1$s, sync it with Garmin Connect and pull down to refresh.</string>
+    <string name="hint_old_day_title">No watch data for this day</string>
+    <string name="hint_old_day_body">Your watch sent nothing for %1$s. A day off the water?</string>
+    <string name="hint_offline_title">You\'re offline</string>
+    <string name="hint_offline_body_today">Today\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_offline_body_day">This day\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_offline_body_week">This week\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_offline_body_month">This month\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_failed_title">Couldn\'t reach Garmin</string>
+    <string name="hint_failed_body">Garmin didn\'t answer. Your data is safe there — try again in a moment.</string>
+    <string name="hint_rate_limited_title">Garmin needs a pause</string>
+    <string name="hint_rate_limited_body">Too many requests for now. Saltboard tries again at %1$s.</string>
+    <string name="hint_rate_limited_body_soon">Too many requests for now. Saltboard tries again in a moment.</string>
+    <string name="hint_sleep_title">Sleep</string>
+
+    <!-- Reason lines under a "—" (docs/ux-empty-states.md section 4.2) -->
+    <string name="reason_not_synced">Not synced</string>
+    <string name="reason_no_reading">No reading</string>
+    <string name="reason_offline">Offline</string>
+    <string name="reason_not_loaded">Not loaded</string>
+    <string name="ring_reason_not_synced">not synced</string>
+    <string name="ring_reason_no_reading">no reading</string>
+    <string name="ring_reason_offline">offline</string>
+    <string name="ring_reason_not_loaded">not loaded</string>
+    <string name="reason_a11y_not_synced">not synced yet</string>
+    <string name="reason_a11y_no_reading">no reading for this day</string>
+    <string name="reason_a11y_offline">offline</string>
+    <string name="reason_a11y_not_loaded">not loaded</string>
+    <string name="reason_sentence_not_synced">Not synced yet.</string>
+    <string name="reason_sentence_no_reading">No reading for this day.</string>
+    <string name="today_value_missing" translatable="false">—</string>
+    <string name="today_a11y_value_missing">%1$s, %2$s</string>
+    <string name="today_a11y_with_reason">%1$s. %2$s</string>
+    <string name="today_calories_caption_after_sync">Active and resting appear after a sync</string>
+    <string name="today_calories_caption_resting_only">Resting only: Garmin\'s estimate</string>
+    <string name="today_sleep_none_last_night">No sleep recorded last night</string>
+    <string name="today_sleep_none_night">No sleep recorded for this night</string>
+    <string name="today_activities_none_yet">No activities yet. Time to catch a wave?</string>
+    <string name="today_updated_announcement">Today updated.</string>
+
+    <!-- Calories row (docs/ux-home.md section 5.2) -->
+    <string name="today_calories_so_far">Calories so far</string>
+    <string name="today_calories">Calories</string>
+    <string name="today_calories_active">active</string>
+    <string name="today_calories_resting">resting</string>
+    <string name="today_calories_a11y">%1$s, %2$s kilocalories: %3$s active, %4$s resting</string>
+    <string name="today_calories_a11y_total">%1$s, %2$s kilocalories</string>
+    <string name="today_distance_a11y">Distance, %1$s</string>
+
+    <!-- Trends (always with an arrow and a signed number) -->
+
+    <!-- Sleep -->
+    <string name="today_sleep_title">Sleep</string>
+    <string name="today_sleep_score">Score</string>
+    <string name="today_sleep_no_score">Score not recorded by this device</string>
+    <string name="today_sleep_excellent">Excellent</string>
+    <string name="today_sleep_good">Good</string>
+    <string name="today_sleep_fair">Fair</string>
+    <string name="today_sleep_poor">Poor</string>
+    <string name="today_sleep_stage_deep">Deep</string>
+    <string name="today_sleep_stage_light">Light</string>
+    <string name="today_sleep_stage_rem">REM</string>
+    <string name="today_sleep_stage_awake">Awake</string>
+    <string name="today_sleep_score_qualifier">Score · %1$s</string>
+    <string name="today_sleep_bed_wake">%1$s – %2$s</string>
+    <string name="today_sleep_need_met">Garmin sleep need %1$s · met</string>
+    <string name="today_sleep_need_short">Garmin sleep need %1$s · %2$s short</string>
+    <string name="today_sleep_tonight">Tonight: Garmin sleep need %1$s</string>
+    <string name="today_sleep_tonight_bedtime">Tonight: Garmin sleep need %1$s · bed %2$s</string>
+    <string name="today_sleep_not_synced">Last night isn\'t in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh.</string>
+    <string name="today_sleep_card_a11y">Sleep, %1$s</string>
+
+    <!-- Recovery -->
+    <string name="today_stress_rest">Rest</string>
+    <string name="today_stress_low">Low</string>
+    <string name="today_stress_medium">Medium</string>
+    <string name="today_stress_high">High</string>
+    <string name="today_spo2">SpO2 average</string>
+
+    <!-- Vitals row (docs/ux-home.md section 5.4) -->
+    <string name="today_vitals_rhr">Resting HR</string>
+    <string name="today_vitals_hrv">HRV</string>
+    <string name="today_vitals_stress">Stress</string>
+    <string name="today_unit_avg">avg</string>
+    <string name="today_vitals_below_usual">%1$s below usual</string>
+    <string name="today_vitals_above_usual">%1$s above usual</string>
+    <string name="today_vitals_about_usual">about usual</string>
+    <string name="today_vitals_trend_usual">usual</string>
+    <string name="today_vitals_trend_above">above usual</string>
+    <string name="today_vitals_trend_below">below usual</string>
+
+    <!-- Below the fold -->
+    <string name="today_bb_stress_title">Body Battery &amp; stress</string>
+    <string name="today_bb_charged">Charged</string>
+    <string name="today_bb_drained">Drained</string>
+    <string name="today_bb_high_low">High / low</string>
+    <string name="today_stress_line">Stress: rest %1$s%% · low %2$s%% · medium %3$s%% · high %4$s%%</string>
+    <string name="today_more_vitals_title">More vitals</string>
+    <string name="today_spo2_lowest">lowest %1$s%%</string>
+
+    <!-- Heart rate -->
+    <string name="today_hr_title">Heart rate</string>
+    <string name="today_hr_min">Min</string>
+    <string name="today_hr_max">Max</string>
+    <string name="today_hr_a11y">Heart rate over the day: lowest %1$s, highest %2$s beats per minute</string>
+
+    <!-- Activities and weight -->
+    <string name="today_activities_title">Activities</string>
+    <string name="today_activities_newest_first">Newest first</string>
+    <string name="today_latest_activity">Latest activity</string>
+    <string name="today_weight_title">Weight</string>
+    <string name="today_weight_body_fat">Body fat %1$s%%</string>
+    <string name="today_weight_bmi">BMI %1$s</string>
+    <string name="today_weight_latest_at">Latest weigh-in at %1$s</string>
+
+    <!-- Insights (health.md section 4) -->
+    <string name="today_insight_r1">Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day.</string>
+    <string name="today_insight_r2">Your resting heart rate has been higher than usual for a few days. Rest, heat or a busy week can all play a part.</string>
+    <string name="today_insight_r3">You slept under 6 hours. An earlier night could help you recover.</string>
+    <string name="today_insight_r4">Several short nights this week. Most adults do best with 7+ hours.</string>
+    <string name="today_insight_r5">You\'ve hit 150 intensity minutes this week. Nice work 🤙</string>
+    <string name="today_insight_r6">%1$d intensity minutes to go to reach 150 this week.</string>
+    <string name="today_insight_r7">Your recovery signals look steady compared with your usual.</string>
+    <string name="today_insight_r8">Dubai summer heat raises heart rate and effort. Early morning or evening sessions are easier. Drink well.</string>
+    <string name="today_insight_r10">Your stress level has been higher than usual. A walk or some quiet time might help.</string>
+</resources>

@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Dev build command
+
+# Step 1 of 3 of a dev build: "/build" (or "/build <sha>") as a pull request comment asks for a "Saltboard Dev"
+# APK. dev-build.yml builds it unsigned from the PR code (no secrets), dev-build-sign.yml signs it with the
+# dev key and links it in one sticky PR comment. Dev builds are never GitHub releases.
+# Build channels: docs/adr/0012-build-channels.md, docs/glossary.md.
+#
+# Threat model: this workflow runs in the base repository with a write token, so it NEVER checks out or runs
+# code; it reads only the event payload and the API. A dev build signs PR code with the dev key, so the
+# command is accepted only from repository ADMINS (permission "admin" from the collaborators API, not the
+# author association), who read the PR first, and only on an open PR; anyone else (write and maintain
+# included) gets a "confused" reaction and nothing runs. It pins the PR head commit (with "/build <sha>",
+# that commit must be the head) and starts dev-build.yml with workflow_dispatch, which checks out exactly
+# that commit with a read-only token and no secrets.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-command-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  command:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/build')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # start dev-build.yml
+      issues: write # reactions and the sticky comment (PR comments are issue comments)
+      pull-requests: write
+    steps:
+      - name: Check the command, the commenter and the PR
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          react() {
+            gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content="$1" > /dev/null || true
+          }
+          # The whole comment must be the command; anything else ("/builder", text after it) is ignored.
+          body=$(printf '%s' "$BODY" | tr -d '\r' | sed -e 's/[[:space:]]*$//')
+          if [[ ! "$body" =~ ^/build([[:space:]]+([0-9a-f]{7,40}))?$ ]]; then
+            echo "Not a /build command."
+            exit 0
+          fi
+          wanted="${BASH_REMATCH[2]}"
+
+          permission=$(gh api "repos/$REPO/collaborators/$COMMENTER/permission" --jq .permission 2>/dev/null || true)
+          if [ "$permission" != "admin" ]; then
+            echo "::notice::/build from $COMMENTER ignored: only repository admins can start dev builds."
+            react confused
+            exit 0
+          fi
+
+          state=$(gh api "repos/$REPO/pulls/$PR" --jq .state)
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$state" != "open" ] || [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            react confused
+            exit 0
+          fi
+          if [ -n "$wanted" ] && [[ "$sha" != "$wanted"* ]]; then
+            react confused
+            # shellcheck disable=SC2016 # the backticks are Markdown, not a command substitution
+            printf '`/build %s`: the head of this pull request is `%s` now, so nothing was built.\n' \
+              "$wanted" "${sha::7}" > reply.md
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@reply.md > /dev/null
+            exit 0
+          fi
+          react rocket
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # One sticky comment per PR lists its dev builds; its hidden "k=" marker numbers them (1, 2, 3…), so
+      # this job reserves the next number before the build starts. dev-build-sign.yml fills in the row.
+      - name: Reserve the build number
+        id: number
+        if: steps.check.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- saltboard-dev-build -->")) | .id' | head -n 1)
+          : > existing.md
+          if [ -n "$id" ]; then
+            gh api "repos/$REPO/issues/comments/$id" --jq .body > existing.md
+          fi
+          echo "comment_id=$id" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import os, re
+
+          MARKER = "<!-- saltboard-dev-build -->"
+          body = open("existing.md").read()
+          k = int(m[1]) if (m := re.search(r"<!-- k=(\d{1,5}) -->", body)) else 0
+          k += 1
+          rows = {int(r[1]): r[0] for r in re.finditer(r"(?m)^\| (\d{1,5}) \|.*\|$", body)}
+          rows[k] = f"| {k} | queued | `{os.environ['SHA'][:7]}` | |"
+          table = "\n".join(rows[i] for i in sorted(rows, reverse=True)[:20])
+          text = (
+              f"{MARKER}\n<!-- k={k} -->\n"
+              "### Saltboard Dev builds\n\n"
+              "**Saltboard Dev** app (`io.github.saltboard.dev`, signed with the dev key, so a newer dev "
+              "build installs over an older one): installs next to the real app, "
+              "never checks for updates and is never a release. Sign in with your own Personal API key; not for "
+              "daily use. Download needs a GitHub sign-in; kept 90 days. Another build: comment `/build` "
+              "(repository admins).\n\n"
+              "| # | Version | Commit | APK |\n|---|---|---|---|\n"
+              f"{table}\n"
+          )
+          open("comment.md", "w").write(text)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"k={k}\n")
+          PY
+
+      - name: Update the sticky comment and start the build
+        if: steps.check.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          SHA: ${{ steps.check.outputs.sha }}
+          K: ${{ steps.number.outputs.k }}
+          COMMENT: ${{ steps.number.outputs.comment_id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -n "$COMMENT" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$COMMENT" -F body=@comment.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi
+          gh workflow run dev-build.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR" -f sha="$SHA" -f k="$K"

@@ -1,0 +1,42 @@
+# Repository structure
+
+One repository for the app: platform-neutral specs, fixtures and rules at the top, with one issue tracker and one
+licence/NOTICE. The Android build lives at the top of its own folder, so Android Studio opens it unchanged. If an
+iOS app is started it gets its own `ios/` folder next to it (`docs/ios-plan.md`).
+
+```text
+saltboard/
+├── README.md, PRIVACY.md, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, CHANGELOG.md
+├── LICENSE                         Apache-2.0
+├── NOTICE                          third-party notices
+├── AGENTS.md, CLAUDE.md            project rules for people and AI agents (platform-neutral)
+├── .claude/
+│   ├── agents/                     review panel (product, health, legal, design, security, …)
+│   └── skills/                     pr-review, security-audit, licence-audit, release, issue-triage
+├── .github/
+│   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks
+│   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
+├── audits/                         dated AI audit reports (audits/README.md)
+├── privacy/                        allowed network hosts, links and dependencies, denied SDKs (privacy check)
+├── docs/                           shared specs (platform-neutral): index in docs/README.md; product.md,
+│                                   health.md, ux-*.md, setup guides, this file
+│   └── adr/                        architecture decision records (NNNN-title.md)
+├── fixtures/                       synthetic Personal API responses + FIT generator
+├── design/                         icon sources, art generators
+├── tools/                          generators and repository checks
+└── android/                        Gradle root
+│   ├── AGENTS.md, CLAUDE.md        Android rules
+│   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml
+│   ├── .editorconfig               ktlint config (docs/code-quality-tooling.md)
+│   ├── app/                        the app module
+│   └── docs/                       Android-only docs: architecture.md, design.md (M3E), floating-bar.md,
+│                                   code-quality-tooling.md, release-signing.md
+```
+
+Rules files: `AGENTS.md` (root, shared rules), `android/AGENTS.md` (Android).
+Every agent that reads `AGENTS.md` (Codex, Copilot, Gemini and others) gets them directly; each `CLAUDE.md` is
+one line, `@AGENTS.md`, which Claude Code loads as an import (the root file always, a platform file when working
+in that folder).
+
+Paths in documents are written relative to the repository root, except inside `android/`, where `app/…` and
+`gradle/…` are relative to the Gradle root.

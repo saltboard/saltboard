@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     VO2max and fitness age. Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- Fitness card (Today, Week, Month) -->
+    <string name="fitness_card_title">اللياقة</string>
+    <string name="fitness_card_subtitle">تقديرات Garmin</string>
+    <string name="fitness_vo2max">VO2max</string>
+    <string name="fitness_age">العمر اللياقي</string>
+    <string name="fitness_unit_years">سنة</string>
+    <string name="fitness_unit_vo2max_spoken">مليلتر لكل كيلوغرام في الدقيقة</string>
+    <string name="fitness_updated">التحديث %1$s · %2$s</string>
+    <string name="fitness_sport_run">الجري</string>
+    <string name="fitness_sport_ride">ركوب الدراجة</string>
+    <string name="fitness_stale">الأيام منذ آخر تقدير: %1$d. يحدّثه الجري في الهواء الطلق.</string>
+    <string name="fitness_actual_age">العمر الفعلي %1$d</string>
+    <string name="fitness_achievable">القابل للتحقيق %1$d</string>
+    <string name="fitness_vo2_a11y">&#x200F;VO2max، %1$s مليلتر لكل كيلوغرام في الدقيقة. %2$s</string>
+    <string name="fitness_age_a11y">العمر اللياقي، %1$d سنة. %2$s</string>
+
+    <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
+    <string name="fitness_change">&#x200F;%1$s خلال %2$s</string>
+    <string name="fitness_change_same">دون تغيير تقريبًا خلال %1$s</string>
+    <string name="fitness_change_same_short">دون تغيير تقريبًا</string>
+    <string name="fitness_change_this_period">&#x200F;%1$s مقارنة بالفترة السابقة</string>
+    <string name="fitness_period_30d">ثلاثين يومًا</string>
+    <string name="fitness_period_90d">تسعين يومًا</string>
+    <string name="fitness_period_1y">عام</string>
+    <string name="fitness_period_all">ثلاث سنوات</string>
+
+    <!-- VO2max detail -->
+    <string name="fitness_vo2_running_estimate">تقدير الجري · آخر تحديث %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">تقدير ركوب الدراجة · آخر تحديث %1$s</string>
+    <string name="fitness_vo2_none">لا يوجد تقدير لـ VO2max بعد. تقدّره Garmin بعد الجري أو المشي في الهواء الطلق مع قياس نبض القلب.</string>
+    <string name="fitness_vo2_legend">النقاط = أيام حدّثت فيها Garmin التقدير. المتقطع = لا تقدير جديد منذ ذلك الحين.</string>
+    <string name="fitness_vo2_no_new">لا يوجد تقدير جديد في هذا النطاق</string>
+    <string name="fitness_vo2_tooltip_running">&#x200F;%1$s · %2$s (الجري)</string>
+    <string name="fitness_vo2_tooltip_cycling">&#x200F;%1$s · %2$s (ركوب الدراجة)</string>
+    <string name="fitness_running">الجري</string>
+    <string name="fitness_cycling">ركوب الدراجة</string>
+    <string name="fitness_lowest">الأدنى</string>
+    <string name="fitness_highest">الأعلى</string>
+    <string name="fitness_updates">التحديثات</string>
+    <string name="fitness_vo2_chart_desc">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</string>
+    <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب والوتيرة أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). لا تحدّثها جلسات الويك سيرف والسباحة. القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
+
+    <!-- Fitness age detail -->
+    <string name="fitness_age_line">العمر الفعلي %1$d · القابل للتحقيق %2$d · تقدير Garmin</string>
+    <string name="fitness_age_line_no_achievable">العمر الفعلي %1$d · تقدير Garmin</string>
+    <string name="fitness_age_line_estimate">تقدير Garmin</string>
+    <string name="fitness_age_none">لا يوجد عمر لياقي من Garmin لهذا النطاق.</string>
+    <string name="fitness_weekly">أسبوعيًا · %1$s</string>
+    <string name="fitness_partial">تعذّر تحميل بعض الأسابيع</string>
+    <string name="fitness_age_tooltip">&#x200F;%1$s · %2$s سنة</string>
+    <string name="fitness_ref_actual">العمر الفعلي %1$d</string>
+    <string name="fitness_ref_achievable">القابل للتحقيق %1$d</string>
+    <string name="fitness_age_chart_desc">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</string>
+    <string name="fitness_factors_title">ما تأخذه Garmin في الاعتبار</string>
+    <string name="fitness_factor_vigorous_minutes">دقائق النشاط القوي / أسبوع</string>
+    <string name="fitness_factor_vigorous_days">أيام النشاط القوي / أسبوع</string>
+    <string name="fitness_factor_rhr">نبض القلب أثناء الراحة</string>
+    <string name="fitness_factor_body_fat">دهون الجسم</string>
+    <string name="fitness_factor_bmi">مؤشر كتلة الجسم</string>
+    <string name="fitness_factor_average_target">المتوسط على %1$d أسبوع · هدف Garmin %2$s</string>
+    <string name="fitness_factor_target">هدف Garmin %1$s</string>
+    <string name="fitness_factor_reading">قراءة من %1$s</string>
+    <string name="fitness_factor_older">قراءة أقدم</string>
+    <string name="fitness_about_age">تقدير Garmin لمقارنة لياقتك بلياقة أشخاص من أعمار مختلفة. في الساعات الحالية يجمع بين VO2max ونبض القلب أثناء الراحة والنشاط القوي ودهون الجسم أو مؤشر كتلة الجسم. لا تنشر Garmin المعادلة، لذا فهو اتجاه وليس قياسًا.</string>
+
+    <!-- Range selector: All -->
+    <string name="metric_range_all">الكل</string>
+    <string name="metric_range_all_long">آخر ثلاث سنوات، أسبوعيًا</string>
+</resources>

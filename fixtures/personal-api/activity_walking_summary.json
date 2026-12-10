@@ -1,0 +1,103 @@
+{
+ "accessControlRuleDTO": {
+  "typeId": 2,
+  "typeKey": "private"
+ },
+ "activityId": 30069560371,
+ "activityName": "Lagoon Bay Walking",
+ "activityTypeDTO": {
+  "parentTypeId": 17,
+  "typeId": 9,
+  "typeKey": "walking"
+ },
+ "activityUUID": {
+  "uuid": "8ff04607-b0eb-4380-aba0-8e70f4a9f7b4"
+ },
+ "eventTypeDTO": {
+  "typeId": 9,
+  "typeKey": "uncategorized"
+ },
+ "isMultiSportParent": false,
+ "locationName": "Lagoon Bay",
+ "metadataDTO": {
+  "activityImages": [],
+  "autoCalcCalories": false,
+  "calendarEventInfo": null,
+  "childActivityTypes": [],
+  "childIds": [],
+  "elevationCorrected": false,
+  "favorite": false,
+  "fileFormat": {
+   "formatId": 7,
+   "formatKey": "fit"
+  },
+  "gcj02": false,
+  "hasMultiDayActivities": false,
+  "hasRunPowerWindData": null,
+  "isOriginal": true,
+  "lapCount": 4,
+  "lastUpdateDate": "2031-03-08T06:15:23.0",
+  "manualActivity": false,
+  "manufacturer": "GARMIN",
+  "personalRecord": false,
+  "runPowerWindDataEnabled": null,
+  "sensors": null,
+  "trimmed": false,
+  "uploadedDate": "2031-03-08T06:15:23.0",
+  "userInfoDto": {
+   "displayname": "00000000-0000-4000-8000-00000000a11e",
+   "fullname": "Alex Example",
+   "profileImageUrlLarge": "https://example.com/profile/avatar.png",
+   "profileImageUrlMedium": "https://example.com/profile/avatar.png",
+   "profileImageUrlSmall": "https://example.com/profile/avatar.png",
+   "userPro": false,
+   "userProfilePk": 10000001
+  },
+  "videoUrl": null
+ },
+ "summaryDTO": {
+  "activityTrainingLoad": 85.505,
+  "aerobicTrainingEffectMessage": "RECOVERY_5",
+  "anaerobicTrainingEffect": 0.011,
+  "anaerobicTrainingEffectMessage": "NO_ANAEROBIC_BENEFIT_0",
+  "averageHR": 103.0,
+  "averageMovingSpeed": 1.49,
+  "averageRunCadence": 110.033,
+  "averageSpeed": 1.366,
+  "avgElevation": 2.8,
+  "bmrCalories": 56.0,
+  "calories": 233.0,
+  "differenceBodyBattery": -1,
+  "distance": 3809.2,
+  "duration": 2737.77,
+  "elapsedDuration": 2788.291,
+  "elevationGain": 19.0,
+  "elevationLoss": 55.6,
+  "endLatitude": -33.0472408,
+  "endLongitude": 68.257749,
+  "maxElevation": 5.24,
+  "maxHR": 115.0,
+  "maxRunCadence": 124.0,
+  "maxSpeed": 2.278,
+  "maxVerticalSpeed": 0.203,
+  "minActivityLapDuration": 1394.146,
+  "minElevation": 0.74,
+  "minHR": 78.0,
+  "moderateIntensityMinutes": 3,
+  "movingDuration": 2557.0,
+  "packWeightCalories": 0,
+  "startLatitude": -33.0472408,
+  "startLongitude": 68.257749,
+  "startTimeGMT": "2031-03-08T05:23:50.0",
+  "startTimeLocal": "2031-03-08T09:23:50.0",
+  "steps": 5021,
+  "trainingEffect": 3.28,
+  "trainingEffectLabel": "RECOVERY",
+  "vigorousIntensityMinutes": 19,
+  "waterEstimated": 447.0
+ },
+ "timeZoneUnitDTO": {
+  "timeZone": "Indian/Mauritius"
+ },
+ "userProfileId": 10000001
+}

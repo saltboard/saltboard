@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Local scenes and Surf mode (docs/ux-art.md §7). -->
+<resources>
+    <string name="surf_mode">Surf mode</string>
+    <!-- %1$s = where the scene is set, e.g. "snow" -->
+    <string name="share_surf_mode_hint_off">The scene matches where you were: %1$s. Turn on for the tropical surf scene, now and for later shares.</string>
+    <string name="share_surf_mode_hint_on">Tropical surf scene, wherever you were. Also used for later shares.</string>
+    <string name="settings_surf_mode_hint">Always tropical surf scenes in shared images and activity art. Off: the scene matches where the activity started, worked out on this phone.</string>
+    <string name="scene_setting_tropical">a tropical coast</string>
+    <string name="scene_setting_coast">a cool coast</string>
+    <string name="scene_setting_countryside">the countryside</string>
+    <string name="scene_setting_winter">snow</string>
+    <string name="scene_setting_mountains">the mountains</string>
+    <string name="scene_setting_desert">the desert</string>
+</resources>

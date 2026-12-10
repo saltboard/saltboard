@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Canary
+
+# Every push to main: a signed release APK "…canary.<run>" (tools/next-version.sh --build), published as the one moving pre-release
+# "canary" (tag canary, asset Saltboard-canary.apk, overwritten every time: latest only, no history) and kept as
+# a 90-day workflow artifact. The app's Canary update channel reads this release; its version is in the title
+# ("Saltboard canary <version> (<sha7>)"), so never change the title format without the app's parser
+# (GitHubReleases.kt). Same key as stable releases (environment "release"): android/docs/release-signing.md.
+# Build channels: docs/adr/0012-build-channels.md, docs/glossary.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Only the newest commit matters: a newer push replaces a canary still being built.
+concurrency:
+  group: canary
+  cancel-in-progress: true
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  canary:
+    # Repositories of the saltboard organisation only: forks do not publish canaries. Skipped until release
+    # signing is set up (the public variable SIGNING_CERT_SHA256 marks it): android/docs/release-signing.md.
+    if: github.repository_owner == 'saltboard' && vars.SIGNING_CERT_SHA256 != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: write # move the canary tag and replace its APK
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # versionCode = number of commits; the v* tags for the next version; the canary tag
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          # Jobs in the "release" environment hold the signing key: they only read the Gradle cache, never
+          # write it, so nothing from them can reach later runs (fork pull requests included).
+          cache-read-only: true
+
+      - name: Version
+        id: version
+        run: echo "name=$(tools/next-version.sh --build "canary.${GITHUB_RUN_NUMBER}")" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/signed-apk
+        id: apk
+        with:
+          version-name: ${{ steps.version.outputs.name }}
+          keystore-base64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          key-alias: ${{ secrets.SIGNING_KEY_ALIAS }}
+          key-password: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          cert-sha256: ${{ vars.SIGNING_CERT_SHA256 }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: saltboard-${{ steps.version.outputs.name }}
+          path: ${{ steps.apk.outputs.apk }}
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Publish the canary pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+          APK: ${{ steps.apk.outputs.apk }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          CERT: ${{ steps.apk.outputs.cert }}
+        run: |
+          repo=(--repo "$GITHUB_REPOSITORY")
+          title="Saltboard canary ${VERSION} (${GITHUB_SHA::7})"
+          # The commits since the current canary release (the canary tag, not moved yet; none: the last 20),
+          # grouped like the changelog. Its title names it: "Saltboard canary <version> (<sha7>)".
+          previous=$(git rev-parse -q --verify "refs/tags/canary^{commit}" || true)
+          previous_title=$(gh release view canary "${repo[@]}" --json name --jq .name 2> /dev/null || true)
+          since=()
+          if [ -n "$previous_title" ]; then
+            since=(--since "${previous_title#Saltboard }")
+          fi
+          changes=$(tools/build-changes.sh "${since[@]}" "$previous" "$GITHUB_SHA")
+          cat > notes.md <<EOF2
+          **Saltboard ${VERSION}**: canary build of commit ${GITHUB_SHA::7}, $(date -u '+%Y-%m-%d %H:%M UTC').
+          Rebuilt after every change on \`main\` and replaced each time; the most likely to be broken. Nightly
+          builds are tested a little longer; stable releases: the release marked *Latest*. Build channels:
+          docs/glossary.md.
+
+          - APK SHA-256: \`${SHA256}\`
+          - Signing certificate SHA-256: \`${CERT}\` (same key as stable releases)
+
+          ${changes}
+
+          Unofficial, not affiliated with Garmin.
+          EOF2
+
+          cp "$APK" Saltboard-canary.apk
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/canary" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/canary" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/canary -f sha="$GITHUB_SHA" > /dev/null
+          fi
+          if gh release view canary "${repo[@]}" > /dev/null 2>&1; then
+            gh release upload canary Saltboard-canary.apk "${repo[@]}" --clobber
+            gh release edit canary "${repo[@]}" --prerelease --latest=false --title "$title" --notes-file notes.md
+          else
+            gh release create canary Saltboard-canary.apk "${repo[@]}" --prerelease --latest=false \
+              --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+          fi

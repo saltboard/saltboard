@@ -1,0 +1,269 @@
+# Languages and formatting
+
+Platform-neutral spec. Saltboard follows the phone's language (or the per-app language) and falls
+back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
+Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage) and Japanese.
+Every rule below is written so the next language only needs strings and the §7 checklist.
+
+## 1. Decisions
+
+| Question | Decision |
+|---|---|
+| Which language | The first entry of the phone's (or per-app) language list that the app ships; else English. Android does this for strings; [§3.1](#31-one-formatting-locale) makes numbers and dates follow the same choice. |
+| Missing strings | Fall back to English per string. A missing translation is never an error; a wrong placeholder is (§6). |
+| Per-app language | Yes: `locales_config.xml` lists the shipped languages, so Settings → Apps → Saltboard → Language works (Android 13+). No in-app language picker: the system one is enough and keeps one source of truth. |
+| Digits | **The locale's own digits** (Arabic-Indic `١٢٣` in `ar-EG`, Latin in `ar-AE` or when the user picks Latin digits in the phone's regional settings, `-u-nu-latn`). Never mixed on one screen: every number, time and date goes through one formatter that writes the locale's digits (§3.4). |
+| Chart time axes in RTL | **Mirror**: time runs right → left, older at the right, like the text. The day/week/month pagers mirror the same way (Compose does it for `HorizontalPager`), so swiping towards "earlier" and reading a chart towards "earlier" go the same direction. |
+| Numbers, units, clock times in RTL | Stay **LTR** inside the RTL line: `5:32 /km`, `7h 05m`, `13:05`, `2026`. Unit symbols are translated where the language writes them differently (`كم`, `км`, `公里`). |
+| Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
+| Text from Garmin | Codes are translated by the app from its own strings with English for unknown codes; free text (activity names, places, device models) is shown as Garmin sends it. The Personal API ignores `Accept-Language` (§8). |
+| Translations | Machine-made first, marked at the top of each file "pending review", until a native speaker reviews them. |
+
+## 2. What breaks, per language family
+
+### 2.1 Length (German, Russian, French, Polish)
+
+- German runs **+30–40 %** longer than English, single words up to 25 characters (`Herzfrequenzvariabilität`,
+  `Trainingsbelastung`); Polish and Russian +15–30 % with long inflected words (`Wakesurfingowych`).
+- Breaks: chips and connected button groups (the 7D/30D/90D/1Y/All range selector, Type/Period filter chips,
+  units and time-format toggles), stat tile labels (2 lines max), the tab bar labels, ring sub-lines inside the
+  Today rings, column headers of the laps table, the share image's metric labels.
+- Rules: never a fixed width for text; labels wrap to two lines before they ellipsize; a button group that
+  does not fit switches to a scrolling row or a menu; the ring text uses `RingTextLayout`'s auto-size and a short
+  string (translators get the `<!-- Short: it must fit inside the ring -->` comment); table headers abbreviate
+  (`Okr.`, `Dyst.`) rather than truncate. A word that does not fit breaks with hyphenation
+  (`Hyphens.Auto` on long labels; Android hyphenates German, Polish, Russian).
+
+### 2.2 Right-to-left (Arabic)
+
+- **Mirror**: layouts (start/end paddings, never left/right), back and forward arrows and chevrons
+  (`Icons.AutoMirrored.*`, already used), the trend arrow `TrendingUp`, pager direction, chart time axes and
+  their gradient/area fills, the laps diverging bars' "faster" side, list row leading/trailing slots, the
+  floating tab bar order, swipe-to-dismiss direction, the share image's text block alignment.
+- **Do not mirror**: digits and numbers, units and times (wrap mixed runs in `⁨…⁩` FSI/PDI isolates
+  so `5:32 /km` stays together), the map and the GPS route, sport scenes and illustrations (a surfer riding
+  right is not "forward"), the app icon and logo, the Garmin attribution line's order ("Data from Garmin
+  fenix 8" is one translated sentence), clockwise progress rings (a clock, like Apple's rings in Arabic), the
+  play/media icons, the check mark, up/down arrows. (The heart-rate zone bars are a list, so they do follow the
+  reading direction: Z1 at the start.)
+- Charts: Compose `Canvas` does not mirror by itself. Every chart in `core/ui/chart` maps x through
+  `PlotSpan` (built from the layout direction): time runs from the start edge (right in RTL), the value axis
+  sits at the end edge (left in RTL), goal and reference labels and the laps chart's "faster"/"slower" words
+  sit at the start edge, taps and scrubbing map back through the same span, and tooltips anchor to the
+  touched point. The stacked proportion bar and the share bar fill from the start edge. Text is drawn
+  upright and numbers in axes stay LTR. Canvas art (rings, sport scenes, map) does not use `PlotSpan`.
+- Bidi isolates: `Format` wraps every composite value — number + unit (`Measure.text`, `bpm`, `kcal`, chart
+  tooltips), compact durations, signed minutes, time windows — in FSI … PDI (`core/ui/Bidi.kt`), only when
+  the formatting locale is RTL, so English and Polish strings carry no invisible characters. Building blocks
+  (`integer`, `decimal`, `minutesSeconds`, `timeOfDay`) stay bare, so a value is isolated once.
+- RTL strings: a translation whose first strong character is Latin or a placeholder (`Garmin …`, `%1$s …`)
+  starts with `&#x200F;` (RIGHT-TO-LEFT MARK), so the paragraph still resolves right to left.
+- Text: Arabic is set in the system font (Noto Naskh/Sans Arabic): `typographyFor(locale)` switches the whole
+  type scale to `FontFamily.Default` for Arabic (and later CJK), because Roboto Flex has no Arabic glyphs and
+  mixing it with fallback glyphs looks uneven. Line height grows (tall marks): no fixed-height text
+  containers; test with `ar-XB` first (§6).
+
+### 2.3 Chinese and Japanese (CJK)
+
+- Fonts: Roboto Flex has no CJK glyphs; Android falls back per glyph to Noto Sans CJK. Mixed Latin/CJK lines
+  look uneven, so the CJK locales set the whole type scale, numbers included, in the system font
+  (`typographyFor` → `cjkTypography`; numbers keep tabular figures through `tnum`).
+- Han unification: Simplified, Traditional and Japanese share code points but draw some of them differently
+  (`骨`, `直`, `今`). Every role of the CJK type scale carries the formatting locale as its `localeList`, with the
+  Chinese script written out (`zh-TW` → `zh-Hant-TW`, `cjkTextLocale`), so the font picks the right glyph forms
+  even when the phone's first language is another one (Korean phone showing Japanese strings).
+- Line breaking: no spaces between words. Every CJK role uses `LineBreak.Strictness.Strict` (no line starts
+  with `。`, `、`, `）` or a small kana); headings and titles break `Balanced`, body text `HighQuality`, labels
+  `Simple`; Japanese headings and labels add `WordBreak.Phrase` (Android 13+: a short label never splits inside
+  a phrase). **Never** split strings on spaces in code (`split(' ')`, `substringBefore(' ')`) to shorten or
+  wrap them.
+- Shorter text (−10–30 %) but taller lines; ellipsis is `…` and works; avoid underlines and italics (CJK has no
+  italics; synthetic slant looks broken).
+- zh-Hans vs zh-Hant: separate `values-b+zh+Hans` / `values-b+zh+Hant` folders. Android picks the folder by the
+  script it infers from the region (`zh-TW`, `zh-HK`, `zh-MO` → Hant; `zh`, `zh-CN`, `zh-SG` → Hans), and
+  `AppLocale` matches shipped tags the same way (`AppLocale.scriptOf`), so strings and formats always agree.
+  `localeFilters` lists `zh` and `b+zh+Hant`: aapt2 compares scripts, so `zh` alone (implied Hans) keeps only
+  the Simplified folders and silently drops `values-b+zh+Hant` (Taiwan then sees English);
+  `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region.
+- Digits: Chinese and Japanese use Latin digits (CLDR default numbering), so numbers written inside their
+  strings (`7 小時`, `150 分`) cannot clash with formatted values; the `%1$s` digit placeholders that Arabic
+  needs (`/%1$s m`, `%1$s / week`) are kept anyway.
+- Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
+  `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
+
+### 2.4 Thai and Hindi (not shipped; for reference)
+
+Thai has no spaces between words (dictionary line breaking) and stacked vowel/tone marks above and below the
+line; Devanagari has conjunct shaping and a head line. Both need generous line height and the system font.
+The rules of 2.2 and 2.3 already cover them.
+
+### 2.5 Plurals
+
+CLDR categories differ: English one/other; Polish and Russian one/few/many/other (`1 aktywność`,
+`2 aktywności`, `5 aktywności`, `1,5 kilometra`); Arabic zero/one/two/few/many/other (`نشاط واحد`, `نشاطان`,
+`٣ أنشطة`, `١١ نشاطًا`, `١٠٠ نشاط`; one and two are written as words without the number); Chinese and
+Japanese other only. §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
+neutral "noun: x of y" form (`الأيام: ٣ من ٧`) that is right for every category.
+
+### 2.6 Numbers, dates and units per locale
+
+Decimal comma (`6,4 km` in Polish, German, French, Russian), grouping with a no-break space (`12 345`), the
+24-hour clock and the day-month order (`6 gru`, `Dec 6` in US English), week start (Monday in Poland), Arabic-
+Indic digits. All of it comes from the locale through `Format` (§3); nothing is hard-coded.
+
+### 2.7 Text on share images
+
+The share image is rendered on the phone in the app's language: title (the activity name as Garmin has it),
+the date (§3.3 skeleton, upper-cased with the locale's rules: `Format.locale()`), metric labels and the
+attribution "Data from Garmin <model>". Rules: labels get the same two-line budget as on screen; the image's
+fixed pixel size means **auto-size down to 85 %, then ellipsize** (never clip); in RTL the text block aligns to
+the right and the route map does not mirror. Every shipped language gets a share preview run (the "Share
+previews" workflow) before its translation is marked reviewed.
+
+### 2.8 Font size 200 %
+
+Android 14+ scales non-linearly up to 200 %. With +40 % German text at 200 % font, every fixed-height
+container breaks first. Rules: heights wrap content; the Today rings switch to the large-font layout
+(`LARGE_FONT_SCALE`); tiles reflow from 3 to 2 columns; nothing uses `maxLines = 1` without
+`TextOverflow.Ellipsis` and a content description that carries the full text. Narrow phones (320 dp) and the
+thresholds shared with large fonts: `android/docs/design.md` §4.1 (`core/ui/CompactLayout.kt`).
+
+## 3. Formatting
+
+### 3.1 One formatting locale
+
+`core/ui/AppLocale` returns the locale numbers and dates are written in: the first shipped language in the
+phone's list **with its region and Unicode extensions** (`pl-DE` keeps German region data, `-u-nu-latn`
+stays), or **English with the first entry's region** when no shipped language matches (`de-DE` → `en-DE`:
+English month names next to English words, but the German decimal comma). Without this rule a German phone
+would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the only accessor; code never calls
+`Locale.getDefault()` for display.
+
+### 3.2 Unit symbols and compact units
+
+`unit_symbol_*` strings (km, mi, m, ft, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
+(compact durations `7h 05m`; Polish `7h 05min`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
+(`12k`; Polish `12 tys.`) are string resources. `Format` reads them through `FormatSymbols`, which
+`MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
+`UnitSymbols`. Screens never append a unit symbol literal.
+
+### 3.3 Dates: CLDR skeletons
+
+Dates use `Format.date(value, DateSkeleton.X)`: ICU's `DateTimePatternGenerator` picks the locale's pattern for
+the skeleton (`MMMd` → `6 Dec` en-GB, `Dec 6` en-US, `6 gru` pl, `12月6日` ja; `yMMMM` → standalone
+`grudzień 2026`). Fixed patterns such as `"d MMM"` are not allowed outside `DateSkeleton`'s JVM fallback.
+Weekday and month names come from `Format.weekday` / `Format.monthName`.
+Ranges go through `Format.dateRange(start, end, skeleton)` on ICU's `DateIntervalFormat`, which writes the
+fields both ends share once, in the locale's order and with its separator: `1–7 Dec` en-GB, `Dec 1 – 7` en-US,
+`1–7 gru` pl, `12月1日～7日` ja, `12月1日至7日` zh. Used by the Week title and the Activities filter
+(`PeriodTitles.week`), the Trends header and the metric range. The caller picks a skeleton with the year
+(`yMMMd`) when the year must show. On the JVM `Format.fallbackRange` joins fixed patterns (`1 – 7 Dec`);
+`CjkResourcesTest` checks the real ICU output on Robolectric.
+
+### 3.4 Digits
+
+Numbers are formatted by `NumberFormat`/`String.format` with `Format.locale()`, and java.time formatters get the
+locale's `DecimalStyle` (java.time prints Latin digits otherwise, which would put `6 ديسمبر` next to `١٢٣`).
+`Int.toString()`/string templates of numbers are not allowed in UI text; use `Format.integer`, `Format.digits`
+or a placeholder in a string resource (Android's resource formatting also writes the locale's digits).
+
+## 4. Plurals
+
+- Every count in text is a `<plurals>` resource with **every** category the language needs (checked by
+  `StringResourcesTest`): English one/other, Polish one/few/many/other.
+- The quantity is the number the noun agrees with. Write the plural around that number, and check which
+  argument the code passes (`trends_coverage_days` agrees with the total, `%2$d`).
+- Android plurals take whole numbers only. Values with decimals (spoken units `6.4 kilometers`) use a separate
+  `_fraction` string, because many languages have a fraction form that no whole number reaches (Polish
+  `6,4 kilometra`); `Format.pluralQuantity` decides (null = has decimals).
+- Never build a plural in code (`if (n == 1)`), never pass a fixed quantity.
+- Gendered agreement (Polish `następne okrążenie` / `następny przejazd`): strings that combine a noun from
+  another string with an adjective use a colon form (`Dalej: %1$s`), and second-person text avoids gendered
+  past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
+
+## 5. Shipping a language (infrastructure)
+
+- `res/values-<lang>/strings*.xml` — the same file names as `values/`, a comment at the top "MACHINE-MADE
+  translation pending review" until a native speaker reviews it.
+- `res/xml/locales_config.xml` (`android:localeConfig`), `AppLocale.SHIPPED`, and
+  `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
+  `StringResourcesTest`). `localeFilters` also drops other languages' library strings (Compose, Material), so
+  an English screen never shows a German "Abbrechen".
+- `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit).
+
+## 6. Testing
+
+- **Pseudo-locales** in debug builds (`isPseudoLocalesEnabled`): `en-XA` (`[Ţĥîš îš ļöñĝéŕ one two]`, +30–50 %,
+  accents) finds hard-coded text (anything not bracketed) and truncation; `ar-XB` mirrors every layout with
+  English-like RTL text and finds left/right paddings and unmirrored icons. Enable: Developer options →
+  Languages → add "English (XA)" or "Arabic (XB)". Check every screen at 100 % and 200 % font.
+- **`StringResourcesTest`** (CI, JVM): translated keys exist in English and are translatable; placeholders match
+  English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
+  no duplicate or unused keys; the three shipped-language lists agree. It does **not** require complete
+  translations (fallback to English is intended).
+- **`CjkFormatTest`** (JVM): Chinese script matching, the range fallback, the CJK type scale (text locale,
+  strict line breaks, phrase breaks in Japanese), locale digits in the swim pace unit.
+- **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
+  `localeFilters`, and ICU date ranges in en, pl, ja and zh.
+- **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
+  `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
+  stub, so date skeletons use their fallback patterns there.
+- **`PlotSpanTest`**, **`ReferenceLabelsTest`**: chart x mapping, axis/label sides and tap mapping in LTR and RTL.
+- **`RtlRulesTest`** (CI, JVM): directional Material icons only from `Icons.AutoMirrored`, no absolute
+  left/right layout APIs, custom vector art not auto-mirrored, every chart file maps x through the layout
+  direction, RTL strings that start with Latin or a placeholder carry the RLM, RTL unit symbols are distinct.
+- **`RtlPreviewRenderTest`** (Robolectric, on request: the "RTL previews" workflow): renders every chart in
+  `ar-XB` next to the same chart forced LTR, saves the sheet (`app/build/share-previews/rtl/`) and fails when a
+  chart's time axis does not start at the start edge.
+- **Share previews** workflow per language before review.
+
+## 7. Checklist for a new language
+
+1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
+   machine-made comment at the top; plural forms per CLDR; placeholders unchanged; no gendered second person.
+2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
+   `StringResourcesTest.PLURAL_FORMS` if the language is new there.
+3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
+4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK use `FontFamily.Default` for text (§2.2, §2.3).
+5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).
+6. RTL only: charts mirror their x axis, mixed numeric runs are isolated, `ar-XB` pass on every screen.
+7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Week, Month, metric
+   detail, Activities (filters), activity detail (stats, laps, charts, zones), Share (all formats), Settings,
+   Login; share previews.
+8. A native-speaker review as a `needs owner check` issue with the build number; remove "pending review" after it.
+
+## 8. Text from Garmin
+
+Every value the UI shows from the Personal API, and how it is shown:
+
+| Value | Kind | Shown as |
+|---|---|---|
+| `activityType.typeKey` (`wakesurfing`, `lap_swimming`, `wakeboarding_v2`) | code | `act_type_*` string (44 known types, version suffix ignored); an unknown code as English words (`ice_skating` → "Ice skating"); the activity list and Today rows use it when an activity has no name  |
+| Activity group (from `typeKey`) | code | `trends_group_*` |
+| `activityName` | free text | as is (Garmin names it in the Garmin Connect account's language; the user can rename it) |
+| `locationName` | free text | as is (share image, activity header) |
+| Device model (FIT product id → `GarminProducts`, build-time table; off = plain "Garmin") | proper name | as is ("fenix 8 Solar") inside the translated "Data from Garmin %1$s" |
+| `metadataDTO.manufacturer` | code | only decides "Data via Garmin Connect" (never shown) |
+| Sleep `sleepScores.overall.qualifierKey` (EXCELLENT/GOOD/FAIR/POOR) | code | `today_sleep_*` / `metric_sleep_*`; unknown → hidden |
+| HRV `hrvSummary.status` (BALANCED/UNBALANCED/LOW/POOR) | code | `hrv_*`; unknown or NONE → "Building baseline" |
+| Sleep need `feedback`, `sleepHistoryAdjustment`, `hrvAdjustment`, `napAdjustment`, `trainingFeedback` (INCREASED/DECREASED/…) | code | `metric_sleep_need_*` notes; unknown → no note |
+| `sleepAlignment.status` | code | `sleep_coach_timing_*`; unknown → hidden |
+| Body Battery event `eventType` (SLEEP/RECOVERY/ACTIVITY/NAP) | code | `metric_event_*`; unknown → "Event" |
+| Stress level | number | Saltboard's own band words (`trends_stress_*`) from Garmin's published ranges |
+| HR zones `sport`/`trainingMethod` | code | not shown |
+| FIT workout `stepName` | free text (the user's workout) | as is; empty → `act_step_*` role word |
+| Not used on screen: `trainingEffectLabel`, `aerobicTrainingEffectMessage`, `sleepScoreFeedback`, `sleepScoreInsight`, `feedbackPhrase`, `bodyBatteryValueDescriptorKey`, `stressQualifier` | codes | If a screen ever shows one, it maps it to strings with an English fallback like the rows above; never the raw key |
+
+**`Accept-Language`**: a probe of the Personal API fetched the activity list, an activity, daily summary, sleep (one night and a range), HRV, Body Battery,
+stress, VO2max, fitness age, wellness activities and HR zones with `en-US`, `pl-PL`, `de-DE`, `ja-JP` and
+`ar-AE`: no response carries `Content-Language` and **no string field changes** with the language. Every text
+field is a code or free text, so the app sends no `Accept-Language` and translates the codes itself. Check again when
+Garmin updates the Personal API.
+
+## 9. Known limitations
+
+- Literal digits in longer prose (`0–100`, `7 or more hours`, `25 m`, `1 year`) are still written in each
+  translation; on an Arabic-Indic phone they show Latin digits inside Arabic text. Short labels
+  (goal lines, units, share formats, 12/24-hour, axis labels) already take the locale's digits.
+- The Open-source licences screen keeps licence names and component descriptions in English (legal text, as
+  the licences themselves).

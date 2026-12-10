@@ -1,0 +1,181 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.activities
+
+import io.github.saltboard.R
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.activityTypeNameRes
+import io.github.saltboard.core.ui.humanizedTypeKey
+import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.data.activities.IndexedActivity
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ActivityFacetsTest {
+    private val today = LocalDate.parse("2026-12-03")
+    private var nextId = 1L
+
+    private fun entries(
+        type: String,
+        dates: List<String>,
+        durationS: Double = 3600.0,
+        distanceM: Double? = 1000.0,
+    ) = dates.map { IndexedActivity(nextId++, type, it, durationS, distanceM) }
+
+    // His history: lots of walks, summer wakesurf, a few runs, one pool swim, one hike; nothing else.
+    private val history =
+        entries("walking", List(6) { "2026-11-0${it + 1}" } + List(4) { "2025-03-1$it" }) +
+            entries(
+                "wakesurfing",
+                listOf("2025-07-01", "2025-07-05", "2025-08-01", "2024-07-20"),
+                distanceM = null,
+            ) +
+            entries("running", listOf("2026-10-01", "2024-05-05", "2024-05-06")) +
+            entries("lap_swimming", listOf("2026-11-20"), distanceM = 1500.0) +
+            entries("hiking", listOf("2023-09-09"))
+
+    @Test
+    fun typesComeFromHistoryOnlySortedByCountWithRareUnderMore() {
+        val facets = buildFacets(history, complete = true, filter = ActivityFilter(), today = today)
+        assertEquals(
+            listOf("walking" to 10, "wakesurfing" to 4, "running" to 3),
+            facets.types.map {
+                it.type to
+                    it.count
+            },
+        )
+        assertEquals(setOf("lap_swimming", "hiking"), facets.moreTypes.map { it.type }.toSet())
+        assertTrue(facets.moreTypes.all { it.count < RARE_BELOW })
+    }
+
+    @Test
+    fun groupsOnlyWhenTheyBundleSeveralOfHisTypes() {
+        val facets = buildFacets(history, complete = true, filter = ActivityFilter(), today = today)
+        // Walk and hike holds walking + hiking; Run, Swim and Water sports hold one type each.
+        assertEquals(listOf(GroupOption(ActivityGroup.Walk, 11)), facets.groups)
+        // A group from Week/Month stays offered even if it holds one type.
+        val fromWeek =
+            buildFacets(history, true, ActivityFilter(groups = setOf(ActivityGroup.Run)), today)
+        assertEquals(
+            listOf(ActivityGroup.Walk, ActivityGroup.Run),
+            fromWeek.groups.map {
+                it.group
+            },
+        )
+    }
+
+    @Test
+    fun periodCountsHideTypesWithNoActivityInIt() {
+        val filter = ActivityFilter(period = ActivityPeriod.ThisYear)
+        val facets = buildFacets(history, complete = true, filter = filter, today = today)
+        assertEquals(listOf("walking" to 6), facets.types.map { it.type to it.count })
+        assertEquals(setOf("running", "lap_swimming"), facets.moreTypes.map { it.type }.toSet())
+        // A selected type stays visible (to deselect it), even with nothing in the period.
+        val selected = buildFacets(history, true, filter.toggleType("wakesurfing"), today)
+        assertTrue(selected.types.any { it.type == "wakesurfing" && it.count == 0 })
+    }
+
+    @Test
+    fun yearsAreHisYearsWithCountsForTheSelectedTypes() {
+        val all = buildFacets(history, complete = true, filter = ActivityFilter(), today = today)
+        assertEquals(
+            listOf(2026 to 8, 2025 to 7, 2024 to 3, 2023 to 1),
+            all.years.map {
+                it.year to
+                    it.count
+            },
+        )
+        val surf = buildFacets(history, true, ActivityFilter(types = setOf("wakesurfing")), today)
+        assertEquals(listOf(2025 to 3, 2024 to 1), surf.years.map { it.year to it.count })
+    }
+
+    @Test
+    fun summaryOfTheFilteredSet() {
+        val filter =
+            ActivityFilter(groups = setOf(ActivityGroup.Walk), period = ActivityPeriod.Year(2025))
+        val summary = buildFacets(
+            history,
+            complete = true,
+            filter = filter,
+            today = today,
+        ).summary!!
+        assertEquals(4, summary.count)
+        assertEquals(4 * 3600.0, summary.durationS, 0.0)
+        assertEquals(4000.0, summary.distanceM!!, 0.0)
+        // No distance at all (wakesurf without GPS distance) -> no distance part.
+        val surf = buildFacets(
+            history,
+            true,
+            ActivityFilter(types = setOf("wakesurfing")),
+            today,
+        ).summary!!
+        assertNull(surf.distanceM)
+        assertTrue(surf.allInWater)
+        // Wakesurf GPS distance is noise: left out even when the index has one
+        // (ux-activity-summaries.md 3).
+        val surfWithGps = listOf(
+            IndexedActivity(100, "wakesurfing", "2026-11-02", 600.0, 1500.0, activeKcal = 80.0),
+            IndexedActivity(101, "running", "2026-11-02", 1800.0, 5000.0, activeKcal = 300.0),
+        )
+        val mixed = buildFacets(surfWithGps, true, ActivityFilter(), today).summary!!
+        assertEquals(5000.0, mixed.distanceM!!, 0.0)
+        assertEquals(600.0, mixed.waterS, 0.0)
+        assertEquals(380.0, mixed.activeKcal!!, 0.0)
+        // While the index is still being built the totals would be wrong: no summary.
+        assertNull(buildFacets(history, complete = false, filter = filter, today = today).summary)
+    }
+
+    @Test
+    fun requestRangeNarrowsToTheOldestMatchingActivity() {
+        val surf = ActivityFilter(types = setOf("wakesurfing"))
+        assertEquals(
+            RequestRange.Range(DateRange(LocalDate.parse("2024-07-20"), today.plusDays(1))),
+            requestRange(surf, history, complete = true, today = today),
+        )
+        val surf2025 = surf.withPeriod(ActivityPeriod.Year(2025))
+        assertEquals(
+            RequestRange.Range(
+                DateRange(LocalDate.parse("2025-07-01"), LocalDate.parse("2025-12-31")),
+            ),
+            requestRange(surf2025, history, complete = true, today = today),
+        )
+        // Nothing matches: no request at all.
+        assertEquals(
+            RequestRange.None,
+            requestRange(surf.withPeriod(ActivityPeriod.ThisYear), history, true, today),
+        )
+        // No types, or an incomplete index: the period range as it is.
+        assertEquals(RequestRange.Range(null), requestRange(ActivityFilter(), history, true, today))
+        assertEquals(
+            RequestRange.Range(null),
+            requestRange(surf, history, complete = false, today = today),
+        )
+        // The oldest walk is the oldest activity of all: no narrowing needed.
+        assertEquals(
+            RequestRange.Range(null),
+            requestRange(ActivityFilter(types = setOf("hiking", "walking")), history, true, today),
+        )
+    }
+
+    @Test
+    fun typeNamesComeFromStringResourcesWithAnEnglishFallback() {
+        assertEquals(R.string.act_type_wakesurfing, activityTypeNameRes("wakesurfing"))
+        assertEquals(R.string.act_type_lap_swimming, activityTypeNameRes("LAP_SWIMMING"))
+        // Garmin's version suffixes do not hide a known type.
+        assertEquals(R.string.act_type_wakeboarding, activityTypeNameRes("wakeboarding_v2"))
+        assertEquals(
+            R.string.act_type_resort_skiing_snowboarding,
+            activityTypeNameRes("resort_skiing_snowboarding_ws"),
+        )
+        assertEquals(R.string.act_type_padel, activityTypeNameRes("paddelball"))
+        // An unknown code is written as English words, never shown raw.
+        assertNull(activityTypeNameRes("ice_skating"))
+        assertEquals("Ice skating", humanizedTypeKey("ice_skating"))
+        assertEquals("Ice skating", humanizedTypeKey("ice_skating_v2"))
+        assertNull(humanizedTypeKey(""))
+    }
+}

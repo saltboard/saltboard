@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Nightly
+
+# Once a night (23:00 UTC) and on demand: a signed release APK published as a new pre-release
+# "<build>.nightly.<YYYYMMDD>" (tag nightly/<version>, UTC date; another one on the same day
+# via "Run workflow" gets ".2", then ".3"…). Every nightly is kept as history. The moving pre-release
+# "nightly-latest" (tag nightly-latest; not "nightly": git cannot have a tag "nightly" next to "nightly/…")
+# has the asset Saltboard-nightly.apk, always the latest nightly ("latest nightly" link in README).
+# No build when main's HEAD is the commit of the latest nightly/* pre-release (nothing changed), unless
+# "force" is set. The version comes from tools/next-version.sh --build (0.1.0-beta.1.nightly.20261207 after
+# v0.1.0-beta.1, 1.1.0-nightly.20261207 before a 1.1.0), so a nightly sorts between the last and the next release.
+# Signed with the same key as stable releases (environment "release"):
+# android/docs/release-signing.md. Build channels: docs/adr/0012-build-channels.md, docs/glossary.md.
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if main has not changed since the latest nightly
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  check:
+    # Repositories of the saltboard organisation only (forks do not publish nightlies); only main is built.
+    # Skipped until release signing is set up (the public variable SIGNING_CERT_SHA256 marks it):
+    # android/docs/release-signing.md.
+    if: >-
+      github.repository_owner == 'saltboard' && github.ref == 'refs/heads/main'
+      && vars.SIGNING_CERT_SHA256 != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      version: ${{ steps.check.outputs.version }}
+      sha: ${{ steps.check.outputs.sha }}
+      previous: ${{ steps.check.outputs.previous }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the v* tags for the next version, the nightly/* tags for the skip check
+          persist-credentials: false
+
+      - name: Changed since the latest nightly?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          head=$(git rev-parse HEAD)
+          last=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("nightly/"))] | sort_by(.createdAt) | last | .tagName // ""')
+          last_sha=""
+          if [ -n "$last" ]; then
+            last_sha=$(git rev-parse -q --verify "refs/tags/${last}^{commit}" || true)
+          fi
+          echo "HEAD ${head}; latest nightly ${last:-none} at ${last_sha:-none}"
+          if [ "$head" = "$last_sha" ] && [ "$FORCE" != "true" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "No change on main since ${last}: no nightly this time." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # …nightly.<UTC date>, then .2, .3… for further builds on the same day.
+          base=$(tools/next-version.sh --build "nightly.$(date -u +%Y%m%d)")
+          version="$base"
+          n=2
+          while git rev-parse -q --verify "refs/tags/nightly/${version}" > /dev/null; do
+            version="${base}.${n}"
+            n=$((n + 1))
+          done
+          {
+            echo "build=true"
+            echo "version=${version}"
+            echo "sha=${head}"
+            echo "previous=${last}"
+          } >> "$GITHUB_OUTPUT"
+
+  nightly:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: write # create the pre-releases and move the nightly-latest tag
+    steps:
+      # The commit the check job saw, even if main moved in between.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          fetch-depth: 0 # versionCode = number of commits; the nightly/* tags for the list of changes
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          # Jobs in the "release" environment hold the signing key: they only read the Gradle cache, never
+          # write it, so nothing from them can reach later runs (fork pull requests included).
+          cache-read-only: true
+
+      - uses: ./.github/actions/signed-apk
+        id: apk
+        with:
+          version-name: ${{ needs.check.outputs.version }}
+          keystore-base64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          key-alias: ${{ secrets.SIGNING_KEY_ALIAS }}
+          key-password: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          cert-sha256: ${{ vars.SIGNING_CERT_SHA256 }}
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+          PREVIOUS: ${{ needs.check.outputs.previous }}
+          APK: ${{ steps.apk.outputs.apk }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          CERT: ${{ steps.apk.outputs.cert }}
+        run: |
+          repo=(--repo "$GITHUB_REPOSITORY")
+          # The commits since the previous nightly (none yet: the last 20), grouped like the changelog.
+          changes=$(tools/build-changes.sh --since "nightly ${PREVIOUS#nightly/}" "$PREVIOUS" "$SHA")
+          cat > notes.md <<EOF2
+          **Saltboard ${VERSION}**: nightly build of commit ${SHA::7}, $(date -u '+%Y-%m-%d %H:%M UTC').
+          Built once a night from \`main\` when it changed; it may be broken. Stable releases: the release
+          marked *Latest*. Build channels: docs/glossary.md.
+
+          - APK SHA-256: \`${SHA256}\`
+          - Signing certificate SHA-256: \`${CERT}\` (same key as stable releases)
+
+          ${changes}
+
+          Unofficial, not affiliated with Garmin.
+          EOF2
+
+          # 1. The versioned pre-release (kept as history).
+          gh release create "nightly/${VERSION}" "$APK" "${repo[@]}" --prerelease --latest=false \
+            --target "$SHA" --title "Saltboard ${VERSION}" --notes-file notes.md
+
+          # 2. The moving "nightly-latest" pointer: tag and pre-release with a fixed asset name.
+          cp "$APK" Saltboard-nightly.apk
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly-latest" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly-latest" -f sha="$SHA" -F force=true > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/nightly-latest -f sha="$SHA" > /dev/null
+          fi
+          if gh release view nightly-latest "${repo[@]}" > /dev/null 2>&1; then
+            gh release upload nightly-latest Saltboard-nightly.apk "${repo[@]}" --clobber
+            gh release edit nightly-latest "${repo[@]}" --prerelease --latest=false \
+              --title "Saltboard nightly (latest: ${VERSION})" --notes-file notes.md
+          else
+            gh release create nightly-latest Saltboard-nightly.apk "${repo[@]}" --prerelease --latest=false \
+              --title "Saltboard nightly (latest: ${VERSION})" --notes-file notes.md
+          fi

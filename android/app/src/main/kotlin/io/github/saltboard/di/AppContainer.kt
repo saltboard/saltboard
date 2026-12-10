@@ -1,0 +1,214 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.di
+
+import android.content.Context
+import io.github.saltboard.BuildConfig
+import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.core.ui.map.clearMapTileCache
+import io.github.saltboard.data.activities.ActivityIndexStore
+import io.github.saltboard.data.auth.CredentialStore
+import io.github.saltboard.data.auth.DataStoreCredentialStore
+import io.github.saltboard.data.auth.HttpTokenExchanger
+import io.github.saltboard.data.auth.LocalDataWiper
+import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.data.auth.TokenManager
+import io.github.saltboard.data.cache.CacheJanitor
+import io.github.saltboard.data.cache.DiskResponseCache
+import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.cache.TwoLevelResponseCache
+import io.github.saltboard.data.fit.ActivityRunsStore
+import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.data.prefetch.AndroidPrefetchConditions
+import io.github.saltboard.data.prefetch.PrefetchConditions
+import io.github.saltboard.data.prefetch.PrefetchGate
+import io.github.saltboard.data.prefetch.Prefetcher
+import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
+import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.prefs.ShareOptionsStore
+import io.github.saltboard.data.repository.DefaultGarminRepository
+import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.update.DataStoreUpdateStore
+import io.github.saltboard.data.update.OkHttpUpdateHttp
+import io.github.saltboard.data.update.UpdateChecker
+import io.github.saltboard.feature.share.ShareFiles
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
+
+/**
+ * Manual dependency injection: one instance per process, created in [io.github.saltboard.SaltboardApplication].
+ * ViewModels get their dependencies from here via `saltboardViewModel { container -> ... }`.
+ * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
+ */
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    /** Lives as long as the process (session state, cache maintenance). */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val preferences: AppPreferences by lazy { AppPreferences(appContext) }
+
+    val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
+
+    /** The app's User-Agent: name and version only, no device or user detail (PRIVACY.md). */
+    private val userAgent = "Saltboard-Android/${BuildConfig.VERSION_NAME}"
+
+    private val baseHttpClient by lazy {
+        HttpClients.base(
+            userAgent = userAgent,
+            debugLogging = BuildConfig.DEBUG,
+        )
+    }
+
+    val tokenManager: TokenManager by lazy {
+        TokenManager(credentials, HttpTokenExchanger(baseHttpClient))
+    }
+
+    /**
+     * Raw responses on disk; also holds the activity index and the parsed FIT extras (subfolder).
+     */
+    private val cacheDir = File(appContext.filesDir, "garmin-cache")
+
+    /**
+     * Ends the session on sign-out: every cache and store write goes through it, so work that started
+     * before the sign-out writes nothing afterwards ([SessionFence]).
+     */
+    private val sessionFence = SessionFence()
+
+    private val diskCache by lazy { DiskResponseCache(cacheDir) }
+
+    private val cache: ResponseCache by lazy {
+        TwoLevelResponseCache(MemoryResponseCache(), diskCache, sessionFence)
+    }
+
+    private val syncStatus by lazy { SyncStatusTracker() }
+
+    private val executor: GarminApiExecutor by lazy {
+        GarminApiExecutor(
+            tokenManager,
+            cache,
+            sessionFence,
+            status = syncStatus,
+            // Every lost login goes to the session once (it signs out and Login explains why).
+            onAuthFailure = { session.reportAuthFailure(it) },
+        )
+    }
+
+    private val defaultRepository: DefaultGarminRepository by lazy {
+        val api = HttpClients.retrofit(HttpClients.api(baseHttpClient, tokenManager))
+        DefaultGarminRepository(api, executor, cache, statusTracker = syncStatus)
+    }
+
+    val repository: GarminRepository get() = defaultRepository
+
+    /** Parsed runs, laps and device of each opened activity's FIT file (inside [cacheDir]). */
+    private val fitExtrasDir: File get() = File(cacheDir, "fit-runs")
+
+    /** The FIT extras of opened activities (Activity detail and Share). */
+    val activityRuns: ActivityRunsStore by lazy {
+        ActivityRunsStore(repository, fitExtrasDir, sessionFence)
+    }
+
+    /** The local type/year index of all activities (Activities tab and its filtered lists). */
+    val activityIndex: ActivityIndexStore by lazy {
+        ActivityIndexStore(repository, File(cacheDir, "activity-index.json"), sessionFence)
+    }
+
+    /** The Share screen's choices per sport. */
+    val shareOptions: ShareOptionsStore by lazy { ShareOptionsStore(appContext, sessionFence) }
+
+    /**
+     * Bounded cache size policy (architecture.md section 3, "Cache pruning"): leftover range
+     * responses, the size budgets and abandoned temp files, and the share images. Run once per app
+     * start.
+     */
+    val cacheJanitor: CacheJanitor by lazy {
+        CacheJanitor(
+            cache = cache,
+            responses = diskCache,
+            fitExtrasDir = fitExtrasDir,
+            leftoverKeys = { defaultRepository.leftoverKeys() },
+            // Share images are handed over once; never keep them (docs/ux-activity-extras.md 3.4).
+            emptyDirs = listOf(ShareFiles.directory(appContext.cacheDir)),
+        )
+    }
+
+    /**
+     * Prefetch around what the user looks at (android/docs/architecture.md section 10): one low-priority request
+     * at a time on IO, gated by the executor's foreground requests and 429 cooldown.
+     */
+    val prefetcher: Prefetcher by lazy {
+        val gate = object : PrefetchGate {
+            override val foregroundInFlight get() = executor.foregroundInFlight
+
+            override fun isCoolingDown() = executor.isCoolingDown()
+        }
+        Prefetcher(
+            target = RepositoryPrefetchTarget(repository, snapshotWindow = {
+                snapshotWindow.value
+            }),
+            gate = gate,
+            conditions = prefetchConditions,
+            scope = appScope,
+            dispatcher = Dispatchers.IO.limitedParallelism(1),
+        )
+    }
+
+    /** Network, battery and thermal state for prefetch and the Snapshot back-fill. */
+    val prefetchConditions: PrefetchConditions by lazy { AndroidPrefetchConditions(appContext) }
+
+    /** The Snapshot tab's remembered window, kept current for prefetch (its first-paint set). */
+    private val snapshotWindow: StateFlow<SnapshotWindow> by lazy {
+        preferences.snapshotWindow.stateIn(appScope, SharingStarted.Eagerly, SnapshotWindow.MONTHS)
+    }
+
+    /**
+     * Force update and optional update check (ADR 0011, 0012; both off in dev builds): GitHub
+     * only, its own client without the Garmin interceptors, its own DataStore file (kept on
+     * sign-out: no personal data).
+     */
+    val updates: UpdateChecker by lazy {
+        UpdateChecker(
+            store = DataStoreUpdateStore(appContext),
+            http = OkHttpUpdateHttp(OkHttpUpdateHttp.client(userAgent)),
+            installedVersion = BuildConfig.VERSION_NAME,
+            channel = BuildConfig.UPDATE_CHANNEL,
+            scope = appScope,
+            devBuild = BuildConfig.DEV_BUILD,
+        )
+    }
+
+    /**
+     * Every place that holds the signed-in user's data on the device; sign-out empties each one. A new
+     * on-disk store adds its wiper here.
+     */
+    private val localDataWipers: List<LocalDataWiper> by lazy {
+        listOf(
+            // Raw responses, memory and disk (the whole cache folder).
+            LocalDataWiper { cache.clear() },
+            activityIndex,
+            activityRuns,
+            // Share images.
+            LocalDataWiper {
+                withContext(Dispatchers.IO) { ShareFiles.clean(appContext.cacheDir) }
+            },
+            LocalDataWiper { clearMapTileCache(appContext) },
+            shareOptions,
+        )
+    }
+
+    val session: SessionManager by lazy {
+        SessionManager(credentials, tokenManager, appScope, sessionFence, localDataWipers)
+    }
+}

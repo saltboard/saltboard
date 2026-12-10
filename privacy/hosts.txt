@@ -1,0 +1,9 @@
+# Hosts the APP itself connects to (network requests made by Saltboard). Every entry must be described in
+# PRIVACY.md ("Network connections"): why, and what the host learns about the user. Adding a host needs a
+# privacy review (security-audit skill, section 2.9) and the owner's approval.
+personal.connectapi.garmin.com
+tiles.openfreemap.org
+# Force update (always on, at most once a day): app-versions.json from the public repo (ADR 0011).
+raw.githubusercontent.com
+# Optional update check (Settings → Updates, Off by default): GitHub Releases API (ADR 0011).
+api.github.com

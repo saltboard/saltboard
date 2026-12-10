@@ -1,0 +1,287 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.FitnessAgeTile
+import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Tile
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
+import io.github.saltboard.core.ui.DateSkeleton
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.vibe.MetricGlyph
+import io.github.saltboard.core.ui.vibe.MetricIcon
+import java.time.LocalDate
+import kotlin.math.abs
+
+/**
+ * The shared "Fitness" card of Today (below the fold), Week and Month (docs/ux-fitness-metrics.md section 2.1):
+ * Garmin's VO2max and fitness age as two tiles, each its own clickable that opens its detail. A missing tile
+ * leaves the other the full width; callers hide the card when [FitnessCardModel.isEmpty].
+ *
+ * @param changeText the VO2max change line for a non-stale tile: "↑ 1.7 in 90 days" on Today, or the
+ *   period comparison on Week/Month; see [fitnessChangeText].
+ * @param onOpenVo2Max / [onOpenFitnessAge] open the details; null = the tile is not tappable.
+ */
+@Composable
+fun FitnessCard(
+    model: FitnessCardModel,
+    changeText: @Composable (Change) -> String,
+    modifier: Modifier = Modifier,
+    onOpenVo2Max: (() -> Unit)? = null,
+    onOpenFitnessAge: (() -> Unit)? = null,
+) {
+    SaltboardCard(modifier = modifier) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            Row(
+                Modifier.semantics(mergeDescendants = true) { heading() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.TrendingUp,
+                    contentDescription = null,
+                    tint = SaltboardTheme.colors.seriesSteps,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    stringResource(R.string.fitness_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.fitness_card_subtitle),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                model.vo2?.let { Vo2TileContent(it, changeText, onOpenVo2Max, Modifier.weight(1f)) }
+                model.fitnessAge?.let {
+                    FitnessAgeTileContent(it, onOpenFitnessAge, Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Vo2TileContent(
+    tile: Vo2Tile,
+    changeText: @Composable (Change) -> String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val change = tile.change
+    val changeLine = change?.let { changeText(it) }
+    val updated = tile.estimate.let { e ->
+        val day = shortDay(e.date)
+        when (e.sport) {
+            Vo2Sport.Running -> stringResource(
+                R.string.fitness_updated,
+                day,
+                stringResource(R.string.fitness_sport_run),
+            )
+
+            Vo2Sport.Cycling -> stringResource(
+                R.string.fitness_updated,
+                day,
+                stringResource(R.string.fitness_sport_ride),
+            )
+        }
+    }
+    val stale = stringResource(R.string.fitness_stale, tile.ageDays)
+    val description = stringResource(
+        R.string.fitness_vo2_a11y,
+        Format.integer(tile.estimate.rounded),
+        listOfNotNull(
+            changeLine.takeIf {
+                !tile.stale
+            },
+            if (tile.stale) stale else updated,
+        ).joinToString(". "),
+    )
+    FitnessTile(
+        label = stringResource(R.string.fitness_vo2max),
+        glyph = MetricGlyph.Vo2Max,
+        description = description,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        val style = MaterialTheme.typography.headlineMedium.metricNumber()
+        AutoSizeNumber(
+            numberWithUnit(
+                Format.integer(tile.estimate.rounded),
+                stringResource(R.string.unit_vo2max),
+                style,
+                unitStyle = MaterialTheme.typography.labelLarge,
+            ),
+            style = style.copy(
+                color = if (tile.stale) muted else MaterialTheme.colorScheme.onSurface,
+            ),
+        )
+        if (tile.stale) {
+            TileLine(stale)
+        } else {
+            if (change != null && changeLine != null) FitnessChangeLine(change, changeLine)
+            TileLine(updated, small = true)
+        }
+    }
+}
+
+@Composable
+private fun FitnessAgeTileContent(
+    tile: FitnessAgeTile,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val lines = listOfNotNull(
+        tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
+        tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
+    )
+    FitnessTile(
+        label = stringResource(R.string.fitness_age),
+        glyph = MetricGlyph.FitnessAge,
+        description = stringResource(R.string.fitness_age_a11y, tile.age, lines.joinToString(". ")),
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        val style = MaterialTheme.typography.headlineMedium.metricNumber()
+        AutoSizeNumber(
+            numberWithUnit(
+                tile.age.toString(),
+                stringResource(R.string.fitness_unit_years),
+                style,
+                unitStyle = MaterialTheme.typography.labelLarge,
+            ),
+            style = style,
+        )
+        // No colour: the comparison with the actual age is a fact, not a grade (ux-fitness-metrics.md 2.1).
+        lines.forEachIndexed { i, line -> TileLine(line, small = i > 0) }
+    }
+}
+
+@Composable
+private fun FitnessTile(
+    label: String,
+    glyph: MetricGlyph,
+    description: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
+            .heightIn(min = 48.dp)
+            .padding(SaltboardSpacing.s)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        ) {
+            // The metric icon (design.md 10.1), decorative next to the label.
+            MetricIcon(glyph, size = 18.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (onClick != null) TrendChevron(16.dp)
+        }
+        content()
+    }
+}
+
+@Composable
+private fun TileLine(text: String, small: Boolean = false) {
+    Text(
+        text,
+        style = if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * A fitness change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral grey);
+ * the text always carries the number and the period, so colour is never the only cue.
+ */
+@Composable
+fun FitnessChangeLine(change: Change, text: String, modifier: Modifier = Modifier) {
+    val color = when (change.tone) {
+        Tone.Good -> SaltboardTheme.colors.trendGood
+        Tone.Attention -> SaltboardTheme.colors.trendWarn
+        Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val direction = when (change.direction) {
+        Direction.Up -> ChangeDirection.Up
+        Direction.Down -> ChangeDirection.Down
+        Direction.Same -> ChangeDirection.Same
+    }
+    ChangeIndicator(direction, text, color, modifier)
+}
+
+/**
+ * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the arrow is drawn by
+ * [FitnessChangeLine]).
+ */
+@Composable
+fun fitnessChangeText(change: Change, range: DetailRange): String {
+    val period = stringResource(
+        when (range) {
+            DetailRange.D7, DetailRange.D30 -> R.string.fitness_period_30d
+            DetailRange.D90 -> R.string.fitness_period_90d
+            DetailRange.Y1 -> R.string.fitness_period_1y
+            DetailRange.All -> R.string.fitness_period_all
+        },
+    )
+    return if (change.direction == Direction.Same) {
+        stringResource(R.string.fitness_change_same, period)
+    } else {
+        stringResource(R.string.fitness_change, Format.decimal(abs(change.delta)), period)
+    }
+}
+
+/** `26 Nov`: the short day of an estimate. */
+private fun shortDay(date: LocalDate): String = Format.date(date, DateSkeleton.DAY_MONTH)

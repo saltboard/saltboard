@@ -1,0 +1,32 @@
+[
+ {
+  "calendarDate": "2031-02-12",
+  "values": {
+   "highStressDuration": 13500,
+   "lowStressDuration": 14340,
+   "mediumStressDuration": 21720,
+   "overallStressLevel": 28,
+   "restStressDuration": 6180
+  }
+ },
+ {
+  "calendarDate": "2031-02-13",
+  "values": {
+   "highStressDuration": 14220,
+   "lowStressDuration": 18480,
+   "mediumStressDuration": 16620,
+   "overallStressLevel": 36,
+   "restStressDuration": 720
+  }
+ },
+ {
+  "calendarDate": "2031-02-14",
+  "values": {
+   "highStressDuration": 18660,
+   "lowStressDuration": 9780,
+   "mediumStressDuration": 5760,
+   "overallStressLevel": 35,
+   "restStressDuration": 16680
+  }
+ }
+]

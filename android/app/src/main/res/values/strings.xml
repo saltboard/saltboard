@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- All user-facing text of Saltboard, in English (the fallback for every language). Translations live in
+     values-<lang>/ with the same file names; rules and checklist: docs/ux-i18n.md. -->
+<resources>
+    <!-- Launcher label and the in-app wordmark (Login, share image). -->
+    <string name="app_name" translatable="false">Saltboard</string>
+    <string name="app_wordmark" translatable="false">Saltboard</string>
+    <!-- Build-channel badge labels (ChannelBadge): channel names, not translated. -->
+    <string name="channel_beta" translatable="false">BETA</string>
+    <string name="channel_nightly" translatable="false">NIGHTLY</string>
+    <string name="channel_canary" translatable="false">CANARY</string>
+    <string name="channel_dev" translatable="false">DEV</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_week">Week</string>
+    <string name="nav_month">Month</string>
+    <string name="nav_activities">Activities</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Errors -->
+    <string name="error_offline">Offline · showing saved data</string>
+    <string name="error_offline_no_data">You\'re offline. Connect to the internet and try again.</string>
+    <string name="error_rate_limited">Garmin is busy. Try again in a minute.</string>
+    <string name="error_key_rejected">Your key was rejected or expired</string>
+    <string name="error_not_available">Not available for this account</string>
+    <string name="error_unexpected_response">Garmin sent data Saltboard doesn\'t understand yet</string>
+    <string name="error_refresh_failed">Couldn\'t refresh</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Your Garmin data, beautifully.</string>
+    <string name="login_key_label">Personal API key</string>
+    <string name="login_paste">Paste</string>
+    <string name="login_show_key">Show key</string>
+    <string name="login_hide_key">Hide key</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_create_key">Create a key</string>
+    <string name="login_note">The key stays on this phone. Keys expire after the period you chose when creating them (up to one year).</string>
+    <string name="login_error_empty">Paste your Personal API key</string>
+    <string name="login_error_rejected">Garmin rejected this key. Check it or create a new one.</string>
+    <string name="login_error_other">Couldn\'t sign in. Try again.</string>
+    <string name="login_error_session_expired">Your key was rejected or expired. Sign in again.</string>
+
+    <!-- Today -->
+
+    <!-- Week / Month -->
+
+    <!-- Activities -->
+    <string name="activities_empty">No activities yet. Time to catch a wave?</string>
+    <string name="activity_title">Activity</string>
+
+    <!-- Metric labels -->
+    <string name="metric_steps">Steps</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_intensity_minutes">Intensity minutes</string>
+    <string name="metric_active_kcal">Active calories</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stress</string>
+    <string name="metric_resting_hr">Resting heart rate</string>
+    <string name="metric_sleep_score">Sleep score</string>
+
+    <!-- Units (shared by all screens) -->
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">m</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <!-- Garmin HRV status -->
+    <string name="hrv_balanced">Balanced</string>
+    <string name="hrv_unbalanced">Unbalanced</string>
+    <string name="hrv_low">Low</string>
+    <string name="hrv_poor">Poor</string>
+    <string name="hrv_building">Building baseline</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_key">API key</string>
+    <string name="settings_key_note">Personal API keys expire after the period you chose when creating them (up to one year). Create a new one before yours expires.</string>
+    <string name="settings_replace_key">Replace key</string>
+    <string name="settings_replace_key_hint">Removes the current key and opens sign-in</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_dynamic_color">Use wallpaper colors</string>
+    <string name="settings_floating_bar">Floating bar (experimental)</string>
+    <string name="settings_floating_bar_hint">A translucent, blurred navigation bar that floats above the content. Frosted instead of blurred while Battery Saver or reduced transparency is on.</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">Beta version</string>
+    <string name="channel_nightly_description">Nightly build</string>
+    <string name="channel_canary_description">Canary build</string>
+    <string name="channel_dev_description">Development build</string>
+    <string name="settings_build">Built %1$s · %2$s</string>
+    <string name="settings_releases">Releases on GitHub</string>
+    <string name="settings_made_by">Made by %1$s</string>
+    <string name="settings_contributors">Contributors</string>
+    <string name="settings_contact">Contact &amp; feedback</string>
+    <string name="settings_email">Email the maintainer</string>
+    <string name="settings_clear_cache">Clear saved data</string>
+    <string name="settings_cache_cleared">Saved data cleared</string>
+    <string name="settings_log_out">Log out</string>
+    <string name="settings_log_out_title">Log out?</string>
+    <string name="settings_log_out_text">This removes your API key and all saved data from this phone.</string>
+
+    <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
+    <string name="hint_open_garmin_connect">Open Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Open Garmin Connect, opens another app</string>
+</resources>

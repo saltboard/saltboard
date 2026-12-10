@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material never belongs in the repository (docs/release-signing.md).
+*.jks
+*.keystore
+*.p12
+*.b64
+keystore.properties

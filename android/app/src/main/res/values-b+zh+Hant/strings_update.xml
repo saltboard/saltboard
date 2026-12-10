@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese Traditional (zh-Hant, Taiwan usage). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">需要更新</string>
+    <string name="update_required_body">此版本的 Saltboard（%1$s）已不再支援。請安裝 %2$s 或更新版本以繼續使用。</string>
+    <string name="update_required_why">為什麼？</string>
+    <string name="update_message_label">開發者留言（英文）</string>
+    <string name="update_action_update">更新</string>
+    <string name="update_action_not_now">稍後再說</string>
+    <string name="update_recommended_title">建議更新</string>
+    <string name="update_recommended_body">建議使用 Saltboard %1$s 或更新版本。方便時請更新。</string>
+    <string name="update_available_title">%1$s 版現已推出</string>
+    <string name="update_available_body">GitHub 上有新的 Saltboard 版本。</string>
+    <string name="settings_section_updates">更新</string>
+    <string name="settings_updates_off">關閉</string>
+    <string name="settings_updates_off_hint">從不向 GitHub 查詢新版本。</string>
+    <string name="settings_updates_stable">穩定版</string>
+    <string name="settings_updates_stable_hint">每天檢查一次是否有新的穩定版。</string>
+    <string name="settings_updates_nightly">每夜版</string>
+    <string name="settings_updates_nightly_hint">每天一次：較新的穩定版和每夜版。每夜版每晚依最新變更建置，可能不穩定。</string>
+    <string name="settings_updates_canary">Canary 版</string>
+    <string name="settings_updates_canary_hint">每天一次：較新的穩定版和 Canary 版。Canary 版在每次變更後建置，最可能不穩定。</string>
+    <string name="settings_updates_privacy_title">GitHub 會看到什麼</string>
+    <string name="settings_updates_privacy">更新檢查每天最多詢問 GitHub 一次，不會傳送任何帳號或裝置識別碼；GitHub 會看到你的 IP 位址、時間和 App 版本。必要更新檢查（每天一次）一律開啟。</string>
+</resources>

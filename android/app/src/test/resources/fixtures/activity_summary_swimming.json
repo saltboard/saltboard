@@ -1,0 +1,103 @@
+{
+ "accessControlRuleDTO": {
+  "typeId": 2,
+  "typeKey": "private"
+ },
+ "activityId": 30074342552,
+ "activityName": "Lagoon Bay Open Water Swimming",
+ "activityTypeDTO": {
+  "parentTypeId": 26,
+  "typeId": 28,
+  "typeKey": "open_water_swimming"
+ },
+ "activityUUID": {
+  "uuid": "80ddf05f-e77d-4fa8-a8eb-b9beb09c3f09"
+ },
+ "eventTypeDTO": {
+  "typeId": 9,
+  "typeKey": "uncategorized"
+ },
+ "isMultiSportParent": false,
+ "locationName": "Lagoon Bay",
+ "metadataDTO": {
+  "activityImages": [],
+  "autoCalcCalories": false,
+  "calendarEventInfo": null,
+  "childActivityTypes": [],
+  "childIds": [],
+  "elevationCorrected": false,
+  "favorite": false,
+  "fileFormat": {
+   "formatId": 7,
+   "formatKey": "fit"
+  },
+  "gcj02": false,
+  "hasMultiDayActivities": false,
+  "hasRunPowerWindData": null,
+  "isOriginal": true,
+  "lapCount": 1,
+  "lastUpdateDate": "2031-03-07T07:02:34.0",
+  "manualActivity": false,
+  "manufacturer": "GARMIN",
+  "personalRecord": false,
+  "runPowerWindDataEnabled": null,
+  "sensors": null,
+  "trimmed": false,
+  "uploadedDate": "2031-03-07T07:02:34.0",
+  "userInfoDto": {
+   "displayname": "00000000-0000-4000-8000-00000000a11e",
+   "fullname": "Alex Example",
+   "profileImageUrlLarge": "https://example.com/profile/avatar.png",
+   "profileImageUrlMedium": "https://example.com/profile/avatar.png",
+   "profileImageUrlSmall": "https://example.com/profile/avatar.png",
+   "userPro": false,
+   "userProfilePk": 10000001
+  },
+  "videoUrl": null
+ },
+ "summaryDTO": {
+  "activityTrainingLoad": 14.139,
+  "aerobicTrainingEffectMessage": "MINOR_AEROBIC_BENEFIT_0",
+  "anaerobicTrainingEffect": 0.437,
+  "anaerobicTrainingEffectMessage": "NO_ANAEROBIC_BENEFIT_0",
+  "averageHR": 119.0,
+  "averageMovingSpeed": 0.627,
+  "averageSWOLF": 89.0,
+  "averageSpeed": 0.568,
+  "averageStrokeDistance": 1.335,
+  "averageSwimCadence": 28.0,
+  "averageTemperature": 28.0,
+  "avgElevation": 3.5,
+  "bmrCalories": 48.0,
+  "calories": 327.0,
+  "differenceBodyBattery": -6,
+  "distance": 1369.83,
+  "duration": 2389.554,
+  "elapsedDuration": 2409.906,
+  "endLatitude": -33.0387467,
+  "endLongitude": 68.2606538,
+  "maxHR": 145.0,
+  "maxSpeed": 0.905,
+  "maxSwimCadence": 40.0,
+  "maxTemperature": 29.0,
+  "minActivityLapDuration": 602.476,
+  "minHR": 84.0,
+  "minTemperature": 25.0,
+  "moderateIntensityMinutes": 14,
+  "movingDuration": 2183.0,
+  "packWeightCalories": 0,
+  "startLatitude": -33.0387467,
+  "startLongitude": 68.2606538,
+  "startTimeGMT": "2031-03-07T06:19:55.0",
+  "startTimeLocal": "2031-03-07T10:19:55.0",
+  "totalNumberOfStrokes": 1026,
+  "trainingEffect": 3.747,
+  "trainingEffectLabel": "RECOVERY",
+  "vigorousIntensityMinutes": 4,
+  "waterEstimated": 326.0
+ },
+ "timeZoneUnitDTO": {
+  "timeZone": "Indian/Mauritius"
+ },
+ "userProfileId": 10000001
+}

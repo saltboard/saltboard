@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: CI
+
+# Pull requests and main: Kotlin style, detekt, Android Lint, unit tests, debug build, the privacy allowlist
+# (hosts, dependencies, tracking SDKs) and the repository checks (workflows, licence headers, YAML, Markdown,
+# paths). No APK is published here: a PR's installable "Saltboard Dev" APK is built only on demand ("/build"
+# comment, dev-build-command.yml).
+# Required checks for merging (docs/public-repo-setup.md): "Android" and "Repository checks".
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # No Gradle wrapper jar is committed: setup-gradle provides a pinned Gradle.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Kotlin style (Spotless + ktlint)
+        run: gradle --no-daemon spotlessCheck
+
+      # Baselines (CONTRIBUTING.md): existing findings are listed in the baseline, new ones fail. When a
+      # baseline is missing (e.g. a new check), it is generated and uploaded as an artifact to be
+      # committed, and the step fails so the omission is visible.
+      - name: detekt
+        run: |
+          if [ ! -f config/detekt/baseline.xml ]; then
+            gradle --no-daemon detektBaseline
+            echo "::error::config/detekt/baseline.xml was missing: download the 'baselines' artifact and commit it."
+            exit 1
+          fi
+          gradle --no-daemon detekt
+
+      - name: Android Lint
+        run: |
+          if [ ! -f app/lint-baseline.xml ]; then
+            gradle --no-daemon lintRelease || true
+            echo "::error::app/lint-baseline.xml was missing: download the 'baselines' artifact and commit it."
+            exit 1
+          fi
+          gradle --no-daemon lintRelease
+          # minSdk 31 (ADR 0009): a call above the minimum must be gated, never baselined.
+          if grep -q 'id="NewApi"' app/lint-baseline.xml; then
+            echo "::error::app/lint-baseline.xml contains NewApi issues: gate those calls instead."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: baselines
+          path: |
+            android/config/detekt/baseline.xml
+            android/app/lint-baseline.xml
+          if-no-files-found: ignore
+
+      - name: Unit tests + coverage
+        run: gradle --no-daemon --stacktrace koverXmlReportDebug koverHtmlReportDebug
+
+      - name: Debug build
+        run: gradle --no-daemon assembleDebug
+
+      # Privacy allowlist (privacy/, privacy/README.md): every runtime dependency group must be allowed, no tracking SDK.
+      - name: Runtime dependencies and allowlist
+        run: |
+          mkdir -p build/deps
+          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > build/deps/tree.txt
+          python3 - build/deps/tree.txt > build/deps/modules.txt <<'PY'
+          import re, sys
+          mods = set()
+          for line in open(sys.argv[1]):
+              m = re.search(r"--- ([^:\s]+):([^:\s]+)(?::(\S+))?(?: -> (\S+))?", line)
+              if m:
+                  mods.add(f"{m[1]}:{m[2]}:{m[4] or m[3]}")
+          print("\n".join(sorted(mods)))
+          PY
+          echo "$(wc -l < build/deps/modules.txt) runtime modules"
+          ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reports
+          path: |
+            android/app/build/reports
+            android/build/reports/detekt
+            android/build/deps
+          if-no-files-found: ignore
+
+  repo:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Network hosts and tracking SDKs (allowlist)
+        run: tools/check-allowlist.sh
+
+      - name: Allowlist script (tests)
+        run: tools/test-check-allowlist.sh
+
+      - name: Next-version script (tests)
+        run: tools/test-next-version.sh
+
+      - name: Release-notes changes script (tests)
+        run: tools/test-build-changes.sh
+
+      - name: Workflows (actionlint)
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint" -color
+
+      - name: Licence headers (REUSE)
+        run: |
+          pip install --quiet reuse==6.3.0
+          reuse lint
+
+      - name: YAML (yamllint)
+        run: |
+          pip install --quiet yamllint==1.37.1
+          yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
+
+      - name: Markdown (markdownlint)
+        run: npx --yes markdownlint-cli2@0.18.1

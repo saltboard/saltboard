@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Local scenes and Surf mode. Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="surf_mode">وضع ركوب الأمواج</string>
+    <!-- %1$s = where the scene is set, e.g. "snow" -->
+    <string name="share_surf_mode_hint_off">يطابق المشهد المكان الذي كنت فيه: %1$s. التشغيل يعرض مشهد ركوب الأمواج الاستوائي، الآن وفي المشاركات اللاحقة.</string>
+    <string name="share_surf_mode_hint_on">مشهد ركوب أمواج استوائي أينما كنت. يُستخدم أيضًا للمشاركات اللاحقة.</string>
+    <string name="settings_surf_mode_hint">مشاهد ركوب أمواج استوائية دائمًا في الصور المشتركة ورسوم الأنشطة. عند الإيقاف: يطابق المشهد مكان بدء النشاط، ويُحدَّد على هذا الهاتف.</string>
+    <string name="scene_setting_tropical">ساحل استوائي</string>
+    <string name="scene_setting_coast">ساحل بارد</string>
+    <string name="scene_setting_countryside">الريف</string>
+    <string name="scene_setting_winter">الثلج</string>
+    <string name="scene_setting_mountains">الجبال</string>
+    <string name="scene_setting_desert">الصحراء</string>
+</resources>

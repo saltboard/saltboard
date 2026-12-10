@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Body composition on the Weight detail and the Snapshot Weight card (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Body fat</string>
+    <string name="composition_muscle">Muscle</string>
+    <string name="composition_muscle_value">Muscle %1$s</string>
+    <string name="composition_last_weigh_in">Last weigh-in %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">Dots are weigh-ins. The dashed line is the 14-day average (3 or more weigh-ins).</string>
+    <string name="composition_legend_no_trend">Dots are weigh-ins. The 14-day average line needs 3 weigh-ins within 14 days.</string>
+    <string name="composition_empty_hint">Body fat and muscle come from a Garmin Index scale. Manual entries have weight only.</string>
+    <string name="composition_change_title">Body composition change</string>
+    <string name="composition_fat_mass">Fat mass</string>
+    <string name="composition_change_lower">%1$s lower</string>
+    <string name="composition_change_higher">%1$s higher</string>
+    <string name="composition_change_same">About the same</string>
+    <string name="composition_change_needs">Needs %1$s weigh-ins with body fat, at least %2$s weeks apart.</string>
+    <string name="composition_change_caption">%1$s · averages of the first and last %2$s weigh-ins with body fat</string>
+    <string name="composition_recomposition">Weight about the same, with less fat mass and more muscle.</string>
+    <string name="composition_about">Body fat and muscle are estimates from your scale’s bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable.</string>
+    <string name="snapshot_fat_mass_lower">Fat mass %1$s lower</string>
+    <string name="snapshot_fat_mass_higher">Fat mass %1$s higher</string>
+    <string name="snapshot_fat_mass_same">Fat mass about the same</string>
+    <string name="snapshot_muscle_lower">muscle %1$s lower</string>
+    <string name="snapshot_muscle_higher">muscle %1$s higher</string>
+    <string name="snapshot_muscle_same">muscle about the same</string>
+    <string name="snapshot_composition_since">%1$s since %2$s</string>
+</resources>

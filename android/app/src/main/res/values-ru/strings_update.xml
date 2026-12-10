@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">Требуется обновление</string>
+    <string name="update_required_body">Эта версия Saltboard (%1$s) больше не поддерживается. Чтобы продолжить, установите версию %2$s или новее.</string>
+    <string name="update_required_why">Почему?</string>
+    <string name="update_message_label">Сообщение от разработчиков (на английском)</string>
+    <string name="update_action_update">Обновить</string>
+    <string name="update_action_not_now">Не сейчас</string>
+    <string name="update_recommended_title">Рекомендуется обновление</string>
+    <string name="update_recommended_body">Рекомендуется Saltboard %1$s или новее. Обновите, когда будет удобно.</string>
+    <string name="update_available_title">Доступна версия %1$s</string>
+    <string name="update_available_body">На GitHub вышла новая версия Saltboard.</string>
+    <string name="settings_section_updates">Обновления</string>
+    <string name="settings_updates_off">Выкл.</string>
+    <string name="settings_updates_off_hint">Никогда не запрашивает у GitHub новые версии.</string>
+    <string name="settings_updates_stable">Стабильные</string>
+    <string name="settings_updates_stable_hint">Раз в день проверяет, вышла ли новая стабильная версия.</string>
+    <string name="settings_updates_nightly">Ночные</string>
+    <string name="settings_updates_nightly_hint">Раз в день: новые стабильные версии и ночная сборка, создаётся каждую ночь из последних изменений и может содержать ошибки.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Раз в день: новые стабильные версии и сборка canary, создаётся после каждого изменения и чаще всего содержит ошибки.</string>
+    <string name="settings_updates_privacy_title">Что видит GitHub</string>
+    <string name="settings_updates_privacy">Проверка обновлений обращается к GitHub не чаще раза в день и не передаёт идентификаторы аккаунта или устройства; GitHub видит ваш IP-адрес, время и версию приложения. Проверка обязательных обновлений (раз в день) включена всегда.</string>
+</resources>

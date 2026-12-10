@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Dependency updates. Every update PR goes through CI, the allowlist check and the pr-review skill (a new
+# transitive dependency or host fails the allowlist check until reviewed).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "type: chore", "status: needs triage"]
+    commit-message:
+      prefix: "build"
+      include: scope
+    groups:
+      androidx-compose:
+        patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.android.*"]
+      tooling:
+        patterns: ["com.diffplug.spotless", "com.pinterest*", "org.jetbrains.kotlinx.kover", "io.gitlab.arturbosch.detekt*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "type: chore", "status: needs triage"]
+    commit-message:
+      prefix: "ci"
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

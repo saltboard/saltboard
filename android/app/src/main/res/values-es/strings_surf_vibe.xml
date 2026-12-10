@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (neutral) (es). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">Inicia sesión con tu clave de Garmin Personal API</string>
+    <string name="login_clipboard_note">Después de iniciar sesión, Saltboard borra la clave pegada del portapapeles. El historial del portapapeles de tu teclado puede conservar una copia.</string>
+    <string name="login_clipboard_cleared">Clave borrada del portapapeles</string>
+    <string name="activities_end">Esas son todas las actividades</string>
+    <string name="activities_end_since">Esas son todas las actividades desde %1$s</string>
+    <string name="activities_end_filtered_since">Esas son todas las actividades coincidentes desde %1$s</string>
+    <string name="settings_footer">Hecho para días de wakesurf</string>
+</resources>

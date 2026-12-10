@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Share image. In RTL the image's text block aligns right; the route map is not mirrored. -->
+<resources>
+    <string name="share_action">مشاركة</string>
+    <string name="share_title">مشاركة النشاط</string>
+    <string name="share_close">إغلاق</string>
+    <string name="share_failed_to_load">تعذّر تحميل هذا النشاط.</string>
+    <string name="share_format_story">قصة %1$s</string>
+    <string name="share_format_post">منشور %1$s</string>
+    <string name="share_style">النمط</string>
+    <string name="share_style_sunset">غروب</string>
+    <string name="share_style_night">ليل</string>
+    <string name="share_style_lagoon">بحيرة</string>
+    <string name="share_style_match">مطابقة السمة</string>
+    <string name="share_map">الخريطة</string>
+    <string name="share_map_map">خريطة</string>
+    <string name="share_map_route">المسار فقط</string>
+    <string name="share_map_none">بلا</string>
+    <string name="share_map_offline">تعذّر تحميل الخريطة (غير متصل؟)، لذا يُعرض المسار بدونها.</string>
+    <string name="share_hide_ends">إخفاء البداية والنهاية</string>
+    <string name="share_hide_ends_hint">يُقتطع %1$s م حول كل من الطرفين</string>
+    <string name="share_show_place">إظهار اسم المكان</string>
+    <!-- %1$s = the place, e.g. "Dubai" -->
+    <string name="share_show_place_hint">&#x200F;«%1$s» تحت التاريخ</string>
+    <string name="share_privacy_note">تُنشأ الصورة على هذا الهاتف ولا تذهب إلا إلى حيث ترسلها. تُظهر التاريخ لا وقت البدء، ولا تحمل أي بيانات موقع. النقر على مقياس في المعاينة يبدّله.</string>
+    <string name="share_save">حفظ الصورة</string>
+    <string name="share_share">مشاركة…</string>
+    <string name="share_saved">حُفظت في الصور</string>
+    <string name="share_failed">تعذّر إنشاء الصورة</string>
+    <string name="share_chooser_title">مشاركة صورة النشاط</string>
+    <string name="share_metric_time">الوقت</string>
+    <string name="share_metric_pace_100">الوتيرة</string>
+    <string name="share_metric_waves">الأمواج</string>
+    <string name="share_metric_longest_wave">أطول موجة</string>
+    <string name="share_metric_on_the_water">على الماء</string>
+    <plurals name="share_unit_waves">
+        <item quantity="zero">موجة</item>
+        <item quantity="one">موجة</item>
+        <item quantity="two">موجتان</item>
+        <item quantity="few">موجات</item>
+        <item quantity="many">موجة</item>
+        <item quantity="other">موجة</item>
+    </plurals>
+    <!-- %1$s = "1,085 ml" / "36.7 fl oz" -->
+    <string name="share_sweat_line">عرق %1$s</string>
+</resources>

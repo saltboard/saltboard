@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">Dziś</string>
+    <string name="nav_week">Tydzień</string>
+    <string name="nav_month">Miesiąc</string>
+    <string name="nav_activities">Aktywności</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Wstecz</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_retry">Ponów</string>
+
+    <!-- Errors -->
+    <string name="error_offline">Offline · zapisane dane</string>
+    <string name="error_offline_no_data">Brak połączenia. Połącz się z internetem i spróbuj ponownie.</string>
+    <string name="error_rate_limited">Garmin jest zajęty. Spróbuj ponownie za minutę.</string>
+    <string name="error_key_rejected">Klucz został odrzucony lub wygasł</string>
+    <string name="error_not_available">Niedostępne dla tego konta</string>
+    <string name="error_unexpected_response">Garmin przesłał dane, których Saltboard jeszcze nie rozumie</string>
+    <string name="error_refresh_failed">Nie udało się odświeżyć</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Twoje dane z Garmina, pięknie podane.</string>
+    <string name="login_key_label">Klucz Personal API</string>
+    <string name="login_paste">Wklej</string>
+    <string name="login_show_key">Pokaż klucz</string>
+    <string name="login_hide_key">Ukryj klucz</string>
+    <string name="login_sign_in">Zaloguj się</string>
+    <string name="login_create_key">Utwórz klucz</string>
+    <string name="login_note">Klucz zostaje na tym telefonie. Klucze wygasają po okresie wybranym przy ich tworzeniu (maksymalnie rok).</string>
+    <string name="login_error_empty">Wklej swój klucz Personal API</string>
+    <string name="login_error_rejected">Garmin odrzucił ten klucz. Sprawdź go albo utwórz nowy.</string>
+    <string name="login_error_other">Nie udało się zalogować. Spróbuj ponownie.</string>
+    <string name="login_error_session_expired">Klucz został odrzucony lub wygasł. Zaloguj się ponownie.</string>
+
+    <!-- Today -->
+
+    <!-- Week / Month -->
+
+    <!-- Activities -->
+    <string name="activities_empty">Jeszcze brak aktywności. Pora złapać falę?</string>
+    <string name="activity_title">Aktywność</string>
+
+    <!-- Metric labels -->
+    <string name="metric_steps">Kroki</string>
+    <string name="metric_distance">Dystans</string>
+    <string name="metric_intensity_minutes">Minuty intensywności</string>
+    <string name="metric_active_kcal">Aktywne kalorie</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stres</string>
+    <string name="metric_resting_hr">Tętno spoczynkowe</string>
+    <string name="metric_sleep_score">Ocena snu</string>
+
+    <!-- Units (shared by all screens) -->
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">min</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <!-- Garmin HRV status -->
+    <string name="hrv_balanced">Zrównoważony</string>
+    <string name="hrv_unbalanced">Niezrównoważony</string>
+    <string name="hrv_low">Niski</string>
+    <string name="hrv_poor">Słaby</string>
+    <string name="hrv_building">Ustalanie wartości bazowej</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_section_key">Klucz API</string>
+    <string name="settings_key_note">Klucze Personal API wygasają po okresie wybranym przy ich tworzeniu (maksymalnie rok). Utwórz nowy, zanim wygaśnie.</string>
+    <string name="settings_replace_key">Zmień klucz</string>
+    <string name="settings_replace_key_hint">Usuwa obecny klucz i otwiera logowanie</string>
+    <string name="settings_section_appearance">Wygląd</string>
+    <string name="settings_dynamic_color">Kolory z tapety</string>
+    <string name="settings_floating_bar">Pływający pasek (eksperymentalny)</string>
+    <string name="settings_floating_bar_hint">Półprzezroczysty, rozmyty pasek nawigacji unoszący się nad treścią. Matowy zamiast rozmytego, gdy włączone jest oszczędzanie baterii lub ograniczona przezroczystość.</string>
+    <string name="settings_section_about">O aplikacji</string>
+    <string name="settings_version">Saltboard %1$s (kompilacja %2$d)</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">Wersja beta</string>
+    <string name="channel_nightly_description">Kompilacja nocna</string>
+    <string name="channel_canary_description">Kompilacja canary</string>
+    <string name="channel_dev_description">Kompilacja deweloperska</string>
+    <string name="settings_build">Zbudowano %1$s · %2$s</string>
+    <string name="settings_releases">Wydania na GitHubie</string>
+    <string name="settings_made_by">Autor: %1$s</string>
+    <string name="settings_contributors">Współtwórcy</string>
+    <string name="settings_contact">Kontakt i opinie</string>
+    <string name="settings_email">Napisz e-mail do autora</string>
+    <string name="settings_clear_cache">Wyczyść zapisane dane</string>
+    <string name="settings_cache_cleared">Zapisane dane wyczyszczone</string>
+    <string name="settings_log_out">Wyloguj się</string>
+    <string name="settings_log_out_title">Wylogować się?</string>
+    <string name="settings_log_out_text">Klucz API i wszystkie zapisane dane zostaną usunięte z tego telefonu.</string>
+
+    <!-- Hint cards -->
+    <string name="hint_open_garmin_connect">Otwórz Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Otwórz Garmin Connect, otwiera inną aplikację</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="login_sheet_title">Garmin Personal API キーでサインイン</string>
+    <string name="login_clipboard_note">サインイン後、Saltboard は貼り付けたキーをクリップボードから削除します。キーボードのクリップボード履歴にはコピーが残る場合があります。</string>
+    <string name="login_clipboard_cleared">キーをクリップボードから削除しました</string>
+    <string name="activities_end">アクティビティはこれですべてです</string>
+    <string name="activities_end_since">%1$s 以降のアクティビティはこれですべてです</string>
+    <string name="activities_end_filtered_since">%1$s 以降の条件に一致するアクティビティはこれですべてです</string>
+    <string name="settings_footer">ウェイクサーフの日のために</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="source_garmin">Данные Garmin</string>
+    <string name="source_garmin_device">Данные Garmin %1$s</string>
+    <string name="source_garmin_connect">Данные через Garmin Connect</string>
+
+    <string name="login_unofficial">Неофициальный компаньон приложения Garmin Connect, которое по-прежнему синхронизирует ваши часы. Не связан с Garmin и не одобрен ею.</string>
+
+    <string name="settings_section_legal">Данные и конфиденциальность</string>
+    <string name="settings_unofficial_title">Неофициальное приложение</string>
+    <string name="settings_unofficial_text">Saltboard — независимый неофициальный компаньон Garmin Connect. Он не связан с Garmin, не одобрен и не спонсируется ею.</string>
+    <string name="settings_source_title">Откуда ваши данные</string>
+    <string name="settings_source_text">Официальный Personal API Garmin с вашим собственным ключом. Saltboard только показывает ваши данные: для синхронизации часов, управления устройствами, настройками и целями продолжайте пользоваться приложением Garmin Connect.</string>
+    <string name="settings_privacy_title">Конфиденциальность</string>
+    <string name="settings_privacy_text">Ваш ключ и данные остаются на этом телефоне. Нет сервера Saltboard, аналитики и рекламы. Ваши данные никогда не передаются, не продаются и не используются для обучения моделей ИИ. Карты загружаются с OpenFreeMap, который видит просматриваемые области карты и ваш IP-адрес. Раз в день приложение проверяет на GitHub, нет ли обязательного обновления; GitHub видит ваш IP-адрес, время и версию приложения. Иллюстрация, соответствующая месту занятия, подбирается на этом телефоне; местоположение никуда не отправляется.</string>
+    <string name="settings_trademarks_title">Товарные знаки</string>
+    <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery и другие знаки Garmin являются товарными знаками Garmin Ltd. или её дочерних компаний. Saltboard использует их только для указания источника ваших данных.</string>
+    <string name="settings_open_connect">Открыть Garmin Connect</string>
+    <string name="settings_licenses">Лицензии открытого ПО</string>
+    <string name="settings_licenses_hint">Библиотеки, шрифты, картографические данные и таблицы, которые использует Saltboard</string>
+
+    <string name="act_open_in_connect">Открыть в Garmin Connect</string>
+
+    <string name="licenses_title">Лицензии открытого ПО</string>
+    <string name="licenses_intro">Saltboard создан с использованием этих сторонних компонентов. Нажмите на компонент, чтобы прочитать его лицензию.</string>
+    <string name="licenses_map_data">Картографические данные и стиль карты</string>
+    <string name="licenses_data_tables">Встроенные данные</string>
+    <string name="licenses_libraries">Библиотеки и шрифт</string>
+    <string name="licenses_open_website">Открыть сайт</string>
+</resources>

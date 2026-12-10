@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- What each surf-vibe metric icon shows (android/docs/design.md 10.1), for TalkBack where an icon stands
+     alone. Next to a label the icons are decorative. -->
+<resources>
+    <string name="metric_icon_steps">Footprints in the sand</string>
+    <string name="metric_icon_distance">Route to a map pin</string>
+    <string name="metric_icon_calories">Flame</string>
+    <string name="metric_icon_intensity">Lightning bolt over a wave</string>
+    <string name="metric_icon_body_battery">Battery</string>
+    <string name="metric_icon_sleep">Moon over the sea</string>
+    <string name="metric_icon_heart_rate">Heart</string>
+    <string name="metric_icon_hrv">Heart with a beat line</string>
+    <string name="metric_icon_stress">Gauge over choppy water</string>
+    <string name="metric_icon_spo2">Blood drop with oxygen bubbles</string>
+    <string name="metric_icon_weight">Scale</string>
+    <string name="metric_icon_vo2max">Lungs</string>
+    <string name="metric_icon_fitness_age">Hourglass</string>
+    <string name="metric_icon_duration">Stopwatch</string>
+    <string name="metric_icon_speed">Surfboard with speed lines</string>
+    <string name="metric_icon_elevation">Swell with an up arrow</string>
+    <string name="metric_icon_power">Lightning bolt</string>
+    <string name="metric_icon_training">Target</string>
+    <string name="metric_icon_swim">Swimmer</string>
+    <string name="metric_icon_water_temp">Thermometer in the sea</string>
+    <string name="metric_icon_waves">Breaking wave</string>
+    <string name="metric_icon_sweat_loss">Coconut with a straw</string>
+</resources>

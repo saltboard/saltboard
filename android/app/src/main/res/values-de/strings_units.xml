@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="units_title">Einheiten</string>
+    <string name="units_metric">Metrisch</string>
+    <string name="units_imperial">Imperial</string>
+    <string name="units_metric_hint">km, kg, ml, °C</string>
+    <string name="units_imperial_hint">mi, lb, fl oz, °F</string>
+    <string name="settings_units_item">Maßsystem</string>
+    <string name="settings_units_hint">Distanz, Pace, Geschwindigkeit, Gewicht, Volumen, Temperatur und Höhe</string>
+    <string name="login_units_label">Einheiten</string>
+
+    <string name="clock_format_system">System</string>
+    <string name="clock_format_12h">%1$s Std.</string>
+    <string name="clock_format_24h">%1$s Std.</string>
+    <string name="settings_clock_format_item">Zeitformat</string>
+    <string name="settings_clock_format_hint">Schlafens-, Aufwach- und Startzeiten. „System“ folgt der Einstellung des Telefons.</string>
+    <string name="login_clock_format_label">Uhrzeit</string>
+    <string name="clock_format_option_a11y">%1$s, zum Beispiel %2$s</string>
+
+    <string name="unit_symbol_km">km</string>
+    <string name="unit_symbol_mi">mi</string>
+    <string name="unit_symbol_m">m</string>
+    <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_kmh">km/h</string>
+    <string name="unit_symbol_mph">mph</string>
+    <string name="unit_symbol_per_km">/km</string>
+    <string name="unit_symbol_per_mi">/mi</string>
+    <string name="unit_symbol_per_100m">/%1$s m</string>
+    <string name="unit_symbol_kg">kg</string>
+    <string name="unit_symbol_lb">lb</string>
+    <string name="unit_symbol_ml">ml</string>
+    <string name="unit_symbol_floz">fl oz</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$s Tsd.</string>
+
+    <string name="unit_spoken_km_fraction">%1$s Kilometer</string>
+    <string name="unit_spoken_mi_fraction">%1$s Meilen</string>
+    <string name="unit_spoken_m_fraction">%1$s Meter</string>
+    <string name="unit_spoken_ft_fraction">%1$s Fuß</string>
+    <string name="unit_spoken_kmh_fraction">%1$s Kilometer pro Stunde</string>
+    <string name="unit_spoken_mph_fraction">%1$s Meilen pro Stunde</string>
+    <string name="unit_spoken_kg_fraction">%1$s Kilogramm</string>
+    <string name="unit_spoken_lb_fraction">%1$s Pfund</string>
+    <string name="unit_spoken_ml_fraction">%1$s Milliliter</string>
+    <string name="unit_spoken_floz_fraction">%1$s Flüssigunzen</string>
+    <string name="unit_spoken_celsius_fraction">%1$s Grad Celsius</string>
+    <string name="unit_spoken_fahrenheit_fraction">%1$s Grad Fahrenheit</string>
+
+    <plurals name="unit_spoken_km">
+        <item quantity="one">%1$s Kilometer</item>
+        <item quantity="other">%1$s Kilometer</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="one">%1$s Meile</item>
+        <item quantity="other">%1$s Meilen</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="one">%1$s Meter</item>
+        <item quantity="other">%1$s Meter</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="one">%1$s Fuß</item>
+        <item quantity="other">%1$s Fuß</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">%1$s Kilometer pro Stunde</item>
+        <item quantity="other">%1$s Kilometer pro Stunde</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="one">%1$s Meile pro Stunde</item>
+        <item quantity="other">%1$s Meilen pro Stunde</item>
+    </plurals>
+    <string name="unit_spoken_per_km">%1$s pro Kilometer</string>
+    <string name="unit_spoken_per_mi">%1$s pro Meile</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="one">%1$s Kilogramm</item>
+        <item quantity="other">%1$s Kilogramm</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="one">%1$s Pfund</item>
+        <item quantity="other">%1$s Pfund</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="one">%1$s Milliliter</item>
+        <item quantity="other">%1$s Milliliter</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="one">%1$s Flüssigunze</item>
+        <item quantity="other">%1$s Flüssigunzen</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="one">%1$s Grad Celsius</item>
+        <item quantity="other">%1$s Grad Celsius</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="one">%1$s Grad Fahrenheit</item>
+        <item quantity="other">%1$s Grad Fahrenheit</item>
+    </plurals>
+    <string name="unit_word_mi">Meilen</string>
+    <string name="unit_word_lb">Pfund</string>
+    <string name="unit_word_mph">Meilen pro Stunde</string>
+
+    <string name="act_splits_per_mi">pro Meile</string>
+    <string name="act_laps_tap_mi">Meile antippen</string>
+    <string name="act_col_mi">mi</string>
+    <string name="act_col_pace_mi">Pace /mi</string>
+    <string name="act_col_mph">mph</string>
+    <string name="act_noun_split_mi">Meile</string>
+    <string name="act_noun_split_title_mi">Meile</string>
+    <plurals name="act_count_splits_mi">
+        <item quantity="one">%1$d Meile</item>
+        <item quantity="other">%1$d Meilen</item>
+    </plurals>
+</resources>

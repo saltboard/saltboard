@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Today screen and the shared charts. Second person stays gender-neutral (verbal nouns, "يُرجى"). Keep
+     placeholders exactly as in values/. -->
+<resources>
+    <!-- Charts -->
+    <string name="chart_goal">الهدف</string>
+
+    <!-- Date navigation -->
+    <string name="today_go_to_today_long">الانتقال إلى اليوم</string>
+
+    <!-- States -->
+    <string name="today_part_failed">تعذّر تحميل %1$s</string>
+    <string name="today_loading">جارٍ تحميل اليوم</string>
+    <string name="today_loading_day">جارٍ تحميل هذا اليوم</string>
+    <string name="today_disclaimer">يعرض Saltboard اتجاهات من جهاز Garmin الخاص بك، وليست نصيحة طبية. عند الشعور بتوعك، يُرجى استشارة طبيب.</string>
+
+    <!-- Hero -->
+    <string name="today_ring_steps">الخطوات</string>
+    <string name="today_ring_body_battery">Body Battery</string>
+    <string name="today_ring_intensity">الشدة</string>
+    <string name="today_ring_of_goal">من %1$s</string>
+    <!-- Steps ring sub-line while today's summary does not count a new activity yet (docs/ux-home.md 5.7) -->
+    <string name="today_steps_syncing">الخطوات قيد المزامنة</string>
+    <string name="today_ring_bb_now">الآن</string>
+    <string name="today_ring_a11y_no_goal">%1$s %2$s</string>
+    <string name="today_hero_distance">المسافة</string>
+    <string name="today_ring_unit_steps">خطوة</string>
+    <string name="today_ring_unit_min">د</string>
+    <!-- Short: it must fit inside the ring (RingTextLayout). -->
+    <string name="today_ring_bb_end_of_day">آخر اليوم</string>
+    <string name="today_ring_bb_end_of_day_spoken">نهاية اليوم</string>
+    <string name="today_ring_intensity_sub_week">هذا الأسبوع · من %1$s</string>
+    <string name="today_ring_intensity_sub_day">اليوم · من %1$s</string>
+    <string name="today_ring_bb_high_low">الأعلى %1$s · الأدنى %2$s</string>
+    <string name="today_ring_a11y_steps">الخطوات، %1$s من %2$s</string>
+    <string name="today_ring_a11y_steps_met">الخطوات، %1$s من %2$s، تحقق الهدف</string>
+    <string name="today_ring_a11y_intensity_week">دقائق الشدة هذا الأسبوع، %1$s من %2$s</string>
+    <string name="today_ring_a11y_intensity_day">دقائق الشدة اليوم، %1$s من %2$s</string>
+    <string name="today_ring_a11y_met">&#x200F;%1$s، تحقق الهدف</string>
+    <string name="today_ring_a11y_bb">&#x200F;Body Battery، %1$s %2$s</string>
+
+    <!-- Empty, zero and not-synced states (docs/ux-empty-states.md). No emoji: TalkBack reads them aloud. -->
+    <string name="hint_not_synced_title">لم تتم المزامنة بعد</string>
+    <string name="hint_not_synced_body">يُرجى ارتداء الساعة — بمجرد مزامنتها مع Garmin Connect تظهر بياناتك هنا.</string>
+    <string name="hint_not_synced_caption">ثم السحب للأسفل للتحديث.</string>
+    <string name="hint_welcome_title">الأمواج جاهزة! موجتك الأولى في الطريق</string>
+    <string name="hint_welcome_body">يُرجى ارتداء الساعة ومزامنتها مع Garmin Connect. تظهر الخطوات والنوم وBody Battery هنا بعد أول مزامنة.</string>
+    <string name="hint_recent_day_title">لا شيء من ساعتك بعد</string>
+    <string name="hint_recent_day_body">إذا كانت الساعة على معصمك يوم %1$s، فيُرجى مزامنتها مع Garmin Connect ثم السحب للأسفل للتحديث.</string>
+    <string name="hint_old_day_title">لا توجد بيانات من الساعة لهذا اليوم</string>
+    <string name="hint_old_day_body">لم ترسل ساعتك شيئًا عن %1$s. يوم راحة بعيدًا عن الماء؟</string>
+    <string name="hint_offline_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="hint_offline_body_today">تُحمَّل أرقام اليوم عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
+    <string name="hint_offline_body_day">تُحمَّل أرقام هذا اليوم عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
+    <string name="hint_offline_body_week">تُحمَّل أرقام هذا الأسبوع عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
+    <string name="hint_offline_body_month">تُحمَّل أرقام هذا الشهر عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
+    <string name="hint_failed_title">تعذّر الوصول إلى Garmin</string>
+    <string name="hint_failed_body">لم تستجب Garmin. بياناتك آمنة هناك — يُرجى المحاولة مرة أخرى بعد لحظة.</string>
+    <string name="hint_rate_limited_title">&#x200F;Garmin بحاجة إلى استراحة</string>
+    <string name="hint_rate_limited_body">طلبات كثيرة جدًا حاليًا. سيحاول Saltboard مجددًا في %1$s.</string>
+    <string name="hint_rate_limited_body_soon">طلبات كثيرة جدًا حاليًا. سيحاول Saltboard مجددًا بعد لحظة.</string>
+    <string name="hint_sleep_title">النوم</string>
+
+    <!-- Reason lines under a "—" (docs/ux-empty-states.md section 4.2) -->
+    <string name="reason_not_synced">لم تتم المزامنة</string>
+    <string name="reason_no_reading">لا توجد قراءة</string>
+    <string name="reason_offline">غير متصل</string>
+    <string name="reason_not_loaded">لم يُحمَّل</string>
+    <string name="ring_reason_not_synced">لم تتم المزامنة</string>
+    <string name="ring_reason_no_reading">لا قراءة</string>
+    <string name="ring_reason_offline">غير متصل</string>
+    <string name="ring_reason_not_loaded">لم يُحمَّل</string>
+    <string name="reason_a11y_not_synced">لم تتم المزامنة بعد</string>
+    <string name="reason_a11y_no_reading">لا توجد قراءة لهذا اليوم</string>
+    <string name="reason_a11y_offline">غير متصل</string>
+    <string name="reason_a11y_not_loaded">لم يُحمَّل</string>
+    <string name="reason_sentence_not_synced">لم تتم المزامنة بعد.</string>
+    <string name="reason_sentence_no_reading">لا توجد قراءة لهذا اليوم.</string>
+    <string name="today_a11y_value_missing">&#x200F;%1$s، %2$s</string>
+    <string name="today_a11y_with_reason">%1$s. %2$s</string>
+    <string name="today_calories_caption_after_sync">تظهر السعرات النشطة وسعرات الراحة بعد المزامنة</string>
+    <string name="today_calories_caption_resting_only">سعرات الراحة فقط: تقدير Garmin</string>
+    <string name="today_sleep_none_last_night">لم يُسجَّل نوم الليلة الماضية</string>
+    <string name="today_sleep_none_night">لم يُسجَّل نوم لهذه الليلة</string>
+    <string name="today_activities_none_yet">لا توجد أنشطة بعد. حان وقت ركوب موجة؟</string>
+    <string name="today_updated_announcement">تم تحديث اليوم.</string>
+
+    <!-- Calories row (docs/ux-home.md section 5.2) -->
+    <string name="today_calories_so_far">السعرات حتى الآن</string>
+    <string name="today_calories">السعرات</string>
+    <string name="today_calories_active">نشطة</string>
+    <string name="today_calories_resting">أثناء الراحة</string>
+    <string name="today_calories_a11y">&#x200F;%1$s، %2$s سعرة حرارية: %3$s نشطة، %4$s أثناء الراحة</string>
+    <string name="today_calories_a11y_total">&#x200F;%1$s، %2$s سعرة حرارية</string>
+    <string name="today_distance_a11y">المسافة، %1$s</string>
+
+    <!-- Sleep -->
+    <string name="today_sleep_title">النوم</string>
+    <string name="today_sleep_score">النتيجة</string>
+    <string name="today_sleep_no_score">لم يسجّل هذا الجهاز النتيجة</string>
+    <string name="today_sleep_excellent">ممتاز</string>
+    <string name="today_sleep_good">جيد</string>
+    <string name="today_sleep_fair">مقبول</string>
+    <string name="today_sleep_poor">ضعيف</string>
+    <string name="today_sleep_stage_deep">عميق</string>
+    <string name="today_sleep_stage_light">خفيف</string>
+    <string name="today_sleep_stage_rem">حركة العين السريعة</string>
+    <string name="today_sleep_stage_awake">استيقاظ</string>
+    <string name="today_sleep_score_qualifier">النتيجة · %1$s</string>
+    <string name="today_sleep_bed_wake">%1$s – %2$s</string>
+    <string name="today_sleep_need_met">احتياج النوم من Garmin %1$s · تحقق</string>
+    <string name="today_sleep_need_short">احتياج النوم من Garmin %1$s · ناقص %2$s</string>
+    <string name="today_sleep_tonight">الليلة: احتياج النوم من Garmin %1$s</string>
+    <string name="today_sleep_tonight_bedtime">الليلة: احتياج النوم من Garmin %1$s · النوم %2$s</string>
+    <string name="today_sleep_not_synced">الليلة الماضية ليست في Garmin بعد. يُرجى فتح Garmin Connect لمزامنة الساعة، ثم السحب للتحديث.</string>
+    <string name="today_sleep_card_a11y">النوم، %1$s</string>
+
+    <!-- Recovery -->
+    <string name="today_stress_rest">راحة</string>
+    <string name="today_stress_low">منخفض</string>
+    <string name="today_stress_medium">متوسط</string>
+    <string name="today_stress_high">مرتفع</string>
+    <string name="today_spo2">متوسط SpO2</string>
+
+    <!-- Vitals row (docs/ux-home.md section 5.4) -->
+    <string name="today_vitals_rhr">نبض الراحة</string>
+    <string name="today_vitals_hrv">HRV</string>
+    <string name="today_vitals_stress">التوتر</string>
+    <string name="today_unit_avg">متوسط</string>
+    <string name="today_vitals_below_usual">أقل من المعتاد بـ %1$s</string>
+    <string name="today_vitals_above_usual">أعلى من المعتاد بـ %1$s</string>
+    <string name="today_vitals_about_usual">قريب من المعتاد</string>
+    <string name="today_vitals_trend_usual">المعتاد</string>
+    <string name="today_vitals_trend_above">أعلى من المعتاد</string>
+    <string name="today_vitals_trend_below">أقل من المعتاد</string>
+
+    <!-- Below the fold -->
+    <string name="today_bb_stress_title">&#x200F;Body Battery والتوتر</string>
+    <string name="today_bb_charged">الشحن</string>
+    <string name="today_bb_drained">الاستنزاف</string>
+    <string name="today_bb_high_low">الأعلى / الأدنى</string>
+    <string name="today_stress_line">التوتر: راحة %1$s%% · منخفض %2$s%% · متوسط %3$s%% · مرتفع %4$s%%</string>
+    <string name="today_more_vitals_title">مؤشرات حيوية أخرى</string>
+    <string name="today_spo2_lowest">الأدنى %1$s%%</string>
+
+    <!-- Heart rate -->
+    <string name="today_hr_title">نبض القلب</string>
+    <string name="today_hr_min">الأدنى</string>
+    <string name="today_hr_max">الأعلى</string>
+    <string name="today_hr_a11y">نبض القلب خلال اليوم: الأدنى %1$s، والأعلى %2$s نبضة في الدقيقة</string>
+
+    <!-- Activities and weight -->
+    <string name="today_activities_title">الأنشطة</string>
+    <string name="today_activities_newest_first">الأحدث أولًا</string>
+    <string name="today_latest_activity">أحدث نشاط</string>
+    <string name="today_weight_title">الوزن</string>
+    <string name="today_weight_body_fat">دهون الجسم %1$s%%</string>
+    <string name="today_weight_bmi">مؤشر كتلة الجسم %1$s</string>
+    <string name="today_weight_latest_at">آخر وزن الساعة %1$s</string>
+
+    <!-- Insights (health.md section 4) -->
+    <string name="today_insight_r1">ارتفع نبض قلبك أثناء الراحة وانخفض HRV عن المعتاد لديك. قد يكون جسمك تحت ضغط، لذا قد يكون يوم خفيف فكرة جيدة.</string>
+    <string name="today_insight_r2">نبض قلبك أثناء الراحة أعلى من المعتاد منذ بضعة أيام. قد تؤثر الراحة أو الحر أو أسبوع مزدحم في ذلك.</string>
+    <string name="today_insight_r3">كان نومك أقل من ست ساعات. قد يساعد النوم مبكرًا على التعافي.</string>
+    <string name="today_insight_r4">عدة ليالٍ قصيرة هذا الأسبوع. يكون معظم البالغين في أفضل حال مع سبع ساعات أو أكثر.</string>
+    <string name="today_insight_r5">بلغت دقائق الشدة هذا الأسبوع مئة وخمسين دقيقة. عمل رائع 🤙</string>
+    <string name="today_insight_r6">بقي %1$d من دقائق الشدة لبلوغ مئة وخمسين دقيقة هذا الأسبوع.</string>
+    <string name="today_insight_r7">تبدو مؤشرات التعافي لديك مستقرة مقارنة بالمعتاد.</string>
+    <string name="today_insight_r8">حر صيف دبي يرفع نبض القلب والجهد. الجلسات في الصباح الباكر أو المساء أسهل. يُرجى الإكثار من شرب الماء.</string>
+    <string name="today_insight_r10">مستوى التوتر لديك أعلى من المعتاد. قد يساعد المشي أو بعض الهدوء.</string>
+</resources>

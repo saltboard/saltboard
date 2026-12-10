@@ -1,0 +1,91 @@
+Saltboard — an unofficial Android companion to Garmin Connect
+Copyright 2026 Bartłomiej Krukowski and the Saltboard contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Saltboard is an independent, unofficial app. It is not affiliated with, endorsed by or sponsored by Garmin.
+Garmin, Garmin Connect, Body Battery and other Garmin marks are trademarks of Garmin Ltd. or its
+subsidiaries. Saltboard uses these names only to say where the data comes from and contains no Garmin logo.
+
+-------------------------------------------------------------------------------
+Third-party components
+-------------------------------------------------------------------------------
+
+The app is built with, bundles or displays the following third-party components. The same list is
+shown in the app under Settings > Data and privacy > Open-source licences
+(android/app/src/main/kotlin/io/github/saltboard/core/legal/OpenSourceNotices.kt); a unit test keeps the two
+lists in sync. Each component starts with a line "* <name> — <licence>". Licence texts that ship with the
+app are in android/app/src/main/assets/licenses/. Checklist: .claude/skills/licence-audit/SKILL.md.
+
+Libraries and font (compiled into the app)
+
+* Jetpack Compose and Material 3 — Apache License 2.0
+  Copyright The Android Open Source Project / Google LLC. Includes the Material icons.
+* AndroidX — Apache License 2.0
+  Core, Activity, Lifecycle, Navigation, DataStore, Browser, WorkManager and their dependencies (Room,
+  SQLite, Startup, Window, Emoji2, ProfileInstaller, Tracing and others). Copyright The Android Open Source
+  Project / Google LLC.
+* Kotlin, kotlinx.coroutines, kotlinx.serialization and atomicfu — Apache License 2.0
+  Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+* OkHttp, Okio and Retrofit — Apache License 2.0
+  Copyright Square, Inc.
+* Public Suffix List — Mozilla Public License 2.0
+  The list of public domain suffixes that OkHttp bundles (assets/PublicSuffixDatabase.list in the APK),
+  unmodified, by Mozilla and the PSL contributors. Source: https://publicsuffix.org.
+* Gson, Guava ListenableFuture, JSpecify and JetBrains Annotations — Apache License 2.0
+  Copyright Google LLC; the JSpecify authors; JetBrains s.r.o. (pulled in by MapLibre and AndroidX).
+* Timber — Apache License 2.0
+  Copyright Jake Wharton (pulled in by MapLibre).
+* Protocol Buffers (lite runtime) — BSD 3-Clause License
+  Copyright 2008 Google Inc. Shaded into AndroidX DataStore Preferences. Text:
+  assets/licenses/protobuf_BSD-3.txt.
+* MapLibre Native for Android — BSD 2-Clause License
+  Copyright (c) 2021 MapLibre contributors; Copyright (c) 2018-2021 MapTiler.com;
+  Copyright (c) 2014-2020 Mapbox. MapLibre bundles further third-party code under permissive licences
+  (BSD, ISC, MIT, Boost, FreeType, HarfBuzz, Apache-2.0). Text, with every third-party notice of the
+  version the app ships: assets/licenses/maplibre-native.txt (MapLibre's LICENSE.md). RapidJSON's
+  JSON-licensed part (bin/jsonchecker) is test data and is not compiled into the library.
+* MapLibre Java (GeoJSON and Turf) — MIT License
+  Copyright (c) 2018 Mapbox. Text: assets/licenses/maplibre-java_MIT.txt.
+* MapLibre Gestures for Android — BSD 2-Clause License
+  Copyright (c) 2018, Mapbox; Copyright (c) 2024, MapLibre contributors; portions Copyright (c) 2012,
+  Almer Thie and Copyright (c) 2005-2013, The Android Open Source Project. Text: assets/licenses/maplibre-gestures_BSD-2.txt.
+* Roboto Flex — SIL Open Font License 1.1
+  Copyright 2017 The Roboto Flex Project Authors (https://github.com/googlefonts/roboto-flex).
+  Text: assets/licenses/roboto_flex_OFL.txt.
+
+Map data and map style (not bundled; loaded at run time from tiles.openfreemap.org and credited on the map)
+
+* OpenStreetMap — Open Database License (ODbL) 1.0
+  Map data (c) OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+  Credited as "© OpenFreeMap © OpenMapTiles © OpenStreetMap" on the in-app map and on shared map images.
+* OpenMapTiles — Creative Commons Attribution 4.0
+  Vector tile schema (c) OpenMapTiles: https://openmaptiles.org
+* OpenFreeMap — MIT License
+  Tiles and the Liberty and Dark map styles, Copyright (c) 2023 Zsolt Ero: https://openfreemap.org
+* OSM Liberty, OSM Bright and Dark Matter map styles — Creative Commons Attribution 4.0
+  Style designs by Maputnik (OSM Liberty), OpenMapTiles (OSM Bright, derived from Mapbox Open Styles) and
+  CARTO (Dark Matter); their code is BSD 3-Clause.
+* Noto Sans — SIL Open Font License 1.1
+  Glyphs of the map labels, served with the map style. Copyright Google LLC / the Noto Project Authors.
+* Maki icons — CC0 1.0 (public domain)
+  Point-of-interest icons of the map style, by Mapbox: https://github.com/mapbox/maki. The style's right
+  arrow sprite is derived from https://commons.wikimedia.org/wiki/File:Arrowright.svg (public domain).
+
+Built-in data (generated tables compiled into the app)
+
+* Natural Earth — Public domain
+  The offline region table of the local sport scenes
+  (android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SceneRegionData.kt) is generated by
+  tools/generate_scene_regions.py from Natural Earth 1:50m land, lakes and geography regions
+  (https://www.naturalearthdata.com). Made with Natural Earth. Free vector and raster map data.
+* Garmin FIT SDK product names — FIT Protocol License Agreement
+  Only in builds made with the Gradle property fitProductNames=true, which are for a maintainer's own
+  device only and are never released, uploaded as public artifacts or shared with anyone (section 2(c) of
+  the licence below); not in the source tree and not in any released build, which attribute data to plain
+  "Garmin". No workflow of this repository sets the property. The Gradle task
+  generateGarminProductCodes (android/app/build.gradle.kts) then reads Garmin's product ids and code names
+  from the Garmin FIT SDK (com.garmin:fit, https://developer.garmin.com/fit/) at build time; the app turns
+  them into model names. That data is under Garmin's Flexible and Interoperable Data Transfer (FIT)
+  Protocol License Agreement (https://github.com/garmin/fit-java-sdk/blob/main/LICENSE.txt), not under the
+  Apache License of this product. The model names are trademarks of Garmin Ltd. or its subsidiaries.

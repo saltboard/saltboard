@@ -1,0 +1,263 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.architecture
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The package rules of `android/docs/architecture.md` §2, checked on every import (and fully
+ * qualified reference) in `src/main/kotlin`:
+ *
+ * - a feature never uses another feature;
+ * - a feature uses only `core.*`, `data.repository`, `data.model`, `R`, `BuildConfig` and the
+ *   documented public types ([FEATURE_PUBLIC_TYPES], `data.update` for Settings and Update);
+ * - `core.*` never uses `di`, `feature` or `navigation`;
+ * - `core.ui` uses no `data` package except `data.model`, and the pure `core` packages never use
+ *   `core.ui`;
+ * - `data.*` never uses `core.ui`, `feature` or `navigation`;
+ * - `di` never uses `feature` or `navigation`.
+ *
+ * Known violations are listed in `src/test/resources/architecture-allowlist.txt`, one per line
+ * with the issue that removes it. The test fails on a violation that is not listed and on a
+ * listed one that no longer exists, so the list only shrinks.
+ */
+class ArchitectureRulesTest {
+    private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
+        .first { it.isDirectory }
+        .resolve(BASE_PACKAGE.replace('.', '/'))
+
+    private val violations: Set<Entry> by lazy {
+        dependencies().mapNotNull { dep ->
+            violation(dep.sourcePackage, dep.target)?.let { Entry(dep.file, dep.target) }
+        }.toSet()
+    }
+
+    private val allowlist: List<Entry> by lazy { readAllowlist() }
+
+    @Test
+    fun noViolationOutsideTheAllowlist() {
+        val new = violations - allowlist.toSet()
+        assertTrue(
+            "Package rules broken (android/docs/architecture.md §2):\n" +
+                new.sorted().joinToString("\n") { "${it.line()}  (${violationOf(it)})" },
+            new.isEmpty(),
+        )
+    }
+
+    @Test
+    fun everyAllowlistEntryIsStillNeeded() {
+        val stale = allowlist.toSet() - violations
+        assertTrue(
+            "Remove these lines from $ALLOWLIST, they no longer match a violation:\n" +
+                stale.sorted().joinToString("\n") { it.line() },
+            stale.isEmpty(),
+        )
+    }
+
+    @Test
+    fun allowlistHasNoDuplicates() {
+        val dupes = allowlist.groupBy { it }.filterValues { it.size > 1 }.keys
+        assertTrue("Duplicate lines in $ALLOWLIST: $dupes", dupes.isEmpty())
+    }
+
+    @Test
+    fun scannerFindsImportsAndQualifiedReferences() {
+        val deps = dependencies()
+        assertTrue("no sources found under $root", deps.isNotEmpty())
+        val navigation = deps.filter { it.sourcePackage == "navigation" }.map { it.target }
+        assertTrue(navigation.any { it.startsWith("feature.") })
+        val fromCode = scan("feature/x/A.kt", QUALIFIED_SAMPLE)
+        assertEquals(
+            listOf("core.ui.Format", "data.network.GarminLimits.MAX_DAYS"),
+            fromCode.map { it.target },
+        )
+        assertTrue(fromCode.all { it.sourcePackage == "feature.x" })
+    }
+
+    @Test
+    fun rulesMatchTheArchitecture() {
+        // Allowed.
+        assertNull(violation("feature.today", "feature.today.TodayModel"))
+        assertNull(violation("feature.today", "core.ui.Format"))
+        assertNull(violation("feature.today", "data.repository.GarminRepository"))
+        assertNull(violation("feature.today", "data.model.Daily"))
+        assertNull(violation("feature.today", "R"))
+        assertNull(violation("feature.login", "data.auth.SessionManager"))
+        assertNull(violation("feature.settings", "data.update.UpdateChecker"))
+        assertNull(violation("feature.update", "data.update.UpdateNotice"))
+        assertNull(violation("core.ui", "data.model.Daily"))
+        assertNull(violation("core.ui.chart", "core.metric.DetailMetric"))
+        assertNull(violation("core.metric", "data.model.Daily"))
+        assertNull(violation("data.repository", "core.time.DateRange"))
+        assertNull(violation("di", "data.network.HttpClients"))
+        assertNull(violation("navigation", "feature.today.TodayScreen"))
+        // Broken.
+        assertNotNull(violation("feature.today", "feature.trends.TrendsScreen"))
+        assertNotNull(violation("feature.today", "data.network.GarminException"))
+        assertNotNull(violation("feature.today", "data.auth.TokenManager"))
+        assertNotNull(violation("feature.today", "data.update.UpdateChecker"))
+        assertNotNull(violation("feature.today", "di.AppContainer"))
+        assertNotNull(violation("feature.today", "navigation.Routes"))
+        assertNotNull(violation("core.ui", "di.AppContainer"))
+        assertNotNull(violation("core.time", "feature.today.TodayModel"))
+        assertNotNull(violation("core.legal", "navigation.Routes"))
+        assertNotNull(violation("core.ui.components", "data.network.GarminException"))
+        assertNotNull(violation("core.metric", "core.ui.theme.ActivityGroup"))
+        assertNotNull(violation("data.prefs", "core.ui.Format"))
+        assertNotNull(violation("data.sync", "feature.today.TodayModel"))
+        assertNotNull(violation("data.cache", "navigation.Routes"))
+        assertNotNull(violation("di", "feature.share.ShareFiles"))
+    }
+
+    /** Every reference from a main source file to another `io.github.saltboard` declaration. */
+    private fun dependencies(): List<Dependency> =
+        root.walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            scan(file.relativeTo(root).invariantSeparatorsPath, file.readText())
+        }.toList()
+
+    private fun scan(path: String, text: String): List<Dependency> {
+        val lines = text.lines()
+        val pkg = lines.firstNotNullOfOrNull { PACKAGE.matchEntire(it.trim())?.groupValues?.get(1) }
+            ?: error("$path has no package")
+        val source = pkg.removePrefix(BASE_PACKAGE).removePrefix(".")
+        return lines.asSequence()
+            .map { it.trim() }
+            .filterNot { it.startsWith("package ") || it.startsWith("*") || it.startsWith("/") }
+            .flatMap { line -> REFERENCE.findAll(line).map { it.groupValues[1] } }
+            .distinct()
+            .map { Dependency(path, source, it) }
+            .toList()
+    }
+
+    private fun violationOf(entry: Entry): String? {
+        val pkg = entry.file.substringBeforeLast('/', "").replace('/', '.')
+        return violation(pkg, entry.target)
+    }
+
+    private fun readAllowlist(): List<Entry> {
+        val stream = checkNotNull(javaClass.classLoader?.getResourceAsStream(ALLOWLIST)) {
+            "$ALLOWLIST is missing"
+        }
+        return stream.bufferedReader().readLines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .map { line ->
+                val match = checkNotNull(ALLOWLIST_LINE.matchEntire(line)) {
+                    "$ALLOWLIST: '$line' is not '<file>.kt -> <target> #<issue>'"
+                }
+                Entry(match.groupValues[1], match.groupValues[2])
+            }
+    }
+
+    /** A reference from [file] (path below the base package) in [sourcePackage] to [target]. */
+    private data class Dependency(val file: String, val sourcePackage: String, val target: String)
+
+    /** One violation: [file] (path below the base package) uses [target]. */
+    private data class Entry(val file: String, val target: String) : Comparable<Entry> {
+        fun line() = "$file -> $target"
+
+        override fun compareTo(other: Entry) = ORDER.compare(this, other)
+
+        private companion object {
+            val ORDER = compareBy<Entry>({ it.file }, { it.target })
+        }
+    }
+
+    /**
+     * Code in [sources] must not use [forbidden], apart from [except]. Names are packages or
+     * declarations below the base package; each covers everything inside it.
+     */
+    private class Rule(
+        val name: String,
+        val sources: List<String>,
+        val forbidden: List<String>,
+        val except: List<String> = emptyList(),
+    ) {
+        fun isBrokenBy(source: String, target: String) =
+            source.under(sources) && target.under(forbidden) && !target.under(except)
+    }
+
+    private companion object {
+        const val BASE_PACKAGE = "io.github.saltboard"
+        const val ALLOWLIST = "architecture-allowlist.txt"
+
+        val PACKAGE = Regex("""package ([\w.]+)""")
+        val REFERENCE = Regex("""\bio\.github\.saltboard\.(\w+(?:\.\w+)*)""")
+        val ALLOWLIST_LINE = Regex("""(\S+\.kt) -> (\S+) +#\d+""")
+
+        val QUALIFIED_SAMPLE =
+            """
+            package io.github.saltboard.feature.x
+
+            import io.github.saltboard.core.ui.Format
+
+            /** See [io.github.saltboard.data.auth.TokenManager]. */
+            val limit = io.github.saltboard.data.network.GarminLimits.MAX_DAYS
+            // io.github.saltboard.di.AppContainer
+            """.trimIndent()
+
+        /** Packages and generated classes every feature may use. */
+        val FEATURE_ALLOWED = setOf("core", "data.repository", "data.model", "R", "BuildConfig")
+
+        /** Types outside [FEATURE_ALLOWED] that every feature may use: the session API. */
+        val FEATURE_PUBLIC_TYPES = setOf("data.auth.SessionManager", "data.auth.SignOutReason")
+
+        /** Features that may use the public API of `data.update`. */
+        val UPDATE_FEATURES = setOf("settings", "update")
+
+        /** Pure `core` packages: no UI. */
+        val PURE_CORE = listOf("core.time", "core.stats", "core.metric", "core.units")
+
+        /** The rules for every package outside `feature`. */
+        val RULES = listOf(
+            Rule(
+                "core uses di, feature or navigation",
+                listOf("core"),
+                listOf("di", "feature", "navigation"),
+            ),
+            Rule(
+                "core.ui uses data",
+                listOf("core.ui"),
+                listOf("data"),
+                except = listOf("data.model"),
+            ),
+            Rule("pure core uses core.ui", PURE_CORE, listOf("core.ui")),
+            Rule(
+                "data uses core.ui, feature or navigation",
+                listOf("data"),
+                listOf("core.ui", "feature", "navigation"),
+            ),
+            Rule("di uses feature or navigation", listOf("di"), listOf("feature", "navigation")),
+        )
+
+        /**
+         * Why [source] (package below the base package) must not use [target] (declaration below
+         * the base package), or null when the reference is allowed.
+         */
+        fun violation(source: String, target: String): String? = if (source.under("feature")) {
+            featureViolation(source.split('.')[1], target)
+        } else {
+            RULES.firstOrNull { it.isBrokenBy(source, target) }?.name
+        }
+
+        private fun featureViolation(feature: String, target: String): String? = when {
+            target.under("feature.$feature") -> null
+            target.under("feature") -> "feature uses another feature"
+            target.under(FEATURE_ALLOWED) || target.under(FEATURE_PUBLIC_TYPES) -> null
+            feature in UPDATE_FEATURES && target.under("data.update") -> null
+            else -> "feature uses a package outside its allowed dependencies"
+        }
+    }
+}
+
+/** True when this name is [prefix] or a declaration inside it. */
+private fun String.under(prefix: String) = this == prefix || startsWith("$prefix.")
+
+/** True when this name is under one of [prefixes]. */
+private fun String.under(prefixes: Collection<String>) = prefixes.any { under(it) }

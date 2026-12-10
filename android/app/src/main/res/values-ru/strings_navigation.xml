@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_day">День</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_today">Сегодня</string>
+    <string name="period_yesterday">Вчера</string>
+    <string name="period_this_week">Эта неделя</string>
+    <string name="period_this_month">Этот месяц</string>
+    <string name="period_last_week">Прошлая неделя</string>
+    <string name="period_last_month">Прошлый месяц</string>
+
+    <string name="period_go_to_today">К сегодняшнему дню</string>
+    <string name="period_go_to_this_week">К этой неделе</string>
+    <string name="period_go_to_this_month">К этому месяцу</string>
+    <string name="period_previous_day">Предыдущий день</string>
+    <string name="period_next_day">Следующий день</string>
+    <string name="period_previous_week">Предыдущая неделя</string>
+    <string name="period_next_week">Следующая неделя</string>
+    <string name="period_previous_month">Предыдущий месяц</string>
+    <string name="period_next_month">Следующий месяц</string>
+    <string name="period_choose_day">Выберите день</string>
+    <string name="period_choose_week">Выберите неделю</string>
+    <string name="period_choose_month">Выберите месяц</string>
+    <string name="period_more_options">Другие параметры</string>
+
+    <string name="period_previous_year">Предыдущий год</string>
+    <string name="period_next_year">Следующий год</string>
+    <string name="period_selected">%1$s, выбрано</string>
+    <string name="period_ok">ОК</string>
+
+    <string name="period_open_day">Открыть день</string>
+    <string name="period_cell_steps">%1$s, шагов: %2$s, %3$d%% от цели</string>
+    <string name="period_cell_no_data">%1$s, нет данных</string>
+    <string name="period_cell_activity">, занятие</string>
+
+    <string name="activities_show">Показать занятия</string>
+    <string name="activities_filter_empty">Нет занятий по этому фильтру</string>
+
+    <string name="freshness_just_now">Обновлено только что</string>
+    <string name="freshness_minutes_ago">Обновлено %1$d мин назад</string>
+    <string name="freshness_hours_ago">Обновлено %1$d ч назад</string>
+    <string name="freshness_days_ago">Обновлено %1$d дн. назад</string>
+    <string name="freshness_offline">Нет сети · обновлено %1$s</string>
+    <string name="freshness_refresh">Обновить</string>
+</resources>

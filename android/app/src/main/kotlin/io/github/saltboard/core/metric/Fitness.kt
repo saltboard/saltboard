@@ -1,0 +1,237 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.metric
+
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Polarity
+import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.FitnessAge
+import io.github.saltboard.data.model.MaxMetDay
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+import kotlin.math.abs
+import kotlin.math.floor
+
+/*
+ * Garmin's fitness estimates, VO2max and fitness age (docs/ux-fitness-metrics.md): the shared "Fitness" card of
+ * Today, Week and Month and the pure logic of their detail screens. Unit-tested in FitnessMathTest.
+ */
+
+/** Which Garmin estimate a VO2max value is: `generic` (runs and walks) or `cycling` (rides with power). */
+enum class Vo2Sport { Running, Cycling }
+
+/**
+ * One VO2max estimate. [precise] is `vo2MaxPreciseValue` (one decimal, for charts and changes); [rounded] is
+ * Garmin's own integer `vo2MaxValue` (the number the watch shows, for heroes and tiles).
+ */
+data class Vo2Estimate(
+    val date: LocalDate,
+    val precise: Double,
+    val rounded: Int,
+    val sport: Vo2Sport,
+)
+
+/** The VO2max tile of the Fitness card. */
+data class Vo2Tile(
+    val estimate: Vo2Estimate,
+    /** Change of the precise value over [changeDays]; null when stale or when nothing older exists. */
+    val change: Change?,
+    val changeDays: Int,
+    /** True when the last estimate is older than [FitnessMath.STALE_DAYS]: no change line, a plain note instead. */
+    val stale: Boolean,
+    /** Days between the estimate and the shown date. */
+    val ageDays: Int,
+)
+
+/** The fitness-age tile of the Fitness card. Ages are rounded half up (ux-fitness-metrics.md section 5). */
+data class FitnessAgeTile(val age: Int, val actualAge: Int?, val achievable: Int?)
+
+/** The shared "Fitness" card; at least one tile is present (the card hides otherwise). */
+data class FitnessCardModel(val vo2: Vo2Tile?, val fitnessAge: FitnessAgeTile?) {
+    val isEmpty: Boolean get() = vo2 == null && fitnessAge == null
+}
+
+/** One row of "What Garmin looks at" (fitness-age detail), ordered by Garmin's priority. */
+data class FitnessAgeFactor(
+    val kind: Kind,
+    val value: Double,
+    /** Garmin's target; always null for body fat and BMI (health.md: body composition is never judged). */
+    val target: Double?,
+    /** Averaging window of the vigorous-activity inputs (weeks). */
+    val weeks: Int?,
+    /** Date of the body-fat / BMI reading. */
+    val measuredOn: LocalDate?,
+    val stale: Boolean,
+) {
+    /** The component keys Garmin sends; unknown keys are skipped. */
+    enum class Kind(val key: String) {
+        VigorousMinutes("vigorousMinutesAvg"),
+        VigorousDays("vigorousDaysAvg"),
+        RestingHr("rhr"),
+        BodyFat("bodyFat"),
+        Bmi("bmi"),
+    }
+}
+
+object FitnessMath {
+    /** health.md: a VO2max or fitness-age change below 1 is "about the same". */
+    const val CHANGE_THRESHOLD = 1.0
+
+    /** The Fitness card's VO2max change compares with the value 90 days earlier. */
+    const val CHANGE_DAYS = 90
+
+    /** No new VO2max estimate for longer than this: the tile goes quiet (no change line). */
+    const val STALE_DAYS = 60
+
+    /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
+    fun vo2Estimates(days: List<MaxMetDay>, sport: Vo2Sport = Vo2Sport.Running): List<Vo2Estimate> =
+        days.mapNotNull { day ->
+            val value =
+                (if (sport == Vo2Sport.Running) day.generic else day.cycling)
+                    ?: return@mapNotNull null
+            val date = TrendMath.parseDate(value.calendarDate) ?: return@mapNotNull null
+            val precise =
+                (value.vo2MaxPreciseValue ?: value.vo2MaxValue)?.takeIf { it > 0.0 }
+                    ?: return@mapNotNull null
+            val rounded = value.vo2MaxValue?.takeIf { it > 0.0 } ?: precise
+            Vo2Estimate(date, precise, roundHalfUp(rounded), sport)
+        }.distinctBy { it.date }.sortedBy { it.date }
+
+    /** The newest estimate on or before [date]. */
+    fun latestOnOrBefore(estimates: List<Vo2Estimate>, date: LocalDate): Vo2Estimate? =
+        estimates.lastOrNull { !it.date.isAfter(date) }
+
+    /**
+     * Change of the latest estimate on or before [date] against the last estimate on or before [days] earlier
+     * (ux-fitness-metrics.md section 2.1). Null when either is missing or they are the same estimate.
+     */
+    fun vo2Change(estimates: List<Vo2Estimate>, date: LocalDate, days: Int = CHANGE_DAYS): Change? {
+        val latest = latestOnOrBefore(estimates, date) ?: return null
+        val reference = latestOnOrBefore(estimates, date.minusDays(days.toLong()))
+            ?.takeIf { it.date != latest.date } ?: return null
+        return TrendMath.change(
+            latest.precise,
+            reference.precise,
+            CHANGE_THRESHOLD,
+            Polarity.HigherIsBetter,
+        )
+    }
+
+    /** The VO2max tile for [date], or null when Garmin never produced an estimate up to then. */
+    fun vo2Tile(
+        estimates: List<Vo2Estimate>,
+        date: LocalDate,
+        changeDays: Int = CHANGE_DAYS,
+    ): Vo2Tile? {
+        val latest = latestOnOrBefore(estimates, date) ?: return null
+        val age = ChronoUnit.DAYS.between(latest.date, date).toInt()
+        val stale = age > STALE_DAYS
+        return Vo2Tile(
+            estimate = latest,
+            change = if (stale) null else vo2Change(estimates, date, changeDays),
+            changeDays = changeDays,
+            stale = stale,
+            ageDays = age,
+        )
+    }
+
+    /** The fitness-age tile, or null without a positive fitness age. */
+    fun fitnessAgeTile(age: FitnessAge?): FitnessAgeTile? {
+        val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: return null
+        return FitnessAgeTile(
+            age = roundHalfUp(value),
+            actualAge = age.chronologicalAge?.takeIf { it > 0 },
+            achievable = age.achievableFitnessAge?.takeIf { it > 0.0 }?.let(::roundHalfUp),
+        )
+    }
+
+    /**
+     * Whether Today shows its Fitness card on [date] (ux-fitness-metrics.md §2.1): only on a day
+     * with a new VO2max estimate, or when Garmin's fitness age moved against the day before
+     * ([previousDayAge]): its rounded value differs or it moved by half a year or more. Other days
+     * leave the slow numbers to the Snapshot tab; Week/Month keep their card.
+     */
+    fun showOnToday(
+        estimates: List<Vo2Estimate>,
+        age: FitnessAge?,
+        previousDayAge: FitnessAge?,
+        date: LocalDate,
+    ): Boolean {
+        if (estimates.any { it.date == date }) return true
+        val now = age?.fitnessAge?.takeIf { it > 0.0 } ?: return false
+        val before = previousDayAge?.fitnessAge?.takeIf { it > 0.0 } ?: return false
+        return roundHalfUp(now) != roundHalfUp(before) || abs(now - before) >= AGE_MOVE_YEARS
+    }
+
+    /** A fitness-age move that counts on Today even when the rounded value stays (years). */
+    const val AGE_MOVE_YEARS = 0.5
+
+    /** The Fitness card for [date]; null when both tiles are missing (the card hides). */
+    fun card(estimates: List<Vo2Estimate>, age: FitnessAge?, date: LocalDate): FitnessCardModel? =
+        FitnessCardModel(vo2Tile(estimates, date), fitnessAgeTile(age)).takeUnless { it.isEmpty }
+
+    /**
+     * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every Sunday back to
+     * its start (ux-fitness-metrics.md section 1). Past days are cached forever, so a range is fetched once.
+     */
+    fun weeklySampleDates(window: DateRange): List<LocalDate> {
+        val out = mutableListOf(window.endInclusive)
+        var sunday = window.endInclusive.minusDays(
+            1,
+        ).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+        while (!sunday.isBefore(window.start)) {
+            out += sunday
+            sunday = sunday.minusWeeks(1)
+        }
+        return out
+    }
+
+    /**
+     * Fitness-age change of the newest sample against the first sample of the range (detail hero). Lower is
+     * better. Null with fewer than two samples.
+     */
+    fun fitnessAgeChange(samples: Map<LocalDate, Double>): Change? {
+        if (samples.size < 2) return null
+        val first = samples.minBy { it.key }.value
+        val last = samples.maxBy { it.key }.value
+        return TrendMath.change(last, first, CHANGE_THRESHOLD, Polarity.LowerIsBetter)
+    }
+
+    /**
+     * "What Garmin looks at": the known components of [age], ordered by Garmin's priority (missing last, then a
+     * fixed order). Body fat and BMI never carry a target.
+     */
+    fun factors(age: FitnessAge?): List<FitnessAgeFactor> {
+        val components = age?.components.orEmpty()
+        return FitnessAgeFactor.Kind.entries.mapNotNull { kind ->
+            val c = components[kind.key] ?: return@mapNotNull null
+            val value = c.value ?: return@mapNotNull null
+            val bodyComposition =
+                kind == FitnessAgeFactor.Kind.BodyFat || kind == FitnessAgeFactor.Kind.Bmi
+            val vigorous =
+                kind == FitnessAgeFactor.Kind.VigorousMinutes ||
+                    kind == FitnessAgeFactor.Kind.VigorousDays
+            FitnessAgeFactor(
+                kind = kind,
+                value = value,
+                target = if (vigorous) c.targetValue else null,
+                weeks = if (vigorous) c.numOfWeeksForIm else null,
+                measuredOn = if (bodyComposition) {
+                    TrendMath.parseDate(
+                        c.lastMeasurementDate,
+                    )
+                } else {
+                    null
+                },
+                stale = c.stale == true,
+            ) to (c.priority ?: Int.MAX_VALUE)
+        }.sortedBy { it.second }.map { it.first }
+    }
+
+    /** Round half up (34.5 -> 35), the rounding the spec asks for; [Math.round] would do the same for positives. */
+    fun roundHalfUp(value: Double): Int = floor(value + 0.5).toInt()
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Activity charts and time in heart-rate zones from the FIT file (docs/ux-activity-extras.md 5). -->
+<resources>
+    <string name="act_chart_pace">Pace</string>
+    <string name="act_chart_elevation">Elevation</string>
+    <string name="act_chart_cadence">Cadence</string>
+    <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike. -->
+    <string name="unit_spm">spm</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_spm_spoken">steps per minute</string>
+    <string name="unit_rpm_spoken">revolutions per minute</string>
+    <string name="unit_bpm_spoken">beats per minute</string>
+    <!-- Summary under a chart title: average, lowest and highest value with their unit. -->
+    <string name="act_chart_summary">Avg %1$s · low %2$s · high %3$s</string>
+    <string name="act_chart_summary_pace">Avg %1$s · fastest %2$s · slowest %3$s</string>
+    <!-- TalkBack summary of a chart: 1 = chart name, 2 = "over distance"/"over time", 3-5 = values. -->
+    <string name="act_chart_description">%1$s %2$s. Average %3$s, lowest %4$s, highest %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Average %3$s, fastest %4$s, slowest %5$s.</string>
+    <string name="act_chart_over_distance">over distance</string>
+    <string name="act_chart_over_time">over time</string>
+    <string name="act_chart_laps_legend">Shaded bands: every other lap</string>
+    <string name="act_chart_laps_description">Shaded bands mark every other lap.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Show chart</string>
+    <string name="act_chart_collapse">Hide chart</string>
+    <string name="act_chart_expanded">Expanded</string>
+    <string name="act_chart_collapsed">Collapsed</string>
+    <string name="act_chart_elevation_hidden">No elevation chart: the watch recorded invalid altitude.</string>
+    <!-- Time in heart-rate zones -->
+    <string name="act_zones_title">Time in heart rate zones</string>
+    <string name="act_zones_source_watch">Your watch\'s zones</string>
+    <string name="act_zones_source_default">Garmin default zones from max heart rate %1$s bpm</string>
+    <string name="act_zones_counted">Counted from the heart rate records</string>
+    <string name="act_zones_below">Below zone 1: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zone %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <!-- TalkBack: one zone row; 1 = zone, 2 = range, 3 = time, 4 = percent. -->
+    <string name="act_zone_row_spoken">Zone %1$d, %2$s, %3$s, %4$d percent</string>
+    <string name="act_zone_range_spoken">%1$d to %2$d beats per minute</string>
+    <string name="act_zone_range_open_spoken">%1$d beats per minute and more</string>
+    <string name="act_zones_chart_description">Minutes in each heart rate zone. Most time in zone %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zone %1$d · %2$s · %3$d %%</string>
+</resources>

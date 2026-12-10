@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Fußspuren im Sand</string>
+    <string name="metric_icon_distance">Route zu einer Kartenmarkierung</string>
+    <string name="metric_icon_calories">Flamme</string>
+    <string name="metric_icon_intensity">Blitz über einer Welle</string>
+    <string name="metric_icon_body_battery">Batterie</string>
+    <string name="metric_icon_sleep">Mond über dem Meer</string>
+    <string name="metric_icon_heart_rate">Herz</string>
+    <string name="metric_icon_hrv">Herz mit Pulslinie</string>
+    <string name="metric_icon_stress">Anzeige über unruhigem Wasser</string>
+    <string name="metric_icon_spo2">Blutstropfen mit Sauerstoffblasen</string>
+    <string name="metric_icon_weight">Waage</string>
+    <string name="metric_icon_vo2max">Lunge</string>
+    <string name="metric_icon_fitness_age">Sanduhr</string>
+    <string name="metric_icon_duration">Stoppuhr</string>
+    <string name="metric_icon_speed">Surfbrett mit Speedlinien</string>
+    <string name="metric_icon_elevation">Dünung mit Pfeil nach oben</string>
+    <string name="metric_icon_power">Blitz</string>
+    <string name="metric_icon_training">Zielscheibe</string>
+    <string name="metric_icon_swim">Schwimmer</string>
+    <string name="metric_icon_water_temp">Thermometer im Meer</string>
+    <string name="metric_icon_waves">Brechende Welle</string>
+    <string name="metric_icon_sweat_loss">Kokosnuss mit Strohhalm</string>
+</resources>

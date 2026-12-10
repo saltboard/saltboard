@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="fitness_card_title">フィットネス</string>
+    <string name="fitness_card_subtitle">Garmin の推定値</string>
+    <string name="fitness_vo2max">VO2 Max</string>
+    <string name="fitness_age">フィットネス年齢</string>
+    <string name="fitness_unit_years">歳</string>
+    <string name="fitness_unit_vo2max_spoken">ミリリットル毎キログラム毎分</string>
+    <string name="fitness_updated">%1$s に更新 · %2$s</string>
+    <string name="fitness_sport_run">ランニング</string>
+    <string name="fitness_sport_ride">サイクリング</string>
+    <string name="fitness_stale">最後の推定は %1$d 日前です。屋外ランニングで更新されます。</string>
+    <string name="fitness_actual_age">実年齢 %1$d</string>
+    <string name="fitness_achievable">達成可能 %1$d</string>
+    <string name="fitness_vo2_a11y">VO2 Max、%1$s ミリリットル毎キログラム毎分。%2$s</string>
+    <string name="fitness_age_a11y">フィットネス年齢、%1$d 歳。%2$s</string>
+    <string name="fitness_change">%2$sで %1$s</string>
+    <string name="fitness_change_same">%1$sでほぼ横ばい</string>
+    <string name="fitness_change_same_short">ほぼ横ばい</string>
+    <string name="fitness_change_this_period">前の期間と比べて %1$s</string>
+    <string name="fitness_period_30d">30 日間</string>
+    <string name="fitness_period_90d">90 日間</string>
+    <string name="fitness_period_1y">1 年間</string>
+    <string name="fitness_period_all">3 年間</string>
+    <string name="fitness_vo2_running_estimate">ランニングでの推定 · 最終更新 %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">サイクリングでの推定 · 最終更新 %1$s</string>
+    <string name="fitness_vo2_none">VO2 Max の推定値はまだありません。Garmin は心拍計測ありの屋外ランニングやウォーキングの後に推定します。</string>
+    <string name="fitness_vo2_legend">点 = Garmin が推定値を更新した日。破線 = その後新しい推定値なし。</string>
+    <string name="fitness_vo2_no_new">この期間に新しい推定値はありません</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s（ランニング）</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（サイクリング）</string>
+    <string name="fitness_running">ランニング</string>
+    <string name="fitness_cycling">サイクリング</string>
+    <string name="fitness_lowest">最低</string>
+    <string name="fitness_highest">最高</string>
+    <string name="fitness_updates">更新回数</string>
+    <string name="fitness_vo2_chart_desc">%1$sの VO2 Max：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</string>
+    <string name="fitness_about_vo2">全力運動時に体重 1 kg あたり 1 分間に体が使える酸素の最大量を Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
+    <string name="fitness_age_line">実年齢 %1$d · 達成可能 %2$d · Garmin の推定値</string>
+    <string name="fitness_age_line_no_achievable">実年齢 %1$d · Garmin の推定値</string>
+    <string name="fitness_age_line_estimate">Garmin の推定値</string>
+    <string name="fitness_age_none">この期間の Garmin のフィットネス年齢はありません。</string>
+    <string name="fitness_weekly">週ごと · %1$s</string>
+    <string name="fitness_partial">一部の週を読み込めませんでした</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s 歳</string>
+    <string name="fitness_ref_actual">実年齢 %1$d</string>
+    <string name="fitness_ref_achievable">達成可能 %1$d</string>
+    <string name="fitness_age_chart_desc">%1$sのフィットネス年齢：週ごとのデータ %2$d 件、%3$s 歳から %4$s 歳。</string>
+    <string name="fitness_factors_title">Garmin が考慮する要素</string>
+    <string name="fitness_factor_vigorous_minutes">高強度の運動時間 / 週</string>
+    <string name="fitness_factor_vigorous_days">高強度の運動日数 / 週</string>
+    <string name="fitness_factor_rhr">安静時心拍数</string>
+    <string name="fitness_factor_body_fat">体脂肪率</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">%1$d 週間の平均 · Garmin の目標 %2$s</string>
+    <string name="fitness_factor_target">Garmin の目標 %1$s</string>
+    <string name="fitness_factor_reading">%1$s の計測値</string>
+    <string name="fitness_factor_older">以前の計測値</string>
+    <string name="fitness_about_age">あなたの体力が、さまざまな年齢の人と比べてどの程度かを Garmin が推定したものです。現行のウォッチでは、VO2 Max に安静時心拍数、高強度の運動、体脂肪率または BMI を組み合わせています。Garmin は計算式を公開していないため、測定値ではなく傾向として捉えてください。</string>
+    <string name="metric_range_all">すべて</string>
+    <string name="metric_range_all_long">過去 3 年間、週ごと</string>
+</resources>

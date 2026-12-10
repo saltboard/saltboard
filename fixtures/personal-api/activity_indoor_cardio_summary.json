@@ -1,0 +1,89 @@
+{
+ "accessControlRuleDTO": {
+  "typeId": 2,
+  "typeKey": "private"
+ },
+ "activityId": 30055134374,
+ "activityName": "Lagoon Bay Cardio",
+ "activityTypeDTO": {
+  "parentTypeId": 29,
+  "typeId": 11,
+  "typeKey": "indoor_cardio"
+ },
+ "activityUUID": {
+  "uuid": "3a5fa81a-0c25-4d90-b0a8-c1a8552aec8f"
+ },
+ "eventTypeDTO": {
+  "typeId": 9,
+  "typeKey": "uncategorized"
+ },
+ "isMultiSportParent": false,
+ "metadataDTO": {
+  "activityImages": [],
+  "autoCalcCalories": false,
+  "calendarEventInfo": null,
+  "childActivityTypes": [],
+  "childIds": [],
+  "elevationCorrected": false,
+  "favorite": false,
+  "fileFormat": {
+   "formatId": 7,
+   "formatKey": "fit"
+  },
+  "gcj02": false,
+  "hasMultiDayActivities": false,
+  "hasRunPowerWindData": null,
+  "isOriginal": true,
+  "lapCount": 1,
+  "lastUpdateDate": "2031-03-10T05:43:36.0",
+  "manualActivity": false,
+  "manufacturer": "GARMIN",
+  "personalRecord": false,
+  "runPowerWindDataEnabled": null,
+  "sensors": null,
+  "trimmed": false,
+  "uploadedDate": "2031-03-10T05:43:36.0",
+  "userInfoDto": {
+   "displayname": "00000000-0000-4000-8000-00000000a11e",
+   "fullname": "Alex Example",
+   "profileImageUrlLarge": "https://example.com/profile/avatar.png",
+   "profileImageUrlMedium": "https://example.com/profile/avatar.png",
+   "profileImageUrlSmall": "https://example.com/profile/avatar.png",
+   "userPro": false,
+   "userProfilePk": 10000001
+  },
+  "videoUrl": null
+ },
+ "summaryDTO": {
+  "activityTrainingLoad": 77.712,
+  "aerobicTrainingEffectMessage": "IMPROVING_AEROBIC_BASE_8",
+  "anaerobicTrainingEffect": 0.463,
+  "anaerobicTrainingEffectMessage": "NO_ANAEROBIC_BENEFIT_0",
+  "averageHR": 144.0,
+  "averageSpeed": 0.0,
+  "avgElevation": 4.8,
+  "bmrCalories": 45.0,
+  "calories": 407.0,
+  "differenceBodyBattery": -11,
+  "distance": 0.0,
+  "duration": 2247.357,
+  "elapsedDuration": 2247.357,
+  "maxHR": 156.0,
+  "minActivityLapDuration": 561.839,
+  "minHR": 111.0,
+  "moderateIntensityMinutes": 18,
+  "movingDuration": 0.0,
+  "packWeightCalories": 0,
+  "startTimeGMT": "2031-03-10T05:02:06.0",
+  "startTimeLocal": "2031-03-10T09:02:06.0",
+  "steps": 0,
+  "trainingEffect": 1.555,
+  "trainingEffectLabel": "AEROBIC_BASE",
+  "vigorousIntensityMinutes": 27,
+  "waterEstimated": 361.0
+ },
+ "timeZoneUnitDTO": {
+  "timeZone": "Indian/Mauritius"
+ },
+ "userProfileId": 10000001
+}

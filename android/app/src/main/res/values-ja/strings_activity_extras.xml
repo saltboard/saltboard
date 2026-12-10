@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="settings_surf_art">イラスト</string>
+    <string name="settings_surf_art_hint">スポーツのシーン、カードのイラスト、楽しい比較</string>
+    <string name="act_sweat_loss">発汗量</string>
+    <string name="act_sweat_garmin_estimate">Garmin の推定値</string>
+    <string name="act_sweat_info_text">発汗量は、このアクティビティ中に失われた水分を Garmin が推定したものです。計算方法は公開されていないため、目安としてお使いください。飲水量の推奨ではありません。</string>
+    <plurals name="cmp_palms">
+        <item quantity="other">≈ ヤシの木 %1$s 本分</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="other">≈ プール %1$s 本分</item>
+    </plurals>
+    <string name="cmp_palm_info">目安：背の高いココヤシは約 25 m（82 ft）です。</string>
+    <string name="cmp_pool_info">目安：オリンピックプールの 1 レーンの長さは 50 m です。</string>
+    <string name="act_stat_info_action">詳細を表示</string>
+    <string name="act_laps_title">ラップ</string>
+    <string name="act_splits_title">スプリット</string>
+    <string name="act_intervals_title">インターバル</string>
+    <string name="act_splits_per_km">1 km ごと</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">%1$s ごとにオートラップ</string>
+    <string name="act_laps_button">ラップボタン</string>
+    <string name="act_splits_computed">GPS から算出（ラップの記録なし）</string>
+    <string name="act_laps_workout">ウォッチのワークアウトステップ</string>
+    <string name="act_laps_pool">プール %1$s</string>
+    <string name="act_laps_tap_lap">ラップをタップして注目</string>
+    <string name="act_laps_tap_km">km をタップ</string>
+    <string name="act_laps_tap_interval">インターバルをタップしてレングスを表示</string>
+    <string name="act_laps_faster">速い</string>
+    <string name="act_laps_slower">遅い</string>
+    <string name="act_laps_elevation_note">網かけ = 標高プロファイル</string>
+    <string name="act_laps_grey_note">グレー = ウォームアップ、リカバリー、クールダウン</string>
+    <string name="act_laps_rest_note">グレー = 休憩</string>
+    <string name="act_laps_fastest">最速</string>
+    <string name="act_col_lap">ラップ</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">インターバル</string>
+    <string name="act_col_step">ステップ</string>
+    <string name="act_col_pace_km">ペース /km</string>
+    <string name="act_col_pace_100m">ペース /%1$s m</string>
+    <string name="act_col_pace">ペース</string>
+    <string name="act_col_vs_avg">平均比</string>
+    <string name="act_col_avg_hr">平均心拍</string>
+    <string name="act_col_dist">距離</string>
+    <string name="act_col_time">タイム</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">平均 W</string>
+    <string name="act_col_elev">標高 ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">休憩 %1$s</string>
+    <string name="act_lap_length">レングス %1$d</string>
+    <string name="act_step_warmup">ウォームアップ</string>
+    <string name="act_step_cooldown">クールダウン</string>
+    <string name="act_step_recovery">リカバリー</string>
+    <string name="act_step_rest">休憩</string>
+    <string name="act_step_work">運動</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="other">%1$d ラップをすべて表示</item>
+    </plurals>
+    <string name="act_laps_show_lengths">レングスを表示</string>
+    <string name="act_laps_hide_lengths">レングスを隠す</string>
+    <string name="act_lap_faster_by">平均より %1$s 速い</string>
+    <string name="act_lap_slower_by">平均より %1$s 遅い</string>
+    <string name="act_lap_same_as_avg">平均と同じ</string>
+    <string name="act_lap_hr_spoken">心拍数 %1$d</string>
+    <string name="act_laps_chart_description">平均 %2$s と比較した%1$s。</string>
+    <string name="act_laps_chart_fastest">最速の%1$s %2$d、%3$s、%4$s。</string>
+    <string name="act_laps_chart_slowest">最遅の%1$s %2$d、%3$s。</string>
+    <string name="act_laps_chart_pace">ラップペース</string>
+    <string name="act_laps_chart_speed">ラップ速度</string>
+    <string name="act_stat_lap_calories">カロリー · ラップ合計</string>
+    <string name="act_scope_next">次の%1$s</string>
+    <string name="act_scope_previous">前の%1$s</string>
+    <string name="act_noun_run">ライド</string>
+    <string name="act_noun_lap">ラップ</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">インターバル</string>
+    <string name="act_noun_run_title">ライド</string>
+    <string name="act_noun_lap_title">ラップ</string>
+    <string name="act_noun_split_title">km</string>
+    <string name="act_noun_interval_title">インターバル</string>
+    <string name="act_lap_no_gps">このラップには GPS がありません</string>
+    <string name="act_split_no_gps">このスプリットには GPS がありません</string>
+    <string name="act_interval_no_gps">このインターバルには GPS がありません</string>
+    <string name="act_map_of_lap">ラップ %1$d の地図</string>
+    <string name="act_map_of_split">スプリット %1$d の地図</string>
+    <string name="act_map_of_interval">インターバル %1$d の地図</string>
+    <string name="act_whole_session">セッション</string>
+    <string name="act_whole_run">ランニング全体</string>
+    <string name="act_whole_walk">ウォーキング全体</string>
+    <string name="act_whole_hike">ハイキング全体</string>
+    <string name="act_whole_ride">ライド全体</string>
+    <string name="act_whole_swim">スイム全体</string>
+    <string name="act_whole_activity">アクティビティ全体</string>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d ライド</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="other">%1$d ラップ</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="other">%1$d インターバル</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s %2$d / %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d、%3$s</string>
+    <string name="act_scope_announce_entry">%1$s %2$d / %3$d%4$s。この%5$sの統計のみを表示しています。</string>
+    <string name="act_scope_announce_whole">%1$s、%2$s。全体の統計を表示しています。</string>
+    <string name="act_fit_title_runs">ライドを読み込めませんでした</string>
+    <string name="act_fit_title_laps">ラップを読み込めませんでした</string>
+    <string name="act_fit_title_details">一部の詳細を読み込めませんでした</string>
+    <string name="act_fit_offline">オフラインです。ライド、ラップ、ウォッチのモデルはアクティビティファイルから取得します。Saltboard はこのファイルを Garmin から一度だけダウンロードします。オンラインに戻ると再試行します。</string>
+    <string name="act_fit_rate_limited">Garmin が混み合っているため、ライド、ラップ、ウォッチのモデルを含むアクティビティファイルをダウンロードできませんでした。1 分後にもう一度お試しください。</string>
+    <string name="act_fit_failed">ライド、ラップ、ウォッチのモデルを含むアクティビティファイルを Garmin からダウンロードできませんでした。</string>
+    <string name="act_fit_no_file">Garmin にこのアクティビティのウォッチのファイルがないため、ライド、ラップ、ウォッチのモデルは表示されません。</string>
+    <string name="act_fit_unreadable">Saltboard はこのアクティビティのウォッチのファイルを読み取れなかったため、ライド、ラップ、ウォッチのモデルは表示されません。</string>
+</resources>

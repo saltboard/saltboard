@@ -1,0 +1,282 @@
+[
+ {
+  "calendarDate": "2031-02-12",
+  "values": {
+   "highStressDuration": 13500,
+   "lowStressDuration": 14340,
+   "mediumStressDuration": 21720,
+   "overallStressLevel": 28,
+   "restStressDuration": 6180
+  }
+ },
+ {
+  "calendarDate": "2031-02-13",
+  "values": {
+   "highStressDuration": 14220,
+   "lowStressDuration": 18480,
+   "mediumStressDuration": 16620,
+   "overallStressLevel": 36,
+   "restStressDuration": 720
+  }
+ },
+ {
+  "calendarDate": "2031-02-14",
+  "values": {
+   "highStressDuration": 18660,
+   "lowStressDuration": 9780,
+   "mediumStressDuration": 5760,
+   "overallStressLevel": 35,
+   "restStressDuration": 16680
+  }
+ },
+ {
+  "calendarDate": "2031-02-15",
+  "values": {
+   "highStressDuration": 11820,
+   "lowStressDuration": 14100,
+   "mediumStressDuration": 9660,
+   "overallStressLevel": 36,
+   "restStressDuration": 17940
+  }
+ },
+ {
+  "calendarDate": "2031-02-16",
+  "values": {
+   "highStressDuration": 14400,
+   "lowStressDuration": 13500,
+   "mediumStressDuration": 13620,
+   "overallStressLevel": 39,
+   "restStressDuration": 9240
+  }
+ },
+ {
+  "calendarDate": "2031-02-17",
+  "values": {
+   "highStressDuration": 4080,
+   "lowStressDuration": 17520,
+   "mediumStressDuration": 18060,
+   "overallStressLevel": 27,
+   "restStressDuration": 10740
+  }
+ },
+ {
+  "calendarDate": "2031-02-18",
+  "values": {
+   "highStressDuration": 3300,
+   "lowStressDuration": 11220,
+   "mediumStressDuration": 17100,
+   "overallStressLevel": 22,
+   "restStressDuration": 22320
+  }
+ },
+ {
+  "calendarDate": "2031-02-19",
+  "values": {
+   "highStressDuration": 11220,
+   "lowStressDuration": 9300,
+   "mediumStressDuration": 3060,
+   "overallStressLevel": 34,
+   "restStressDuration": 27300
+  }
+ },
+ {
+  "calendarDate": "2031-02-20",
+  "values": {
+   "highStressDuration": 15420,
+   "lowStressDuration": 16560,
+   "mediumStressDuration": 12540,
+   "overallStressLevel": 23,
+   "restStressDuration": 13020
+  }
+ },
+ {
+  "calendarDate": "2031-02-21",
+  "values": {
+   "highStressDuration": 5160,
+   "lowStressDuration": 14700,
+   "mediumStressDuration": 12000,
+   "overallStressLevel": 23,
+   "restStressDuration": 20700
+  }
+ },
+ {
+  "calendarDate": "2031-02-22",
+  "values": {
+   "highStressDuration": 9660,
+   "lowStressDuration": 16740,
+   "mediumStressDuration": 13620,
+   "overallStressLevel": 26,
+   "restStressDuration": 12420
+  }
+ },
+ {
+  "calendarDate": "2031-02-23",
+  "values": {
+   "highStressDuration": 4440,
+   "lowStressDuration": 19860,
+   "mediumStressDuration": 12840,
+   "overallStressLevel": 25,
+   "restStressDuration": 19140
+  }
+ },
+ {
+  "calendarDate": "2031-02-24",
+  "values": {
+   "highStressDuration": 4860,
+   "lowStressDuration": 24120,
+   "mediumStressDuration": 10140,
+   "overallStressLevel": 32,
+   "restStressDuration": 14400
+  }
+ },
+ {
+  "calendarDate": "2031-02-25",
+  "values": {
+   "highStressDuration": 7440,
+   "lowStressDuration": 23160,
+   "mediumStressDuration": 10980,
+   "overallStressLevel": 26,
+   "restStressDuration": 8100
+  }
+ },
+ {
+  "calendarDate": "2031-02-26",
+  "values": {
+   "highStressDuration": 7080,
+   "lowStressDuration": 14460,
+   "mediumStressDuration": 17880,
+   "overallStressLevel": 37,
+   "restStressDuration": 7680
+  }
+ },
+ {
+  "calendarDate": "2031-02-27",
+  "values": {
+   "highStressDuration": 16140,
+   "lowStressDuration": 16140,
+   "mediumStressDuration": 7500,
+   "overallStressLevel": 27,
+   "restStressDuration": 15480
+  }
+ },
+ {
+  "calendarDate": "2031-02-28",
+  "values": {
+   "highStressDuration": 1140,
+   "lowStressDuration": 25860,
+   "mediumStressDuration": 23880,
+   "overallStressLevel": 27,
+   "restStressDuration": 6480
+  }
+ },
+ {
+  "calendarDate": "2031-03-01",
+  "values": {
+   "highStressDuration": 9840,
+   "lowStressDuration": 12720,
+   "mediumStressDuration": 15480,
+   "overallStressLevel": 31,
+   "restStressDuration": 9060
+  }
+ },
+ {
+  "calendarDate": "2031-03-02",
+  "values": {
+   "highStressDuration": 16920,
+   "lowStressDuration": 3120,
+   "mediumStressDuration": 20880,
+   "overallStressLevel": 22,
+   "restStressDuration": 10620
+  }
+ },
+ {
+  "calendarDate": "2031-03-03",
+  "values": {
+   "highStressDuration": 7800,
+   "lowStressDuration": 7980,
+   "mediumStressDuration": 19200,
+   "overallStressLevel": 24,
+   "restStressDuration": 13920
+  }
+ },
+ {
+  "calendarDate": "2031-03-04",
+  "values": {
+   "highStressDuration": 14100,
+   "lowStressDuration": 3180,
+   "mediumStressDuration": 9720,
+   "overallStressLevel": 44,
+   "restStressDuration": 25620
+  }
+ },
+ {
+  "calendarDate": "2031-03-05",
+  "values": {
+   "highStressDuration": 30480,
+   "lowStressDuration": 7140,
+   "mediumStressDuration": 7440,
+   "overallStressLevel": 33,
+   "restStressDuration": 8460
+  }
+ },
+ {
+  "calendarDate": "2031-03-06",
+  "values": {
+   "highStressDuration": 6360,
+   "lowStressDuration": 17700,
+   "mediumStressDuration": 19560,
+   "overallStressLevel": 35,
+   "restStressDuration": 11280
+  }
+ },
+ {
+  "calendarDate": "2031-03-07",
+  "values": {
+   "highStressDuration": 21000,
+   "lowStressDuration": 1440,
+   "mediumStressDuration": 3060,
+   "overallStressLevel": 26,
+   "restStressDuration": 22860
+  }
+ },
+ {
+  "calendarDate": "2031-03-08",
+  "values": {
+   "highStressDuration": 17940,
+   "lowStressDuration": 4200,
+   "mediumStressDuration": 31020,
+   "overallStressLevel": 40,
+   "restStressDuration": 3840
+  }
+ },
+ {
+  "calendarDate": "2031-03-09",
+  "values": {
+   "highStressDuration": 19500,
+   "lowStressDuration": 240,
+   "mediumStressDuration": 14940,
+   "overallStressLevel": 44,
+   "restStressDuration": 12300
+  }
+ },
+ {
+  "calendarDate": "2031-03-10",
+  "values": {
+   "highStressDuration": 5640,
+   "lowStressDuration": 18000,
+   "mediumStressDuration": 21540,
+   "overallStressLevel": 30,
+   "restStressDuration": 4260
+  }
+ },
+ {
+  "calendarDate": "2031-03-11",
+  "values": {
+   "highStressDuration": 8340,
+   "lowStressDuration": 12540,
+   "mediumStressDuration": 7020,
+   "overallStressLevel": 40,
+   "restStressDuration": 22500
+  }
+ }
+]

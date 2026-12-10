@@ -1,0 +1,502 @@
+# Saltboard — Architecture
+
+Read with `docs/product.md`, `design.md`, `docs/health.md`.
+
+Saltboard is a single-module, single-user Android app (`io.github.saltboard`) that reads the user's own data from
+Garmin's official **Personal API**. No backend, no analytics, no Google services.
+
+## 1. Stack
+
+| Area | Choice | Version |
+|---|---|---|
+| Build | Gradle (no wrapper jar; CI pins it), version catalog `gradle/libs.versions.toml` | Gradle 9.6.1 |
+| Android Gradle Plugin | AGP with **built-in Kotlin** (no `org.jetbrains.kotlin.android` plugin) | 9.5.3 |
+| Kotlin | via `org.jetbrains.kotlin.plugin.compose` / `.serialization` (KGP aligned to them) | 2.4.21 |
+| SDK | minSdk 31 (Android 12, `docs/adr/0009-min-sdk.md`), arm64-v8a only, compileSdk 37.1 (required by Compose 1.13), targetSdk 37, Java 17 bytecode, JDK 21 in CI | |
+| UI | Jetpack Compose BOM, Material 3 (Expressive theme), `material3-adaptive-navigation-suite` | BOM 2026.12.00 (material3 1.5.0) |
+| Navigation | navigation-compose, type-safe `@Serializable` routes | 2.10.2 |
+| State | lifecycle-viewmodel-compose, `StateFlow` + `collectAsStateWithLifecycle` | 2.11.1 |
+| Network | Retrofit (raw `ResponseBody`) + OkHttp | 3.0.0 / 5.5.1 |
+| JSON | kotlinx.serialization (`ignoreUnknownKeys`, lenient numbers) | 1.13.0 |
+| Storage | DataStore Preferences (+ Android Keystore AES/GCM for secrets), file cache | 1.3.0 |
+| Charts | Compose Canvas (`core/ui/chart`) | – |
+| Map | MapLibre Native Android + OpenFreeMap styles (no API key) | 13.8.0 |
+| Background | WorkManager (`work-runtime`, `FreshDataWorker`) | 2.12.0 |
+| DI | manual (`AppContainer`), no Hilt/KSP | |
+| Tests | JUnit 4 + kotlinx-coroutines-test, JVM unit tests | 4.13.2 |
+
+Why no Room/Hilt: both need KSP, which adds a version-coupled compiler plugin to a build that can only be
+verified in CI. The file cache (raw JSON per request) gives the same offline behaviour for this app with
+no schema to migrate. Revisit if queries over many days become slow.
+
+## 2. Packages
+
+```text
+io.github.saltboard
+├── SaltboardApplication, MainActivity          app entry; edge-to-edge; provides AppContainer + theme
+├── di/AppContainer                      manual DI: one instance of everything per process
+├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
+├── core/
+│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)), SnapshotWindow
+│   ├── stats/TrendMath                  pure statistics (baselines, slopes)
+│   ├── metric/                          pure health rules: activity totals, body composition, fitness, Sleep Coach, DetailMetric
+│   ├── units/                           UnitSystem, ClockFormat
+│   ├── legal/OpenSourceNotices          the in-app licence screen's data
+│   └── ui/                              shared UI only (no data access)
+│       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity colors), Type, Spacing, Theme, ActivityIcons
+│       ├── components/                  SaltboardTopAppBar (+channel badge), SaltboardStateView, SaltboardCard, numbers
+│       ├── glass/                       experimental floating bar look: backdrop blur, SaltboardScreenContent, policies (floating-bar.md)
+│       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
+│       ├── map/TrackMap                 MapLibre track map (the only file that imports MapLibre), map tile cache
+│       ├── vibe/                        illustrations: sport art, scenes, metric icons (mostly generated data files)
+│       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
+├── data/
+│   ├── auth/                            CredentialStore (encrypted DataStore), KeystoreCipher, AccessToken/TokenParser,
+│   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
+│   │                                    SessionFence + LocalDataWiper (sign-out wipe, no late writes)
+│   ├── network/                         GarminApi (Retrofit, all endpoints), GarminApiExecutor (auth, 204, 401, 429, cache),
+│   │                                    HttpClients, GarminException, GarminEndpoints, GarminLimits
+│   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
+│   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
+│   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline)
+│   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning
+│   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters)
+│   ├── fit/                             FitParser and the FIT extras: runs, laps, streams, HR zones, device; ActivityRunsStore
+│   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
+│   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport)
+│   ├── sync/FreshDataWorker             hourly background refresh of today + yesterday (WorkManager)
+│   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
+│   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
+│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DaySnapshot/PeriodSnapshot/Part
+└── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
+    ├── login/        key entry and sign-in
+    ├── today/        the day: cards, insights, steps sync check
+    ├── trends/       Week + Month (TrendsPeriod), aggregation
+    ├── snapshot/     Snapshot tab: Weeks / Months windows with a baseline (ADR 0005)
+    ├── activities/   paging list with filters and the activity index
+    ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
+    ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
+    ├── share/        share image of an activity
+    ├── settings/     settings, licences (+ Updates: UpdateCheckGroup)
+    └── update/       UpdateGate + "Update required" screen (wraps the app in MainActivity), Today's update card
+```
+
+Rules:
+
+- `feature.*` may depend on `core.*`, `data.repository`, `data.model` and the session API
+  (`data.auth.SessionManager` with its `SignOutReason`), never on `data.network` internals or another feature.
+  `feature.update` and `feature.settings` also use the public API of `data.update`; Today gets its update card
+  as a slot from `navigation`.
+- `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
+  `data.model`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units` never use `core.ui`.
+- `data.*` never depends on `core.ui`, `feature` or `navigation`; `di` never on `feature` or `navigation`.
+
+`ArchitectureRulesTest` checks these rules on every import and fully qualified reference in `app/src/main`.
+The code does not fully follow them yet: today's breaks are listed in
+`app/src/test/resources/architecture-allowlist.txt`, one line per file and referenced declaration, each with the
+issue that removes it. The test fails on a break that is not listed and on a line that no longer matches a
+break, so the list only shrinks: a change that removes a break deletes its line, and a new line needs an issue.
+
+## 3. Data flow
+
+```text
+Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiState>)
+                                                   │  suspend calls
+                                            GarminRepository  ── chunks ranges (GarminLimits), clips to today,
+                                                   │                merges + sorts, builds DaySnapshot/PeriodSnapshot
+                                            GarminApiExecutor ── cache lookup (CachePolicy) → token → call → decode
+                                              │          │
+                                      ResponseCache   GarminApi (Retrofit) ── OkHttp: Accept */*, User-Agent, Bearer
+                                                         │
+                                               TokenManager ── memory → encrypted DataStore → POST token (ApiKey)
+```
+
+- **Auth.** `TokenManager.validToken()` returns a JWT valid for at least 5 more minutes: from memory, then
+  from the encrypted store, otherwise it exchanges the stored key (`POST …/personal-api-key/token`,
+  `Authorization: ApiKey <key>`; body is plain-text JWT, JSON handled too; expiry from the `exp` claim).
+  On a 401 the executor invalidates the token, re-exchanges once and retries; a second 401 throws
+  `Unauthorized`. 401/403 on the token call throws `InvalidApiKey`.
+- **Network.** The Garmin clients (`HttpClients`) reach only `GarminEndpoints.HOST`: any other host fails
+  before a connection, redirects are not followed (a 3xx is an HTTP error), and the bearer token is added
+  only to requests for that host.
+- **Secrets.** Key and token are encrypted with AES-256/GCM using a non-exportable Android Keystore key
+  (`KeystoreCipher`, alias `saltboard_secrets_v2`, StrongBox-backed when the phone has one, otherwise the TEE; no
+  unlocked-device requirement because the background refresh runs while locked) and stored as `v2:`+Base64 in
+  DataStore `saltboard_secure`. Backups and device transfer
+  are disabled. `AccessToken.toString()` is redacted; the HTTP logger prints only method, path, status and time
+  (debug builds). Exception messages carry only redacted path templates (`SafePath`), never a cause's message.
+  `network_security_config.xml`: HTTPS only, system CAs only, no pins.
+- **No data.** HTTP 204, an empty body or `null` → `null`/empty list. Sleep nights with no sleep time are dropped.
+- **Rate limits.** HTTP 429 → wait `Retry-After` (else 2, 4, 8 s; max 60 s), up to 3 retries, then `RateLimited`
+  (at once when `Retry-After` is over 60 s: never retry before Garmin allows it) and a shared cooldown
+  (Retry-After, else 5 min; 1–15 min) during which requests serve the cache or fail fast. One request waits at
+  most 60 s in total (shared cooldowns plus its own backoffs), then gives up with `RateLimited`.
+  Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
+  cache key are deduplicated (one lock per key; the waiter reuses the response).
+- **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
+  sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
+  activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
+  a page with fewer than 40 (the verified `limit`), so a silent cap cannot lose activities; rows without an id
+  are dropped.
+- **Cache.** Raw response bodies keyed by a logical key (e.g. `sleep/day/2026-12-01`), in memory (LRU, at most 4 M chars ≈ 8 MB of bodies and 200 entries)
+  and on disk (`filesDir/garmin-cache`). Staleness by data age (`CachePolicy`, `Freshness.Days(lastDate)`):
+  today (and ranges ending today or later) is fresh for 5 min; yesterday for 30 min until noon local time; a day
+  is final from noon of the next day — a response stored after that is never refetched, one stored before is
+  fetched once more. Activities 7 days, profile 1 day, the open-ended activity list 5 min. `refresh = true`
+  (pull-to-refresh) skips the lookup. Range calls use epoch-aligned 28-day buckets; the bucket holding today is
+  split into its settled days and a live tail (yesterday + today), so refreshing the current week/month costs
+  two days per endpoint. When Garmin is unreachable (offline, rate limited) the stale body is served
+  (stale-while-revalidate) and `GarminRepository.syncStatus` says offline. Logout clears it.
+- **Cache pruning (bounded size).** `data/cache/CacheJanitor` runs once per app start (5 s after launch, in
+  `appScope`, best effort): (1) drops the range responses no request will use again
+  (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
+  move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
+  key today's requests use); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
+  `garmin-cache/fit-runs/` (parsed FIT extras) above 16 MiB down to 12 MiB, oldest stored first, and deletes
+  temp files (`*.tmp`) older than an hour; (3) empties `cacheDir/share/`. The policy is pure
+  (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting a settled day only costs one
+  request if it is opened again; the activity index is never evicted.
+- **Smart auto-refresh.** `AutoRefreshEffect` (`core/ui/Freshness.kt`) calls the ViewModel's `refreshIfStale()`
+  whenever the screen is RESUMED (foreground, screen on, tab switch) and every 10 min while Today is visible.
+  ViewModels load inside `repository.withDataAge { }`, which reports the fetch time of the oldest live (not yet
+  final) response used; `repository.isStale(updatedAt, lastDate)` decides whether to reload (no spinner over
+  content: the wavy `SaltboardRefreshBar`; a failed automatic refresh keeps the shown numbers silently). The period top
+  bar shows "Updated 3 min ago" (tap = refresh) or "Offline · updated 14:05". The same refresh-on-return runs
+  on Activities (the loaded list's data age: a range ending today after 5 min, open-ended list after 5 min,
+  settled ranges never; new activities are merged at the top), metric detail (each history chunk, fitness-age
+  sample and the Day chart keep their age; only stale or failed parts are refetched) and activity detail (a
+  failed first load or FIT download is retried; an activity of a live day is reloaded once its fetch time,
+  `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
+  bar, never a spinner, and a failure keeps what is shown. `data/sync/FreshDataWorker`
+  (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`) refreshes
+  today + yesterday and Today's 28-day context so the app opens fresh. Garmin only has new data after the
+  watch synced to Garmin Connect.
+- **Steps catching up with a new activity.** Garmin lists a synced activity before it recomputes the day's
+  steps. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
+  fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
+  hidden, offline or in the 429 cool-down) and shows "Steps still syncing" meanwhile (`docs/ux-home.md` §5.7).
+- **Errors.** Everything is a `GarminException` (sealed). Snapshots capture failures per part (`Part.Failed`),
+  so one failing endpoint never blanks the screen.
+  UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
+  model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
+  show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
+  file (404, 204) or it cannot be read.
+- **Auth and session** (ADR 0013). A lost login is routed once, by the data layer, never by a screen.
+  `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
+  every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`
+  (a data call still 401 after one re-exchange) and `NoApiKey` — to `SessionManager.reportAuthFailure()` and
+  then throws it as usual. A data call's 403 or any other status is an ordinary `Http` error and keeps the
+  login. `reportAuthFailure` returns at once and signs out in `appScope`: deduplicated (parallel failures
+  cause one sign-out), ignored when no key is stored (a request that outlived a sign-out), and it sets
+  `signOutReason = KeyRejected` before the wipe. The wipe is the same as Settings → Sign out: every
+  `LocalDataWiper` listed in `AppContainer` (response cache, activity index, FIT extras, share images, map
+  tiles, share choices; each one runs even when another fails), then key and token, always; serialized with
+  a user sign-out. It runs inside `SessionFence.end`: every cache and store write (`GarminApiExecutor`,
+  `TwoLevelResponseCache`, `ActivityIndexStore`, `ActivityRunsStore`) captures the session generation when
+  its work starts and is dropped when the session ended meanwhile, so a request still in flight cannot
+  bring the old account's data back. Wiping the key
+  turns `authState` to `SignedOut`; `SaltboardApp` observes it, navigates to Login clearing the back stack,
+  and Login shows "Your key was rejected or expired. Sign in again." (`login_error_session_expired`).
+  ViewModels take no `SessionManager` for errors and never sign out: most stop a load that failed with a
+  `requiresLogin` error without an error card (Login replaces the screen); other errors show their normal
+  error state. `FreshDataWorker`
+  never navigates: its failed request has already been reported, and it waits for the sign-out
+  (`awaitAuthSignOut()`) so the next app start opens Login. The reason is kept in memory only: after a
+  background sign-out and a process restart, Login opens without the explanation.
+
+## 4. Repository API (what features call)
+
+All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
+
+| Function | Endpoint | Returns |
+|---|---|---|
+| `day(date)` | summary, sleep, HRV, HR, Body Battery, activities, weigh-ins in parallel | `DaySnapshot` (each a `Part`) |
+| `period(range)` | dailysummaries v2, sleep summaries, HRV, activities, maxmet, weigh-ins in parallel | `PeriodSnapshot` |
+| `dailySummary(date)` | `usersummary/daily` | `DailySummary?` |
+| `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
+| `hrv(date)` | `hrv/{date}` | `HrvDay?` |
+| `heartRate(date)` | `wellness/dailyHeartRate` | `HeartRateDay?` (`samples()`) |
+| `spo2(date)` / `fitnessAge(date)` | spo2acclimation / fitnessage v2 | `Spo2Day?` / `FitnessAge?` |
+| `dailySummaries(range)` | `v2/dailysummaries` (unwrapped from `data`) | `List<DailySummaryV2>` |
+| `sleepSummaries(range)` | `dailySleepSummariesByDate` | `List<DailySleep>` |
+| `hrvSummaries(range)` | `hrv/daily/{s}/{e}` | `List<HrvSummary>` |
+| `bodyBattery(range)` | `bodyBattery/reports/daily` | `List<BodyBatteryDay>` (`samples()`, `highest`, `lowest`) |
+| `steps(range)` / `stress(range)` / `hydration(range)` | stats ranges | `List<StepsDay>` / `List<StressDay>` / `List<HydrationDay>` |
+| `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
+| `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
+| `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
+| `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
+| `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
+| `activity(id)` / `activityDetails(id)` | activity / details | `Activity?` / `ActivityDetails?` (`series(key)`, `xy()`, `track()`) |
+| `downloadActivityFile(id, file)` | FIT zip | `Boolean` |
+| `heartRateZones()` / `userSettings()` | profile | `List<HeartRateZones>` / `UserSettings?` |
+| `clearCache()` | — | |
+
+Model rules: every field nullable with a default; integers use `GInt`/`GLong` (accept `12` and `12.0`);
+add fields freely — unknown keys are ignored. Field names must come from `fixtures/personal-api`.
+Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by position.
+
+## 5. How a feature plugs in
+
+1. Route: add a `@Serializable` route in `navigation/Routes.kt` and a `composable<Route>` in `SaltboardNavHost`
+   (`navigation/SaltboardApp.kt`). Top-level tabs go into `TopLevelDestination`.
+2. ViewModel: `class XViewModel(repository, …) : ViewModel()` exposing `StateFlow<XUiState>`;
+   load in `init`, `refresh()` for pull-to-refresh, cancel the previous load job when inputs change.
+   Never sign out on an error: a `requiresLogin` error is already routed to the session (§3, "Auth and
+   session"); just stop that load without an error card.
+3. Screen: `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has
+   arguments), `collectAsStateWithLifecycle()`, `Scaffold` + `SaltboardTopAppBar` (channel badge), `PullToRefreshBox`.
+4. Text: all in `res/values/strings.xml` (English) plus the same key in every shipped language
+   (`docs/ux-i18n.md`). Numbers/dates via `core/ui/Format` (device locale).
+   Measured values (distance, pace, speed, weight, volume, temperature, elevation) only through `Format` with
+   the user's `UnitSystem` (`core/units`, `LocalUnitSystem`; spoken units via `spokenMeasure`), never ad-hoc
+   conversions (`docs/ux-units.md`).
+5. Look: tokens from `core/ui/theme` (`MaterialTheme.colorScheme`, `SaltboardTheme.colors`, `SaltboardSpacing`,
+   `tabularNumbers()`/`metricNumber()`); charts only through `core/ui/chart`, maps only through `core/ui/map`.
+   Experimental APIs: wrap them in one `core/ui` file each.
+
+Planned structural changes (Route/Screen split, one clock, file splits) are tracked as GitHub issues.
+
+## 6. Testing
+
+- JVM unit tests (`app/src/test`), run in CI before every build: `gradle testDebugUnitTest`.
+- `ModelParsingTest`: every model against trimmed Personal API responses in
+  `app/src/test/resources/fixtures/` (cut from `fixtures/personal-api`). The fixtures are **fully synthetic**
+  (marker file `.synthetic`): only the response *shapes* come from Garmin (keys, nesting, types, nulls, list
+  lengths, enum strings, type ids, unit keys and factors); every value is made up by
+  `tools/generate_fixtures.py` from a fixed seed, and a second run gives the same bytes:
+  - **Time**: an invented period in March 2031 (capture day Tuesday 11 March 2031, weeks, 28 days and a year of
+    weigh-ins ending on it), time zone `Indian/Mauritius` (UTC+4, no DST), random times of day.
+  - **Person and ids**: an invented adult (`Alex Example`, profile id `10000001`, watch id `3000000001`) with
+    plausible values drawn per day (steps, resting HR, sleep window and stages, stress, Body Battery, HRV,
+    SpO2, weight); fake activity ids and UUIDs. Files that describe the same day or activity agree.
+  - **Activities**: 40 activities over five weeks with an invented sport mix; the five with summary/details
+    files are among them.
+  - **GPS**: smooth made-up loops around "Lagoon Bay" (33.05° S, 68.25° E, open sea far from any coast), as
+    long as the activity's distance.
+  - Fields without a specific rule get a random value in a plausible range (or of the same order of magnitude);
+    `sleep_coach_day.json` is a hand-written edge-case fixture whose dates the script moves into the period.
+  - Trimmed test copies keep their own (shorter) shape and are regenerated by the same script; run
+    `python3 tools/generate_fixtures.py` and update the assertions it prints values for.
+
+  Add a fixture + test when you add a model or field. A new endpoint shape may be taken from a response of
+  your own account, but only its structure: replace every value with the generator (add the file to it),
+  never commit captured values, ids, timestamps or positions.
+- `DateRangeTest` (chunking, ISO week, month, clipping), `TokenParserTest`, `CachePolicyTest` (staleness policy),
+  `RequestRangesTest` (buckets + live tail), `FreshnessLabelTest`.
+- ViewModels take the `GarminRepository` interface, so they can be tested with a fake repository
+  (`testing/FakeGarminRepository`, `FakeSession`).
+- A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the share-image and
+  RTL previews (`-PsharePreviews`, `docs/code-quality-tooling.md`).
+- No instrumented tests yet (no emulator in CI).
+
+## 7. Build and release
+
+- `.github/workflows/ci.yml` (pull requests and `main`): Spotless, detekt, Android Lint (`lintRelease`, with
+  baselines), unit tests with Kover, `assembleDebug`, the privacy allowlist (hosts, runtime dependency groups,
+  tracking SDKs), plus actionlint, yamllint, and markdownlint. JDK 21, Gradle 9.6.1 via
+  `gradle/actions/setup-gradle`.
+- Build channels (`docs/adr/0012-build-channels.md`, `docs/glossary.md`):
+  - `dev-build-command.yml` → `dev-build.yml` → `dev-build-sign.yml`: on a `/build` PR comment from a repository
+    admin, a debug "Saltboard Dev" APK (`-PprBuild=true`: applicationId suffix `.dev`, `BuildConfig.DEV_BUILD`,
+    no update checks, unsigned), signed by a trusted job with the dev key (environment `dev`) and kept as a
+    90-day artifact linked in a sticky PR comment.
+  - `nightly.yml` (23:00 UTC if `main` changed, or on demand) and `canary.yml` (every push to `main`):
+    `assembleRelease` (R8 code and resource shrinking, keep rules in `app/proguard-rules.pro`; a check that
+    `GarminApi` and the app's serializers survive), signed and verified by `.github/actions/signed-apk`. Nightly:
+    pre-release `nightly/<next>-nightly.<YYYYMMDD>` (kept) and the moving `nightly-latest`
+    (`Saltboard-nightly.apk`). Canary: the one moving pre-release `canary` (`Saltboard-canary.apk`).
+- `release.yml`: release-please (version in `version.txt`, `CHANGELOG.md`); a merged release PR tags `vX.Y.Z[-beta.N]`
+  and the signed APK is attached to the release.
+- `versionName` from CI: the release (`0.1.0-beta.1`) or `tools/next-version.sh --build` (nightly
+  `0.1.0-beta.1.nightly.<YYYYMMDD>[.N]`, canary `….canary.<run>`, dev `….dev.pr<N>.<k>`; local builds
+  `<version.txt>.dev.local`); the channel badge reads it (`core/platform/BuildChannel.kt`); `versionCode` = number of commits on
+  `main` (`VERSION_CODE`), so later builds always install over earlier ones.
+- Signing: the private release key from Actions secrets (`docs/release-signing.md`); no keystore is
+  committed. Without the secrets the release APK is unsigned; debug builds use the default debug key.
+- Local builds (Android Studio) work the same way; there is no `gradlew` (use Android Studio's Gradle or a local
+  Gradle 9.6.1).
+
+## 8. Conventions
+
+- Android Kotlin style guide, enforced by ktlint (`android_studio` style) through Spotless in CI: 4-space
+  indent, 100 columns, trailing commas (`.editorconfig`, `docs/code-quality-tooling.md`). Run
+  `gradle spotlessApply` before pushing.
+- Everything in English (code, comments, commits, the source UI strings); translations in `values-<lang>/`.
+- Never log the API key or the token; never put them in exceptions or `toString()`.
+- One public composable screen + one ViewModel per feature package; private sub-composables in the same file
+  until a file passes ~400 lines, then split by card (`TodaySleepCard.kt`, …).
+- Prefer computing display values in the ViewModel (pure functions, testable) over logic in composables.
+
+## 9. Feature notes
+
+- **Shared UI** (`core/ui/components/Components.kt`): `SaltboardCard` (`surfaceContainerLow`), `SkeletonCards`,
+  `ListSkeleton`, `SaltboardStateView`/`FullScreenState` (icon + text + button), `HrvStatus`, `ChangeIndicator`,
+  `numberWithUnit`/`durationText` (unit sized relative to the number) and `AutoSizeNumber` (hero numbers never clip).
+  Units live in one `unit_*` string set.
+- **Errors:** `GarminException.Unexpected` wraps everything that is not a Garmin error (Keystore, disk);
+  `fullScreenMessageRes()` never promises saved data when there is none. Sign-out wipes the local data first, in a
+  `NonCancellable` block, so it cannot stop halfway.
+- **Requests:** range calls use epoch-aligned 28-day buckets (stable cache keys); Today debounces swipes (300 ms);
+  parallel 401s cause one token exchange; decoding and aggregation run on `Dispatchers.Default`; Activities paging
+  bypasses the cache after a refresh.
+- **Today** (`feature/today`): `TodayViewModel` loads `day(date)` plus 28 days of `dailySummaries` and
+  `sleepSummaries` (baselines, weekly intensity minutes, insights) in parallel. `TodayModelBuilder` (pure) turns them
+  into `Section`s (Hidden / Failed → inline Retry / Shown); `TodayInsights` applies `docs/health.md` §4.
+- **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
+  in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
+- **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
+  dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
+  with tooltip and haptics; frames measured from the label sizes.
+- **Map** (`core/ui/map/TrackMap.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
+  dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
+  plain-background fallback when the basemap fails; `TrackGeometry` (pure) drops invalid and (0,0) points.
+- **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
+  developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore` downloads an activity's original
+  file once, parses it and caches the result as JSON (cleared on sign-out); the cache format has a `FORMAT_VERSION`.
+  One parse yields:
+  - **Runs** (`FitRuns`): Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
+    windsurf_active 23, ski_run_split 30) plus a `split_summary`; the Personal API JSON lacks them.
+  - **Laps and streams** (`ActivityLaps`, `ActivityStreams`): timer pauses from `event`, 1 s speed spikes removed by a
+    Hampel filter, resampled to ≤ 500 points and smoothed (`docs/ux-activity-extras.md` §2, §5).
+  - **HR zones** (`FitHrZones`): `time_in_zone`, else `hr_zone`, else Garmin's default %-of-max zones.
+  - **Recording device** (`FitDevice`): `file_id` manufacturer/product, else the creator `device_info`, named by
+    `GarminProducts` for the "Data from Garmin fenix 8" attribution (`docs/adr/0003-fit-product-names-at-build-time.md`).
+- **Fixtures:** parsers are tested on synthetic Personal API responses (`fixtures/personal-api/`) and synthetic FIT
+  files made by `fixtures/fit/make_synthetic_fit.py` (never a real activity).
+
+## 10. Prefetch and data loading (spec)
+
+Built in `data/prefetch/` (`PrefetchPlanner`, `Prefetcher`, `AndroidPrefetchConditions`) and the executor's prefetch
+mode (`PrefetchRequest`: no 429 retry, no sync-status change, requests counted) with its foreground in-flight counter.
+This section is platform-neutral. Why: `docs/adr/0006-prefetch-rules.md`.
+
+Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
+the Week tab, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
+previous month; Week/Month prefetch their neighbours. Today and Week/Month report focus after their load and clear it
+when hidden; focus counts only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
+wait that cache hits skip and a new focus or foreground request ends; **no request budget** by default (a 429 is the
+throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
+in code (`PrefetchRules`, §10.1).
+
+**Coding and review rule ("Feels instant", `AGENTS.md`)**: every screen shows cached data immediately and refreshes
+in the background without blanking; it prefetches what the user is likely to open next (neighbouring periods, the
+next tab's data, details of visible list items when cheap) by adding its neighbours to `PrefetchRules`, or the PR
+says why there are none; skeletons keep the real layout (no jumps); no network on the main thread and no request
+the cache or an in-flight request already covers; the prefetch/caching policy has a unit test. The `pr-review` skill
+checks this ("Performance & caching").
+
+### 10.1 What is prefetched
+
+| Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
+|---|---|---|
+| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the per-day parts of `day(date)`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
+| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: `period(range)` + its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
+| Day `D`, after the months: **Snapshot** | one low-priority item: the Snapshot tab's first-paint set of the **remembered** window (`snapshot_window`): sleep, VO2max, daily summaries and weight for recent + baseline days (Months 120, Weeks 35), HRV for the recent window + 28 days, fitness age today and on the window start. Never the 12-month back-fill; not on a metered network. `SnapshotRequests`, `ux-snapshot-tab.md` §1.5 | in 28-day buckets: ≈ 30 cold for Months, ≈ 8 after the month warm-up (shared buckets) |
+| Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
+| Metric detail, activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
+
+The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
+fetches the per-day endpoints. An item prefetches **everything its page is built from** (the ranges are defined once, in
+`ScreenRequests`, for the screens and prefetch), so the page can be built from the cache alone.
+
+**The rules are a configuration in code, not a setting**: `PrefetchRules` (`data/prefetch/`) holds every
+knob, and `PrefetchRules.App` is what the app runs with. To change the scope, change the
+defaults there and this table, together:
+
+| Knob | Default | Meaning |
+|---|---|---|
+| `dayRadius` / `meteredDayRadius` | 3 / 1 | days on each side of the shown day (on a metered network) |
+| `warmPeriods` / `warmPreviousPeriods` | `{Week, Month}` / 1 | periods warmed after Today's days (weeks first): the current one and this many before it |
+| `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
+| `snapshot` | true | warm the Snapshot first paint after the months (only with months in `warmPeriods`, never metered) |
+| `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | Week/Month kinds that prefetch their previous/next period (on metered: the previous one only) |
+| `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
+| `settleMillis` | 300 ms | how long a swiped-to page must stay before it loads (rule 3): fast scrolling loads only the page the user stops on |
+| `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
+| `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
+| `historyYears` | 3 | no day older than this is prefetched |
+
+Why no budget: the key is the user's own Personal API key, Garmin publishes no rate limits,
+and settled data is cached for good, so the warm-up costs its requests once (later sessions mostly hit the
+cache). Garmin's HTTP 429 is the signal: any 429 stops all prefetch until the shared cooldown ends (rule 5).
+Prefetch stays strictly sequential (one request at a time), behind foreground requests and after a quiet period.
+Metered networks get a smaller scope by default (days ±1, the current week and month, the previous period on
+Week/Month), because mobile data costs the user money.
+
+### 10.2 Rules
+
+1. **Cache first, immutable days forever.** Before an item is queued, its cache keys are checked with
+   `CachePolicy`; a fresh or final (settled, §3: final from noon of the next day) entry is skipped. A settled day
+   is fetched at most once in the app's lifetime, so prefetching it is a one-time cost. Prefetch never passes
+   `refresh = true` and never re-validates a final day.
+2. **Low priority, one at a time.** One app-scoped `Prefetcher` with a single worker coroutine
+   (`Dispatchers.IO.limitedParallelism(1)`): at most **one prefetch request in flight**. It starts only after
+   the focused screen's own load finished (foreground idle) plus a 500 ms quiet period, and it pauses while any
+   foreground request is running (the executor keeps a foreground in-flight counter). The quiet period runs once
+   after a focus change or foreground traffic, not before every part.
+3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
+   `settleMillis` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
+   over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
+   Today, the warm-up). Navigation starts by dropping the queue at once (`Prefetcher.pause()`). Screens report
+   focus changes (`prefetcher.focus(Focus.Day(date))`) after the settled page's own load. A new focus **drops
+   the queue** and plans again; items still wanted keep their place.
+   The single in-flight request is allowed to finish (its response is cached; cancelling it saves Garmin
+   nothing), the rest of that item's parts are dropped. A part still waiting for the per-minute budget (rule 6)
+   has sent nothing: a new focus ends that wait at once, and so does a foreground request (it may need the same
+   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears focus,
+   and only a **visible** screen reports focus: a load that finishes after the user left the tab must not take
+   the focus of the screen now shown.
+4. **Deduplicated.** Prefetch goes through the normal `GarminApiExecutor`, so its per-key lock joins a running
+   foreground request for the same key instead of sending a second one, and a foreground request for a key that
+   prefetch is fetching waits for that response. Queue items are unique by cache key.
+5. **Respects 429.** Prefetch requests never retry. Any HTTP 429 (foreground or prefetch) or an active shared
+   cooldown stops all prefetch until the cooldown ends; the queue is dropped and nothing restarts by itself:
+   the next focus after the cooldown plans again. With no budget (rule 6) this is the only throttle. Network
+   errors drop the item, no retry.
+   401 goes through the normal re-exchange once; `requiresLogin` stops prefetch. A 404 (Garmin has nothing for
+   that part, e.g. no fitness age for a date) is a final answer: the item goes on and is reported done.
+6. **No fixed budget by default; optional budgets per kind.** The app runs without a request cap (§10.1: a
+   429 is the throttle). `PrefetchRules` keeps optional caps (`sessionBudget`, `perMinuteBudget`), counted
+   **per kind** — days and weeks/months each have their own — so one kind never uses up the other's. A session
+   starts when the app comes to the foreground after ≥ 30 min in the background. Only requests that really go
+   to Garmin count and wait: a cache hit is free and never waits for the per-minute cap. When a kind's cap is
+   spent, its items needing a request are dropped until the next session; its fully cached items still
+   complete (rule 9). (A first warm-up with nothing cached: ±3 days are 6 × 9 = 54 requests; each period a
+   few, more for a month; later sessions mostly hit the cache.)
+7. **Battery and network.** Re-checked before every request:
+   - off when offline, in **Battery Saver** (`PowerManager.isPowerSaveMode`), with **Data Saver** on
+     (`ConnectivityManager.restrictBackgroundStatus == ENABLED`), battery ≤ 15 % and not charging, or thermal
+     status ≥ `THERMAL_STATUS_SEVERE`;
+   - on a **metered** network (neither `NET_CAPABILITY_NOT_METERED` nor `NET_CAPABILITY_TEMPORARILY_NOT_METERED`):
+     days ±1 (`meteredDayRadius`), the current week and month (`meteredWarmPeriods`, no previous ones), and on
+     Week/Month only the previous period (`meteredPeriodNeighbours`; a closed period is settled: a one-time
+     cost, cached for good);
+   - only while a screen is visible: no prefetch from the background (the hourly `FreshDataWorker` stays the only
+     background traffic).
+8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
+   a failed prefetch is silent. It reuses the same parsing, so the pager shows the cached snapshot immediately.
+9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
+   (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
+   (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). The pager draws
+   them during the swipe and the swiped-to page starts with that content, not Loading; a page not in memory
+   reads the cache before the 300 ms debounce. Week/Month read the fitness age on its own when peeking: a
+   missing one (404, never cached) does not keep the period from being drawn. Stale cached data is shown at once and refreshed behind the
+   wavy bar; fresh data shows no indicator.
+10. **Privacy.** Prefetch fetches only the user's own data from the Garmin host; nothing new leaves the device.
+
+### 10.3 Shape (Android)
+
+- `data/prefetch/PrefetchRules` — the scope and budgets as data (§10.1); `PrefetchRules.App` is the app's.
+- `data/prefetch/PrefetchPlanner` — **pure**: `plan(focus, today, metered, rules): List<PrefetchItem>` (order,
+  radius, future clipping, metered reduction, warming, neighbours as configured). Unit-tested
+  (`PrefetchPlannerTest`, with the app's rules and custom ones).
+- `data/prefetch/PrefetchConditions` — reads power/network/thermal state (Android APIs behind an interface, so the
+  planner and queue are testable with a fake).
+- `data/prefetch/Prefetcher` — app-scoped queue in `AppContainer`: focus handling, budget, cooldown checks,
+  foreground-idle gate; calls `GarminRepository` per-part functions (not `day()` as a whole, so items can stop
+  between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
+  focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
+  tests run the real `Prefetcher` over the fake repository).
+- Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus). ViewModels only report focus;
+  they never prefetch themselves.

@@ -1,0 +1,1 @@
+Synthetic fixtures: only the response shapes are real; every value is made up by tools/generate_fixtures.py (docs: android/docs/architecture.md section 6)

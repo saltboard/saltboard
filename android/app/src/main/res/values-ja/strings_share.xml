@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="share_action">共有</string>
+    <string name="share_title">アクティビティを共有</string>
+    <string name="share_close">閉じる</string>
+    <string name="share_failed_to_load">このアクティビティを読み込めませんでした。</string>
+    <string name="share_format_story">ストーリー %1$s</string>
+    <string name="share_format_post">投稿 %1$s</string>
+    <string name="share_style">スタイル</string>
+    <string name="share_style_sunset">サンセット</string>
+    <string name="share_style_night">ナイト</string>
+    <string name="share_style_lagoon">ラグーン</string>
+    <string name="share_style_match">テーマに合わせる</string>
+    <string name="share_map">地図</string>
+    <string name="share_map_map">地図</string>
+    <string name="share_map_route">ルートのみ</string>
+    <string name="share_map_none">なし</string>
+    <string name="share_map_offline">地図を読み込めなかったため（オフライン？）、ルートのみを表示しています。</string>
+    <string name="share_hide_ends">スタートとゴールを隠す</string>
+    <string name="share_hide_ends_hint">両端の %1$s m をカットします</string>
+    <string name="share_show_place">地名を表示</string>
+    <string name="share_show_place_hint">日付の下に「%1$s」</string>
+    <string name="share_privacy_note">画像はこのスマートフォン上で作成され、あなたが送った先にだけ届きます。開始時刻ではなく日付を表示し、位置データは含みません。プレビューの指標をタップすると入れ替えられます。</string>
+    <string name="share_save">画像を保存</string>
+    <string name="share_share">共有…</string>
+    <string name="share_saved">フォトに保存しました</string>
+    <string name="share_failed">画像を作成できませんでした</string>
+    <string name="share_chooser_title">アクティビティ画像を共有</string>
+    <string name="share_metric_time">タイム</string>
+    <string name="share_metric_pace_100">ペース</string>
+    <string name="share_metric_waves">波の数</string>
+    <string name="share_metric_longest_wave">最長の波</string>
+    <string name="share_metric_on_the_water">水上時間</string>
+    <plurals name="share_unit_waves">
+        <item quantity="other">本</item>
+    </plurals>
+    <string name="share_sweat_line">発汗 %1$s</string>
+</resources>

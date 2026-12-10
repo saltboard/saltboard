@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<defs><linearGradient id="cg" x1="0" y1="14" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#A8713F"/><stop offset="1" stop-color="#6B4221"/></linearGradient>
+<clipPath id="cb"><path d="M24 14.2 C32.6 14.2 39.2 20.8 39.2 29.2 C39.2 37.6 32.4 43.6 24 43.6 C15.6 43.6 8.8 37.6 8.8 29.2 C8.8 20.8 15.4 14.2 24 14.2 Z"/></clipPath></defs>
+<path d="M24 14.2 C32.6 14.2 39.2 20.8 39.2 29.2 C39.2 37.6 32.4 43.6 24 43.6 C15.6 43.6 8.8 37.6 8.8 29.2 C8.8 20.8 15.4 14.2 24 14.2 Z" fill="url(#cg)"/>
+<g clip-path="url(#cb)" fill="none" stroke="#5A361A" stroke-width="1.1" stroke-linecap="round" opacity="0.55">
+<path d="M14 24 Q12 31 15.5 39"/><path d="M34 24 Q36 31 32.5 39"/><path d="M24 22 L24 41"/></g>
+<path d="M13.6 24.5 Q15.6 19.6 20.6 18.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+<ellipse cx="24" cy="17.6" rx="8.4" ry="3.0" fill="#FFF6E6"/>
+<ellipse cx="24" cy="17.6" rx="5.0" ry="1.7" fill="#CFF3EC"/>
+<path d="M25.6 17.8 L30.4 6.2 L36.8 3.6" fill="none" stroke="#FF6B5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.6 17.8 L30.4 6.2 L36.8 3.6" fill="none" stroke="#FFF6E6" stroke-width="3" stroke-dasharray="1.4 2.6" stroke-dashoffset="0.8"/>
+</svg>

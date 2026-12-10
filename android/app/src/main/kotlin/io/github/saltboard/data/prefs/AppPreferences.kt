@@ -1,0 +1,182 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.prefs
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.core.units.UnitSystem
+import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "saltboard_prefs",
+)
+
+/** Non-secret user preferences. Add new settings here (one key + one flow + one setter). */
+class AppPreferences internal constructor(
+    private val store: DataStore<Preferences>,
+    /** The phone's region (ISO country code) for the default units; the locale's by default. */
+    private val region: () -> String?,
+) {
+    constructor(
+        context: Context,
+        region: () -> String? = { Locale.getDefault().country },
+    ) : this(context.applicationContext.appPrefsDataStore, region)
+
+    /**
+     * Units for every number shown (docs/ux-units.md): the user's choice from Login or Settings,
+     * else the default for the phone's region ([UnitSystem.defaultFor]). Follows region changes
+     * until the user picks one.
+     */
+    val unitSystem: Flow<UnitSystem> = store.data.map {
+        UnitSystem.fromKey(it[KEY_UNITS]) ?: defaultUnitSystem()
+    }
+
+    /** What [unitSystem] is before the user has chosen. */
+    fun defaultUnitSystem(): UnitSystem = UnitSystem.defaultFor(region())
+
+    suspend fun setUnitSystem(units: UnitSystem) {
+        store.edit { it[KEY_UNITS] = units.key }
+    }
+
+    /**
+     * "Time format" (docs/ux-units.md 6): System (the default, the phone's 12/24-hour setting),
+     * 12-hour or 24-hour, from Login or Settings.
+     */
+    val clockFormat: Flow<ClockFormat> = store.data.map {
+        ClockFormat.fromKey(it[KEY_CLOCK_FORMAT]) ?: ClockFormat.System
+    }
+
+    suspend fun setClockFormat(format: ClockFormat) {
+        store.edit { it[KEY_CLOCK_FORMAT] = format.key }
+    }
+
+    /** "Use wallpaper colors" (Android 12+ dynamic color). On by default. */
+    val useDynamicColor: Flow<Boolean> = store.data.map { it[KEY_DYNAMIC_COLOR] ?: true }
+
+    suspend fun setUseDynamicColor(enabled: Boolean) {
+        store.edit { it[KEY_DYNAMIC_COLOR] = enabled }
+    }
+
+    /** Experimental "Floating bar" look (docs/floating-bar.md). Off by default: Material 3 Expressive. */
+    val useFloatingBar: Flow<Boolean> = store.data.map { it[KEY_FLOATING_BAR] ?: false }
+
+    suspend fun setUseFloatingBar(enabled: Boolean) {
+        store.edit { it[KEY_FLOATING_BAR] = enabled }
+    }
+
+    /**
+     * "Surf art" (docs/ux-art.md §4): background scenes and the playful comparisons of
+     * docs/ux-activity-extras.md 1.3 (the numbers stay when it is off). On by default.
+     */
+    val surfArt: Flow<Boolean> = store.data.map { it[KEY_SURF_ART] ?: true }
+
+    suspend fun setSurfArt(enabled: Boolean) {
+        store.edit { it[KEY_SURF_ART] = enabled }
+    }
+
+    /**
+     * "Surf mode" (docs/ux-art.md §4): always the tropical surf scenes, wherever the
+     * activity was. Off by default: the scene follows the activity's start point. Set from
+     * Settings or from the Share screen, and remembered for later shares.
+     */
+    val surfMode: Flow<Boolean> = store.data.map { it[KEY_SURF_MODE] ?: false }
+
+    suspend fun setSurfMode(enabled: Boolean) {
+        store.edit { it[KEY_SURF_MODE] = enabled }
+    }
+
+    /**
+     * "Show Saltboard" on shared images (docs/ux-activity-extras.md 3.2): the app icon and name in
+     * the attribution pill. On by default; the Garmin attribution stays either way.
+     */
+    val shareShowBrand: Flow<Boolean> = store.data.map { it[KEY_SHARE_SHOW_BRAND] ?: true }
+
+    suspend fun setShareShowBrand(enabled: Boolean) {
+        store.edit { it[KEY_SHARE_SHOW_BRAND] = enabled }
+    }
+
+    /**
+     * The Snapshot tab's window (docs/ux-snapshot-tab.md §1.1): the `Weeks · Months`
+     * toggle on the tab is the setting. Months by default.
+     */
+    val snapshotWindow: Flow<SnapshotWindow> = store.data.map {
+        SnapshotWindow.fromName(it[KEY_SNAPSHOT_WINDOW])
+    }
+
+    suspend fun setSnapshotWindow(window: SnapshotWindow) {
+        store.edit { it[KEY_SNAPSHOT_WINDOW] = window.name }
+    }
+
+    /**
+     * "Show weight" (ux-snapshot-tab.md §1.4): off hides every weigh-in in the app (Snapshot,
+     * Today, Week/Month, the Weight detail entry points, shared images). On by default.
+     */
+    val showWeight: Flow<Boolean> = store.data.map { it[KEY_SHOW_WEIGHT] ?: true }
+
+    suspend fun setShowWeight(enabled: Boolean) {
+        store.edit { it[KEY_SHOW_WEIGHT] = enabled }
+    }
+
+    /**
+     * The tab shown last (a `TopLevelDestination` name), opened again on the next cold start
+     * (docs/ux-period-navigation.md 6). Null until a tab has been shown; an unknown name means
+     * Today.
+     */
+    val lastTab: Flow<String?> = store.data.map { it[KEY_LAST_TAB] }
+
+    suspend fun setLastTab(name: String) {
+        store.edit { it[KEY_LAST_TAB] = name }
+    }
+
+    /**
+     * The Activities tab's filter in its stored form (docs/ux-period-navigation.md 6): types and
+     * relative periods only, encoded by the Activities feature. Null when no filter is set.
+     */
+    val activitiesFilter: Flow<String?> = store.data.map { it[KEY_ACTIVITIES_FILTER] }
+
+    /** Stores [encoded], or removes the stored filter when it is null. */
+    suspend fun setActivitiesFilter(encoded: String?) {
+        store.edit {
+            if (encoded == null) {
+                it.remove(KEY_ACTIVITIES_FILTER)
+            } else {
+                it[KEY_ACTIVITIES_FILTER] = encoded
+            }
+        }
+    }
+
+    /**
+     * Forgets the last tab and the Activities filter on sign-out: the filter names the user's
+     * own activity types, and the next account starts on Today with no filter.
+     */
+    suspend fun clearNavigationState() {
+        store.edit {
+            it.remove(KEY_LAST_TAB)
+            it.remove(KEY_ACTIVITIES_FILTER)
+        }
+    }
+
+    internal companion object {
+        val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val KEY_FLOATING_BAR = booleanPreferencesKey("use_floating_bar")
+        val KEY_SURF_ART = booleanPreferencesKey("surf_art")
+        val KEY_SURF_MODE = booleanPreferencesKey("surf_mode")
+        val KEY_SHARE_SHOW_BRAND = booleanPreferencesKey("share_show_brand")
+        val KEY_UNITS = stringPreferencesKey("units")
+        val KEY_CLOCK_FORMAT = stringPreferencesKey("clock_format")
+        val KEY_LAST_TAB = stringPreferencesKey("last_tab")
+        val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
+        val KEY_SNAPSHOT_WINDOW = stringPreferencesKey("snapshot_window")
+        val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
+    }
+}

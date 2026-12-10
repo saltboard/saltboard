@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="surf_mode">Surfmodus</string>
+    <string name="share_surf_mode_hint_off">Die Szene passt zu deinem Ort: %1$s. Einschalten für die tropische Surfszene, jetzt und für spätere Bilder.</string>
+    <string name="share_surf_mode_hint_on">Tropische Surfszene, egal wo du warst. Gilt auch für spätere Bilder.</string>
+    <string name="settings_surf_mode_hint">Immer tropische Surfszenen in geteilten Bildern und Aktivitätsillustrationen. Aus: Die Szene passt zum Startort der Aktivität, ermittelt auf diesem Telefon.</string>
+    <string name="scene_setting_tropical">tropische Küste</string>
+    <string name="scene_setting_coast">kühle Küste</string>
+    <string name="scene_setting_countryside">Land</string>
+    <string name="scene_setting_winter">Schnee</string>
+    <string name="scene_setting_mountains">Berge</string>
+    <string name="scene_setting_desert">Wüste</string>
+</resources>

@@ -1,0 +1,319 @@
+# Home (Today)
+
+The Today tab: the most important things visible **without scrolling** on a large phone (412 × 915 dp), in a fixed
+order. Replaces the Today priority list in `product.md` §3 and the Today part of `android/docs/design.md` §4 where they
+differ. The values in the examples are made up.
+
+## 1. Why this layout
+
+Health apps that people praise for an at-a-glance home (Whoop, Oura, Apple Fitness) put **three big glyphs on top**,
+**scores before words**, and pack one tight composition instead of a stack of equal cards; the most common complaints
+about other apps are oversized cards, more scrolling, no recent activity on the home screen, walls of AI text and a
+layout that changes with the time of day. So Today has three rings, short insights below the numbers, recent
+activities above the fold and a fixed order. Every value is compared with the person's own baseline (`health.md`).
+
+## 2. Decisions in one place
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | Above the fold: hero (3 rings + calories bar) → sleep → vitals row (RHR, HRV, stress) → activities (newest first). The order is **fixed**. | Answers, in order: *how active am I, how did I sleep, how recovered am I, what did I do.* Fixed order means no surprises. |
+| D2 | Ring identity = **icon inside the ring + label + fixed series colour**. No watermark motifs behind the numbers. | Legible at arm's length. Colour is never the only cue. |
+| D3 | Icons: steps → **footprints**, intensity → **lightning bolt**, Body Battery → **battery** (no bolt), calories → **flame**, sleep → **moon**. | Distinct silhouettes. The flame stays free for calories, and a heart-beat would clash with the HR card. |
+| D4 | Calories: a **stacked bar (active + resting = total)** under the rings, in its identity colour `seriesCalories` (sunset coral). Distance sits on the same row. | It reuses the activity-detail component (`ux-activity-extras.md` §6). |
+| D5 | Sleep card: duration hero, score + qualifier, bed–wake times, **stage bar** (no timeline: the data is not in the Personal API), and a **"Garmin sleep need"** line. | Honest: Garmin's figure, labelled as Garmin's, with a factual comparison and no advice. |
+| D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning was verified against Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
+| D7 | VO2max + fitness age: a **Fitness** card below the fold. | They change weekly at most, so they are not glance metrics. |
+| D8 | Insights ("Highlights", at most 2) go **below the fold**. | Scores first, words second. The vitals tiles already carry the trend colour. |
+| D9 | No customisation (hide/reorder). | One well-chosen layout. |
+
+## 3. Data check (Personal API only)
+
+Verified against live Personal API responses; the synthetic fixtures in `fixtures/personal-api/` mirror them
+(`sleep_day.json`, `usersummary_daily.json`, `maxmet_28d.json`, `fitness_age_day.json`).
+
+| Need | Available? | Field(s) |
+|---|---|---|
+| Steps, goal, distance | yes | `usersummary/daily`: `totalSteps`, `dailyStepGoal`, `totalDistanceMeters` |
+| Intensity (week) | yes | daily `moderate + 2×vigorous`, summed Mon..day (already built) |
+| Body Battery now / high / low | yes | `bodyBatteryMostRecentValue`, `…HighestValue`, `…LowestValue` |
+| **Calories active + resting** | yes | `activeKilocalories` + `bmrKilocalories` ≈ `totalKilocalories` (fixture: 372 + 2,619 = 2,990, rounding) |
+| Sleep totals, score, qualifier | yes | `dailySleep` (flat): `sleepTimeSeconds`, stage seconds, `sleepScores.overall` |
+| Bed / wake time | yes | `sleepStartTimestampLocal`, `sleepEndTimestampLocal` (epoch ms already shifted to local: format them as UTC) |
+| **Sleep stage timeline** | **no** | `sleepLevels` is absent from the Personal API (the fixture has no `sleepLevels` key). Only the unofficial sync has it, and the app does not use that. → keep the stage bar. Never fake a timeline from totals. |
+| **Garmin sleep need (last night)** | yes | `sleepNeed.actual` (min), `.baseline`, `.feedback`, `.sleepHistoryAdjustment`, `.hrvAdjustment`, `.napAdjustment`, `.trainingFeedback` |
+| **Garmin sleep need (tonight)** | yes | `nextSleepNeed.actual` (same shape, `calendarDate` = tomorrow) |
+| **Suggested bedtime window** | yes, **verified** | `sleepNeed/nextSleepNeed.recommendedBedtimeStartMins/EndMins` (e.g. 50 / 70) and `sleepAlignment.optimalSleepWindowStart/End/MidpointMins` (e.g. −170 / 290 / 60): minutes after local midnight of the wake-up day (negative = the evening before). Matches Garmin Connect's Sleep Coach (`ux-sleep-coach.md` §1). |
+| Garmin's sleep coach text | no | `sleepScoreFeedback`/`Insight` are enum keys (e.g. `NEGATIVE_LATE_BED_TIME`), not the coach's prose. Not used on Home. |
+| Training readiness / status | no (404) | Left out (product.md "Honest"). |
+| VO2max, fitness age | yes | see `ux-fitness-metrics.md` |
+
+**Bedtime window (D6):** verified against Garmin Connect's Sleep Coach as "minutes after local midnight"
+(negative = before midnight); shipped (`ux-sleep-coach.md`). **Still open:** check at midday whether today's
+`bmrKilocalories` grows during the day or is already the full-day value. If it is the full-day value, the legend says
+"resting (full day)" instead of the hero saying "so far".
+
+## 4. Screen budget (S26 Ultra, 412 × 915 dp, gesture navigation)
+
+| Band | Height (dp) | Notes |
+|---|---|---|
+| Status bar | 36 | edge-to-edge |
+| `SaltboardPeriodTopBar` (title + subtitle) | 64 | unchanged (`ux-period-navigation.md`) |
+| Attribution "Data from Garmin · ‹device›" | 16 + 4 | must stay above the fold |
+| **Hero card** | 270 | rings 104 + labels 40 + calories block 62 + padding |
+| gap | 12 | |
+| **Sleep card** | 176 | |
+| gap | 12 | |
+| **Vitals row** | 96 | 3 tiles |
+| gap | 12 | |
+| **Activities card** | first row fully visible, then it peeks under the bar | the peek says "there's more" |
+| Short navigation bar + gesture inset | 64 + 24 | the fold is at y = 827 |
+
+Total to the end of the vitals row ≈ 690 dp, so the first activity row (≈ 64 dp) ends at about 790 dp: fully visible
+above the 827 dp fold, as in the mockup. On a 360 × 780 dp phone the activities card falls below the fold; that is
+accepted. At font scale ≥ 1.3 the hero and the sleep card grow, and the vitals row and activities move below the fold.
+Nothing truncates (§9).
+
+## 5. Above the fold
+
+```text
+┌──────────────────────────────────────────┐
+│ Today ▾                       ‹   ›   ⚙  │ SaltboardPeriodTopBar (pinned)
+│ Thu, 3 Dec · Updated 3 min ago  BETA     │
+│ Data from Garmin · fēnix 7 Pro Solar     │ labelSmall, onSurfaceVariant
+│╭────────────────────────────────────────╮│ HERO: surfaceContainer, extraLarge (28)
+││  ╭──────╮✕     ╭──────╮     ╭──────╮   ││ 3 rings, 104 dp, 11 dp stroke
+││  │ 👣   │      │  ⚡   │     │  ▭   │   ││ icon 20 dp in series colour
+││  │10,412│      │  95  │     │  62  │   ││ headlineSmall.metricNumber
+││  │steps │      │ min  │     │ now  │   ││ labelSmall unit
+││  ╰──────╯      ╰──────╯     ╰──────╯   ││ ✕ = crossed-boards goal badge
+││  Steps ›     Intensity ›  Body Battery › ││ titleSmall + 16 dp chevron
+││  of 10,000  this week·of 150 high 94·low 21│ labelMedium, onSurfaceVariant
+││ 🔥 2,032 kcal Calories so far   6.4 km Distance │
+││ ████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ ││ 10 dp stacked bar
+││ ■ 283 active                ■ 1,749 resting │
+│╰────────────────────────────────────────╯│
+│╭ 🌙 Sleep  23:38 – 07:19             › ─╮│ card, surfaceContainerLow
+││ 7h 16m                              82  ││ displaySmall / headlineLarge
+││ ✓ Garmin sleep need 7h 10m · met  Score · Good │
+││ ██████▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓░░░          ││ stage bar 12 dp
+││ ■Deep    ■Light   ■REM     ■Awake       ││ 4-column legend
+││ 1h 44m   3h 55m   1h 37m   22m          ││
+│╰────────────────────────────────────────╯│
+│╭♥ Resting HR›╮╭∿ HRV    ›╮╭◔ Stress  ›╮  │ 3 tiles
+││ 52 bpm      ││ 61 ms    ││ 28 avg     │  │
+││ ↓ 3 below usual│● Balanced││ → Low, usual│ │ trend colour + arrow + word
+│╰─────────────╯╰──────────╯╰────────────╯  │
+│╭ Activities  Newest first ──────────────╮│
+││ (🏄) Wakesurf             132 bpm  ›   ││ ListItem, ActivityGlyph + motif
+││      18:25 · 1:12:04 · 6.4 km          ││
+├┼────────────────── fold ───────────────┼┤
+│ [Today]  Week   Month   Activities       │ short navigation bar
+└──────────────────────────────────────────┘
+```
+
+### 5.1 Hero: rings with an identity
+
+- **One tonal card** (`surfaceContainer`, `shapes.extraLarge`, 0 dp elevation; this is the screen's one `primary`
+  moment per design.md §1), padding 16 dp (12 dp at the sides so that three 104 dp rings fit on a 412 dp screen).
+- **Rings:** three equal columns, each 104 dp, with an 11 dp stroke, round caps, the start at 12 o'clock, and the
+  track = series colour at 24% over `surfaceContainerHighest` (unchanged tokens). **Equal sizes:** no "hero ring"; the
+  accent comes from colour.
+- **Inside each ring** (top to bottom, centred): a **20 dp icon** in the series colour, the **value**
+  (`headlineSmall.metricNumber()`, `TextAutoSize` down to `titleMedium` for 5+ digits), and a **unit**
+  (`labelSmall`, `onSurfaceVariant`).
+
+| Ring | Icon (Compose) | Value / unit | Label › | Sub-line |
+|---|---|---|---|---|
+| Steps (`seriesSteps`) | `MetricGlyph.Steps.duo`: footprints over a sand ripple (design.md §10.1) | `10,412` / `steps` | Steps › | `of 10,000` |
+| Intensity (`seriesIntensity`) | `MetricGlyph.Intensity.duo`: a bolt over a breaking wave | `95` / `min` | Intensity › | `this week · of 150` (`today · of N` when daily) |
+| Body Battery (`seriesBattery`) | `MetricGlyph.BodyBattery.duo`: an upright battery charged to a wavy water level, **no bolt** | `62` / `now` (past day: `day end`, read as "end of day") | Body Battery › | `high 94 · low 21` |
+
+- **Goal met:** the crossed-boards badge (already built, `8f06eae`) sits at the ring's top-right on a
+  `surfaceContainer` disc, and TalkBack says "goal met". Body Battery has no goal and no badge.
+- **Motion:** unchanged (the fill animates once per day on the first show of today; count-up 400 ms on first load only).
+- **Inside the inner circle:** the icon, number and unit rows are centred and each row may only be as
+  wide as the inner circle at its edge furthest from the centre, less 3 dp (`RingTextLayout`); the number and the
+  unit auto-size to that, so nothing touches the ring ("11,422", "day end"). Sub-lines stay on one line and shrink
+  (down to 8 sp) instead of wrapping.
+- **No background motifs inside the rings:** a watermark behind a number costs legibility. The surf vibe lives at the
+  card level (the card wave sits at the hero's bottom edge, under no text: `ux-art.md` §6.1).
+
+### 5.2 Hero: calories bar (and distance)
+
+A row under the rings, inside the hero card, with 16 dp above it:
+
+- **Line 1** (baseline-aligned): 20 dp `MetricGlyph.Calories.duo` (flame over the sea) in `seriesCalories`, then the total
+  `2,990` (`titleLarge.metricNumber()`) + `kcal`, with the label `Calories so far` (today) or `Calories` (past days)
+  (`labelMedium`, `onSurfaceVariant`) on its own line above the number, so it is never squeezed out
+  (ellipsized away on narrow phones). At the end of the row: `6.4 km` (`titleMedium.metricNumber()`) + `Distance`. Distance is hidden when it is 0.
+- **Bar:** 10 dp, full width, two segments with a 2 dp gap and fully rounded ends. **Active** at the start in
+  `seriesCalories`. **Resting** = `seriesCalories` at 35% over `surfaceContainerHighest` (one hue, two strengths,
+  reads as "parts of one whole"). Both segments are at least 4 dp wide.
+- **Legend:** an 8 dp swatch + the number (`onSurface`, tnum) + the word (`onSurfaceVariant`): `372 active` at the start,
+  `2,618 resting` at the end. It wraps with a `FlowRow` at 200%.
+- **Arithmetic** (as in `ux-activity-extras.md` §6): total = `activeKilocalories + bmrKilocalories` when both exist; else
+  `totalKilocalories`; resting = round(total) − round(active), so the parts add up to the shown total.
+  Edge cases → no bar, just "2,032 kcal Calories": resting missing/0, active < 0, or resting > total. Total missing → the row
+  shows only Distance (or is hidden).
+- **Taps:** the calories row opens `DetailMetric.ActiveKcal` (30D); Distance opens `DetailMetric.Distance`. Each is its own
+  ≥ 48 dp clickable. (A future "Calories" detail with stacked history bars can replace ActiveKcal; out of scope.)
+- This **supersedes** the "Today" paragraph of `ux-activity-extras.md` §6.
+
+### 5.3 Sleep card
+
+```text
+╭ 🌙 Sleep   23:38 – 07:19                        › ╮
+│ 7h 16m                                       82  │  duration displaySmall; score headlineLarge
+│ ✓ Garmin sleep need 7h 10m · met     Score · Good │  labelMedium; labelLarge
+│ ██████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓░░                    │  12 dp stage bar
+│ ■ Deep   ■ Light  ■ REM    ■ Awake               │  legend: 4 equal columns,
+│   1h 44m   3h 55m   1h 37m   22m                 │  word over number
+│ Tonight: Garmin sleep need 7h 10m                │  only on today, from 18:00 (D6)
+╰──────────────────────────────────────────────────╯
+```
+
+- **Header:** a 20 dp `MetricGlyph.Sleep.duo` (moon over a calm sea) in `seriesSteps`, "Sleep" (`titleMedium`), bed–wake times
+  `23:38 – 07:19` / `11:38 PM – 7:19 AM` (`labelMedium`, `onSurfaceVariant`, in the Time format setting,
+  `ux-units.md` §6, from the `*Local` timestamps), and a chevron.
+- **Hero row:** the duration on the left (`7h 16m`, numbers `displaySmall.metricNumber()`, units `titleMedium`). On the
+  right, the score (`headlineLarge.metricNumber()`) over `Score · Good` (`labelLarge`; Garmin's qualifier). No score →
+  "No score for this night" (as now).
+- **Garmin sleep need line** (decision D5: honest and useful, shipped):
+  - `✓ Garmin sleep need 7h 10m · met` when sleep ≥ `sleepNeed.actual` (16 dp check in `trendGood`).
+  - `Garmin sleep need 7h 20m · 38m short` when below: no icon, `onSurfaceVariant`, **no warning colour**: it states a
+    fact and does not judge.
+  - Hidden when `sleepNeed.actual` is null or 0.
+  - Why it is honest: the figure is Garmin's (always prefixed "Garmin"), it compares two numbers without advice, and
+    Garmin documents that it is estimated from age, activity, recent sleep, naps and HRV, kept between 7 and 9 h and updated
+    through the day ([Garmin](https://www.garmin.com/en-GB/blog/?p=10566)). Critics call the method opaque
+    ([the5krunner](https://the5krunner.com/2023/09/06/garmin-sleep-coach-complete-bs-insights-an-explainer/)), so Saltboard
+    never calls it a "target" or "recommendation" and adds no wording of its own about what the user should do.
+  - The ⓘ sheet (from the card's metric detail) explains it: "Garmin estimates how much sleep you need from your age,
+    activity, recent sleep, naps and HRV. Saltboard shows Garmin's number; it is not medical advice." If Garmin's adjustment
+    fields are present, add one plain line per known value (`sleepHistoryAdjustment = DECREASING*` → "Lower after
+    recent good sleep"; `INCREASING*` → "Higher after recent short sleep"; `hrvAdjustment`, `napAdjustment`,
+    `trainingFeedback` similarly). Unknown enum values are skipped, never shown raw.
+- **Tonight line** (D6): on **today only**, from **18:00 local** until midnight, when `nextSleepNeed.actual` exists:
+  `Tonight: Garmin sleep need 7h 10m` (`labelMedium`, a 16 dp moon in `onSurfaceVariant`), plus
+  `· bed 12:50–1:10 AM` when Garmin's window is sane (12/24-hour per the phone; `ux-sleep-coach.md` §4).
+- **Stage bar:** unchanged colours (deep = `seriesSteps`, REM and light = lighter tones of it, awake = `seriesBattery`),
+  12 dp, 2 dp gaps, ordered deep → light → REM → awake (totals, not chronology). **Legend:** four equal columns with
+  the word on top and the duration below (one line each), so it never wraps unevenly. At 200% it becomes 2 × 2.
+- **Stage timeline:** blocked (§3). Do not draw bed→wake as a time axis under the totals bar: it would look like a timeline
+  and mislead.
+- **Tap:** opens `DetailMetric.Sleep` at 30D (its Day chart already shows the stage bar and the bed–wake range).
+
+### 5.4 Vitals row
+
+Three equal tiles (`Card`, `surfaceContainerLow`, `shapes.large`, padding 12 dp, 8 dp gaps), each its own clickable:
+
+| Tile | Icon (16 dp, `onSurfaceVariant`) | Value | Context line (trend colour + arrow + word, health.md §2) |
+|---|---|---|---|
+| Resting HR | `MetricGlyph.HeartRate` (18 dp mono) | `52 bpm` | `↓ 3 below usual` / `→ about usual` / `↑ 5 above usual` |
+| HRV | `MetricGlyph.Hrv` | `61 ms` | Garmin status: `● Balanced` / `Unbalanced` / `Low` / `Building baseline` |
+| Stress | `MetricGlyph.Stress` (gauge over choppy water) | `28 avg` | band on one line, trend on the next: `Low` / `→ usual`, `Medium` / `↑ above usual` |
+
+The label row is `labelMedium` with a 14 dp chevron. Labels wrap whole words on up to two lines ("Resting HR", never
+"Restin…"); when one tile needs two lines, all three take two, so the values stay aligned. The value is `headlineSmall.metricNumber()` and the unit `labelMedium`.
+SpO2 sits below the fold (§5.6). A missing tile leaves its slot out, and the
+others share the width.
+
+### 5.5 Activities
+
+- Card title "Activities" plus `Newest first` (`labelMedium`). Rows are the existing `ListItem`s with an `ActivityGlyph`
+  (+ motif), sorted **newest first** (done).
+- **All** of the day's activities are listed. The first row is above the fold, and the rest scroll.
+- With **2 or more** activities, one totals line sits under the title ("8.2 km · 1h 40m · 35m in the water · 640
+  active kcal"; rules in `ux-activity-summaries.md`).
+- **Today with no activity yet:** the card becomes **Latest activity · Sat, 29 Nov** with the newest cached activity
+  (from the Activities list cache; when there is no cache, one `activities/search` call with `limit=1`). It hides if there
+  is none. On **past days** without activities the card is hidden (as now).
+- A tap opens Activity detail (container transform, design.md §2.4).
+
+### 5.6 Below the fold (in this order)
+
+1. **Highlights**: the existing insights (at most 2, health.md §4), `secondaryContainer`, `extraLarge`.
+2. **Heart rate**: the all-day line chart (as now).
+3. **Body Battery & stress**: charged / drained / high–low numbers, then the stress proportion bar
+   (rest/low/medium/high), and a tap to the Body Battery and Stress details (two clickable halves).
+4. **Fitness**: VO2max + fitness age tiles (`ux-fitness-metrics.md` §2). The card hides when both are missing.
+5. **More vitals**: SpO2 average (and lowest). It hides when there is none.
+6. **Weight**: only on days with a weigh-in (as now).
+7. Disclaimer line (as now).
+
+### 5.7 Steps still syncing after a new activity
+
+Garmin lists a synced activity at once but recomputes the day's steps, distance and calories some minutes
+later, so Today briefly shows a new run with the steps from before it.
+
+- **Detection** (today only): the daily summary's `wellnessEndTimeGmt` is where its wellness data ends — for a
+  whole day midnight, for today the last watch sync Garmin has processed (`usersummary_daily_early_morning.json`:
+  00:28 shortly after midnight; Garmin's own app API also fills `lastSyncTimestampGMT`, which matches it to the
+  minute, but the Personal API returns it as `null` so far — used only when present). The newest activity of the
+  day ends at `beginTimestamp` (else `startTimeGMT`) + elapsed time. It is **behind** when it ended more than
+  2 minutes after the summary's end (Garmin cuts the end to the minute; the uploading sync comes after the
+  activity). No summary, `includesWellnessData: false` or no end time = **cannot tell**.
+- **Re-fetch**: when the newest activity is behind (or, when it cannot tell, is new since the last load of
+  today), today's summary alone is fetched again 1, 3 and 10 minutes after it was noticed — 3 requests at most,
+  once per activity — and the day is rebuilt from the cache. It stops as soon as the summary covers the
+  activity. A turn is skipped while Today is not visible, offline or in Garmin's 429 cool-down
+  (`android/docs/architecture.md` §3: never in the background, never during a cool-down, no retries).
+- **Shown**: while it is behind and the re-fetch runs, the steps ring's sub-line reads **"Steps still syncing"**
+  instead of "of 10,000", and TalkBack adds "Steps still syncing." to the ring's description. After the last
+  re-fetch the label goes away even if the summary is still behind, so a wrong guess never sticks; the normal
+  refresh rules take over.
+- **Limitation**: the meaning of `wellnessEndTimeGmt` for today is read from the unofficial sync of the same
+  `usersummary` service and the synthetic fixture, not yet from a live Personal API capture. If the Personal API
+  always returned the end of the day, the check would say "caught up" and only the label would be missing.
+
+## 6. Interactions
+
+- **Tap targets:** every ring, the calories row, Distance, the sleep card, each vitals tile, each activity row and each
+  below-the-fold card open their detail (`ux-metric-detail.md` entry points, 30D, the date kept). Each target is ≥ 48 dp
+  with a ripple in its shape.
+- **Swipe** left/right changes the day (pager), **pull** refreshes, and **tapping the Today tab again** scrolls to the top
+  or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
+  offset (also Week/Month); only the tab reselect goes back to the top.
+- **No long-press or edit mode** (D9).
+- **Haptics:** none on Home beyond the pull-to-refresh threshold (design.md §8).
+
+## 7. Loading, empty and error states
+
+> Empty, zero, not-synced, offline and error states are specified in `ux-empty-states.md`, which wins where
+> the rows below differ; Today never shows a full-screen message.
+
+| State | What shows | Mockup |
+|---|---|---|
+| First load, no cache | A skeleton **in the final layout**: three ring *tracks* in their hues with no progress dot (a 0-length arc draws nothing), grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity row. No layout shift when data arrives. | `home-loading-light.png` |
+| Refreshing cached data | The surf-wave bar under the top bar (as now). Numbers do not count up again. | — |
+| Today, sleep not synced yet (morning) | The sleep slot shows an **outlined** card: "Last night isn't in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh." plus an `OutlinedButton` **Open Garmin Connect ↗** (launches `com.garmin.android.apps.connectmobile`, or its Play Store page when it is not installed). Shown only for **today** before noon, when `dailySleep` has no data. Later in the day, or on past days, the card hides. | `home-morning-dark.png` |
+| A ring value missing | The ring keeps its track; the centre shows the icon and "No data" (`labelSmall`). The row keeps three columns so that the composition does not jump. | — |
+| A section failed | An inline `FailedCard` with the section title + Retry in the same slot (as now). | — |
+| All failed / no data for the day / offline | As now (full-screen message; offline banner + cache). | — |
+
+## 8. Colour, light and dark
+
+- All existing tokens are unchanged. **New identity token** `SaltboardColors.seriesCalories` ("sunset coral", from the app
+  icon's board colours), fixed and never dynamic, like the other series colours:
+
+| Token | Light | Dark | Contrast on surface / container / highest | Smallest CVD ΔE76 vs other series (Machado 2009, full severity) |
+|---|---|---|---|---|
+| `seriesCalories` | `#B83A4B` | `#FF8A80` | light 5.3 / 4.9 / 4.3 · dark 8.2 / 6.4 / 4.8 | light 13 (protan, vs steps) · dark 19 (tritan, vs intensity) |
+
+  This is the same level as the existing light steps–battery pair (14). Calories is always labelled and never sits next to the steps
+  ring in a chart. Add the row to design.md §2.1.
+
+- **Dark mode** uses the brand-tinted stepped surfaces. The hero (`surfaceContainer`) stays one step above the cards
+  (`surfaceContainerLow`). The resting segment is still a visible coral-brown at 35% (see `home-dark.png`).
+- The goal badge's boards keep the icon colours in both modes (identity art).
+
+## 9. Accessibility
+
+- **TalkBack order:** top bar → attribution → Steps ring → Intensity ring → Body Battery ring → Calories → Distance →
+  Sleep → tiles → activities.
+  - Rings: "Steps, 10,412 of 10,000, goal met. Double-tap to view trend."
+  - Calories: "Calories so far, 2,990 kilocalories: 372 active, 2,618 resting." The bar is excluded.
+  - Sleep: "Sleep, 7 hours 27 minutes, score 82, good. Garmin sleep need 7 hours 20 minutes, met. Deep 1 hour 21 …"
+- **Font scale:** at 1.3 or more the ring sub-lines shrink (one line), the legend becomes 2 × 2, and the vitals row
+  becomes 2 + 1. At 2.0 the rings stay 104 dp; numbers use `TextAutoSize` (minimum `titleSmall`) and never truncate.
+- Icons are decorative (`contentDescription = null`); labels carry the meaning. Colour is never the only cue (arrow + word).

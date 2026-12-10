@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="settings_surf_art">插圖</string>
+    <string name="settings_surf_art_hint">運動場景、卡片插圖和趣味對比</string>
+    <string name="act_sweat_loss">出汗量</string>
+    <string name="act_sweat_garmin_estimate">Garmin 估算</string>
+    <string name="act_sweat_info_text">出汗量是 Garmin 對你在此活動中流失水分的估算。Garmin 未公開計算方法，請僅作粗略參考。這不是飲水建議。</string>
+    <plurals name="cmp_palms">
+        <item quantity="other">≈ %1$s 棵椰子樹</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="other">≈ %1$s 個泳池長度</item>
+    </plurals>
+    <string name="cmp_palm_info">參照：一棵高大的椰子樹約 25 公尺（82 英尺）。</string>
+    <string name="cmp_pool_info">參照：奧運泳池的一個長度為 50 公尺。</string>
+    <string name="act_stat_info_action">顯示詳情</string>
+    <string name="act_laps_title">圈</string>
+    <string name="act_splits_title">分段</string>
+    <string name="act_intervals_title">間歇</string>
+    <string name="act_splits_per_km">每公里</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">每 %1$s 自動計圈</string>
+    <string name="act_laps_button">計圈按鈕</string>
+    <string name="act_splits_computed">根據 GPS 計算（未記錄計圈）</string>
+    <string name="act_laps_workout">來自手錶的訓練步驟</string>
+    <string name="act_laps_pool">泳池 %1$s</string>
+    <string name="act_laps_tap_lap">輕觸一圈以聚焦</string>
+    <string name="act_laps_tap_km">輕觸一公里</string>
+    <string name="act_laps_tap_interval">輕觸一個間歇查看其趟長</string>
+    <string name="act_laps_faster">更快</string>
+    <string name="act_laps_slower">更慢</string>
+    <string name="act_laps_elevation_note">陰影 = 海拔剖面</string>
+    <string name="act_laps_grey_note">灰色 = 熱身、恢復、放鬆</string>
+    <string name="act_laps_rest_note">灰色 = 休息</string>
+    <string name="act_laps_fastest">最快</string>
+    <string name="act_col_lap">圈</string>
+    <string name="act_col_km">公里</string>
+    <string name="act_col_interval">間歇</string>
+    <string name="act_col_step">步驟</string>
+    <string name="act_col_pace_km">配速 /公里</string>
+    <string name="act_col_pace_100m">配速 /%1$s公尺</string>
+    <string name="act_col_pace">配速</string>
+    <string name="act_col_vs_avg">對比平均</string>
+    <string name="act_col_avg_hr">平均心率</string>
+    <string name="act_col_dist">距離</string>
+    <string name="act_col_time">時間</string>
+    <string name="act_col_kmh">公里/時</string>
+    <string name="act_col_avg_w">平均瓦</string>
+    <string name="act_col_elev">海拔 ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">休息 %1$s</string>
+    <string name="act_lap_length">第 %1$d 趟</string>
+    <string name="act_step_warmup">熱身</string>
+    <string name="act_step_cooldown">放鬆</string>
+    <string name="act_step_recovery">恢復</string>
+    <string name="act_step_rest">休息</string>
+    <string name="act_step_work">訓練</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="other">顯示全部 %1$d 圈</item>
+    </plurals>
+    <string name="act_laps_show_lengths">顯示趟長</string>
+    <string name="act_laps_hide_lengths">隱藏趟長</string>
+    <string name="act_lap_faster_by">比平均快 %1$s</string>
+    <string name="act_lap_slower_by">比平均慢 %1$s</string>
+    <string name="act_lap_same_as_avg">與平均相同</string>
+    <string name="act_lap_hr_spoken">心率 %1$d</string>
+    <string name="act_laps_chart_description">%1$s與平均 %2$s 的對比。</string>
+    <string name="act_laps_chart_fastest">最快：第 %2$d %1$s，%3$s，%4$s。</string>
+    <string name="act_laps_chart_slowest">最慢：第 %2$d %1$s，%3$s。</string>
+    <string name="act_laps_chart_pace">每圈配速</string>
+    <string name="act_laps_chart_speed">每圈速度</string>
+    <string name="act_stat_lap_calories">卡路里 · 本圈合計</string>
+    <string name="act_scope_next">下一%1$s</string>
+    <string name="act_scope_previous">上一%1$s</string>
+    <string name="act_noun_run">趟</string>
+    <string name="act_noun_lap">圈</string>
+    <string name="act_noun_split">公里</string>
+    <string name="act_noun_interval">間歇</string>
+    <string name="act_noun_run_title">趟</string>
+    <string name="act_noun_lap_title">圈</string>
+    <string name="act_noun_split_title">公里</string>
+    <string name="act_noun_interval_title">間歇</string>
+    <string name="act_lap_no_gps">這一圈沒有 GPS</string>
+    <string name="act_split_no_gps">這一分段沒有 GPS</string>
+    <string name="act_interval_no_gps">這一間歇沒有 GPS</string>
+    <string name="act_map_of_lap">第 %1$d 圈的地圖</string>
+    <string name="act_map_of_split">第 %1$d 分段的地圖</string>
+    <string name="act_map_of_interval">第 %1$d 個間歇的地圖</string>
+    <string name="act_whole_session">全程</string>
+    <string name="act_whole_run">整個跑步</string>
+    <string name="act_whole_walk">整個步行</string>
+    <string name="act_whole_hike">整個健行</string>
+    <string name="act_whole_ride">整個騎乘</string>
+    <string name="act_whole_swim">整個游泳</string>
+    <string name="act_whole_activity">整個活動</string>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d 趟</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="other">%1$d 圈</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="other">%1$d 公里</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="other">%1$d 個間歇</item>
+    </plurals>
+    <string name="act_scope_entry_of">第 %2$d %1$s，共 %3$d</string>
+    <string name="act_scope_entry">第 %2$d %1$s</string>
+    <string name="act_scope_entry_starred">第 %2$d %1$s，%3$s</string>
+    <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。統計資料只顯示這一%5$s。</string>
+    <string name="act_scope_announce_whole">%1$s，%2$s。統計資料顯示全部。</string>
+    <string name="act_fit_title_runs">趟次未載入</string>
+    <string name="act_fit_title_laps">圈未載入</string>
+    <string name="act_fit_title_details">部分詳情未載入</string>
+    <string name="act_fit_offline">你處於離線狀態。趟次、圈和手錶型號來自活動檔案，Saltboard 只會從 Garmin 下載一次。恢復連線後會重試。</string>
+    <string name="act_fit_rate_limited">Garmin 目前正忙，無法下載包含趟次、圈和手錶型號的活動檔案。請一分鐘後重試。</string>
+    <string name="act_fit_failed">無法從 Garmin 下載包含趟次、圈和手錶型號的活動檔案。</string>
+    <string name="act_fit_no_file">Garmin 沒有此活動來自手錶的檔案，因此不顯示趟次、圈和手錶型號。</string>
+    <string name="act_fit_unreadable">Saltboard 無法讀取此活動來自手錶的檔案，因此不顯示趟次、圈和手錶型號。</string>
+</resources>

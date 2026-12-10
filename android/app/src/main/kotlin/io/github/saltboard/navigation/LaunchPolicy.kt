@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.navigation
+
+/**
+ * Which tab the app opens on (docs/ux-period-navigation.md 6). Pure, so the rules are unit-tested.
+ *
+ * - A cold start opens the tab that was shown last, at its current period: Today on today, Week
+ *   on the current week, Month on the current month (the period lives in each screen's ViewModel
+ *   and is never restored), Activities with its stored filter. Pushed screens are not restored.
+ * - An explicit request (a future widget, notification or shortcut) wins over the stored tab.
+ * - Recreating the activity (rotation, language change, process death while in Recents) is not a
+ *   launch: the system restores the back stack as it was, and this policy is not asked.
+ * - The tab the app opened on is the root of the session's back stack: Back from another tab
+ *   returns to it, Back on it leaves the app.
+ */
+internal object LaunchPolicy {
+    /**
+     * The tab to open on a cold start: [requested] when set, else the stored [lastTab] (a
+     * [TopLevelDestination] name), else Today. An unknown name (a tab renamed or removed in a later
+     * build) falls back to Today.
+     */
+    fun startTab(lastTab: String?, requested: TopLevelDestination? = null): TopLevelDestination =
+        requested
+            ?: TopLevelDestination.entries.firstOrNull { it.name == lastTab }
+            ?: TopLevelDestination.Today
+
+    /**
+     * The name to store while [current] is shown, or null to keep the stored one: Login and screens
+     * pushed on a tab (details, Settings) do not change the remembered tab.
+     */
+    fun tabToStore(current: TopLevelDestination?): String? = current?.name
+}

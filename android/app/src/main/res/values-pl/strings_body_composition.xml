@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Tkanka tłuszczowa</string>
+    <string name="composition_muscle">Mięśnie</string>
+    <string name="composition_muscle_value">Mięśnie %1$s</string>
+    <string name="composition_last_weigh_in">Ostatnie ważenie %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">Kropki to ważenia. Linia przerywana to średnia z 14 dni (co najmniej 3 ważenia).</string>
+    <string name="composition_legend_no_trend">Kropki to ważenia. Linia średniej z 14 dni wymaga 3 ważeń w ciągu 14 dni.</string>
+    <string name="composition_empty_hint">Tkanka tłuszczowa i mięśnie pochodzą z wagi Garmin Index. Wpisy ręczne mają tylko wagę.</string>
+    <string name="composition_change_title">Zmiana składu ciała</string>
+    <string name="composition_fat_mass">Masa tłuszczu</string>
+    <string name="composition_change_lower">o %1$s mniej</string>
+    <string name="composition_change_higher">o %1$s więcej</string>
+    <string name="composition_change_same">Bez większych zmian</string>
+    <string name="composition_change_needs">Potrzeba %1$s ważeń z tkanką tłuszczową, w odstępie co najmniej %2$s tygodni.</string>
+    <string name="composition_change_caption">%1$s · średnie z pierwszych i ostatnich %2$s ważeń z tkanką tłuszczową</string>
+    <string name="composition_recomposition">Waga bez większych zmian, przy mniejszej masie tłuszczu i większej masie mięśni.</string>
+    <string name="composition_about">Tkanka tłuszczowa i mięśnie to szacunki z bioimpedancji wagi. Pojedynczy pomiar może się mylić o kilka procent i zmienia się z nawodnieniem, posiłkami i wysiłkiem. Trend z kilku tygodni, mierzony w tych samych warunkach (np. rano przed jedzeniem), jest bardziej wiarygodny.</string>
+    <string name="snapshot_fat_mass_lower">Masa tłuszczu o %1$s mniej</string>
+    <string name="snapshot_fat_mass_higher">Masa tłuszczu o %1$s więcej</string>
+    <string name="snapshot_fat_mass_same">Masa tłuszczu bez większych zmian</string>
+    <string name="snapshot_muscle_lower">mięśnie o %1$s mniej</string>
+    <string name="snapshot_muscle_higher">mięśnie o %1$s więcej</string>
+    <string name="snapshot_muscle_same">mięśnie bez większych zmian</string>
+    <string name="snapshot_composition_since">%1$s od %2$s</string>
+</resources>

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Conventional Commits
+
+# The PR title becomes the squash-commit message, so it must follow Conventional Commits; the commits inside
+# the PR are checked too (CONTRIBUTING.md). Merge, revert and fixup commits are allowed inside a PR.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: PR title and commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].{0,99}$'
+          fail=0
+          if ! printf '%s' "$TITLE" | grep -qE "$re"; then
+            echo "::error::PR title is not a Conventional Commit: '$TITLE'"
+            echo "Expected: type(scope)!: description, e.g. 'feat(snapshot): add weight card'."
+            fail=1
+          fi
+          while IFS= read -r line; do
+            sha=${line%% *}; subject=${line#* }
+            case "$subject" in Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) continue ;; esac
+            if ! printf '%s' "$subject" | grep -qE "$re"; then
+              echo "::error::Commit $sha is not a Conventional Commit: '$subject'"
+              fail=1
+            fi
+          done < <(git log --format='%h %s' "$BASE..$HEAD")
+          exit "$fail"

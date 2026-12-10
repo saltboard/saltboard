@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.chart
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NiceTicksTest {
+    @Test
+    fun heartRateRangeGetsCleanTicks() {
+        assertEquals(listOf(40.0, 90.0, 140.0), niceTicks(44.0, 139.0))
+    }
+
+    @Test
+    fun barsStartAtZero() {
+        assertEquals(listOf(0.0, 6000.0, 12000.0), niceTicks(0.0, 10075.0, includeZero = true))
+    }
+
+    @Test
+    fun bodyBatteryScale() {
+        assertEquals(listOf(0.0, 50.0, 100.0), niceTicks(0.0, 100.0, includeZero = true))
+    }
+
+    @Test
+    fun flatDataStillHasTwoDistinctTicks() {
+        val ticks = niceTicks(55.0, 55.0)
+        assertEquals(3, ticks.size)
+        assertTrue(ticks.first() <= 55.0 && ticks.last() >= 55.0 && ticks.last() > ticks.first())
+        assertEquals(listOf(0.0, 0.5, 1.0), niceTicks(0.0, 0.0, includeZero = true))
+    }
+
+    @Test
+    fun ticksAlwaysCoverData() {
+        val cases = listOf(0.0 to 7.3, 12.0 to 98.0, 3.2 to 3.9, 0.0 to 152.0, 1200.0 to 1999.0)
+        for ((lo, hi) in cases) {
+            val t = niceTicks(lo, hi)
+            assertTrue("$lo..$hi -> $t", t.first() <= lo + 1e-9 && t.last() >= hi - 1e-9)
+        }
+    }
+
+    @Test
+    fun axisNumbers() {
+        assertEquals("6k", chartAxisNumber(6000.0))
+        assertEquals("12.5k", chartAxisNumber(12500.0))
+        assertEquals("90", chartAxisNumber(90.0))
+        assertEquals("2.5", chartAxisNumber(2.5))
+    }
+}

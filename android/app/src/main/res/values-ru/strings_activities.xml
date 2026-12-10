@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_loading_more">Загрузка других занятий</string>
+
+    <string name="act_filter_type">Тип</string>
+    <string name="act_filter_period">Период</string>
+    <string name="act_filter_clear_all">Сбросить</string>
+    <string name="act_filter_clear_filters">Сбросить фильтры</string>
+    <string name="act_filter_more_selected">%1$s +%2$d</string>
+    <string name="act_filter_type_cd">Фильтр по типу: %1$s</string>
+    <string name="act_filter_period_cd">Фильтр по периоду: %1$s</string>
+    <string name="act_filter_none">нет</string>
+    <string name="act_filter_option">%1$s · %2$s</string>
+    <plurals name="act_filter_option_cd">
+        <item quantity="one">%1$s, %2$d занятие</item>
+        <item quantity="few">%1$s, %2$d занятия</item>
+        <item quantity="many">%1$s, %2$d занятий</item>
+        <item quantity="other">%1$s, %2$d занятия</item>
+    </plurals>
+    <plurals name="act_filter_summary_count">
+        <item quantity="one">%1$s занятие</item>
+        <item quantity="few">%1$s занятия</item>
+        <item quantity="many">%1$s занятий</item>
+        <item quantity="other">%1$s занятия</item>
+    </plurals>
+    <string name="act_summary_in_water">%1$s в воде</string>
+    <string name="act_summary_active_kcal">%1$s активных ккал</string>
+    <string name="act_summary_cd">Итого: %1$s</string>
+    <plurals name="act_summary_hours_spoken">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часа</item>
+    </plurals>
+    <plurals name="act_summary_minutes_spoken">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
+    <string name="act_summary_in_water_spoken">%1$s в воде</string>
+    <string name="act_summary_of_which_in_water_spoken">из них %1$s в воде</string>
+    <string name="act_summary_active_kcal_spoken">%1$s активных килокалорий</string>
+    <string name="act_filter_groups">Группы</string>
+    <string name="act_filter_types">Типы</string>
+    <string name="act_filter_more">Ещё (%1$d)</string>
+    <string name="act_filter_less">Меньше</string>
+    <string name="act_filter_done">Готово</string>
+    <string name="act_filter_reading">Читаем историю занятий…</string>
+    <string name="act_filter_still_reading">История ещё загружается, числа могут вырасти.</string>
+    <string name="act_filter_no_types">Нет занятий за этот период</string>
+    <string name="act_filter_any_time">За всё время</string>
+    <string name="act_filter_last_30_days">Последние 30 дней</string>
+    <string name="act_filter_this_year">Этот год</string>
+    <string name="act_filter_years">Годы</string>
+    <string name="act_filter_custom">Свой период…</string>
+    <string name="act_filter_custom_title">Выберите даты</string>
+
+    <string name="act_open_map">Открыть карту на весь экран</string>
+    <string name="act_close_map">Закрыть карту</string>
+    <string name="act_session_of">Сессия %1$d из %2$d за день</string>
+    <string name="act_water_hr_note">На запястье в воде пульс измеряется менее точно</string>
+    <string name="act_water_hr_sheet">Вода и быстрые движения рук мешают оптическому датчику пульса, поэтому в воде показания могут быть занижены или скакать. Нагрудный датчик, подключённый к часам, точнее.</string>
+    <string name="act_hr_avg_max_sheet">Средний пульс — среднее значение за занятие, заезд или круг, который вы смотрите; максимальный пульс — самое высокое показание.</string>
+    <string name="act_hr_not_recorded">Пульс: устройство не записывает</string>
+    <string name="act_hot_season_note">Пробежка в жаркий сезон. Темп и пульс нельзя напрямую сравнивать с более прохладными месяцами.</string>
+    <string name="act_gps_approx_note">В воде GPS дрейфует, поэтому расстояние приблизительное.</string>
+    <string name="act_elevation_unreliable_note">Часы записали неверную высоту, поэтому набор высоты недостоверен.</string>
+    <string name="act_hr_chart_description">Пульс во время занятия: средний %1$s, максимальный %2$s ударов в минуту</string>
+    <string name="act_speed_chart_description">Скорость во время занятия: максимальная %1$s</string>
+    <string name="act_chart_runs_legend">Затенённые области — заезды</string>
+    <plurals name="act_chart_runs_description">
+        <item quantity="one">Затенённые области отмечают %1$d заезд.</item>
+        <item quantity="few">Затенённые области отмечают %1$d заезда.</item>
+        <item quantity="many">Затенённые области отмечают %1$d заездов.</item>
+        <item quantity="other">Затенённые области отмечают %1$d заезда.</item>
+    </plurals>
+
+    <string name="act_stat_duration">Время</string>
+    <string name="act_stat_session_time">Сессия</string>
+    <string name="act_stat_moving_time">В движении</string>
+    <string name="act_stat_distance">Расстояние</string>
+    <string name="act_stat_distance_approx">Расстояние (прибл.)</string>
+    <string name="act_stat_avg_pace">Сред. темп</string>
+    <string name="act_stat_avg_speed">Сред. скорость</string>
+    <string name="act_stat_max_speed">Макс. скорость</string>
+    <string name="act_stat_avg_hr">Сред. пульс</string>
+    <string name="act_stat_max_hr">Макс. пульс</string>
+    <string name="act_stat_cadence">Каденс</string>
+    <string name="act_stat_stride">Длина шага</string>
+    <string name="act_stat_elevation_gain">Набор высоты</string>
+    <string name="act_stat_power">Сред. мощность</string>
+    <string name="act_stat_training_effect">Аэробный эффект</string>
+    <string name="act_stat_calories">Калории</string>
+    <string name="act_calories_active">активные</string>
+    <string name="act_calories_resting">в покое</string>
+    <string name="act_calories_description">Калории, всего %1$s килокалорий: %2$s активных, %3$s в покое</string>
+    <string name="act_stat_steps">Шаги</string>
+    <string name="act_stat_intensity_minutes">Интенсивность</string>
+    <string name="act_stat_swolf">SWOLF</string>
+    <string name="act_stat_strokes">Гребки</string>
+    <string name="act_stat_stroke_rate">Темп гребков</string>
+    <string name="act_stat_stroke_distance">Длина гребка</string>
+    <string name="act_stat_water_temp">Темп. воды</string>
+    <string name="act_stat_total_runs">Всего заездов</string>
+    <string name="act_stat_longest_run">Самый длинный заезд</string>
+    <string name="act_stat_active_time">Активно</string>
+
+    <string name="act_runs_title">Заезды</string>
+    <string name="act_runs_hint">Нажмите на заезд, чтобы показать его на карте</string>
+    <string name="act_run_number">Заезд %1$d</string>
+    <string name="act_run_longest">Самый длинный</string>
+    <string name="act_run_avg">сред. %1$s</string>
+    <string name="act_run_max">макс. %1$s</string>
+    <string name="act_run_selected">Показан на карте</string>
+
+    <string name="act_scope_session_cd">Вся сессия</string>
+    <string name="act_map_of_run">Карта заезда %1$d</string>
+    <string name="act_run_no_gps">Нет GPS для этого заезда</string>
+
+    <string name="act_chart_heart_rate">Пульс</string>
+    <string name="act_chart_speed">Скорость</string>
+
+    <string name="act_type_running">Бег</string>
+    <string name="act_type_treadmill_running">Беговая дорожка</string>
+    <string name="act_type_trail_running">Трейл</string>
+    <string name="act_type_indoor_running">Бег в помещении</string>
+    <string name="act_type_track_running">Бег на стадионе</string>
+    <string name="act_type_walking">Ходьба</string>
+    <string name="act_type_casual_walking">Прогулка</string>
+    <string name="act_type_speed_walking">Спортивная ходьба</string>
+    <string name="act_type_hiking">Хайкинг</string>
+    <string name="act_type_mountaineering">Альпинизм</string>
+    <string name="act_type_cycling">Велосипед</string>
+    <string name="act_type_road_biking">Шоссе</string>
+    <string name="act_type_mountain_biking">Маунтинбайк</string>
+    <string name="act_type_gravel_cycling">Гревел</string>
+    <string name="act_type_indoor_cycling">Велотренажёр</string>
+    <string name="act_type_e_bike_fitness">Электровелосипед</string>
+    <string name="act_type_lap_swimming">Бассейн</string>
+    <string name="act_type_open_water_swimming">Открытая вода</string>
+    <string name="act_type_wakesurfing">Вейксёрф</string>
+    <string name="act_type_wakeboarding">Вейкборд</string>
+    <string name="act_type_surfing">Сёрфинг</string>
+    <string name="act_type_stand_up_paddleboarding">SUP</string>
+    <string name="act_type_kayaking">Каяк</string>
+    <string name="act_type_rowing">Гребля</string>
+    <string name="act_type_indoor_rowing">Гребной тренажёр</string>
+    <string name="act_type_kiteboarding">Кайтсёрфинг</string>
+    <string name="act_type_windsurfing">Виндсёрфинг</string>
+    <string name="act_type_sailing">Парусный спорт</string>
+    <string name="act_type_strength_training">Силовая</string>
+    <string name="act_type_indoor_cardio">Кардио в помещении</string>
+    <string name="act_type_hiit">HIIT</string>
+    <string name="act_type_yoga">Йога</string>
+    <string name="act_type_pilates">Пилатес</string>
+    <string name="act_type_elliptical">Эллипсоид</string>
+    <string name="act_type_stair_climbing">Лестница</string>
+    <string name="act_type_resort_skiing">Горные лыжи</string>
+    <string name="act_type_resort_skiing_snowboarding">Лыжи и сноуборд</string>
+    <string name="act_type_resort_snowboarding">Сноуборд</string>
+    <string name="act_type_padel">Падел</string>
+    <string name="act_type_incident_detected">Обнаружен инцидент</string>
+    <string name="act_type_multi_sport">Мультиспорт</string>
+    <string name="act_type_other">Другое</string>
+</resources>

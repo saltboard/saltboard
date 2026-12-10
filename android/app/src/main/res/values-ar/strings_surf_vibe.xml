@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Surf vibe: Login sheet, list end, Settings footer. Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- Login (5.1) and the key's clipboard copy -->
+    <string name="login_sheet_title">تسجيل الدخول بمفتاح Garmin Personal API</string>
+    <string name="login_clipboard_note">بعد تسجيل الدخول، يزيل Saltboard المفتاح الملصوق من الحافظة. قد يحتفظ سجل حافظة لوحة المفاتيح بنسخة منه.</string>
+    <string name="login_clipboard_cleared">أُزيل المفتاح من الحافظة</string>
+
+    <!-- Activities, end of the list (2) -->
+    <string name="activities_end">هذه كل الأنشطة</string>
+    <string name="activities_end_since">هذه كل الأنشطة منذ %1$s</string>
+    <string name="activities_end_filtered_since">هذه كل الأنشطة المطابقة منذ %1$s</string>
+
+    <!-- Settings footer (2) -->
+    <string name="settings_footer">صُنع لأيام الويك سيرف</string>
+</resources>

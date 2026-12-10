@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Attribution, disclaimer and privacy texts. "Data from Garmin <model>" is one sentence: the model name is not
+     mirrored or split (docs/ux-i18n.md 2.2). Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- Data-source attribution, shown under the title of data screens -->
+    <string name="source_garmin">البيانات من Garmin</string>
+    <string name="source_garmin_device">البيانات من Garmin %1$s</string>
+    <!-- An activity Garmin Connect holds but a non-Garmin device or a manual entry recorded. -->
+    <string name="source_garmin_connect">البيانات عبر Garmin Connect</string>
+
+    <!-- Login -->
+    <string name="login_unofficial">رفيق غير رسمي لتطبيق Garmin Connect الذي يواصل مزامنة ساعتك. غير تابع لـ Garmin ولا معتمد منها.</string>
+
+    <!-- Settings: Data and privacy -->
+    <string name="settings_section_legal">البيانات والخصوصية</string>
+    <string name="settings_unofficial_title">تطبيق غير رسمي</string>
+    <string name="settings_unofficial_text">&#x200F;Saltboard رفيق مستقل وغير رسمي لـ Garmin Connect. وهو غير تابع لـ Garmin ولا معتمد أو مموّل منها.</string>
+    <string name="settings_source_title">مصدر بياناتك</string>
+    <string name="settings_source_text">واجهة Personal API الرسمية من Garmin، بمفتاحك الخاص. يعرض Saltboard بياناتك فقط: يبقى تطبيق Garmin Connect هو الأداة لمزامنة ساعتك وإدارة الأجهزة والإعدادات والأهداف.</string>
+    <string name="settings_privacy_title">الخصوصية</string>
+    <string name="settings_privacy_text">يبقى مفتاحك وبياناتك على هذا الهاتف. لا خادم لـ Saltboard، ولا تحليلات، ولا إعلانات. لا تُشارَك بياناتك أو تُباع أو تُستخدم لتدريب نماذج الذكاء الاصطناعي أبدًا. تُحمَّل الخرائط من OpenFreeMap الذي يرى مناطق الخريطة المعروضة وعنوان IP الخاص بك. يتحقق التطبيق مرة يوميًا لدى GitHub من وجود تحديث مطلوب، ويرى GitHub عنوان IP والوقت وإصدار التطبيق. يُحدَّد المشهد الفني المطابق لمكان النشاط على هذا الهاتف، ولا يُرسَل موقعه إلى أي مكان.</string>
+    <string name="settings_trademarks_title">العلامات التجارية</string>
+    <string name="settings_trademarks_text">&#x200F;Garmin وGarmin Connect وBody Battery وعلامات Garmin الأخرى علامات تجارية لشركة Garmin Ltd. أو الشركات التابعة لها. يستخدمها Saltboard فقط لبيان مصدر بياناتك.</string>
+    <string name="settings_open_connect">فتح Garmin Connect</string>
+    <string name="settings_licenses">تراخيص المصادر المفتوحة</string>
+    <string name="settings_licenses_hint">المكتبات والخطوط وبيانات الخرائط وجداول البيانات التي يستخدمها Saltboard</string>
+
+    <!-- Activity detail: the same activity in Garmin Connect (app if installed, else the website) -->
+    <string name="act_open_in_connect">فتح في Garmin Connect</string>
+
+    <!-- Open-source licences screen -->
+    <string name="licenses_title">تراخيص المصادر المفتوحة</string>
+    <string name="licenses_intro">بُني Saltboard باستخدام مكونات الجهات الخارجية هذه. النقر على أحدها يعرض ترخيصه.</string>
+    <string name="licenses_map_data">بيانات الخرائط ونمطها</string>
+    <string name="licenses_data_tables">البيانات المضمّنة</string>
+    <string name="licenses_libraries">المكتبات والخط</string>
+    <string name="licenses_open_website">فتح الموقع</string>
+</resources>

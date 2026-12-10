@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="fitness_card_title">体能</string>
+    <string name="fitness_card_subtitle">Garmin 估算</string>
+    <string name="fitness_vo2max">最大摄氧量</string>
+    <string name="fitness_age">体能年龄</string>
+    <string name="fitness_unit_years">岁</string>
+    <string name="fitness_unit_vo2max_spoken">毫升每千克每分钟</string>
+    <string name="fitness_updated">更新于 %1$s · %2$s</string>
+    <string name="fitness_sport_run">跑步</string>
+    <string name="fitness_sport_ride">骑行</string>
+    <string name="fitness_stale">上次估算是 %1$d 天前。户外跑步会更新它。</string>
+    <string name="fitness_actual_age">实际年龄 %1$d</string>
+    <string name="fitness_achievable">可达到 %1$d</string>
+    <string name="fitness_vo2_a11y">最大摄氧量，%1$s 毫升每千克每分钟。%2$s</string>
+    <string name="fitness_age_a11y">体能年龄，%1$d 岁。%2$s</string>
+    <string name="fitness_change">%2$s内 %1$s</string>
+    <string name="fitness_change_same">%1$s内基本不变</string>
+    <string name="fitness_change_same_short">基本不变</string>
+    <string name="fitness_change_this_period">与上一时段相比 %1$s</string>
+    <string name="fitness_period_30d">30 天</string>
+    <string name="fitness_period_90d">90 天</string>
+    <string name="fitness_period_1y">一年</string>
+    <string name="fitness_period_all">3 年</string>
+    <string name="fitness_vo2_running_estimate">跑步估算 · 最近更新于 %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">骑行估算 · 最近更新于 %1$s</string>
+    <string name="fitness_vo2_none">还没有最大摄氧量估算。Garmin 会在佩戴心率进行户外跑步或步行后估算。</string>
+    <string name="fitness_vo2_legend">圆点 = Garmin 更新估算的日期。虚线 = 此后没有新估算。</string>
+    <string name="fitness_vo2_no_new">此范围内没有新估算</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s（跑步）</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（骑行）</string>
+    <string name="fitness_running">跑步</string>
+    <string name="fitness_cycling">骑行</string>
+    <string name="fitness_lowest">最低</string>
+    <string name="fitness_highest">最高</string>
+    <string name="fitness_updates">更新次数</string>
+    <string name="fitness_vo2_chart_desc">%1$s的最大摄氧量：%2$d 次估算，从 %3$s 到 %4$s，最新为 %6$s 的 %5$s。</string>
+    <string name="fitness_about_vo2">Garmin 对你全力运动时身体每分钟每千克体重所能利用的最大氧气量的估算。手表会在户外跑步和步行（或使用功率计骑行）时根据心率和配速进行估算。尾波冲浪和游泳不会更新它。数值越高通常代表体能越好；请与你自己的趋势比较。</string>
+    <string name="fitness_age_line">实际年龄 %1$d · 可达到 %2$d · Garmin 的估算</string>
+    <string name="fitness_age_line_no_achievable">实际年龄 %1$d · Garmin 的估算</string>
+    <string name="fitness_age_line_estimate">Garmin 的估算</string>
+    <string name="fitness_age_none">此范围内没有来自 Garmin 的体能年龄。</string>
+    <string name="fitness_weekly">每周 · %1$s</string>
+    <string name="fitness_partial">部分周的数据无法加载</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s 岁</string>
+    <string name="fitness_ref_actual">实际年龄 %1$d</string>
+    <string name="fitness_ref_achievable">可达到 %1$d</string>
+    <string name="fitness_age_chart_desc">%1$s的体能年龄：%2$d 个每周样本，从 %3$s 岁到 %4$s 岁。</string>
+    <string name="fitness_factors_title">Garmin 参考的因素</string>
+    <string name="fitness_factor_vigorous_minutes">高强度分钟数 / 周</string>
+    <string name="fitness_factor_vigorous_days">高强度天数 / 周</string>
+    <string name="fitness_factor_rhr">静息心率</string>
+    <string name="fitness_factor_body_fat">体脂率</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">%1$d 周平均 · Garmin 目标 %2$s</string>
+    <string name="fitness_factor_target">Garmin 目标 %1$s</string>
+    <string name="fitness_factor_reading">读数来自 %1$s</string>
+    <string name="fitness_factor_older">较早的读数</string>
+    <string name="fitness_about_age">Garmin 对你的体能与不同年龄人群相比的估算。在当前手表上，它结合了最大摄氧量、静息心率、高强度活动以及体脂率或 BMI。Garmin 未公开计算公式，因此请把它当作趋势，而非测量值。</string>
+    <string name="metric_range_all">全部</string>
+    <string name="metric_range_all_long">近 3 年，每周</string>
+</resources>

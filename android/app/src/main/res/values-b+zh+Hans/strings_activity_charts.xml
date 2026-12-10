@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="act_chart_pace">配速</string>
+    <string name="act_chart_elevation">海拔</string>
+    <string name="act_chart_cadence">步频</string>
+    <string name="unit_spm">步/分</string>
+    <string name="unit_rpm">转/分</string>
+    <string name="unit_spm_spoken">步每分钟</string>
+    <string name="unit_rpm_spoken">转每分钟</string>
+    <string name="unit_bpm_spoken">次每分钟</string>
+    <string name="act_chart_summary">平均 %1$s · 最低 %2$s · 最高 %3$s</string>
+    <string name="act_chart_summary_pace">平均 %1$s · 最快 %2$s · 最慢 %3$s</string>
+    <string name="act_chart_description">%1$s（%2$s）。平均 %3$s，最低 %4$s，最高 %5$s。</string>
+    <string name="act_chart_description_pace">%1$s（%2$s）。平均 %3$s，最快 %4$s，最慢 %5$s。</string>
+    <string name="act_chart_over_distance">按距离</string>
+    <string name="act_chart_over_time">按时间</string>
+    <string name="act_chart_laps_legend">阴影条带：每隔一圈</string>
+    <string name="act_chart_laps_description">阴影条带标出每隔一圈。</string>
+    <string name="act_chart_time_axis">分钟</string>
+    <string name="act_chart_expand">显示图表</string>
+    <string name="act_chart_collapse">隐藏图表</string>
+    <string name="act_chart_expanded">已展开</string>
+    <string name="act_chart_collapsed">已收起</string>
+    <string name="act_chart_elevation_hidden">没有海拔图表：手表记录的海拔无效。</string>
+    <string name="act_zones_title">各心率区间的时间</string>
+    <string name="act_zones_source_watch">你手表上的区间</string>
+    <string name="act_zones_source_default">Garmin 默认区间，基于最大心率 %1$s 次/分</string>
+    <string name="act_zones_counted">根据心率记录计算</string>
+    <string name="act_zones_below">低于区间 1：%1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">区间 %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d 次/分</string>
+    <string name="act_zone_range_open">%1$d+ 次/分</string>
+    <string name="act_zone_percent">%1$d%%</string>
+    <string name="act_zone_row_spoken">区间 %1$d，%2$s，%3$s，%4$d%%</string>
+    <string name="act_zone_range_spoken">每分钟 %1$d 到 %2$d 次</string>
+    <string name="act_zone_range_open_spoken">每分钟 %1$d 次及以上</string>
+    <string name="act_zones_chart_description">各心率区间的分钟数。在区间 %1$d 的时间最多，为 %2$s。</string>
+    <string name="act_zone_tooltip">区间 %1$d · %2$s · %3$d%%</string>
+</resources>

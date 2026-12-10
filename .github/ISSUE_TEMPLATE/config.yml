@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/saltboard/saltboard/security/advisories/new
+    about: Please report security problems privately, never in a public issue.
+  - name: Garmin Connect or watch problems
+    url: https://support.garmin.com/
+    about: Saltboard only shows data Garmin has; syncing and device problems belong to Garmin support.

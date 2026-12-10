@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="login_sheet_title">使用你的 Garmin 个人 API 密钥登录</string>
+    <string name="login_clipboard_note">登录后，Saltboard 会从剪贴板中删除粘贴的密钥。你的键盘的剪贴板历史记录可能仍保留一份副本。</string>
+    <string name="login_clipboard_cleared">已从剪贴板中删除密钥</string>
+    <string name="activities_end">以上就是全部活动</string>
+    <string name="activities_end_since">以上就是自 %1$s 以来的全部活动</string>
+    <string name="activities_end_filtered_since">以上就是自 %1$s 以来所有符合条件的活动</string>
+    <string name="settings_footer">为尾波冲浪的日子而生</string>
+</resources>

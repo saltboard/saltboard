@@ -1,0 +1,202 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.metric
+
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.json.GarminJson
+import io.github.saltboard.data.json.decodeGarmin
+import io.github.saltboard.data.model.FitnessAge
+import io.github.saltboard.data.model.FitnessAgeComponent
+import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.MaxMetValue
+import java.time.DayOfWeek
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FitnessMathTest {
+    private val today = LocalDate.parse("2026-12-03") // Thursday
+    private val eps = 1e-9
+
+    private fun run(date: String, precise: Double, rounded: Double? = null) = MaxMetDay(
+        generic = MaxMetValue(
+            calendarDate = date,
+            sport = "RUNNING",
+            vo2MaxPreciseValue = precise,
+            vo2MaxValue = rounded,
+        ),
+    )
+
+    @Test
+    fun estimatesAreSortedDedupedAndUseGarminsRounding() {
+        val days = listOf(
+            run("2026-11-26", 42.3, 42.0),
+            run("2026-09-05", 40.6, 41.0),
+            run("2026-11-26", 42.3, 42.0),
+            MaxMetDay(
+                cycling = MaxMetValue(calendarDate = "2026-10-01", vo2MaxPreciseValue = 45.5),
+            ),
+            run("2026-10-10", 0.0),
+        )
+        val running = FitnessMath.vo2Estimates(days)
+        assertEquals(
+            listOf(LocalDate.parse("2026-09-05"), LocalDate.parse("2026-11-26")),
+            running.map {
+                it.date
+            },
+        )
+        assertEquals(41, running.first().rounded) // Garmin's own integer, not round(40.6)
+        val cycling = FitnessMath.vo2Estimates(days, Vo2Sport.Cycling)
+        assertEquals(1, cycling.size)
+        assertEquals(46, cycling.single().rounded) // no integer from Garmin: rounded half up
+    }
+
+    @Test
+    fun changeOver90DaysUsesTheLastValueOnOrBefore90DaysAgo() {
+        val estimates = FitnessMath.vo2Estimates(
+            listOf(run("2026-08-20", 40.0), run("2026-09-04", 40.6), run("2026-11-26", 42.3)),
+        )
+        // 90 days before 3 Dec = 4 Sep: that estimate is the reference.
+        val change = FitnessMath.vo2Change(estimates, today)!!
+        assertEquals(1.7, change.delta, 1e-6)
+        assertEquals(Direction.Up, change.direction)
+        assertEquals(Tone.Good, change.tone)
+    }
+
+    @Test
+    fun smallChangeIsAboutTheSameAndNoReferenceMeansNoChange() {
+        val same = FitnessMath.vo2Estimates(
+            listOf(run("2026-08-01", 42.0), run("2026-11-26", 42.6)),
+        )
+        assertEquals(Direction.Same, FitnessMath.vo2Change(same, today)!!.direction)
+        val recentOnly = FitnessMath.vo2Estimates(
+            listOf(run("2026-11-01", 41.0), run("2026-11-26", 42.6)),
+        )
+        assertNull(FitnessMath.vo2Change(recentOnly, today))
+    }
+
+    @Test
+    fun staleTileHasNoChange() {
+        val estimates = FitnessMath.vo2Estimates(
+            listOf(run("2026-06-01", 40.0), run("2026-09-20", 42.0)),
+        )
+        val tile = FitnessMath.vo2Tile(estimates, today)!!
+        assertTrue(tile.stale)
+        assertEquals(74, tile.ageDays)
+        assertNull(tile.change)
+        val fresh = FitnessMath.vo2Tile(estimates, LocalDate.parse("2026-10-01"))!!
+        assertFalse(fresh.stale)
+        assertNotNull(fresh.change)
+    }
+
+    @Test
+    fun cardHidesWhenBothTilesAreMissing() {
+        assertNull(FitnessMath.card(emptyList(), null, today))
+        assertNull(FitnessMath.card(emptyList(), FitnessAge(fitnessAge = 0.0), today))
+        val card = FitnessMath.card(
+            emptyList(),
+            FitnessAge(fitnessAge = 34.5, chronologicalAge = 35, achievableFitnessAge = 30.957),
+            today,
+        )!!
+        assertNull(card.vo2)
+        assertEquals(FitnessAgeTile(age = 35, actualAge = 35, achievable = 31), card.fitnessAge)
+    }
+
+    @Test
+    fun weeklySamplesAreTheEndDayThenSundaysNewestFirst() {
+        val window = DateRange.lastDays(today, 30) // 4 Nov .. 3 Dec
+        val dates = FitnessMath.weeklySampleDates(window)
+        assertEquals(today, dates.first())
+        assertTrue(dates.drop(1).all { it.dayOfWeek == DayOfWeek.SUNDAY })
+        assertEquals(dates.sortedDescending(), dates)
+        assertTrue(dates.all { it in window })
+        assertEquals(LocalDate.parse("2026-11-29"), dates[1])
+        assertEquals(LocalDate.parse("2026-11-08"), dates.last())
+        // A window that ends on a Sunday does not sample that day twice.
+        val sunday = FitnessMath.weeklySampleDates(
+            DateRange.lastDays(LocalDate.parse("2026-11-29"), 14),
+        )
+        assertEquals(sunday.distinct(), sunday)
+    }
+
+    @Test
+    fun fitnessAgeChangeComparesWithTheFirstSample() {
+        val change = FitnessMath.fitnessAgeChange(
+            mapOf(LocalDate.parse("2026-09-06") to 35.9, LocalDate.parse("2026-12-03") to 34.3),
+        )!!
+        assertEquals(-1.6, change.delta, 1e-6)
+        assertEquals(Tone.Good, change.tone) // lower is better
+        assertNull(FitnessMath.fitnessAgeChange(mapOf(today to 34.0)))
+    }
+
+    @Test
+    fun factorsFollowGarminsPriorityAndNeverJudgeBodyComposition() {
+        val json = requireNotNull(
+            javaClass.classLoader?.getResource("fixtures/fitness_age_day.json"),
+        ).readText()
+        val age = requireNotNull(GarminJson.decodeGarmin(FitnessAge.serializer(), json))
+        val factors = FitnessMath.factors(age)
+        assertEquals(
+            listOf(
+                FitnessAgeFactor.Kind.BodyFat,
+                FitnessAgeFactor.Kind.VigorousMinutes,
+                FitnessAgeFactor.Kind.VigorousDays,
+                FitnessAgeFactor.Kind.RestingHr,
+            ),
+            factors.map { it.kind },
+        )
+        val bodyFat = factors.first()
+        assertNull(bodyFat.target)
+        assertEquals(LocalDate.parse("2031-03-11"), bodyFat.measuredOn)
+        val minutes = factors[1]
+        assertEquals(75.0, minutes.target!!, eps)
+        assertEquals(5, minutes.weeks)
+        // Unknown keys are skipped.
+        val unknown =
+            FitnessAge(components = mapOf("somethingNew" to FitnessAgeComponent(value = 1.0)))
+        assertTrue(FitnessMath.factors(unknown).isEmpty())
+    }
+
+    @Test
+    fun rangeSetsPerMetric() {
+        assertEquals(
+            listOf(DetailRange.D30, DetailRange.D90, DetailRange.Y1, DetailRange.All),
+            DetailMetric.Vo2Max.ranges,
+        )
+        assertEquals(
+            listOf(DetailRange.D7, DetailRange.D30, DetailRange.D90, DetailRange.Y1),
+            DetailMetric.Steps.ranges,
+        )
+        assertEquals(DetailRange.D30, DetailMetric.FitnessAge.coerceRange(DetailRange.D7))
+        assertEquals(DetailRange.Y1, DetailMetric.Steps.coerceRange(DetailRange.All))
+        assertEquals(DetailRange.D90, DetailMetric.Vo2Max.coerceRange(DetailRange.D90))
+        assertEquals(DetailRange.D90, DetailMetric.Vo2Max.defaultRange)
+    }
+
+    /** Today's Fitness card only on a day with news (ux-fitness-metrics.md §2.1). */
+    @Test
+    fun todayShowsTheFitnessCardOnlyOnANewEstimateOrAgeMove() {
+        val day = LocalDate.parse("2026-12-06")
+        val estimate = Vo2Estimate(day, 42.3, 42, Vo2Sport.Running)
+        val older = Vo2Estimate(day.minusDays(10), 42.0, 42, Vo2Sport.Running)
+        fun age(value: Double) = FitnessAge(fitnessAge = value)
+        // A new estimate that day: shown.
+        assertTrue(FitnessMath.showOnToday(listOf(older, estimate), age(35.4), age(35.4), day))
+        // An ordinary day: hidden.
+        assertFalse(FitnessMath.showOnToday(listOf(older), age(35.4), age(35.4), day))
+        // Fitness age 35.4 → 34.6: shown; 35.4 → 35.2: hidden.
+        assertTrue(FitnessMath.showOnToday(listOf(older), age(34.6), age(35.4), day))
+        assertFalse(FitnessMath.showOnToday(listOf(older), age(35.2), age(35.4), day))
+        // The rounded value changes (35.6 → 35.4 is 36 → 35): shown.
+        assertTrue(FitnessMath.showOnToday(emptyList(), age(35.4), age(35.6), day))
+        // Unknown ages: hidden.
+        assertFalse(FitnessMath.showOnToday(emptyList(), null, age(35.0), day))
+    }
+}

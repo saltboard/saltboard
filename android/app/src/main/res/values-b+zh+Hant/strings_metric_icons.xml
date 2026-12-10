@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="metric_icon_steps">沙灘上的腳印</string>
+    <string name="metric_icon_distance">通往地圖示記的路線</string>
+    <string name="metric_icon_calories">火焰</string>
+    <string name="metric_icon_intensity">海浪上方的閃電</string>
+    <string name="metric_icon_body_battery">電池</string>
+    <string name="metric_icon_sleep">海上的月亮</string>
+    <string name="metric_icon_heart_rate">心形</string>
+    <string name="metric_icon_hrv">帶心跳線的心形</string>
+    <string name="metric_icon_stress">波濤上方的儀表</string>
+    <string name="metric_icon_spo2">帶氧氣泡的血滴</string>
+    <string name="metric_icon_weight">體重計</string>
+    <string name="metric_icon_vo2max">肺</string>
+    <string name="metric_icon_fitness_age">沙漏</string>
+    <string name="metric_icon_duration">碼錶</string>
+    <string name="metric_icon_speed">帶速度線的衝浪板</string>
+    <string name="metric_icon_elevation">帶向上箭頭的湧浪</string>
+    <string name="metric_icon_power">閃電</string>
+    <string name="metric_icon_training">靶心</string>
+    <string name="metric_icon_swim">游泳者</string>
+    <string name="metric_icon_water_temp">海中的溫度計</string>
+    <string name="metric_icon_waves">破碎的浪</string>
+    <string name="metric_icon_sweat_loss">插著吸管的椰子</string>
+</resources>

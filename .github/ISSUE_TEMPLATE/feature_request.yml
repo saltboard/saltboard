@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Feature request
+description: Suggest an idea for Saltboard.
+title: "feat: "
+labels: ["type: feature", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Saltboard is a **read-only companion to Garmin Connect** that **collects nothing**: no writing to the
+        Garmin account, no device management, no coaching or social features, no analytics. Ideas outside these
+        rules are closed with `resolution: wontfix`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is hard about it today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How could Saltboard help? Sketches welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Garmin data needed
+      description: Which data does it use (if you know)? Does the Personal API provide it?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways to solve it, including what Garmin Connect already offers.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: The idea only reads my own data and sends nothing to anyone but Garmin.
+          required: true

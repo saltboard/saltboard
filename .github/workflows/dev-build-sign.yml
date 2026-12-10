@@ -1,0 +1,273 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Dev build sign
+
+# Step 3 of 3 of a dev build: signs the unsigned APK from a finished "Dev build" run (dev-build.yml) with the
+# stable dev key, uploads "Saltboard-Dev-<version>.apk" as a 90-day artifact and fills in the row of the
+# sticky PR comment (the version and the link, or "failed" with the log). Dev builds are never releases.
+# Build channels: docs/adr/0012-build-channels.md; dev key: android/docs/release-signing.md "Dev key".
+#
+# Threat model: the dev key must never be reachable by pull request code, and PR code must never run with
+# write access. So this workflow has no checkout at all, of the PR or of anything else, and runs only fixed
+# commands from the default branch (workflow_run always uses the default branch's copy of this file):
+# - check: no secrets, read-only token. Accepts only a successful-or-failed run of dev-build.yml that
+#   dev-build-command.yml dispatched (actor github-actions[bot]; a re-run only by an admin) on the default
+#   branch of this repository, and reads the PR number, build number and pinned head SHA from its run
+#   name, which dev-build.yml sets from those dispatch inputs (PR code cannot change it).
+# - sign: the only job with the dev key (environment "dev"), read-only token. It downloads the intermediate
+#   artifact by its exact name "dev-unsigned-pr<N>-<k>-<sha>" and treats the APK as untrusted data: one file,
+#   size-capped, package io.github.saltboard.dev, versionName ending in "dev.pr<N>.<k>", not yet signed.
+#   Only build-tools binaries (zipalign, aapt2, apksigner) touch it; nothing in it is executed.
+# - comment: write token for the sticky comment, no secrets, no environment; it handles only validated values.
+# What gets signed is still code from the PR: that is the point of a dev build, and why "/build" is accepted
+# only from repository admins (after reading the PR). A dev-signed APK can only update another dev build
+# (applicationId io.github.saltboard.dev), never the real app, which has its own release key.
+
+on:
+  workflow_run:
+    workflows: ["Dev build"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-sign-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event.workflow_run.event == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # list the run's artifacts
+    outputs:
+      pr: ${{ steps.run.outputs.pr }}
+      k: ${{ steps.run.outputs.k }}
+      sha: ${{ steps.run.outputs.sha }}
+      artifact: ${{ steps.run.outputs.artifact }}
+    steps:
+      - name: Check the dev build run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          TRIGGERING: ${{ github.event.workflow_run.triggering_actor.login }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$RUN_PATH" = ".github/workflows/dev-build.yml" ] || fail "unexpected workflow: $RUN_PATH"
+          [ "$HEAD_REPO" = "$REPO" ] || fail "run from another repository: $HEAD_REPO"
+          [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ] || fail "run not on the default branch: $HEAD_BRANCH"
+          # Only dev-build-command.yml (after an admin's /build) starts dev builds; a manual dispatch by
+          # anyone else gets no dev-signed APK. A re-run is accepted from an admin.
+          [ "$ACTOR" = "github-actions[bot]" ] || fail "dev build not started by /build (actor $ACTOR)"
+          if [ "$TRIGGERING" != "$ACTOR" ]; then
+            perm=$(gh api "repos/$REPO/collaborators/$TRIGGERING/permission" --jq .permission 2>/dev/null || true)
+            [ "$perm" = "admin" ] || fail "re-run by $TRIGGERING, who is not an admin"
+          fi
+          if [[ ! "$TITLE" =~ ^Dev\ build\ PR\ \#([1-9][0-9]{0,6})\ \(([1-9][0-9]{0,4})\)\ ([0-9a-f]{40})$ ]]; then
+            fail "unexpected run name: $TITLE"
+          fi
+          pr="${BASH_REMATCH[1]}"
+          k="${BASH_REMATCH[2]}"
+          sha="${BASH_REMATCH[3]}"
+          {
+            echo "pr=$pr"
+            echo "k=$k"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+          [ "$CONCLUSION" = "success" ] || { echo "Dev build $CONCLUSION: nothing to sign."; exit 0; }
+          # Exactly one artifact with exactly the expected name (the SHA pinned by dev-build-command.yml).
+          ids=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate \
+            --jq ".artifacts[] | select(.name == \"dev-unsigned-pr$pr-$k-$sha\" and (.expired | not)) | .id")
+          [ "$(printf '%s\n' "$ids" | grep -c '^[0-9]\+$')" = 1 ] || fail "expected one artifact dev-unsigned-pr$pr-$k-$sha"
+          echo "artifact=$ids" >> "$GITHUB_OUTPUT"
+
+  sign:
+    needs: check
+    if: needs.check.outputs.artifact != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dev # DEV_KEYSTORE_BASE64, DEV_KEYSTORE_PASSWORD, DEV_KEY_ALIAS
+    permissions:
+      actions: read # download the intermediate artifact
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      url: ${{ steps.upload.outputs.artifact-url }}
+    steps:
+      - name: Check the dev key
+        env:
+          KEYSTORE: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.DEV_KEY_ALIAS }}
+        run: |
+          missing=()
+          [ -n "$KEYSTORE" ] || missing+=(DEV_KEYSTORE_BASE64)
+          [ -n "$PASSWORD" ] || missing+=(DEV_KEYSTORE_PASSWORD)
+          [ -n "$ALIAS" ] || missing+=(DEV_KEY_ALIAS)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Dev signing is not configured (environment dev, android/docs/release-signing.md); missing: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Download the unsigned APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ARTIFACT: ${{ needs.check.outputs.artifact }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/in"
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/in/artifact.zip"
+          # Extract exactly one member with a fixed output name: no paths from the zip are used.
+          python3 -I - "$RUNNER_TEMP/in/artifact.zip" "$RUNNER_TEMP/in/unsigned.apk" <<'PY'
+          import shutil, sys, zipfile
+
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              infos = z.infolist()
+              if len(infos) != 1 or infos[0].filename != "app-dev-unsigned.apk":
+                  sys.exit(f"unexpected artifact content: {[i.filename for i in infos][:5]}")
+              if infos[0].file_size > 300 * 1024 * 1024:
+                  sys.exit("APK larger than 300 MiB")
+              with z.open(infos[0]) as src, open(sys.argv[2], "wb") as dst:
+                  shutil.copyfileobj(src, dst)
+          PY
+
+      - name: Verify the unsigned APK
+        id: verify
+        env:
+          PR: ${{ needs.check.outputs.pr }}
+          K: ${{ needs.check.outputs.k }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk="$RUNNER_TEMP/in/unsigned.apk"
+          "$tools/aapt2" dump badging "$apk" > badging.txt || fail "not a valid APK"
+          line=$(grep -m1 '^package: ' badging.txt)
+          [[ "$line" =~ name=\'([^\']*)\' ]] && name="${BASH_REMATCH[1]}"
+          [[ "$line" =~ versionName=\'([^\']*)\' ]] && version="${BASH_REMATCH[1]}"
+          [ "${name:-}" = "io.github.saltboard.dev" ] || fail "package '${name:-}', expected io.github.saltboard.dev"
+          [[ "${version:-}" =~ ^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z.]{1,60}[.]|-)dev\.pr${PR}\.${K}$ ]] \
+            || fail "versionName '${version:-}' is not a dev build of PR #$PR ($K)"
+          if unzip -Z1 "$apk" | grep -qE '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$' || "$tools/apksigner" verify "$apk" > /dev/null 2>&1; then
+            fail "the APK is already signed"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tools=$tools" >> "$GITHUB_OUTPUT"
+
+      - name: Align and sign with the dev key
+        env:
+          TOOLS: ${{ steps.verify.outputs.tools }}
+          VERSION: ${{ steps.verify.outputs.version }}
+          KEYSTORE: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+          DEV_KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+          DEV_KEY_ALIAS: ${{ secrets.DEV_KEY_ALIAS }}
+        run: |
+          in="$RUNNER_TEMP/in/unsigned.apk"
+          aligned="$RUNNER_TEMP/in/aligned.apk"
+          if "$TOOLS/zipalign" -c -P 16 4 "$in"; then
+            cp "$in" "$aligned"
+          else
+            "$TOOLS/zipalign" -f -P 16 4 "$in" "$aligned"
+          fi
+          store="$RUNNER_TEMP/dev.p12"
+          trap 'rm -f "$store"' EXIT
+          (umask 077; printf '%s' "$KEYSTORE" | base64 --decode > "$store")
+          mkdir -p dist
+          # minSdk 31: APK Signature Scheme v2 + v3 only (v1/JAR signing is not needed).
+          "$TOOLS/apksigner" sign --ks "$store" --ks-type PKCS12 --ks-key-alias "$DEV_KEY_ALIAS" \
+            --ks-pass env:DEV_KEYSTORE_PASSWORD --key-pass env:DEV_KEYSTORE_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --v4-signing-enabled false --out "dist/Saltboard-Dev-$VERSION.apk" "$aligned"
+
+      - name: Verify the signature
+        env:
+          TOOLS: ${{ steps.verify.outputs.tools }}
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          apk="dist/Saltboard-Dev-$VERSION.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$apk" > signature.txt
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' signature.txt \
+            || { echo "::error::no v2 signature"; exit 1; }
+          grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' signature.txt \
+            || { echo "::error::no v3 signature"; exit 1; }
+          "$TOOLS/zipalign" -c -P 16 4 "$apk"
+          digest=$(grep -m1 -E 'certificate SHA-256 digest: ' signature.txt | sed 's/.*digest: //')
+          {
+            echo "### $apk"
+            echo "SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"
+            echo
+            echo "Dev key certificate SHA-256: $digest"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: saltboard-${{ steps.verify.outputs.version }}
+          path: dist/Saltboard-Dev-${{ steps.verify.outputs.version }}.apk
+          retention-days: 90
+          if-no-files-found: error
+
+  comment:
+    needs: [check, sign]
+    if: always() && needs.check.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # edit the sticky comment (PR comments are issue comments)
+      pull-requests: write
+    steps:
+      - name: Update the sticky comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.check.outputs.pr }}
+          K: ${{ needs.check.outputs.k }}
+          VERSION: ${{ needs.sign.outputs.version }}
+          URL: ${{ needs.sign.outputs.url }}
+          SIGN_RESULT: ${{ needs.sign.result }}
+          BUILD_RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SIGN_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- saltboard-dev-build -->")) | .id' | head -n 1)
+          [ -n "$id" ] || { echo "::error::no sticky comment on #$PR"; exit 1; }
+          gh api "repos/$REPO/issues/comments/$id" --jq .body > existing.md
+          python3 -I - <<'PY'
+          import os, re
+
+          pr, k, repo = os.environ["PR"], int(os.environ["K"]), os.environ["REPO"]
+          body = open("existing.md").read()
+          runs = rf"https://github\.com/{re.escape(repo)}/actions/runs/\d+"
+          version, url = os.environ["VERSION"], os.environ["URL"]
+          ok = (
+              os.environ["SIGN_RESULT"] == "success"
+              and re.fullmatch(rf"\d{{1,9}}\.\d{{1,9}}\.\d{{1,9}}(-[0-9A-Za-z.]{{1,60}}[.]|-)dev\.pr{pr}\.{k}", version)
+              and re.fullmatch(rf"{runs}/artifacts/\d+", url)
+          )
+          # Log of the step that failed: the signing run if the build succeeded, else the build run.
+          log = os.environ["SIGN_RUN_URL" if os.environ["SIGN_RESULT"] != "skipped" else "BUILD_RUN_URL"]
+          if not re.fullmatch(runs, log):
+              log = ""
+          old = re.search(rf"(?m)^\| {k} \| [^|]* \| (`[0-9a-f]{{7}}`|) \|.*\|$", body)
+          commit = old[1] if old else ""
+          if ok:
+              row = f"| {k} | `{version}` | {commit} | [Saltboard-Dev-{version}.apk (zip)]({url}) |"
+          else:
+              row = f"| {k} | failed | {commit} | [log]({log}) |"
+          if old:
+              body = body[: old.start()] + row + body[old.end():]
+          else:
+              body = re.sub(r"(?m)^(\|---\|---\|---\|---\|)$", lambda m: m[1] + "\n" + row, body, count=1)
+          open("comment.md", "w").write(body)
+          PY
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null

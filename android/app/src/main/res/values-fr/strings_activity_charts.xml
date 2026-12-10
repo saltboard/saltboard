@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Allure</string>
+    <string name="act_chart_elevation">Altitude</string>
+    <string name="act_chart_cadence">Cadence</string>
+    <string name="unit_spm">ppm</string>
+    <string name="unit_rpm">tr/min</string>
+    <string name="unit_spm_spoken">pas par minute</string>
+    <string name="unit_rpm_spoken">tours par minute</string>
+    <string name="unit_bpm_spoken">battements par minute</string>
+    <string name="act_chart_summary">Moy. %1$s · min %2$s · max %3$s</string>
+    <string name="act_chart_summary_pace">Moy. %1$s · la plus rapide %2$s · la plus lente %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Moyenne %3$s, minimum %4$s, maximum %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Moyenne %3$s, la plus rapide %4$s, la plus lente %5$s.</string>
+    <string name="act_chart_over_distance">selon la distance</string>
+    <string name="act_chart_over_time">dans le temps</string>
+    <string name="act_chart_laps_legend">Bandes ombrées : un circuit sur deux</string>
+    <string name="act_chart_laps_description">Les bandes ombrées marquent un circuit sur deux.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Afficher le graphique</string>
+    <string name="act_chart_collapse">Masquer le graphique</string>
+    <string name="act_chart_expanded">Développé</string>
+    <string name="act_chart_collapsed">Réduit</string>
+    <string name="act_chart_elevation_hidden">Pas de graphique d’altitude : la montre a enregistré une altitude invalide.</string>
+    <string name="act_zones_title">Temps dans les zones de fréquence cardiaque</string>
+    <string name="act_zones_source_watch">Zones de votre montre</string>
+    <string name="act_zones_source_default">Zones Garmin par défaut, FC max. %1$s bpm</string>
+    <string name="act_zones_counted">Calculé à partir des mesures de fréquence cardiaque</string>
+    <string name="act_zones_below">Sous la zone 1 : %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zone %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <string name="act_zone_row_spoken">Zone %1$d, %2$s, %3$s, %4$d pour cent</string>
+    <string name="act_zone_range_spoken">de %1$d à %2$d battements par minute</string>
+    <string name="act_zone_range_open_spoken">%1$d battements par minute ou plus</string>
+    <string name="act_zones_chart_description">Minutes dans chaque zone de fréquence cardiaque. Le plus de temps en zone %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zone %1$d · %2$s · %3$d %%</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Period navigation: top bar, pickers, Day screen. Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="period_day">اليوم</string>
+    <string name="period_week">الأسبوع</string>
+    <string name="period_month">الشهر</string>
+    <string name="period_today">اليوم</string>
+    <string name="period_yesterday">أمس</string>
+    <string name="period_this_week">هذا الأسبوع</string>
+    <string name="period_this_month">هذا الشهر</string>
+    <string name="period_last_week">الأسبوع الماضي</string>
+    <string name="period_last_month">الشهر الماضي</string>
+
+    <string name="period_go_to_today">الانتقال إلى اليوم</string>
+    <string name="period_go_to_this_week">الانتقال إلى هذا الأسبوع</string>
+    <string name="period_go_to_this_month">الانتقال إلى هذا الشهر</string>
+    <string name="period_previous_day">اليوم السابق</string>
+    <string name="period_next_day">اليوم التالي</string>
+    <string name="period_previous_week">الأسبوع السابق</string>
+    <string name="period_next_week">الأسبوع التالي</string>
+    <string name="period_previous_month">الشهر السابق</string>
+    <string name="period_next_month">الشهر التالي</string>
+    <string name="period_choose_day">اختيار يوم</string>
+    <string name="period_choose_week">اختيار أسبوع</string>
+    <string name="period_choose_month">اختيار شهر</string>
+    <string name="period_more_options">المزيد من الخيارات</string>
+
+    <string name="period_previous_year">السنة السابقة</string>
+    <string name="period_next_year">السنة التالية</string>
+    <string name="period_selected">&#x200F;%1$s، محدد</string>
+    <string name="period_ok">حسنًا</string>
+
+    <!-- Month calendar cells -->
+    <string name="period_open_day">فتح اليوم</string>
+    <string name="period_cell_steps">&#x200F;%1$s، %2$s خطوة، %3$d بالمئة من الهدف</string>
+    <string name="period_cell_no_data">&#x200F;%1$s، لا توجد بيانات</string>
+    <string name="period_cell_activity">، نشاط</string>
+
+    <!-- Filtered Activities list (from Week/Month "Activities by type") -->
+    <string name="activities_show">عرض الأنشطة</string>
+    <string name="activities_filter_empty">لا توجد أنشطة تطابق عامل التصفية هذا</string>
+
+    <!-- Data freshness in the period top bar (tap = refresh) -->
+    <string name="freshness_just_now">حُدّث الآن</string>
+    <string name="freshness_minutes_ago">حُدّث قبل %1$d د</string>
+    <string name="freshness_hours_ago">حُدّث قبل %1$d س</string>
+    <string name="freshness_days_ago">حُدّث قبل %1$d ي</string>
+    <string name="freshness_offline">غير متصل · حُدّث %1$s</string>
+    <string name="freshness_refresh">تحديث</string>
+</resources>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="nav_today">Heute</string>
+    <string name="nav_week">Woche</string>
+    <string name="nav_month">Monat</string>
+    <string name="nav_activities">Aktivitäten</string>
+
+    <string name="action_back">Zurück</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_retry">Wiederholen</string>
+
+    <string name="error_offline">Offline · gespeicherte Daten</string>
+    <string name="error_offline_no_data">Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.</string>
+    <string name="error_rate_limited">Garmin ist ausgelastet. Versuche es in einer Minute erneut.</string>
+    <string name="error_key_rejected">Dein Schlüssel wurde abgelehnt oder ist abgelaufen</string>
+    <string name="error_not_available">Für dieses Konto nicht verfügbar</string>
+    <string name="error_unexpected_response">Garmin hat Daten gesendet, die Saltboard noch nicht versteht</string>
+    <string name="error_refresh_failed">Aktualisierung fehlgeschlagen</string>
+
+    <string name="login_tagline">Deine Garmin-Daten, wunderschön.</string>
+    <string name="login_key_label">Personal-API-Schlüssel</string>
+    <string name="login_paste">Einfügen</string>
+    <string name="login_show_key">Schlüssel zeigen</string>
+    <string name="login_hide_key">Schlüssel verbergen</string>
+    <string name="login_sign_in">Anmelden</string>
+    <string name="login_create_key">Schlüssel erstellen</string>
+    <string name="login_note">Der Schlüssel bleibt auf diesem Telefon. Schlüssel laufen nach dem beim Erstellen gewählten Zeitraum ab (höchstens 1 Jahr).</string>
+    <string name="login_error_empty">Füge deinen Personal-API-Schlüssel ein</string>
+    <string name="login_error_rejected">Garmin hat diesen Schlüssel abgelehnt. Prüfe ihn oder erstelle einen neuen.</string>
+    <string name="login_error_other">Anmeldung fehlgeschlagen. Versuche es erneut.</string>
+    <string name="login_error_session_expired">Dein Schlüssel wurde abgelehnt oder ist abgelaufen. Melde dich erneut an.</string>
+
+
+    <string name="activities_empty">Noch keine Aktivitäten. Zeit, eine Welle zu erwischen?</string>
+    <string name="activity_title">Aktivität</string>
+
+    <string name="metric_steps">Schritte</string>
+    <string name="metric_distance">Distanz</string>
+    <string name="metric_intensity_minutes">Intensitätsminuten</string>
+    <string name="metric_active_kcal">Aktivkalorien</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stress</string>
+    <string name="metric_resting_hr">Ruheherzfrequenz</string>
+    <string name="metric_sleep_score">Schlafwert</string>
+
+    <string name="unit_bpm">S/min</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">min</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <string name="hrv_balanced">Ausgeglichen</string>
+    <string name="hrv_unbalanced">Unausgeglichen</string>
+    <string name="hrv_low">Niedrig</string>
+    <string name="hrv_poor">Schlecht</string>
+    <string name="hrv_building">Basiswert wird ermittelt</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_section_key">API-Schlüssel</string>
+    <string name="settings_key_note">Personal-API-Schlüssel gelten für den beim Erstellen gewählten Zeitraum (höchstens 1 Jahr). Erstelle rechtzeitig einen neuen.</string>
+    <string name="settings_replace_key">Schlüssel ersetzen</string>
+    <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel und öffnet die Anmeldung</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_dynamic_color">Hintergrundfarben verwenden</string>
+    <string name="settings_floating_bar">Schwebende Leiste (experimentell)</string>
+    <string name="settings_floating_bar_hint">Eine durchscheinende, weichgezeichnete Navigationsleiste, die über dem Inhalt schwebt. Bei aktivem Energiesparmodus oder reduzierter Transparenz mattiert statt weichgezeichnet.</string>
+    <string name="settings_section_about">Über</string>
+    <string name="settings_version">Saltboard %1$s (Build %2$d)</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">Betaversion</string>
+    <string name="channel_nightly_description">Nightly-Build</string>
+    <string name="channel_canary_description">Canary-Build</string>
+    <string name="channel_dev_description">Entwicklungs-Build</string>
+    <string name="settings_build">Erstellt %1$s · %2$s</string>
+    <string name="settings_releases">Releases auf GitHub</string>
+    <string name="settings_made_by">Entwickelt von %1$s</string>
+    <string name="settings_contributors">Mitwirkende</string>
+    <string name="settings_contact">Kontakt &amp; Feedback</string>
+    <string name="settings_email">E-Mail an den Entwickler</string>
+    <string name="settings_clear_cache">Gespeicherte Daten löschen</string>
+    <string name="settings_cache_cleared">Gespeicherte Daten gelöscht</string>
+    <string name="settings_log_out">Abmelden</string>
+    <string name="settings_log_out_title">Abmelden?</string>
+    <string name="settings_log_out_text">Dein API-Schlüssel und alle gespeicherten Daten werden von diesem Telefon entfernt.</string>
+
+    <string name="hint_open_garmin_connect">Garmin Connect öffnen</string>
+    <string name="hint_open_garmin_connect_a11y">Garmin Connect öffnen, öffnet eine andere App</string>
+</resources>

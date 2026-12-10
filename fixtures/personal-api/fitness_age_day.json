@@ -1,0 +1,38 @@
+{
+ "achievableFitnessAge": 35.25,
+ "chronologicalAge": 42,
+ "components": {
+  "bodyFat": {
+   "improvementValue": 3.4,
+   "lastMeasurementDate": "2031-03-11",
+   "potentialAge": 32.65,
+   "priority": 1,
+   "stale": false,
+   "targetValue": 14.7,
+   "value": 18.1
+  },
+  "rhr": {
+   "stale": false,
+   "value": 50
+  },
+  "vigorousDaysAvg": {
+   "numOfWeeksForIm": 8,
+   "potentialAge": 39.8,
+   "priority": 3,
+   "stale": false,
+   "targetValue": 3,
+   "value": 1.9
+  },
+  "vigorousMinutesAvg": {
+   "numOfWeeksForIm": 5,
+   "potentialAge": 33.14,
+   "priority": 2,
+   "stale": false,
+   "targetValue": 75,
+   "value": 68.2
+  }
+ },
+ "fitnessAge": 37.896,
+ "lastUpdated": "2031-03-11T00:00:00.0",
+ "previousFitnessAge": 38.236
+}

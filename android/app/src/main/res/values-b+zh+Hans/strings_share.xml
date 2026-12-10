@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="share_action">分享</string>
+    <string name="share_title">分享活动</string>
+    <string name="share_close">关闭</string>
+    <string name="share_failed_to_load">无法加载此活动。</string>
+    <string name="share_format_story">快拍 %1$s</string>
+    <string name="share_format_post">帖子 %1$s</string>
+    <string name="share_style">样式</string>
+    <string name="share_style_sunset">日落</string>
+    <string name="share_style_night">夜晚</string>
+    <string name="share_style_lagoon">泻湖</string>
+    <string name="share_style_match">跟随主题</string>
+    <string name="share_map">地图</string>
+    <string name="share_map_map">地图</string>
+    <string name="share_map_route">仅路线</string>
+    <string name="share_map_none">无</string>
+    <string name="share_map_offline">无法加载地图（是否离线？），因此只显示路线。</string>
+    <string name="share_hide_ends">隐藏起点和终点</string>
+    <string name="share_hide_ends_hint">两端各截去 %1$s 米</string>
+    <string name="share_show_place">显示地名</string>
+    <string name="share_show_place_hint">日期下方显示“%1$s”</string>
+    <string name="share_privacy_note">图片在这部手机上生成，只会发送到你选择的地方。图片显示日期而非开始时间，不含任何位置数据。点按预览中的指标即可更换。</string>
+    <string name="share_save">保存图片</string>
+    <string name="share_share">分享…</string>
+    <string name="share_saved">已保存到相册</string>
+    <string name="share_failed">无法生成图片</string>
+    <string name="share_chooser_title">分享活动图片</string>
+    <string name="share_metric_time">时间</string>
+    <string name="share_metric_pace_100">配速</string>
+    <string name="share_metric_waves">浪数</string>
+    <string name="share_metric_longest_wave">最长一道浪</string>
+    <string name="share_metric_on_the_water">水上时间</string>
+    <plurals name="share_unit_waves">
+        <item quantity="other">道浪</item>
+    </plurals>
+    <string name="share_sweat_line">出汗 %1$s</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="period_day">日</string>
+    <string name="period_week">週</string>
+    <string name="period_month">月</string>
+    <string name="period_today">今日</string>
+    <string name="period_yesterday">昨日</string>
+    <string name="period_this_week">今週</string>
+    <string name="period_this_month">今月</string>
+    <string name="period_last_week">先週</string>
+    <string name="period_last_month">先月</string>
+    <string name="period_go_to_today">今日に移動</string>
+    <string name="period_go_to_this_week">今週に移動</string>
+    <string name="period_go_to_this_month">今月に移動</string>
+    <string name="period_previous_day">前日</string>
+    <string name="period_next_day">翌日</string>
+    <string name="period_previous_week">前の週</string>
+    <string name="period_next_week">次の週</string>
+    <string name="period_previous_month">前の月</string>
+    <string name="period_next_month">次の月</string>
+    <string name="period_choose_day">日を選択</string>
+    <string name="period_choose_week">週を選択</string>
+    <string name="period_choose_month">月を選択</string>
+    <string name="period_more_options">その他のオプション</string>
+    <string name="period_previous_year">前の年</string>
+    <string name="period_next_year">次の年</string>
+    <string name="period_selected">%1$s、選択済み</string>
+    <string name="period_ok">OK</string>
+    <string name="period_open_day">この日を開く</string>
+    <string name="period_cell_steps">%1$s、%2$s 歩、目標の %3$d%%</string>
+    <string name="period_cell_no_data">%1$s、データなし</string>
+    <string name="period_cell_activity">、アクティビティあり</string>
+    <string name="activities_show">アクティビティを表示</string>
+    <string name="activities_filter_empty">このフィルタに一致するアクティビティはありません</string>
+    <string name="freshness_just_now">たった今更新</string>
+    <string name="freshness_minutes_ago">%1$d 分前に更新</string>
+    <string name="freshness_hours_ago">%1$d 時間前に更新</string>
+    <string name="freshness_days_ago">%1$d 日前に更新</string>
+    <string name="freshness_offline">オフライン · %1$s に更新</string>
+    <string name="freshness_refresh">更新</string>
+</resources>

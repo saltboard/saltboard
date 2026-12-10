@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="period_day">日</string>
+    <string name="period_week">週</string>
+    <string name="period_month">月</string>
+    <string name="period_today">今天</string>
+    <string name="period_yesterday">昨天</string>
+    <string name="period_this_week">本週</string>
+    <string name="period_this_month">本月</string>
+    <string name="period_last_week">上週</string>
+    <string name="period_last_month">上個月</string>
+    <string name="period_go_to_today">轉到今天</string>
+    <string name="period_go_to_this_week">轉到本週</string>
+    <string name="period_go_to_this_month">轉到本月</string>
+    <string name="period_previous_day">前一天</string>
+    <string name="period_next_day">後一天</string>
+    <string name="period_previous_week">上一週</string>
+    <string name="period_next_week">下一週</string>
+    <string name="period_previous_month">上個月</string>
+    <string name="period_next_month">下個月</string>
+    <string name="period_choose_day">選擇日期</string>
+    <string name="period_choose_week">選擇週</string>
+    <string name="period_choose_month">選擇月份</string>
+    <string name="period_more_options">更多選項</string>
+    <string name="period_previous_year">上一年</string>
+    <string name="period_next_year">下一年</string>
+    <string name="period_selected">%1$s，已選擇</string>
+    <string name="period_ok">確定</string>
+    <string name="period_open_day">開啟這一天</string>
+    <string name="period_cell_steps">%1$s，%2$s 步，達到目標的 %3$d%%</string>
+    <string name="period_cell_no_data">%1$s，無資料</string>
+    <string name="period_cell_activity">，有活動</string>
+    <string name="activities_show">顯示活動</string>
+    <string name="activities_filter_empty">沒有符合此篩選條件的活動</string>
+    <string name="freshness_just_now">剛剛更新</string>
+    <string name="freshness_minutes_ago">%1$d 分鐘前更新</string>
+    <string name="freshness_hours_ago">%1$d 小時前更新</string>
+    <string name="freshness_days_ago">%1$d 天前更新</string>
+    <string name="freshness_offline">離線 · 更新於 %1$s</string>
+    <string name="freshness_refresh">重新整理</string>
+</resources>

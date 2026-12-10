@@ -1,0 +1,15 @@
+[
+ {
+  "lactateThresholdHeartRateUsed": 168,
+  "maxHeartRateUsed": 189,
+  "restingHeartRateUsed": null,
+  "restingHrAutoUpdateUsed": false,
+  "sport": "DEFAULT",
+  "trainingMethod": "HR_MAX",
+  "zone1Floor": 94,
+  "zone2Floor": 113,
+  "zone3Floor": 132,
+  "zone4Floor": 151,
+  "zone5Floor": 170
+ }
+]

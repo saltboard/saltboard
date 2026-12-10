@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="units_title">Единицы</string>
+    <string name="units_metric">Метрические</string>
+    <string name="units_imperial">Имперские</string>
+    <string name="units_metric_hint">км, кг, мл, °C</string>
+    <string name="units_imperial_hint">мили, фунты, жидк. унции, °F</string>
+    <string name="settings_units_item">Система мер</string>
+    <string name="settings_units_hint">Расстояние, темп, скорость, вес, объём, температура и высота</string>
+    <string name="login_units_label">Единицы</string>
+
+    <string name="clock_format_system">Системный</string>
+    <string name="clock_format_12h">%1$s ч</string>
+    <string name="clock_format_24h">%1$s ч</string>
+    <string name="settings_clock_format_item">Формат времени</string>
+    <string name="settings_clock_format_hint">Время отхода ко сну, пробуждения и начала занятий. «Системный» следует настройке телефона.</string>
+    <string name="login_clock_format_label">Время</string>
+    <string name="clock_format_option_a11y">%1$s, например %2$s</string>
+
+    <string name="unit_symbol_km">км</string>
+    <string name="unit_symbol_mi">ми</string>
+    <string name="unit_symbol_m">м</string>
+    <string name="unit_symbol_ft">фт</string>
+    <string name="unit_symbol_kmh">км/ч</string>
+    <string name="unit_symbol_mph">ми/ч</string>
+    <string name="unit_symbol_per_km">/км</string>
+    <string name="unit_symbol_per_mi">/ми</string>
+    <string name="unit_symbol_per_100m">/%1$s м</string>
+    <string name="unit_symbol_kg">кг</string>
+    <string name="unit_symbol_lb">фнт</string>
+    <string name="unit_symbol_ml">мл</string>
+    <string name="unit_symbol_floz">жидк. унц.</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$s тыс.</string>
+
+    <string name="unit_spoken_km_fraction">%1$s километра</string>
+    <string name="unit_spoken_mi_fraction">%1$s мили</string>
+    <string name="unit_spoken_m_fraction">%1$s метра</string>
+    <string name="unit_spoken_ft_fraction">%1$s фута</string>
+    <string name="unit_spoken_kmh_fraction">%1$s километра в час</string>
+    <string name="unit_spoken_mph_fraction">%1$s мили в час</string>
+    <string name="unit_spoken_kg_fraction">%1$s килограмма</string>
+    <string name="unit_spoken_lb_fraction">%1$s фунта</string>
+    <string name="unit_spoken_ml_fraction">%1$s миллилитра</string>
+    <string name="unit_spoken_floz_fraction">%1$s жидкой унции</string>
+    <string name="unit_spoken_celsius_fraction">%1$s градуса Цельсия</string>
+    <string name="unit_spoken_fahrenheit_fraction">%1$s градуса Фаренгейта</string>
+
+    <plurals name="unit_spoken_km">
+        <item quantity="one">%1$s километр</item>
+        <item quantity="few">%1$s километра</item>
+        <item quantity="many">%1$s километров</item>
+        <item quantity="other">%1$s километра</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="one">%1$s миля</item>
+        <item quantity="few">%1$s мили</item>
+        <item quantity="many">%1$s миль</item>
+        <item quantity="other">%1$s мили</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="one">%1$s метр</item>
+        <item quantity="few">%1$s метра</item>
+        <item quantity="many">%1$s метров</item>
+        <item quantity="other">%1$s метра</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="one">%1$s фут</item>
+        <item quantity="few">%1$s фута</item>
+        <item quantity="many">%1$s футов</item>
+        <item quantity="other">%1$s фута</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">%1$s километр в час</item>
+        <item quantity="few">%1$s километра в час</item>
+        <item quantity="many">%1$s километров в час</item>
+        <item quantity="other">%1$s километра в час</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="one">%1$s миля в час</item>
+        <item quantity="few">%1$s мили в час</item>
+        <item quantity="many">%1$s миль в час</item>
+        <item quantity="other">%1$s мили в час</item>
+    </plurals>
+    <string name="unit_spoken_per_km">%1$s на километр</string>
+    <string name="unit_spoken_per_mi">%1$s на милю</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="one">%1$s килограмм</item>
+        <item quantity="few">%1$s килограмма</item>
+        <item quantity="many">%1$s килограммов</item>
+        <item quantity="other">%1$s килограмма</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="one">%1$s фунт</item>
+        <item quantity="few">%1$s фунта</item>
+        <item quantity="many">%1$s фунтов</item>
+        <item quantity="other">%1$s фунта</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="one">%1$s миллилитр</item>
+        <item quantity="few">%1$s миллилитра</item>
+        <item quantity="many">%1$s миллилитров</item>
+        <item quantity="other">%1$s миллилитра</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="one">%1$s жидкая унция</item>
+        <item quantity="few">%1$s жидкие унции</item>
+        <item quantity="many">%1$s жидких унций</item>
+        <item quantity="other">%1$s жидкой унции</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="one">%1$s градус Цельсия</item>
+        <item quantity="few">%1$s градуса Цельсия</item>
+        <item quantity="many">%1$s градусов Цельсия</item>
+        <item quantity="other">%1$s градуса Цельсия</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="one">%1$s градус Фаренгейта</item>
+        <item quantity="few">%1$s градуса Фаренгейта</item>
+        <item quantity="many">%1$s градусов Фаренгейта</item>
+        <item quantity="other">%1$s градуса Фаренгейта</item>
+    </plurals>
+    <string name="unit_word_mi">мили</string>
+    <string name="unit_word_lb">фунты</string>
+    <string name="unit_word_mph">мили в час</string>
+
+    <string name="act_splits_per_mi">на милю</string>
+    <string name="act_laps_tap_mi">нажмите на милю</string>
+    <string name="act_col_mi">ми</string>
+    <string name="act_col_pace_mi">Темп /ми</string>
+    <string name="act_col_mph">ми/ч</string>
+    <string name="act_noun_split_mi">миля</string>
+    <string name="act_noun_split_title_mi">Миля</string>
+    <plurals name="act_count_splits_mi">
+        <item quantity="one">%1$d миля</item>
+        <item quantity="few">%1$d мили</item>
+        <item quantity="many">%1$d миль</item>
+        <item quantity="other">%1$d мили</item>
+    </plurals>
+</resources>

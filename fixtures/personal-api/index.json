@@ -1,0 +1,176 @@
+{
+ "captured": "2031-03-12T06:33:45+00:00",
+ "day": "2031-03-11",
+ "endpoints": {
+  "usersummary_daily": {
+   "path": "/usersummary-service/usersummary/daily",
+   "params": {
+    "calendarDate": "2031-03-11"
+   },
+   "status": 200
+  },
+  "dailysummaries_v2_week": {
+   "path": "/usersummary-service/v2/dailysummaries",
+   "params": {
+    "startDate": "2031-03-05",
+    "endDate": "2031-03-11"
+   },
+   "status": 200
+  },
+  "steps_daily_28d": {
+   "path": "/usersummary-service/stats/steps/daily/2031-02-12/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "stress_daily_28d": {
+   "path": "/usersummary-service/stats/stress/daily/2031-02-12/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "hydration_daily_week": {
+   "path": "/usersummary-service/stats/hydration/daily/2031-03-05/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "sleep_day": {
+   "path": "/sleep-service/sleep/dailySleep",
+   "params": {
+    "date": "2031-03-11"
+   },
+   "status": 200
+  },
+  "sleep_summaries_week": {
+   "path": "/sleep-service/sleep/dailySleepSummariesByDate",
+   "params": {
+    "startDate": "2031-03-05",
+    "endDate": "2031-03-11"
+   },
+   "status": 200
+  },
+  "hrv_day": {
+   "path": "/hrv-service/hrv/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "hrv_daily_week": {
+   "path": "/hrv-service/hrv/daily/2031-03-05/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "heart_rate_day": {
+   "path": "/wellness-service/wellness/dailyHeartRate",
+   "params": {
+    "date": "2031-03-11"
+   },
+   "status": 200
+  },
+  "body_battery_week": {
+   "path": "/wellness-service/wellness/bodyBattery/reports/daily",
+   "params": {
+    "startDate": "2031-03-05",
+    "endDate": "2031-03-11"
+   },
+   "status": 200
+  },
+  "spo2_acclimation_day": {
+   "path": "/wellness-service/wellness/daily/spo2acclimation/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "maxmet_28d": {
+   "path": "/metrics-service/metrics/maxmet/daily/2031-02-12/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "fitness_age_day": {
+   "path": "/fitnessage-service/fitnessage/v2/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "weight_range_year": {
+   "path": "/weight-service/weight/range/2030-03-13/2031-03-11",
+   "params": {
+    "includeAll": "true"
+   },
+   "status": 200
+  },
+  "weight_all_year": {
+   "path": "/weight-service/weight/all/2030-03-13/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "hr_zones": {
+   "path": "/biometric-service/heartRateZones/v2",
+   "params": {},
+   "status": 200
+  },
+  "user_settings": {
+   "path": "/userprofile-service/userprofile/settings",
+   "params": {},
+   "status": 200
+  },
+  "wellness_activities_28d": {
+   "path": "/wellnessactivity-service/activity/summary/range/2031-02-12/2031-03-11",
+   "params": {},
+   "status": 200
+  },
+  "activity_search_page": {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": 0,
+    "limit": 40
+   },
+   "status": 200
+  },
+  "activity_walking_summary": {
+   "path": "/activity-service/activity/30069560371",
+   "params": {},
+   "status": 200
+  },
+  "activity_walking_details": {
+   "path": "/activity-service/activity/30069560371/details",
+   "params": {},
+   "status": 200
+  },
+  "activity_indoor_cardio_summary": {
+   "path": "/activity-service/activity/30055134374",
+   "params": {},
+   "status": 200
+  },
+  "activity_indoor_cardio_details": {
+   "path": "/activity-service/activity/30055134374/details",
+   "params": {},
+   "status": 200
+  },
+  "activity_wakesurfing_summary": {
+   "path": "/activity-service/activity/30002833882",
+   "params": {},
+   "status": 200
+  },
+  "activity_wakesurfing_details": {
+   "path": "/activity-service/activity/30002833882/details",
+   "params": {},
+   "status": 200
+  },
+  "activity_running_summary": {
+   "path": "/activity-service/activity/30034828270",
+   "params": {},
+   "status": 200
+  },
+  "activity_running_details": {
+   "path": "/activity-service/activity/30034828270/details",
+   "params": {},
+   "status": 200
+  },
+  "activity_open_water_swimming_summary": {
+   "path": "/activity-service/activity/30074342552",
+   "params": {},
+   "status": 200
+  },
+  "activity_open_water_swimming_details": {
+   "path": "/activity-service/activity/30074342552/details",
+   "params": {},
+   "status": 200
+  }
+ }
+}

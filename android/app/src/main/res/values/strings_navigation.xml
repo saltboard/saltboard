@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Period navigation: top bar, pickers, Day screen (docs/ux-period-navigation.md). English only. -->
+<resources>
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_today">Today</string>
+    <string name="period_yesterday">Yesterday</string>
+    <string name="period_this_week">This week</string>
+    <string name="period_this_month">This month</string>
+    <string name="period_last_week">Last week</string>
+    <string name="period_last_month">Last month</string>
+
+    <string name="period_go_to_today">Go to today</string>
+    <string name="period_go_to_this_week">Go to this week</string>
+    <string name="period_go_to_this_month">Go to this month</string>
+    <string name="period_previous_day">Previous day</string>
+    <string name="period_next_day">Next day</string>
+    <string name="period_previous_week">Previous week</string>
+    <string name="period_next_week">Next week</string>
+    <string name="period_previous_month">Previous month</string>
+    <string name="period_next_month">Next month</string>
+    <string name="period_choose_day">Choose a day</string>
+    <string name="period_choose_week">Choose a week</string>
+    <string name="period_choose_month">Choose a month</string>
+    <string name="period_more_options">More options</string>
+
+    <string name="period_previous_year">Previous year</string>
+    <string name="period_next_year">Next year</string>
+    <string name="period_selected">%1$s, selected</string>
+    <string name="period_ok">OK</string>
+
+    <!-- Month calendar cells -->
+    <string name="period_open_day">Open day</string>
+    <string name="period_cell_steps">%1$s, %2$s steps, %3$d percent of goal</string>
+    <string name="period_cell_no_data">%1$s, no data</string>
+    <string name="period_cell_activity">, activity</string>
+
+    <!-- Filtered Activities list (from Week/Month "Activities by type") -->
+    <string name="activities_show">Show activities</string>
+    <string name="activities_filter_empty">No activities match this filter</string>
+
+    <!-- Data freshness in the period top bar (tap = refresh) -->
+    <string name="freshness_just_now">Updated just now</string>
+    <string name="freshness_minutes_ago">Updated %1$d min ago</string>
+    <string name="freshness_hours_ago">Updated %1$d h ago</string>
+    <string name="freshness_days_ago">Updated %1$d d ago</string>
+    <string name="freshness_offline">Offline · updated %1$s</string>
+    <string name="freshness_refresh">Refresh</string>
+</resources>
