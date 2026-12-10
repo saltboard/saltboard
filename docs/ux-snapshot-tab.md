@@ -169,7 +169,7 @@ says "90 days"); settled chunks cached forever. `PrefetchRules`: one low-priorit
 - Every delta = arrow + signed number + words (`health.md` §6); colour never alone.
 - Dates, relative ages ("10 months ago"), durations, plurals ("17 of 30 nights", "%d days") through the shared
   formatter and plural resources (`ux-i18n.md`); clock times and numbers LTR inside RTL; chart time axes mirror in RTL.
-- New strings ≈ 45 (titles, lines, info sheets, setting, hint, TalkBack templates) in all 10 languages in the same
+- New strings ≈ 45 (titles, lines, info sheets, setting, hint, TalkBack templates) in every shipped language in the same
   change, machine-made until reviewed; tab label ≤ 10 characters.
 - 200 % font: half tiles stack; lines wrap, never truncate.
 

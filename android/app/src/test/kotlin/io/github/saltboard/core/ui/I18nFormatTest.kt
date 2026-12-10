@@ -198,7 +198,10 @@ class I18nFormatTest {
         val portugal = Locale.forLanguageTag("pt-PT")
         assertEquals("pt-PT", AppLocale.resolve(listOf(portugal)).toLanguageTag())
         use("pt-PT")
+        assertEquals("pt-PT", AppLocale.current().toLanguageTag())
         assertEquals("6,4", Format.decimal(6.4))
+        // Portugal groups with a no-break space; Brazil with a dot ("12.345").
+        assertEquals("12\u00A0345", Format.integer(12345))
     }
 
     // ------------------------------------------------------------ digits
