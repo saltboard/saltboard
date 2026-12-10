@@ -818,11 +818,11 @@ internal fun SnapshotWeightCard(
         .map { it.text }
     // One merged node: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. …"; failed:
     // "Weight, Couldn't load weigh-ins".
+    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
     val description = if (card.state == WeightState.Failed) {
         "$title, $failed"
     } else {
-        (listOf(listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")) +
-            spokenLines).joinToString(". ")
+        (listOf(head) + spokenLines).joinToString(". ")
     }
     SnapshotCard(title) {
         TrendTile(

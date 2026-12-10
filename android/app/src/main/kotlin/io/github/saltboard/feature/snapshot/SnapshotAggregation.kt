@@ -463,6 +463,7 @@ object SnapshotAggregation {
     fun weight(window: SnapshotWindow, part: Part<WeightHistory>, today: LocalDate): WeightCard =
         when (part) {
             is Part.Loaded -> weight(window, part.value, today)
+
             is Part.Failed -> WeightCard(
                 latest = null,
                 bodyFatPercent = null,
