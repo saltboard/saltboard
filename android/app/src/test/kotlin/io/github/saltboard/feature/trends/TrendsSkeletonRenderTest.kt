@@ -113,8 +113,7 @@ class TrendsSkeletonRenderTest {
         assertEquals(failures.joinToString("\n"), 0, failures.size)
     }
 
-    private fun label(kind: TrendsCardKind): String =
-        compose.activity.getString(kind.loadingLabel)
+    private fun label(kind: TrendsCardKind): String = compose.activity.getString(kind.loadingLabel)
 
     /** [content] in a column [widthDp] wide (mdpi: 1 px = 1 dp) at 100 % font. */
     private fun render(widthDp: Int, content: @Composable () -> Unit) {
