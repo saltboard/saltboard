@@ -72,50 +72,34 @@ class SnapshotSkeletonRenderTest {
         chartSpan = ChartSpan.MONTHS_12,
     )
 
-    /** One card: the real one with the sample values, its skeleton and its TalkBack label. */
-    private class Case(
-        val loading: String,
-        val real: @Composable () -> Unit,
-        val skeleton: @Composable () -> Unit,
-    )
+    /** One card: the model with its sample values and its TalkBack label while loading. */
+    private class Case(val card: SnapshotCardKind, val loading: String, val shown: SnapshotModel)
 
     private val cases = listOf(
         Case(
+            SnapshotCardKind.FITNESS,
             "Loading fitness",
-            real = {
-                val row = SnapshotSamples.fitness(window, today)
-                SnapshotFitnessCard(model(fitness = CardLoad.Ready(row)), today, null) {}
-            },
-            skeleton = { SnapshotFitnessCard(model(), today, null) {} },
+            model(fitness = CardLoad.Ready(SnapshotSamples.fitness(window, today))),
         ),
         Case(
+            SnapshotCardKind.SLEEP,
             "Loading sleep",
-            real = {
-                val card = SnapshotSamples.sleep(window, today)
-                SnapshotSleepCard(model(sleep = CardLoad.Ready(card)), today, null) {}
-            },
-            skeleton = { SnapshotSleepCard(model(), today, null) {} },
+            model(sleep = CardLoad.Ready(SnapshotSamples.sleep(window, today))),
         ),
         Case(
+            SnapshotCardKind.RECOVERY,
             "Loading recovery",
-            real = {
-                val row = SnapshotSamples.recovery(window, today)
-                SnapshotRecoveryCard(model(recovery = CardLoad.Ready(row)), today, null, {}, {})
-            },
-            skeleton = { SnapshotRecoveryCard(model(), today, null, {}, {}) },
+            model(recovery = CardLoad.Ready(SnapshotSamples.recovery(window, today))),
         ),
         Case(
+            SnapshotCardKind.WEIGHT,
             "Loading weight",
-            real = {
-                val card = SnapshotSamples.weight(today)
-                SnapshotWeightCard(model(weight = card), today, null, {}, {})
-            },
-            skeleton = {
-                val loading = WeightCard(null, null, WeightState.Loading, emptyList())
-                SnapshotWeightCard(model(weight = loading), today, null, {}, {})
-            },
+            model(weight = SnapshotSamples.weight(today)),
         ),
     )
+
+    /** Every card loading (the Weight card too). */
+    private val loading = SnapshotSamples.loading(window, showWeight = true)
 
     @Test
     fun skeletonsHaveTheCardsHeightOnAPhone() = assertSameHeights(widthDp = 360, fontScale = 1f)
@@ -140,8 +124,12 @@ class SnapshotSkeletonRenderTest {
         var case by mutableStateOf(cases.first())
         render(widthDp, fontScale) {
             Column(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().testTag(REAL)) { case.real() }
-                Box(Modifier.fillMaxWidth().testTag(SKELETON)) { case.skeleton() }
+                Box(Modifier.fillMaxWidth().testTag(REAL)) {
+                    SnapshotCardSlot(case.card, case.shown, today, null, onRetry = {})
+                }
+                Box(Modifier.fillMaxWidth().testTag(SKELETON)) {
+                    SnapshotCardSlot(case.card, loading, today, null, onRetry = {})
+                }
             }
         }
         cases.forEach { next ->
@@ -149,7 +137,7 @@ class SnapshotSkeletonRenderTest {
             compose.waitForIdle()
             val real = height(REAL)
             val skeleton = height(SKELETON)
-            val what = "${next.loading} at $widthDp dp, ${fontScale}x: card $real, skeleton $skeleton"
+            val what = "${next.loading}, $widthDp dp, ${fontScale}x: $real vs skeleton $skeleton"
             assertTrue(what, real > 0f)
             assertEquals(what, real, skeleton, 1f)
             compose.onNodeWithContentDescription(next.loading).assertExists()

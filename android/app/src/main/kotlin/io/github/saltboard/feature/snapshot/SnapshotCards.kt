@@ -73,6 +73,7 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.vibe.MetricIcon
 import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -359,31 +360,9 @@ internal fun validityLine(validity: Validity, window: SnapshotWindow, nights: Bo
 // ---------------------------------------------------------------- 1 fitness
 
 @Composable
-internal fun SnapshotFitnessCard(
-    model: SnapshotModel,
-    today: LocalDate,
-    open: OpenMetric,
-    onRetry: () -> Unit,
-) {
-    val title = stringResource(R.string.fitness_card_title)
-    when (model.fitness) {
-        CardLoad.Loading -> {
-            val sample = SnapshotSamples.fitness(model.window, today)
-            CardSkeleton(stringResource(R.string.snapshot_fitness_loading)) {
-                SnapshotFitnessCard(model.copy(fitness = CardLoad.Ready(sample)), today, null) {}
-            }
-            return
-        }
-
-        is CardLoad.Failed -> {
-            FailedCard(title, onRetry)
-            return
-        }
-
-        is CardLoad.Ready -> Unit
-    }
+internal fun SnapshotFitnessCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
     val row = model.fitness.cardOrNull ?: return
-    SnapshotCard(title) {
+    SnapshotCard(stringResource(R.string.fitness_card_title)) {
         val vo2Tile = row.vo2
         val vo2: (@Composable (Modifier) -> Unit)? = when {
             vo2Tile != null -> {
@@ -550,28 +529,7 @@ private fun Hero(value: String, unit: String?, muted: Boolean = false) {
 // ---------------------------------------------------------------- 2 sleep
 
 @Composable
-internal fun SnapshotSleepCard(
-    model: SnapshotModel,
-    today: LocalDate,
-    open: OpenMetric,
-    onRetry: () -> Unit,
-) {
-    when (model.sleep) {
-        CardLoad.Loading -> {
-            val sample = SnapshotSamples.sleep(model.window, today)
-            CardSkeleton(stringResource(R.string.snapshot_sleep_loading)) {
-                SnapshotSleepCard(model.copy(sleep = CardLoad.Ready(sample)), today, null) {}
-            }
-            return
-        }
-
-        is CardLoad.Failed -> {
-            FailedCard(stringResource(R.string.snapshot_sleep_title), onRetry)
-            return
-        }
-
-        is CardLoad.Ready -> Unit
-    }
+internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric) {
     val card = model.sleep.cardOrNull ?: return
     val window = model.window
     val is24Hour = is24HourClock()
@@ -718,28 +676,9 @@ internal fun SnapshotRecoveryCard(
     today: LocalDate,
     open: OpenMetric,
     onInfo: () -> Unit,
-    onRetry: () -> Unit,
 ) {
-    val title = stringResource(R.string.snapshot_recovery_title)
-    when (model.recovery) {
-        CardLoad.Loading -> {
-            val sample = SnapshotSamples.recovery(model.window, today)
-            CardSkeleton(stringResource(R.string.snapshot_recovery_loading)) {
-                val shown = model.copy(recovery = CardLoad.Ready(sample))
-                SnapshotRecoveryCard(shown, today, null, onInfo = {}, onRetry = {})
-            }
-            return
-        }
-
-        is CardLoad.Failed -> {
-            FailedCard(title, onRetry)
-            return
-        }
-
-        is CardLoad.Ready -> Unit
-    }
     val row = model.recovery.cardOrNull ?: return
-    SnapshotCard(title, onInfo = onInfo) {
+    SnapshotCard(stringResource(R.string.snapshot_recovery_title), onInfo = onInfo) {
         val rhrTile = row.restingHr
         val hrvTile = row.hrv
         val rhr: (@Composable (Modifier) -> Unit)? =
@@ -896,6 +835,10 @@ internal fun relativeAge(date: LocalDate, today: LocalDate): String {
     }
 }
 
+/**
+ * The Weight card (§D.6.2 4) in its loaded states; its Failed state ("Couldn't load weigh-ins",
+ * hero `—`) has an inline Retry ([onRetry]) that reloads only this card.
+ */
 @Composable
 internal fun SnapshotWeightCard(
     model: SnapshotModel,
@@ -905,58 +848,21 @@ internal fun SnapshotWeightCard(
     onRetry: () -> Unit,
 ) {
     val card = model.weight ?: return
-    // Its own load (with the backwards search) has not answered: the skeleton, same layout.
-    if (card.state == WeightState.Loading) {
-        CardSkeleton(stringResource(R.string.snapshot_weight_loading)) {
-            val sample = model.copy(weight = SnapshotSamples.weight(today))
-            SnapshotWeightCard(sample, today, null, onAddWeighIn = {}, onRetry = {})
-        }
-        return
-    }
     val units = LocalUnitSystem.current
     val title = stringResource(R.string.today_weight_title)
-    val latest = card.latest
-    val shown = latest?.let { Format.weightMeasure(it.kg, units) }
-    val failed = stringResource(R.string.snapshot_weight_failed)
-    fun measure(kg: Double) = Measure(Format.decimal(units.weight(abs(kg))), units.weightUnit)
-    fun amount(kg: Double): String = measure(kg).let { "${it.number} ${it.unit.symbol}" }
-    val lines = weightLines(card, model.window, today) { amount(it) }
-    val spokenLines = weightLines(card, model.window, today) { spokenMeasure(measure(it)) }
-        .map { it.text }
-    // One merged node: "Weight, 80.4 kilograms. Weighed 14 Jan · 10 months ago. …"; failed:
-    // "Weight, Couldn't load weigh-ins".
-    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
-    val description = if (card.state == WeightState.Failed) {
-        "$title, $failed"
-    } else {
-        (listOf(head) + spokenLines).joinToString(". ")
-    }
+    val shown = card.latest?.let { Format.weightMeasure(it.kg, units) }
+    val chart = weightChart(card, model.window, today)
     SnapshotCard(title) {
         TrendTile(
             title = title,
             glyph = MetricGlyph.Weight,
-            description = description,
+            description = weightDescription(card, model.window, today, title, shown),
             modifier = Modifier.fillMaxWidth(),
-            hero = when {
-                shown != null -> {
-                    { Hero(shown.number, shown.unit.symbol, muted = card.outOfDate) }
-                }
-
-                // Unknown, not none: `—` in the number style, no unit (ux-empty-states.md).
-                card.state == WeightState.Failed -> {
-                    { Hero(stringResource(R.string.today_value_missing), null, muted = true) }
-                }
-
-                else -> null
-            },
-            lines = lines,
-            chart = if (card.points.isEmpty()) {
-                null
-            } else {
-                { WeightPoints(card, model.window, today) }
-            },
-            caption = if (card.points.isEmpty()) null else chartCaption(model.chartSpan),
-            onClick = if (latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
+            hero = weightHero(card, shown),
+            lines = weightLines(card, model.window, today) { weightAmount(it, units) },
+            chart = chart,
+            caption = chart?.let { chartCaption(model.chartSpan) },
+            onClick = if (card.latest != null) open?.let { { it(DetailMetric.Weight) } } else null,
         )
         if (card.hint) Placeholder { AddWeighInHint(onAddWeighIn) }
         if (card.state == WeightState.Failed) {
@@ -965,6 +871,62 @@ internal fun SnapshotWeightCard(
             }
         }
     }
+}
+
+/** A weight change of [kg] in the user's unit. */
+private fun weightMeasure(kg: Double, units: UnitSystem) =
+    Measure(Format.decimal(units.weight(abs(kg))), units.weightUnit)
+
+/** "0.6 kg": a weight change of [kg] with its unit symbol, as the screen shows it. */
+private fun weightAmount(kg: Double, units: UnitSystem): String =
+    weightMeasure(kg, units).let { "${it.number} ${it.unit.symbol}" }
+
+/**
+ * The Weight card's one merged TalkBack node, amounts with unit words: "Weight, 80.4 kilograms.
+ * Weighed 14 Jan · 10 months ago. …"; failed: "Weight, Couldn't load weigh-ins".
+ */
+@Composable
+private fun weightDescription(
+    card: WeightCard,
+    window: SnapshotWindow,
+    today: LocalDate,
+    title: String,
+    shown: Measure?,
+): String {
+    if (card.state == WeightState.Failed) {
+        return "$title, ${stringResource(R.string.snapshot_weight_failed)}"
+    }
+    val units = LocalUnitSystem.current
+    val spoken = weightLines(card, window, today) { spokenMeasure(weightMeasure(it, units)) }
+    val head = listOfNotNull(title, shown?.let { spokenMeasure(it) }).joinToString(", ")
+    return (listOf(head) + spoken.map { it.text }).joinToString(". ")
+}
+
+/**
+ * The Weight card's hero: the latest weigh-in (muted when out of date), or `—` in the number
+ * style without a unit when the load failed (unknown, not none: ux-empty-states.md).
+ */
+private fun weightHero(card: WeightCard, shown: Measure?): (@Composable () -> Unit)? = when {
+    shown != null -> {
+        { Hero(shown.number, shown.unit.symbol, muted = card.outOfDate) }
+    }
+
+    card.state == WeightState.Failed -> {
+        { Hero(stringResource(R.string.today_value_missing), null, muted = true) }
+    }
+
+    else -> null
+}
+
+/** The Weight card's chart: single weigh-ins as points, none without any in the chart span. */
+private fun weightChart(
+    card: WeightCard,
+    window: SnapshotWindow,
+    today: LocalDate,
+): (@Composable () -> Unit)? = if (card.points.isEmpty()) {
+    null
+} else {
+    { WeightPoints(card, window, today) }
 }
 
 /**
@@ -1075,6 +1037,85 @@ private fun Placeholder(modifier: Modifier = Modifier, content: @Composable () -
 }
 
 /**
+ * One Snapshot [card] in its own state (android/docs/architecture.md §3 "Per-card loading"): its
+ * skeleton while it loads, its failure with an inline Retry ([onRetry] reloads only this card),
+ * or the card itself.
+ */
+@Composable
+internal fun SnapshotCardSlot(
+    card: SnapshotCardKind,
+    model: SnapshotModel,
+    today: LocalDate,
+    open: OpenMetric,
+    onRetry: () -> Unit,
+    onInfo: () -> Unit = {},
+    onAddWeighIn: () -> Unit = {},
+) {
+    val window = model.window
+    when (card) {
+        SnapshotCardKind.FITNESS -> LoadSlot(
+            model.fitness,
+            stringResource(R.string.fitness_card_title),
+            stringResource(R.string.snapshot_fitness_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.fitness(window, today))
+                SnapshotFitnessCard(model.copy(fitness = sample), today, null)
+            },
+        ) { SnapshotFitnessCard(model, today, open) }
+
+        SnapshotCardKind.SLEEP -> LoadSlot(
+            model.sleep,
+            stringResource(R.string.snapshot_sleep_title),
+            stringResource(R.string.snapshot_sleep_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.sleep(window, today))
+                SnapshotSleepCard(model.copy(sleep = sample), today, null)
+            },
+        ) { SnapshotSleepCard(model, today, open) }
+
+        SnapshotCardKind.RECOVERY -> LoadSlot(
+            model.recovery,
+            stringResource(R.string.snapshot_recovery_title),
+            stringResource(R.string.snapshot_recovery_loading),
+            onRetry,
+            skeleton = {
+                val sample = CardLoad.Ready(SnapshotSamples.recovery(window, today))
+                SnapshotRecoveryCard(model.copy(recovery = sample), today, null, onInfo = {})
+            },
+        ) { SnapshotRecoveryCard(model, today, open, onInfo) }
+
+        SnapshotCardKind.WEIGHT -> if (model.weight?.state == WeightState.Loading) {
+            // Its own load (with the backwards search) has not answered.
+            CardSkeleton(stringResource(R.string.snapshot_weight_loading)) {
+                val sample = model.copy(weight = SnapshotSamples.weight(today))
+                SnapshotWeightCard(sample, today, null, onAddWeighIn = {}, onRetry = {})
+            }
+        } else {
+            SnapshotWeightCard(model, today, open, onAddWeighIn, onRetry)
+        }
+    }
+}
+
+/** A card's [load]: [skeleton] while it loads, [FailedCard] when it failed, else [card]. */
+@Composable
+private fun LoadSlot(
+    load: CardLoad<*>,
+    title: String,
+    loading: String,
+    onRetry: () -> Unit,
+    skeleton: @Composable () -> Unit,
+    card: @Composable () -> Unit,
+) {
+    when (load) {
+        CardLoad.Loading -> CardSkeleton(loading, skeleton)
+        is CardLoad.Failed -> FailedCard(title, onRetry)
+        is CardLoad.Ready<*> -> card()
+    }
+}
+
+/**
  * A card's skeleton while its own sources load and nothing is cached (docs/ux-empty-states.md §2):
  * [card] is the real card drawn with [SnapshotSamples] values, its texts, icons and charts as
  * blocks, so the skeleton has the card's layout, wraps like it and follows the font scale. Card
@@ -1082,7 +1123,7 @@ private fun Placeholder(modifier: Modifier = Modifier, content: @Composable () -
  * the nodes with one screen node while every card is loading.
  */
 @Composable
-internal fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
+private fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkeleton provides true) {
         Box(Modifier.clearAndSetSemantics { contentDescription = loading }) { card() }
     }

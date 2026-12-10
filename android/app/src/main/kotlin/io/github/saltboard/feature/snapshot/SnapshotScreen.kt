@@ -155,32 +155,18 @@ fun SnapshotScreen(
                             SnapshotLoading(state.window, state.showWeight, today)
                         }
                     } else {
-                        val retry = { card: SnapshotCardKind -> viewModel.retry(card) }
-                        item(key = "fitness") {
-                            SnapshotFitnessCard(model, today, open) {
-                                retry(SnapshotCardKind.FITNESS)
+                        SnapshotCardKind.entries.forEach { card ->
+                            item(key = card.name) {
+                                SnapshotCardSlot(
+                                    card,
+                                    model,
+                                    today,
+                                    open,
+                                    onRetry = { viewModel.retry(card) },
+                                    onInfo = { showInfo = true },
+                                    onAddWeighIn = { openGarminConnectApp(context) },
+                                )
                             }
-                        }
-                        item(key = "sleep") {
-                            SnapshotSleepCard(model, today, open) { retry(SnapshotCardKind.SLEEP) }
-                        }
-                        item(key = "recovery") {
-                            SnapshotRecoveryCard(
-                                model,
-                                today,
-                                open,
-                                onInfo = { showInfo = true },
-                                onRetry = { retry(SnapshotCardKind.RECOVERY) },
-                            )
-                        }
-                        item(key = "weight") {
-                            SnapshotWeightCard(
-                                model,
-                                today,
-                                open,
-                                onAddWeighIn = { openGarminConnectApp(context) },
-                                onRetry = { retry(SnapshotCardKind.WEIGHT) },
-                            )
                         }
                         item(key = "footer") {
                             Text(
@@ -213,10 +199,7 @@ internal fun SnapshotLoading(window: SnapshotWindow, showWeight: Boolean, today:
         Modifier.clearAndSetSemantics { contentDescription = loading },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
-        SnapshotFitnessCard(model, today, null) {}
-        SnapshotSleepCard(model, today, null) {}
-        SnapshotRecoveryCard(model, today, null, onInfo = {}, onRetry = {})
-        SnapshotWeightCard(model, today, null, onAddWeighIn = {}, onRetry = {})
+        SnapshotCardKind.entries.forEach { SnapshotCardSlot(it, model, today, null, onRetry = {}) }
     }
 }
 
