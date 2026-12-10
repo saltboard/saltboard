@@ -20,13 +20,17 @@ object LatestWeighIn {
     fun isReal(entry: WeightEntry?): Boolean =
         entry != null && (entry.weightKg ?: 0.0) > 0.0 && entry.localDate != null
 
+    /** Oldest first: by the weigh-in's own local day, then its time ([WeightEntry.date]). */
+    val ORDER: Comparator<WeightEntry> =
+        compareBy<WeightEntry> { it.localDate }.thenBy { it.date ?: 0L }
+
     /**
      * The latest real weigh-in among [entries] on or before [day] (by its own local day, then its
      * time), or null when there is none.
      */
     fun of(entries: Iterable<WeightEntry>, day: LocalDate): WeightEntry? = entries
         .filter { isReal(it) && !it.localDate!!.isAfter(day) }
-        .maxWithOrNull(compareBy<WeightEntry> { it.localDate }.thenBy { it.date ?: 0L })
+        .maxWithOrNull(ORDER)
 
     /** The latest real weigh-in of [history] on or before [day]: its entries, else its previous. */
     fun of(history: WeightHistory, day: LocalDate): WeightEntry? =

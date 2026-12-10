@@ -26,7 +26,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * What the Snapshot tab shows. [model] is null until the first paint; [error] is the first failed
- * part (a snackbar while cards are shown).
+ * part (a snackbar while cards are shown). [showWeight] is the app-wide setting, known before the
+ * model, so the skeleton has a Weight card exactly when the real tab has one.
  */
 data class SnapshotUiState(
     val window: SnapshotWindow = SnapshotWindow.MONTHS,
@@ -34,13 +35,14 @@ data class SnapshotUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val error: GarminException? = null,
+    val showWeight: Boolean = true,
 )
 
 /**
- * The Snapshot tab (docs/ux-snapshot-tab.md §1): loads the first paint of the remembered
- * window, then back-fills the 12-point charts one chunk at a time while the tab is visible
- * (§D.6.5). Not date-scoped: no pages, no neighbours; the prefetch focus stays with
- * Today/Week/Month.
+ * The Snapshot tab (docs/ux-snapshot-tab.md §1): shows the cached first paint of the remembered
+ * window at once (stale included), loads it from Garmin behind it, then back-fills the 12-point
+ * charts one chunk at a time while the tab is visible (§D.6.5). Not date-scoped: no pages, no
+ * neighbours; the prefetch focus stays with Today/Week/Month.
  *
  * @param windowFlow the remembered window (`snapshot_window`); [saveWindow] stores the toggle.
  * @param showWeight the app-wide "Show weight" setting.
@@ -77,6 +79,7 @@ class SnapshotViewModel(
                 .collect { next ->
                     val windowChanged = settings?.first != next.first
                     settings = next
+                    _state.update { it.copy(showWeight = next.second) }
                     if (windowChanged) load(refresh = false) else rebuild()
                 }
         }
@@ -115,6 +118,15 @@ class SnapshotViewModel(
             )
         }
         loadJob = viewModelScope.launch {
+            // Cache first: a window opened before shows its cards at once instead of a skeleton.
+            if (!refresh && dataWindow != window) {
+                snapshots.cachedFirstPaint(window)?.let { cached ->
+                    data = cached
+                    dataWindow = window
+                    rebuild()
+                    _state.update { it.copy(isLoading = false) }
+                }
+            }
             val loaded = snapshots.firstPaint(window, refresh)
             data = loaded
             dataWindow = window

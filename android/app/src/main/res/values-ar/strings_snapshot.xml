@@ -63,6 +63,7 @@
     <string name="snapshot_weight_higher_on">أكثر بمقدار %1$s من يوم %2$s</string>
     <string name="snapshot_weight_lower_on">أقل بمقدار %1$s من يوم %2$s</string>
     <string name="snapshot_weight_never">لا توجد أوزان بعد</string>
+    <string name="snapshot_weight_failed">تعذّر تحميل الأوزان</string>
     <string name="snapshot_weight_hint_button">أضف وزنًا في Garmin Connect</string>
     <string name="snapshot_weight_hint_text">في Garmin Connect: إحصاءات الصحة › الوزن.</string>
     <string name="settings_show_weight">إظهار الوزن</string>

@@ -63,6 +63,7 @@
     <string name="snapshot_weight_higher_on">%1$s de plus que le %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s de moins que le %2$s</string>
     <string name="snapshot_weight_never">Pas encore de pesée</string>
+    <string name="snapshot_weight_failed">Impossible de charger les pesées</string>
     <string name="snapshot_weight_hint_button">Ajouter une pesée dans Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Dans Garmin Connect : Statistiques de santé › Poids.</string>
     <string name="settings_show_weight">Afficher le poids</string>

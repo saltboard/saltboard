@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,6 +85,7 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
+import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
@@ -239,6 +241,15 @@ private fun LazyListScope.detailContent(
             Box(Modifier.weight(1f)) { Hero(state) }
         }
     }
+    // Weight: the latest weigh-in is out of date and the selected day is today (ux-snapshot-tab.md
+    // §2): the Snapshot's neutral "Add a weigh-in in Garmin Connect", never on a past day.
+    val weighIn = MetricDetailMath.heroWeighIn(state.weighIns, state.date)
+    if (metric == DetailMetric.Weight && state.isToday && weighIn?.outOfDate == true) {
+        item(key = "add-weigh-in") {
+            val context = LocalContext.current
+            AddWeighInHint(onClick = { openGarminConnectApp(context) })
+        }
+    }
     if (state.dayLoading) {
         item(key = "day-loading") { SkeletonCards() }
     } else {
@@ -368,7 +379,18 @@ private fun Hero(state: MetricDetailUiState) {
     // Counters show 0 for a day Garmin answered for; measurements show "—" and say why
     // (docs/ux-empty-states.md section 6).
     val dayLoaded = !state.historyLoading && state.failedChunks == 0 && state.error == null
-    val value = MetricEmptyRules.heroValue(metric, heroValue(state), dayLoaded)
+    // Weight: the latest weigh-in on or before the selected day, the Snapshot card's rule.
+    val weighIn = if (metric == DetailMetric.Weight) {
+        MetricDetailMath.heroWeighIn(
+            state.weighIns,
+            state.date,
+            metric.displayFactor(LocalUnitSystem.current),
+        )
+    } else {
+        null
+    }
+    val value = MetricEmptyRules.heroValue(metric, heroValue(state, weighIn), dayLoaded)
+    val outOfDate = weighIn?.outOfDate == true
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val qualifier = qualifierText(state, value)
     val gap = if (value == null && !state.historyLoading) {
@@ -384,14 +406,16 @@ private fun Hero(state: MetricDetailUiState) {
         null
     }
     // Weight: the weigh-in's own date (never implying it is the selected day) and its composition.
-    val weightLines = if (metric == DetailMetric.Weight && value != null) {
-        weightHeroLines(state)
+    val weightLines = if (weighIn != null && value != null) {
+        weightHeroLines(weighIn, state.today)
     } else {
         emptyList()
     }
+    // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol.
+    val spokenUnit = unitSpoken(metric) ?: unitOf(metric)
     val description = listOfNotNull(
         stringResource(metric.titleRes()),
-        value?.let { formatValue(metric, it) + (unitOf(metric)?.let { u -> " $u" } ?: "") }
+        value?.let { formatValue(metric, it) + (spokenUnit?.let { u -> " $u" } ?: "") }
             ?: gap
             ?: stringResource(R.string.metric_no_data_day),
         *weightLines.toTypedArray(),
@@ -409,7 +433,8 @@ private fun Hero(state: MetricDetailUiState) {
                 value?.let { formatValue(metric, it) }
                     ?: stringResource(R.string.today_value_missing),
                 style = MaterialTheme.typography.displaySmall.metricNumber(),
-                color = if (value == null) {
+                // Unknown (`—`) or an out-of-date weigh-in: muted, never a value of today.
+                color = if (value == null || outOfDate) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
                     MaterialTheme.colorScheme.onSurface
@@ -425,12 +450,27 @@ private fun Hero(state: MetricDetailUiState) {
                 )
             }
         }
-        weightLines.forEach {
-            Text(
-                it,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        weightLines.forEachIndexed { i, line ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+            ) {
+                // Out of date: the decorative history icon before "Last weigh-in ‹date›", so the
+                // state is never shown by colour alone.
+                if (i == 0 && outOfDate) {
+                    Icon(
+                        Icons.Outlined.History,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Text(
+                    line,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (gap != null) {
             Text(
@@ -470,10 +510,11 @@ private fun heroGapText(gap: HeroGap): String = stringResource(
     },
 )
 
-private fun heroValue(state: MetricDetailUiState): Double? = when (state.metric) {
-    DetailMetric.Weight -> MetricDetailMath.heroWeighIn(state.history, state.date)?.second
-    else -> state.history.primary[state.date]
-}
+private fun heroValue(state: MetricDetailUiState, weighIn: HeroWeighIn?): Double? =
+    when (state.metric) {
+        DetailMetric.Weight -> weighIn?.weight
+        else -> state.history.primary[state.date]
+    }
 
 private fun usesBaseline(metric: DetailMetric) = metric !in setOf(
     DetailMetric.Hrv,

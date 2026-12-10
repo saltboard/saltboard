@@ -63,6 +63,7 @@
     <string name="snapshot_weight_higher_on">%2$s より %1$s 多い</string>
     <string name="snapshot_weight_lower_on">%2$s より %1$s 少ない</string>
     <string name="snapshot_weight_never">体重の記録はまだありません</string>
+    <string name="snapshot_weight_failed">体重の記録を読み込めませんでした</string>
     <string name="snapshot_weight_hint_button">Garmin Connect で体重を記録</string>
     <string name="snapshot_weight_hint_text">Garmin Connect: 健康統計 › 体重</string>
     <string name="settings_show_weight">体重を表示</string>

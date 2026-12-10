@@ -63,6 +63,7 @@
     <string name="snapshot_weight_higher_on">На %1$s больше, чем %2$s</string>
     <string name="snapshot_weight_lower_on">На %1$s меньше, чем %2$s</string>
     <string name="snapshot_weight_never">Взвешиваний пока нет</string>
+    <string name="snapshot_weight_failed">Не удалось загрузить взвешивания</string>
     <string name="snapshot_weight_hint_button">Добавить взвешивание в Garmin Connect</string>
     <string name="snapshot_weight_hint_text">В Garmin Connect: Статистика здоровья › Вес.</string>
     <string name="settings_show_weight">Показывать вес</string>

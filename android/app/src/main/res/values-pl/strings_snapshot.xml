@@ -63,6 +63,7 @@
     <string name="snapshot_weight_higher_on">O %1$s więcej niż %2$s</string>
     <string name="snapshot_weight_lower_on">O %1$s mniej niż %2$s</string>
     <string name="snapshot_weight_never">Jeszcze brak pomiarów wagi</string>
+    <string name="snapshot_weight_failed">Nie udało się wczytać pomiarów wagi</string>
     <string name="snapshot_weight_hint_button">Dodaj pomiar wagi w Garmin Connect</string>
     <string name="snapshot_weight_hint_text">W Garmin Connect: Statystyki zdrowia › Waga.</string>
     <string name="settings_show_weight">Pokazuj wagę</string>

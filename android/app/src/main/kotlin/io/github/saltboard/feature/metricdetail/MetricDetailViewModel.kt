@@ -78,6 +78,12 @@ data class MetricDetailUiState(
     val today: LocalDate,
     val range: DetailRange,
     val history: HistoryData = HistoryData(),
+    /**
+     * Weight: every loaded weigh-in plus the one Garmin names before each loaded chunk
+     * ([io.github.saltboard.data.model.WeightHistory.previous]); the hero picks the latest on or
+     * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
+     */
+    val weighIns: List<WeightEntry> = emptyList(),
     val historyLoading: Boolean = true,
     val failedChunks: Int = 0,
     val error: GarminException? = null,
@@ -262,7 +268,14 @@ class MetricDetailViewModel(
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        _state.update { it.copy(history = it.history + fetched.value) }
+                        val loaded = fetched.value
+                        _state.update {
+                            it.copy(
+                                history = it.history + loaded.history,
+                                weighIns = (it.weighIns + loaded.weighIns)
+                                    .distinctBy { e -> e.date to e.weight },
+                            )
+                        }
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -352,22 +365,32 @@ class MetricDetailViewModel(
         }
     }
 
-    private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): HistoryData =
+    /** One loaded chunk: its history and, for Weight, its weigh-ins for the hero. */
+    private data class Chunk(
+        val history: HistoryData,
+        val weighIns: List<WeightEntry> = emptyList(),
+    )
+
+    private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): Chunk =
         when (metric.source) {
-            HistorySource.DailySummaries -> fromDailySummaries(
-                metric,
-                repository.dailySummaries(chunk, refresh),
+            HistorySource.DailySummaries -> Chunk(
+                fromDailySummaries(metric, repository.dailySummaries(chunk, refresh)),
             )
 
-            HistorySource.Hrv -> fromHrv(repository.hrvSummaries(chunk, refresh))
+            HistorySource.Hrv -> Chunk(fromHrv(repository.hrvSummaries(chunk, refresh)))
 
-            HistorySource.Sleep -> fromSleep(repository.sleepSummaries(chunk, refresh))
+            HistorySource.Sleep -> Chunk(fromSleep(repository.sleepSummaries(chunk, refresh)))
 
-            HistorySource.Weight -> fromWeighIns(repository.weighIns(chunk, refresh))
+            // weightHistory, not weighIns: the weigh-in before the chunk is the hero's when the
+            // loaded days have none (the same source as the Snapshot card).
+            HistorySource.Weight -> repository.weightHistory(chunk, refresh).let {
+                Chunk(fromWeighIns(it.entries), it.entries + listOfNotNull(it.previous))
+            }
 
-            HistorySource.MaxMet -> fromMaxMet(repository.maxMetrics(chunk, refresh))
+            HistorySource.MaxMet -> Chunk(fromMaxMet(repository.maxMetrics(chunk, refresh)))
 
-            HistorySource.FitnessAgeWeekly -> HistoryData() // loaded per sample, see loadFitnessAgeSamples
+            // Loaded per sample, see loadFitnessAgeSamples.
+            HistorySource.FitnessAgeWeekly -> Chunk(HistoryData())
         }
 
     /**

@@ -64,6 +64,7 @@
     <string name="snapshot_weight_higher_on">%1$s higher than on %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s lower than on %2$s</string>
     <string name="snapshot_weight_never">No weigh-ins yet</string>
+    <string name="snapshot_weight_failed">Couldn\'t load weigh-ins</string>
     <string name="snapshot_weight_hint_button">Add a weigh-in in Garmin Connect</string>
     <string name="snapshot_weight_hint_text">In Garmin Connect: Health stats › Weight.</string>
     <string name="settings_show_weight">Show weight</string>

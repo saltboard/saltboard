@@ -150,10 +150,23 @@ data class RecoveryRow(val restingHr: RestingHrTile?, val hrv: HrvTile?)
 /** One weigh-in: its day and weight in kg. */
 data class WeighIn(val date: LocalDate, val kg: Double)
 
-/** What the weight card's second line says (§D.6.2 4). */
+/** What the weight card says under its hero (§D.6.2 4). */
 sealed interface WeightState {
-    /** Never weighed. */
+    /** Every weight request succeeded and Garmin has no weigh-in: "No weigh-ins yet". */
     data object None : WeightState
+
+    /**
+     * The weight request failed and nothing is cached: hero `—`, "Couldn't load weigh-ins". Never
+     * shown as [None], because the account may well have weigh-ins.
+     */
+    data object Failed : WeightState
+
+    /**
+     * The latest weigh-in is out of date ([io.github.saltboard.core.metric.WeighInAge]): shown
+     * muted and marked, with its date, without direction or composition lines (they would compare
+     * old data as if it were current).
+     */
+    data object OutOfDate : WeightState
 
     /** Not enough weigh-ins for windows: vs [previous] (null = only one weigh-in ever). */
     data class PreviousOnly(val previous: WeighIn?) : WeightState
@@ -165,20 +178,25 @@ sealed interface WeightState {
 }
 
 /**
- * Weight card. [latest] is always the latest weigh-in (any age); [bodyFatPercent] its body fat when
- * above 0; [hint] = the latest is older than 30 days or there is none ("Add a weigh-in in Garmin
- * Connect"). [points] are single weigh-ins for the chart (no line, no band). [composition] is the
- * fat-mass / muscle change of the last [SnapshotAggregation.COMPOSITION_DAYS] days
- * (ux-snapshot-tab.md §2), null when there are too few weigh-ins with body fat.
+ * Weight card. [latest] is the latest weigh-in of any age (null when [state] is
+ * [WeightState.None] or [WeightState.Failed]); [bodyFatPercent] its body fat when above 0.
+ * [points] are single weigh-ins for the chart (no line, no band). [composition] is the fat-mass /
+ * muscle change of the last [SnapshotAggregation.COMPOSITION_DAYS] days (ux-snapshot-tab.md §2),
+ * null when there are too few weigh-ins with body fat or the latest is out of date.
  */
 data class WeightCard(
     val latest: WeighIn?,
     val bodyFatPercent: Double?,
     val state: WeightState,
-    val hint: Boolean,
     val points: List<ChartPoint>,
     val composition: CompositionChange? = null,
-)
+) {
+    /** "Add a weigh-in in Garmin Connect": never weighed, or the latest is out of date. */
+    val hint: Boolean get() = state == WeightState.None || state == WeightState.OutOfDate
+
+    /** The latest weigh-in is out of date: muted hero and the history icon. */
+    val outOfDate: Boolean get() = state == WeightState.OutOfDate
+}
 
 /**
  * Everything the Snapshot tab shows for one [window]. [hotSeason] = exactly one of the compared

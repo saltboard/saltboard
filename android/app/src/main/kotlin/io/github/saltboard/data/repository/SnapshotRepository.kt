@@ -20,7 +20,7 @@ import kotlinx.coroutines.coroutineScope
  * Raw inputs of the Snapshot tab (docs/ux-snapshot-tab.md §1.5), oldest first. The lists
  * cover [loadedFrom] to today: the first paint loads the window's recent + baseline days, the
  * back-fill adds older chunks for the 12-point charts. A part that failed is empty and its error is
- * in [errors].
+ * in [errors]; [weight] keeps its failure, so "couldn't load" is never shown as "never weighed".
  */
 data class SnapshotData(
     val loadedFrom: LocalDate,
@@ -28,7 +28,11 @@ data class SnapshotData(
     val hrv: List<HrvSummary> = emptyList(),
     val maxMet: List<MaxMetDay> = emptyList(),
     val days: List<DailySummaryV2> = emptyList(),
-    val weight: WeightHistory = WeightHistory(emptyList(), null),
+    /**
+     * Weigh-ins of the loaded days and the latest one before them ([WeightHistory.previous]), or
+     * the failure of the first paint's weight request (nothing cached).
+     */
+    val weight: Part<WeightHistory> = Part.Loaded(WeightHistory(emptyList(), null)),
     /** Garmin's fitness age today and on the window's start day (28 or 90 days ago). */
     val fitnessNow: FitnessAge? = null,
     val fitnessStart: FitnessAge? = null,
@@ -41,14 +45,28 @@ data class SnapshotData(
         hrv = mergeByDate(hrv, older.hrv) { it.calendarDate },
         maxMet = mergeByDate(maxMet, older.maxMet) { (it.generic ?: it.cycling)?.calendarDate },
         days = mergeByDate(days, older.days) { it.calendarDate },
-        weight = WeightHistory(
-            (weight.entries + older.weight.entries)
-                .distinctBy { it.date to it.weight }
-                .sortedBy { it.date ?: 0L },
-            weight.previous,
-        ),
+        weight = mergeWeight(weight, older.weight),
         errors = errors + older.errors,
     )
+
+    /**
+     * The first paint's weight with an older chunk's weigh-ins added (the chart). A failed first
+     * paint stays failed: older weigh-ins cannot tell which one is the latest.
+     */
+    private fun mergeWeight(
+        newer: Part<WeightHistory>,
+        older: Part<WeightHistory>,
+    ): Part<WeightHistory> {
+        val olderEntries = older.valueOrNull?.entries.orEmpty()
+        return newer.map { history ->
+            WeightHistory(
+                (history.entries + olderEntries)
+                    .distinctBy { it.date to it.weight }
+                    .sortedBy { it.date ?: 0L },
+                history.previous,
+            )
+        }
+    }
 
     private fun <T> mergeByDate(newer: List<T>, older: List<T>, day: (T) -> String?): List<T> =
         (newer + older).distinctBy(day).sortedBy { day(it).orEmpty() }
@@ -107,6 +125,13 @@ class SnapshotRepository(
     private val repository: GarminRepository,
     private val today: () -> LocalDate = { LocalDate.now() },
 ) {
+    /**
+     * The first-paint set of [window] answered only from the cache, stale entries included, or null
+     * when any part is not cached: the tab shows it at once while [firstPaint] refreshes behind it.
+     */
+    suspend fun cachedFirstPaint(window: SnapshotWindow): SnapshotData? =
+        repository.cachedOnly { firstPaint(window) }
+
     /** The first-paint set of [window] (§D.6.5): what [firstPaint] costs is what prefetch warms. */
     suspend fun firstPaint(window: SnapshotWindow, refresh: Boolean = false): SnapshotData =
         coroutineScope {
@@ -129,7 +154,7 @@ class SnapshotRepository(
                 hrv = hrv.await().valueOrNull.orEmpty(),
                 maxMet = maxMet.await().valueOrNull.orEmpty(),
                 days = days.await().valueOrNull.orEmpty(),
-                weight = weight.await().valueOrNull ?: WeightHistory(emptyList(), null),
+                weight = weight.await(),
                 fitnessNow = fitnessNow.await().valueOrNull,
                 fitnessStart = fitnessStart.await().valueOrNull,
                 errors = parts.mapNotNull { it.errorOrNull },
@@ -162,7 +187,8 @@ class SnapshotRepository(
             hrv = hrv,
             maxMet = maxMet,
             days = days,
-            weight = weight,
+            // Only its weigh-ins are used (the chart); a failure is in [errors].
+            weight = Part.Loaded(weight),
             errors = errors,
         )
     }
