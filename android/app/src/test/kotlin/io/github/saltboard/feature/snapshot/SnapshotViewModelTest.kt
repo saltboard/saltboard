@@ -345,7 +345,7 @@ class SnapshotViewModelTest {
         val vm = viewModel(repo)
         advanceUntilIdle()
         val failed = vm.state.value
-        assertEquals(CardLoad.Failed(error), failed.model!!.recovery)
+        assertEquals(CardLoad.Failed, failed.model!!.recovery)
         assertEquals(listOf("recovery"), failed.model.failedCards)
         assertNotNull(failed.model.sleep.cardOrNull)
         // The card says it failed; no snackbar on an automatic load.

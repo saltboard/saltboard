@@ -15,7 +15,6 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
@@ -102,17 +101,18 @@ object SnapshotAggregation {
                 vo2Never = f.maxMet is Part.Loaded && estimates(maxMet).isEmpty(),
                 fitnessAge = fitnessAge(window, f.now.valueOrNull, f.start.valueOrNull, today),
             )
-            loaded(row.takeIf { it.vo2 != null || it.fitnessAge != null || it.vo2Never }, f.errors)
+            val shown = row.takeIf { it.vo2 != null || it.fitnessAge != null || it.vo2Never }
+            loaded(shown, f.errors.any())
         } ?: CardLoad.Loading
         val sleepCard = data.sleep?.let { part ->
             val nights = merged(part.valueOrNull, history.sleep) { it.calendarDate }
-            loaded(sleep(window, nights, today), listOfNotNull(part.errorOrNull))
+            loaded(sleep(window, nights, today), part is Part.Failed)
         } ?: CardLoad.Loading
         val recovery = data.recovery?.let { r ->
             val days = merged(r.days.valueOrNull, history.days) { it.calendarDate }
             val rhr = restingHr(window, days, today)
             val hrv = hrv(window, merged(r.hrv.valueOrNull, history.hrv) { it.calendarDate }, today)
-            loaded(RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null }, r.errors)
+            loaded(RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null }, r.errors.any())
         } ?: CardLoad.Loading
         return SnapshotModel(
             window = window,
@@ -126,13 +126,11 @@ object SnapshotAggregation {
     }
 
     /**
-     * A loaded card: [card], or [CardLoad.Failed] when it has nothing to show and a source failed
+     * A loaded card: [card], or [CardLoad.Failed] when it has nothing to show and a source [failed]
      * (its inline Retry), never "no data" for a failed request.
      */
-    private fun <T> loaded(card: T?, errors: List<GarminException>): CardLoad<T> {
-        val error = errors.firstOrNull()
-        return if (card == null && error != null) CardLoad.Failed(error) else CardLoad.Ready(card)
-    }
+    private fun <T> loaded(card: T?, failed: Boolean): CardLoad<T> =
+        if (card == null && failed) CardLoad.Failed else CardLoad.Ready(card)
 
     /**
      * A card's first-paint [recent] days merged with the back-filled [older] ones by day (the

@@ -5,7 +5,6 @@ package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.CompositionChange
 import io.github.saltboard.core.time.SnapshotWindow
-import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -224,7 +223,7 @@ sealed interface CardLoad<out T> {
 
     data class Ready<T>(val card: T?) : CardLoad<T>
 
-    data class Failed(val error: GarminException) : CardLoad<Nothing>
+    data object Failed : CardLoad<Nothing>
 
     /** The card to draw; null while it loads, when it is hidden or failed. */
     val cardOrNull: T? get() = (this as? Ready<T>)?.card

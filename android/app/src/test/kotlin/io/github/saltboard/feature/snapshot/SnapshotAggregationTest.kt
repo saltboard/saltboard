@@ -590,9 +590,9 @@ class SnapshotAggregationTest {
             SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)
         // A failed VO2max request is not "Garmin has never estimated VO2max": the card failed
         // (its inline Retry).
-        assertEquals(CardLoad.Failed(offline.error), model.fitness)
+        assertEquals(CardLoad.Failed, model.fitness)
         // Back-filled nights alone would call the recent window empty: failed too.
-        assertEquals(CardLoad.Failed(offline.error), model.sleep)
+        assertEquals(CardLoad.Failed, model.sleep)
     }
 
     @Test
