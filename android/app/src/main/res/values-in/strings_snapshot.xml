@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. The tab label must stay within 10 characters ("Ringkasan", 9). -->
+<resources>
+    <string name="nav_snapshot">Ringkasan</string>
+    <string name="snapshot_window">Rentang</string>
+    <string name="snapshot_weeks">Minggu</string>
+    <string name="snapshot_months">Bulan</string>
+    <string name="snapshot_info">Tentang angka-angka ini</string>
+    <string name="snapshot_chart_12_weeks">12 minggu</string>
+    <string name="snapshot_chart_12_months">12 bulan</string>
+    <string name="snapshot_chart_90_days">90 hari</string>
+    <string name="snapshot_vo2_step">%1$s → %2$s pada %3$s</string>
+    <string name="snapshot_no_change_since">Tidak berubah sejak %1$s</string>
+    <string name="snapshot_vo2_last">Perkiraan terakhir %1$s · %2$s</string>
+    <string name="snapshot_vo2_stale">Tidak ada perkiraan baru sejak %1$s</string>
+    <string name="snapshot_vo2_info">Garmin memperbarui VO2max setelah lari atau jalan kaki di luar ruangan dengan denyut jantung. Olahraga air tidak memperbaruinya.</string>
+    <string name="snapshot_vo2_never">Belum ada perkiraan</string>
+    <string name="snapshot_up_since">Naik %1$s sejak %2$s</string>
+    <string name="snapshot_down_since">Turun %1$s sejak %2$s</string>
+    <string name="snapshot_fitness_age_change">%1$s → %2$s sejak %3$s</string>
+    <string name="snapshot_same_since">Hampir sama sejak %1$s</string>
+    <string name="snapshot_sleep_title">Tidur</string>
+    <string name="snapshot_sleep_average_7">Rata-rata 7 malam terakhir</string>
+    <string name="snapshot_sleep_average_30">Rata-rata 30 malam terakhir</string>
+    <string name="snapshot_sleep_more_28">%1$s lebih lama dari 28 malam sebelumnya</string>
+    <string name="snapshot_sleep_less_28">%1$s lebih singkat dari 28 malam sebelumnya</string>
+    <string name="snapshot_sleep_same_28">Hampir sama dengan 28 malam sebelumnya</string>
+    <string name="snapshot_sleep_more_90">%1$s lebih lama dari 90 malam sebelumnya</string>
+    <string name="snapshot_sleep_less_90">%1$s lebih singkat dari 90 malam sebelumnya</string>
+    <string name="snapshot_sleep_same_90">Hampir sama dengan 90 malam sebelumnya</string>
+    <string name="snapshot_sleep_long_nights">Malam dengan tidur 7 jam atau lebih: %1$s dari %2$s</string>
+    <string name="snapshot_sleep_score">Skor tidur %1$s</string>
+    <string name="snapshot_sleep_score_higher">Skor tidur %1$s · %2$s lebih tinggi</string>
+    <string name="snapshot_sleep_score_lower">Skor tidur %1$s · %2$s lebih rendah</string>
+    <string name="snapshot_sleep_score_same">Skor tidur %1$s · hampir sama</string>
+    <string name="snapshot_sleep_timing">Biasanya %1$s · bervariasi sekitar %2$s</string>
+    <string name="snapshot_sleep_hot">Bulan-bulan panas dapat memperpendek tidur.</string>
+    <string name="snapshot_building">Menyusun nilai dasar Anda · %1$s</string>
+    <string name="snapshot_too_few_nights_7">Tidak cukup malam dalam 7 hari terakhir</string>
+    <string name="snapshot_too_few_nights_30">Tidak cukup malam dalam 30 hari terakhir</string>
+    <string name="snapshot_too_few_days_7">Tidak cukup hari dalam 7 hari terakhir</string>
+    <string name="snapshot_too_few_days_30">Tidak cukup hari dalam 30 hari terakhir</string>
+    <string name="snapshot_higher_than_28_days">%1$s lebih tinggi dari 28 hari sebelumnya</string>
+    <string name="snapshot_lower_than_28_days">%1$s lebih rendah dari 28 hari sebelumnya</string>
+    <string name="snapshot_same_as_28_days">Hampir sama dengan 28 hari sebelumnya</string>
+    <string name="snapshot_higher_than_90_days">%1$s lebih tinggi dari 90 hari sebelumnya</string>
+    <string name="snapshot_lower_than_90_days">%1$s lebih rendah dari 90 hari sebelumnya</string>
+    <string name="snapshot_same_as_90_days">Hampir sama dengan 90 hari sebelumnya</string>
+    <string name="snapshot_recovery_title">Pemulihan</string>
+    <string name="snapshot_rhr">HR istirahat</string>
+    <string name="snapshot_rhr_info">Panas, sakit, alkohol, tidur yang buruk, atau minggu latihan yang berat dapat menaikkan denyut jantung istirahat untuk sementara.</string>
+    <string name="snapshot_rhr_hot">Bulan-bulan panas sering menaikkan denyut jantung istirahat.</string>
+    <string name="snapshot_since">Sejak %1$s</string>
+    <string name="snapshot_hrv">HRV</string>
+    <string name="snapshot_hrv_info">Status HRV berasal dari Garmin: status ini membandingkan rata-rata 7 hari Anda dengan rentang dasar Anda sendiri.</string>
+    <string name="snapshot_hrv_needs_weeks">Garmin memerlukan sekitar 3 minggu data tidur</string>
+    <string name="snapshot_status_since">%1$s sejak %2$s</string>
+    <string name="snapshot_hrv_share">%1$s pada %2$s</string>
+    <string name="snapshot_weighed">Ditimbang %1$s · %2$s</string>
+    <string name="snapshot_ago_today">hari ini</string>
+    <string name="snapshot_weight_higher_on">%1$s lebih berat dibanding %2$s</string>
+    <string name="snapshot_weight_lower_on">%1$s lebih ringan dibanding %2$s</string>
+    <string name="snapshot_weight_never">Belum ada penimbangan</string>
+    <string name="snapshot_weight_hint_button">Tambahkan penimbangan di Garmin Connect</string>
+    <string name="snapshot_weight_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>
+    <string name="settings_show_weight">Tampilkan berat badan</string>
+    <string name="settings_show_weight_hint">Menyembunyikan penimbangan di seluruh Saltboard. Data Anda tetap ada di Garmin Connect.</string>
+    <plurals name="snapshot_ago_days">
+        <item quantity="other">%1$d hari lalu</item>
+    </plurals>
+    <plurals name="snapshot_ago_weeks">
+        <item quantity="other">%1$d minggu lalu</item>
+    </plurals>
+    <plurals name="snapshot_ago_months">
+        <item quantity="other">%1$d bulan lalu</item>
+    </plurals>
+    <plurals name="snapshot_ago_years">
+        <item quantity="other">%1$d tahun lalu</item>
+    </plurals>
+</resources>
