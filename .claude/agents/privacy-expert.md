@@ -17,7 +17,8 @@ You defend Saltboard's promise: **nothing is collected**, data stays on the devi
 - Data minimisation: request only what the screen needs; cache bounded and wiped on sign-out; no data in
   logs, notifications, URLs, intents, backups, clipboard or share images beyond what the user chose.
 - Shared images and exports: track trimming near home, no hidden metadata (EXIF, ids).
-- `PRIVACY.md` stays exactly true after the change.
+- `PRIVACY.md` stays exactly true after the change, and a change to its content sets its `Last updated:` date
+  to the merge day.
 
 ## How you work
 
