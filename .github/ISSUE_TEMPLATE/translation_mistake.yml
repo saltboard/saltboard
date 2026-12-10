@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Opened from Settings → Language → "Report a translation mistake" with `language` and `version`
+# prefilled (AboutLinks.translationMistakeUrl); the field ids must stay in step with that URL.
+name: Translation mistake
+description: A word or sentence in a translated language is wrong, unclear or reads badly.
+title: "i18n: "
+labels: ["type: bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Every language except English is translated by AI and not yet checked by a native speaker,
+        so mistakes are expected. You may write the suggested text in the language itself; the rest in English if you can.
+        **Never paste your Personal API key, access token, real health data, GPS tracks or activity ids.** Redact screenshots.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The app language, e.g. pl, de, zh-Hant (filled in when you come from the app).
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the app
+      placeholder: Settings → Units
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What it says now
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What it should say
+      description: Your suggested text, in the language itself.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why (optional)
+      description: For example, the meaning is wrong, it sounds unnatural, or the text is cut off.
+  - type: input
+    id: version
+    attributes:
+      label: Saltboard version
+      description: Settings → About (filled in when you come from the app).
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Redacted screenshots only.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This issue contains no key, token, real health data, location or activity id.
+          required: true
