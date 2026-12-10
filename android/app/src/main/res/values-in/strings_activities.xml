@@ -69,7 +69,7 @@
 
     <string name="act_stat_duration">Durasi</string>
     <string name="act_stat_session_time">Sesi</string>
-    <string name="act_stat_moving_time">Bergerak</string>
+    <string name="act_stat_moving_time">Waktu bergerak</string>
     <string name="act_stat_distance">Jarak</string>
     <string name="act_stat_distance_approx">Jarak (perkiraan)</string>
     <string name="act_stat_avg_pace">Pace rata-rata</string>
