@@ -25,7 +25,7 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 | Priority | `priority: high`, `priority: medium`, `priority: low` | set during triage |
 | Type | `type: bug`, `type: feature`, `type: docs`, `type: chore`, `type: question` | what kind of work |
 | Resolution | `resolution: invalid`, `resolution: duplicate`, `resolution: wontfix`, `resolution: already fixed` | why an issue was closed without a new change |
-| Other | `good first issue`, `help wanted`, `needs owner check`, `idea` | newcomer-friendly; maintainers want help; a build to check on a phone; an idea for later (not scheduled) |
+| Other | `good first issue`, `help wanted`, `needs owner check`, `idea` | newcomer-friendly; maintainers want help; the owner is asked to check something on a phone that no pull request's "Owner check" section covers; an idea for later (not scheduled) |
 
 A closed issue carries no `status:` label: the `issue-status-labels.yml` workflow removes them when the issue is
 closed and sets `status: needs triage` when it is reopened. "Done" is the closed state with reason *completed*.
@@ -35,9 +35,11 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
 ## Pull requests
 
 1. Fork, create a branch from `main`, keep the change focused (one topic per PR).
-2. Fill in the PR template: **Problem → Solution → Diagram (optional, mermaid) → Tests → Screenshots**, and
-   link the issue with `Closes #<issue>` so it closes when the PR is merged.
+2. Fill in the PR template: **Problem → Solution → Diagram (optional, mermaid) → Tests → Screenshots → Owner
+   check (optional)**, and link the issue with `Closes #<issue>` so it closes when the PR is merged.
    UI changes need screenshots (light and dark; synthetic data only).
+   A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section;
+   the owner builds and checks it after merge, and a problem found becomes a new issue that links the PR.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`

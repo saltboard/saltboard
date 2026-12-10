@@ -70,7 +70,7 @@
   description: "Maintainers would welcome a contribution"
 - name: "needs owner check"
   color: "f9d0c4"
-  description: "Owner review queue: look at this in the named build on a phone"
+  description: "The owner checks something on a phone that no pull request's Owner check section covers"
 - name: "idea"
   color: "bfdadc"
   description: "An idea for later; not scheduled (a maintainer moves it to status: accepted)"
