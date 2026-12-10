@@ -234,7 +234,9 @@ class I18nFormatTest {
 
     @Test
     fun indonesianShipsUnderEitherCode() {
-        // The shipped tag is Android's resource code "in"; a phone may report "id" or "in".
+        // The shipped tag is Android's resource code "in". The JVM normalises "in-ID", "id-ID" and
+        // the shipped "in" to "id", so this checks only that both tags match on the JVM; Android,
+        // which reports "in", is covered by the owner's phone check (PR #71).
         for (tag in listOf("id-ID", "in-ID")) {
             val phone = Locale.forLanguageTag(tag)
             assertTrue(tag, AppLocale.matches(phone, "in"))

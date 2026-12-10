@@ -99,12 +99,12 @@
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
     <string name="act_whole_session">Keseluruhan</string>
-    <string name="act_whole_run">Keseluruhan</string>
-    <string name="act_whole_walk">Keseluruhan</string>
-    <string name="act_whole_hike">Keseluruhan</string>
-    <string name="act_whole_ride">Keseluruhan</string>
-    <string name="act_whole_swim">Keseluruhan</string>
-    <string name="act_whole_activity">Keseluruhan</string>
+    <string name="act_whole_run">Seluruh lari</string>
+    <string name="act_whole_walk">Seluruh jalan kaki</string>
+    <string name="act_whole_hike">Seluruh hiking</string>
+    <string name="act_whole_ride">Seluruh sesi sepeda</string>
+    <string name="act_whole_swim">Seluruh renang</string>
+    <string name="act_whole_activity">Seluruh aktivitas</string>
     <plurals name="act_count_runs">
         <item quantity="other">%1$d putaran</item>
     </plurals>
