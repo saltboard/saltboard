@@ -15,14 +15,16 @@ gh pr list --label "autorelease: pending" --json number,title,url
 gh pr view <n> --json body,files
 gh run list --workflow nightly.yml --branch main --limit 3
 gh run list --workflow canary.yml --branch main --limit 3
-gh issue list --label "type: bug" --state open --json number,title,body
+gh issue list --label "type: bug" --state open --limit 200 --json number,title,body
 ```
 
 - The latest nightly built from `main` is green (it runs only on nights when `main` changed; "Run workflow"
   builds one now), the canary of the release PR's base commit is green, and the owner has used a nightly or
-  canary on a phone. Open bugs reported from the owner check of a change in this release (issues that link a
-  PR of this release whose "Owner check" section they came from) are listed for the owner, who decides
-  whether they block the release. Build channels: `docs/glossary.md`.
+  canary on a phone. Build channels: `docs/glossary.md`.
+- Open bugs that link a PR of this release (for example a problem found in its Owner check) are listed for the
+  owner, who decides whether they block the release.
+- The PRs of this release whose "Owner check" section still has unticked boxes (`- [ ]`; read each body with
+  `gh pr view <n> --json body`) are listed for the owner with those boxes; the owner decides.
 - No open `priority: high` bug that this release should include.
 - Run `security-audit` in **repo mode** unless `audits/security/` has a report dated after the last stable
   release, and `licence-audit` in **whole-app mode** unless `audits/licences/` has a report dated after the
