@@ -32,6 +32,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -82,6 +83,14 @@ class MetricDetailViewModelTest {
 
         /** The fitness-age call with this 1-based number fails with a 429. */
         var rateLimitedCall: Int? = null
+
+        /** Weigh-in search blocks wait for this gate (the Weight hero's backwards search). */
+        var blockGate: CompletableDeferred<Unit>? = null
+
+        override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+            blockGate?.await()
+            return fake.weighInBlock(block, refresh)
+        }
 
         private fun <T> day(value: T): T {
             dayCalls++
@@ -578,6 +587,28 @@ class MetricDetailViewModelTest {
             today,
         )
         assertEquals(snapshot.latest, WeighIn(hero.date, hero.weight))
+    }
+
+    @Test
+    fun theWeighInSearchNeverHoldsUpTheWeightHistory() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2024-05-01",
+                date = ms("2024-05-01T07:00:00Z"),
+                weight = 82_000.0,
+            ),
+        )
+        repo.blockGate = CompletableDeferred()
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        // The chart, its empty state and the refresh indicator are done; only the hero waits.
+        assertFalse(vm.state.value.historyLoading)
+        assertNull(MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today))
+        repo.blockGate!!.complete(Unit)
+        advanceUntilIdle()
+        val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2024-05-01"), hero.date)
     }
 
     @Test
