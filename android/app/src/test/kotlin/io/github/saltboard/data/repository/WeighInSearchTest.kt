@@ -4,6 +4,7 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.testing.FakeGarminRepository
@@ -14,7 +15,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [WeighInSearch]: aligned blocks, newest first, bounded, stops at the first hit or failure. */
+/**
+ * [WeighInSearch]: aligned blocks, newest first, covering five full years in at most six, stopping
+ * at the first hit or failure.
+ */
 class WeighInSearchTest {
     private val today = LocalDate.parse("2026-12-05")
 
@@ -37,14 +41,17 @@ class WeighInSearchTest {
         }
     }
 
+    private val cover = WeighInSearch.lookBackStart(today)
+
     @Test
     fun blocksAreAlignedNewestFirstAndBounded() {
         val end = WeighInSearch.endBefore(today.minusDays(119))
         // The day before the 28-day bucket that holds the first loaded day.
         assertEquals(0L, end.plusDays(1).toEpochDay() % 28)
         assertTrue(!end.isAfter(today.minusDays(119)))
-        val blocks = WeighInSearch.blocks(end)
-        assertEquals(WeighInSearch.MAX_BLOCKS, blocks.size)
+        val blocks = WeighInSearch.blocks(end, cover)
+        assertTrue(blocks.size <= WeighInSearch.MAX_BLOCKS)
+        assertTrue(!blocks.last().start.isAfter(cover))
         assertEquals(end, blocks.first().endInclusive)
         blocks.forEach { block ->
             assertEquals(0L, block.start.toEpochDay() % WeighInSearch.BLOCK_DAYS)
@@ -55,20 +62,37 @@ class WeighInSearchTest {
             assertEquals(newer.start.minusDays(1), older.endInclusive)
         }
         // Older blocks keep their keys when the end moves on by a bucket.
-        val later = WeighInSearch.blocks(end.plusDays(28))
+        val later = WeighInSearch.blocks(end.plusDays(28), cover)
         assertEquals(blocks.drop(1).take(3), later.drop(1).take(3))
+    }
+
+    @Test
+    fun theSearchCoversFiveFullYearsWithAtMostSixRequestsOnEveryDay() {
+        // "No weigh-ins in the last 5 years" must be true whatever today is: every day of eight
+        // years, for both windows.
+        var day = LocalDate.parse("2020-01-01")
+        while (day.isBefore(LocalDate.parse("2028-01-01"))) {
+            for (window in SnapshotWindow.entries) {
+                val end = SnapshotRequests.weighInSearchEnd(window, day)
+                val blocks = WeighInSearch.blocks(end, WeighInSearch.lookBackStart(day))
+                val oldest = blocks.last().start
+                assertTrue("$window $day: $oldest", !oldest.isAfter(day.minusYears(5)))
+                assertTrue("$window $day: ${blocks.size}", blocks.size <= 6)
+            }
+            day = day.plusDays(1)
+        }
     }
 
     @Test
     fun stopsAtTheFirstBlockWithAWeighInAndTakesItsNewest() = runBlocking {
         val repo = CountingRepo()
         val end = WeighInSearch.endBefore(today.minusDays(119))
-        val third = WeighInSearch.blocks(end)[2]
+        val third = WeighInSearch.blocks(end, cover)[2]
         val older = weighIn(third.start.plusDays(10), 82.0)
         val newest = weighIn(third.start.plusDays(200), 81.0)
         // One even older, in the fourth block: never asked for.
         repo.fake.weights = listOf(weighIn(third.start.minusDays(30), 83.0), older, newest)
-        val result = WeighInSearch(repo).latestUpTo(end)
+        val result = WeighInSearch(repo).latestUpTo(end, cover)
         assertEquals(WeighInLookup.Found(newest), result)
         assertEquals(3, repo.blocks.size)
     }
@@ -78,18 +102,18 @@ class WeighInSearchTest {
         val repo = CountingRepo()
         repo.rateLimitedCall = 2
         repo.fake.weights = listOf(weighIn(LocalDate.parse("2020-06-01"), 80.0))
-        val result = WeighInSearch(repo).latestUpTo(WeighInSearch.endBefore(today))
+        val result = WeighInSearch(repo).latestUpTo(WeighInSearch.endBefore(today), cover)
         assertTrue(result is WeighInLookup.Failed)
         assertTrue((result as WeighInLookup.Failed).error is GarminException.RateLimited)
         assertEquals(2, repo.blocks.size)
     }
 
     @Test
-    fun noneSinceTheOldestSearchedBlock() = runBlocking {
+    fun noneInTheLookBack() = runBlocking {
         val repo = CountingRepo()
         val end = WeighInSearch.endBefore(today)
-        val result = WeighInSearch(repo).latestUpTo(end)
-        assertEquals(WeighInLookup.NoneSince(WeighInSearch.blocks(end).last().start), result)
-        assertEquals(WeighInSearch.MAX_BLOCKS, repo.blocks.size)
+        val result = WeighInSearch(repo).latestUpTo(end, cover)
+        assertEquals(WeighInLookup.None, result)
+        assertEquals(WeighInSearch.blocks(end, cover), repo.blocks)
     }
 }

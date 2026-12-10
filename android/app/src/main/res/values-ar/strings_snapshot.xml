@@ -71,6 +71,7 @@
         <item quantity="other">لا توجد أوزان في آخر %1$d سنة</item>
     </plurals>
     <string name="snapshot_weight_failed">تعذّر تحميل الأوزان</string>
+    <string name="snapshot_weight_loading">جارٍ تحميل الوزن</string>
     <string name="snapshot_weight_hint_button">أضف وزنًا في Garmin Connect</string>
     <string name="snapshot_weight_hint_text">في Garmin Connect: إحصاءات الصحة › الوزن.</string>
     <string name="settings_show_weight">إظهار الوزن</string>

@@ -378,10 +378,9 @@ class SnapshotAggregationTest {
         val noFatCard = weight(SnapshotWindow.WEEKS, WeightHistory(listOf(noFat), null))
         assertNull(noFatCard.bodyFatPercent)
         // No weigh-in in the search's bounded look-back: "No weigh-ins in the last 5 years".
-        val since = d("2021-12-01")
         val never = SnapshotAggregation.weight(
             SnapshotWindow.WEEKS,
-            SnapshotWeight(nothing, WeighInLookup.NoneSince(since)),
+            SnapshotWeight(nothing, WeighInLookup.None),
             today,
         )
         assertEquals(WeightState.None, never.state)

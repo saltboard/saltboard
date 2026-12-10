@@ -130,6 +130,7 @@ class RepositoryPrefetchTargetTest {
             repo.weightHistory(SnapshotRequests.firstPaint(window, today))
             WeighInSearch(repo).latestUpTo(
                 SnapshotRequests.weighInSearchEnd(window, today),
+                coverFrom = WeighInSearch.lookBackStart(today),
                 notBefore = oldest,
             )
         }

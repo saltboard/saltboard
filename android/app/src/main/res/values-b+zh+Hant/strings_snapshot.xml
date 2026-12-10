@@ -66,6 +66,7 @@
         <item quantity="other">過去 %1$d 年內沒有體重紀錄</item>
     </plurals>
     <string name="snapshot_weight_failed">無法載入體重紀錄</string>
+    <string name="snapshot_weight_loading">正在載入體重</string>
     <string name="snapshot_weight_hint_button">在 Garmin Connect 中新增體重</string>
     <string name="snapshot_weight_hint_text">在 Garmin Connect 中：健康統計 › 體重。</string>
     <string name="settings_show_weight">顯示體重</string>

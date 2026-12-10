@@ -144,7 +144,8 @@ class SnapshotRepository(
         if (LatestWeighIn.of(loaded, day) != null) return SnapshotWeight(history)
         val end = SnapshotRequests.weighInSearchEnd(window, day)
         // Settled blocks: never refetched, also on a pull-to-refresh (latestUpTo).
-        return SnapshotWeight(history, WeighInSearch(repository).latestUpTo(end))
+        val coverFrom = WeighInSearch.lookBackStart(day)
+        return SnapshotWeight(history, WeighInSearch(repository).latestUpTo(end, coverFrom))
     }
 
     /** [weight] answered only from the cache (stale included); null when a call is not cached. */

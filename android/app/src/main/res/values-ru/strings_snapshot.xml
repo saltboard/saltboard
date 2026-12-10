@@ -63,12 +63,13 @@
     <string name="snapshot_weight_higher_on">На %1$s больше, чем %2$s</string>
     <string name="snapshot_weight_lower_on">На %1$s меньше, чем %2$s</string>
     <plurals name="snapshot_weight_none_years">
-        <item quantity="one">Нет взвешиваний за последний %1$d год</item>
-        <item quantity="few">Нет взвешиваний за последние %1$d года</item>
-        <item quantity="many">Нет взвешиваний за последние %1$d лет</item>
-        <item quantity="other">Нет взвешиваний за последние %1$d года</item>
+        <item quantity="one">Нет взвешиваний уже %1$d год</item>
+        <item quantity="few">Нет взвешиваний уже %1$d года</item>
+        <item quantity="many">Нет взвешиваний уже %1$d лет</item>
+        <item quantity="other">Нет взвешиваний уже %1$d года</item>
     </plurals>
     <string name="snapshot_weight_failed">Не удалось загрузить взвешивания</string>
+    <string name="snapshot_weight_loading">Загрузка веса</string>
     <string name="snapshot_weight_hint_button">Добавить взвешивание в Garmin Connect</string>
     <string name="snapshot_weight_hint_text">В Garmin Connect: Статистика здоровья › Вес.</string>
     <string name="settings_show_weight">Показывать вес</string>

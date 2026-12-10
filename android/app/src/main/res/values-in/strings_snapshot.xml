@@ -68,6 +68,7 @@
         <item quantity="other">Tidak ada penimbangan dalam %1$d tahun terakhir</item>
     </plurals>
     <string name="snapshot_weight_failed">Tidak dapat memuat penimbangan</string>
+    <string name="snapshot_weight_loading">Memuat berat badan</string>
     <string name="snapshot_weight_hint_button">Tambahkan penimbangan di Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>
     <string name="settings_show_weight">Tampilkan berat badan</string>

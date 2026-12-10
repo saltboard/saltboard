@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -943,13 +944,17 @@ private fun weightLines(
 /**
  * The Weight card while nothing is cached: the out-of-date layout (hero, date line, body fat,
  * hint), the tallest the card has without a chart, so the real card never pushes the list down
- * by more than its chart.
+ * by more than its chart. One TalkBack node, "Loading weight" (ux-empty-states.md, Skeleton).
  */
 @Composable
 internal fun WeightCardSkeleton() {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     val shape = MaterialTheme.shapes.extraSmall
-    SnapshotCard(stringResource(R.string.today_weight_title)) {
+    val loading = stringResource(R.string.snapshot_weight_loading)
+    SnapshotCard(
+        stringResource(R.string.today_weight_title),
+        Modifier.clearAndSetSemantics { contentDescription = loading },
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()

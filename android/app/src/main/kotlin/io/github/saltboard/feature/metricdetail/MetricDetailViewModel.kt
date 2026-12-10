@@ -324,13 +324,14 @@ class MetricDetailViewModel(
         if (end == null || !needsWeighInSearch(end, refresh)) return
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            when (val found = WeighInSearch(repository).latestUpTo(end)) {
+            val coverFrom = WeighInSearch.lookBackStart(_state.value.date)
+            when (val found = WeighInSearch(repository).latestUpTo(end, coverFrom)) {
                 is WeighInLookup.Found -> {
                     searchedEnds += end
                     _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
                 }
 
-                is WeighInLookup.NoneSince -> searchedEnds += end
+                WeighInLookup.None -> searchedEnds += end
 
                 is WeighInLookup.Failed -> Unit
             }

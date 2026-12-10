@@ -160,6 +160,7 @@ class RepositoryPrefetchTarget(
                 if (LatestWeighIn.of(repository.weightHistory(span), day) == null) {
                     val found = WeighInSearch(repository).latestUpTo(
                         SnapshotRequests.weighInSearchEnd(window, day),
+                        coverFrom = WeighInSearch.lookBackStart(day),
                         notBefore = day.minusYears(rules.historyYears),
                     )
                     if (found is WeighInLookup.Failed) throw found.error
