@@ -98,9 +98,8 @@ class AboutLinksTest {
     }
 
     /** The decoded query parameters of [uri]. */
-    private fun query(uri: URI): Map<String, String> =
-        uri.rawQuery.split('&').associate { pair ->
-            val (key, value) = pair.split('=', limit = 2)
-            key to URLDecoder.decode(value, "UTF-8")
-        }
+    private fun query(uri: URI): Map<String, String> = uri.rawQuery.split('&').associate { pair ->
+        val (key, value) = pair.split('=', limit = 2)
+        key to URLDecoder.decode(value, "UTF-8")
+    }
 }
