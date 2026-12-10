@@ -26,15 +26,15 @@ object AboutLinks {
     /** Maintainer email shown in Settings > About and opened in the user's email app. */
     const val CONTACT_EMAIL = "krukowski.bartlomiej@gmail.com"
 
-    /** The repository's new-issue page; [translationMistakeUrl] adds the issue form and its fields. */
+    /** The new-issue page; [translationMistakeUrl] adds the issue form and its fields. */
     const val NEW_ISSUE_URL = "https://github.com/saltboard/saltboard/issues/new"
 
-    /** The issue form for a wrong translation (`.github/ISSUE_TEMPLATE/translation_mistake.yml`). */
+    /** Issue form for a wrong translation (`.github/ISSUE_TEMPLATE/translation_mistake.yml`). */
     const val TRANSLATION_MISTAKE_TEMPLATE = "translation_mistake.yml"
 
     /**
-     * Target of Settings → Language → "Report a translation mistake": the translation-mistake issue
-     * form with its `language` and `version` fields prefilled.
+     * Target of Settings → Language → "Report a translation mistake": the translation-mistake
+     * issue form with its `language` and `version` fields prefilled.
      *
      * Only the shipped [languageTag] (`pl`, `zh-Hant`, one of [AppLocale.SHIPPED]) goes into the
      * URL, never the phone's full locale, whose region and extensions would tell GitHub the
