@@ -16,13 +16,13 @@
     <string name="metric_title_hrv">HRV</string>
     <string name="metric_title_spo2">Oksigen darah (SpO2)</string>
 
-    <string name="metric_no_data_day">Tidak ada data untuk hari ini</string>
+    <string name="metric_no_data_day">Tidak ada data untuk hari tersebut</string>
     <string name="metric_gap_not_synced">Belum disinkronkan</string>
-    <string name="metric_gap_no_reading_day">Tidak ada pembacaan untuk hari ini</string>
-    <string name="metric_gap_no_reading_night">Tidak ada pembacaan untuk malam ini</string>
+    <string name="metric_gap_no_reading_day">Tidak ada pembacaan untuk hari tersebut</string>
+    <string name="metric_gap_no_reading_night">Tidak ada pembacaan untuk malam tersebut</string>
     <string name="metric_gap_offline">Offline</string>
 
-    <string name="metric_empty_range_days">Tidak ada pembacaan %1$s dalam %2$d hari ini</string>
+    <string name="metric_empty_range_days">Tidak ada pembacaan %1$s dalam %2$d hari tersebut</string>
     <string name="metric_empty_range_hint">Pilih rentang yang lebih panjang untuk melihat lebih jauh ke belakang.</string>
     <string name="metric_empty_range_year">Tidak ada data dalam setahun terakhir</string>
     <string name="metric_empty_range_all">Tidak ada data dalam 3 tahun terakhir</string>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. Ring texts must stay short (RingTextLayout). -->
+<resources>
+    <string name="chart_goal">Target</string>
+
+    <string name="today_go_to_today_long">Ke hari ini</string>
+
+    <string name="today_part_failed">Tidak dapat memuat %1$s</string>
+    <string name="today_loading">Memuat hari ini</string>
+    <string name="today_loading_day">Memuat hari tersebut</string>
+    <string name="today_disclaimer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, bicarakan dengan dokter.</string>
+
+    <string name="today_ring_steps">Langkah</string>
+    <string name="today_ring_body_battery">Body Battery</string>
+    <string name="today_ring_intensity">Intensitas</string>
+    <string name="today_ring_of_goal">dari %1$s</string>
+    <string name="today_steps_syncing">Langkah masih disinkronkan</string>
+    <string name="today_ring_bb_now">sekarang</string>
+    <string name="today_ring_a11y_no_goal">%1$s %2$s</string>
+    <string name="today_hero_distance">Jarak</string>
+    <string name="today_ring_unit_steps">langkah</string>
+    <string name="today_ring_unit_min">mnt</string>
+    <string name="today_ring_bb_end_of_day">akhir hari</string>
+    <string name="today_ring_bb_end_of_day_spoken">akhir hari</string>
+    <string name="today_ring_intensity_sub_week">minggu ini · dari %1$s</string>
+    <string name="today_ring_intensity_sub_day">hari ini · dari %1$s</string>
+    <string name="today_ring_bb_high_low">tinggi %1$s · rendah %2$s</string>
+    <string name="today_ring_a11y_steps">Langkah, %1$s dari %2$s</string>
+    <string name="today_ring_a11y_steps_met">Langkah, %1$s dari %2$s, target tercapai</string>
+    <string name="today_ring_a11y_intensity_week">Menit intensitas minggu ini, %1$s dari %2$s</string>
+    <string name="today_ring_a11y_intensity_day">Menit intensitas hari ini, %1$s dari %2$s</string>
+    <string name="today_ring_a11y_met">%1$s, target tercapai</string>
+    <string name="today_ring_a11y_bb">Body Battery, %1$s %2$s</string>
+
+    <string name="hint_not_synced_title">Belum disinkronkan</string>
+    <string name="hint_not_synced_body">Pakai jam tangan Anda — setelah tersinkron dengan Garmin Connect, data Anda muncul di sini.</string>
+    <string name="hint_not_synced_caption">Lalu tarik ke bawah untuk memuat ulang.</string>
+    <string name="hint_welcome_title">Ombak sedang bagus! Ombak pertama Anda segera tiba</string>
+    <string name="hint_welcome_body">Pakai jam tangan Anda dan sinkronkan dengan Garmin Connect. Langkah, tidur, dan Body Battery muncul di sini setelah sinkronisasi pertama.</string>
+    <string name="hint_recent_day_title">Belum ada data dari jam tangan Anda</string>
+    <string name="hint_recent_day_body">Jika Anda memakainya pada %1$s, sinkronkan dengan Garmin Connect, lalu tarik ke bawah untuk memuat ulang.</string>
+    <string name="hint_old_day_title">Tidak ada data jam tangan untuk hari tersebut</string>
+    <string name="hint_old_day_body">Jam tangan Anda tidak mengirim apa pun untuk %1$s. Hari libur dari air?</string>
+    <string name="hint_offline_title">Anda sedang offline</string>
+    <string name="hint_offline_body_today">Angka hari ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
+    <string name="hint_offline_body_day">Angka hari tersebut dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
+    <string name="hint_offline_body_week">Angka minggu ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
+    <string name="hint_offline_body_month">Angka bulan ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
+    <string name="hint_failed_title">Tidak dapat menghubungi Garmin</string>
+    <string name="hint_failed_body">Garmin tidak menjawab. Data Anda aman di sana — coba lagi sebentar lagi.</string>
+    <string name="hint_rate_limited_title">Garmin perlu jeda</string>
+    <string name="hint_rate_limited_body">Terlalu banyak permintaan untuk saat ini. Saltboard mencoba lagi pukul %1$s.</string>
+    <string name="hint_rate_limited_body_soon">Terlalu banyak permintaan untuk saat ini. Saltboard segera mencoba lagi.</string>
+    <string name="hint_sleep_title">Tidur</string>
+
+    <string name="reason_not_synced">Belum sinkron</string>
+    <string name="reason_no_reading">Tanpa data</string>
+    <string name="reason_offline">Offline</string>
+    <string name="reason_not_loaded">Tidak dimuat</string>
+    <string name="ring_reason_not_synced">belum sinkron</string>
+    <string name="ring_reason_no_reading">tanpa data</string>
+    <string name="ring_reason_offline">offline</string>
+    <string name="ring_reason_not_loaded">tidak dimuat</string>
+    <string name="reason_a11y_not_synced">belum disinkronkan</string>
+    <string name="reason_a11y_no_reading">tidak ada pembacaan untuk hari tersebut</string>
+    <string name="reason_a11y_offline">offline</string>
+    <string name="reason_a11y_not_loaded">tidak dimuat</string>
+    <string name="reason_sentence_not_synced">Belum disinkronkan.</string>
+    <string name="reason_sentence_no_reading">Tidak ada pembacaan untuk hari tersebut.</string>
+    <string name="today_a11y_value_missing">%1$s, %2$s</string>
+    <string name="today_a11y_with_reason">%1$s. %2$s</string>
+    <string name="today_calories_caption_after_sync">Aktif dan istirahat muncul setelah sinkronisasi</string>
+    <string name="today_calories_caption_resting_only">Hanya istirahat: perkiraan Garmin</string>
+    <string name="today_sleep_none_last_night">Tidak ada tidur yang direkam tadi malam</string>
+    <string name="today_sleep_none_night">Tidak ada tidur yang direkam untuk malam tersebut</string>
+    <string name="today_activities_none_yet">Belum ada aktivitas. Saatnya mengejar ombak?</string>
+    <string name="today_updated_announcement">Hari ini diperbarui.</string>
+
+    <string name="today_calories_so_far">Kalori sejauh ini</string>
+    <string name="today_calories">Kalori</string>
+    <string name="today_calories_active">aktif</string>
+    <string name="today_calories_resting">istirahat</string>
+    <string name="today_calories_a11y">%1$s, %2$s kilokalori: %3$s aktif, %4$s istirahat</string>
+    <string name="today_calories_a11y_total">%1$s, %2$s kilokalori</string>
+    <string name="today_distance_a11y">Jarak, %1$s</string>
+
+    <string name="today_sleep_title">Tidur</string>
+    <string name="today_sleep_score">Skor</string>
+    <string name="today_sleep_no_score">Skor tidak direkam oleh perangkat ini</string>
+    <string name="today_sleep_excellent">Sangat baik</string>
+    <string name="today_sleep_good">Baik</string>
+    <string name="today_sleep_fair">Cukup</string>
+    <string name="today_sleep_poor">Buruk</string>
+    <string name="today_sleep_stage_deep">Dalam</string>
+    <string name="today_sleep_stage_light">Ringan</string>
+    <string name="today_sleep_stage_rem">REM</string>
+    <string name="today_sleep_stage_awake">Terjaga</string>
+    <string name="today_sleep_score_qualifier">Skor · %1$s</string>
+    <string name="today_sleep_bed_wake">%1$s – %2$s</string>
+    <string name="today_sleep_need_met">Kebutuhan tidur Garmin %1$s · terpenuhi</string>
+    <string name="today_sleep_need_short">Kebutuhan tidur Garmin %1$s · kurang %2$s</string>
+    <string name="today_sleep_tonight">Malam ini: kebutuhan tidur Garmin %1$s</string>
+    <string name="today_sleep_tonight_bedtime">Malam ini: kebutuhan tidur Garmin %1$s · tidur %2$s</string>
+    <string name="today_sleep_not_synced">Tidur tadi malam belum ada di Garmin. Buka Garmin Connect untuk menyinkronkan jam tangan Anda, lalu tarik untuk memuat ulang.</string>
+    <string name="today_sleep_card_a11y">Tidur, %1$s</string>
+
+    <string name="today_stress_rest">Istirahat</string>
+    <string name="today_stress_low">Rendah</string>
+    <string name="today_stress_medium">Sedang</string>
+    <string name="today_stress_high">Tinggi</string>
+    <string name="today_spo2">Rata-rata SpO2</string>
+
+    <string name="today_vitals_rhr">HR istirahat</string>
+    <string name="today_vitals_hrv">HRV</string>
+    <string name="today_vitals_stress">Stres</string>
+    <string name="today_unit_avg">rata-rata</string>
+    <string name="today_vitals_below_usual">%1$s di bawah biasanya</string>
+    <string name="today_vitals_above_usual">%1$s di atas biasanya</string>
+    <string name="today_vitals_about_usual">seperti biasanya</string>
+    <string name="today_vitals_trend_usual">biasa</string>
+    <string name="today_vitals_trend_above">di atas biasanya</string>
+    <string name="today_vitals_trend_below">di bawah biasanya</string>
+
+    <string name="today_bb_stress_title">Body Battery &amp; stres</string>
+    <string name="today_bb_charged">Terisi</string>
+    <string name="today_bb_drained">Terkuras</string>
+    <string name="today_bb_high_low">Tertinggi / terendah</string>
+    <string name="today_stress_line">Stres: istirahat %1$s%% · rendah %2$s%% · sedang %3$s%% · tinggi %4$s%%</string>
+    <string name="today_more_vitals_title">Tanda vital lainnya</string>
+    <string name="today_spo2_lowest">terendah %1$s%%</string>
+
+    <string name="today_hr_title">Denyut jantung</string>
+    <string name="today_hr_min">Min.</string>
+    <string name="today_hr_max">Maks.</string>
+    <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s denyut per menit</string>
+
+    <string name="today_activities_title">Aktivitas</string>
+    <string name="today_activities_newest_first">Terbaru lebih dulu</string>
+    <string name="today_latest_activity">Aktivitas terakhir</string>
+    <string name="today_weight_title">Berat badan</string>
+    <string name="today_weight_body_fat">Lemak tubuh %1$s%%</string>
+    <string name="today_weight_bmi">BMI %1$s</string>
+    <string name="today_weight_latest_at">Penimbangan terakhir pukul %1$s</string>
+
+    <string name="today_insight_r1">Denyut jantung istirahat Anda naik dan HRV di bawah biasanya. Tubuh Anda mungkin sedang terbebani, jadi pertimbangkan hari yang ringan.</string>
+    <string name="today_insight_r2">Denyut jantung istirahat Anda lebih tinggi dari biasanya selama beberapa hari. Kurang istirahat, panas, atau minggu yang sibuk bisa berpengaruh.</string>
+    <string name="today_insight_r3">Anda tidur kurang dari 6 jam. Tidur lebih awal malam ini dapat membantu pemulihan.</string>
+    <string name="today_insight_r4">Beberapa malam dengan tidur singkat minggu ini. Sebagian besar orang dewasa paling baik tidur 7 jam atau lebih.</string>
+    <string name="today_insight_r5">Anda sudah mencapai 150 menit intensitas minggu ini. Kerja bagus 🤙</string>
+    <string name="today_insight_r6">%1$d menit intensitas lagi untuk mencapai 150 minggu ini.</string>
+    <string name="today_insight_r7">Sinyal pemulihan Anda terlihat stabil dibandingkan biasanya.</string>
+    <string name="today_insight_r8">Panas musim panas Dubai menaikkan denyut jantung dan beban upaya. Sesi pagi-pagi sekali atau sore hari lebih ringan. Minum yang cukup.</string>
+    <string name="today_insight_r10">Tingkat stres Anda lebih tinggi dari biasanya. Jalan kaki atau waktu tenang mungkin membantu.</string>
+</resources>

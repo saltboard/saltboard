@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
+     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+     (%1$s, %2$d…) exactly as in values/. The trends_ref_* words fill trends_change_* ("Lebih tinggi dari
+     minggu lalu", "… dari biasanya", "… dari sebelumnya"). -->
+<resources>
+    <string name="trends_hint_week_not_synced_title">Belum ada yang tersinkron minggu ini</string>
+    <string name="trends_hint_month_not_synced_title">Belum ada yang tersinkron bulan ini</string>
+    <string name="trends_hint_week_not_synced_body">Pakai jam tangan Anda — setelah tersinkron dengan Garmin Connect, data minggu Anda muncul di sini.</string>
+    <string name="trends_hint_month_not_synced_body">Pakai jam tangan Anda — setelah tersinkron dengan Garmin Connect, data bulan Anda muncul di sini.</string>
+    <string name="trends_hint_week_no_data_title">Tidak ada data jam tangan minggu ini</string>
+    <string name="trends_hint_month_no_data_title">Tidak ada data jam tangan bulan ini</string>
+    <string name="trends_hint_no_data_body">Jam tangan Anda tidak mengirim apa pun untuk %1$s.</string>
+    <string name="trends_go_to_this_week">Ke minggu ini</string>
+    <string name="trends_go_to_this_month">Ke bulan ini</string>
+    <string name="trends_no_days_yet">belum ada hari</string>
+    <string name="trends_activities_count_title">Aktivitas</string>
+    <string name="trends_this_week_lower">minggu ini</string>
+    <string name="trends_this_month_lower">bulan ini</string>
+    <string name="trends_today_so_far_steps">Hari ini sejauh ini: %1$s langkah. Hari-hari berikutnya terisi seiring waktu.</string>
+    <string name="trends_sleep_per_night_none_yet">per malam · belum ada malam yang tersinkron</string>
+    <string name="trends_sleep_per_night_none">per malam · tidak ada malam yang direkam</string>
+    <string name="trends_no_readings_week">tidak ada pembacaan minggu ini</string>
+    <string name="trends_no_readings_month">tidak ada pembacaan bulan ini</string>
+    <string name="trends_steps_zero_tooltip">%1$s · %2$s</string>
+    <string name="trends_label_with_coverage">%1$s · %2$s</string>
+    <plurals name="trends_coverage_days">
+        <item quantity="other">%1$d dari %2$d hari</item>
+    </plurals>
+    <plurals name="trends_coverage_nights">
+        <item quantity="other">%1$d dari %2$d malam</item>
+    </plurals>
+    <string name="trends_partial">Sebagian data tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.</string>
+    <string name="trends_footer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, bicarakan dengan dokter.</string>
+    <string name="trends_recovery_title">Pemulihan</string>
+
+    <string name="trends_ref_last_week">minggu lalu</string>
+    <string name="trends_ref_last_month">bulan lalu</string>
+    <string name="trends_ref_usual">biasanya</string>
+    <string name="trends_ref_before">sebelumnya</string>
+    <string name="trends_change_higher">Lebih tinggi dari %1$s</string>
+    <string name="trends_change_lower">Lebih rendah dari %1$s</string>
+    <string name="trends_change_same">Hampir sama dengan %1$s</string>
+    <string name="trends_change_higher_on">Lebih tinggi dibanding %1$s</string>
+    <string name="trends_change_lower_on">Lebih rendah dibanding %1$s</string>
+    <string name="trends_change_same_on">Hampir sama dengan %1$s</string>
+    <string name="trends_usual_28d">Nilai biasa Anda (28 hari)</string>
+
+    <string name="trends_totals_title">Total</string>
+    <string name="trends_steps_per_day">Langkah / hari</string>
+    <string name="trends_active_kcal_per_day">kkal aktif / hari</string>
+    <string name="trends_activity_time">Waktu aktivitas</string>
+    <string name="trends_intensity_per_week">Intensitas / minggu</string>
+    <string name="trends_total_value">Total %1$s</string>
+    <string name="trends_per_day_value">%1$s per hari</string>
+    <string name="trends_of_goal">Target %1$s</string>
+    <plurals name="trends_activity_count">
+        <item quantity="other">%1$d aktivitas</item>
+    </plurals>
+
+    <string name="trends_average">Rata-rata</string>
+    <string name="trends_daily_average">Rata-rata harian</string>
+    <string name="trends_latest">Terbaru</string>
+    <string name="trends_period_average">Rata-rata periode</string>
+    <string name="trends_goal">Target</string>
+    <string name="trends_days_at_goal">%1$d dari %2$d hari mencapai target</string>
+
+    <string name="trends_calendar_title">Kalender</string>
+    <string name="trends_calendar_legend">Hari yang lebih gelap memiliki lebih banyak langkah. Titik menandai hari dengan aktivitas.</string>
+    <string name="trends_calendar_desc">Kalender bulan ini. %1$d dari %2$d hari mencapai target langkah, %3$d hari dengan aktivitas.</string>
+
+    <string name="trends_sleep_title">Tidur</string>
+    <string name="trends_avg_per_night">Rata-rata per malam</string>
+    <string name="trends_avg_sleep_score">Skor rata-rata</string>
+    <string name="trends_sleep_7h">%1$s j</string>
+    <string name="trends_sleep_legend">Batang lebih gelap untuk skor tidur yang lebih tinggi. Garis menandai 7 jam.</string>
+    <plurals name="trends_short_nights">
+        <item quantity="other">%1$d dari %2$d malam kurang dari 7 jam</item>
+    </plurals>
+
+    <string name="trends_hrv_title">HRV (malam hari)</string>
+    <string name="trends_hrv_weekly_avg">Rata-rata 7 hari</string>
+    <string name="trends_hrv_nightly_mean">Rata-rata nilai per malam</string>
+    <string name="trends_hrv_band_legend">Pita berarsir adalah rentang seimbang Anda dari Garmin.</string>
+
+    <string name="trends_bb_avg_high">Rata-rata tertinggi harian</string>
+    <string name="trends_bb_avg_low">Rata-rata terendah harian</string>
+    <string name="trends_bb_high_desc">Tertinggi harian Body Battery</string>
+
+    <string name="trends_stress_rest">Istirahat</string>
+    <string name="trends_stress_low">Rendah</string>
+    <string name="trends_stress_medium">Sedang</string>
+    <string name="trends_stress_high">Tinggi</string>
+
+    <string name="trends_activities_title">Aktivitas menurut jenis</string>
+    <string name="trends_group_run">Lari</string>
+    <string name="trends_group_bike">Bersepeda</string>
+    <string name="trends_group_swim">Renang</string>
+    <string name="trends_group_water">Olahraga air</string>
+    <string name="trends_group_walk">Jalan kaki dan hiking</string>
+    <string name="trends_group_strength">Kekuatan dan kardio</string>
+    <string name="trends_group_other">Lainnya</string>
+
+    <string name="trends_weight_title">Berat badan</string>
+    <string name="trends_body_fat">Lemak tubuh</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="other">%1$d penimbangan</item>
+    </plurals>
+
+    <string name="trends_insight_positive">Kabar baik</string>
+    <string name="trends_insight_info">Catatan</string>
+    <string name="trends_insight_attention">Perhatian</string>
+    <string name="trends_insight_intensity_reached">Anda sudah mencapai 150 menit intensitas minggu ini. Kerja bagus 🤙</string>
+    <string name="trends_insight_intensity_to_go">%1$d menit intensitas lagi untuk mencapai 150 minggu ini.</string>
+    <string name="trends_insight_intensity_month">Rata-rata Anda %1$s menit intensitas per minggu bulan ini, di atas target 150.</string>
+    <string name="trends_insight_short_nights">Beberapa malam dengan tidur singkat dalam periode ini. Sebagian besar orang dewasa paling baik tidur 7 jam atau lebih.</string>
+    <string name="trends_insight_vo2max_up">Perkiraan VO2max Anda membaik dibandingkan sebelum periode ini.</string>
+
+    <string name="trends_a11y_this_week">minggu ini</string>
+    <string name="trends_a11y_this_month">bulan ini</string>
+    <string name="trends_a11y_in_period">pada %1$s</string>
+    <string name="trends_chart_a11y_empty_yet">%1$s %2$s. Belum ada hari dengan data.</string>
+    <string name="trends_chart_a11y_empty">%1$s %2$s. Tidak ada hari dengan data.</string>
+    <plurals name="trends_chart_a11y_days">
+        <item quantity="other">%1$d dari %2$d hari dengan data</item>
+    </plurals>
+    <plurals name="trends_chart_a11y_nights">
+        <item quantity="other">%1$d dari %2$d malam dengan data</item>
+    </plurals>
+    <string name="trends_chart_a11y_head">%1$s %2$s, %3$s.</string>
+    <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, total %4$s.</string>
+    <string name="trends_chart_a11y_stats">Rata-rata %1$s, tertinggi %2$s pada %3$s, terendah %4$s pada %5$s.</string>
+    <string name="trends_chart_desc_empty">%1$s: tidak ada data untuk periode ini.</string>
+</resources>
