@@ -43,6 +43,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
@@ -80,7 +82,8 @@ private val SETTINGS_FOOTER_HEIGHT = 130.dp
 private const val RELEASES_URL = "https://github.com/saltboard/saltboard/releases"
 
 /**
- * SETTINGS (product.md "Settings"): key note + create/replace key, dynamic color, about, log out.
+ * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (translations
+ * only), appearance, updates, legal, about, log out.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
@@ -187,6 +190,26 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
                             }
                         },
                     ) { Text(stringResource(R.string.settings_clock_format_item)) }
+                }
+
+                // Only when the strings are a translation (docs/ux-i18n.md 1): the AI note and the
+                // link to report a mistake, which names only the shipped language and the version.
+                val translationTag = remember { AppLocale.translationTag() }
+                if (translationTag != null) {
+                    SectionTitle(stringResource(R.string.settings_section_language))
+                    TranslationGroup(
+                        machineMade = booleanResource(R.bool.translation_machine_made),
+                        onReport = {
+                            openInBrowser(
+                                context,
+                                AboutLinks.translationMistakeUrl(
+                                    translationTag,
+                                    BuildConfig.VERSION_NAME,
+                                    BuildConfig.VERSION_CODE,
+                                ),
+                            )
+                        },
+                    )
                 }
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))

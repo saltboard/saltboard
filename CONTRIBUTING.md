@@ -9,8 +9,8 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Before you start: issues
 
 - Search existing issues first; comment on a match instead of opening a duplicate.
-- Use the templates (bug report, feature request). Never attach your Personal API key, access tokens, real
-  health data, GPS tracks or activity ids; redact screenshots.
+- Use the templates (bug report, feature request, translation mistake). Never attach your Personal API key,
+  access tokens, real health data, GPS tracks or activity ids; redact screenshots.
 - New issues get `status: needs triage`. A maintainer triages them (see labels below). **Work starts only on
   issues labelled `status: accepted`**: comment that you want to take one, so it can be marked
   `status: in progress`.
@@ -53,6 +53,24 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    `gh pr merge <n> --squash --subject "<PR title> (#<n>)" --body ""`.
 
 Releases and the changelog are automated by release-please from the merged commit titles (see Versioning).
+
+## Correcting a translation
+
+English is the original text; every other language is translated by AI and may contain mistakes. Until a native
+speaker has reviewed a language, each of its string files starts with a MACHINE-MADE comment, and the app says so in
+Settings → Language ([docs/ux-i18n.md](docs/ux-i18n.md) §1).
+
+- **Report** a mistake with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
+  form (the app's Settings → Language → Report a translation mistake opens it with the language and version filled
+  in). Write the suggested text in the language itself. Small fixes need nothing more.
+- **Fix it yourself** with a pull request (`fix(i18n): …`): find the key in `android/app/src/main/res/values/` (the
+  English text) and change the same key in `values-<lang>/` (`values-pl/`, `values-b+zh+Hant/`, …). Keep the
+  placeholders (`%1$s`, `%2$d`) and every plural form, keep the RIGHT-TO-LEFT MARK at the start of Arabic strings
+  that have one, and respect the length notes in the translator comments (rings, chips, tab labels). A single fix
+  keeps the MACHINE-MADE comment.
+- **Review a whole language**: a native speaker who has checked every file of a language removes the MACHINE-MADE
+  comment from all of them and sets `translation_machine_made` to `false` in its `strings.xml` in the same pull
+  request (`StringResourcesTest` checks that the two agree); the app then stops saying "Translated with AI".
 
 ## Versioning
 

@@ -5,6 +5,11 @@
      (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
      exactly as in values/. -->
 <resources>
+    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
+         "Translated with AI". A full native review removes the header and sets false in the same PR
+         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
+    <bool name="translation_machine_made">true</bool>
+
     <string name="nav_today">Hoje</string>
     <string name="nav_week">Semana</string>
     <string name="nav_month">Mês</string>
@@ -90,4 +95,14 @@
 
     <string name="hint_open_garmin_connect">Abrir o Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outro app</string>
+
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
+         only while a translation is machine-made and describes this translation itself; write "AI" in
+         the usual short form of the language. -->
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_translation_note">Traduzido por IA</string>
+    <string name="settings_translation_note_hint">Ainda não revisado por um falante nativo, então algumas palavras podem estar erradas.</string>
+    <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
+    <string name="settings_translation_report">Informar um erro de tradução</string>
+    <string name="settings_translation_report_hint">Abre o GitHub; requer uma conta gratuita.</string>
 </resources>
