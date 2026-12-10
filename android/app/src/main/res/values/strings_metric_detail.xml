@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Metric detail screen (docs/ux-metric-detail.md) and chart accessibility actions. English only. -->
+<resources>
+    <!-- Chart TalkBack actions (core/ui/chart/SaltboardCharts.kt) -->
+    <string name="chart_previous_point">Previous point</string>
+    <string name="chart_next_point">Next point</string>
+
+    <!-- Entry points -->
+    <string name="metric_view_trend">View trend</string>
+
+    <!-- Titles -->
+    <string name="metric_title_heart_rate">Heart rate</string>
+    <string name="metric_title_hrv">HRV</string>
+    <string name="metric_title_spo2">Blood oxygen (SpO2)</string>
+
+    <!-- Hero -->
+    <string name="metric_no_data_day">No data for this day</string>
+    <string name="metric_gap_not_synced">Not synced yet</string>
+    <string name="metric_gap_no_reading_day">No reading for this day</string>
+    <string name="metric_gap_no_reading_night">No reading for this night</string>
+    <string name="metric_gap_offline">Offline</string>
+
+    <!-- Empty range and metric without history (docs/ux-empty-states.md section 6) -->
+    <string name="metric_empty_range_days">No %1$s readings in these %2$d days</string>
+    <string name="metric_empty_range_hint">Pick a longer range to look further back.</string>
+    <string name="metric_empty_range_year">Nothing in the last year</string>
+    <string name="metric_empty_range_all">Nothing in the last 3 years</string>
+    <string name="metric_why_empty_title">Why is %1$s empty?</string>
+    <string name="metric_why_empty_hrv">Garmin measures HRV overnight on watches that support it. It needs a few nights of sleep tracking before the first value.</string>
+    <string name="metric_why_empty_spo2">Pulse Ox readings appear when Pulse Ox is on in your watch settings and your watch supports it.</string>
+    <string name="metric_why_empty_sleep">Garmin scores sleep on watches that support sleep scores, after a night worn in bed.</string>
+    <string name="metric_why_empty_weight">Weigh-ins from a Garmin Index scale or entered in Garmin Connect show up here.</string>
+    <string name="metric_why_empty_vo2max">Garmin estimates VO2 max after outdoor runs or rides with heart rate.</string>
+    <string name="metric_why_empty_fitness_age">Garmin works out fitness age from your profile, activity and VO2 max.</string>
+    <string name="metric_above_usual">higher than your usual (%1$s)</string>
+    <string name="metric_below_usual">lower than your usual (%1$s)</string>
+    <string name="metric_same_as_usual">About the same as your usual (%1$s)</string>
+    <string name="metric_building_baseline">Building your baseline</string>
+    <string name="metric_sleep_excellent">Excellent</string>
+    <string name="metric_sleep_good">Good</string>
+    <string name="metric_sleep_fair">Fair</string>
+    <string name="metric_sleep_poor">Poor</string>
+
+    <!-- Day chart -->
+    <string name="metric_day_title">Day</string>
+    <string name="metric_day_desc">%1$s during the day, from %2$s to %3$s.</string>
+    <string name="metric_bed_wake">Bedtime %1$s · Wake %2$s</string>
+    <string name="metric_stage_deep">Deep</string>
+    <string name="metric_stage_light">Light</string>
+    <string name="metric_stage_rem">REM</string>
+    <string name="metric_stage_awake">Awake</string>
+    <string name="metric_event_sleep">Sleep</string>
+    <string name="metric_event_rest">Rest</string>
+    <string name="metric_event_activity">Activity</string>
+    <string name="metric_event_nap">Nap</string>
+    <string name="metric_event_other">Event</string>
+
+    <!-- Range -->
+    <string name="metric_range_7d">7D</string>
+    <string name="metric_range_30d">30D</string>
+    <string name="metric_range_90d">90D</string>
+    <string name="metric_range_1y">1Y</string>
+    <string name="metric_range_7d_long">Last 7 days</string>
+    <string name="metric_range_30d_long">Last 30 days</string>
+    <string name="metric_range_90d_long">Last 90 days</string>
+    <string name="metric_range_1y_long">Last year, weekly averages</string>
+
+    <!-- History -->
+    <string name="metric_history_title">History</string>
+    <string name="metric_history_desc">%1$s, %2$d points. Average %3$s, lowest %4$s, highest %5$s.</string>
+    <string name="metric_show_day">Show day</string>
+    <string name="metric_150_week">%1$s / week</string>
+    <string name="metric_sleep_need">Garmin sleep need</string>
+    <string name="metric_legend_usual_band">The shaded band is your usual resting heart rate (28-day average ± 3 bpm).</string>
+    <string name="metric_legend_hrv">The shaded band is your balanced range from Garmin. The dashed line is the 7-day average.</string>
+    <string name="metric_legend_spo2">The solid line is the daily average, the dashed line the lowest reading.</string>
+    <string name="metric_partial">Some days couldn\'t load</string>
+    <string name="metric_empty_range">No data for this range</string>
+    <string name="metric_min">Min</string>
+    <string name="metric_avg">Avg</string>
+    <string name="metric_max">Max</string>
+
+    <!-- Spoken units -->
+    <string name="metric_unit_bpm_spoken">beats per minute</string>
+    <string name="metric_unit_ms_spoken">milliseconds</string>
+    <string name="metric_unit_percent_spoken">percent</string>
+    <string name="metric_unit_min_spoken">minutes</string>
+    <string name="metric_unit_km_spoken">kilometers</string>
+    <string name="metric_unit_kg_spoken">kilograms</string>
+
+    <!-- About (health.md section 2 tooltips) -->
+    <string name="metric_about_title">About this metric</string>
+    <string name="metric_about_heart_rate">Resting heart rate is your lowest typical heart rate at rest, measured over the day. The Day chart shows your all-day heart rate.</string>
+    <string name="metric_about_hrv">Variation between heartbeats while you sleep. Higher than your usual generally means you are well recovered.</string>
+    <string name="metric_about_body_battery">Garmin\'s 0–100 estimate of your energy reserves.</string>
+    <string name="metric_about_stress">Garmin\'s 0–100 estimate of how hard your body is working, based on heart-rate variability. 0–25 rest, 26–50 low, 51–75 medium, 76–100 high.</string>
+    <string name="metric_about_spo2">Average blood-oxygen estimate from the wrist sensor. Wrist readings vary, so look at the trend rather than single values.</string>
+    <string name="metric_about_sleep">Total time asleep each night, excluding awake time. Most adults do best with 7 or more hours.</string>
+    <string name="metric_about_steps">Steps counted by your watch each day.</string>
+    <string name="metric_about_intensity">Minutes of moderate activity plus double the vigorous minutes. The WHO suggests at least 150 a week.</string>
+    <string name="metric_about_active_kcal">Energy burned through movement, on top of your resting burn.</string>
+    <string name="metric_about_distance">Distance covered on foot each day, including activities.</string>
+    <string name="metric_about_sleep_need">Garmin sleep need: Garmin estimates how much sleep you need from your age, activity, recent sleep, naps and HRV. Saltboard shows Garmin\'s number; it is not medical advice.</string>
+    <string name="metric_sleep_need_lower_good_sleep">Lower after recent good sleep</string>
+    <string name="metric_sleep_need_higher_short_sleep">Higher after recent short sleep</string>
+    <string name="metric_sleep_need_higher_hrv">Higher because of your recent HRV</string>
+    <string name="metric_sleep_need_lower_hrv">Lower because of your recent HRV</string>
+    <string name="metric_sleep_need_lower_nap">Lower after a nap</string>
+    <string name="metric_sleep_need_higher_training">Higher after recent training</string>
+    <string name="metric_sleep_need_lower_training">Lower after lighter training</string>
+    <string name="metric_about_weight">Your weigh-ins. Weight naturally changes from day to day.</string>
+    <!-- Sleep coach card (docs/ux-sleep-coach.md). Always Garmin's figures, labelled as Garmin's. -->
+    <string name="sleep_coach_title">Garmin Sleep Coach</string>
+    <string name="sleep_coach_tonight">Tonight</string>
+    <string name="sleep_coach_last_night">Last night</string>
+    <string name="sleep_coach_night_to">Night to %1$s</string>
+    <string name="sleep_coach_need_label">Garmin sleep need</string>
+    <string name="sleep_coach_vs_baseline">%1$s vs your baseline %2$s</string>
+    <string name="sleep_coach_same_as_baseline">Same as your baseline %1$s</string>
+    <string name="sleep_coach_bedtime">Garmin suggests bed %1$s</string>
+    <string name="sleep_coach_timing_aligned">Last sleep timing: aligned with Garmin\'s window</string>
+    <string name="sleep_coach_timing_not_aligned">Last sleep timing: not aligned with Garmin\'s window</string>
+    <string name="sleep_coach_info">About Garmin Sleep Coach</string>
+    <string name="sleep_coach_info_bedtime">Garmin suggests a bedtime window that leaves room for your sleep need. Saltboard shows it as Garmin sends it; it is not medical advice.</string>
+    <string name="sleep_coach_info_baseline">Your baseline is Garmin\'s usual sleep need for you. Garmin raises or lowers tonight\'s need after recent sleep, naps, HRV and training.</string>
+    <string name="sleep_coach_info_window">Garmin\'s optimal sleep window: %1$s</string>
+    <string name="sleep_coach_info_midpoints">Middle of your last sleep: %1$s. Middle of Garmin\'s window: %2$s.</string>
+    <string name="sleep_coach_info_alignment">Garmin compares the timing of your last sleep with this window, which it bases on your usual sleep.</string>
+</resources>

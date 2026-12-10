@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">Partager</string>
+    <string name="share_title">Partager l’activité</string>
+    <string name="share_close">Fermer</string>
+    <string name="share_failed_to_load">Impossible de charger cette activité.</string>
+    <string name="share_format_story">Story %1$s</string>
+    <string name="share_format_post">Post %1$s</string>
+    <string name="share_style">Style</string>
+    <string name="share_style_sunset">Coucher de soleil</string>
+    <string name="share_style_night">Nuit</string>
+    <string name="share_style_lagoon">Lagon</string>
+    <string name="share_style_match">Selon le thème</string>
+    <string name="share_map">Carte</string>
+    <string name="share_map_map">Carte</string>
+    <string name="share_map_route">Tracé seul</string>
+    <string name="share_map_none">Aucune</string>
+    <string name="share_map_offline">La carte n’a pas pu être chargée (hors ligne ?), le tracé est donc affiché sans elle.</string>
+    <string name="share_hide_ends">Masquer départ et arrivée</string>
+    <string name="share_hide_ends_hint">%1$s m sont coupés à chaque extrémité</string>
+    <string name="share_show_place">Afficher le lieu</string>
+    <string name="share_show_place_hint">« %1$s » sous la date</string>
+    <string name="share_privacy_note">L’image est créée sur ce téléphone et ne va que là où vous l’envoyez. Elle indique la date, pas l’heure de départ, et ne contient aucune donnée de localisation. Touchez une donnée de l’aperçu pour la changer.</string>
+    <string name="share_save">Enregistrer l’image</string>
+    <string name="share_share">Partager…</string>
+    <string name="share_saved">Enregistrée dans Photos</string>
+    <string name="share_failed">Impossible de créer l’image</string>
+    <string name="share_chooser_title">Partager l’image de l’activité</string>
+    <string name="share_metric_time">Temps</string>
+    <string name="share_metric_pace_100">Allure</string>
+    <string name="share_metric_waves">Vagues</string>
+    <string name="share_metric_longest_wave">Plus longue vague</string>
+    <string name="share_metric_on_the_water">Sur l’eau</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">vague</item>
+        <item quantity="many">de vagues</item>
+        <item quantity="other">vagues</item>
+    </plurals>
+    <string name="share_sweat_line">%1$s de sueur</string>
+</resources>

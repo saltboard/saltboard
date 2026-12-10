@@ -1,0 +1,752 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.trends
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.chart.CalendarHeatGrid
+import io.github.saltboard.core.ui.chart.ShareBar
+import io.github.saltboard.core.ui.chart.TrendBarChart
+import io.github.saltboard.core.ui.components.ActivityGlyph
+import io.github.saltboard.core.ui.components.ActivityTotalsLine
+import io.github.saltboard.core.ui.components.FitnessCard
+import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.durationText
+import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.icon
+import io.github.saltboard.core.ui.theme.tabularNumbers
+import java.time.LocalDate
+
+// ---------------------------------------------------------------- insights
+
+/**
+ * Insights are messages, not metrics: `secondaryContainer` with `extraLarge` corners and
+ * `onSecondaryContainer` text. The icon keeps its trend color and a label (health.md: never color alone).
+ */
+@Composable
+internal fun InsightsCard(insights: List<TrendInsight>) {
+    if (insights.isEmpty()) return
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            insights.forEach { insight ->
+                val (icon, tint) = when (insight.severity) {
+                    InsightSeverity.Positive ->
+                        Icons.Filled.CheckCircle to
+                            SaltboardTheme.colors.trendGood
+
+                    InsightSeverity.Info ->
+                        Icons.Filled.Info to
+                            MaterialTheme.colorScheme.onSecondaryContainer
+
+                    InsightSeverity.Attention ->
+                        Icons.Filled.Warning to
+                            SaltboardTheme.colors.trendWarn
+                }
+                Row(
+                    Modifier.semantics(mergeDescendants = true) {
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = severityLabel(insight.severity),
+                        tint = tint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(insightText(insight), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun severityLabel(severity: InsightSeverity): String = stringResource(
+    when (severity) {
+        InsightSeverity.Positive -> R.string.trends_insight_positive
+        InsightSeverity.Info -> R.string.trends_insight_info
+        InsightSeverity.Attention -> R.string.trends_insight_attention
+    },
+)
+
+@Composable
+private fun insightText(insight: TrendInsight): String = when (insight) {
+    is TrendInsight.IntensityGoalReached -> stringResource(
+        R.string.trends_insight_intensity_reached,
+    )
+
+    is TrendInsight.IntensityToGo -> stringResource(
+        R.string.trends_insight_intensity_to_go,
+        insight.minutesToGo,
+    )
+
+    is TrendInsight.IntensityMonthAverageReached ->
+        stringResource(R.string.trends_insight_intensity_month, Format.integer(insight.perWeek))
+
+    is TrendInsight.ShortNights -> stringResource(R.string.trends_insight_short_nights)
+
+    is TrendInsight.Vo2MaxUp -> stringResource(R.string.trends_insight_vo2max_up)
+}
+
+// ---------------------------------------------------------------- totals row
+
+@Composable
+internal fun TotalsCard(summary: TrendsSummary) {
+    val reference = summary.period.previousReference()
+    val tiles = buildList {
+        if (summary.steps.dailyAverage != null) add(TotalKind.Steps)
+        if (summary.distance.total != null) add(TotalKind.Distance)
+        if (summary.activeKcal.total != null) add(TotalKind.ActiveKcal)
+        if (summary.intensity.total != null) add(TotalKind.Intensity)
+        if (summary.activities.count > 0) add(TotalKind.ActivityTime)
+    }
+    if (tiles.isEmpty()) return
+    SaltboardCard {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Text(
+                stringResource(R.string.trends_totals_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = SaltboardSpacing.xxs),
+            )
+            // Tiles are contained blocks: `shapes.medium` on `surfaceContainer`, one level above the
+            // card, equal height per row.
+            tiles.chunked(2).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+                ) {
+                    row.forEach { kind ->
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) { TotalTileFor(kind, summary, reference) }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** A totals tile that opens its metric (ripple in the tile's `shapes.medium`, at least 48 dp). */
+@Composable
+private fun Modifier.tileClickable(metric: DetailMetric?): Modifier {
+    val open = LocalOpenMetric.current
+    val onClick = if (metric != null && open != null) ({ open(metric) }) else null
+    return this.fillMaxSize().viewTrendClickable(
+        MaterialTheme.shapes.medium,
+        onClick,
+    ).heightIn(min = 48.dp).padding(SaltboardSpacing.s)
+}
+
+@Composable
+private fun TileLabel(text: String, tappable: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // One line next to the chevron (a wrapped "Active calories per day" looks broken); the labels are short,
+        // larger fonts ellipsize and TalkBack still reads the whole label.
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (tappable) TrendChevron(16.dp)
+    }
+}
+
+private enum class TotalKind { Steps, Distance, ActiveKcal, Intensity, ActivityTime }
+
+@Composable
+private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Reference) {
+    val units = LocalUnitSystem.current
+    when (kind) {
+        TotalKind.Steps -> TotalTile(
+            label = stringResource(R.string.trends_steps_per_day),
+            value = Format.integer(summary.steps.dailyAverage),
+            unit = null,
+            secondary = withCoverage(
+                stringResource(R.string.trends_total_value, Format.integer(summary.steps.total)),
+                summary.coverage(summary.steps.perDay),
+            ),
+            change = summary.steps.change,
+            reference = reference,
+            metric = DetailMetric.Steps,
+        )
+
+        TotalKind.Distance -> TotalTile(
+            label = stringResource(R.string.metric_distance),
+            value =
+                summary.distance.total?.let { Format.longDistanceMeasure(it, units).number }
+                    ?: Format.decimal(null),
+            unit = units.distanceUnit.symbol,
+            secondary = stringResource(
+                R.string.trends_per_day_value,
+                Format.distance(summary.distance.dailyAverage, units),
+            ),
+            change = summary.distance.change,
+            reference = reference,
+            metric = DetailMetric.Distance,
+        )
+
+        TotalKind.ActiveKcal -> TotalTile(
+            label = stringResource(R.string.trends_active_kcal_per_day),
+            value = Format.integer(summary.activeKcal.dailyAverage),
+            unit = stringResource(R.string.unit_kcal),
+            secondary = stringResource(
+                R.string.trends_total_value,
+                Format.integer(summary.activeKcal.total),
+            ),
+            change = summary.activeKcal.change,
+            reference = reference,
+            metric = DetailMetric.ActiveKcal,
+        )
+
+        TotalKind.Intensity -> IntensityTile(summary)
+
+        TotalKind.ActivityTime -> TotalTile(
+            label = stringResource(R.string.trends_activity_time),
+            value = null,
+            unit = null,
+            duration = summary.activities.totalSeconds,
+            secondary = pluralText(
+                R.plurals.trends_activity_count,
+                summary.activities.count,
+                summary.activities.count,
+            ),
+            change = summary.activities.timeChange,
+            reference = reference,
+        )
+    }
+}
+
+@Composable
+private fun TotalTile(
+    label: String,
+    value: String?,
+    unit: String?,
+    duration: Double? = null,
+    secondary: String?,
+    change: Change?,
+    reference: Reference,
+    formatDelta: (Double) -> String = { signedInt(it) },
+    metric: DetailMetric? = null,
+) {
+    Column(
+        Modifier.tileClickable(metric).semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+    ) {
+        TileLabel(label, metric != null && LocalOpenMetric.current != null)
+        if (duration != null) {
+            HeroValue(durationText(duration, heroStyle(large = false)), label = null, large = false)
+        } else {
+            HeroValue(value = value.orEmpty(), unit = unit, label = null, large = false)
+        }
+        if (secondary != null) {
+            Text(
+                secondary,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ChangeLine(change, reference, formatDelta = formatDelta)
+    }
+}
+
+@Composable
+private fun IntensityTile(summary: TrendsSummary) {
+    val intensity = summary.intensity
+    val isWeek = summary.period == TrendsPeriod.Week
+    val shown = if (isWeek) intensity.total else intensity.perWeekAverage
+    val goal = intensity.weeklyGoal
+    Column(
+        Modifier.tileClickable(DetailMetric.Intensity).semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+    ) {
+        TileLabel(
+            stringResource(
+                if (isWeek) R.string.metric_intensity_minutes else R.string.trends_intensity_per_week,
+            ),
+            LocalOpenMetric.current != null,
+        )
+        HeroValue(
+            value = Format.integer(shown),
+            unit = stringResource(R.string.unit_min),
+            label = null,
+            large = false,
+        )
+        Text(
+            stringResource(R.string.trends_of_goal, Format.integer(goal)),
+            style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ShareBar(
+            fraction = ((shown ?: 0.0) / goal).toFloat(),
+            color = SaltboardTheme.colors.seriesIntensity,
+            modifier = Modifier.padding(vertical = SaltboardSpacing.xxs),
+        )
+        ChangeLine(intensity.change, summary.period.previousReference())
+    }
+}
+
+// ---------------------------------------------------------------- Month heat-grid
+
+@Composable
+internal fun HeatGridCard(
+    summary: TrendsSummary,
+    onOpenDay: (LocalDate) -> Unit,
+    showEmpty: Boolean = false,
+) {
+    // An empty month still draws every cell, plain (docs/ux-empty-states.md section 5).
+    if (!showEmpty && summary.steps.validDays == 0 &&
+        summary.activities.activeDays.isEmpty()
+    ) {
+        return
+    }
+    val levels = summary.steps.perDay.map { TrendMath.heatLevel(it, summary.steps.goal) }
+    val activitySuffix = stringResource(R.string.period_cell_activity)
+    // One TalkBack node per day: "Wednesday 3 December, 8,412 steps, 84 percent of goal, activity".
+    val cellTexts = summary.days.mapIndexed { i, date ->
+        val steps = summary.steps.perDay.getOrNull(i)
+        val base = if (steps == null) {
+            stringResource(R.string.period_cell_no_data, dayLabelLong(date))
+        } else {
+            val percent = (steps / summary.steps.goal * 100).toInt()
+            stringResource(
+                R.string.period_cell_steps,
+                dayLabelLong(date),
+                Format.integer(steps),
+                percent,
+            )
+        }
+        if (date in summary.activities.activeDays) base + activitySuffix else base
+    }
+    TrendCard(
+        title = stringResource(R.string.trends_calendar_title),
+        trailing = stringResource(
+            R.string.trends_days_at_goal,
+            summary.steps.daysAtGoal,
+            summary.steps.validDays,
+        ),
+    ) {
+        CalendarHeatGrid(
+            days = summary.days,
+            levels = levels,
+            dotDays = summary.activities.activeDays,
+            today = summary.today,
+            weekdayLabels = weekdayInitials(),
+            description = stringResource(
+                R.string.trends_calendar_desc,
+                summary.steps.daysAtGoal,
+                summary.steps.validDays,
+                summary.activities.activeDays.size,
+            ),
+            onDayClick = onOpenDay,
+            openDayLabel = stringResource(R.string.period_open_day),
+            cellDescription = { i -> cellTexts[i] },
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Box(
+                Modifier.size(
+                    6.dp,
+                ).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface),
+            )
+            Text(
+                stringResource(R.string.trends_calendar_legend),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------- steps
+
+@Composable
+internal fun StepsCard(summary: TrendsSummary) {
+    val steps = summary.steps
+    val avg = steps.dailyAverage ?: return
+    val metric = stringResource(R.string.metric_steps)
+    TrendCard(
+        title = metric,
+        trailing = stringResource(R.string.trends_days_at_goal, steps.daysAtGoal, steps.validDays),
+        metric = DetailMetric.Steps,
+    ) {
+        HeroValue(
+            Format.integer(avg),
+            unit = null,
+            label = withCoverage(
+                stringResource(R.string.trends_daily_average),
+                summary.coverage(steps.perDay),
+            ),
+        )
+        ChangeLine(steps.change, summary.period.previousReference())
+        StepsChart(summary, metric)
+        UsualLine(steps.baseline?.let { Format.integer(it) }, steps.changeVsBaseline)
+    }
+}
+
+/**
+ * The steps bars of a period: 0-step days as baseline ticks, future days with faded labels, and
+ * the TalkBack line "Steps this week, 3 of 7 days with data, total 24,310 …". Shared by the steps
+ * card and its empty frame.
+ */
+@Composable
+internal fun StepsChart(summary: TrendsSummary, metric: String) {
+    val steps = summary.steps
+    val zeroTooltip = summary.days.map {
+        stringResource(R.string.trends_steps_zero_tooltip, dayLabel(it), Format.integer(0))
+    }
+    TrendBarChart(
+        values = steps.perDay,
+        xLabels = xLabels(summary.period, summary.days),
+        description = seriesDescription(
+            metric,
+            summary,
+            steps.perDay,
+            total = steps.total?.let { Format.integer(it) },
+        ) { Format.integer(it) },
+        tooltip = { i ->
+            steps.perDay[i]?.let { "${dayLabel(summary.days[i])} · ${Format.integer(it)}" }
+                ?: zeroTooltip[i].takeIf { steps.zeroDays.getOrNull(i) == true }
+        },
+        formatTick = ::compactTick,
+        highlightIndex = summary.todayIndex(),
+        goal = steps.goal,
+        goalLabel = stringResource(R.string.trends_goal),
+        zeroTicks = steps.zeroDays,
+        futureFrom = summary.futureFrom,
+    )
+}
+
+/** "Your usual (28 days): X" + change vs usual; hidden when the baseline is not valid (< 14 days). */
+@Composable
+internal fun UsualLine(
+    usual: String?,
+    change: Change?,
+    formatDelta: (Double) -> String = { signedInt(it) },
+) {
+    if (usual == null) return
+    StatLine(stringResource(R.string.trends_usual_28d), usual)
+    ChangeLine(change, Reference.Usual, formatDelta = formatDelta)
+}
+
+// ---------------------------------------------------------------- sleep
+
+@Composable
+internal fun SleepCard(summary: TrendsSummary) {
+    val sleep = summary.sleep
+    if (!sleep.hasData) return
+    // Fixed data-series color, never the dynamic primary.
+    val primary = SaltboardTheme.colors.seriesSteps
+    val colors = sleep.qualifierPerNight.map { q ->
+        // Bars colored by Garmin's score qualifier (product.md "bar per night colored by score").
+        when (q?.uppercase()) {
+            "EXCELLENT" -> primary
+            "GOOD" -> primary.copy(alpha = 0.75f)
+            "FAIR" -> primary.copy(alpha = 0.5f)
+            "POOR" -> primary.copy(alpha = 0.3f)
+            else -> MaterialTheme.colorScheme.outline
+        }
+    }
+    val hours = sleep.durationPerNight.map { it?.div(3600.0) }
+    val metric = stringResource(R.string.trends_sleep_title)
+    TrendCard(
+        title = metric,
+        trailing = pluralText(
+            R.plurals.trends_short_nights,
+            sleep.shortNights,
+            sleep.shortNights,
+            sleep.nights,
+        ),
+        metric = DetailMetric.Sleep,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.l)) {
+            val meanSeconds = sleep.meanDurationSeconds
+            if (meanSeconds != null) {
+                HeroValue(
+                    durationText(meanSeconds, heroStyle()),
+                    label = withCoverage(
+                        stringResource(R.string.trends_avg_per_night),
+                        summary.coverage(sleep.durationPerNight),
+                        nights = true,
+                    ),
+                )
+            } else {
+                HeroValue(
+                    Format.duration(null),
+                    unit = null,
+                    label = stringResource(R.string.trends_avg_per_night),
+                )
+            }
+            if (sleep.meanScore != null) {
+                HeroValue(
+                    Format.integer(sleep.meanScore),
+                    unit = null,
+                    label = stringResource(R.string.trends_avg_sleep_score),
+                )
+            }
+        }
+        ChangeLine(
+            sleep.durationChange,
+            summary.period.previousReference(),
+            formatDelta = ::signedDuration,
+        )
+        if (sleep.scoreChange != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                Text(
+                    stringResource(R.string.metric_sleep_score),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ChangeLine(sleep.scoreChange, summary.period.previousReference())
+            }
+        }
+        TrendBarChart(
+            values = hours,
+            xLabels = xLabels(summary.period, summary.days),
+            description = seriesDescription(
+                metric,
+                summary,
+                sleep.durationPerNight,
+                nights = true,
+            ) {
+                Format.duration(it)
+            },
+            tooltip = { i ->
+                sleep.durationPerNight[i]?.let { seconds ->
+                    val score = sleep.scorePerNight[i]?.let { " · ${Format.integer(it)}" }.orEmpty()
+                    "${dayLabel(summary.days[i])} · ${Format.duration(seconds)}$score"
+                }
+            },
+            formatTick = { Format.hours(it) },
+            barColors = colors,
+            futureFrom = summary.futureFrom,
+            goal = TrendMath.SHORT_NIGHT_SECONDS / 3600.0,
+            goalLabel = stringResource(R.string.trends_sleep_7h, Format.digits(7)),
+        )
+        Text(
+            stringResource(R.string.trends_sleep_legend),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+// ---------------------------------------------------------------- activities by type
+
+@Composable
+internal fun ActivityTypesCard(summary: TrendsSummary) {
+    val stats = summary.activities
+    if (stats.byType.isEmpty()) return
+    val maxSeconds = stats.byType.maxOf { it.seconds }.coerceAtLeast(1.0)
+    TrendCard(
+        title = stringResource(R.string.trends_activities_title),
+        trailing = pluralText(R.plurals.trends_activity_count, stats.count, stats.count),
+    ) {
+        // The period's totals above the type rows; the count is in the header
+        // (ux-activity-summaries.md).
+        ActivityTotalsLine(stats.totals, withCount = false)
+        val openActivities = LocalOpenActivities.current
+        val showLabel = stringResource(R.string.activities_show)
+        stats.byType.forEach { type ->
+            val color = SaltboardTheme.colors.forActivity(type.group)
+            // Each row opens the Activities list filtered to this group and period (ripple + chevron).
+            val rowClick = openActivities?.let { open ->
+                Modifier.clip(
+                    MaterialTheme.shapes.small,
+                ).clickable(onClickLabel = showLabel, role = Role.Button) {
+                    open(type.group)
+                }
+            } ?: Modifier
+            Row(
+                modifier = Modifier.fillMaxWidth().then(
+                    rowClick,
+                ).heightIn(min = 48.dp).semantics(mergeDescendants = true) {
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+            ) {
+                ActivityGlyph(type.group, size = 36.dp)
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+                ) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(
+                            groupName(type.group),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "${Format.duration(
+                                type.seconds,
+                            )} · ${pluralText(
+                                R.plurals.trends_activity_count,
+                                type.count,
+                                type.count,
+                            )}",
+                            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ShareBar(fraction = (type.seconds / maxSeconds).toFloat(), color = color)
+                }
+                if (openActivities != null) TrendChevron(20.dp)
+            }
+        }
+        if (stats.timeChange != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.trends_activity_time),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(SaltboardSpacing.xs))
+                ChangeLine(stats.timeChange, summary.period.previousReference())
+            }
+        }
+    }
+}
+
+@Composable
+private fun groupName(group: ActivityGroup): String = stringResource(
+    when (group) {
+        ActivityGroup.Run -> R.string.trends_group_run
+        ActivityGroup.Bike -> R.string.trends_group_bike
+        ActivityGroup.Swim -> R.string.trends_group_swim
+        ActivityGroup.WaterSports -> R.string.trends_group_water
+        ActivityGroup.Walk -> R.string.trends_group_walk
+        ActivityGroup.StrengthCardio -> R.string.trends_group_strength
+        ActivityGroup.Other -> R.string.trends_group_other
+    },
+)
+
+// ---------------------------------------------------------------- VO2max + weight
+
+/**
+ * The shared Fitness card (ux-fitness-metrics.md section 2.1): the VO2max change
+ * is "this period vs the previous one"; each tile opens its detail.
+ */
+@Composable
+internal fun TrendsFitnessCard(model: FitnessCardModel) {
+    val open = LocalOpenMetric.current
+    FitnessCard(
+        model = model,
+        changeText = { change ->
+            if (change.direction == Direction.Same) {
+                stringResource(R.string.fitness_change_same_short)
+            } else {
+                stringResource(
+                    R.string.fitness_change_this_period,
+                    Format.decimal(kotlin.math.abs(change.delta)),
+                )
+            }
+        },
+        onOpenVo2Max = open?.let { { it(DetailMetric.Vo2Max) } },
+        onOpenFitnessAge = open?.let { { it(DetailMetric.FitnessAge) } },
+    )
+}
+
+@Composable
+internal fun WeightCard(summary: TrendsSummary) {
+    val weight = summary.weight ?: return
+    val units = LocalUnitSystem.current
+    val unit = units.weightUnit.symbol
+    TrendCard(
+        title = stringResource(R.string.trends_weight_title),
+        trailing = pluralText(R.plurals.trends_weigh_ins, weight.count, weight.count),
+        metric = DetailMetric.Weight,
+    ) {
+        HeroValue(
+            Format.weightMeasure(weight.latestKg, units).number,
+            unit = unit,
+            label = stringResource(R.string.trends_latest),
+        )
+        // Weight is neutral (health.md): arrow and number only, never a judgment color. The
+        // change is a difference of weights, so it converts with the same factor.
+        ChangeLine(weight.change, Reference.PeriodStart, onDate = weight.referenceDate) {
+            signedDecimal(units.weight(it), " $unit")
+        }
+        if (weight.count >
+            1
+        ) {
+            StatLine(
+                stringResource(R.string.trends_period_average),
+                Format.weight(weight.meanKg, units),
+            )
+        }
+        weight.latestBodyFat?.let {
+            StatLine(stringResource(R.string.trends_body_fat), "${Format.decimal(it)}%")
+        }
+    }
+}

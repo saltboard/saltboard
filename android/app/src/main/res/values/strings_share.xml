@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Share image (docs/ux-activity-extras.md 3). -->
+<resources>
+    <string name="share_action">Share</string>
+    <string name="share_title">Share activity</string>
+    <string name="share_close">Close</string>
+    <string name="share_failed_to_load">Couldn\'t load this activity.</string>
+    <string name="share_format_story">Story %1$s</string>
+    <string name="share_format_post">Post %1$s</string>
+    <string name="share_style">Style</string>
+    <string name="share_style_sunset">Sunset</string>
+    <string name="share_style_night">Night</string>
+    <string name="share_style_lagoon">Lagoon</string>
+    <string name="share_style_match">Match theme</string>
+    <string name="share_map">Map</string>
+    <string name="share_map_map">Map</string>
+    <string name="share_map_route">Route only</string>
+    <string name="share_map_none">None</string>
+    <string name="share_map_offline">The map couldn\'t be loaded (offline?), so the route is shown without it.</string>
+    <string name="share_hide_ends">Hide start and end</string>
+    <string name="share_hide_ends_hint">%1$s m around both ends are cut off</string>
+    <string name="share_show_place">Show place name</string>
+    <!-- %1$s = the place, e.g. "Dubai" -->
+    <string name="share_show_place_hint">“%1$s” under the date</string>
+    <string name="share_privacy_note">The image is made on this phone and only goes where you send it. It shows the date, not the start time, and carries no location data. Tap a metric on the preview to swap it.</string>
+    <string name="share_save">Save image</string>
+    <string name="share_share">Share…</string>
+    <string name="share_saved">Saved to Photos</string>
+    <string name="share_failed">Couldn\'t create the image</string>
+    <string name="share_chooser_title">Share activity image</string>
+    <string name="share_map_credit" translatable="false">© OpenFreeMap © OpenMapTiles © OpenStreetMap</string>
+    <!-- Printed under the map credit on share images: the ODbL reference OpenStreetMap requires on images. -->
+    <string name="share_map_licence" translatable="false">openstreetmap.org/copyright</string>
+    <string name="share_metric_time">Time</string>
+    <string name="share_metric_pace_100">Pace</string>
+    <string name="share_metric_waves">Waves</string>
+    <string name="share_metric_longest_wave">Longest wave</string>
+    <string name="share_metric_on_the_water">On the water</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">wave</item>
+        <item quantity="other">waves</item>
+    </plurals>
+    <!-- %1$s = "1,085 ml" / "36.7 fl oz" -->
+    <string name="share_sweat_line">%1$s sweat</string>
+</resources>

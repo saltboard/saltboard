@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Dev build
+run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}"
+
+# Step 2 of 3 of a dev build: an UNSIGNED "Saltboard Dev" APK (applicationId io.github.saltboard.dev,
+# -PprBuild=true) of one pull request commit, version "…dev.pr<N>.<k>" (tools/next-version.sh --build).
+# Started only by dev-build-command.yml after a "/build" comment from a repository admin; dev-build-sign.yml
+# then signs the APK with the dev key and updates the sticky PR comment. Never a GitHub release.
+# Build channels: docs/adr/0012-build-channels.md; dev key: android/docs/release-signing.md.
+#
+# Threat model: this job runs pull request code (possibly from a fork), and that code controls everything
+# the job does after the checkout (Gradle scripts, plugins, tools/). So it gets nothing worth stealing: a
+# read-only token, NO secrets, NO environment, no signing key and a read-only Gradle cache (no cache
+# poisoning of main). Its only output is the unsigned APK as a short-lived intermediate artifact named
+# "dev-unsigned-pr<N>-<k>-<sha>"; the signing job treats that file as untrusted data. The run name carries
+# the inputs pinned by dev-build-command.yml (PR, build number, head SHA): the signing job reads them from
+# there, never from anything this job writes. The workflow file itself always comes from the default branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+      sha:
+        description: Full SHA of the PR head commit to build
+        required: true
+      k:
+        description: Build number within the PR (1, 2, 3…)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-${{ inputs.pr }}-${{ inputs.k }}
+  cancel-in-progress: false
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate the inputs
+        env:
+          PR: ${{ inputs.pr }}
+          SHA: ${{ inputs.sha }}
+          K: ${{ inputs.k }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]{0,6}$ ]] || { echo "::error::bad pr"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad sha"; exit 1; }
+          [[ "$K" =~ ^[1-9][0-9]{0,4}$ ]] || { echo "::error::bad k"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0 # versionCode = number of commits; the v* tags for the next version
+          persist-credentials: false
+
+      - name: Check the commit
+        env:
+          SHA: ${{ inputs.sha }}
+        run: test "$(git rev-parse HEAD)" = "$SHA"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-read-only: true
+
+      - name: Build the unsigned dev APK
+        working-directory: android
+        env:
+          PR: ${{ inputs.pr }}
+          K: ${{ inputs.k }}
+        run: |
+          version=$(../tools/next-version.sh --build "dev.pr${PR}.${K}")
+          VERSION_NAME="$version" VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS="$(date +%s%3N)" \
+            gradle --no-daemon assembleDebug -PprBuild=true
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug-unsigned.apk dist/app-dev-unsigned.apk
+
+      # Intermediate artifact for dev-build-sign.yml, which finds it by this exact name. One day is enough:
+      # the signing job starts as soon as this run completes.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-unsigned-pr${{ inputs.pr }}-${{ inputs.k }}-${{ inputs.sha }}
+          path: android/dist/app-dev-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error

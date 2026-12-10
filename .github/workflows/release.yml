@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Release
+
+# release-please keeps a release PR ("chore(main): release x.y.z-beta.n") with the version bump and CHANGELOG.md
+# up to date (prerelease versioning, release-please-config.json). Merging it tags vX.Y.Z[-beta.N] and creates the
+# GitHub release; the second job then builds, signs and verifies the APK in the "release" environment, attaches it
+# and sets the release flags (docs/adr/0010-beta-until-1-0.md). Procedure: .claude/skills/release/SKILL.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+      version: ${{ steps.rp.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: rp
+        with:
+          # A token other than GITHUB_TOKEN lets CI run on the release PR (docs/public-repo-setup.md).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  apk:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: write # attach the APK to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-read-only: true
+
+      - uses: ./.github/actions/signed-apk
+        id: apk
+        with:
+          version-name: ${{ needs.release-please.outputs.version }}
+          keystore-base64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          key-alias: ${{ secrets.SIGNING_KEY_ALIAS }}
+          key-password: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          cert-sha256: ${{ vars.SIGNING_CERT_SHA256 }}
+
+      - name: Attach the APK and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+          APK: ${{ steps.apk.outputs.apk }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          CERT: ${{ steps.apk.outputs.cert }}
+        run: |
+          repo=(--repo "$GITHUB_REPOSITORY")
+          # Fixed-name copy for the README's direct link (releases/latest/download/Saltboard.apk).
+          cp "$APK" dist/Saltboard.apk
+          (cd dist && sha256sum ./*.apk > SHA256SUMS.txt)
+          gh release upload "$TAG" "$APK" dist/Saltboard.apk dist/SHA256SUMS.txt "${repo[@]}" --clobber
+          gh release view "$TAG" "${repo[@]}" --json body --jq .body > notes.md
+          cat >> notes.md <<EOF2
+
+          ---
+          **Install**: download \`$(basename "$APK")\` below. Requires Android 12+ on a 64-bit ARM phone.
+
+          - APK SHA-256: \`${SHA256}\`
+          - Signing certificate SHA-256: \`${CERT}\`
+
+          Unofficial, not affiliated with Garmin.
+          EOF2
+          # docs/adr/0010-beta-until-1-0.md: release-please marks every beta and 0.x release as a GitHub
+          # pre-release. Before 1.0.0 the beta is the newest release, so it becomes a normal release marked Latest
+          # (README "latest" link, the app's Stable update channel). A beta of a later major (2.0.0-beta.1) stays a
+          # pre-release and the last stable release stays Latest.
+          case "$VERSION" in
+            0.*) flags=(--prerelease=false --latest) ;;
+            *-*) flags=(--prerelease --latest=false) ;;
+            *) flags=(--prerelease=false --latest) ;;
+          esac
+          gh release edit "$TAG" "${repo[@]}" --title "Saltboard ${VERSION}" --notes-file notes.md "${flags[@]}"

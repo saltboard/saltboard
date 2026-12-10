@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.saltboard.R
+import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.UnitSystem
+
+/**
+ * The user's [UnitSystem] (Settings → Units, docs/ux-units.md), provided at the root of the
+ * composition from the preferences; changing the setting recomposes every screen at once.
+ */
+val LocalUnitSystem = compositionLocalOf { UnitSystem.Metric }
+
+/**
+ * [measure] for screen readers, with the unit as words: "6.4 kilometers", "1 mile",
+ * "5:32 per mile", "77.2 fluid ounces". TalkBack reads symbols such as "mi" or "fl oz" letter by
+ * letter or not at all, so every spoken value goes through here.
+ *
+ * Whole numbers pick their plural form from the number itself (Polish "2 kilometry", "5
+ * kilometrów"); numbers with decimals use the `_fraction` text, because Android plurals only take
+ * whole counts and many languages have a separate form for fractions (Polish "6,4 kilometra").
+ */
+@Composable
+fun spokenMeasure(measure: Measure): String {
+    val n = measure.number
+    val q = Format.pluralQuantity(n)
+    return when (measure.unit) {
+        MeasureUnit.Kilometer -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_km,
+            R.string.unit_spoken_km_fraction,
+        )
+
+        MeasureUnit.Mile -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_mi,
+            R.string.unit_spoken_mi_fraction,
+        )
+
+        MeasureUnit.Meter -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_m,
+            R.string.unit_spoken_m_fraction,
+        )
+
+        MeasureUnit.Foot -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_ft,
+            R.string.unit_spoken_ft_fraction,
+        )
+
+        MeasureUnit.KilometerPerHour ->
+            spokenCount(q, n, R.plurals.unit_spoken_kmh, R.string.unit_spoken_kmh_fraction)
+
+        MeasureUnit.MilePerHour ->
+            spokenCount(q, n, R.plurals.unit_spoken_mph, R.string.unit_spoken_mph_fraction)
+
+        MeasureUnit.PerKilometer -> stringResource(R.string.unit_spoken_per_km, n)
+
+        MeasureUnit.PerMile -> stringResource(R.string.unit_spoken_per_mi, n)
+
+        MeasureUnit.Kilogram -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_kg,
+            R.string.unit_spoken_kg_fraction,
+        )
+
+        MeasureUnit.Pound -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_lb,
+            R.string.unit_spoken_lb_fraction,
+        )
+
+        MeasureUnit.Milliliter -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_ml,
+            R.string.unit_spoken_ml_fraction,
+        )
+
+        MeasureUnit.FluidOunce ->
+            spokenCount(q, n, R.plurals.unit_spoken_floz, R.string.unit_spoken_floz_fraction)
+
+        MeasureUnit.Celsius ->
+            spokenCount(q, n, R.plurals.unit_spoken_celsius, R.string.unit_spoken_celsius_fraction)
+
+        MeasureUnit.Fahrenheit ->
+            spokenCount(
+                q,
+                n,
+                R.plurals.unit_spoken_fahrenheit,
+                R.string.unit_spoken_fahrenheit_fraction,
+            )
+    }
+}
+
+/** [plural] for a whole count [q], else the [fraction] text; both get [number] as `%1$s`. */
+@Composable
+private fun spokenCount(q: Int?, number: String, plural: Int, fraction: Int): String =
+    if (q != null) pluralStringResource(plural, q, number) else stringResource(fraction, number)
+
+/**
+ * A [number] and a unit [symbol] as screen readers should hear them: spelled out when the symbol
+ * is a [MeasureUnit] ("3.84 miles"), otherwise as written ("158 bpm", "12").
+ */
+@Composable
+fun spokenValue(number: String, symbol: String): String =
+    MeasureUnit.fromSymbol(symbol)?.let { spokenMeasure(Measure(number, it)) }
+        ?: "$number $symbol".trim()
+
+/** The unit as a plain word for chart and metric descriptions ("kilometers", "pounds"). */
+@Composable
+fun unitWord(unit: MeasureUnit): String = when (unit) {
+    MeasureUnit.Kilometer -> stringResource(R.string.metric_unit_km_spoken)
+    MeasureUnit.Mile -> stringResource(R.string.unit_word_mi)
+    MeasureUnit.Kilogram -> stringResource(R.string.metric_unit_kg_spoken)
+    MeasureUnit.Pound -> stringResource(R.string.unit_word_lb)
+    MeasureUnit.MilePerHour -> stringResource(R.string.unit_word_mph)
+    else -> unit.symbol
+}

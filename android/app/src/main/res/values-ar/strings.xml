@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar, Modern Standard Arabic, right to left). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
+     exactly as in values/; plurals need zero/one/two/few/many/other. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">اليوم</string>
+    <string name="nav_week">الأسبوع</string>
+    <string name="nav_month">الشهر</string>
+    <string name="nav_activities">الأنشطة</string>
+
+    <!-- Common actions -->
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_retry">إعادة المحاولة</string>
+
+    <!-- Errors -->
+    <string name="error_offline">غير متصل · تُعرض البيانات المحفوظة</string>
+    <string name="error_offline_no_data">أنت غير متصل. يُرجى الاتصال بالإنترنت والمحاولة مرة أخرى.</string>
+    <string name="error_rate_limited">&#x200F;Garmin مشغول. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
+    <string name="error_key_rejected">رُفض مفتاحك أو انتهت صلاحيته</string>
+    <string name="error_not_available">غير متاح لهذا الحساب</string>
+    <string name="error_unexpected_response">أرسل Garmin بيانات لا يفهمها Saltboard بعد</string>
+    <string name="error_refresh_failed">تعذّر التحديث</string>
+
+    <!-- Login -->
+    <string name="login_tagline">بياناتك من Garmin، بأجمل صورة.</string>
+    <string name="login_key_label">مفتاح Personal API</string>
+    <string name="login_paste">لصق</string>
+    <string name="login_show_key">إظهار المفتاح</string>
+    <string name="login_hide_key">إخفاء المفتاح</string>
+    <string name="login_sign_in">تسجيل الدخول</string>
+    <string name="login_create_key">إنشاء مفتاح</string>
+    <string name="login_note">يبقى المفتاح على هذا الهاتف. تنتهي صلاحية المفاتيح بعد المدة التي اخترتها عند إنشائها (سنة واحدة كحد أقصى).</string>
+    <string name="login_error_empty">يُرجى لصق مفتاح Personal API</string>
+    <string name="login_error_rejected">رفض Garmin هذا المفتاح. يُرجى التحقق منه أو إنشاء مفتاح جديد.</string>
+    <string name="login_error_other">تعذّر تسجيل الدخول. يُرجى المحاولة مرة أخرى.</string>
+    <string name="login_error_session_expired">رُفض مفتاحك أو انتهت صلاحيته. يُرجى تسجيل الدخول مرة أخرى.</string>
+
+    <!-- Today -->
+
+    <!-- Week / Month -->
+
+    <!-- Activities -->
+    <string name="activities_empty">لا توجد أنشطة بعد. حان وقت ركوب موجة؟</string>
+    <string name="activity_title">النشاط</string>
+
+    <!-- Metric labels -->
+    <string name="metric_steps">الخطوات</string>
+    <string name="metric_distance">المسافة</string>
+    <string name="metric_intensity_minutes">دقائق الشدة</string>
+    <string name="metric_active_kcal">السعرات النشطة</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">التوتر</string>
+    <string name="metric_resting_hr">نبض القلب أثناء الراحة</string>
+    <string name="metric_sleep_score">نتيجة النوم</string>
+
+    <!-- Units (shared by all screens) -->
+    <string name="unit_bpm">ن/د</string>
+    <string name="unit_ms">مللي ث</string>
+    <string name="unit_kcal">سعرة</string>
+    <string name="unit_min">د</string>
+    <string name="unit_h">س</string>
+    <string name="unit_m">د</string>
+    <string name="unit_vo2max">مل/كغ/د</string>
+
+    <!-- Garmin HRV status -->
+    <string name="hrv_balanced">متوازن</string>
+    <string name="hrv_unbalanced">غير متوازن</string>
+    <string name="hrv_low">منخفض</string>
+    <string name="hrv_poor">ضعيف</string>
+    <string name="hrv_building">جارٍ بناء خط الأساس</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_key">مفتاح API</string>
+    <string name="settings_key_note">تنتهي صلاحية مفاتيح Personal API بعد المدة التي اخترتها عند إنشائها (سنة واحدة كحد أقصى). يُرجى إنشاء مفتاح جديد قبل انتهاء صلاحيته.</string>
+    <string name="settings_replace_key">استبدال المفتاح</string>
+    <string name="settings_replace_key_hint">يزيل المفتاح الحالي ويفتح شاشة تسجيل الدخول</string>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
+    <string name="settings_floating_bar">شريط عائم (تجريبي)</string>
+    <string name="settings_floating_bar_hint">شريط تنقّل شفاف وضبابي يطفو فوق المحتوى. يصبح مصنفرًا بدل الضبابية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
+    <string name="settings_section_about">حول</string>
+    <string name="settings_version">&#x200F;Saltboard %1$s (الإصدار %2$d)</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">إصدار تجريبي</string>
+    <string name="channel_nightly_description">إصدار ليلي</string>
+    <string name="channel_canary_description">إصدار كناري</string>
+    <string name="channel_dev_description">إصدار تطويري</string>
+    <string name="settings_build">تاريخ البناء %1$s · %2$s</string>
+    <string name="settings_releases">الإصدارات على GitHub</string>
+    <string name="settings_made_by">من تطوير %1$s</string>
+    <string name="settings_contributors">المساهمون</string>
+    <string name="settings_contact">التواصل والملاحظات</string>
+    <string name="settings_email">راسل المطوّر عبر البريد الإلكتروني</string>
+    <string name="settings_clear_cache">مسح البيانات المحفوظة</string>
+    <string name="settings_cache_cleared">تم مسح البيانات المحفوظة</string>
+    <string name="settings_log_out">تسجيل الخروج</string>
+    <string name="settings_log_out_title">تسجيل الخروج؟</string>
+    <string name="settings_log_out_text">سيؤدي هذا إلى إزالة مفتاح API وجميع البيانات المحفوظة من هذا الهاتف.</string>
+
+    <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
+    <string name="hint_open_garmin_connect">فتح Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">فتح Garmin Connect، يفتح تطبيقًا آخر</string>
+</resources>

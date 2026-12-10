@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">التحديث مطلوب</string>
+    <string name="update_required_body">لم يعد هذا الإصدار من Saltboard ‏(%1$s) مدعومًا. ثبّت الإصدار %2$s أو أحدث للمتابعة.</string>
+    <string name="update_required_why">لماذا؟</string>
+    <string name="update_message_label">ملاحظة من المطورين (بالإنجليزية)</string>
+    <string name="update_action_update">تحديث</string>
+    <string name="update_action_not_now">ليس الآن</string>
+    <string name="update_recommended_title">يُنصح بالتحديث</string>
+    <string name="update_recommended_body">يُنصح باستخدام Saltboard ‏%1$s أو أحدث. حدّث التطبيق عندما يتسنى لك.</string>
+    <string name="update_available_title">الإصدار %1$s متاح</string>
+    <string name="update_available_body">يتوفر إصدار جديد من Saltboard على GitHub.</string>
+    <string name="settings_section_updates">التحديثات</string>
+    <string name="settings_updates_off">متوقف</string>
+    <string name="settings_updates_off_hint">لا يسأل GitHub أبدًا عن إصدارات جديدة.</string>
+    <string name="settings_updates_stable">المستقرة</string>
+    <string name="settings_updates_stable_hint">يبحث مرة يوميًا عن إصدار مستقر جديد.</string>
+    <string name="settings_updates_nightly">الليلية</string>
+    <string name="settings_updates_nightly_hint">مرة يوميًا: الإصدارات المستقرة الأحدث والإصدار الليلي، يُبنى كل ليلة من أحدث التغييرات وقد يحتوي على أخطاء.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">مرة يوميًا: الإصدارات المستقرة الأحدث وإصدار Canary، يُبنى بعد كل تغيير وهو الأكثر عرضة للأخطاء.</string>
+    <string name="settings_updates_privacy_title">ما الذي يراه GitHub</string>
+    <string name="settings_updates_privacy">يتصل فحص التحديثات بـ GitHub مرة يوميًا على الأكثر ولا يرسل أي معرّف للحساب أو الجهاز؛ يرى GitHub عنوان IP والوقت وإصدار التطبيق. فحص التحديثات المطلوبة (مرة يوميًا) مفعّل دائمًا.</string>
+</resources>

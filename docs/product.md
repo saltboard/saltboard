@@ -1,0 +1,191 @@
+# Saltboard — Product spec
+
+Saltboard is a personal, single-user Android app. It reads one person's own data through Garmin's
+official Personal API with that person's own key (`docs/adr/0002-own-key-personal-api.md`). It is not affiliated with
+Garmin. While the version is 0.x the app is a beta (`docs/adr/0010-beta-until-1-0.md`).
+
+## 1. Vision and principles
+
+**Vision:** a single glance tells me how my day, week and month went. One tap shows the details of any
+activity, including the track on a map.
+
+- **One screen, glanceable.** Each tab answers one question. Big numbers come first, charts second.
+- **Delightful.** Material 3 Expressive, dynamic color, goal rings, short purposeful motion. Metric or imperial units and a 12- or 24-hour clock (System by default; `ux-units.md`).
+- **Offline-friendly.** Every response is cached on the device. Screens draw from the cache first, then refresh.
+  Past days are final once fetched; today and yesterday are always refetched.
+- **Private.** Data stays on the device: no analytics, no crash upload, no backend
+  (`docs/adr/0007-no-tracking.md`). The key is encrypted (Android Keystore). The only hosts are
+  `personal.connectapi.garmin.com` and the map tiles.
+- **A companion, not a replacement.** Saltboard is a better-looking view of the user's own data. The Garmin
+  Connect app stays required: it syncs the watch and owns devices, settings, goals, coaching and social.
+  Saltboard never writes to Garmin, manages devices or replaces a Garmin Connect feature (see
+  `AGENTS.md`, "Product rules").
+- **Attributed** (Garmin API Brand Guidelines). Data screens, their subscreens, any export and every shared image
+  show "Data from Garmin [device model]" (plain "Data from Garmin" when the model is unknown, "Data via Garmin
+  Connect" for items a non-Garmin device or a manual entry recorded) in plain text under the title, never only in
+  a tooltip or footnote. Use the full name "Garmin Connect". No Garmin logo, Garmin colours as a brand or Garmin
+  product photos, and never "Garmin" in the app name, icon, package id or domain. Store listings and websites put
+  "Unofficial, not affiliated with Garmin" in the first paragraph.
+- **Channel label.** A build that is not a stable release says so in every top bar: "BETA" (every release before
+  1.0.0, `0.1.0-beta.1`), "NIGHTLY", "CANARY" or "DEV", from the version name (`BuildChannel.kt`,
+  [glossary](glossary.md)); a stable release (`1.0.0`) shows no badge. Settings shows the full version name. The
+  app is called "Saltboard" (launcher label and running text), never "Garmin".
+- **Honest.** If the Personal API lacks something (for example training readiness), Saltboard leaves it out.
+- **Gentle on the API.** Prefer range endpoints, cache first, never refetch a settled day, stop on HTTP 429, and
+  reuse the access token for its life (`android/docs/architecture.md` §3, §10).
+
+## 2. Scope
+
+| In | Not in (see §6) |
+|---|---|
+| Login with the key; Today, Week, Month, Snapshot and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, appearance, data and privacy, licences); offline cache and prefetch; ten languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+
+## 3. Screens
+
+### Navigation
+
+Material 3 `NavigationSuiteScaffold` (short bar on phones, wide rail on large screens) with
+**Today · Week · Month · Snapshot · Activities**. Settings is a gear in the top app bar. Activity detail is pushed
+on top with a back arrow. Login is a separate graph, shown when no key is stored.
+
+### Common behavior
+
+- **Date navigation:** Today, Week and Month have a pinned period top bar and a horizontal swipe (pager), 3 years
+  back; "Next" is disabled for the current period; tapping the title opens a picker (`ux-period-navigation.md`).
+- **Weeks** run Monday–Sunday (ISO) and months are calendar months, both by local `calendarDate`.
+- **Loading:** the cache shows at once, or skeleton cards if there is none. A thin progress bar
+  under the header marks a running refresh.
+- **Pull-to-refresh** refetches the visible period on every screen.
+- **Empty:** cards without data are hidden; a day or period with nothing synced yet shows zeros plus a hint, never an
+  empty screen (`ux-empty-states.md`).
+- **Error:** a snackbar "Couldn't refresh · Retry" appears and the cache stays on screen.
+  A 401 after re-exchange, or a 403 on the token call, routes to Login ("Your key was rejected or expired").
+  A 429 stops requests until the wait Garmin asks for has passed. Offline shows a "Offline · showing saved data" banner.
+
+### Login
+
+1. Title "Saltboard" with the channel tag (BETA), and a password-style "Personal API key" field with paste and show/hide.
+2. **Create a key** opens `https://connect.garmin.com/app/settings/personalApiToken` in a Custom Tab.
+3. **Sign in** exchanges the key for a JWT. On success it stores both (encrypted), then goes to Today.
+4. Note: "The key stays on this phone." Keys expire after the period chosen when creating them.
+5. **Units** toggle (Metric | Imperial), preselected from the phone's region (`ux-units.md` §3).
+
+Layout and art: `ux-art.md` §5.
+
+### Today
+
+Specified in `ux-home.md`: hero rings and calories bar, sleep, vitals row and activities above the fold; Body
+Battery, heart rate, stress, fitness and weight below. Tapping a metric opens its detail (`ux-metric-detail.md`).
+
+### Week and Month (priority order)
+
+1. **Totals row:** steps, distance, active kcal, intensity minutes (vs. 150 per week goal), activity time.
+2. **Steps bar chart** per day (Month: per day, with a goal line).
+3. **Sleep:** average score and duration, with a bar per night colored by score.
+4. **Recovery trends:** resting HR line, HRV line with baseline band, Body Battery high/low range bars.
+5. **Activities by type:** count and total time per type, as a horizontal bar sorted by time.
+6. **Stress:** average and a daily bar.
+7. **VO2max:** latest value and change vs. the start of the period. Hidden if there is none.
+8. **Weight:** first to last value and delta. Hidden if there is none.
+
+Month additionally shows a **calendar heat-grid**, with each day tinted by steps and a dot for activity days.
+Activity totals sit above the activity lists (`ux-activity-summaries.md`).
+
+### Snapshot
+
+Slow-moving health signals (sleep, HRV, resting HR, VO2max, fitness age, weight and body composition) compared with
+the person's own baseline: `ux-snapshot-tab.md`.
+
+### Activities
+
+- Newest first, grouped by month, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
+- Row: type glyph and color, name, local date/time, duration, distance (if more than 0), one key metric per type.
+- Filters by sport group and period; the filters survive a relaunch (`ux-period-navigation.md` §6).
+
+### Activity detail
+
+Top to bottom: **map** header (if GPS) or the illustrated header card (water sport without GPS, `ux-art.md` §6.3),
+title block (name, date/time, place, attribution), **key stats grid** (per type, see §5) with the calories breakdown,
+charts and time in HR zones, laps or wakesurf runs, sweat loss and playful comparisons (`ux-activity-extras.md`).
+**Share** opens the share image screen; **Open in Garmin Connect** links to the activity.
+
+### Settings
+
+- **Key note:** keys expire; create a new one before it does, with a **Create a key** link (same URL) and
+  **Replace key**.
+- **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
+- **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar
+  (experimental, `android/docs/floating-bar.md`).
+- **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, then show Login.
+- Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.
+- **About:** "Made by Bartłomiej Krukowski" (the name is never translated) and **Contact & feedback**, a
+  link to the repository's Issues page, opened in the browser (no email address). Android: `AboutLinks.CONTACT_URL`.
+- **Data and privacy:** "Unofficial app" disclaimer (not affiliated with or endorsed by Garmin), where the
+  data comes from (Personal API, own key; Garmin Connect still syncs the watch), privacy (stays on the phone,
+  never shared or used to train AI), trademarks notice, an **Open Garmin Connect** link and the **Open-source
+  licences** screen.
+
+## 4. Metrics and data mapping
+
+Paths are shortened (service prefixes dropped). Field names are checked against the synthetic fixtures in
+`fixtures/personal-api/`, which mirror live Personal API responses.
+
+| Metric | Today source → field | Week/Month source → field (aggregation) |
+|---|---|---|
+| Steps, goal | `usersummary/daily?calendarDate` → `totalSteps`, `dailyStepGoal` | `v2/dailysummaries` → `movement.steps.value` (sum), `.goal` |
+| Distance | → `totalDistanceMeters` | → `movement.steps.distanceInMeters` (sum) |
+| Active kcal | → `activeKilocalories` | → `calories.burnedActive` (sum) |
+| Intensity minutes | → `moderateIntensityMinutes + 2×vigorousIntensityMinutes`, goal `intensityMinutesGoal` | → `intensityMinutes.moderate/.vigorous` (sum, vigorous ×2), `.goal` |
+| Resting HR | → `restingHeartRate`, `lastSevenDaysAvgRestingHeartRate` | → `heartRate.restingValue` (avg, line) |
+| All-day HR | `wellness/dailyHeartRate?date` → `heartRateValues[[ts, bpm]]`, `minHeartRate`, `maxHeartRate` | — |
+| Body Battery | → `bodyBatteryHighestValue`, `bodyBatteryLowestValue`, `bodyBatteryMostRecentValue`, `bodyBatteryChargedValue`, `bodyBatteryDrainedValue` | → `bodyBattery.maxValue/.minValue` (range bars) |
+| Stress | → `averageStressLevel`, `stressQualifier`, `rest/low/medium/highStressPercentage` | → `stress.avgLevel` (avg) |
+| SpO2 | → `averageSpo2`, `lowestSpo2` (alt: `wellness/daily/spo2acclimation/{date}` → `averageSpO2`, `avgSleepSpO2`) | → `pulseOx.avgValue` (avg) |
+| Sleep | `sleep/dailySleep?date` → `dailySleepDTO.sleepScores.overall.value/.qualifierKey`, `sleepTimeSeconds`, `deepSleepSeconds`, `lightSleepSeconds`, `remSleepSeconds`, `awakeSleepSeconds` | `dailySleepSummariesByDate` (≤31 d) → per-night score, total, stages (field names TBC; sample uses `values.sleepScore`, `totalSleepTimeInSeconds`, `deepTime`…) |
+| HRV | `hrv/{date}` → `hrvSummary.lastNightAvg`, `.weeklyAvg`, `.status`, `.baseline.balancedLow/Upper` | `hrv/daily/{from}/{to}` → `hrvSummaries[].lastNightAvg`, `.baseline` |
+| Activities | `activities/search/activities?startDate&endDate` → count; `duration` (s) summed per `activityType.typeKey` | same, for the period |
+| VO2max | — | `maxmet/daily/{s}/{e}` → `[].generic.vo2MaxPreciseValue` (+ `.cycling`) |
+| Weight | `weight/range/{d}/{d}?includeAll=true` → `dateWeightList[].weight` (grams), `bodyFat`, `bmi` | `weight/range/{s}/{e}` → first/last, delta |
+
+Today's per-day calls and the shared 28-day ranges, and what is prefetched, are in `android/docs/architecture.md`
+§3 and §10.
+
+## 5. Activity detail per type
+
+Sources:
+
+- `/activity-service/activity/{id}` → `summaryDTO` (stats) and `activityTypeDTO.typeKey`.
+- `/activity-service/activity/{id}/details` → `metricDescriptors[]` (`key`, `metricsIndex`) and
+  `activityDetailMetrics[].metrics[]`. Resolve series **by key, never by position**: the order differs
+  per activity.
+
+| Type (`typeKey`) | Key stats (`summaryDTO`) | Charts (`details` keys) |
+|---|---|---|
+| `running` (+ `treadmill_running`) | distance, duration, avg pace (from `averageSpeed`), avg/max HR, `elevationGain`, `averageRunCadence`, `averagePower`, `calories`, `trainingEffect` | HR, pace, elevation, cadence, power |
+| `walking`, `hiking` | distance, duration, pace, `steps`, avg HR, `elevationGain`, calories | HR, elevation |
+| `open_water_swimming` | distance, duration, pace /100 m, `averageSWOLF`, `totalNumberOfStrokes`, `averageSwimCadence`, `averageTemperature`, avg HR | HR, swim cadence, speed |
+| `wakesurfing` (+ `wakeboarding_v2`) | duration, `movingDuration`, distance, `maxSpeed` (km/h), avg speed, avg/max HR, calories | HR, speed |
+| `cycling` | distance, duration, avg/max speed (km/h), `elevationGain`, avg HR, power if present | HR, speed, elevation |
+| `indoor_cardio` and others | duration, avg/max HR, calories, `trainingEffect`, `steps` if > 0 | HR |
+
+**Map:**
+
+- Draw `details.geoPolylineDTO.polyline[]` (`{lat, lon}`), skipping points where `valid` is false.
+- Fit to `minLat/maxLat/minLon/maxLon`, with markers at `startPoint` and `endPoint`.
+- Map library: MapLibre with OpenFreeMap tiles (no Google key, no account).
+- **Fallback:** if there is no `geoPolylineDTO` or it has fewer than 2 points (indoor cardio, treadmill), there is
+  no map (`android/docs/design.md` §4).
+
+Charts per sport, laps and HR zones come from the activity's FIT file (`ux-activity-extras.md` §2, §5).
+
+## 6. Non-goals
+
+**Non-goals:**
+
+- Multiple users or accounts, or any OAuth/business-tier flow.
+- Writing data back to Garmin, such as uploads or logging.
+- Training readiness/status, race predictions, intraday stress/respiration and overnight sleep series,
+  because the Personal API lacks them.
+- A cloud backend or sync, accounts, analytics or ads.
+- Store distribution for now: the app ships through GitHub releases.
+- Wear OS.

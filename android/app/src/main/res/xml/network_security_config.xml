@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!--
+    An explicit network policy, so a library manifest or a later edit
+    cannot turn on cleartext traffic. HTTPS only, system certificate authorities only (no
+    user-installed CAs, also not in debug builds). No certificate pinning: Garmin, OpenFreeMap
+    and GitHub rotate their certificates, and a stale pin would lock every user out until an
+    update. Hosts (all HTTPS, privacy/hosts.txt, PRIVACY.md): personal.connectapi.garmin.com,
+    tiles.openfreemap.org, raw.githubusercontent.com (force update) and api.github.com (opt-in
+    update check, ADR 0011).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

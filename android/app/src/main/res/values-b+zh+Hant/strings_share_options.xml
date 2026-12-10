@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="share_show_brand">顯示 Saltboard</string>
+    <string name="share_show_brand_hint">圖片上的應用程式圖示和名稱。Garmin 來源標示始終保留。</string>
+    <string name="share_preview_expand">顯示完整預覽</string>
+</resources>

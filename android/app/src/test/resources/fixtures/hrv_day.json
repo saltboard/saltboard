@@ -1,0 +1,43 @@
+{
+ "endTimestampGMT": "2031-03-11T02:26:58.0",
+ "endTimestampLocal": "2031-03-11T06:26:58.0",
+ "hrvReadings": [
+  {
+   "hrvValue": 52,
+   "readingTimeGMT": "2031-03-10T20:01:58.0",
+   "readingTimeLocal": "2031-03-11T00:01:58.0"
+  },
+  {
+   "hrvValue": 56,
+   "readingTimeGMT": "2031-03-10T20:06:58.0",
+   "readingTimeLocal": "2031-03-11T00:06:58.0"
+  },
+  {
+   "hrvValue": 56,
+   "readingTimeGMT": "2031-03-10T20:11:58.0",
+   "readingTimeLocal": "2031-03-11T00:11:58.0"
+  }
+ ],
+ "hrvSummary": {
+  "baseline": {
+   "balancedLow": 42,
+   "balancedUpper": 66,
+   "lowUpper": 38,
+   "markerValue": 0.5
+  },
+  "calendarDate": "2031-03-11",
+  "createTimeStamp": "2031-03-11T04:22:58.000",
+  "feedbackPhrase": "HRV_BALANCED_5",
+  "lastNight5MinHigh": 72,
+  "lastNightAvg": 55,
+  "status": "BALANCED",
+  "weeklyAvg": 52
+ },
+ "sleepEndTimestampGMT": "2031-03-11T03:41:58.0",
+ "sleepEndTimestampLocal": "2031-03-11T07:41:58.0",
+ "sleepStartTimestampGMT": "2031-03-10T19:59:58.0",
+ "sleepStartTimestampLocal": "2031-03-10T23:59:58.0",
+ "startTimestampGMT": "2031-03-10T19:59:58.0",
+ "startTimestampLocal": "2031-03-10T23:59:58.0",
+ "userProfilePk": 10000001
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">دهون الجسم</string>
+    <string name="composition_muscle">العضلات</string>
+    <string name="composition_muscle_value">العضلات %1$s</string>
+    <string name="composition_last_weigh_in">آخر وزن %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">النقاط هي القياسات. الخط المتقطع هو متوسط 14 يومًا (3 قياسات أو أكثر).</string>
+    <string name="composition_legend_no_trend">النقاط هي القياسات. خط متوسط 14 يومًا يحتاج إلى 3 قياسات خلال 14 يومًا.</string>
+    <string name="composition_empty_hint">تأتي دهون الجسم والعضلات من ميزان Garmin Index. الإدخالات اليدوية تحتوي على الوزن فقط.</string>
+    <string name="composition_change_title">تغيّر تركيب الجسم</string>
+    <string name="composition_fat_mass">كتلة الدهون</string>
+    <string name="composition_change_lower">أقل بمقدار %1$s</string>
+    <string name="composition_change_higher">أعلى بمقدار %1$s</string>
+    <string name="composition_change_same">تقريبًا كما هو</string>
+    <string name="composition_change_needs">يحتاج إلى %1$s قياسات مع دهون الجسم، بفارق %2$s أسابيع على الأقل.</string>
+    <string name="composition_change_caption">&#x200F;%1$s · متوسطات أول وآخر %2$s قياسات مع دهون الجسم</string>
+    <string name="composition_recomposition">الوزن تقريبًا كما هو، مع كتلة دهون أقل وعضلات أكثر.</string>
+    <string name="composition_about">دهون الجسم والعضلات تقديرات من المعاوقة الحيوية لميزانك. قد تبتعد القراءة الواحدة ببضع نقاط مئوية وتتغير مع الترطيب والوجبات والتمرين. الاتجاه على مدى أسابيع، بالقياس في الظروف نفسها (مثلًا صباحًا قبل الأكل)، أكثر موثوقية.</string>
+    <string name="snapshot_fat_mass_lower">كتلة الدهون أقل بمقدار %1$s</string>
+    <string name="snapshot_fat_mass_higher">كتلة الدهون أعلى بمقدار %1$s</string>
+    <string name="snapshot_fat_mass_same">كتلة الدهون تقريبًا كما هي</string>
+    <string name="snapshot_muscle_lower">العضلات أقل بمقدار %1$s</string>
+    <string name="snapshot_muscle_higher">العضلات أعلى بمقدار %1$s</string>
+    <string name="snapshot_muscle_same">العضلات تقريبًا كما هي</string>
+    <string name="snapshot_composition_since">&#x200F;%1$s منذ %2$s</string>
+</resources>

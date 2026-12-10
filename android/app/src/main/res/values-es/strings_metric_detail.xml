@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (neutral) (es). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="chart_previous_point">Punto anterior</string>
+    <string name="chart_next_point">Punto siguiente</string>
+
+    <string name="metric_view_trend">Ver tendencia</string>
+
+    <string name="metric_title_heart_rate">Frecuencia cardiaca</string>
+    <string name="metric_title_hrv">VFC</string>
+    <string name="metric_title_spo2">Oxígeno en sangre (SpO2)</string>
+
+    <string name="metric_no_data_day">Sin datos para este día</string>
+    <string name="metric_gap_not_synced">Aún sin sincronizar</string>
+    <string name="metric_gap_no_reading_day">Sin lectura para este día</string>
+    <string name="metric_gap_no_reading_night">Sin lectura para esta noche</string>
+    <string name="metric_gap_offline">Sin conexión</string>
+
+    <string name="metric_empty_range_days">Sin lecturas de %1$s en estos %2$d días</string>
+    <string name="metric_empty_range_hint">Elige un rango más largo para ver más atrás.</string>
+    <string name="metric_empty_range_year">Nada en el último año</string>
+    <string name="metric_empty_range_all">Nada en los últimos 3 años</string>
+    <string name="metric_why_empty_title">¿Por qué no hay datos de %1$s?</string>
+    <string name="metric_why_empty_hrv">Garmin mide la VFC por la noche en los relojes compatibles. Necesita unas cuantas noches de registro del sueño antes del primer valor.</string>
+    <string name="metric_why_empty_spo2">Las lecturas de Pulse Ox aparecen cuando Pulse Ox está activado en los ajustes del reloj y tu reloj es compatible.</string>
+    <string name="metric_why_empty_sleep">Garmin puntúa el sueño en los relojes compatibles con la puntuación de sueño, tras una noche llevándolo en la cama.</string>
+    <string name="metric_why_empty_weight">Aquí aparecen los pesajes de una báscula Garmin Index o los introducidos en Garmin Connect.</string>
+    <string name="metric_why_empty_vo2max">Garmin estima el VO2 máx. tras carreras o salidas en bici al aire libre con frecuencia cardiaca.</string>
+    <string name="metric_why_empty_fitness_age">Garmin calcula la edad física a partir de tu perfil, tu actividad y el VO2 máx.</string>
+    <string name="metric_above_usual">más alto de lo habitual (%1$s)</string>
+    <string name="metric_below_usual">más bajo de lo habitual (%1$s)</string>
+    <string name="metric_same_as_usual">Similar a lo habitual (%1$s)</string>
+    <string name="metric_building_baseline">Estableciendo tu referencia</string>
+    <string name="metric_sleep_excellent">Excelente</string>
+    <string name="metric_sleep_good">Buena</string>
+    <string name="metric_sleep_fair">Aceptable</string>
+    <string name="metric_sleep_poor">Mala</string>
+
+    <string name="metric_day_title">Día</string>
+    <string name="metric_day_desc">%1$s durante el día, de %2$s a %3$s.</string>
+    <string name="metric_bed_wake">A la cama %1$s · Despertar %2$s</string>
+    <string name="metric_stage_deep">Profundo</string>
+    <string name="metric_stage_light">Ligero</string>
+    <string name="metric_stage_rem">REM</string>
+    <string name="metric_stage_awake">Despierto</string>
+    <string name="metric_event_sleep">Sueño</string>
+    <string name="metric_event_rest">Descanso</string>
+    <string name="metric_event_activity">Actividad</string>
+    <string name="metric_event_nap">Siesta</string>
+    <string name="metric_event_other">Evento</string>
+
+    <string name="metric_range_7d">7 d</string>
+    <string name="metric_range_30d">30 d</string>
+    <string name="metric_range_90d">90 d</string>
+    <string name="metric_range_1y">1 a</string>
+    <string name="metric_range_7d_long">Últimos 7 días</string>
+    <string name="metric_range_30d_long">Últimos 30 días</string>
+    <string name="metric_range_90d_long">Últimos 90 días</string>
+    <string name="metric_range_1y_long">Último año, medias semanales</string>
+
+    <string name="metric_history_title">Historial</string>
+    <string name="metric_history_desc">%1$s, %2$d puntos. Media %3$s, mínimo %4$s, máximo %5$s.</string>
+    <string name="metric_show_day">Ver día</string>
+    <string name="metric_150_week">%1$s / semana</string>
+    <string name="metric_sleep_need">Necesidad de sueño de Garmin</string>
+    <string name="metric_legend_usual_band">La franja sombreada es tu FC en reposo habitual (media de 28 días ± 3 ppm).</string>
+    <string name="metric_legend_hrv">La franja sombreada es tu rango equilibrado según Garmin. La línea discontinua es la media de 7 días.</string>
+    <string name="metric_legend_spo2">La línea continua es la media diaria; la discontinua, la lectura más baja.</string>
+    <string name="metric_partial">Algunos días no se cargaron</string>
+    <string name="metric_empty_range">Sin datos para este rango</string>
+    <string name="metric_min">Mín.</string>
+    <string name="metric_avg">Media</string>
+    <string name="metric_max">Máx.</string>
+
+    <string name="metric_unit_bpm_spoken">pulsaciones por minuto</string>
+    <string name="metric_unit_ms_spoken">milisegundos</string>
+    <string name="metric_unit_percent_spoken">por ciento</string>
+    <string name="metric_unit_min_spoken">minutos</string>
+    <string name="metric_unit_km_spoken">kilómetros</string>
+    <string name="metric_unit_kg_spoken">kilogramos</string>
+
+    <string name="metric_about_title">Sobre esta métrica</string>
+    <string name="metric_about_heart_rate">La FC en reposo es tu frecuencia cardiaca típica más baja en reposo, medida a lo largo del día. El gráfico del día muestra tu frecuencia cardiaca de todo el día.</string>
+    <string name="metric_about_hrv">Variación entre latidos mientras duermes. Más alta de lo habitual suele indicar que estás bien recuperado.</string>
+    <string name="metric_about_body_battery">Estimación de Garmin de 0 a 100 de tus reservas de energía.</string>
+    <string name="metric_about_stress">Estimación de Garmin de 0 a 100 de cuánto está trabajando tu cuerpo, basada en la variabilidad de la frecuencia cardiaca. 0–25 descanso, 26–50 bajo, 51–75 medio, 76–100 alto.</string>
+    <string name="metric_about_spo2">Estimación media del oxígeno en sangre del sensor de muñeca. Las lecturas en la muñeca varían, así que fíjate en la tendencia más que en valores sueltos.</string>
+    <string name="metric_about_sleep">Tiempo total dormido cada noche, sin contar el tiempo despierto. La mayoría de los adultos rinde mejor con 7 horas o más.</string>
+    <string name="metric_about_steps">Pasos contados por tu reloj cada día.</string>
+    <string name="metric_about_intensity">Minutos de actividad moderada más el doble de los minutos de actividad intensa. La OMS recomienda al menos 150 a la semana.</string>
+    <string name="metric_about_active_kcal">Energía quemada con el movimiento, además de tu gasto en reposo.</string>
+    <string name="metric_about_distance">Distancia recorrida a pie cada día, incluidas las actividades.</string>
+    <string name="metric_about_sleep_need">Necesidad de sueño de Garmin: Garmin estima cuánto sueño necesitas a partir de tu edad, actividad, sueño reciente, siestas y VFC. Saltboard muestra la cifra de Garmin; no es consejo médico.</string>
+    <string name="metric_sleep_need_lower_good_sleep">Menor tras dormir bien últimamente</string>
+    <string name="metric_sleep_need_higher_short_sleep">Mayor tras dormir poco últimamente</string>
+    <string name="metric_sleep_need_higher_hrv">Mayor por tu VFC reciente</string>
+    <string name="metric_sleep_need_lower_hrv">Menor por tu VFC reciente</string>
+    <string name="metric_sleep_need_lower_nap">Menor tras una siesta</string>
+    <string name="metric_sleep_need_higher_training">Mayor tras entrenar últimamente</string>
+    <string name="metric_sleep_need_lower_training">Menor tras entrenamientos más suaves</string>
+    <string name="metric_about_weight">Tus pesajes. El peso cambia de forma natural de un día a otro.</string>
+    <string name="sleep_coach_title">Asesor de sueño de Garmin</string>
+    <string name="sleep_coach_tonight">Esta noche</string>
+    <string name="sleep_coach_last_night">Anoche</string>
+    <string name="sleep_coach_night_to">Noche hasta el %1$s</string>
+    <string name="sleep_coach_need_label">Necesidad de sueño de Garmin</string>
+    <string name="sleep_coach_vs_baseline">%1$s respecto a tu referencia de %2$s</string>
+    <string name="sleep_coach_same_as_baseline">Igual que tu referencia de %1$s</string>
+    <string name="sleep_coach_bedtime">Garmin sugiere acostarte a las %1$s</string>
+    <string name="sleep_coach_timing_aligned">Horario del último sueño: dentro de la ventana de Garmin</string>
+    <string name="sleep_coach_timing_not_aligned">Horario del último sueño: fuera de la ventana de Garmin</string>
+    <string name="sleep_coach_info">Sobre el asesor de sueño de Garmin</string>
+    <string name="sleep_coach_info_bedtime">Garmin sugiere una franja para acostarte que deja espacio a tu necesidad de sueño. Saltboard la muestra tal como la envía Garmin; no es consejo médico.</string>
+    <string name="sleep_coach_info_baseline">Tu referencia es la necesidad de sueño habitual que Garmin calcula para ti. Garmin sube o baja la necesidad de esta noche según el sueño reciente, las siestas, la VFC y el entrenamiento.</string>
+    <string name="sleep_coach_info_window">Ventana de sueño óptima de Garmin: %1$s</string>
+    <string name="sleep_coach_info_midpoints">Mitad de tu último sueño: %1$s. Mitad de la ventana de Garmin: %2$s.</string>
+    <string name="sleep_coach_info_alignment">Garmin compara el horario de tu último sueño con esta ventana, que basa en tu sueño habitual.</string>
+</resources>

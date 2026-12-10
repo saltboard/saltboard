@@ -1,0 +1,74 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import kotlin.math.hypot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Attribution pill and pinned preview rules of the Share screen (docs/ux-activity-extras.md 3). */
+class ShareLayoutTest {
+    @Test
+    fun pillIconCornerIsAsFarFromTheRoundEndAsFromTheTop() {
+        val pad = pillIconStartPadding()
+        assertEquals(34f, pad, 0f)
+        // The pill's round end: a circle of radius R around (R, R); the icon's top-start corner
+        // arc is centred at (pad + corner, vertical + corner).
+        val r = PILL_VERTICAL_PX + PILL_ICON_PX / 2f
+        val cx = pad + PILL_ICON_CORNER_PX
+        val cy = PILL_VERTICAL_PX + PILL_ICON_CORNER_PX
+        val gap = r - hypot((r - cx).toDouble(), (r - cy).toDouble()) - PILL_ICON_CORNER_PX
+        assertEquals(PILL_VERTICAL_PX.toDouble(), gap, 0.01)
+        // A plain 18 px start padding would leave the corner cramped.
+        val oldGap = r - hypot((r - 38f).toDouble(), (r - cy).toDouble()) - PILL_ICON_CORNER_PX
+        assertTrue(oldGap < PILL_VERTICAL_PX - 4)
+    }
+
+    @Test
+    fun garminAttributionStaysWithoutTheBrand() {
+        val withModel = ShareSource.of(notFromGarmin = false, deviceModel = "fenix 8 Solar")
+        assertEquals(ShareSource.GarminDevice("fenix 8 Solar"), withModel)
+        assertEquals(ShareSource.Garmin, ShareSource.of(false, null))
+        assertEquals(ShareSource.Garmin, ShareSource.of(false, " "))
+        assertEquals(ShareSource.GarminConnect, ShareSource.of(true, "Forerunner"))
+        val off = ShareAttribution(showBrand = false, source = withModel)
+        assertFalse(off.showBrand)
+        // The device model is part of the required line whenever it is known.
+        assertEquals(ShareSource.GarminDevice("fenix 8 Solar"), off.source)
+    }
+
+    @Test
+    fun previewIsLargeAtRestAndPinnedAtLessThanHalf() {
+        val phone = sharePreviewHeights(viewportDp = 680f)
+        assertEquals(SHARE_PREVIEW_MAX_DP, phone.expanded, 0f)
+        assertEquals(680f * 0.42f, phone.collapsed, 0.01f)
+        assertTrue(phone.collapsed <= 680f / 2f)
+        // Landscape: a short viewport pins a smaller preview, never below the minimum.
+        val landscape = sharePreviewHeights(viewportDp = 300f)
+        assertEquals(SHARE_PREVIEW_MIN_DP, landscape.collapsed, 0f)
+        assertTrue(landscape.expanded >= landscape.collapsed)
+        assertTrue(landscape.expanded < phone.expanded)
+        // Large font leaves the options more room.
+        val big = sharePreviewHeights(viewportDp = 680f, fontScale = 2f)
+        assertTrue(big.collapsed < phone.collapsed)
+        assertTrue(big.expanded < phone.expanded)
+    }
+
+    @Test
+    fun scrollingCollapsesThenPinsAndPullingDownExpands() {
+        val h = sharePreviewHeights(viewportDp = 680f)
+        var c = 0f
+        c = h.collapseBy(c, -50f)
+        assertEquals(50f, c, 0f)
+        assertEquals(h.expanded - 50f, h.at(c), 0f)
+        c = h.collapseBy(c, -10_000f)
+        assertEquals(h.range, c, 0f)
+        assertEquals(h.collapsed, h.at(c), 0f)
+        c = h.collapseBy(c, 10_000f)
+        assertEquals(0f, c, 0f)
+        assertEquals(h.expanded, h.at(-5f), 0f)
+    }
+}

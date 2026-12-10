@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# detekt configuration (CONTRIBUTING.md), applied on top of detekt's defaults (--build-upon-default-config).
+# Only deviations from the defaults are listed, each with the reason. Formatting is ktlint's job (Spotless).
+config:
+  validation: true
+
+complexity:
+  LongMethod:
+    # Composables with many parameters and slots are long by nature; keep the default for everything else.
+    ignoreAnnotated: ["Composable"]
+  LongParameterList:
+    ignoreAnnotated: ["Composable"]
+    ignoreDefaultParameters: true
+  TooManyFunctions:
+    # Files of small top-level composables and formatters are fine.
+    active: false
+
+naming:
+  FunctionNaming:
+    # Composables are UpperCamelCase (Android Kotlin style guide, Compose API guidelines).
+    ignoreAnnotated: ["Composable"]
+  TopLevelPropertyNaming:
+    # Compose design tokens such as `val SaltboardRetryIcon` are UpperCamelCase.
+    active: false
+  MatchingDeclarationName:
+    active: false
+
+style:
+  MagicNumber:
+    # UI dimensions, colours, chart geometry and health thresholds are named where they matter; the
+    # remaining literals are documented in place. Tests and previews are excluded anyway.
+    active: false
+  MaxLineLength:
+    # ktlint/Spotless own the line length (100, see .editorconfig).
+    active: false
+  WildcardImport:
+    active: true
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview"]
+  ReturnCount:
+    max: 4

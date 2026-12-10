@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="units_title">單位</string>
+    <string name="units_metric">公制</string>
+    <string name="units_imperial">英制</string>
+    <string name="units_metric_hint">公里、公斤、毫升、°C</string>
+    <string name="units_imperial_hint">英里、磅、液量盎司、°F</string>
+    <string name="settings_units_item">度量單位</string>
+    <string name="settings_units_hint">距離、配速、速度、體重、容量、溫度和海拔</string>
+    <string name="login_units_label">單位</string>
+    <string name="clock_format_system">跟隨系統</string>
+    <string name="clock_format_12h">%1$s 小時制</string>
+    <string name="clock_format_24h">%1$s 小時制</string>
+    <string name="settings_clock_format_item">時間格式</string>
+    <string name="settings_clock_format_hint">就寢、起床和開始時間。“跟隨系統”使用手機的設定。</string>
+    <string name="login_clock_format_label">時間</string>
+    <string name="clock_format_option_a11y">%1$s，例如 %2$s</string>
+    <string name="unit_symbol_km">公里</string>
+    <string name="unit_symbol_mi">英里</string>
+    <string name="unit_symbol_m">公尺</string>
+    <string name="unit_symbol_ft">英尺</string>
+    <string name="unit_symbol_kmh">公里/小時</string>
+    <string name="unit_symbol_mph">英里/小時</string>
+    <string name="unit_symbol_per_km">/公里</string>
+    <string name="unit_symbol_per_mi">/英里</string>
+    <string name="unit_symbol_per_100m">/%1$s公尺</string>
+    <string name="unit_symbol_kg">公斤</string>
+    <string name="unit_symbol_lb">磅</string>
+    <string name="unit_symbol_ml">毫升</string>
+    <string name="unit_symbol_floz">液量盎司</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$sk</string>
+    <string name="unit_spoken_km_fraction">%1$s 公里</string>
+    <string name="unit_spoken_mi_fraction">%1$s 英里</string>
+    <string name="unit_spoken_m_fraction">%1$s 公尺</string>
+    <string name="unit_spoken_ft_fraction">%1$s 英尺</string>
+    <string name="unit_spoken_kmh_fraction">每小時 %1$s 公里</string>
+    <string name="unit_spoken_mph_fraction">每小時 %1$s 英里</string>
+    <string name="unit_spoken_kg_fraction">%1$s 公斤</string>
+    <string name="unit_spoken_lb_fraction">%1$s 磅</string>
+    <string name="unit_spoken_ml_fraction">%1$s 毫升</string>
+    <string name="unit_spoken_floz_fraction">%1$s 液量盎司</string>
+    <string name="unit_spoken_celsius_fraction">%1$s 攝氏度</string>
+    <string name="unit_spoken_fahrenheit_fraction">%1$s 華氏度</string>
+    <plurals name="unit_spoken_km">
+        <item quantity="other">%1$s 公里</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="other">%1$s 英里</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="other">%1$s 公尺</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="other">%1$s 英尺</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="other">每小時 %1$s 公里</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="other">每小時 %1$s 英里</item>
+    </plurals>
+    <string name="unit_spoken_per_km">每公里 %1$s</string>
+    <string name="unit_spoken_per_mi">每英里 %1$s</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="other">%1$s 公斤</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="other">%1$s 磅</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="other">%1$s 毫升</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="other">%1$s 液量盎司</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="other">%1$s 攝氏度</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="other">%1$s 華氏度</item>
+    </plurals>
+    <string name="unit_word_mi">英里</string>
+    <string name="unit_word_lb">磅</string>
+    <string name="unit_word_mph">英里/小時</string>
+    <string name="act_splits_per_mi">每英里</string>
+    <string name="act_laps_tap_mi">輕觸一英里</string>
+    <string name="act_col_mi">英里</string>
+    <string name="act_col_pace_mi">配速 /英里</string>
+    <string name="act_col_mph">英里/時</string>
+    <string name="act_noun_split_mi">英里</string>
+    <string name="act_noun_split_title_mi">英里</string>
+    <plurals name="act_count_splits_mi">
+        <item quantity="other">%1$d 英里</item>
+    </plurals>
+</resources>

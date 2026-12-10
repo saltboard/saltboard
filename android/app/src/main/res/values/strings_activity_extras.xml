@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Activity extras (docs/ux-activity-extras.md): sweat loss, playful comparisons, laps, the "Illustrations" setting (code name: surf art). -->
+<resources>
+    <!-- Settings → Appearance (docs/ux-art.md §4) -->
+    <string name="settings_surf_art">Illustrations</string>
+    <string name="settings_surf_art_hint">Sport scenes, card art and playful comparisons</string>
+
+    <!-- Sweat loss tile (1.2) -->
+    <string name="act_sweat_loss">Sweat loss</string>
+    <string name="act_sweat_garmin_estimate">Garmin estimate</string>
+    <string name="act_sweat_info_text">Sweat loss is Garmin\'s estimate of the fluid you lost during this activity. Garmin doesn\'t publish how it is calculated, so treat it as a rough guide. It is not a drinking recommendation.</string>
+
+    <!-- Comparisons (1.3). %1$s = "1½" -->
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s palm</item>
+        <item quantity="other">≈ %1$s palms</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s pool length</item>
+        <item quantity="other">≈ %1$s pool lengths</item>
+    </plurals>
+    <!-- Info sheet of the Elev. gain / Distance tile: what one comparison unit is (1.4) -->
+    <string name="cmp_palm_info">For scale: a tall coconut palm is about 25 m (82 ft).</string>
+    <string name="cmp_pool_info">For scale: one Olympic pool length is 50 m.</string>
+    <!-- TalkBack action of a stat tile that opens its info sheet -->
+    <string name="act_stat_info_action">Show details</string>
+
+    <!-- Laps card (2) -->
+    <string name="act_laps_title">Laps</string>
+    <string name="act_splits_title">Splits</string>
+    <string name="act_intervals_title">Intervals</string>
+    <string name="act_splits_per_km">per km</string>
+    <!-- "6 × 100 m" -->
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <!-- "Auto lap every 1 km" -->
+    <string name="act_laps_auto">Auto lap every %1$s</string>
+    <string name="act_laps_button">Lap button</string>
+    <string name="act_splits_computed">Computed from GPS (no laps recorded)</string>
+    <string name="act_laps_workout">Workout steps from the watch</string>
+    <!-- "Pool 25 m" -->
+    <string name="act_laps_pool">Pool %1$s</string>
+    <string name="act_laps_tap_lap">tap a lap to focus it</string>
+    <string name="act_laps_tap_km">tap a km</string>
+    <string name="act_laps_tap_interval">tap an interval for its lengths</string>
+    <string name="act_laps_faster">faster</string>
+    <string name="act_laps_slower">slower</string>
+    <string name="act_laps_elevation_note">Shaded = elevation profile</string>
+    <string name="act_laps_grey_note">Grey = warm-up, recovery, cool-down</string>
+    <string name="act_laps_rest_note">Grey = rest</string>
+    <string name="act_laps_fastest">Fastest</string>
+    <!-- Column headers -->
+    <string name="act_col_lap">Lap</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Interval</string>
+    <string name="act_col_step">Step</string>
+    <string name="act_col_pace_km">Pace /km</string>
+    <string name="act_col_pace_100m">Pace /%1$s m</string>
+    <string name="act_col_pace">Pace</string>
+    <string name="act_col_vs_avg">vs avg</string>
+    <string name="act_col_avg_hr">Avg HR</string>
+    <string name="act_col_dist">Dist.</string>
+    <string name="act_col_time">Time</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">Avg W</string>
+    <string name="act_col_elev">Elev. ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <!-- Rows -->
+    <string name="act_lap_rest">Rest %1$s</string>
+    <string name="act_lap_length">Length %1$d</string>
+    <string name="act_step_warmup">Warm-up</string>
+    <string name="act_step_cooldown">Cool-down</string>
+    <string name="act_step_recovery">Recover</string>
+    <string name="act_step_rest">Rest</string>
+    <string name="act_step_work">Work</string>
+    <!-- "1 · Run" -->
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="one">Show all %1$d lap</item>
+        <item quantity="other">Show all %1$d laps</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Show lengths</string>
+    <string name="act_laps_hide_lengths">Hide lengths</string>
+    <!-- TalkBack -->
+    <string name="act_lap_faster_by">%1$s faster than average</string>
+    <string name="act_lap_slower_by">%1$s slower than average</string>
+    <string name="act_lap_same_as_avg">same as average</string>
+    <string name="act_lap_hr_spoken">heart rate %1$d</string>
+    <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
+    <string name="act_laps_chart_description">%1$s compared with the %2$s average.</string>
+    <string name="act_laps_chart_fastest">Fastest %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Slowest %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Lap pace</string>
+    <string name="act_laps_chart_speed">Lap speed</string>
+    <string name="act_stat_lap_calories">Calories · lap total</string>
+    <string name="act_scope_next">Next %1$s</string>
+    <string name="act_scope_previous">Previous %1$s</string>
+
+    <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
+    <string name="act_noun_run">run</string>
+    <string name="act_noun_lap">lap</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">interval</string>
+    <string name="act_noun_run_title">Run</string>
+    <string name="act_noun_lap_title">Lap</string>
+    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_interval_title">Interval</string>
+    <string name="act_lap_no_gps">No GPS for this lap</string>
+    <string name="act_split_no_gps">No GPS for this split</string>
+    <string name="act_interval_no_gps">No GPS for this interval</string>
+    <string name="act_map_of_lap">Map of lap %1$d</string>
+    <string name="act_map_of_split">Map of split %1$d</string>
+    <string name="act_map_of_interval">Map of interval %1$d</string>
+    <string name="act_whole_session">Session</string>
+    <string name="act_whole_run">Whole run</string>
+    <string name="act_whole_walk">Whole walk</string>
+    <string name="act_whole_hike">Whole hike</string>
+    <string name="act_whole_ride">Whole ride</string>
+    <string name="act_whole_swim">Whole swim</string>
+    <string name="act_whole_activity">Whole activity</string>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="other">%1$d runs</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d lap</item>
+        <item quantity="other">%1$d laps</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d km</item>
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d interval</item>
+        <item quantity="other">%1$d intervals</item>
+    </plurals>
+    <!-- "Lap 8 of 9" -->
+    <string name="act_scope_entry_of">%1$s %2$d of %3$d</string>
+    <!-- Chip content description: "Lap 3" / "Lap 3, fastest" -->
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." -->
+    <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
+
+    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
+    <string name="act_fit_title_runs">Runs didn\'t load</string>
+    <string name="act_fit_title_laps">Laps didn\'t load</string>
+    <string name="act_fit_title_details">Some details didn\'t load</string>
+    <string name="act_fit_offline">You\'re offline. Runs, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>
+    <string name="act_fit_rate_limited">Garmin is busy right now, so the activity file with runs, laps and the watch model couldn\'t be downloaded. Try again in a minute.</string>
+    <string name="act_fit_failed">The activity file with runs, laps and the watch model couldn\'t be downloaded from Garmin.</string>
+    <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
+    <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
+</resources>

@@ -1,0 +1,110 @@
+# Saltboard — rules for contributors and AI agents
+
+These rules apply to people and to every AI coding agent (Claude Code, Codex, Copilot, Gemini and others).
+`CLAUDE.md` only imports this file.
+
+Saltboard shows a person's **own** Garmin data, read with **their own** Personal API key. Open source
+(Apache-2.0), Android; if an iOS app is started, `docs/ios-plan.md` applies. Layout: `docs/repo-structure.md`;
+docs index: `docs/README.md`; decisions: `docs/adr/`. Android rules: `android/AGENTS.md`.
+Everything is written in **English** (code, docs, commits, issues, PRs, labels).
+
+## Product rules
+
+- **Read-only companion to Garmin Connect**: only `GET` + the token exchange. Never write to the Garmin
+  account, manage devices, upload workouts, coach, or add social features; link to Garmin Connect instead.
+- **Attribution** "Data from Garmin [device model]" under the title of every data screen, export and shared
+  image. No Garmin logo, no implied endorsement; "Unofficial, not affiliated with Garmin" in Login, Settings
+  and the README.
+- **Respect Garmin's API**: cache first, never refetch a settled day, stop on HTTP 429, prefetch only as
+  specified (`android/docs/architecture.md` §10).
+- **Feels instant**: every screen shows cached data immediately (cache first, then a background refresh that
+  never blanks the screen), prefetches what the user is likely to open next (neighbouring days/weeks/months,
+  the next tab's data, details of visible list items when cheap) as defined in `PrefetchRules`, keeps
+  skeletons and placeholders the size of the real content (no layout jumps), and never blocks the UI on the
+  network.
+
+## Privacy and security (non-negotiable)
+
+- **No tracking of any kind**: no analytics, telemetry, ads, crash reporting, A/B or attribution SDKs, no
+  Google Play services/Firebase, nothing "anonymous". Data stays on the device.
+- Network hosts are only `personal.connectapi.garmin.com`, `tiles.openfreemap.org` and, for updates (ADR 0011),
+  `raw.githubusercontent.com` (force-update file) and `api.github.com` (opt-in update check)
+  (`privacy/hosts.txt`). A new host, permission or dependency needs a privacy review and an update
+  to `PRIVACY.md` and the lists in `privacy/` in the same PR (`privacy/README.md`).
+- Key and token only encrypted with the Android Keystore (AES-256-GCM, StrongBox when available);
+  never logged, never in plain storage, URLs, intents, backups or screenshots. Sign-out wipes
+  everything.
+- No secrets in the repo (keys, tokens, keystores, `local.properties`). Fixtures are synthetic; never commit
+  real health data, tracks or activity ids.
+
+## Quality
+
+- Tests for every feature and bug fix (regression test for a fix); KDoc for non-obvious declarations.
+- **One version of everything**: no duplicate or alternative copies of the same asset, icon, screen or code path
+  kept "for later" — git history keeps old versions; when something is replaced, delete the old one in the same
+  PR. The only exception is a deliberate user-facing option (a setting/toggle offering two variants).
+- **No dead code**: unused code, assets, strings, flags and migrations for data that can no longer exist are
+  removed.
+- Comments and docs explain **what and why** in the present tense, never the history: no "requested by …",
+  "owner, <date>", "was … before", quotes from discussions, ticket chatter or iteration names (v4, "round 3").
+  History belongs in git, pull requests and issues; link an issue/PR (`#123`) when the reason needs context.
+  The one exception is `audits/`, a dated archive of audit reports (`audits/README.md`).
+- Style and lint by the tools in CI (Spotless/ktlint, Android Lint, detekt, actionlint, yamllint,
+  markdownlint); never hand-format against them. Commands: `CONTRIBUTING.md`.
+- UI: **Material 3 Expressive** (`android/docs/design.md`).
+- **i18n**: all UI text in resources, every shipped language updated in the same PR, numbers/dates/units
+  through the formatter (`docs/ux-i18n.md`), RTL works. **Accessibility**: TalkBack, 200 % font,
+  contrast.
+- New third-party components go into `NOTICE` and the in-app licence screen (licence-audit skill).
+- Every new file gets the SPDX licence header (year 2026, no ranges) or, if it cannot hold a comment, an
+  annotation in `REUSE.toml`; generated files get it from their generator. Rules: CONTRIBUTING.md "Licence headers".
+
+## Workflow
+
+- **Every change starts as an issue.** When the owner reports a bug, asks for a fix or proposes a feature,
+  open an issue first (English; template; labels from `.github/labels.yml`: one `type:`, a `priority:`, and
+  `status: accepted` when the owner asked for it, otherwise `status: needs triage`). Work only on
+  `status: accepted` issues; set `status: in progress` when starting. Things for the owner to check on a
+  phone → an issue labelled `needs owner check`; ideas for later → `idea`. Triage with the `issue-triage` skill;
+  the owner decides.
+- **Lifecycle**: issue → branch `<type>/<issue>-<slug>` → draft PR with `Closes #<issue>` in the description
+  (GitHub closes the issue on merge) → review → the owner is happy → squash merge (the branch is deleted
+  automatically) → issue closed. If the owner changes their mind, close the PR without merging and close the
+  issue as **not planned** with a one-line comment and `resolution: wontfix`; delete the branch.
+- **Pull requests only**, never direct pushes to `main`. Draft PR early, PR template filled in
+  (Problem → Solution → Diagram → Tests → Screenshots).
+- **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
+  commit message.
+- **Before every merge**: the `pr-review` skill (which always runs `security-audit` and `licence-audit` in PR
+  mode) and green CI.
+  No pull request is merged without actually running the skill, whatever its size; a "Reviewed" comment
+  only reports the skill's result.
+  GitHub does not let anyone approve their own PR: on the owner's PRs (including PRs Claude opens for the
+  owner) the review result is posted as a PR comment starting with "Reviewed"; outside contributors' PRs get
+  a normal approval or "changes requested".
+  High/Critical security findings and missing licence entries block the merge.
+- **Feature decisions**: for a new feature or a product question, consult the review panel in
+  `.claude/agents/` (product, health, legal, design, accessibility, localization, privacy, security); the
+  panel decides whether and how it makes sense.
+- Releases: release-please + the `release` skill.
+
+## Skills and review panel
+
+Skills are step-by-step procedures in `.claude/skills/<name>/SKILL.md`; agents other than Claude Code read them
+as plain instructions.
+
+- `pr-review`: required before every merge; always runs `security-audit` and `licence-audit` in PR mode.
+- `security-audit`: whole repository or a single PR; blocks tracking, new hosts, permissions, unreviewed
+  dependencies.
+- `licence-audit`: on every pull request (through `pr-review`) and before every release.
+- `release`: review the release-please PR, write the human summary, verify the signed APK, publish.
+- `issue-triage`: review open issues and propose labels; the owner decides.
+
+Whole-project audits (security, licences, legal, architecture) follow `audits/README.md`: owner first, findings
+become issues, the report is kept as `audits/<type>/YYYY-MM-DD.md`.
+
+Review panel (`.claude/agents/*.md`): specialist viewpoints for deciding whether and how a feature makes
+sense: product manager, personal trainer, sports physician, sleep specialist, lawyer, software architect,
+UX designer, visual designer, M3 Expressive expert, accessibility expert, localization expert, privacy
+expert, security reviewer. Ask the relevant members before building a feature; record the outcome
+in the issue.

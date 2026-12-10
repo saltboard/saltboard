@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Жир</string>
+    <string name="composition_muscle">Мышцы</string>
+    <string name="composition_muscle_value">Мышцы %1$s</string>
+    <string name="composition_last_weigh_in">Последнее взвешивание %1$s</string>
+    <string name="composition_percent_value">%1$s %%</string>
+    <string name="composition_legend_trend">Точки — взвешивания. Пунктир — среднее за 14 дней (от 3 взвешиваний).</string>
+    <string name="composition_legend_no_trend">Точки — взвешивания. Для средней за 14 дней нужно 3 взвешивания за 14 дней.</string>
+    <string name="composition_empty_hint">Жир и мышцы измеряют весы Garmin Index. В ручных записях есть только вес.</string>
+    <string name="composition_change_title">Изменение состава тела</string>
+    <string name="composition_fat_mass">Жировая масса</string>
+    <string name="composition_change_lower">на %1$s меньше</string>
+    <string name="composition_change_higher">на %1$s больше</string>
+    <string name="composition_change_same">Примерно так же</string>
+    <string name="composition_change_needs">Нужно %1$s взвешиваний с жиром, с разницей не меньше %2$s недель.</string>
+    <string name="composition_change_caption">%1$s · средние первых и последних %2$s взвешиваний с жиром</string>
+    <string name="composition_recomposition">Вес примерно тот же, жировой массы меньше, мышц больше.</string>
+    <string name="composition_about">Жир и мышцы — оценки по биоимпедансу весов. Отдельное измерение может ошибаться на несколько процентов и зависит от воды в организме, еды и нагрузки. Тренд за несколько недель при одинаковых условиях (например, утром до еды) надёжнее.</string>
+    <string name="snapshot_fat_mass_lower">Жировая масса на %1$s меньше</string>
+    <string name="snapshot_fat_mass_higher">Жировая масса на %1$s больше</string>
+    <string name="snapshot_fat_mass_same">Жировая масса примерно та же</string>
+    <string name="snapshot_muscle_lower">мышцы на %1$s меньше</string>
+    <string name="snapshot_muscle_higher">мышцы на %1$s больше</string>
+    <string name="snapshot_muscle_same">мышцы примерно те же</string>
+    <string name="snapshot_composition_since">%1$s с %2$s</string>
+</resources>

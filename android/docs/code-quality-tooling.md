@@ -1,0 +1,78 @@
+# Code-quality tooling — Kotlin style (Spotless + ktlint) and coverage (Kover)
+
+How the code style and coverage tools are set up and why. The commands for every check (also Android Lint, detekt,
+actionlint, yamllint and markdownlint) are in `CONTRIBUTING.md`.
+
+| Tool | Version | Source |
+|---|---|---|
+| Spotless Gradle plugin `com.diffplug.spotless` | 8.12.0 | plugins.gradle.org |
+| ktlint (engine used by Spotless) | 1.8.0 (latest stable; 2.0.0 is still alpha) | github.com/pinterest/ktlint |
+| Kover `org.jetbrains.kotlinx.kover` | 0.9.11 | plugins.gradle.org |
+
+Versions live in `gradle/libs.versions.toml` (`spotless`, `ktlint`, `kover`).
+
+## 1. Style: Spotless + ktlint (`android_studio` code style)
+
+The `android_studio` code style of ktlint implements the Android Kotlin style guide
+(<https://developer.android.com/kotlin/style-guide>): 4-space indent, **100 columns**, trailing commas, no
+wildcard imports. Spotless was chosen over the ktlint-gradle plugin because one plugin can also format
+`*.gradle.kts` (done) and later XML/Markdown.
+
+- **Settings**: `.editorconfig` in the Gradle root (`max_line_length = 100`, `ktlint_code_style =
+  android_studio`, trailing commas, `@Composable` functions exempt from function naming). Android Studio
+  honours the same file.
+- **Config**: root `build.gradle.kts`, `spotless { kotlin { … } kotlinGradle { … } }`. Targets
+  `app/src/**/*.kt` and the Gradle scripts. **Excluded**: the generated files (`ComparisonIcons.kt`,
+  `CrossedBoardsIcon.kt`, `MetricIcons.kt`, `SportArtData.kt`, `SurfSceneData.kt`) — change their generators
+  in `tools/` or `design/` instead. `GarminProductCodes.kt` is generated into `build/` and never formatted.
+- **Use**: `gradle spotlessApply` formats; CI runs `gradle spotlessCheck` (blocking, before the tests).
+- **Formatting-only commits** are listed in `.git-blame-ignore-revs` at the repository root (GitHub uses it
+  in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
+  a whole-tree reformat is produced by CI (`spotlessApply`) and committed from its output.
+
+### 1.1 Long lines: what ktlint cannot wrap
+
+ktlint wraps code at 100 columns, but not comments, string literals and some long expressions (conditions,
+`when` branches, call chains on one line). Lines over 100 columns that it leaves (mostly comments) are
+allowed: their lint is **suppressed in Spotless**
+(`suppressLintsFor { step = "ktlint"; shortCode = "standard:max-line-length" }`), so CI is green while the
+rest of the style is enforced. Not done in `.editorconfig` on purpose: `ktlint_standard_max-line-length =
+disabled` there also switches off the wrapping rules that run after it, so far less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after
+which the suppression is removed.
+
+## 2. Coverage: Kover
+
+Kover 0.9.11 works with AGP 9.5 and its built-in Kotlin (Kover 0.9.4/0.9.5 added the AGP 9 support): the
+debug variant tasks `koverXmlReportDebug` / `koverHtmlReportDebug` run `testDebugUnitTest` themselves. The
+JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
+
+- **Config**: `app/build.gradle.kts`, `kover { reports { filters { excludes { … } } } }`. Excluded:
+  `@Composable` and `@Preview` functions (UI is not unit-tested; no instrumented tests in CI),
+  `BuildConfig`, `R`, `ComposableSingletons`, the generated tables/art, and the `core.ui.theme` package.
+- **CI**: step "Unit tests + coverage", then "Coverage summary" writes the total and a per-package table to
+  the job summary (and the log); the HTML report and XML are uploaded in the `reports` artifact.
+- **No gate** (no `verify` rule): coverage is a review aid (§2.2).
+
+### 2.1 Measured
+
+The total and a per-package table are in each CI run's job summary. Logic layers (`core.metric`, `core.stats`,
+`core.time`, `data.*`, the feature models) are at or above 80 % lines; Keystore, DataStore and WorkManager code
+needs a device and is covered less.
+
+### 2.2 What counts
+
+Coverage is a review aid, not a goal: the rule "new features need tests" is checked in review; a gate would
+only stop the total from falling. Targets for the logic layers (models, aggregation, `CachePolicy`, executor,
+prefetch planner): ≥ 80 % lines; composables are excluded.
+
+## 3. Share-image previews (Robolectric)
+
+`SharePreviewRenderTest` renders the real share image (`ShareCard`) on the JVM with Robolectric's native graphics
+and Compose's `captureToImage`, for every sport × Story/Post × map/no map (`design/share-previews/README.md`). It
+needs `org.robolectric:robolectric` and `androidx.compose.ui:ui-test-junit4` on the **test classpath** and
+`ui-test-manifest` in **debug** builds (it declares the `ComponentActivity` the test hosts the card in; release
+builds, the nightly APK, do not contain it). Nothing ships, so no `NOTICE` or licences-screen entry. Roborazzi and
+Paparazzi were considered: Roborazzi is built on exactly this Robolectric path and adds image diffing, which the
+previews do not need (they are for people to look at, not a regression gate); Paparazzi needs its own Gradle plugin
+and layoutlib. The test is excluded from the normal `testDebugUnitTest` run and runs with `-PsharePreviews` in the
+**Share previews** workflow.

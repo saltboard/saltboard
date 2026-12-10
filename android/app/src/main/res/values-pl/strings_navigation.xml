@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_day">Dzień</string>
+    <string name="period_week">Tydzień</string>
+    <string name="period_month">Miesiąc</string>
+    <string name="period_today">Dziś</string>
+    <string name="period_yesterday">Wczoraj</string>
+    <string name="period_this_week">Ten tydzień</string>
+    <string name="period_this_month">Ten miesiąc</string>
+    <string name="period_last_week">Poprzedni tydzień</string>
+    <string name="period_last_month">Poprzedni miesiąc</string>
+    <string name="period_go_to_today">Przejdź do dziś</string>
+    <string name="period_go_to_this_week">Przejdź do tego tygodnia</string>
+    <string name="period_go_to_this_month">Przejdź do tego miesiąca</string>
+    <string name="period_previous_day">Poprzedni dzień</string>
+    <string name="period_next_day">Następny dzień</string>
+    <string name="period_previous_week">Poprzedni tydzień</string>
+    <string name="period_next_week">Następny tydzień</string>
+    <string name="period_previous_month">Poprzedni miesiąc</string>
+    <string name="period_next_month">Następny miesiąc</string>
+    <string name="period_choose_day">Wybierz dzień</string>
+    <string name="period_choose_week">Wybierz tydzień</string>
+    <string name="period_choose_month">Wybierz miesiąc</string>
+    <string name="period_more_options">Więcej opcji</string>
+    <string name="period_previous_year">Poprzedni rok</string>
+    <string name="period_next_year">Następny rok</string>
+    <string name="period_selected">%1$s, wybrano</string>
+    <string name="period_ok">OK</string>
+    <!-- Month calendar cells -->
+    <string name="period_open_day">Otwórz dzień</string>
+    <string name="period_cell_steps">%1$s, kroki: %2$s, %3$d procent celu</string>
+    <string name="period_cell_no_data">%1$s, brak danych</string>
+    <string name="period_cell_activity">, aktywność</string>
+    <!-- Filtered Activities list -->
+    <string name="activities_show">Pokaż aktywności</string>
+    <string name="activities_filter_empty">Żadna aktywność nie pasuje do filtra</string>
+    <!-- Data freshness in the period top bar -->
+    <string name="freshness_just_now">Zaktualizowano przed chwilą</string>
+    <string name="freshness_minutes_ago">Zaktualizowano %1$d min temu</string>
+    <string name="freshness_hours_ago">Zaktualizowano %1$d godz. temu</string>
+    <string name="freshness_days_ago">Zaktualizowano %1$d dn. temu</string>
+    <string name="freshness_offline">Offline · zaktualizowano %1$s</string>
+    <string name="freshness_refresh">Odśwież</string>
+</resources>

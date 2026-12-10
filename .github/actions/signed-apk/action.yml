@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Signed release APK
+description: >-
+  Builds the release APK with the private release key, verifies the signer against the SIGNING_CERT_SHA256
+  repository variable and the R8 keep rules, and writes dist/Saltboard-<version>.apk plus its SHA-256.
+  Used only by jobs in the "release" environment (nightly.yml, canary.yml, release.yml). docs: android/docs/release-signing.md
+
+inputs:
+  version-name:
+    description: versionName, e.g. 0.1.0-beta.2, 0.1.0-beta.1.nightly.20261207, 1.2.0 or 1.2.0-canary.57
+    required: true
+  keystore-base64:
+    description: secrets.SIGNING_KEYSTORE_BASE64
+    required: true
+  store-password:
+    description: secrets.SIGNING_STORE_PASSWORD
+    required: true
+  key-alias:
+    description: secrets.SIGNING_KEY_ALIAS
+    required: true
+  key-password:
+    description: secrets.SIGNING_KEY_PASSWORD
+    required: true
+  cert-sha256:
+    description: vars.SIGNING_CERT_SHA256 (the expected signing certificate)
+    required: true
+
+outputs:
+  apk:
+    description: Path of the signed APK, relative to the repository root
+    value: ${{ steps.dist.outputs.apk }}
+  sha256:
+    description: SHA-256 of the APK
+    value: ${{ steps.dist.outputs.sha256 }}
+  cert:
+    description: SHA-256 of the signing certificate
+    value: ${{ steps.verify.outputs.cert }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check the signing configuration
+      shell: bash
+      env:
+        KEYSTORE: ${{ inputs.keystore-base64 }}
+        STORE_PASSWORD: ${{ inputs.store-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+        CERT: ${{ inputs.cert-sha256 }}
+      run: |
+        missing=()
+        [ -n "$KEYSTORE" ] || missing+=(SIGNING_KEYSTORE_BASE64)
+        [ -n "$STORE_PASSWORD" ] || missing+=(SIGNING_STORE_PASSWORD)
+        [ -n "$KEY_ALIAS" ] || missing+=(SIGNING_KEY_ALIAS)
+        [ -n "$KEY_PASSWORD" ] || missing+=(SIGNING_KEY_PASSWORD)
+        [ -n "$CERT" ] || missing+=("variable SIGNING_CERT_SHA256")
+        if [ ${#missing[@]} -gt 0 ]; then
+          echo "::error::Release signing is not configured (android/docs/release-signing.md); missing: ${missing[*]}"
+          exit 1
+        fi
+
+    - name: Build the signed APK
+      shell: bash
+      working-directory: android
+      env:
+        KEYSTORE: ${{ inputs.keystore-base64 }}
+        SIGNING_STORE_PASSWORD: ${{ inputs.store-password }}
+        SIGNING_KEY_ALIAS: ${{ inputs.key-alias }}
+        SIGNING_KEY_PASSWORD: ${{ inputs.key-password }}
+        VERSION_NAME: ${{ inputs.version-name }}
+      run: |
+        store="$RUNNER_TEMP/release.keystore"
+        trap 'rm -f "$store"' EXIT
+        (umask 077; printf '%s' "$KEYSTORE" | base64 --decode > "$store")
+        export SIGNING_STORE_FILE="$store"
+        BUILD_TIME_MILLIS="$(date +%s%3N)" VERSION_CODE="$(git rev-list --count HEAD)" \
+          gradle --no-daemon --stacktrace assembleRelease
+
+    - name: Verify the signer
+      id: verify
+      shell: bash
+      working-directory: android
+      env:
+        EXPECTED: ${{ inputs.cert-sha256 }}
+      run: |
+        apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+        "$apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk > signature.txt
+        digest=$(grep -m1 -E 'certificate SHA-256 digest: ' signature.txt | sed 's/.*digest: //' | tr -d ': ' | tr 'A-F' 'a-f')
+        expected=$(printf '%s' "$EXPECTED" | tr -d ': ' | tr 'A-F' 'a-f')
+        [ -n "$digest" ] || { echo "::error::no signer certificate in the apksigner output"; exit 1; }
+        [ "$digest" = "$expected" ] || { echo "::error::APK signed by $digest, expected SIGNING_CERT_SHA256 $expected"; exit 1; }
+        echo "cert=$digest" >> "$GITHUB_OUTPUT"
+        echo "### APK signer certificate SHA-256: $digest" >> "$GITHUB_STEP_SUMMARY"
+
+    # R8 sanity check: the rules the app relies on were applied (Retrofit's proxy interface and the app's
+    # serializers survive).
+    - name: R8 check
+      shell: bash
+      working-directory: android
+      run: |
+        mapping=app/build/outputs/mapping/release
+        grep -q '^io.github.saltboard.data.network.GarminApi -> ' "$mapping/mapping.txt" \
+          || { echo "::error::R8 dropped GarminApi"; exit 1; }
+        serializers=$(grep -c '^io.github.saltboard\..*\$\$serializer$' "$mapping/seeds.txt" || true)
+        [ "$serializers" -gt 20 ] || { echo "::error::R8 kept only $serializers app serializers"; exit 1; }
+
+    - name: Name the APK
+      id: dist
+      shell: bash
+      env:
+        VERSION_NAME: ${{ inputs.version-name }}
+      run: |
+        mkdir -p dist
+        apk="dist/Saltboard-${VERSION_NAME}.apk"
+        cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+        sha=$(sha256sum "$apk" | cut -d' ' -f1)
+        echo "apk=$apk" >> "$GITHUB_OUTPUT"
+        echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+        echo "### $apk SHA-256: $sha" >> "$GITHUB_STEP_SUMMARY"

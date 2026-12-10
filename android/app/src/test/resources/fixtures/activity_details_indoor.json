@@ -1,0 +1,110 @@
+{
+ "activityDetailMetrics": [
+  {
+   "metrics": [
+    0.0,
+    1930885326000.0,
+    0.0,
+    0.0,
+    111.0,
+    0.0,
+    44.0
+   ]
+  },
+  {
+   "metrics": [
+    0.0,
+    1930886450000.0,
+    0.0,
+    1124.0,
+    143.0,
+    1124.0,
+    41.0
+   ]
+  },
+  {
+   "metrics": [
+    0.0,
+    1930887573000.0,
+    0.0,
+    2247.0,
+    143.0,
+    2247.0,
+    38.0
+   ]
+  }
+ ],
+ "activityId": 30055134374,
+ "detailsAvailable": true,
+ "geoPolylineDTO": null,
+ "heartRateDTOs": null,
+ "measurementCount": 7,
+ "metricDescriptors": [
+  {
+   "key": "sumMovingDuration",
+   "metricsIndex": 0,
+   "unit": {
+    "factor": 1000.0,
+    "id": 40,
+    "key": "second"
+   }
+  },
+  {
+   "key": "directTimestamp",
+   "metricsIndex": 1,
+   "unit": {
+    "factor": 0.0,
+    "id": 120,
+    "key": "gmt"
+   }
+  },
+  {
+   "key": "sumDistance",
+   "metricsIndex": 2,
+   "unit": {
+    "factor": 100.0,
+    "id": 1,
+    "key": "meter"
+   }
+  },
+  {
+   "key": "sumElapsedDuration",
+   "metricsIndex": 3,
+   "unit": {
+    "factor": 1000.0,
+    "id": 40,
+    "key": "second"
+   }
+  },
+  {
+   "key": "directHeartRate",
+   "metricsIndex": 4,
+   "unit": {
+    "factor": 1.0,
+    "id": 100,
+    "key": "bpm"
+   }
+  },
+  {
+   "key": "sumDuration",
+   "metricsIndex": 5,
+   "unit": {
+    "factor": 1000.0,
+    "id": 40,
+    "key": "second"
+   }
+  },
+  {
+   "key": "directBodyBattery",
+   "metricsIndex": 6,
+   "unit": {
+    "factor": 1.0,
+    "id": 6,
+    "key": "dimensionless"
+   }
+  }
+ ],
+ "metricsCount": 228,
+ "pendingData": null,
+ "totalMetricsCount": 452
+}

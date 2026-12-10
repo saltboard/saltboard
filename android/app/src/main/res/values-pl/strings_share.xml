@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">Udostępnij</string>
+    <string name="share_title">Udostępnij aktywność</string>
+    <string name="share_close">Zamknij</string>
+    <string name="share_failed_to_load">Nie udało się wczytać tej aktywności.</string>
+    <string name="share_format_story">Relacja %1$s</string>
+    <string name="share_format_post">Post %1$s</string>
+    <string name="share_style">Styl</string>
+    <string name="share_style_sunset">Zachód słońca</string>
+    <string name="share_style_night">Noc</string>
+    <string name="share_style_lagoon">Laguna</string>
+    <string name="share_style_match">Jak motyw</string>
+    <string name="share_map">Mapa</string>
+    <string name="share_map_map">Mapa</string>
+    <string name="share_map_route">Tylko trasa</string>
+    <string name="share_map_none">Brak</string>
+    <string name="share_map_offline">Nie udało się wczytać mapy (brak sieci?), więc trasa jest pokazana bez niej.</string>
+    <string name="share_hide_ends">Ukryj start i metę</string>
+    <string name="share_hide_ends_hint">%1$s m wokół obu końców jest obcinane</string>
+    <string name="share_show_place">Pokaż nazwę miejsca</string>
+    <string name="share_show_place_hint">„%1$s” pod datą</string>
+    <string name="share_privacy_note">Obraz powstaje na tym telefonie i trafia tylko tam, gdzie go wyślesz. Pokazuje datę, nie godzinę startu, i nie zawiera danych o lokalizacji. Dotknij wartości na podglądzie, aby ją zamienić.</string>
+    <string name="share_save">Zapisz obraz</string>
+    <string name="share_share">Udostępnij…</string>
+    <string name="share_saved">Zapisano w Zdjęciach</string>
+    <string name="share_failed">Nie udało się utworzyć obrazu</string>
+    <string name="share_chooser_title">Udostępnij obraz aktywności</string>
+    <string name="share_metric_time">Czas</string>
+    <string name="share_metric_pace_100">Tempo</string>
+    <string name="share_metric_waves">Fale</string>
+    <string name="share_metric_longest_wave">Najdłuższa fala</string>
+    <string name="share_metric_on_the_water">Na wodzie</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">fala</item>
+        <item quantity="few">fale</item>
+        <item quantity="many">fal</item>
+        <item quantity="other">fali</item>
+    </plurals>
+    <!-- %1$s = "1085 ml" -->
+    <string name="share_sweat_line">%1$s potu</string>
+</resources>

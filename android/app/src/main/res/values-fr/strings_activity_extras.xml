@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">Illustrations</string>
+    <string name="settings_surf_art_hint">Scènes sportives, visuels des cartes et comparaisons ludiques</string>
+
+    <string name="act_sweat_loss">Perte de sueur</string>
+    <string name="act_sweat_garmin_estimate">Estimation Garmin</string>
+    <string name="act_sweat_info_text">La perte de sueur est l’estimation par Garmin du liquide perdu pendant cette activité. Garmin ne publie pas sa méthode de calcul : prenez-la comme un ordre de grandeur. Ce n’est pas une recommandation d’hydratation.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s palmier</item>
+        <item quantity="many">≈ %1$s de palmiers</item>
+        <item quantity="other">≈ %1$s palmiers</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s longueur de bassin</item>
+        <item quantity="many">≈ %1$s de longueurs de bassin</item>
+        <item quantity="other">≈ %1$s longueurs de bassin</item>
+    </plurals>
+    <string name="cmp_palm_info">Pour l’échelle : un grand cocotier mesure environ 25 m.</string>
+    <string name="cmp_pool_info">Pour l’échelle : une longueur de bassin olympique fait 50 m.</string>
+    <string name="act_stat_info_action">Afficher les détails</string>
+
+    <string name="act_laps_title">Circuits</string>
+    <string name="act_splits_title">Fractionnés</string>
+    <string name="act_intervals_title">Intervalles</string>
+    <string name="act_splits_per_km">par km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Auto Lap tous les %1$s</string>
+    <string name="act_laps_button">Bouton Lap</string>
+    <string name="act_splits_computed">Calculé à partir du GPS (aucun circuit enregistré)</string>
+    <string name="act_laps_workout">Étapes de l’entraînement de la montre</string>
+    <string name="act_laps_pool">Bassin de %1$s</string>
+    <string name="act_laps_tap_lap">touchez un circuit pour le mettre en avant</string>
+    <string name="act_laps_tap_km">touchez un km</string>
+    <string name="act_laps_tap_interval">touchez un intervalle pour voir ses longueurs</string>
+    <string name="act_laps_faster">plus rapide</string>
+    <string name="act_laps_slower">plus lent</string>
+    <string name="act_laps_elevation_note">Ombré = profil d’altitude</string>
+    <string name="act_laps_grey_note">Gris = échauffement, récupération, retour au calme</string>
+    <string name="act_laps_rest_note">Gris = repos</string>
+    <string name="act_laps_fastest">Le plus rapide</string>
+    <string name="act_col_lap">Circuit</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Intervalle</string>
+    <string name="act_col_step">Étape</string>
+    <string name="act_col_pace_km">Allure /km</string>
+    <string name="act_col_pace_100m">Allure /%1$s m</string>
+    <string name="act_col_pace">Allure</string>
+    <string name="act_col_vs_avg">vs moy.</string>
+    <string name="act_col_avg_hr">FC moy.</string>
+    <string name="act_col_dist">Dist.</string>
+    <string name="act_col_time">Temps</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">W moy.</string>
+    <string name="act_col_elev">Dén. ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">Repos %1$s</string>
+    <string name="act_lap_length">Longueur %1$d</string>
+    <string name="act_step_warmup">Échauffement</string>
+    <string name="act_step_cooldown">Retour au calme</string>
+    <string name="act_step_recovery">Récupération</string>
+    <string name="act_step_rest">Repos</string>
+    <string name="act_step_work">Effort</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="one">Afficher %1$d circuit</item>
+        <item quantity="many">Afficher les %1$d de circuits</item>
+        <item quantity="other">Afficher les %1$d circuits</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Afficher les longueurs</string>
+    <string name="act_laps_hide_lengths">Masquer les longueurs</string>
+    <string name="act_lap_faster_by">%1$s plus rapide que la moyenne</string>
+    <string name="act_lap_slower_by">%1$s plus lent que la moyenne</string>
+    <string name="act_lap_same_as_avg">égal à la moyenne</string>
+    <string name="act_lap_hr_spoken">fréquence cardiaque %1$d</string>
+    <string name="act_laps_chart_description">%1$s comparée à la moyenne de %2$s.</string>
+    <string name="act_laps_chart_fastest">Le plus rapide : %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Le plus lent : %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Allure par circuit</string>
+    <string name="act_laps_chart_speed">Vitesse par circuit</string>
+    <string name="act_stat_lap_calories">Calories · total du circuit</string>
+    <string name="act_scope_next">Suivant : %1$s</string>
+    <string name="act_scope_previous">Précédent : %1$s</string>
+
+    <string name="act_noun_run">run</string>
+    <string name="act_noun_lap">circuit</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">intervalle</string>
+    <string name="act_noun_run_title">Run</string>
+    <string name="act_noun_lap_title">Circuit</string>
+    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_interval_title">Intervalle</string>
+    <string name="act_lap_no_gps">Pas de GPS pour ce circuit</string>
+    <string name="act_split_no_gps">Pas de GPS pour ce fractionné</string>
+    <string name="act_interval_no_gps">Pas de GPS pour cet intervalle</string>
+    <string name="act_map_of_lap">Carte du circuit %1$d</string>
+    <string name="act_map_of_split">Carte du fractionné %1$d</string>
+    <string name="act_map_of_interval">Carte de l’intervalle %1$d</string>
+    <string name="act_whole_session">Séance</string>
+    <string name="act_whole_run">Course entière</string>
+    <string name="act_whole_walk">Marche entière</string>
+    <string name="act_whole_hike">Randonnée entière</string>
+    <string name="act_whole_ride">Sortie entière</string>
+    <string name="act_whole_swim">Nage entière</string>
+    <string name="act_whole_activity">Activité entière</string>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="many">%1$d de runs</item>
+        <item quantity="other">%1$d runs</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d circuit</item>
+        <item quantity="many">%1$d de circuits</item>
+        <item quantity="other">%1$d circuits</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d km</item>
+        <item quantity="many">%1$d km</item>
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d intervalle</item>
+        <item quantity="many">%1$d d’intervalles</item>
+        <item quantity="other">%1$d intervalles</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s %2$d sur %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <string name="act_scope_announce_entry">%1$s %2$d sur %3$d%4$s. Les données ne concernent que cette sélection (%5$s).</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Les données concernent l’ensemble.</string>
+
+    <string name="act_fit_title_runs">Runs non chargés</string>
+    <string name="act_fit_title_laps">Circuits non chargés</string>
+    <string name="act_fit_title_details">Certains détails non chargés</string>
+    <string name="act_fit_offline">Vous êtes hors ligne. Les runs, les circuits et le modèle de montre viennent du fichier d’activité, que Saltboard télécharge une seule fois depuis Garmin. Nouvel essai dès votre retour en ligne.</string>
+    <string name="act_fit_rate_limited">Garmin est occupé, le fichier d’activité avec les runs, les circuits et le modèle de montre n’a donc pas pu être téléchargé. Réessayez dans une minute.</string>
+    <string name="act_fit_failed">Le fichier d’activité avec les runs, les circuits et le modèle de montre n’a pas pu être téléchargé depuis Garmin.</string>
+    <string name="act_fit_no_file">Garmin n’a aucun fichier de la montre pour cette activité : les runs, les circuits et le modèle de montre ne sont pas affichés.</string>
+    <string name="act_fit_unreadable">Saltboard n’a pas pu lire le fichier de la montre pour cette activité : les runs, les circuits et le modèle de montre ne sont pas affichés.</string>
+</resources>

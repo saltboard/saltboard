@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="surf_mode">サーフモード</string>
+    <string name="share_surf_mode_hint_off">シーンはあなたがいた場所に合わせています：%1$s。オンにすると、今回と今後の共有で熱帯のサーフシーンになります。</string>
+    <string name="share_surf_mode_hint_on">どこにいても熱帯のサーフシーン。今後の共有にも使われます。</string>
+    <string name="settings_surf_mode_hint">共有画像とアクティビティのイラストを常に熱帯のサーフシーンにします。オフの場合は、アクティビティの開始地点に合わせたシーンになります（このスマートフォン上で判定）。</string>
+    <string name="scene_setting_tropical">熱帯の海岸</string>
+    <string name="scene_setting_coast">涼しい海岸</string>
+    <string name="scene_setting_countryside">田園地帯</string>
+    <string name="scene_setting_winter">雪景色</string>
+    <string name="scene_setting_mountains">山</string>
+    <string name="scene_setting_desert">砂漠</string>
+</resources>

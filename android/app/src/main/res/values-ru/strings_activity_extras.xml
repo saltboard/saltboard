@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">Иллюстрации</string>
+    <string name="settings_surf_art_hint">Спортивные сцены, рисунки на карточках и шуточные сравнения</string>
+
+    <string name="act_sweat_loss">Потеря пота</string>
+    <string name="act_sweat_garmin_estimate">Оценка Garmin</string>
+    <string name="act_sweat_info_text">Потеря пота — оценка Garmin того, сколько жидкости вы потеряли за это занятие. Garmin не раскрывает, как она рассчитывается, поэтому считайте её приблизительной. Это не рекомендация, сколько пить.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s пальма</item>
+        <item quantity="few">≈ %1$s пальмы</item>
+        <item quantity="many">≈ %1$s пальм</item>
+        <item quantity="other">≈ %1$s пальмы</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s длина бассейна</item>
+        <item quantity="few">≈ %1$s длины бассейна</item>
+        <item quantity="many">≈ %1$s длин бассейна</item>
+        <item quantity="other">≈ %1$s длины бассейна</item>
+    </plurals>
+    <string name="cmp_palm_info">Для масштаба: высокая кокосовая пальма — около 25 м.</string>
+    <string name="cmp_pool_info">Для масштаба: длина олимпийского бассейна — 50 м.</string>
+    <string name="act_stat_info_action">Подробнее</string>
+
+    <string name="act_laps_title">Круги</string>
+    <string name="act_splits_title">Отрезки</string>
+    <string name="act_intervals_title">Интервалы</string>
+    <string name="act_splits_per_km">на км</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Автокруг каждые %1$s</string>
+    <string name="act_laps_button">Кнопка круга</string>
+    <string name="act_splits_computed">Рассчитано по GPS (круги не записаны)</string>
+    <string name="act_laps_workout">Шаги тренировки с часов</string>
+    <string name="act_laps_pool">Бассейн %1$s</string>
+    <string name="act_laps_tap_lap">нажмите на круг, чтобы выделить его</string>
+    <string name="act_laps_tap_km">нажмите на км</string>
+    <string name="act_laps_tap_interval">нажмите на интервал, чтобы увидеть отрезки</string>
+    <string name="act_laps_faster">быстрее</string>
+    <string name="act_laps_slower">медленнее</string>
+    <string name="act_laps_elevation_note">Затенено = профиль высоты</string>
+    <string name="act_laps_grey_note">Серым = разминка, восстановление, заминка</string>
+    <string name="act_laps_rest_note">Серым = отдых</string>
+    <string name="act_laps_fastest">Самый быстрый</string>
+    <string name="act_col_lap">Круг</string>
+    <string name="act_col_km">км</string>
+    <string name="act_col_interval">Интервал</string>
+    <string name="act_col_step">Шаг</string>
+    <string name="act_col_pace_km">Темп /км</string>
+    <string name="act_col_pace_100m">Темп /%1$s м</string>
+    <string name="act_col_pace">Темп</string>
+    <string name="act_col_vs_avg">к сред.</string>
+    <string name="act_col_avg_hr">Сред. пульс</string>
+    <string name="act_col_dist">Дист.</string>
+    <string name="act_col_time">Время</string>
+    <string name="act_col_kmh">км/ч</string>
+    <string name="act_col_avg_w">Сред. Вт</string>
+    <string name="act_col_elev">Выс. ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">Отдых %1$s</string>
+    <string name="act_lap_length">Отрезок %1$d</string>
+    <string name="act_step_warmup">Разминка</string>
+    <string name="act_step_cooldown">Заминка</string>
+    <string name="act_step_recovery">Восстановление</string>
+    <string name="act_step_rest">Отдых</string>
+    <string name="act_step_work">Работа</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="one">Показать все круги (%1$d)</item>
+        <item quantity="few">Показать все круги (%1$d)</item>
+        <item quantity="many">Показать все круги (%1$d)</item>
+        <item quantity="other">Показать все круги (%1$d)</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Показать отрезки</string>
+    <string name="act_laps_hide_lengths">Скрыть отрезки</string>
+    <string name="act_lap_faster_by">на %1$s быстрее среднего</string>
+    <string name="act_lap_slower_by">на %1$s медленнее среднего</string>
+    <string name="act_lap_same_as_avg">как в среднем</string>
+    <string name="act_lap_hr_spoken">пульс %1$d</string>
+    <string name="act_laps_chart_description">%1$s по сравнению со средним %2$s.</string>
+    <string name="act_laps_chart_fastest">Самый быстрый: %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Самый медленный: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Темп по кругам</string>
+    <string name="act_laps_chart_speed">Скорость по кругам</string>
+    <string name="act_stat_lap_calories">Калории · за круг</string>
+    <string name="act_scope_next">Далее: %1$s</string>
+    <string name="act_scope_previous">Назад: %1$s</string>
+
+    <string name="act_noun_run">заезд</string>
+    <string name="act_noun_lap">круг</string>
+    <string name="act_noun_split">км</string>
+    <string name="act_noun_interval">интервал</string>
+    <string name="act_noun_run_title">Заезд</string>
+    <string name="act_noun_lap_title">Круг</string>
+    <string name="act_noun_split_title">Км</string>
+    <string name="act_noun_interval_title">Интервал</string>
+    <string name="act_lap_no_gps">Нет GPS для этого круга</string>
+    <string name="act_split_no_gps">Нет GPS для этого отрезка</string>
+    <string name="act_interval_no_gps">Нет GPS для этого интервала</string>
+    <string name="act_map_of_lap">Карта круга %1$d</string>
+    <string name="act_map_of_split">Карта отрезка %1$d</string>
+    <string name="act_map_of_interval">Карта интервала %1$d</string>
+    <string name="act_whole_session">Сессия</string>
+    <string name="act_whole_run">Вся пробежка</string>
+    <string name="act_whole_walk">Вся прогулка</string>
+    <string name="act_whole_hike">Весь поход</string>
+    <string name="act_whole_ride">Вся поездка</string>
+    <string name="act_whole_swim">Весь заплыв</string>
+    <string name="act_whole_activity">Всё занятие</string>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d заезд</item>
+        <item quantity="few">%1$d заезда</item>
+        <item quantity="many">%1$d заездов</item>
+        <item quantity="other">%1$d заезда</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d круг</item>
+        <item quantity="few">%1$d круга</item>
+        <item quantity="many">%1$d кругов</item>
+        <item quantity="other">%1$d круга</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d км</item>
+        <item quantity="few">%1$d км</item>
+        <item quantity="many">%1$d км</item>
+        <item quantity="other">%1$d км</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d интервал</item>
+        <item quantity="few">%1$d интервала</item>
+        <item quantity="many">%1$d интервалов</item>
+        <item quantity="other">%1$d интервала</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s %2$d из %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <string name="act_scope_announce_entry">%1$s %2$d из %3$d%4$s. Показатели только для выбранного: %5$s.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Показатели за всё.</string>
+
+    <string name="act_fit_title_runs">Заезды не загрузились</string>
+    <string name="act_fit_title_laps">Круги не загрузились</string>
+    <string name="act_fit_title_details">Некоторые данные не загрузились</string>
+    <string name="act_fit_offline">Нет сети. Заезды, круги и модель часов берутся из файла занятия, который Saltboard один раз скачивает из Garmin. Попытка повторится, когда сеть появится.</string>
+    <string name="act_fit_rate_limited">Garmin сейчас перегружен, поэтому файл занятия с заездами, кругами и моделью часов не скачался. Попробуйте через минуту.</string>
+    <string name="act_fit_failed">Файл занятия с заездами, кругами и моделью часов не удалось скачать из Garmin.</string>
+    <string name="act_fit_no_file">У Garmin нет файла с часов для этого занятия, поэтому заезды, круги и модель часов не показаны.</string>
+    <string name="act_fit_unreadable">Saltboard не смог прочитать файл с часов для этого занятия, поэтому заезды, круги и модель часов не показаны.</string>
+</resources>

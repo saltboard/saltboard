@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Update screens and Settings → Updates (feature/update, ADR 0011). -->
+<resources>
+    <string name="update_required_title">Update required</string>
+    <string name="update_required_body">This version of Saltboard (%1$s) is no longer supported. Install version %2$s or newer to continue.</string>
+    <string name="update_required_why">Why?</string>
+    <!-- Label above the developers' note, which is always in English. -->
+    <string name="update_message_label">Note from the developers (in English)</string>
+    <string name="update_action_update">Update</string>
+    <string name="update_action_not_now">Not now</string>
+    <string name="update_recommended_title">Update recommended</string>
+    <string name="update_recommended_body">Saltboard %1$s or newer is recommended. Update when you can.</string>
+    <string name="update_available_title">Version %1$s available</string>
+    <string name="update_available_body">A new Saltboard release is on GitHub.</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_updates_off">Off</string>
+    <string name="settings_updates_off_hint">Never asks GitHub for new releases.</string>
+    <string name="settings_updates_stable">Stable</string>
+    <string name="settings_updates_stable_hint">Once a day, looks for a new stable release.</string>
+    <string name="settings_updates_nightly">Nightly</string>
+    <string name="settings_updates_nightly_hint">Once a day, newer stable releases and the nightly build: made once a night from the latest changes, it may be broken.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Once a day, newer stable releases and the canary build: made after every change, the most likely to be broken.</string>
+    <string name="settings_updates_privacy_title">What GitHub sees</string>
+    <string name="settings_updates_privacy">The update check asks GitHub at most once a day and sends no account or device ID; GitHub sees your IP address, the time and the app version. The required-update check (once a day) is always on.</string>
+</resources>

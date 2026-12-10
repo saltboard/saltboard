@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (neutral) (es). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Ritmo</string>
+    <string name="act_chart_elevation">Altitud</string>
+    <string name="act_chart_cadence">Cadencia</string>
+    <string name="unit_spm">pasos/min</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_spm_spoken">pasos por minuto</string>
+    <string name="unit_rpm_spoken">revoluciones por minuto</string>
+    <string name="unit_bpm_spoken">pulsaciones por minuto</string>
+    <string name="act_chart_summary">Media %1$s · mín. %2$s · máx. %3$s</string>
+    <string name="act_chart_summary_pace">Media %1$s · más rápido %2$s · más lento %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Media %3$s, mínimo %4$s, máximo %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Media %3$s, más rápido %4$s, más lento %5$s.</string>
+    <string name="act_chart_over_distance">según la distancia</string>
+    <string name="act_chart_over_time">según el tiempo</string>
+    <string name="act_chart_laps_legend">Franjas sombreadas: una vuelta sí y otra no</string>
+    <string name="act_chart_laps_description">Las franjas sombreadas marcan una vuelta sí y otra no.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Mostrar gráfico</string>
+    <string name="act_chart_collapse">Ocultar gráfico</string>
+    <string name="act_chart_expanded">Desplegado</string>
+    <string name="act_chart_collapsed">Contraído</string>
+    <string name="act_chart_elevation_hidden">Sin gráfico de altitud: el reloj registró una altitud no válida.</string>
+    <string name="act_zones_title">Tiempo en zonas de frecuencia cardiaca</string>
+    <string name="act_zones_source_watch">Zonas de tu reloj</string>
+    <string name="act_zones_source_default">Zonas predeterminadas de Garmin con FC máx. de %1$s ppm</string>
+    <string name="act_zones_counted">Calculado a partir de los registros de frecuencia cardiaca</string>
+    <string name="act_zones_below">Por debajo de la zona 1: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zona %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d ppm</string>
+    <string name="act_zone_range_open">%1$d+ ppm</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <string name="act_zone_row_spoken">Zona %1$d, %2$s, %3$s, %4$d por ciento</string>
+    <string name="act_zone_range_spoken">de %1$d a %2$d pulsaciones por minuto</string>
+    <string name="act_zone_range_open_spoken">%1$d pulsaciones por minuto o más</string>
+    <string name="act_zones_chart_description">Minutos en cada zona de frecuencia cardiaca. Más tiempo en la zona %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zona %1$d · %2$s · %3$d %%</string>
+</resources>

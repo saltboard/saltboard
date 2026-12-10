@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Empreintes dans le sable</string>
+    <string name="metric_icon_distance">Itinéraire vers un repère sur la carte</string>
+    <string name="metric_icon_calories">Flamme</string>
+    <string name="metric_icon_intensity">Éclair au-dessus d’une vague</string>
+    <string name="metric_icon_body_battery">Batterie</string>
+    <string name="metric_icon_sleep">Lune au-dessus de la mer</string>
+    <string name="metric_icon_heart_rate">Cœur</string>
+    <string name="metric_icon_hrv">Cœur avec un tracé de pouls</string>
+    <string name="metric_icon_stress">Jauge au-dessus d’une mer agitée</string>
+    <string name="metric_icon_spo2">Goutte de sang avec des bulles d’oxygène</string>
+    <string name="metric_icon_weight">Balance</string>
+    <string name="metric_icon_vo2max">Poumons</string>
+    <string name="metric_icon_fitness_age">Sablier</string>
+    <string name="metric_icon_duration">Chronomètre</string>
+    <string name="metric_icon_speed">Planche de surf avec des lignes de vitesse</string>
+    <string name="metric_icon_elevation">Houle avec une flèche vers le haut</string>
+    <string name="metric_icon_power">Éclair</string>
+    <string name="metric_icon_training">Cible</string>
+    <string name="metric_icon_swim">Nageur</string>
+    <string name="metric_icon_water_temp">Thermomètre dans la mer</string>
+    <string name="metric_icon_waves">Vague qui déferle</string>
+    <string name="metric_icon_sweat_loss">Noix de coco avec une paille</string>
+</resources>

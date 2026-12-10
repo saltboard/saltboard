@@ -1,0 +1,47 @@
+[
+ {
+  "bmi": 25.0,
+  "bodyFat": 21.0,
+  "bodyWater": 55.7,
+  "boneMass": 3600,
+  "calendarDate": "2031-03-11",
+  "date": 1930983161000,
+  "metabolicAge": null,
+  "muscleMass": 35200,
+  "physiqueRating": null,
+  "timestampGMT": 1930968761000,
+  "visceralFat": null,
+  "weight": 80000.0,
+  "weightDelta": 200.0
+ },
+ {
+  "bmi": 24.9,
+  "bodyFat": 17.5,
+  "bodyWater": 56.8,
+  "boneMass": 3590,
+  "calendarDate": "2031-02-21",
+  "date": 1929426077000,
+  "metabolicAge": null,
+  "muscleMass": 35110,
+  "physiqueRating": null,
+  "timestampGMT": 1929411677000,
+  "visceralFat": null,
+  "weight": 79800.0,
+  "weightDelta": 500.0
+ },
+ {
+  "bmi": 24.7,
+  "bodyFat": 20.8,
+  "bodyWater": 55.8,
+  "boneMass": 3560,
+  "calendarDate": "2031-02-20",
+  "date": 1929338513000,
+  "metabolicAge": null,
+  "muscleMass": 34890,
+  "physiqueRating": null,
+  "timestampGMT": 1929324113000,
+  "visceralFat": null,
+  "weight": 79300.0,
+  "weightDelta": 300.0
+ }
+]

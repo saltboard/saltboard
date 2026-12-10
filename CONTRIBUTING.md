@@ -1,0 +1,193 @@
+# Contributing to Saltboard
+
+Thanks for helping! Saltboard is a small, privacy-first app; these rules keep it that way. Everything in the
+repository is written in **English**: code, comments, commit messages, issues, pull requests and labels.
+
+By contributing you agree that your contribution is licensed under the [Apache License 2.0](LICENSE) and that
+you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Before you start: issues
+
+- Search existing issues first; comment on a match instead of opening a duplicate.
+- Use the templates (bug report, feature request). Never attach your Personal API key, access tokens, real
+  health data, GPS tracks or activity ids; redact screenshots.
+- New issues get `status: needs triage`. A maintainer triages them (see labels below). **Work starts only on
+  issues labelled `status: accepted`**: comment that you want to take one, so it can be marked
+  `status: in progress`.
+- Feature ideas are checked against the product rules ([AGENTS.md](AGENTS.md)): Saltboard is a read-only
+  companion to Garmin Connect (no writing to the Garmin account, no coaching, no social), collects nothing.
+
+### Labels
+
+| Group | Labels | Meaning |
+|---|---|---|
+| Status | `status: needs triage`, `status: accepted`, `status: in progress`, `status: blocked` | where the issue is in the workflow |
+| Priority | `priority: high`, `priority: medium`, `priority: low` | set during triage |
+| Type | `type: bug`, `type: feature`, `type: docs`, `type: chore`, `type: question` | what kind of work |
+| Resolution | `resolution: invalid`, `resolution: duplicate`, `resolution: wontfix`, `resolution: already fixed` | why an issue was closed without a new change |
+| Other | `good first issue`, `help wanted`, `needs owner check`, `idea` | newcomer-friendly; maintainers want help; a build to check on a phone; an idea for later (not scheduled) |
+
+The full list with colours is [.github/labels.yml](.github/labels.yml).
+
+## Pull requests
+
+1. Fork, create a branch from `main`, keep the change focused (one topic per PR).
+2. Fill in the PR template: **Problem → Solution → Diagram (optional, mermaid) → Tests → Screenshots**, and
+   link the issue with `Closes #<issue>` so it closes when the PR is merged.
+   UI changes need screenshots (light and dark; synthetic data only).
+3. The **PR title is the commit message** (we squash-merge), so it must follow
+   [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+   `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`
+   `build` `ci` `chore` `revert`; scope is the area (`today`, `sleep`, `share`, `i18n`, `auth`, `ci`, …);
+   `!` marks a breaking change. Examples: `feat(snapshot): add weight card`, `fix(auth): keep the key after a
+   429`. Commit messages inside the branch should follow the same format (CI checks both).
+4. CI must be green. Workflows from forks run only after a maintainer approves them.
+5. A maintainer reviews every PR with the `pr-review` checklist (`.claude/skills/pr-review/SKILL.md`), which always
+   includes the security audit and the licence audit. Only **squash merge** is enabled; the branch is deleted afterwards.
+   The squash commit is the PR title only, with GitHub's PR number appended and an empty body, so every
+   commit on `main` is one Conventional Commit such as `feat(snapshot): add weight card (#123)`, linked to its
+   PR (and in the changelog). Merging from the CLI or API must give the same result:
+   `gh pr merge <n> --squash --subject "<PR title> (#<n>)" --body ""`.
+
+Releases and the changelog are automated by release-please from the merged commit titles (see Versioning).
+
+## Versioning
+
+Saltboard follows [Semantic Versioning](https://semver.org/). Every release before 1.0.0 is a **beta**: it may change
+drastically between releases (features, screens, settings), and its version says so with a SemVer pre-release
+suffix: the first public release is **`0.1.0-beta.1`** ([ADR 0010](docs/adr/0010-beta-until-1-0.md)).
+
+release-please runs in prerelease mode (`release-please-config.json`: `"versioning": "prerelease"`,
+`"prerelease": true`, `"prerelease-type": "beta"`). The maintainer releases by merging the release PR.
+
+| Situation | Next release |
+|---|---|
+| a beta cycle (`0.1.0-beta.1`), any `feat`, `fix`, `perf` or breaking change | next beta number: `0.1.0-beta.2` |
+| a new beta line (maintainer: `"release-as": "0.2.0-beta.1"`) | `0.2.0-beta.1`, then `0.2.0-beta.2`… |
+| **1.0.0** (maintainer: `"release-as": "1.0.0"`, `"prerelease": false`) | `1.0.0` |
+| after 1.0.0: `feat` / `fix`, `perf` / breaking change (`type!:`, `BREAKING CHANGE:`) | minor / patch / major |
+| a 2.0 beta cycle (maintainer: `"prerelease": true`, `"release-as": "2.0.0-beta.1"`) | `2.0.0-beta.1`, `2.0.0-beta.2`… |
+| anything else (`docs`, `chore`, …) | no release on its own |
+
+`release-as` is removed in a follow-up PR once its release exists. Beta lines always start at `X.Y.0-beta.1`.
+1.0.0 comes when community feedback says the app is ready.
+
+Nightly, canary and dev builds sort **between the last release and the next one**:
+`tools/next-version.sh` prints the next release (latest `vX.Y.Z[-beta.N]` tag, `release-as`, the Conventional
+Commits since the tag; no tag yet: `version.txt`), and `tools/next-version.sh --build <suffix>` the build version.
+After `v0.1.0-beta.1`: nightly `0.1.0-beta.1.nightly.20261207` (a second one that day: `….20261207.2`), canary
+`0.1.0-beta.1.canary.57`, dev build `0.1.0-beta.1.dev.pr12.3`, all above beta.1 and below beta.2. After `v1.0.0`
+with a `feat`: `1.1.0-nightly.20261207`, `1.1.0-canary.57`. Its tests: `tools/test-next-version.sh`. The app's
+channel badge (DEV, CANARY, NIGHTLY, BETA, none on a stable release) comes from the version name.
+
+## Builds
+
+Build channels ([ADR 0012](docs/adr/0012-build-channels.md); terms in the [glossary](docs/glossary.md)):
+
+| Channel | Built | Published |
+|---|---|---|
+| Stable | when the release-please PR is merged (`release.yml`) | release `vX.Y.Z`, marked *Latest* |
+| Nightly | 23:00 UTC, only if `main` changed since the last nightly (`nightly.yml`; also "Run workflow") | pre-release `nightly/<version>` (kept) and the moving `nightly-latest` |
+| Canary | every push to `main` (`canary.yml`) | the one moving pre-release `canary` (replaced each time) and a 90-day artifact |
+| Dev | on request: comment **`/build`** on a PR (repository admins only) | a 90-day artifact linked in a PR comment; never a release |
+
+**Dev builds**: `/build` builds the PR's current head; `/build <sha>` builds only if that commit is still the head.
+Only repository **admins** can start one (a dev build signs the PR's code, so an admin reads the PR first); anyone
+else's `/build` gets a "confused" reaction and nothing runs. The APK is the **Saltboard Dev** app
+(`io.github.saltboard.dev`), which installs next to the real app, never checks for updates and is never blocked by a
+force update. It is signed with the stable **dev key**, so a newer dev build installs over an older one. The build
+runs the PR's code with a read-only token and no secrets and produces an unsigned APK; a separate job that never runs
+PR code signs it (`dev-build-command.yml` → `dev-build.yml` → `dev-build-sign.yml`). Your own local builds
+(`gradle assembleDebug`) use your machine's debug key; `-PprBuild=true` builds are unsigned. CI (`ci.yml`) builds and tests every PR
+without publishing an APK.
+
+## Build from source
+
+JDK 21, Android SDK with API 37, Gradle 9.6.1 (no wrapper jar is committed; Android Studio or a local Gradle
+works):
+
+```sh
+git clone https://github.com/saltboard/saltboard.git
+cd saltboard/android
+gradle spotlessCheck testDebugUnitTest assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+Debug builds are signed with your machine's debug key. Release signing: [android/docs/release-signing.md](android/docs/release-signing.md).
+
+## Rules for code
+
+- **Privacy and security are non-negotiable**: no analytics, telemetry, ads, crash reporting or tracking SDKs;
+  no new network host, permission or dependency without a reason in the PR (CI checks an allowlist:
+  `privacy/`, how to request an entry: `privacy/README.md`). Details: [AGENTS.md](AGENTS.md), [PRIVACY.md](PRIVACY.md).
+- **Feels instant**: screens show cached data at once and refresh in the background without blanking; they
+  prefetch what the user is likely to open next through `PrefetchRules`; placeholders keep the layout stable;
+  nothing blocks the UI on the network ([android/docs/architecture.md](android/docs/architecture.md) §10).
+- **Tests**: new features and bug fixes come with unit tests (a bug fix gets a regression test). Fixtures are
+  **synthetic** (`fixtures/`, `android/app/src/test/resources/fixtures/`), never a capture of real data.
+- **KDoc** on every public/internal declaration that is not self-evident (why, units, ranges).
+- **One version of everything, no dead code**: replaced assets, screens and code paths are deleted in the same PR
+  (git keeps the history); only a user-facing option may offer two variants. Unused code, strings, flags and
+  migrations for data that can no longer exist are removed.
+- **Design**: Android follows Material 3 Expressive ([android/docs/design.md](android/docs/design.md));
+  experimental M3E APIs only through `core/ui/components/SaltboardExpressive.kt`.
+- **i18n**: all UI text in `res/values*/strings*.xml`; every new string gets a translation in every shipped
+  language in the same PR (machine translation is fine, it is marked for review); numbers, dates and units
+  through `core/ui/Format` ([docs/ux-i18n.md](docs/ux-i18n.md)). Right-to-left (Arabic) must work.
+- **Accessibility**: TalkBack labels, 200 % font, contrast, touch targets of at least 48 dp.
+- **Licences**: a new library, font, icon set or data file is added to `NOTICE` and the in-app licence screen
+  in the same PR.
+
+## Licence headers
+
+Every file carries [REUSE](https://reuse.software) licence information. Files that can hold a comment start
+with two SPDX lines, after a shebang (`#!`) or an XML declaration if there is one, in the file's comment
+syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and properties, `<!-- -->` XML):
+
+<!-- REUSE-IgnoreStart -->
+```kotlin
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+```
+<!-- REUSE-IgnoreEnd -->
+
+- The year is always **2026**, the year the project started: no ranges, nothing to update each year, and the
+  same line in a file you add today. Contributors are covered by "the Saltboard contributors"; git history
+  records who wrote what.
+- Files that cannot hold a comment (Markdown, JSON, SVG, PNG, the FIT fixture zips, `privacy/*.txt`) are
+  covered by [REUSE.toml](REUSE.toml). Third-party files (the Roboto Flex font, the bundled licence texts) are
+  annotated there with their own copyright and licence; licence texts are in `LICENSES/` (`LICENSE` stays for
+  GitHub). A new third-party file gets an annotation there as well as an entry in `NOTICE`.
+- Generated files get the header from their generator (`tools/`, `design/`): edit the generator, not the
+  output.
+- Kotlin and Gradle scripts: `gradle spotlessApply` adds a missing header, `gradle spotlessCheck` fails
+  without it. Everything else: `reuse lint` (CI, "Repository checks").
+
+## Checks and how to run them locally
+
+CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The Gradle project is
+`android/`; there is no Gradle wrapper jar, use Gradle 9.6.1 (or Android Studio) and JDK 21.
+
+| Check | Command (from `android/` unless noted) | Fix |
+|---|---|---|
+| Kotlin style and licence headers (ktlint via Spotless) | `gradle spotlessCheck` | `gradle spotlessApply` |
+| Unit tests + coverage | `gradle testDebugUnitTest` (coverage: `gradle koverHtmlReportDebug`) | |
+| Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |
+| detekt (static analysis) | `gradle detekt` (config `config/detekt/detekt.yml`, baseline `config/detekt/baseline.xml`) | fix the finding; regenerate the baseline only for a reviewed reason: `gradle detektBaseline` |
+| Build | `gradle assembleDebug` | |
+| Licence headers (REUSE) | repo root: `reuse lint` (`pip install reuse`) | add the SPDX header, or an annotation in `REUSE.toml` ([Licence headers](#licence-headers)) |
+| Workflows (actionlint) | repo root: `actionlint` | |
+| YAML (yamllint) | repo root: `yamllint .github` (config `.yamllint.yml`) | |
+| Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
+| Next-version script | repo root: `tools/test-next-version.sh` | |
+| Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
+| Network hosts and dependencies | repo root: `tools/check-allowlist.sh` | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
+
+Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
+not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
+
+## Using AI assistants
+
+AI-assisted contributions are welcome. The rules for agents are in [AGENTS.md](AGENTS.md) and
+[android/AGENTS.md](android/AGENTS.md); you are responsible for every line you submit, including tests and the absence of
+real personal data.

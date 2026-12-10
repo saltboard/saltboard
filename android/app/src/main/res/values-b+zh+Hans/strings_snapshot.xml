@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Snapshot tab (ux-snapshot-tab.md §1). -->
+<resources>
+    <string name="nav_snapshot">现状</string>
+    <string name="snapshot_window">时段</string>
+    <string name="snapshot_weeks">周</string>
+    <string name="snapshot_months">月</string>
+    <string name="snapshot_info">关于这些数字</string>
+    <string name="snapshot_chart_12_weeks">12 周</string>
+    <string name="snapshot_chart_12_months">12 个月</string>
+    <string name="snapshot_chart_90_days">90 天</string>
+    <string name="snapshot_vo2_step">%3$s：%1$s → %2$s</string>
+    <string name="snapshot_no_change_since">自 %1$s 起无变化</string>
+    <string name="snapshot_vo2_last">最近估算 %1$s · %2$s</string>
+    <string name="snapshot_vo2_stale">自 %1$s 起无新估算</string>
+    <string name="snapshot_vo2_info">Garmin 会在带心率的户外跑步或步行后更新最大摄氧量。水上运动不会更新。</string>
+    <string name="snapshot_vo2_never">尚无估算</string>
+    <string name="snapshot_up_since">自 %2$s 起上升 %1$s</string>
+    <string name="snapshot_down_since">自 %2$s 起下降 %1$s</string>
+    <string name="snapshot_fitness_age_change">自 %3$s 起 %1$s → %2$s</string>
+    <string name="snapshot_same_since">自 %1$s 起基本不变</string>
+    <string name="snapshot_sleep_title">睡眠</string>
+    <string name="snapshot_sleep_average_7">最近 7 晚平均</string>
+    <string name="snapshot_sleep_average_30">最近 30 晚平均</string>
+    <string name="snapshot_sleep_more_28">比之前 28 晚多 %1$s</string>
+    <string name="snapshot_sleep_less_28">比之前 28 晚少 %1$s</string>
+    <string name="snapshot_sleep_same_28">与之前 28 晚相近</string>
+    <string name="snapshot_sleep_more_90">比之前 90 晚多 %1$s</string>
+    <string name="snapshot_sleep_less_90">比之前 90 晚少 %1$s</string>
+    <string name="snapshot_sleep_same_90">与之前 90 晚相近</string>
+    <string name="snapshot_sleep_long_nights">7 小时及以上的夜晚：%1$s / %2$s</string>
+    <string name="snapshot_sleep_score">睡眠分数 %1$s</string>
+    <string name="snapshot_sleep_score_higher">睡眠分数 %1$s · 高 %2$s</string>
+    <string name="snapshot_sleep_score_lower">睡眠分数 %1$s · 低 %2$s</string>
+    <string name="snapshot_sleep_score_same">睡眠分数 %1$s · 基本不变</string>
+    <string name="snapshot_sleep_timing">通常 %1$s · 波动约 %2$s</string>
+    <string name="snapshot_sleep_hot">炎热月份可能缩短睡眠。</string>
+    <string name="snapshot_building">正在建立你的常态 · %1$s</string>
+    <string name="snapshot_too_few_nights_7">最近 7 天的夜晚数据不足</string>
+    <string name="snapshot_too_few_nights_30">最近 30 天的夜晚数据不足</string>
+    <string name="snapshot_too_few_days_7">最近 7 天的数据不足</string>
+    <string name="snapshot_too_few_days_30">最近 30 天的数据不足</string>
+    <string name="snapshot_higher_than_28_days">比之前 28 天高 %1$s</string>
+    <string name="snapshot_lower_than_28_days">比之前 28 天低 %1$s</string>
+    <string name="snapshot_same_as_28_days">与之前 28 天相近</string>
+    <string name="snapshot_higher_than_90_days">比之前 90 天高 %1$s</string>
+    <string name="snapshot_lower_than_90_days">比之前 90 天低 %1$s</string>
+    <string name="snapshot_same_as_90_days">与之前 90 天相近</string>
+    <string name="snapshot_recovery_title">恢复</string>
+    <string name="snapshot_rhr">静息心率</string>
+    <string name="snapshot_rhr_info">炎热、生病、饮酒、睡眠不佳或高强度训练周都可能暂时提高静息心率。</string>
+    <string name="snapshot_rhr_hot">炎热月份常会提高静息心率。</string>
+    <string name="snapshot_since">自 %1$s 起</string>
+    <string name="snapshot_hrv">HRV</string>
+    <string name="snapshot_hrv_info">HRV 状态来自 Garmin：它将你的 7 天平均值与你自己的范围比较。</string>
+    <string name="snapshot_hrv_needs_weeks">Garmin 需要约 3 周的睡眠数据</string>
+    <string name="snapshot_status_since">自 %2$s 起%1$s</string>
+    <string name="snapshot_hrv_share">%1$s：%2$s</string>
+    <string name="snapshot_weighed">称重 %1$s · %2$s</string>
+    <string name="snapshot_ago_today">今天</string>
+    <string name="snapshot_weight_higher_on">比 %2$s 多 %1$s</string>
+    <string name="snapshot_weight_lower_on">比 %2$s 少 %1$s</string>
+    <string name="snapshot_weight_never">尚无称重记录</string>
+    <string name="snapshot_weight_hint_button">在 Garmin Connect 中添加称重</string>
+    <string name="snapshot_weight_hint_text">在 Garmin Connect 中：健康统计 › 体重。</string>
+    <string name="settings_show_weight">显示体重</string>
+    <string name="settings_show_weight_hint">在整个 Saltboard 中隐藏称重。你的数据保留在 Garmin Connect 中。</string>
+    <plurals name="snapshot_ago_days">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <plurals name="snapshot_ago_weeks">
+        <item quantity="other">%1$d 周前</item>
+    </plurals>
+    <plurals name="snapshot_ago_months">
+        <item quantity="other">%1$d 个月前</item>
+    </plurals>
+    <plurals name="snapshot_ago_years">
+        <item quantity="other">%1$d 年前</item>
+    </plurals>
+</resources>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Activities list + Activity detail. Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- List -->
+    <string name="act_loading_more">جارٍ تحميل المزيد من الأنشطة</string>
+
+    <!-- List: smart filters (Type, Period, clear-all, summary) -->
+    <string name="act_filter_type">النوع</string>
+    <string name="act_filter_period">الفترة</string>
+    <string name="act_filter_clear_all">مسح</string>
+    <string name="act_filter_clear_filters">مسح عوامل التصفية</string>
+    <string name="act_filter_more_selected">%1$s +%2$d</string>
+    <string name="act_filter_type_cd">تصفية حسب النوع: %1$s</string>
+    <string name="act_filter_period_cd">تصفية حسب الفترة: %1$s</string>
+    <string name="act_filter_none">لا شيء</string>
+    <string name="act_filter_option">%1$s · %2$s</string>
+    <plurals name="act_filter_option_cd">
+        <item quantity="zero">&#x200F;%1$s، %2$d نشاط</item>
+        <item quantity="one">&#x200F;%1$s، نشاط واحد</item>
+        <item quantity="two">&#x200F;%1$s، نشاطان</item>
+        <item quantity="few">&#x200F;%1$s، %2$d أنشطة</item>
+        <item quantity="many">&#x200F;%1$s، %2$d نشاطًا</item>
+        <item quantity="other">&#x200F;%1$s، %2$d نشاط</item>
+    </plurals>
+    <plurals name="act_filter_summary_count">
+        <item quantity="zero">&#x200F;%1$s نشاط</item>
+        <item quantity="one">نشاط واحد</item>
+        <item quantity="two">نشاطان</item>
+        <item quantity="few">&#x200F;%1$s أنشطة</item>
+        <item quantity="many">&#x200F;%1$s نشاطًا</item>
+        <item quantity="other">&#x200F;%1$s نشاط</item>
+    </plurals>
+    <!-- Summary line above activity lists (docs/ux-activity-summaries.md) -->
+    <string name="act_summary_in_water">&#x200F;%1$s في الماء</string>
+    <string name="act_summary_active_kcal">&#x200F;%1$s سعرة نشطة</string>
+    <string name="act_summary_cd">الملخص: %1$s</string>
+    <plurals name="act_summary_hours_spoken">
+        <item quantity="zero">&#x200F;%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">&#x200F;%d ساعات</item>
+        <item quantity="many">&#x200F;%d ساعة</item>
+        <item quantity="other">&#x200F;%d ساعة</item>
+    </plurals>
+    <plurals name="act_summary_minutes_spoken">
+        <item quantity="zero">&#x200F;%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">&#x200F;%d دقائق</item>
+        <item quantity="many">&#x200F;%d دقيقة</item>
+        <item quantity="other">&#x200F;%d دقيقة</item>
+    </plurals>
+    <string name="act_summary_in_water_spoken">&#x200F;%1$s في الماء</string>
+    <string name="act_summary_of_which_in_water_spoken">منها %1$s في الماء</string>
+    <string name="act_summary_active_kcal_spoken">&#x200F;%1$s سعرة حرارية نشطة</string>
+    <string name="act_filter_groups">المجموعات</string>
+    <string name="act_filter_types">الأنواع</string>
+    <string name="act_filter_more">المزيد (%1$d)</string>
+    <string name="act_filter_less">أقل</string>
+    <string name="act_filter_done">تم</string>
+    <string name="act_filter_reading">جارٍ قراءة سجل أنشطتك…</string>
+    <string name="act_filter_still_reading">ما زلنا نقرأ سجلك، وقد تزداد الأعداد.</string>
+    <string name="act_filter_no_types">لا توجد أنشطة في هذه الفترة</string>
+    <string name="act_filter_any_time">أي وقت</string>
+    <string name="act_filter_last_30_days">آخر ثلاثين يومًا</string>
+    <string name="act_filter_this_year">هذا العام</string>
+    <string name="act_filter_years">السنوات</string>
+    <string name="act_filter_custom">نطاق مخصص…</string>
+    <string name="act_filter_custom_title">اختيار التواريخ</string>
+
+    <!-- Detail: header and banners -->
+    <string name="act_open_map">فتح الخريطة بملء الشاشة</string>
+    <string name="act_close_map">إغلاق الخريطة</string>
+    <string name="act_session_of">الجلسة %1$d من %2$d في ذلك اليوم</string>
+    <string name="act_water_hr_note">نبض القلب من المعصم أقل دقة في الماء</string>
+    <!-- Info sheet of the Avg HR / Max HR tiles of a water sport (docs/ux-activity-extras.md 1.2.1) -->
+    <string name="act_water_hr_sheet">يُربك الماء وحركات الذراع السريعة مستشعرَ نبض القلب البصري في الساعة، لذا قد تكون القراءات في الماء منخفضة جدًا أو متقلبة. حزام الصدر المقترن بالساعة أكثر دقة.</string>
+    <string name="act_hr_avg_max_sheet">متوسط النبض هو المتوسط خلال النشاط أو الجولة أو اللفة المعروضة، وأقصى نبض هو أعلى قراءة فيها.</string>
+    <string name="act_hr_not_recorded">نبض القلب: لم يسجّله هذا الجهاز</string>
+    <string name="act_hot_season_note">جري في موسم حار. لا تمكن مقارنة الوتيرة والنبض مباشرة بالأشهر الأبرد.</string>
+    <string name="act_gps_approx_note">ينحرف GPS في الماء، لذا فالمسافة تقريبية.</string>
+    <string name="act_elevation_unreliable_note">سجّلت الساعة ارتفاعًا غير صالح، لذا فإن الصعود الإجمالي غير موثوق.</string>
+    <string name="act_hr_chart_description">نبض القلب خلال النشاط: المتوسط %1$s، والأعلى %2$s نبضة في الدقيقة</string>
+    <string name="act_speed_chart_description">السرعة خلال النشاط: الأعلى %1$s</string>
+    <string name="act_chart_runs_legend">المناطق المظللة هي الجولات</string>
+    <plurals name="act_chart_runs_description">
+        <item quantity="zero">المناطق المظللة تحدد %1$d جولة.</item>
+        <item quantity="one">المنطقة المظللة تحدد جولة واحدة.</item>
+        <item quantity="two">المنطقتان المظللتان تحددان جولتين.</item>
+        <item quantity="few">المناطق المظللة تحدد %1$d جولات.</item>
+        <item quantity="many">المناطق المظللة تحدد %1$d جولة.</item>
+        <item quantity="other">المناطق المظللة تحدد %1$d جولة.</item>
+    </plurals>
+
+    <!-- Detail: stat labels -->
+    <string name="act_stat_duration">المدة</string>
+    <string name="act_stat_session_time">الجلسة</string>
+    <string name="act_stat_moving_time">وقت الحركة</string>
+    <string name="act_stat_distance">المسافة</string>
+    <string name="act_stat_distance_approx">المسافة (تقريبية)</string>
+    <string name="act_stat_avg_pace">متوسط الوتيرة</string>
+    <string name="act_stat_avg_speed">متوسط السرعة</string>
+    <string name="act_stat_max_speed">أقصى سرعة</string>
+    <string name="act_stat_avg_hr">متوسط النبض</string>
+    <string name="act_stat_max_hr">أقصى نبض</string>
+    <string name="act_stat_cadence">الإيقاع</string>
+    <string name="act_stat_stride">طول الخطوة</string>
+    <string name="act_stat_elevation_gain">الصعود</string>
+    <string name="act_stat_power">متوسط القدرة</string>
+    <string name="act_stat_training_effect">التأثير الهوائي</string>
+    <string name="act_stat_calories">السعرات</string>
+    <string name="act_calories_active">نشطة</string>
+    <string name="act_calories_resting">أثناء الراحة</string>
+    <string name="act_calories_description">السعرات، %1$s سعرة حرارية إجمالًا: %2$s نشطة، %3$s أثناء الراحة</string>
+    <string name="act_stat_steps">الخطوات</string>
+    <string name="act_stat_intensity_minutes">الشدة</string>
+    <string name="act_stat_swolf">SWOLF</string>
+    <string name="act_stat_strokes">الضربات</string>
+    <string name="act_stat_stroke_rate">معدل الضربات</string>
+    <string name="act_stat_stroke_distance">المسافة لكل ضربة</string>
+    <string name="act_stat_water_temp">حرارة الماء</string>
+    <string name="act_stat_total_runs">عدد الجولات</string>
+    <string name="act_stat_longest_run">أطول جولة</string>
+    <string name="act_stat_active_time">نشط</string>
+
+    <!-- Detail: runs (active segments inside one activity, from the FIT file) -->
+    <string name="act_runs_title">الجولات</string>
+    <string name="act_runs_hint">النقر على جولة يعرضها على الخريطة</string>
+    <string name="act_run_number">الجولة %1$d</string>
+    <string name="act_run_longest">الأطول</string>
+    <string name="act_run_avg">متوسط %1$s</string>
+    <string name="act_run_max">أقصى %1$s</string>
+    <string name="act_run_selected">معروضة على الخريطة</string>
+
+    <!-- Detail: session / single-run scope (ux-activity-extras.md §7) -->
+    <string name="act_scope_session_cd">الجلسة كاملة</string>
+    <string name="act_map_of_run">خريطة الجولة %1$d</string>
+    <string name="act_run_no_gps">لا يوجد GPS لهذه الجولة</string>
+
+    <!-- Detail: chart titles -->
+    <string name="act_chart_heart_rate">نبض القلب</string>
+    <string name="act_chart_speed">السرعة</string>
+
+    <!-- Garmin activity types (typeKey codes, docs/ux-i18n.md 8). Short names for filter chips and list rows. -->
+    <string name="act_type_running">جري</string>
+    <string name="act_type_treadmill_running">جري على المشاية</string>
+    <string name="act_type_trail_running">جري في المسارات</string>
+    <string name="act_type_indoor_running">جري داخلي</string>
+    <string name="act_type_track_running">جري على المضمار</string>
+    <string name="act_type_walking">مشي</string>
+    <string name="act_type_casual_walking">مشي عادي</string>
+    <string name="act_type_speed_walking">مشي سريع</string>
+    <string name="act_type_hiking">تنزّه سيرًا</string>
+    <string name="act_type_mountaineering">تسلّق الجبال</string>
+    <string name="act_type_cycling">دراجة</string>
+    <string name="act_type_road_biking">دراجة الطريق</string>
+    <string name="act_type_mountain_biking">دراجة جبلية</string>
+    <string name="act_type_gravel_cycling">دراجة الحصى</string>
+    <string name="act_type_indoor_cycling">دراجة داخلية</string>
+    <string name="act_type_e_bike_fitness">دراجة كهربائية</string>
+    <string name="act_type_lap_swimming">سباحة في المسبح</string>
+    <string name="act_type_open_water_swimming">سباحة في المياه المفتوحة</string>
+    <string name="act_type_wakesurfing">ويك سيرف</string>
+    <string name="act_type_wakeboarding">ويك بورد</string>
+    <string name="act_type_surfing">ركوب الأمواج</string>
+    <string name="act_type_stand_up_paddleboarding">التجديف وقوفًا</string>
+    <string name="act_type_kayaking">كاياك</string>
+    <string name="act_type_rowing">تجديف</string>
+    <string name="act_type_indoor_rowing">تجديف داخلي</string>
+    <string name="act_type_kiteboarding">ركوب الأمواج بالطائرة الورقية</string>
+    <string name="act_type_windsurfing">ركوب الأمواج الشراعي</string>
+    <string name="act_type_sailing">إبحار</string>
+    <string name="act_type_strength_training">تمارين القوة</string>
+    <string name="act_type_indoor_cardio">كارديو داخلي</string>
+    <string name="act_type_hiit">HIIT</string>
+    <string name="act_type_yoga">يوغا</string>
+    <string name="act_type_pilates">بيلاتس</string>
+    <string name="act_type_elliptical">جهاز إهليلجي</string>
+    <string name="act_type_stair_climbing">صعود الدرج</string>
+    <string name="act_type_resort_skiing">تزلج</string>
+    <string name="act_type_resort_skiing_snowboarding">تزلج وتزلج على اللوح</string>
+    <string name="act_type_resort_snowboarding">تزلج على اللوح</string>
+    <string name="act_type_padel">بادل</string>
+    <string name="act_type_incident_detected">رُصد حادث</string>
+    <string name="act_type_multi_sport">رياضات متعددة</string>
+    <string name="act_type_other">أخرى</string>
+</resources>

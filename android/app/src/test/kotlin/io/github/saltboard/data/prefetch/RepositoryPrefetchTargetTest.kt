@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.prefetch
+
+import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.feature.today.Baselines
+import io.github.saltboard.testing.FakeGarminRepository
+import java.time.LocalDate
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Prefetch asks for exactly what the screens load (regression: Week/Month's fitness age and baseline
+ * must be prefetched too, or a swipe shows a skeleton): after the parts of an item ran, the screen's own calls
+ * are all answered from the cache.
+ */
+class RepositoryPrefetchTargetTest {
+    private val today = LocalDate.parse("2026-12-03")
+
+    @Test
+    fun prefetchedDayIsCompleteInTheCache() = runTest {
+        val repo = FakeGarminRepository()
+        val day = LocalDate.parse("2026-11-20")
+        val parts = RepositoryPrefetchTarget(repo) { today }.parts(PrefetchItem.Day(day))
+        parts.forEach { it.fetch() }
+        val context = ScreenRequests.dayContext(day)
+        val shown = repo.cachedOnly {
+            repo.day(day)
+            repo.dailySummaries(context)
+            repo.sleepSummaries(context)
+        }
+        assertNotNull("misses: ${repo.misses}", shown)
+        assertTrue(repo.misses.isEmpty())
+    }
+
+    @Test
+    fun prefetchedPeriodIsCompleteInTheCache() = runTest {
+        val repo = FakeGarminRepository()
+        val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
+        val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
+        val item = PrefetchItem.Period(week, previous)
+        RepositoryPrefetchTarget(repo) { today }.parts(item).forEach { it.fetch() }
+        val shown = repo.cachedOnly {
+            repo.period(week)
+            repo.period(previous)
+            repo.dailySummaries(ScreenRequests.periodBaseline(week))
+            repo.fitnessAge(ScreenRequests.periodFitnessDate(week, today))
+            // Not null: Garmin's "no fitness age" must not read as a cache miss.
+            true
+        }
+        assertNotNull("misses: ${repo.misses}", shown)
+        assertTrue(repo.misses.isEmpty())
+    }
+
+    @Test
+    fun cacheOnlyNeverGoesToTheNetwork() = runTest {
+        val repo = FakeGarminRepository()
+        val day = LocalDate.parse("2026-11-20")
+        assertEquals(null, repo.cachedOnly { repo.day(day) })
+        assertTrue(repo.network.isEmpty())
+        assertEquals(7, repo.misses.size)
+    }
+
+    @Test
+    fun screenRangesMatchTheScreens() {
+        assertEquals(Baselines.WINDOW_DAYS.toLong(), ScreenRequests.DAY_CONTEXT_DAYS)
+        val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
+        val baseline = ScreenRequests.periodBaseline(week)
+        assertEquals(week.start.minusDays(1), baseline.endInclusive)
+        assertEquals(TrendMath.BASELINE_DAYS, baseline.dayCount)
+        val current = DateRange.isoWeek(today)
+        assertEquals(today, ScreenRequests.periodFitnessDate(current, today))
+        assertEquals(week.endInclusive, ScreenRequests.periodFitnessDate(week, today))
+    }
+}

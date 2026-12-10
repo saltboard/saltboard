@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="surf_mode">冲浪模式</string>
+    <string name="share_surf_mode_hint_off">场景与你所在的地方相符：%1$s。开启后使用热带冲浪场景，现在和以后的分享都会使用。</string>
+    <string name="share_surf_mode_hint_on">无论你在哪里，都使用热带冲浪场景。以后的分享也会使用。</string>
+    <string name="settings_surf_mode_hint">分享图片和活动插图始终使用热带冲浪场景。关闭时，场景与活动开始的地点相符，在这部手机上计算。</string>
+    <string name="scene_setting_tropical">热带海岸</string>
+    <string name="scene_setting_coast">凉爽的海岸</string>
+    <string name="scene_setting_countryside">乡村</string>
+    <string name="scene_setting_winter">雪地</string>
+    <string name="scene_setting_mountains">山区</string>
+    <string name="scene_setting_desert">沙漠</string>
+</resources>

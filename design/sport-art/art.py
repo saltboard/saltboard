@@ -1,0 +1,216 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+"""Surf-vibe sport art for Saltboard (android/docs/design.md "Surf vibe").
+
+Scenes are lists of filled shapes in a 600 x 216 viewport (header) or 600 x 48 (band). The same data is written
+as SVG (previews) and as Kotlin (`SportArtData.kt`), so the previews show exactly what the app draws.
+"""
+import math
+from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+from shapely import affinity
+
+VW, VH = 600, 216
+HORIZON = 124
+X0, X1 = -420, 1020  # waves and full-bleed shapes extend past the viewport for wide screens
+
+
+# ------------------------------------------------------------------ paints
+def solid(c, a=1.0):
+    return ('solid', c, a)
+
+
+def lin(x0, y0, x1, y1, *stops):
+    """stops: (offset, '#RRGGBB', alpha)"""
+    return ('lin', x0, y0, x1, y1, list(stops))
+
+
+# ------------------------------------------------------------------ geometry helpers
+def cap(a, b, w):
+    return LineString([a, b]).buffer(w / 2, quad_segs=12)
+
+
+def stroke(pts, w, round_=True):
+    return LineString(pts).buffer(w / 2, quad_segs=10 if round_ else 1, cap_style='round' if round_ else 'flat')
+
+
+def wave_pts(y, amp, lam, phase=0.0, x0=X0, x1=X1, sharp=0.0, step=3.0):
+    """Trochoid-ish wave line: sharp 0 = sine, up to ~0.8 = peaked crests (crests point up, y down)."""
+    pts = []
+    n = int((x1 - x0) / step)
+    for i in range(n + 1):
+        x = x0 + i * step
+        t = 2 * math.pi * x / lam + phase
+        s = math.sin(t)
+        # peaked crests: push the upper half up and flatten troughs
+        v = s if sharp == 0 else (s + sharp * (s ** 3 - s) * -0.5)
+        pts.append((x, y - amp * v))
+    return pts
+
+
+def band(y, amp, lam, phase=0.0, bottom=VH + 2, sharp=0.0):
+    top = wave_pts(y, amp, lam, phase, sharp=sharp)
+    return Polygon(top + [(X1, bottom), (X0, bottom)])
+
+
+def crest_foam(y, amp, lam, phase=0.0, w=1.6, frac=0.34, x0=X0, x1=X1, sharp=0.0, lift=0.0):
+    """Short foam strokes riding on each crest of a wave line."""
+    parts = []
+    k0 = math.floor((x0 * 2 * math.pi / lam + phase) / (2 * math.pi)) - 1
+    k1 = math.ceil((x1 * 2 * math.pi / lam + phase) / (2 * math.pi)) + 1
+    for k in range(k0, k1 + 1):
+        # crest where sin(t) = 1 -> t = pi/2 + 2 pi k
+        tc = math.pi / 2 + 2 * math.pi * k
+        xc = (tc - phase) * lam / (2 * math.pi)
+        half = frac * lam / 2
+        if xc + half < x0 or xc - half > x1:
+            continue
+        pts = [p for p in wave_pts(y - lift, amp, lam, phase, xc - half, xc + half, sharp=sharp, step=2.0)]
+        if len(pts) >= 2:
+            parts.append(stroke(pts, w))
+    return unary_union(parts)
+
+
+def board(L, W, nose=0.6, tail=0.75, squash=1.0):
+    """Board outline along x (nose at +L/2). nose/tail: 0 = blunt, 1 = pointed."""
+    pts = []
+    n = 48
+    for i in range(n + 1):
+        t = i / n
+        x = -L / 2 + L * t
+        u = 2 * t - 1  # -1 tail .. 1 nose
+        e = nose if u > 0 else tail
+        p = 2.0 + 2.5 * (1 - e)  # superellipse exponent: larger = blunter
+        half = W / 2 * max(0.0, 1 - abs(u) ** p) ** (1 / p * (1.6 if e > 0.5 else 1.0))
+        pts.append((x, half * squash))
+    top = pts
+    bot = [(x, -y) for x, y in pts[::-1]]
+    return Polygon(top + bot[1:-1]).buffer(0.4, quad_segs=6)
+
+
+def place(g, x, y, rot=0.0, s=1.0, flipx=False):
+    if flipx:
+        g = affinity.scale(g, -1, 1, origin=(0, 0))
+    if s != 1:
+        g = affinity.scale(g, s, s, origin=(0, 0))
+    if rot:
+        g = affinity.rotate(g, rot, origin=(0, 0))
+    return affinity.translate(g, x, y)
+
+
+def wave_y(pts, x):
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        if ax <= x <= bx:
+            t = (x - ax) / (bx - ax) if bx != ax else 0
+            return ay + (by - ay) * t
+    return pts[-1][1]
+
+
+def slope_deg(pts, x, dx=4):
+    return math.degrees(math.atan2(wave_y(pts, x + dx) - wave_y(pts, x - dx), 2 * dx))
+
+
+# ------------------------------------------------------------------ palette
+# "Barrel Shaka" palette (design.md 7): deep blue -> aqua water, white foam, amber -> coral sunset.
+PAL = {
+    'light': dict(
+        sky=[(0, '#FFF6E8', 1), (0.62, '#FFE2C2', 1), (1, '#FFC9A6', 1)],
+        sun=[(0, '#FFC24B', 1), (1, '#FF7A3D', 1)],
+        sun_glint='#FFB15A',
+        far=[(0, '#8DEBDF', 1), (1, '#38C2C4', 1)],
+        w1='#24AFBE', w2='#1494AE', w3='#0B7597', w4='#0A5A86',
+        foam='#FFFFFF', foam_a=0.85,
+        ink='#0B3550',  # dark lines: ropes, masts
+        hull='#FFFFFF', hull_shade='#D5E3EA', stripe='#0A5A86', glass='#7FD6E8',
+        deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
+        under='#06345E',
+        sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
+        hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', mtn='#6E8FB4', mtn2='#4C6F96', snow='#FFFFFF',
+        road='#3E5566', path='#DDA66A', dash='#FFC24B', palm='#0F5C55', trunk='#9A6A3A', tile='#BDEFF0',
+    ),
+    'dark': dict(
+        sky=[(0, '#06121F', 1), (0.55, '#0B2A44', 1), (1, '#3A3352', 1)],
+        sun=[(0, '#FF9A4A', 1), (1, '#E8505B', 1)],
+        sun_glint='#FF8A4A',
+        far=[(0, '#1C6F86', 1), (1, '#0E5574', 1)],
+        w1='#0D5E7E', w2='#0A4C6E', w3='#073C5E', w4='#052B4E',
+        foam='#E8FBFF', foam_a=0.62,
+        ink='#CFE6F2',
+        hull='#E3EDF2', hull_shade='#9FB6C4', stripe='#2C8FC0', glass='#3FA9C8',
+        deck='#EEF6F8', rail='#05223B', accent='#FF8A4A', accent2='#FFC24B', accent3='#F0606A',
+        under='#021A30',
+        sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
+        hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', mtn='#2C4766', mtn2='#203752', snow='#D7E9F2',
+        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', trunk='#6B4A2E', tile='#1D5D6E',
+    ),
+}
+
+
+class Scene:
+    def __init__(self, name, w=VW, h=VH, anchor='center'):
+        self.name, self.w, self.h, self.anchor = name, w, h, anchor
+        self.layers = []  # (geom, {'light': paint, 'dark': paint})
+        # The subject group (figure + boat, rope, kite, sail, wing, wave crest ...): its bounding box drives where the
+        # share image places and centres the scene (ShareModel.kt shareScenePlacement).
+        self.subject = None
+
+    def mark(self, *geoms):
+        """Adds geometries to the subject group's bounding box."""
+        for g in geoms:
+            if g is None or g.is_empty:
+                continue
+            b = g.bounds
+            if self.subject is None:
+                self.subject = b
+            else:
+                a = self.subject
+                self.subject = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+    def add(self, g, light, dark=None):
+        if g is None or g.is_empty:
+            return
+        self.layers.append((g, {'light': light, 'dark': dark or light}))
+
+    def addp(self, g, key, a=1.0, a_dark=None):
+        """Paint from the palette key (same key in light and dark)."""
+        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
+
+
+def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True, mark_sun=False):
+    """Sky, sun and far sea; [mark_sun] puts the sun in the subject group (the share image keeps it whole)."""
+    L, D = PAL['light'], PAL['dark']
+    sky = box(X0, -2, X1, HORIZON + 1)
+    sc.add(sky, lin(0, 0, 0, HORIZON, *L['sky']), lin(0, 0, 0, HORIZON, *D['sky']))
+    if sun_x is not None:
+        sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
+        if mark_sun:
+            sc.mark(sun)
+        sc.add(sun, lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, L['sun'][0][1], 1), (1, L['sun'][1][1], 1)]),
+               lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, D['sun'][0][1], 1), (1, D['sun'][1][1], 1)]))
+    sea = box(X0, HORIZON, X1, VH + 2)
+    sc.add(sea, lin(0, HORIZON, 0, VH, *L['far']), lin(0, HORIZON, 0, VH, *D['far']))
+    if sun_x is not None and glint:
+        # sun glints: short horizontal dashes under the sun, shrinking toward the viewer
+        g = []
+        for i, (dy, half) in enumerate([(5, 22), (10, 16), (15, 11), (20, 7)]):
+            off = (-1) ** i * 3
+            g.append(stroke([(sun_x - half + off, HORIZON + dy), (sun_x + half + off, HORIZON + dy)], 1.8))
+        sc.add(unary_union(g), solid(L['sun_glint'], 0.8), solid(D['sun_glint'], 0.55))
+
+
+def add_swell(sc, rows=None, skip=()):
+    """Layered near-water bands with foam on the crests."""
+    rows = rows or [
+        ('w1', 146, 2.6, 64, 0.3),
+        ('w2', 166, 3.4, 86, 1.7),
+        ('w3', 186, 4.2, 108, 0.9),
+        ('w4', 204, 4.8, 132, 2.4),
+    ]
+    for key, y, amp, lam, ph in rows:
+        if key in skip:
+            continue
+        sc.addp(band(y, amp, lam, ph), key)
+        sc.addp(crest_foam(y, amp, lam, ph, w=1.5, frac=0.32, lift=0.6), 'foam', PAL['light']['foam_a'] * 0.7,
+                PAL['dark']['foam_a'] * 0.7)

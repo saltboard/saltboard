@@ -1,0 +1,23 @@
+# Architecture decision records
+
+Short records of decisions that shape Saltboard and would be expensive to reverse. Each one says what the situation
+was, what was decided and what follows from it. A new decision gets the next number; a reversed decision is not
+deleted but marked **Superseded by NNNN**.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-apache-2-0.md) | Licence: Apache-2.0 | Accepted |
+| [0002](0002-own-key-personal-api.md) | Each user brings their own Personal API key; no server | Accepted |
+| [0003](0003-fit-product-names-at-build-time.md) | Watch model names generated at build time, off in public builds | Accepted |
+| [0004](0004-body-composition-trend-gates.md) | Body composition only as a gated trend in kilograms | Accepted |
+| [0005](0005-snapshot-windows.md) | Snapshot compares fixed Weeks / Months windows with a baseline | Accepted |
+| [0006](0006-prefetch-rules.md) | Prefetch what the user looks at next; a 429 is the throttle | Accepted |
+| [0007](0007-no-tracking.md) | No tracking of any kind | Accepted |
+| [0008](0008-m3-expressive-floating-bar-opt-in.md) | Material 3 Expressive; the floating bar is opt-in | Accepted |
+| [0009](0009-min-sdk.md) | minSdk 31 (Android 12) | Accepted |
+| [0010](0010-beta-until-1-0.md) | 0.x is a beta until a community-approved 1.0.0 | Accepted |
+| [0011](0011-force-update-and-update-check.md) | Force update from `app-versions.json`; opt-in GitHub update check | Accepted |
+| [0012](0012-build-channels.md) | Build channels: stable, nightly, canary, on-demand dev builds; matching update channels | Accepted |
+| [0013](0013-auth-failures-routed-once.md) | Auth failures are routed once, by the data layer, to `SessionManager` | Accepted |
+
+Template: `# NNNN. Title`, then **Status**, **Context**, **Decision**, **Consequences**; at most one screen.

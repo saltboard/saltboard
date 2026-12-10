@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="chart_goal">Цель</string>
+
+    <string name="today_go_to_today_long">К сегодняшнему дню</string>
+
+    <string name="today_part_failed">Не удалось загрузить: %1$s</string>
+    <string name="today_loading">Загрузка сегодняшнего дня</string>
+    <string name="today_loading_day">Загрузка этого дня</string>
+    <string name="today_disclaimer">Saltboard показывает тренды с вашего устройства Garmin, а не медицинские рекомендации. Если вы плохо себя чувствуете, обратитесь к врачу.</string>
+
+    <string name="today_ring_steps">Шаги</string>
+    <string name="today_ring_body_battery">Body Battery</string>
+    <string name="today_ring_intensity">Интенсивность</string>
+    <string name="today_ring_of_goal">из %1$s</string>
+    <string name="today_steps_syncing">Синхронизация…</string>
+    <string name="today_ring_bb_now">сейчас</string>
+    <string name="today_ring_a11y_no_goal">%1$s %2$s</string>
+    <string name="today_hero_distance">Расстояние</string>
+    <string name="today_ring_unit_steps">шагов</string>
+    <string name="today_ring_unit_min">мин</string>
+    <string name="today_ring_bb_end_of_day">конец дня</string>
+    <string name="today_ring_bb_end_of_day_spoken">в конце дня</string>
+    <string name="today_ring_intensity_sub_week">за неделю · из %1$s</string>
+    <string name="today_ring_intensity_sub_day">сегодня · из %1$s</string>
+    <string name="today_ring_bb_high_low">макс. %1$s · мин. %2$s</string>
+    <string name="today_ring_a11y_steps">Шаги, %1$s из %2$s</string>
+    <string name="today_ring_a11y_steps_met">Шаги, %1$s из %2$s, цель достигнута</string>
+    <string name="today_ring_a11y_intensity_week">Минуты интенсивности за неделю, %1$s из %2$s</string>
+    <string name="today_ring_a11y_intensity_day">Минуты интенсивности сегодня, %1$s из %2$s</string>
+    <string name="today_ring_a11y_met">%1$s, цель достигнута</string>
+    <string name="today_ring_a11y_bb">Body Battery, %1$s %2$s</string>
+
+    <string name="hint_not_synced_title">Ещё не синхронизировано</string>
+    <string name="hint_not_synced_body">Наденьте часы — как только они синхронизируются с Garmin Connect, данные появятся здесь.</string>
+    <string name="hint_not_synced_caption">Затем потяните вниз, чтобы обновить.</string>
+    <string name="hint_welcome_title">Волна пошла! Ваша первая уже в пути</string>
+    <string name="hint_welcome_body">Наденьте часы и синхронизируйте их с Garmin Connect. Шаги, сон и Body Battery появятся здесь после первой синхронизации.</string>
+    <string name="hint_recent_day_title">С часов пока ничего нет</string>
+    <string name="hint_recent_day_body">Если вы носили их %1$s, синхронизируйте с Garmin Connect и потяните вниз, чтобы обновить.</string>
+    <string name="hint_old_day_title">Нет данных с часов за этот день</string>
+    <string name="hint_old_day_body">Часы ничего не прислали за %1$s. День без воды?</string>
+    <string name="hint_offline_title">Нет подключения</string>
+    <string name="hint_offline_body_today">Данные за сегодня загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_offline_body_day">Данные за этот день загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_offline_body_week">Данные за эту неделю загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_offline_body_month">Данные за этот месяц загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_failed_title">Не удалось связаться с Garmin</string>
+    <string name="hint_failed_body">Garmin не ответил. Ваши данные там в безопасности — попробуйте чуть позже.</string>
+    <string name="hint_rate_limited_title">Garmin нужна пауза</string>
+    <string name="hint_rate_limited_body">Слишком много запросов. Saltboard повторит попытку в %1$s.</string>
+    <string name="hint_rate_limited_body_soon">Слишком много запросов. Saltboard скоро повторит попытку.</string>
+    <string name="hint_sleep_title">Сон</string>
+
+    <string name="reason_not_synced">Не синхронизировано</string>
+    <string name="reason_no_reading">Нет измерений</string>
+    <string name="reason_offline">Нет сети</string>
+    <string name="reason_not_loaded">Не загружено</string>
+    <string name="ring_reason_not_synced">нет синхр.</string>
+    <string name="ring_reason_no_reading">нет данных</string>
+    <string name="ring_reason_offline">нет сети</string>
+    <string name="ring_reason_not_loaded">не загружено</string>
+    <string name="reason_a11y_not_synced">ещё не синхронизировано</string>
+    <string name="reason_a11y_no_reading">нет измерений за этот день</string>
+    <string name="reason_a11y_offline">нет сети</string>
+    <string name="reason_a11y_not_loaded">не загружено</string>
+    <string name="reason_sentence_not_synced">Ещё не синхронизировано.</string>
+    <string name="reason_sentence_no_reading">Нет измерений за этот день.</string>
+    <string name="today_a11y_value_missing">%1$s, %2$s</string>
+    <string name="today_a11y_with_reason">%1$s. %2$s</string>
+    <string name="today_calories_caption_after_sync">Активные и в покое появятся после синхронизации</string>
+    <string name="today_calories_caption_resting_only">Только в покое: оценка Garmin</string>
+    <string name="today_sleep_none_last_night">Сон прошлой ночью не записан</string>
+    <string name="today_sleep_none_night">Сон за эту ночь не записан</string>
+    <string name="today_activities_none_yet">Занятий пока нет. Пора поймать волну?</string>
+    <string name="today_updated_announcement">Данные за сегодня обновлены.</string>
+
+    <string name="today_calories_so_far">Калории на данный момент</string>
+    <string name="today_calories">Калории</string>
+    <string name="today_calories_active">активные</string>
+    <string name="today_calories_resting">в покое</string>
+    <string name="today_calories_a11y">%1$s, %2$s килокалорий: %3$s активных, %4$s в покое</string>
+    <string name="today_calories_a11y_total">%1$s, %2$s килокалорий</string>
+    <string name="today_distance_a11y">Расстояние, %1$s</string>
+
+    <string name="today_sleep_title">Сон</string>
+    <string name="today_sleep_score">Оценка</string>
+    <string name="today_sleep_no_score">Устройство не записывает оценку сна</string>
+    <string name="today_sleep_excellent">Отлично</string>
+    <string name="today_sleep_good">Хорошо</string>
+    <string name="today_sleep_fair">Удовлетворительно</string>
+    <string name="today_sleep_poor">Плохо</string>
+    <string name="today_sleep_stage_deep">Глубокий</string>
+    <string name="today_sleep_stage_light">Лёгкий</string>
+    <string name="today_sleep_stage_rem">REM</string>
+    <string name="today_sleep_stage_awake">Бодрствование</string>
+    <string name="today_sleep_score_qualifier">Оценка · %1$s</string>
+    <string name="today_sleep_bed_wake">%1$s – %2$s</string>
+    <string name="today_sleep_need_met">Потребность во сне по Garmin %1$s · выполнено</string>
+    <string name="today_sleep_need_short">Потребность во сне по Garmin %1$s · не хватило %2$s</string>
+    <string name="today_sleep_tonight">Сегодня ночью: потребность во сне по Garmin %1$s</string>
+    <string name="today_sleep_tonight_bedtime">Сегодня ночью: потребность во сне по Garmin %1$s · отбой %2$s</string>
+    <string name="today_sleep_not_synced">Прошлой ночи ещё нет в Garmin. Откройте Garmin Connect, чтобы синхронизировать часы, и потяните вниз для обновления.</string>
+    <string name="today_sleep_card_a11y">Сон, %1$s</string>
+
+    <string name="today_stress_rest">Отдых</string>
+    <string name="today_stress_low">Низкий</string>
+    <string name="today_stress_medium">Средний</string>
+    <string name="today_stress_high">Высокий</string>
+    <string name="today_spo2">SpO2 в среднем</string>
+
+    <string name="today_vitals_rhr">Пульс покоя</string>
+    <string name="today_vitals_hrv">ВСР</string>
+    <string name="today_vitals_stress">Стресс</string>
+    <string name="today_unit_avg">сред.</string>
+    <string name="today_vitals_below_usual">на %1$s ниже обычного</string>
+    <string name="today_vitals_above_usual">на %1$s выше обычного</string>
+    <string name="today_vitals_about_usual">как обычно</string>
+    <string name="today_vitals_trend_usual">обычно</string>
+    <string name="today_vitals_trend_above">выше обычного</string>
+    <string name="today_vitals_trend_below">ниже обычного</string>
+
+    <string name="today_bb_stress_title">Body Battery и стресс</string>
+    <string name="today_bb_charged">Заряд</string>
+    <string name="today_bb_drained">Расход</string>
+    <string name="today_bb_high_low">Макс. / мин.</string>
+    <string name="today_stress_line">Стресс: отдых %1$s%% · низкий %2$s%% · средний %3$s%% · высокий %4$s%%</string>
+    <string name="today_more_vitals_title">Другие показатели</string>
+    <string name="today_spo2_lowest">мин. %1$s%%</string>
+
+    <string name="today_hr_title">Пульс</string>
+    <string name="today_hr_min">Мин.</string>
+    <string name="today_hr_max">Макс.</string>
+    <string name="today_hr_a11y">Пульс за день: минимум %1$s, максимум %2$s ударов в минуту</string>
+
+    <string name="today_activities_title">Занятия</string>
+    <string name="today_activities_newest_first">Сначала новые</string>
+    <string name="today_latest_activity">Последнее занятие</string>
+    <string name="today_weight_title">Вес</string>
+    <string name="today_weight_body_fat">Жир %1$s%%</string>
+    <string name="today_weight_bmi">ИМТ %1$s</string>
+    <string name="today_weight_latest_at">Последнее взвешивание в %1$s</string>
+
+    <string name="today_insight_r1">Пульс покоя повышен, а ВСР ниже обычного. Возможно, организм под нагрузкой — подумайте о лёгком дне.</string>
+    <string name="today_insight_r2">Пульс покоя уже несколько дней выше обычного. На это могут влиять жара, напряжённая неделя или нехватка отдыха.</string>
+    <string name="today_insight_r3">Вы спали меньше 6 часов. Лечь пораньше поможет восстановиться.</string>
+    <string name="today_insight_r4">Несколько коротких ночей на этой неделе. Большинству взрослых лучше всего спать 7+ часов.</string>
+    <string name="today_insight_r5">150 минут интенсивности на этой неделе набрано. Отличная работа 🤙</string>
+    <string name="today_insight_r6">До 150 минут интенсивности на этой неделе осталось: %1$d.</string>
+    <string name="today_insight_r7">Показатели восстановления стабильны по сравнению с обычными.</string>
+    <string name="today_insight_r8">Летняя жара в Дубае повышает пульс и усилие. Ранним утром или вечером тренироваться легче. Пейте достаточно.</string>
+    <string name="today_insight_r10">Уровень стресса выше обычного. Прогулка или немного тишины могут помочь.</string>
+</resources>

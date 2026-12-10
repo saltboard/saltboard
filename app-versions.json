@@ -1,0 +1,10 @@
+{
+  "android": {
+    "minimum": "0.0.0",
+    "recommended": "0.0.0",
+    "message": null,
+    "channels": {
+      "github": "https://github.com/saltboard/saltboard/releases/latest"
+    }
+  }
+}

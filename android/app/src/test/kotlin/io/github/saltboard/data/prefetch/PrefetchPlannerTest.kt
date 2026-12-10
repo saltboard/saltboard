@@ -1,0 +1,242 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.prefetch
+
+import io.github.saltboard.core.time.DateRange
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PrefetchPlannerTest {
+    private val today = LocalDate.parse("2026-12-03") // Thursday
+
+    private fun days(focus: LocalDate, metered: Boolean = false) =
+        PrefetchPlanner.plan(PrefetchFocus.Day(focus), today, metered)
+            .filterIsInstance<PrefetchItem.Day>()
+            .map { it.date }
+
+    /** The app's rules (neighbours on). */
+    private val withNeighbours = PrefetchRules.App
+
+    private fun week(date: String) = DateRange.isoWeek(LocalDate.parse(date))
+
+    private fun month(date: String) = DateRange.month(LocalDate.parse(date))
+
+    /**
+     * Opening the app warms, in order, the days, the current and previous week and the
+     * current and previous month, each with its comparison period.
+     */
+    @Test
+    fun todayWarmsDaysThenWeeksThenMonths() {
+        val items = PrefetchPlanner.plan(PrefetchFocus.Day(today), today, metered = false)
+        assertEquals(
+            listOf(
+                PrefetchItem.Day(today.minusDays(1)),
+                PrefetchItem.Day(today.minusDays(2)),
+                PrefetchItem.Day(today.minusDays(3)),
+                PrefetchItem.Period(week("2026-11-30"), week("2026-11-23")),
+                PrefetchItem.Period(week("2026-11-23"), week("2026-11-16")),
+                PrefetchItem.Period(month("2026-12-01"), month("2026-11-01")),
+                PrefetchItem.Period(month("2026-11-01"), month("2026-10-01")),
+                PrefetchItem.Snapshot,
+            ),
+            items,
+        )
+    }
+
+    /** Mobile data: days ±1 and the current week and month only (no Snapshot warm-up). */
+    @Test
+    fun meteredWarmsTheNearestDaysAndTheCurrentPeriodsOnly() {
+        val d = LocalDate.parse("2026-11-20")
+        assertEquals(
+            listOf(
+                PrefetchItem.Day(d.minusDays(1)),
+                PrefetchItem.Day(d.plusDays(1)),
+                PrefetchItem.Period(week("2026-11-30"), week("2026-11-23")),
+                PrefetchItem.Period(month("2026-12-01"), month("2026-11-01")),
+            ),
+            PrefetchPlanner.plan(PrefetchFocus.Day(d), today, metered = true),
+        )
+    }
+
+    @Test
+    fun weekAndMonthPrefetchTheirNeighbours() {
+        val pastWeek = PrefetchFocus.Period(week("2026-11-18"), PeriodKind.Week)
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(week("2026-11-09"), week("2026-11-02")),
+                PrefetchItem.Period(week("2026-11-23"), week("2026-11-16")),
+            ),
+            PrefetchPlanner.plan(pastWeek, today, metered = false),
+        )
+        val pastMonth = PrefetchFocus.Period(month("2026-10-01"), PeriodKind.Month)
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(month("2026-09-01"), month("2026-08-01")),
+                PrefetchItem.Period(month("2026-11-01"), month("2026-10-01")),
+            ),
+            PrefetchPlanner.plan(pastMonth, today, metered = false),
+        )
+        // Metered: the previous period only.
+        assertEquals(
+            listOf(PrefetchItem.Period(month("2026-09-01"), month("2026-08-01"))),
+            PrefetchPlanner.plan(pastMonth, today, metered = true),
+        )
+    }
+
+    @Test
+    fun scopeIsConfigurable() {
+        val d = LocalDate.parse("2026-11-20")
+        val small = PrefetchRules.App.copy(
+            dayRadius = 1,
+            warmPeriods = setOf(PeriodKind.Week),
+            warmPreviousPeriods = 0,
+            meteredWarmPeriods = emptySet(),
+            periodNeighbours = emptySet(),
+            meteredPeriodNeighbours = emptySet(),
+        )
+        assertEquals(
+            listOf(
+                PrefetchItem.Day(d.minusDays(1)),
+                PrefetchItem.Day(d.plusDays(1)),
+                PrefetchItem.Period(week("2026-11-30"), week("2026-11-23")),
+            ),
+            PrefetchPlanner.plan(PrefetchFocus.Day(d), today, metered = false, small),
+        )
+        assertEquals(
+            emptyList<PrefetchItem>(),
+            PrefetchPlanner.plan(PrefetchFocus.Day(d), today, metered = true, small)
+                .filterIsInstance<PrefetchItem.Period>(),
+        )
+        val pastWeek = PrefetchFocus.Period(week("2026-11-18"), PeriodKind.Week)
+        assertEquals(
+            emptyList<PrefetchItem>(),
+            PrefetchPlanner.plan(pastWeek, today, metered = false, small),
+        )
+    }
+
+    @Test
+    fun daysAreNearestFirstPastBeforeFuture() {
+        val d = LocalDate.parse("2026-11-20")
+        assertEquals(
+            listOf(
+                d.minusDays(1),
+                d.plusDays(1),
+                d.minusDays(2),
+                d.plusDays(2),
+                d.minusDays(3),
+                d.plusDays(3),
+            ),
+            days(d),
+        )
+    }
+
+    @Test
+    fun neverDaysAfterToday() {
+        assertEquals(
+            listOf(today.minusDays(1), today.minusDays(2), today.minusDays(3)),
+            days(today),
+        )
+        assertEquals(
+            listOf(today.minusDays(2), today, today.minusDays(3), today.minusDays(4)),
+            days(today.minusDays(1)),
+        )
+    }
+
+    @Test
+    fun neverBeforeTheHistoryLimit() {
+        val oldest = today.minusYears(3)
+        assertEquals(
+            listOf(oldest.plusDays(1), oldest.plusDays(2), oldest.plusDays(3)),
+            days(oldest),
+        )
+    }
+
+    @Test
+    fun meteredKeepsOnlyTheNearestDays() {
+        val d = LocalDate.parse("2026-11-20")
+        assertEquals(listOf(d.minusDays(1), d.plusDays(1)), days(d, metered = true))
+    }
+
+    @Test
+    fun weekPrefetchesThePreviousWeekThenTheNextOne() {
+        val week = DateRange.isoWeek(LocalDate.parse("2026-11-18")) // 16..22 Nov
+        val items = PrefetchPlanner.plan(
+            PrefetchFocus.Period(week, PeriodKind.Week),
+            today,
+            metered = false,
+            withNeighbours,
+        )
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(
+                    DateRange.isoWeek(LocalDate.parse("2026-11-09")),
+                    DateRange.isoWeek(LocalDate.parse("2026-11-02")),
+                ),
+                PrefetchItem.Period(DateRange.isoWeek(LocalDate.parse("2026-11-23")), week),
+            ),
+            items,
+        )
+    }
+
+    @Test
+    fun currentPeriodHasNoFutureNeighbour() {
+        val week = DateRange.isoWeek(today)
+        val items = PrefetchPlanner.plan(
+            PrefetchFocus.Period(week, PeriodKind.Week),
+            today,
+            metered = false,
+            withNeighbours,
+        )
+        assertEquals(1, items.size)
+        val month = DateRange.month(today)
+        val months = PrefetchPlanner.plan(
+            PrefetchFocus.Period(month, PeriodKind.Month),
+            today,
+            metered = false,
+            withNeighbours,
+        )
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(
+                    DateRange.month(LocalDate.parse("2026-11-01")),
+                    DateRange.month(LocalDate.parse("2026-10-01")),
+                ),
+            ),
+            months,
+        )
+    }
+
+    @Test
+    fun meteredKeepsOnlyThePreviousPeriod() {
+        val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(
+                    DateRange.isoWeek(LocalDate.parse("2026-11-09")),
+                    DateRange.isoWeek(LocalDate.parse("2026-11-02")),
+                ),
+            ),
+            PrefetchPlanner.plan(
+                PrefetchFocus.Period(week, PeriodKind.Week),
+                today,
+                metered = true,
+                withNeighbours,
+            ),
+        )
+    }
+
+    @Test
+    fun monthShiftKeepsCalendarMonths() {
+        val jan = DateRange.month(LocalDate.parse("2027-01-15"))
+        assertEquals(
+            DateRange.month(LocalDate.parse("2026-12-01")),
+            PrefetchPlanner.shift(jan, PeriodKind.Month, -1),
+        )
+        assertEquals(
+            DateRange.month(LocalDate.parse("2027-02-01")),
+            PrefetchPlanner.shift(jan, PeriodKind.Month, 1),
+        )
+    }
+}

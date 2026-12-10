@@ -1,0 +1,66 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Privacy allowlist check (CI, every PR; the lists and how to request an entry: privacy/README.md). Fails when
+#  1. the app source mentions a host that is in neither privacy/hosts.txt (hosts the app connects
+#     to, described in PRIVACY.md) nor links.txt (browser links, licence URLs);
+#  2. a build file or the resolved release runtime classpath contains a denylisted tracking/ads/crash SDK;
+#  3. (with a module list) a runtime dependency group is not in dependencies.txt.
+# Usage: tools/check-allowlist.sh [modules.txt]   (modules.txt: "group:artifact:version" per line, as written
+# by the CI step "Runtime dependency list").
+set -eu
+cd "$(dirname "$0")/.."
+list() { grep -vE '^\s*(#|$)' "privacy/$1"; }
+fail=0
+src=android/app/src/main
+
+# 1. Hosts.
+found=$( { grep -rhoIE 'https?://[A-Za-z0-9.-]+' "$src" | sed -E 's#https?://##'
+           grep -rhoIE '"[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|io|app|dev|eu|de|co|me|cloud)"' --include='*.kt' "$src" \
+             | tr -d '"'; } | tr 'A-Z' 'a-z' | sort -u)
+allowed=$( { list hosts.txt; list links.txt; } | sort -u)
+new_hosts=$(printf '%s\n' "$found" | while read -r h; do
+  [ -z "$h" ] && continue
+  printf '%s\n' "$allowed" | grep -qxF "$h" || echo "$h"
+done)
+if [ -n "$new_hosts" ]; then
+  echo "::error::Hosts not in privacy/hosts.txt or links.txt (privacy review needed):"
+  echo "$new_hosts"
+  fail=1
+fi
+
+# 2. Denylisted SDKs in build files.
+for g in $(list denylist.txt); do
+  hits=$(grep -rnF "$g" android/gradle/libs.versions.toml android/*.gradle.kts android/app/*.gradle.kts 2>/dev/null || true)
+  if [ -n "$hits" ]; then
+    echo "::error::Tracking/ads/crash SDK '$g' in the build files:"
+    echo "$hits"
+    fail=1
+  fi
+done
+
+# 3. Runtime classpath (optional module list from CI).
+if [ "${1:-}" != "" ]; then
+  groups=$(cut -d: -f1 "$1" | sort -u)
+  for grp in $groups; do
+    for g in $(list denylist.txt); do
+      case "$grp" in "$g"|"$g".*) echo "::error::Denylisted SDK on the runtime classpath: $grp"; fail=1 ;; esac
+    done
+    ok=0
+    for a in $(list dependencies.txt); do
+      case "$a" in
+        *'.*') base=${a%.*}; case "$grp" in "$base"|"$base".*) ok=1 ;; esac ;;
+        *) [ "$grp" = "$a" ] && ok=1 ;;
+      esac
+    done
+    if [ "$ok" = 0 ]; then
+      echo "::error::Runtime dependency group not in privacy/dependencies.txt: $grp"
+      grep "^$grp:" "$1" || true
+      fail=1
+    fi
+  done
+fi
+
+[ "$fail" = 0 ] && echo "check-allowlist: OK"
+exit "$fail"

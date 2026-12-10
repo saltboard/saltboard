@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Activity extras: sweat loss, comparisons, laps, the "Illustrations" setting. Keep placeholders exactly as in values/. -->
+<resources>
+    <!-- Settings → Appearance (docs/ux-art.md §4) -->
+    <string name="settings_surf_art">الرسوم التوضيحية</string>
+    <string name="settings_surf_art_hint">مشاهد رياضية ورسوم للبطاقات ومقارنات طريفة</string>
+
+    <!-- Sweat loss tile (1.2) -->
+    <string name="act_sweat_loss">فقدان العرق</string>
+    <string name="act_sweat_garmin_estimate">تقدير Garmin</string>
+    <string name="act_sweat_info_text">فقدان العرق هو تقدير Garmin للسوائل التي فقدتها خلال هذا النشاط. لا تنشر Garmin طريقة حسابه، لذا فهو دليل تقريبي فقط. وهو ليس توصية بالشرب.</string>
+
+    <!-- Comparisons (1.3). %1$s = "1½" -->
+    <plurals name="cmp_palms">
+        <item quantity="zero">&#x200F;≈ %1$s نخلة</item>
+        <item quantity="one">&#x200F;≈ %1$s نخلة</item>
+        <item quantity="two">&#x200F;≈ %1$s نخلة</item>
+        <item quantity="few">&#x200F;≈ %1$s نخلات</item>
+        <item quantity="many">&#x200F;≈ %1$s نخلة</item>
+        <item quantity="other">&#x200F;≈ %1$s نخلة</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="zero">&#x200F;≈ %1$s طول مسبح</item>
+        <item quantity="one">&#x200F;≈ %1$s طول مسبح</item>
+        <item quantity="two">&#x200F;≈ %1$s طول مسبح</item>
+        <item quantity="few">&#x200F;≈ %1$s أطوال مسبح</item>
+        <item quantity="many">&#x200F;≈ %1$s طول مسبح</item>
+        <item quantity="other">&#x200F;≈ %1$s طول مسبح</item>
+    </plurals>
+    <!-- Info sheet of the Elev. gain / Distance tile: what one comparison unit is (1.4) -->
+    <string name="cmp_palm_info">للمقارنة: يبلغ ارتفاع نخلة جوز الهند الطويلة نحو خمسة وعشرين مترًا (اثنين وثمانين قدمًا).</string>
+    <string name="cmp_pool_info">للمقارنة: طول المسبح الأولمبي خمسون مترًا.</string>
+    <!-- TalkBack action of a stat tile that opens its info sheet -->
+    <string name="act_stat_info_action">عرض التفاصيل</string>
+
+    <!-- Laps card (2) -->
+    <string name="act_laps_title">اللفات</string>
+    <string name="act_splits_title">الأجزاء</string>
+    <string name="act_intervals_title">الفترات</string>
+    <string name="act_splits_per_km">لكل كم</string>
+    <!-- "6 × 100 m" -->
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <!-- "Auto lap every 1 km" -->
+    <string name="act_laps_auto">لفة تلقائية كل %1$s</string>
+    <string name="act_laps_button">زر اللفة</string>
+    <string name="act_splits_computed">محسوبة من GPS (لم تُسجَّل لفات)</string>
+    <string name="act_laps_workout">خطوات التمرين من الساعة</string>
+    <!-- "Pool 25 m" -->
+    <string name="act_laps_pool">المسبح %1$s</string>
+    <string name="act_laps_tap_lap">النقر على لفة يركّز عليها</string>
+    <string name="act_laps_tap_km">النقر على كيلومتر</string>
+    <string name="act_laps_tap_interval">النقر على فترة يعرض أطوالها</string>
+    <string name="act_laps_faster">أسرع</string>
+    <string name="act_laps_slower">أبطأ</string>
+    <string name="act_laps_elevation_note">المظلل = مقطع الارتفاع</string>
+    <string name="act_laps_grey_note">الرمادي = إحماء، استشفاء، تهدئة</string>
+    <string name="act_laps_rest_note">الرمادي = راحة</string>
+    <string name="act_laps_fastest">الأسرع</string>
+    <!-- Column headers -->
+    <string name="act_col_lap">اللفة</string>
+    <string name="act_col_km">كم</string>
+    <string name="act_col_interval">الفترة</string>
+    <string name="act_col_step">الخطوة</string>
+    <string name="act_col_pace_km">الوتيرة /كم</string>
+    <string name="act_col_pace_100m">الوتيرة /%1$s م</string>
+    <string name="act_col_pace">الوتيرة</string>
+    <string name="act_col_vs_avg">مقابل المتوسط</string>
+    <string name="act_col_avg_hr">متوسط النبض</string>
+    <string name="act_col_dist">المسافة</string>
+    <string name="act_col_time">الوقت</string>
+    <string name="act_col_kmh">كم/س</string>
+    <string name="act_col_avg_w">متوسط واط</string>
+    <string name="act_col_elev">الارتفاع ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <!-- Rows -->
+    <string name="act_lap_rest">راحة %1$s</string>
+    <string name="act_lap_length">الطول %1$d</string>
+    <string name="act_step_warmup">إحماء</string>
+    <string name="act_step_cooldown">تهدئة</string>
+    <string name="act_step_recovery">استشفاء</string>
+    <string name="act_step_rest">راحة</string>
+    <string name="act_step_work">عمل</string>
+    <!-- "1 · Run" -->
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="zero">عرض كل اللفات (%1$d)</item>
+        <item quantity="one">عرض اللفة (%1$d)</item>
+        <item quantity="two">عرض اللفتين (%1$d)</item>
+        <item quantity="few">عرض كل اللفات الـ%1$d</item>
+        <item quantity="many">عرض كل اللفات الـ%1$d</item>
+        <item quantity="other">عرض كل اللفات الـ%1$d</item>
+    </plurals>
+    <string name="act_laps_show_lengths">عرض الأطوال</string>
+    <string name="act_laps_hide_lengths">إخفاء الأطوال</string>
+    <!-- TalkBack -->
+    <string name="act_lap_faster_by">أسرع من المتوسط بمقدار %1$s</string>
+    <string name="act_lap_slower_by">أبطأ من المتوسط بمقدار %1$s</string>
+    <string name="act_lap_same_as_avg">مثل المتوسط</string>
+    <string name="act_lap_hr_spoken">نبض القلب %1$d</string>
+    <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
+    <string name="act_laps_chart_description">&#x200F;%1$s مقارنة بالمتوسط %2$s.</string>
+    <string name="act_laps_chart_fastest">الأسرع: %1$s %2$d، %3$s، %4$s.</string>
+    <string name="act_laps_chart_slowest">الأبطأ: %1$s %2$d، %3$s.</string>
+    <string name="act_laps_chart_pace">وتيرة اللفات</string>
+    <string name="act_laps_chart_speed">سرعة اللفات</string>
+    <string name="act_stat_lap_calories">السعرات · مجموع اللفة</string>
+    <string name="act_scope_next">التالي: %1$s</string>
+    <string name="act_scope_previous">السابق: %1$s</string>
+
+    <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
+    <string name="act_noun_run">جولة</string>
+    <string name="act_noun_lap">لفة</string>
+    <string name="act_noun_split">كم</string>
+    <string name="act_noun_interval">فترة</string>
+    <string name="act_noun_run_title">الجولة</string>
+    <string name="act_noun_lap_title">اللفة</string>
+    <string name="act_noun_split_title">الكيلومتر</string>
+    <string name="act_noun_interval_title">الفترة</string>
+    <string name="act_lap_no_gps">لا يوجد GPS لهذه اللفة</string>
+    <string name="act_split_no_gps">لا يوجد GPS لهذا الجزء</string>
+    <string name="act_interval_no_gps">لا يوجد GPS لهذه الفترة</string>
+    <string name="act_map_of_lap">خريطة اللفة %1$d</string>
+    <string name="act_map_of_split">خريطة الجزء %1$d</string>
+    <string name="act_map_of_interval">خريطة الفترة %1$d</string>
+    <string name="act_whole_session">الجلسة</string>
+    <string name="act_whole_run">الجري كاملًا</string>
+    <string name="act_whole_walk">المشي كاملًا</string>
+    <string name="act_whole_hike">النزهة كاملة</string>
+    <string name="act_whole_ride">الركوب كاملًا</string>
+    <string name="act_whole_swim">السباحة كاملة</string>
+    <string name="act_whole_activity">النشاط كاملًا</string>
+    <plurals name="act_count_runs">
+        <item quantity="zero">&#x200F;%1$d جولة</item>
+        <item quantity="one">جولة واحدة</item>
+        <item quantity="two">جولتان</item>
+        <item quantity="few">&#x200F;%1$d جولات</item>
+        <item quantity="many">&#x200F;%1$d جولة</item>
+        <item quantity="other">&#x200F;%1$d جولة</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="zero">&#x200F;%1$d لفة</item>
+        <item quantity="one">لفة واحدة</item>
+        <item quantity="two">لفتان</item>
+        <item quantity="few">&#x200F;%1$d لفات</item>
+        <item quantity="many">&#x200F;%1$d لفة</item>
+        <item quantity="other">&#x200F;%1$d لفة</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="zero">&#x200F;%1$d كم</item>
+        <item quantity="one">&#x200F;%1$d كم</item>
+        <item quantity="two">&#x200F;%1$d كم</item>
+        <item quantity="few">&#x200F;%1$d كم</item>
+        <item quantity="many">&#x200F;%1$d كم</item>
+        <item quantity="other">&#x200F;%1$d كم</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="zero">&#x200F;%1$d فترة</item>
+        <item quantity="one">فترة واحدة</item>
+        <item quantity="two">فترتان</item>
+        <item quantity="few">&#x200F;%1$d فترات</item>
+        <item quantity="many">&#x200F;%1$d فترة</item>
+        <item quantity="other">&#x200F;%1$d فترة</item>
+    </plurals>
+    <!-- "Lap 8 of 9" -->
+    <string name="act_scope_entry_of">&#x200F;%1$s %2$d من %3$d</string>
+    <!-- Chip content description: "Lap 3" / "Lap 3, fastest" -->
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">&#x200F;%1$s %2$d، %3$s</string>
+    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." -->
+    <string name="act_scope_announce_entry">&#x200F;%1$s %2$d من %3$d%4$s. تعرض الإحصاءات هذا الجزء فقط (%5$s).</string>
+    <string name="act_scope_announce_whole">&#x200F;%1$s، %2$s. تعرض الإحصاءات الكل.</string>
+
+    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
+    <string name="act_fit_title_runs">لم يتم تحميل الجولات</string>
+    <string name="act_fit_title_laps">لم يتم تحميل اللفات</string>
+    <string name="act_fit_title_details">لم يتم تحميل بعض التفاصيل</string>
+    <string name="act_fit_offline">أنت غير متصل. تأتي الجولات واللفات وطراز الساعة من ملف النشاط الذي ينزّله Saltboard من Garmin مرة واحدة. سيحاول مجددًا عند عودة الاتصال.</string>
+    <string name="act_fit_rate_limited">&#x200F;Garmin مشغول الآن، لذا تعذّر تنزيل ملف النشاط الذي يحتوي على الجولات واللفات وطراز الساعة. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
+    <string name="act_fit_failed">تعذّر تنزيل ملف النشاط الذي يحتوي على الجولات واللفات وطراز الساعة من Garmin.</string>
+    <string name="act_fit_no_file">لا يوجد لدى Garmin ملف من الساعة لهذا النشاط، لذا لا تُعرض الجولات واللفات وطراز الساعة.</string>
+    <string name="act_fit_unreadable">تعذّر على Saltboard قراءة ملف الساعة لهذا النشاط، لذا لا تُعرض الجولات واللفات وطراز الساعة.</string>
+</resources>

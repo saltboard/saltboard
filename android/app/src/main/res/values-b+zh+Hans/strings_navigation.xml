@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="period_day">日</string>
+    <string name="period_week">周</string>
+    <string name="period_month">月</string>
+    <string name="period_today">今天</string>
+    <string name="period_yesterday">昨天</string>
+    <string name="period_this_week">本周</string>
+    <string name="period_this_month">本月</string>
+    <string name="period_last_week">上周</string>
+    <string name="period_last_month">上个月</string>
+    <string name="period_go_to_today">转到今天</string>
+    <string name="period_go_to_this_week">转到本周</string>
+    <string name="period_go_to_this_month">转到本月</string>
+    <string name="period_previous_day">前一天</string>
+    <string name="period_next_day">后一天</string>
+    <string name="period_previous_week">上一周</string>
+    <string name="period_next_week">下一周</string>
+    <string name="period_previous_month">上个月</string>
+    <string name="period_next_month">下个月</string>
+    <string name="period_choose_day">选择日期</string>
+    <string name="period_choose_week">选择周</string>
+    <string name="period_choose_month">选择月份</string>
+    <string name="period_more_options">更多选项</string>
+    <string name="period_previous_year">上一年</string>
+    <string name="period_next_year">下一年</string>
+    <string name="period_selected">%1$s，已选择</string>
+    <string name="period_ok">确定</string>
+    <string name="period_open_day">打开这一天</string>
+    <string name="period_cell_steps">%1$s，%2$s 步，达到目标的 %3$d%%</string>
+    <string name="period_cell_no_data">%1$s，无数据</string>
+    <string name="period_cell_activity">，有活动</string>
+    <string name="activities_show">显示活动</string>
+    <string name="activities_filter_empty">没有符合此筛选条件的活动</string>
+    <string name="freshness_just_now">刚刚更新</string>
+    <string name="freshness_minutes_ago">%1$d 分钟前更新</string>
+    <string name="freshness_hours_ago">%1$d 小时前更新</string>
+    <string name="freshness_days_ago">%1$d 天前更新</string>
+    <string name="freshness_offline">离线 · 更新于 %1$s</string>
+    <string name="freshness_refresh">刷新</string>
+</resources>

@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# REUSE (https://reuse.software) annotations for files that cannot carry a comment header. Every other
+# file has an SPDX header (CONTRIBUTING.md "Licence headers"); `reuse lint` checks both in CI.
+version = 1
+SPDX-PackageName = "Saltboard"
+SPDX-PackageSupplier = "Bartłomiej Krukowski and the Saltboard contributors"
+SPDX-PackageDownloadLocation = "https://github.com/saltboard/saltboard"
+
+# Own files without comment syntax: docs, generated art (SVG, PNG previews), synthetic fixtures (JSON, FIT
+# zips), allowlists, release metadata, NOTICE and the lint baselines.
+[[annotations]]
+path = [
+    "**/*.md",
+    "**/*.json",
+    "**/*.svg",
+    "**/*.png",
+    "**/*.zip",
+    "**/.synthetic",
+    "privacy/*.txt",
+    "version.txt",
+    "NOTICE",
+    # Lint and detekt baselines, written by the tools.
+    "android/app/lint-baseline.xml",
+    "android/config/detekt/baseline.xml",
+]
+SPDX-FileCopyrightText = "2026 Bartłomiej Krukowski and the Saltboard contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Third-party files bundled with the app (NOTICE, "Third-party components").
+[[annotations]]
+path = ["android/app/src/main/res/font/roboto_flex.ttf", "android/app/src/main/assets/licenses/roboto_flex_OFL.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2017 The Roboto Flex Project Authors (https://github.com/googlefonts/roboto-flex)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "android/app/src/main/assets/licenses/maplibre-native.txt"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2021 MapLibre contributors",
+    "2018-2021 MapTiler.com",
+    "2014-2020 Mapbox",
+]
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = "android/app/src/main/assets/licenses/maplibre-gestures_BSD-2.txt"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2018 Mapbox",
+    "2024 MapLibre contributors",
+    "2012 Almer Thie",
+    "2005-2013 The Android Open Source Project",
+]
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = "android/app/src/main/assets/licenses/maplibre-java_MIT.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2018 Mapbox"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "android/app/src/main/assets/licenses/apache-2.0.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "android/app/src/main/assets/licenses/protobuf_BSD-3.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2008 Google Inc."
+SPDX-License-Identifier = "BSD-3-Clause"

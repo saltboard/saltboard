@@ -1,0 +1,52 @@
+{
+ "availableTrainingDays": null,
+ "dateFormat": {
+  "displayFormat": "EEE, MMM d, yyyy",
+  "formatId": 23,
+  "formatKey": "mmddyyyy",
+  "groupingUsed": false,
+  "maxFraction": 0,
+  "minFraction": 0
+ },
+ "displayName": "00000000-0000-4000-8000-00000000a11e",
+ "firstDayOfWeek": {
+  "dayId": 3,
+  "dayName": "monday",
+  "isPossibleFirstDay": true,
+  "sortOrder": 3
+ },
+ "golfDistanceUnit": "metric",
+ "golfElevationUnit": null,
+ "golfSpeedUnit": null,
+ "heartRateFormat": {
+  "displayFormat": null,
+  "formatId": 21,
+  "formatKey": "bpm",
+  "groupingUsed": false,
+  "maxFraction": 0,
+  "minFraction": 0
+ },
+ "hydrationContainers": [],
+ "hydrationMeasurementUnit": "cup",
+ "measurementSystem": "metric",
+ "numberFormat": "decimal_period",
+ "powerFormat": {
+  "displayFormat": null,
+  "formatId": 30,
+  "formatKey": "watt",
+  "groupingUsed": true,
+  "maxFraction": 0,
+  "minFraction": 0
+ },
+ "preferredLocale": "en",
+ "preferredLongTrainingDays": null,
+ "timeFormat": {
+  "displayFormat": "h:mm a",
+  "formatId": 32,
+  "formatKey": "time_twelve_hr",
+  "groupingUsed": false,
+  "maxFraction": 0,
+  "minFraction": 0
+ },
+ "timeZone": "Indian/Mauritius"
+}

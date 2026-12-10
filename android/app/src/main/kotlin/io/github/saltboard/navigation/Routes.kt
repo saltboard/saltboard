@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.vibe.SnapshotFilledIcon
+import io.github.saltboard.core.ui.vibe.SnapshotOutlinedIcon
+import io.github.saltboard.core.ui.vibe.SurferFilledIcon
+import io.github.saltboard.core.ui.vibe.SurferOutlinedIcon
+import kotlinx.serialization.Serializable
+
+/*
+ * Type-safe navigation routes (navigation-compose). One route per screen.
+ * Add a route here, then a composable<Route> entry in SaltboardNavHost.
+ */
+
+@Serializable
+data object LoginRoute
+
+@Serializable
+data object TodayRoute
+
+@Serializable
+data object WeekRoute
+
+@Serializable
+data object MonthRoute
+
+/** The Snapshot tab (docs/ux-snapshot-tab.md): not date-scoped. */
+@Serializable
+data object SnapshotRoute
+
+@Serializable
+data object ActivitiesRoute
+
+@Serializable
+data class ActivityDetailRoute(val activityId: Long)
+
+/** Share image of an activity (docs/ux-activity-extras.md 3), pushed from the activity detail. */
+@Serializable
+data class ShareRoute(val activityId: Long)
+
+/**
+ * One day (Today content for [date], ISO `YYYY-MM-DD`), pushed from the Month calendar on the Month stack.
+ * Not a top-level destination, so the nav bar is hidden (docs/ux-period-navigation.md section 5).
+ */
+@Serializable
+data class DayRoute(val date: String)
+
+/**
+ * Metric detail (docs/ux-metric-detail.md): [metric] is a `DetailMetric` name, [date] ISO `YYYY-MM-DD`,
+ * [range] a `DetailRange` name. Pushed on the current tab's stack; the nav bar is hidden.
+ */
+@Serializable
+data class MetricDetailRoute(val metric: String, val date: String, val range: String)
+
+/**
+ * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO dates),
+ * pushed from Week/Month "Activities by type" on the current tab's stack. Null = no such filter.
+ */
+@Serializable
+data class FilteredActivitiesRoute(val group: String?, val start: String?, val end: String?)
+
+@Serializable
+data object SettingsRoute
+
+/** Open-source licences, pushed from Settings → Data and privacy. */
+@Serializable
+data object LicensesRoute
+
+/** Full text of one licence; [license] is an `OssLicense` name. */
+@Serializable
+data class LicenseTextRoute(val license: String)
+
+/**
+ * Destinations of the navigation bar/rail (product.md: Today, Week, Month, Snapshot, Activities).
+ * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,
+ * [icon] (outlined) otherwise.
+ */
+enum class TopLevelDestination(
+    val route: Any,
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+) {
+    Today(TodayRoute, R.string.nav_today, Icons.Outlined.Today, Icons.Filled.Today),
+    Week(WeekRoute, R.string.nav_week, Icons.Outlined.DateRange, Icons.Filled.DateRange),
+    Month(MonthRoute, R.string.nav_month, Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
+    Snapshot(SnapshotRoute, R.string.nav_snapshot, SnapshotOutlinedIcon, SnapshotFilledIcon),
+    Activities(
+        ActivitiesRoute,
+        R.string.nav_activities,
+        SurferOutlinedIcon,
+        SurferFilledIcon,
+    ),
+}

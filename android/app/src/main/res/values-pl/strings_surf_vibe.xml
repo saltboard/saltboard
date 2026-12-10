@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <!-- Login and the key's clipboard copy -->
+    <string name="login_sheet_title">Zaloguj się kluczem Garmin Personal API</string>
+    <string name="login_clipboard_note">Po zalogowaniu Saltboard usuwa wklejony klucz ze schowka. Historia schowka w klawiaturze może nadal przechowywać kopię.</string>
+    <string name="login_clipboard_cleared">Klucz usunięty ze schowka</string>
+    <!-- Activities, end of the list; %1$s = month and year in the nominative ("marzec 2020") -->
+    <string name="activities_end">To wszystkie aktywności</string>
+    <string name="activities_end_since">To wszystkie aktywności od: %1$s</string>
+    <string name="activities_end_filtered_since">To wszystkie pasujące aktywności od: %1$s</string>
+    <!-- Settings footer -->
+    <string name="settings_footer">Stworzone na dni z wakesurfingiem</string>
+</resources>

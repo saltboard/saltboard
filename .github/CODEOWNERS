@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Every change needs a review from the owner. Sensitive areas are listed explicitly so that a future
+# maintainer team can be added without losing the owner's review on them.
+*                                   @bkrukowski
+/.github/                           @bkrukowski
+/.claude/                           @bkrukowski
+/privacy/                           @bkrukowski
+/tools/check-allowlist.sh           @bkrukowski
+/android/app/src/main/AndroidManifest.xml @bkrukowski
+/android/app/src/main/kotlin/io/github/saltboard/data/auth/    @bkrukowski
+/android/app/src/main/kotlin/io/github/saltboard/data/network/ @bkrukowski
+/android/gradle/libs.versions.toml  @bkrukowski
+/PRIVACY.md                         @bkrukowski
+/SECURITY.md                        @bkrukowski

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="fitness_card_title">Форма</string>
+    <string name="fitness_card_subtitle">Оценки Garmin</string>
+    <string name="fitness_vo2max">VO2max</string>
+    <string name="fitness_age">Фитнес-возраст</string>
+    <string name="fitness_unit_years">лет</string>
+    <string name="fitness_unit_vo2max_spoken">миллилитров на килограмм в минуту</string>
+    <string name="fitness_updated">Обновлено %1$s · %2$s</string>
+    <string name="fitness_sport_run">бег</string>
+    <string name="fitness_sport_ride">велосипед</string>
+    <string name="fitness_stale">Последняя оценка %1$d дн. назад. Пробежка на улице обновит её.</string>
+    <string name="fitness_actual_age">Возраст %1$d</string>
+    <string name="fitness_achievable">Достижимый %1$d</string>
+    <string name="fitness_vo2_a11y">VO2max, %1$s миллилитров на килограмм в минуту. %2$s</string>
+    <string name="fitness_age_a11y">Фитнес-возраст: %1$d. %2$s</string>
+
+    <string name="fitness_change">%1$s за %2$s</string>
+    <string name="fitness_change_same">Почти без изменений за %1$s</string>
+    <string name="fitness_change_same_short">Почти без изменений</string>
+    <string name="fitness_change_this_period">%1$s к предыдущему периоду</string>
+    <string name="fitness_period_30d">30 дней</string>
+    <string name="fitness_period_90d">90 дней</string>
+    <string name="fitness_period_1y">год</string>
+    <string name="fitness_period_all">3 года</string>
+
+    <string name="fitness_vo2_running_estimate">Оценка для бега · обновлено %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">Оценка для велосипеда · обновлено %1$s</string>
+    <string name="fitness_vo2_none">Оценки VO2max пока нет. Garmin рассчитывает её после пробежек или прогулок на улице с измерением пульса.</string>
+    <string name="fitness_vo2_legend">Точки — дни, когда Garmin обновил оценку. Пунктир — с тех пор новой оценки нет.</string>
+    <string name="fitness_vo2_no_new">Нет новой оценки в этом периоде</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s (бег)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (велосипед)</string>
+    <string name="fitness_running">Бег</string>
+    <string name="fitness_cycling">Велосипед</string>
+    <string name="fitness_lowest">Минимум</string>
+    <string name="fitness_highest">Максимум</string>
+    <string name="fitness_updates">Обновления</string>
+    <string name="fitness_vo2_chart_desc">VO2max за %1$s: оценок — %2$d, от %3$s до %4$s, последняя %5$s, %6$s.</string>
+    <string name="fitness_about_vo2">Оценка Garmin максимального количества кислорода, которое организм может использовать при полной нагрузке, на килограмм веса в минуту. Часы рассчитывают её по пульсу и темпу во время пробежек и прогулок на улице (или велозаездов с измерителем мощности). Вейксёрф и плавание её не обновляют. Чем выше, тем обычно лучше форма; сравнивайте со своим трендом.</string>
+
+    <string name="fitness_age_line">Возраст %1$d · достижимый %2$d · оценка Garmin</string>
+    <string name="fitness_age_line_no_achievable">Возраст %1$d · оценка Garmin</string>
+    <string name="fitness_age_line_estimate">Оценка Garmin</string>
+    <string name="fitness_age_none">Нет фитнес-возраста от Garmin за этот период.</string>
+    <string name="fitness_weekly">понедельно · %1$s</string>
+    <string name="fitness_partial">Некоторые недели не загрузились</string>
+    <string name="fitness_age_tooltip">%1$s · фитнес-возраст %2$s</string>
+    <string name="fitness_ref_actual">Возраст %1$d</string>
+    <string name="fitness_ref_achievable">Достижимый %1$d</string>
+    <string name="fitness_age_chart_desc">Фитнес-возраст за %1$s: недельных значений — %2$d, фитнес-возраст от %3$s до %4$s.</string>
+    <string name="fitness_factors_title">Что учитывает Garmin</string>
+    <string name="fitness_factor_vigorous_minutes">Минуты высокой интенсивности / нед.</string>
+    <string name="fitness_factor_vigorous_days">Дни высокой интенсивности / нед.</string>
+    <string name="fitness_factor_rhr">Пульс в покое</string>
+    <string name="fitness_factor_body_fat">Процент жира</string>
+    <string name="fitness_factor_bmi">ИМТ</string>
+    <string name="fitness_factor_average_target">Среднее за %1$d нед. · цель Garmin %2$s</string>
+    <string name="fitness_factor_target">Цель Garmin %1$s</string>
+    <string name="fitness_factor_reading">Измерение от %1$s</string>
+    <string name="fitness_factor_older">старое измерение</string>
+    <string name="fitness_about_age">Оценка Garmin того, как ваша форма соотносится с людьми разного возраста. На современных часах она объединяет VO2max с пульсом в покое, интенсивной активностью и процентом жира или ИМТ. Garmin не раскрывает формулу, поэтому воспринимайте её как тренд, а не измерение.</string>
+
+    <string name="metric_range_all">Всё</string>
+    <string name="metric_range_all_long">Последние 3 года, понедельно</string>
+</resources>

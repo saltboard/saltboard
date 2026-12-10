@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="source_garmin">数据来自 Garmin</string>
+    <string name="source_garmin_device">数据来自 Garmin %1$s</string>
+    <string name="source_garmin_connect">数据经由 Garmin Connect</string>
+    <string name="login_unofficial">Garmin Connect 应用的非官方配套应用，手表仍由 Garmin Connect 同步。与 Garmin 无关联，也未获 Garmin 认可。</string>
+    <string name="settings_section_legal">数据与隐私</string>
+    <string name="settings_unofficial_title">非官方应用</string>
+    <string name="settings_unofficial_text">Saltboard 是 Garmin Connect 的独立非官方配套应用，与 Garmin 无关联，也未获 Garmin 认可或赞助。</string>
+    <string name="settings_source_title">你的数据来自哪里</string>
+    <string name="settings_source_text">Garmin 官方的 Personal API，使用你自己的密钥。Saltboard 只显示你的数据：请继续使用 Garmin Connect 应用同步手表、管理设备、设置和目标。</string>
+    <string name="settings_privacy_title">隐私</string>
+    <string name="settings_privacy_text">你的密钥和数据只保存在这部手机上。没有 Saltboard 服务器，没有分析，没有广告。你的数据绝不会被分享、出售或用于训练 AI 模型。地图从 OpenFreeMap 加载，OpenFreeMap 能看到你浏览的地图区域和你的 IP 地址。应用每天向 GitHub 查询一次是否有必要更新，GitHub 能看到你的 IP 地址、时间和应用版本。与活动地点相符的场景插图在这部手机上计算，位置绝不会发送到任何地方。</string>
+    <string name="settings_trademarks_title">商标</string>
+    <string name="settings_trademarks_text">Garmin、Garmin Connect、Body Battery 及其他 Garmin 标志是 Garmin Ltd. 或其子公司的商标。Saltboard 使用它们仅为说明你的数据来源。</string>
+    <string name="settings_open_connect">打开 Garmin Connect</string>
+    <string name="settings_licenses">开源许可</string>
+    <string name="settings_licenses_hint">Saltboard 使用的库、字体、地图数据和数据表</string>
+    <string name="act_open_in_connect">在 Garmin Connect 中打开</string>
+    <string name="licenses_title">开源许可</string>
+    <string name="licenses_intro">Saltboard 使用了以下第三方组件。点按一项即可阅读其许可。</string>
+    <string name="licenses_map_data">地图数据和地图样式</string>
+    <string name="licenses_data_tables">内置数据</string>
+    <string name="licenses_libraries">库和字体</string>
+    <string name="licenses_open_website">打开网站</string>
+</resources>

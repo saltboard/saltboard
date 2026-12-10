@@ -1,0 +1,357 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import io.github.saltboard.core.metric.CompositionMetric
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.MassDirection
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.DateSkeleton
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.GoalValueV2
+import io.github.saltboard.data.model.HeartRateV2
+import io.github.saltboard.data.model.MovementV2
+import java.time.DayOfWeek
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MetricDetailModelTest {
+    private val today = LocalDate.parse("2026-12-03") // Thursday
+    private val eps = 1e-9
+
+    @Test
+    fun statsIgnoreGaps() {
+        val stats = MetricDetailMath.stats(listOf(50.0, null, 60.0, null, 55.0))!!
+        assertEquals(50.0, stats.min, eps)
+        assertEquals(55.0, stats.avg, eps)
+        assertEquals(60.0, stats.max, eps)
+        assertEquals(3, stats.validDays)
+        assertNull(MetricDetailMath.stats(listOf(null, null)))
+    }
+
+    @Test
+    fun dailySeriesHasOnePointPerDayWithGaps() {
+        val data = HistoryData(primary = mapOf(today to 1.0, today.minusDays(2) to 3.0))
+        val points = MetricDetailMath.series(DetailMetric.Steps, data, today, DetailRange.D7)
+        assertEquals(7, points.size)
+        assertEquals(today, points.last().start)
+        assertEquals(1.0, points.last().value!!, eps)
+        assertNull(points[5].value)
+        assertEquals(3.0, points[4].value!!, eps)
+        assertEquals(6, MetricDetailMath.indexOf(points, today))
+    }
+
+    @Test
+    fun oneYearPlotsWeeklyMeansOfValidDays() {
+        // Week of Mon 23 Nov: values on Mon and Wed only -> mean of the two (gaps excluded).
+        val data = HistoryData(
+            primary = mapOf(
+                LocalDate.parse("2026-11-23") to 10.0,
+                LocalDate.parse("2026-11-25") to 20.0,
+                LocalDate.parse("2026-11-30") to 7.0,
+            ),
+        )
+        val points = MetricDetailMath.series(DetailMetric.HeartRate, data, today, DetailRange.Y1)
+        assertTrue(points.size in 53..54)
+        assertTrue(points.all { it.start.dayOfWeek == DayOfWeek.MONDAY || it == points.first() })
+        val week = points.first { it.start == LocalDate.parse("2026-11-23") }
+        assertEquals(15.0, week.value!!, eps)
+        assertEquals(LocalDate.parse("2026-11-29"), week.end)
+        // The current week is clipped to the selected date.
+        assertEquals(today, points.last().end)
+        assertEquals(7.0, points.last().value!!, eps)
+        assertNull(points[points.size - 3].value)
+    }
+
+    @Test
+    fun oneYearIntensityUsesWeeklyTotals() {
+        val data = HistoryData(
+            primary = mapOf(
+                LocalDate.parse("2026-11-23") to 30.0,
+                LocalDate.parse("2026-11-24") to 50.0,
+            ),
+        )
+        val week = MetricDetailMath.series(DetailMetric.Intensity, data, today, DetailRange.Y1)
+            .first { it.start == LocalDate.parse("2026-11-23") }
+        assertEquals(80.0, week.value!!, eps)
+    }
+
+    @Test
+    fun baselineNeedsFourteenOfTwentyEightDays() {
+        val thirteen = (1..13).associate { today.minusDays(it.toLong()) to 55.0 }
+        assertNull(MetricDetailMath.baseline(thirteen, today))
+        val fourteen = (1..14).associate { today.minusDays(it.toLong()) to 55.0 } + (today to 80.0)
+        val baseline = MetricDetailMath.baseline(fourteen, today)!!
+        assertEquals(55.0, baseline.mean, eps) // the selected day itself is excluded
+        assertEquals(14, baseline.validDays)
+        // Days older than 28 are not part of the baseline.
+        val old = (29..60).associate { today.minusDays(it.toLong()) to 55.0 }
+        assertNull(MetricDetailMath.baseline(old, today))
+    }
+
+    @Test
+    fun changeVsUsualUsesMetricThreshold() {
+        val baseline = Baseline(55.0, 20)
+        val up = MetricDetailMath.changeVsUsual(DetailMetric.HeartRate, 60.0, baseline)!!
+        assertEquals(5.0, up.delta, eps)
+        assertEquals(io.github.saltboard.core.stats.Tone.Attention, up.tone)
+        val same = MetricDetailMath.changeVsUsual(DetailMetric.HeartRate, 57.0, baseline)!!
+        assertEquals(io.github.saltboard.core.stats.Direction.Same, same.direction)
+        val steps = MetricDetailMath.changeVsUsual(
+            DetailMetric.Steps,
+            11_000.0,
+            Baseline(10_000.0, 20),
+        )!!
+        assertTrue(steps.isPercent)
+        assertEquals(10.0, steps.delta, eps)
+    }
+
+    @Test
+    fun chunksAreAlignedNewestFirstAndClipped() {
+        val window = MetricDetailMath.fetchWindow(today, DetailRange.D90)
+        assertEquals(today.minusDays(89), window.start)
+        val chunks = MetricDetailMath.chunks(window, 28, today)
+        assertEquals(today, chunks.first().endInclusive) // clipped to today
+        chunks.zipWithNext().forEach { (newer, older) ->
+            assertEquals(older.endInclusive.plusDays(1), newer.start)
+        }
+        assertTrue(chunks.all { it.start.toEpochDay() % 28 == 0L })
+        assertTrue(chunks.last().start <= window.start)
+        // Same blocks for a neighbouring date: cache keys of past chunks are stable.
+        val other = MetricDetailMath.chunks(
+            MetricDetailMath.fetchWindow(today.minusDays(1), DetailRange.D90),
+            28,
+            today,
+        )
+        assertEquals(chunks.drop(1).toSet(), other.drop(1).toSet())
+    }
+
+    @Test
+    fun shortRangeStillFetchesTheBaselineDays() {
+        val window = MetricDetailMath.fetchWindow(today, DetailRange.D7)
+        assertEquals(DateRange(today.minusDays(28), today), window)
+    }
+
+    @Test
+    fun latestWeighInOnOrBefore() {
+        val values = mapOf(
+            today.minusDays(10) to 80.0,
+            today.minusDays(3) to 79.5,
+            today.plusDays(1) to 70.0,
+        )
+        assertEquals(today.minusDays(3) to 79.5, MetricDetailMath.latestOnOrBefore(values, today))
+    }
+
+    @Test
+    fun dailySummariesMapping() {
+        val days = listOf(
+            DailySummaryV2(
+                calendarDate = "2026-12-01",
+                heartRate = HeartRateV2(restingValue = 52),
+                movement = MovementV2(steps = GoalValueV2(value = 0.0)),
+            ),
+            DailySummaryV2(
+                calendarDate = "2026-12-02",
+                heartRate = HeartRateV2(restingValue = null),
+                movement = MovementV2(steps = GoalValueV2(value = 8000.0, goal = 9000.0)),
+            ),
+        )
+        val hr = MetricDetailViewModel.fromDailySummaries(DetailMetric.HeartRate, days)
+        assertEquals(mapOf(LocalDate.parse("2026-12-01") to 52.0), hr.primary)
+        val steps = MetricDetailViewModel.fromDailySummaries(DetailMetric.Steps, days)
+        assertEquals(mapOf(LocalDate.parse("2026-12-02") to 8000.0), steps.primary) // 0 steps = not worn
+        assertEquals(9000.0, steps.goal[LocalDate.parse("2026-12-02")]!!, eps)
+    }
+
+    @Test
+    fun rangeLabelShowsTheResolvedDates() {
+        val locale = java.util.Locale.US
+        assertEquals(
+            "4 Nov – 3 Dec",
+            MetricDetailMath.rangeLabel(
+                MetricDetailMath.window(today, DetailRange.D30),
+                DetailRange.D30,
+                locale = locale,
+            ),
+        )
+        assertEquals(
+            "Dec 2025 – Dec 2026",
+            MetricDetailMath.rangeLabel(
+                MetricDetailMath.window(today, DetailRange.Y1),
+                DetailRange.Y1,
+                locale = locale,
+            ),
+        )
+        assertEquals(
+            "Sep – Dec",
+            MetricDetailMath.rangeLabel(
+                MetricDetailMath.window(today, DetailRange.D90),
+                DetailRange.D90,
+                monthsOnly = true,
+                locale = locale,
+            ),
+        )
+        val newYear = MetricDetailMath.window(LocalDate.parse("2027-01-10"), DetailRange.D30)
+        assertEquals(
+            "12 Dec 2026 – 10 Jan 2027",
+            MetricDetailMath.rangeLabel(newYear, DetailRange.D30, locale = locale),
+        )
+    }
+
+    @Test
+    fun levelSeriesCarriesTheLastValueToTheRangeEnd() {
+        val window = MetricDetailMath.window(today, DetailRange.D30) // 4 Nov .. 3 Dec
+        val values = mapOf(
+            LocalDate.parse("2026-10-01") to 40.0,
+            LocalDate.parse("2026-11-10") to 41.0,
+            LocalDate.parse("2026-11-26") to 42.3,
+        )
+        val series = MetricDetailMath.levelSeries(values, window)!!
+        assertEquals(listOf(6 to 41.0, 22 to 42.3), series.points)
+        assertEquals(22 to 42.3, series.carryFrom)
+        assertEquals(false, series.onlyCarried)
+        // Nothing inside the range: the older value is carried across it.
+        val empty = MetricDetailMath.levelSeries(
+            mapOf(LocalDate.parse("2026-10-01") to 40.0),
+            window,
+        )!!
+        assertTrue(empty.onlyCarried)
+        assertEquals(0 to 40.0, empty.carryFrom)
+        // A value on the last day needs no carry-forward; no value at all gives no series.
+        assertNull(MetricDetailMath.levelSeries(mapOf(today to 42.0), window)!!.carryFrom)
+        assertNull(MetricDetailMath.levelSeries(emptyMap(), window))
+    }
+
+    @Test
+    fun vo2maxFetchesOneBlockBeforeTheRange() {
+        val window = MetricDetailMath.fetchWindow(today, DetailRange.D90, DetailMetric.Vo2Max)
+        assertEquals(
+            MetricDetailMath.window(today, DetailRange.D90).start.minusDays(28),
+            window.start,
+        )
+        assertEquals(today, window.endInclusive)
+    }
+
+    @Test
+    fun dayAxisLabelsForLongRanges() {
+        val all = MetricDetailMath.dayAxisLabels(
+            MetricDetailMath.window(today, DetailRange.All),
+            DetailRange.All,
+            java.util.Locale.US,
+        )
+        assertEquals(listOf("2024", "2025", "2026"), all.map { it.text })
+        val quarters = MetricDetailMath.dayAxisLabels(
+            MetricDetailMath.window(today, DetailRange.Y1),
+            DetailRange.Y1,
+            java.util.Locale.US,
+        )
+        assertEquals(listOf("Jan", "Apr", "Jul", "Oct"), quarters.map { it.text })
+    }
+
+    @Test
+    fun distanceAndWeightHistoryConvertToImperial() {
+        val day = LocalDate.of(2026, 12, 1)
+        val weight = MetricDetailUiState(
+            DetailMetric.Weight,
+            day,
+            day,
+            DetailRange.D30,
+            history = HistoryData(primary = mapOf(day to 72.4)),
+        )
+        // 72.4 kg = 159.6 lb; metric is the same state.
+        assertEquals(159.61, weight.inUnits(UnitSystem.Imperial).history.primary[day]!!, 0.01)
+        assertSame(weight, weight.inUnits(UnitSystem.Metric))
+        val distance = weight.copy(
+            metric = DetailMetric.Distance,
+            history = HistoryData(primary = mapOf(day to 10.0)),
+        )
+        assertEquals(6.214, distance.inUnits(UnitSystem.Imperial).history.primary[day]!!, 0.001)
+        // Steps (and their 10,000 goal line) have no unit to convert.
+        val steps = weight.copy(
+            metric = DetailMetric.Steps,
+            history = HistoryData(primary = mapOf(day to 9_000.0), goal = mapOf(day to 10_000.0)),
+        )
+        assertSame(steps, steps.inUnits(UnitSystem.Imperial))
+        assertEquals(1.0, DetailMetric.Steps.displayFactor(UnitSystem.Imperial), 0.0)
+    }
+
+    // ------------------------------------------------------------ weight hero, composition (§E)
+
+    @Test
+    fun weightHeroShowsTheWeighInsOwnDateNotTheSelectedDay() {
+        // Regression: the hero read "Today · Sun 6 Dec" over a weigh-in from 14 January.
+        val selected = LocalDate.parse("2026-12-06")
+        val january = LocalDate.parse("2026-01-14")
+        val history = HistoryData(
+            primary = mapOf(LocalDate.parse("2026-01-02") to 90.9, january to 93.2),
+        )
+        val (day, kg) = MetricDetailMath.heroWeighIn(history, selected)!!
+        assertEquals(january, day)
+        assertEquals(93.2, kg, eps)
+        val locale = java.util.Locale.UK
+        val text = MetricDetailMath.weighInDateText(day, selected, locale)
+        assertEquals(Format.date(january, DateSkeleton.DAY_MONTH, locale), text)
+        assertNotEquals(Format.date(selected, DateSkeleton.DAY_MONTH, locale), text)
+        // Another year shows its year.
+        val older = LocalDate.parse("2025-11-30")
+        val lastYear = MetricDetailMath.weighInDateText(older, selected, locale)
+        assertTrue(lastYear, "2025" in lastYear)
+        assertNull(MetricDetailMath.heroWeighIn(history, LocalDate.parse("2025-12-31")))
+    }
+
+    @Test
+    fun compositionSwitchOnlyWithBodyFatOrMuscle() {
+        val day = LocalDate.parse("2026-12-01")
+        val weightOnly = HistoryData(primary = mapOf(day to 80.0))
+        assertTrue(MetricDetailMath.compositionMetrics(weightOnly).isEmpty())
+        val withFat = weightOnly.copy(bodyFat = mapOf(day to 25.0))
+        assertEquals(
+            listOf(CompositionMetric.Weight, CompositionMetric.BodyFat),
+            MetricDetailMath.compositionMetrics(withFat),
+        )
+        val full = withFat.copy(muscle = mapOf(day to 35.0))
+        assertEquals(CompositionMetric.entries.toList(), MetricDetailMath.compositionMetrics(full))
+        assertEquals(
+            mapOf(day to 35.0),
+            MetricDetailMath.compositionValues(full, CompositionMetric.Muscle),
+        )
+    }
+
+    @Test
+    fun poundsScaleWeightAndMuscleButNotBodyFat() {
+        val day = LocalDate.parse("2026-12-01")
+        val kg = HistoryData(
+            primary = mapOf(day to 80.0),
+            bodyFat = mapOf(day to 25.0),
+            muscle = mapOf(day to 35.0),
+        )
+        val lb = kg.scaled(2.0)
+        assertEquals(160.0, lb.primary.getValue(day), eps)
+        assertEquals(70.0, lb.muscle.getValue(day), eps)
+        assertEquals(25.0, lb.bodyFat.getValue(day), eps)
+    }
+
+    @Test
+    fun compositionChangeOnlyForThirtyDaysAndLonger() {
+        val days = listOf(80L, 78L, 76L, 6L, 4L, 2L).map { today.minusDays(it) }
+        val history = HistoryData(
+            primary = days.associateWith { 80.0 },
+            bodyFat = days.associateWith { if (it.isBefore(today.minusDays(30))) 25.0 else 23.0 },
+        )
+        assertNull(MetricDetailMath.compositionChange(history, today, DetailRange.D7))
+        // 30D holds only the last three: not enough.
+        assertNull(MetricDetailMath.compositionChange(history, today, DetailRange.D30))
+        val change = MetricDetailMath.compositionChange(history, today, DetailRange.D90)!!
+        assertEquals(MassDirection.DOWN, change.fatMass.direction)
+        assertEquals(-1.6, change.fatMass.deltaKg, eps)
+    }
+}

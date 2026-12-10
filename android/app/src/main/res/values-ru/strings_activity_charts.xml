@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Темп</string>
+    <string name="act_chart_elevation">Высота</string>
+    <string name="act_chart_cadence">Каденс</string>
+    <string name="unit_spm">ш/мин</string>
+    <string name="unit_rpm">об/мин</string>
+    <string name="unit_spm_spoken">шагов в минуту</string>
+    <string name="unit_rpm_spoken">оборотов в минуту</string>
+    <string name="unit_bpm_spoken">ударов в минуту</string>
+    <string name="act_chart_summary">Сред. %1$s · мин. %2$s · макс. %3$s</string>
+    <string name="act_chart_summary_pace">Сред. %1$s · быстрее всего %2$s · медленнее всего %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Среднее %3$s, минимум %4$s, максимум %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Средний %3$s, самый быстрый %4$s, самый медленный %5$s.</string>
+    <string name="act_chart_over_distance">по расстоянию</string>
+    <string name="act_chart_over_time">по времени</string>
+    <string name="act_chart_laps_legend">Затенённые полосы: каждый второй круг</string>
+    <string name="act_chart_laps_description">Затенённые полосы отмечают каждый второй круг.</string>
+    <string name="act_chart_time_axis">мин</string>
+    <string name="act_chart_expand">Показать график</string>
+    <string name="act_chart_collapse">Скрыть график</string>
+    <string name="act_chart_expanded">Развёрнуто</string>
+    <string name="act_chart_collapsed">Свёрнуто</string>
+    <string name="act_chart_elevation_hidden">Нет графика высоты: часы записали неверную высоту.</string>
+    <string name="act_zones_title">Время в пульсовых зонах</string>
+    <string name="act_zones_source_watch">Зоны ваших часов</string>
+    <string name="act_zones_source_default">Стандартные зоны Garmin от макс. пульса %1$s уд/мин</string>
+    <string name="act_zones_counted">Рассчитано по записям пульса</string>
+    <string name="act_zones_below">Ниже зоны 1: %1$s</string>
+    <string name="act_zone_short">З%1$d</string>
+    <string name="act_zone_name">Зона %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d уд/мин</string>
+    <string name="act_zone_range_open">%1$d+ уд/мин</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <string name="act_zone_row_spoken">Зона %1$d, %2$s, %3$s, %4$d%%</string>
+    <string name="act_zone_range_spoken">от %1$d до %2$d ударов в минуту</string>
+    <string name="act_zone_range_open_spoken">%1$d ударов в минуту и больше</string>
+    <string name="act_zones_chart_description">Минуты в каждой пульсовой зоне. Больше всего времени в зоне %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Зона %1$d · %2$s · %3$d %%</string>
+</resources>

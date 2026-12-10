@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     What each surf-vibe metric icon shows, for TalkBack. -->
+<resources>
+    <string name="metric_icon_steps">آثار أقدام على الرمل</string>
+    <string name="metric_icon_distance">مسار إلى دبوس على الخريطة</string>
+    <string name="metric_icon_calories">لهب</string>
+    <string name="metric_icon_intensity">برق فوق موجة</string>
+    <string name="metric_icon_body_battery">بطارية</string>
+    <string name="metric_icon_sleep">قمر فوق البحر</string>
+    <string name="metric_icon_heart_rate">قلب</string>
+    <string name="metric_icon_hrv">قلب مع خط نبض</string>
+    <string name="metric_icon_stress">مقياس فوق مياه متلاطمة</string>
+    <string name="metric_icon_spo2">قطرة دم مع فقاعات أكسجين</string>
+    <string name="metric_icon_weight">ميزان</string>
+    <string name="metric_icon_vo2max">رئتان</string>
+    <string name="metric_icon_fitness_age">ساعة رملية</string>
+    <string name="metric_icon_duration">ساعة إيقاف</string>
+    <string name="metric_icon_speed">لوح ركوب أمواج مع خطوط سرعة</string>
+    <string name="metric_icon_elevation">موجة مع سهم للأعلى</string>
+    <string name="metric_icon_power">برق</string>
+    <string name="metric_icon_training">هدف</string>
+    <string name="metric_icon_swim">سبّاح</string>
+    <string name="metric_icon_water_temp">ميزان حرارة في البحر</string>
+    <string name="metric_icon_waves">موجة متكسّرة</string>
+    <string name="metric_icon_sweat_loss">جوز هند مع مصّاصة</string>
+</resources>

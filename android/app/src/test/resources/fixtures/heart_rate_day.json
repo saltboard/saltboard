@@ -1,0 +1,48 @@
+{
+ "calendarDate": "2031-03-11",
+ "endTimestampGMT": "2031-03-11T20:00:00.0",
+ "endTimestampLocal": "2031-03-12T00:00:00.0",
+ "heartRateValueDescriptors": [
+  {
+   "index": 0,
+   "key": "timestamp"
+  },
+  {
+   "index": 1,
+   "key": "heartrate"
+  }
+ ],
+ "heartRateValues": [
+  [
+   1930939200000,
+   60
+  ],
+  [
+   1930939320000,
+   59
+  ],
+  [
+   1930939440000,
+   63
+  ],
+  [
+   1930939560000,
+   61
+  ],
+  [
+   1930939680000,
+   63
+  ],
+  [
+   1930939800000,
+   null
+  ]
+ ],
+ "lastSevenDaysAvgRestingHeartRate": 51,
+ "maxHeartRate": 102,
+ "minHeartRate": 51,
+ "restingHeartRate": 50,
+ "startTimestampGMT": "2031-03-10T20:00:00.0",
+ "startTimestampLocal": "2031-03-11T00:00:00.0",
+ "userProfilePK": 10000001
+}

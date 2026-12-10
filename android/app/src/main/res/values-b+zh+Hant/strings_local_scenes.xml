@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). MACHINE-MADE translation pending native-speaker
+     review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="surf_mode">衝浪模式</string>
+    <string name="share_surf_mode_hint_off">場景與你所在的地方相符：%1$s。開啟後使用熱帶衝浪場景，現在和以後的分享都會使用。</string>
+    <string name="share_surf_mode_hint_on">無論你在哪裡，都使用熱帶衝浪場景。以後的分享也會使用。</string>
+    <string name="settings_surf_mode_hint">分享圖片和活動插圖始終使用熱帶衝浪場景。關閉時，場景與活動開始的地點相符，在這部手機上計算。</string>
+    <string name="scene_setting_tropical">熱帶海岸</string>
+    <string name="scene_setting_coast">涼爽的海岸</string>
+    <string name="scene_setting_countryside">鄉村</string>
+    <string name="scene_setting_winter">雪地</string>
+    <string name="scene_setting_mountains">山區</string>
+    <string name="scene_setting_desert">沙漠</string>
+</resources>

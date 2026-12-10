@@ -1,0 +1,55 @@
+# Sport art generator
+
+Flat vector sport scenes of the surf vibe (`android/docs/design.md` §10) and the local scenes
+(`docs/ux-art.md` §7). Original art, no third-party data: every figure and scene is drawn by these scripts.
+Requirements: Python 3 with shapely, cairosvg and Pillow.
+
+| File | What |
+|---|---|
+| `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
+| `scenes.py` | The tropical scene of every sport (the default) |
+| `figures.py` | The people: riders, swimmer, paddler, runner, walker, hiker, a road bike with its rider (also used by the sport bands, `design/card-bands/`) |
+| `settings.py` | The local settings: land scenes per setting, water palettes |
+| `out.py` | SVG and Kotlin writers |
+| `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
+| `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water palette layers, ground colours) |
+| `preview.py` | Phone-size header previews of the tropical scenes |
+| `preview_settings.py` | Preview sheets of the local scenes (`previews/`) |
+| `preview_sports.py` | Every sport's scene with its figure (`previews/sports-{light,dark}.png`) |
+| `families.py` | Scene families (winter, board, racket, running and cycling): one environment per setting plus one foreground per sport (`docs/ux-art.md` §8) |
+| `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app) |
+| `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
+
+    python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
+        && python3 preview_sports.py previews && python3 preview_families.py previews
+
+Never edit the generated Kotlin files by hand; change the generator and run it again.
+
+## Figure rules
+
+Every figure (share scenes, header card, stats-card bands in `design/card-bands/`, water-sport icons) follows these:
+
+- **Board orientation:** the nose points where the rider travels; fins sit under the tail, never the nose.
+  Twin-tips (wakeboard, kiteboard) are symmetric with bindings or straps and have fins at both ends.
+- **Scale:** equipment relative to a 1.8 m person: a wake boat is about 3.5 rider heights long, a kite is much
+  larger than the rider and high on long lines, a windsurf sail is taller than the rider, a SUP paddle is about the
+  rider's height plus a hand, a road-bike wheel about 0.37 rider heights.
+- **People** are one-colour silhouettes in the scene ink (`figures.py`), posed by joints with two-bone IK so limbs
+  always connect; no faces or detail.
+
+| Sport | Pose |
+|---|---|
+| Wakesurf | Ropeless, nose towards the boat, upright relaxed stance (knees slightly bent), board flat on the wake's face behind a long low wake boat with a tower arch |
+| Wakeboard | Twin-tip in the air over the wake, handle at the hips, arms nearly straight, rope from the tower |
+| Surf | Facing the nose, low stance, front arm forward, riding the face of a curling wave |
+| Kitesurf | Twin-tip with straps, bar in front of the hips, leaning back against a crescent kite high on long lines |
+| Windsurf | Sailor behind the mast, both hands on the boom, hips out, leaning back; fin under the tail |
+| Wingfoil | Rider on the flying board holding the wing up with both hands; foil mast a little behind the middle |
+| SUP | Upright paddler, top hand on the T-grip, blade angled forward in the water ahead of the feet |
+| Waterski | A foot in each binding, leaning back, handle at the hips |
+| Swimming | Freestyle swimmer with a cap, high-elbow recovery, kick splash behind |
+| Run, trail run, walk, hike | Runner mid-stride with a slight forward lean; upright walker; hiker leaning into the slope with a pole |
+| Cycling | Real road-bike geometry, seated rider with hands on the hoods |
+| Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
+
+`preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.

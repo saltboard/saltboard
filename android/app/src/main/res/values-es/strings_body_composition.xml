@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Grasa corporal</string>
+    <string name="composition_muscle">Músculo</string>
+    <string name="composition_muscle_value">Músculo %1$s</string>
+    <string name="composition_last_weigh_in">Último pesaje %1$s</string>
+    <string name="composition_percent_value">%1$s %%</string>
+    <string name="composition_legend_trend">Los puntos son pesajes. La línea discontinua es la media de 14 días (3 o más pesajes).</string>
+    <string name="composition_legend_no_trend">Los puntos son pesajes. La media de 14 días necesita 3 pesajes en 14 días.</string>
+    <string name="composition_empty_hint">La grasa corporal y el músculo vienen de una báscula Garmin Index. Las entradas manuales solo tienen el peso.</string>
+    <string name="composition_change_title">Cambio de composición corporal</string>
+    <string name="composition_fat_mass">Masa grasa</string>
+    <string name="composition_change_lower">%1$s menos</string>
+    <string name="composition_change_higher">%1$s más</string>
+    <string name="composition_change_same">Más o menos igual</string>
+    <string name="composition_change_needs">Necesita %1$s pesajes con grasa corporal, con al menos %2$s semanas de diferencia.</string>
+    <string name="composition_change_caption">%1$s · medias de los primeros y últimos %2$s pesajes con grasa corporal</string>
+    <string name="composition_recomposition">Peso más o menos igual, con menos masa grasa y más músculo.</string>
+    <string name="composition_about">La grasa corporal y el músculo son estimaciones de la bioimpedancia de tu báscula. Una sola lectura puede desviarse unos puntos y cambia con la hidratación, las comidas y el ejercicio. La tendencia de varias semanas, pesándote en las mismas condiciones (por ejemplo, por la mañana antes de comer), es más fiable.</string>
+    <string name="snapshot_fat_mass_lower">Masa grasa %1$s menos</string>
+    <string name="snapshot_fat_mass_higher">Masa grasa %1$s más</string>
+    <string name="snapshot_fat_mass_same">Masa grasa más o menos igual</string>
+    <string name="snapshot_muscle_lower">músculo %1$s menos</string>
+    <string name="snapshot_muscle_higher">músculo %1$s más</string>
+    <string name="snapshot_muscle_same">músculo más o menos igual</string>
+    <string name="snapshot_composition_since">%1$s desde el %2$s</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Share screen: branding switch and the pinned preview. -->
+<resources>
+    <string name="share_show_brand">إظهار Saltboard</string>
+    <string name="share_show_brand_hint">أيقونة التطبيق واسمه على الصورة. تبقى الإشارة إلى Garmin دائمًا.</string>
+    <string name="share_preview_expand">عرض المعاينة كاملة</string>
+</resources>

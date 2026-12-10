@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Surf vibe (docs/ux-art.md): Login sheet, list end, Settings footer. -->
+<resources>
+    <!-- Login (5.1) and the key's clipboard copy -->
+    <string name="login_sheet_title">Sign in with your Garmin Personal API key</string>
+    <string name="login_clipboard_note">After you sign in, Saltboard removes the pasted key from the clipboard. Your keyboard\'s clipboard history may still keep a copy.</string>
+    <string name="login_clipboard_cleared">Key removed from the clipboard</string>
+
+    <!-- Activities, end of the list (2) -->
+    <string name="activities_end">That\'s every activity</string>
+    <string name="activities_end_since">That\'s every activity since %1$s</string>
+    <string name="activities_end_filtered_since">That\'s every matching activity since %1$s</string>
+
+    <!-- Settings footer (2) -->
+    <string name="settings_footer">Made for wakesurf days</string>
+</resources>

@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.testing
+
+import io.github.saltboard.data.auth.AccessToken
+import io.github.saltboard.data.auth.CredentialStore
+import io.github.saltboard.data.auth.LocalDataWiper
+import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.data.auth.TokenManager
+import io.github.saltboard.data.repository.GarminRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** A signed-in [CredentialStore] in memory (fake key, no token). */
+class InMemoryCredentialStore : CredentialStore {
+    private var key: String? = "key"
+    override val hasApiKey: Flow<Boolean> = MutableStateFlow(true)
+
+    override suspend fun apiKey() = key
+
+    override suspend fun saveApiKey(key: String) {
+        this.key = key
+    }
+
+    override suspend fun token(): AccessToken? = null
+
+    override suspend fun saveToken(token: AccessToken) = Unit
+
+    override suspend fun clearToken() = Unit
+
+    override suspend fun clear() {
+        key = null
+    }
+}
+
+/** A [TokenManager] whose exchange always gives a token that never expires. */
+fun fakeTokens(): TokenManager =
+    TokenManager(InMemoryCredentialStore(), { AccessToken("t", Long.MAX_VALUE) })
+
+/** A signed-in [SessionManager] for ViewModel tests; sign-out clears [repository]'s cache. */
+fun fakeSession(repository: GarminRepository, scope: CoroutineScope): SessionManager =
+    SessionManager(
+        InMemoryCredentialStore(),
+        fakeTokens(),
+        scope,
+        SessionFence(),
+        listOf(LocalDataWiper { repository.clearCache() }),
+    )

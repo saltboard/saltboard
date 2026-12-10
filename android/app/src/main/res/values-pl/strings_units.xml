@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <!-- Units setting -->
+    <string name="units_title">Jednostki</string>
+    <string name="units_metric">Metryczne</string>
+    <string name="units_imperial">Imperialne</string>
+    <string name="units_metric_hint">km, kg, ml, °C</string>
+    <string name="units_imperial_hint">mi, lb, fl oz, °F</string>
+    <string name="settings_units_item">System miar</string>
+    <string name="settings_units_hint">Dystans, tempo, prędkość, waga, objętość, temperatura i wysokość</string>
+    <string name="login_units_label">Jednostki</string>
+
+    <!-- Time format setting -->
+    <string name="clock_format_system">Systemowy</string>
+    <string name="clock_format_12h">%1$s-godzinny</string>
+    <string name="clock_format_24h">%1$s-godzinny</string>
+    <string name="settings_clock_format_item">Format czasu</string>
+    <string name="settings_clock_format_hint">Pora snu, pobudki i godziny startu. Systemowy działa jak ustawienie telefonu.</string>
+    <string name="login_clock_format_label">Czas</string>
+    <string name="clock_format_option_a11y">%1$s, na przykład %2$s</string>
+
+    <!-- Unit symbols: Polish uses the international ones -->
+    <string name="unit_symbol_km">km</string>
+    <string name="unit_symbol_mi">mi</string>
+    <string name="unit_symbol_m">m</string>
+    <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_kmh">km/h</string>
+    <string name="unit_symbol_mph">mph</string>
+    <string name="unit_symbol_per_km">/km</string>
+    <string name="unit_symbol_per_mi">/mi</string>
+    <string name="unit_symbol_per_100m">/%1$s m</string>
+    <string name="unit_symbol_kg">kg</string>
+    <string name="unit_symbol_lb">lb</string>
+    <string name="unit_symbol_ml">ml</string>
+    <string name="unit_symbol_floz">fl oz</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$s tys.</string>
+
+    <!-- TalkBack, values with decimals: Polish uses the genitive singular ("6,4 kilometra") -->
+    <string name="unit_spoken_km_fraction">%1$s kilometra</string>
+    <string name="unit_spoken_mi_fraction">%1$s mili</string>
+    <string name="unit_spoken_m_fraction">%1$s metra</string>
+    <string name="unit_spoken_ft_fraction">%1$s stopy</string>
+    <string name="unit_spoken_kmh_fraction">%1$s kilometra na godzinę</string>
+    <string name="unit_spoken_mph_fraction">%1$s mili na godzinę</string>
+    <string name="unit_spoken_kg_fraction">%1$s kilograma</string>
+    <string name="unit_spoken_lb_fraction">%1$s funta</string>
+    <string name="unit_spoken_ml_fraction">%1$s mililitra</string>
+    <string name="unit_spoken_floz_fraction">%1$s uncji płynu</string>
+    <string name="unit_spoken_celsius_fraction">%1$s stopnia Celsjusza</string>
+    <string name="unit_spoken_fahrenheit_fraction">%1$s stopnia Fahrenheita</string>
+
+    <!-- Spoken units for TalkBack (whole numbers) -->
+    <plurals name="unit_spoken_km">
+        <item quantity="one">%1$s kilometr</item>
+        <item quantity="few">%1$s kilometry</item>
+        <item quantity="many">%1$s kilometrów</item>
+        <item quantity="other">%1$s kilometra</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="one">%1$s mila</item>
+        <item quantity="few">%1$s mile</item>
+        <item quantity="many">%1$s mil</item>
+        <item quantity="other">%1$s mili</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="one">%1$s metr</item>
+        <item quantity="few">%1$s metry</item>
+        <item quantity="many">%1$s metrów</item>
+        <item quantity="other">%1$s metra</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="one">%1$s stopa</item>
+        <item quantity="few">%1$s stopy</item>
+        <item quantity="many">%1$s stóp</item>
+        <item quantity="other">%1$s stopy</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">%1$s kilometr na godzinę</item>
+        <item quantity="few">%1$s kilometry na godzinę</item>
+        <item quantity="many">%1$s kilometrów na godzinę</item>
+        <item quantity="other">%1$s kilometra na godzinę</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="one">%1$s mila na godzinę</item>
+        <item quantity="few">%1$s mile na godzinę</item>
+        <item quantity="many">%1$s mil na godzinę</item>
+        <item quantity="other">%1$s mili na godzinę</item>
+    </plurals>
+    <string name="unit_spoken_per_km">%1$s na kilometr</string>
+    <string name="unit_spoken_per_mi">%1$s na milę</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="one">%1$s kilogram</item>
+        <item quantity="few">%1$s kilogramy</item>
+        <item quantity="many">%1$s kilogramów</item>
+        <item quantity="other">%1$s kilograma</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="one">%1$s funt</item>
+        <item quantity="few">%1$s funty</item>
+        <item quantity="many">%1$s funtów</item>
+        <item quantity="other">%1$s funta</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="one">%1$s mililitr</item>
+        <item quantity="few">%1$s mililitry</item>
+        <item quantity="many">%1$s mililitrów</item>
+        <item quantity="other">%1$s mililitra</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="one">%1$s uncja płynu</item>
+        <item quantity="few">%1$s uncje płynu</item>
+        <item quantity="many">%1$s uncji płynu</item>
+        <item quantity="other">%1$s uncji płynu</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="one">%1$s stopień Celsjusza</item>
+        <item quantity="few">%1$s stopnie Celsjusza</item>
+        <item quantity="many">%1$s stopni Celsjusza</item>
+        <item quantity="other">%1$s stopnia Celsjusza</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="one">%1$s stopień Fahrenheita</item>
+        <item quantity="few">%1$s stopnie Fahrenheita</item>
+        <item quantity="many">%1$s stopni Fahrenheita</item>
+        <item quantity="other">%1$s stopnia Fahrenheita</item>
+    </plurals>
+    <!-- Unit words without a number -->
+    <string name="unit_word_mi">mile</string>
+    <string name="unit_word_lb">funty</string>
+    <string name="unit_word_mph">mile na godzinę</string>
+
+    <!-- Imperial variants of the laps card -->
+    <string name="act_splits_per_mi">na milę</string>
+    <string name="act_laps_tap_mi">dotknij mili</string>
+    <string name="act_col_mi">mi</string>
+    <string name="act_col_pace_mi">Tempo /mi</string>
+    <string name="act_col_mph">mph</string>
+    <string name="act_noun_split_mi">mila</string>
+    <string name="act_noun_split_title_mi">Mila</string>
+    <plurals name="act_count_splits_mi">
+        <item quantity="one">%1$d mila</item>
+        <item quantity="few">%1$d mile</item>
+        <item quantity="many">%1$d mil</item>
+        <item quantity="other">%1$d mili</item>
+    </plurals>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">体脂率</string>
+    <string name="composition_muscle">肌肉</string>
+    <string name="composition_muscle_value">肌肉 %1$s</string>
+    <string name="composition_last_weigh_in">最近称重 %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">圆点为每次称重。虚线为 14 天平均值（至少 3 次称重）。</string>
+    <string name="composition_legend_no_trend">圆点为每次称重。14 天平均线需要 14 天内至少 3 次称重。</string>
+    <string name="composition_empty_hint">体脂率和肌肉数据来自 Garmin Index 体重秤。手动记录只有体重。</string>
+    <string name="composition_change_title">身体成分变化</string>
+    <string name="composition_fat_mass">脂肪量</string>
+    <string name="composition_change_lower">减少 %1$s</string>
+    <string name="composition_change_higher">增加 %1$s</string>
+    <string name="composition_change_same">基本不变</string>
+    <string name="composition_change_needs">需要 %1$s 次带体脂的称重，且相隔至少 %2$s 周。</string>
+    <string name="composition_change_caption">%1$s · 前后各 %2$s 次带体脂称重的平均值</string>
+    <string name="composition_recomposition">体重基本不变，脂肪量减少，肌肉增加。</string>
+    <string name="composition_about">体脂率和肌肉是体重秤通过生物电阻抗得出的估算值。单次读数可能偏差几个百分点，并会随水分、进食和运动变化。数周的趋势（在相同条件下称重，例如早上进食前）更可靠。</string>
+    <string name="snapshot_fat_mass_lower">脂肪量减少 %1$s</string>
+    <string name="snapshot_fat_mass_higher">脂肪量增加 %1$s</string>
+    <string name="snapshot_fat_mass_same">脂肪量基本不变</string>
+    <string name="snapshot_muscle_lower">肌肉减少 %1$s</string>
+    <string name="snapshot_muscle_higher">肌肉增加 %1$s</string>
+    <string name="snapshot_muscle_same">肌肉基本不变</string>
+    <string name="snapshot_composition_since">自 %2$s 起：%1$s</string>
+</resources>

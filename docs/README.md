@@ -1,0 +1,54 @@
+# Documentation
+
+Shared, platform-neutral specs live here; Android-only docs are in `android/docs/`. Paths are relative to the
+repository root.
+
+## Product and rules
+
+| Doc | What |
+|---|---|
+| [glossary.md](glossary.md) | Terms: stable, nightly, canary, dev build, update channel, force update, SemVer, … |
+| [product.md](product.md) | Vision, principles, screens, metrics and data mapping |
+| [health.md](health.md) | Health and metric rules: baselines, thresholds, wording, insights |
+| [ios-plan.md](ios-plan.md) | If we build an iOS app: feature rules, shared logic, CI, versioning |
+| [adr/](adr/README.md) | Architecture decision records: the "why" behind the big choices |
+| [app-versions.md](app-versions.md) | `app-versions.json`: the force-update file (minimum / recommended version, update pages) |
+
+## UX specs (current behaviour, per screen)
+
+| Doc | Screen or feature |
+|---|---|
+| [ux-home.md](ux-home.md) | Today |
+| [ux-period-navigation.md](ux-period-navigation.md) | Period top bar, swipe, pickers, relaunch (Today, Week, Month) |
+| [ux-empty-states.md](ux-empty-states.md) | Empty, zero and not-synced states |
+| [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen |
+| [ux-fitness-metrics.md](ux-fitness-metrics.md) | VO2max and fitness age |
+| [ux-sleep-coach.md](ux-sleep-coach.md) | Garmin Sleep Coach card |
+| [ux-snapshot-tab.md](ux-snapshot-tab.md) | Snapshot tab and body composition |
+| [ux-activity-summaries.md](ux-activity-summaries.md) | Totals line above activity lists |
+| [ux-activity-extras.md](ux-activity-extras.md) | Activity detail: sweat loss, laps, share image, charts, HR zones, calories, wakesurf runs |
+| [ux-art.md](ux-art.md) | Illustrations: background art, card art, Login, local scenes |
+| [ux-units.md](ux-units.md) | Metric / imperial units and 12/24-hour time |
+| [ux-i18n.md](ux-i18n.md) | Languages, RTL, formatting |
+
+## Android
+
+| Doc | What |
+|---|---|
+| [architecture.md](../android/docs/architecture.md) | Stack, packages, data flow, cache, prefetch and data loading |
+| [design.md](../android/docs/design.md) | Design system: Material 3 Expressive tokens, components, verified M3E APIs |
+| [floating-bar.md](../android/docs/floating-bar.md) | The experimental floating bar look |
+| [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, share-image previews |
+| [release-signing.md](../android/docs/release-signing.md) | Release key, secrets, rotation |
+
+## Repository
+
+| Doc | What |
+|---|---|
+| [repo-structure.md](repo-structure.md) | Layout of the repository |
+| [public-repo-setup.md](public-repo-setup.md) | One-time setup of the public repository (maintainers) |
+| [../PRIVACY.md](../PRIVACY.md), [../SECURITY.md](../SECURITY.md) | Privacy and security model, vulnerability reports |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute, checks, versioning |
+| [../audits/](../audits/README.md) | Dated archive of AI audit reports (security, licences, legal, architecture) |
+
+Design sources and generators: `design/` (each folder has a README); repository checks and generators: `tools/`.

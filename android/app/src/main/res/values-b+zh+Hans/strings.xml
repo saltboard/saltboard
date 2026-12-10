@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). MACHINE-MADE translation pending native-speaker review
+     (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="nav_today">今天</string>
+    <string name="nav_week">周</string>
+    <string name="nav_month">月</string>
+    <string name="nav_activities">活动</string>
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_retry">重试</string>
+    <string name="error_offline">离线 · 显示已保存的数据</string>
+    <string name="error_offline_no_data">你处于离线状态。请连接互联网后重试。</string>
+    <string name="error_rate_limited">Garmin 正忙。请一分钟后重试。</string>
+    <string name="error_key_rejected">你的密钥被拒绝或已过期</string>
+    <string name="error_not_available">此账户不可用</string>
+    <string name="error_unexpected_response">Garmin 发送了 Saltboard 暂时无法识别的数据</string>
+    <string name="error_refresh_failed">无法刷新</string>
+    <string name="login_tagline">你的 Garmin 数据，赏心悦目。</string>
+    <string name="login_key_label">个人 API 密钥</string>
+    <string name="login_paste">粘贴</string>
+    <string name="login_show_key">显示密钥</string>
+    <string name="login_hide_key">隐藏密钥</string>
+    <string name="login_sign_in">登录</string>
+    <string name="login_create_key">创建密钥</string>
+    <string name="login_note">密钥只保存在这部手机上。密钥会在创建时选择的期限后过期（最长一年）。</string>
+    <string name="login_error_empty">请粘贴你的个人 API 密钥</string>
+    <string name="login_error_rejected">Garmin 拒绝了此密钥。请检查密钥或创建新密钥。</string>
+    <string name="login_error_other">无法登录。请重试。</string>
+    <string name="login_error_session_expired">你的密钥被拒绝或已过期。请重新登录。</string>
+    <string name="activities_empty">还没有活动。去追一道浪吧？</string>
+    <string name="activity_title">活动</string>
+    <string name="metric_steps">步数</string>
+    <string name="metric_distance">距离</string>
+    <string name="metric_intensity_minutes">强度分钟数</string>
+    <string name="metric_active_kcal">活动卡路里</string>
+    <string name="metric_body_battery">身体电量</string>
+    <string name="metric_stress">压力</string>
+    <string name="metric_resting_hr">静息心率</string>
+    <string name="metric_sleep_score">睡眠分数</string>
+    <string name="unit_bpm">次/分</string>
+    <string name="unit_ms">毫秒</string>
+    <string name="unit_kcal">千卡</string>
+    <string name="unit_min">分钟</string>
+    <string name="unit_h">小时</string>
+    <string name="unit_m">分</string>
+    <string name="unit_vo2max">毫升/千克/分钟</string>
+    <string name="hrv_balanced">平衡</string>
+    <string name="hrv_unbalanced">不平衡</string>
+    <string name="hrv_low">低</string>
+    <string name="hrv_poor">差</string>
+    <string name="hrv_building">正在建立基线</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_section_key">API 密钥</string>
+    <string name="settings_key_note">个人 API 密钥会在创建时选择的期限后过期（最长一年）。请在到期前创建新密钥。</string>
+    <string name="settings_replace_key">更换密钥</string>
+    <string name="settings_replace_key_hint">删除当前密钥并打开登录页</string>
+    <string name="settings_section_appearance">外观</string>
+    <string name="settings_dynamic_color">使用壁纸颜色</string>
+    <string name="settings_floating_bar">悬浮导航栏（实验性）</string>
+    <string name="settings_floating_bar_hint">悬浮在内容上方的半透明模糊导航栏。开启省电模式或降低透明度时改为磨砂效果。</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_version">Saltboard %1$s（版本号 %2$d）</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">测试版</string>
+    <string name="channel_nightly_description">每夜版</string>
+    <string name="channel_canary_description">金丝雀版</string>
+    <string name="channel_dev_description">开发版</string>
+    <string name="settings_build">构建于 %1$s · %2$s</string>
+    <string name="settings_releases">GitHub 上的版本发布</string>
+    <string name="settings_made_by">作者：%1$s</string>
+    <string name="settings_contributors">贡献者</string>
+    <string name="settings_contact">联系与反馈</string>
+    <string name="settings_email">给开发者发邮件</string>
+    <string name="settings_clear_cache">清除已保存的数据</string>
+    <string name="settings_cache_cleared">已清除保存的数据</string>
+    <string name="settings_log_out">退出登录</string>
+    <string name="settings_log_out_title">要退出登录吗？</string>
+    <string name="settings_log_out_text">这会从这部手机上删除你的 API 密钥和所有已保存的数据。</string>
+    <string name="hint_open_garmin_connect">打开 Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">打开 Garmin Connect，将打开另一个应用</string>
+</resources>

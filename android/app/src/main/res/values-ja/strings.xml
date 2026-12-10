@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="nav_today">今日</string>
+    <string name="nav_week">週</string>
+    <string name="nav_month">月</string>
+    <string name="nav_activities">アクティビティ</string>
+    <string name="action_back">戻る</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_retry">再試行</string>
+    <string name="error_offline">オフライン · 保存済みのデータを表示中</string>
+    <string name="error_offline_no_data">オフラインです。インターネットに接続して、もう一度お試しください。</string>
+    <string name="error_rate_limited">Garmin が混み合っています。1 分後にもう一度お試しください。</string>
+    <string name="error_key_rejected">キーが拒否されたか、有効期限が切れています</string>
+    <string name="error_not_available">このアカウントでは利用できません</string>
+    <string name="error_unexpected_response">Saltboard がまだ読み取れないデータが Garmin から届きました</string>
+    <string name="error_refresh_failed">更新できませんでした</string>
+    <string name="login_tagline">あなたの Garmin データを、美しく。</string>
+    <string name="login_key_label">Personal API キー</string>
+    <string name="login_paste">貼り付け</string>
+    <string name="login_show_key">キーを表示</string>
+    <string name="login_hide_key">キーを隠す</string>
+    <string name="login_sign_in">サインイン</string>
+    <string name="login_create_key">キーを作成</string>
+    <string name="login_note">キーはこのスマートフォンにのみ保存されます。キーの有効期限は作成時に選んだ期間です（最長 1 年）。</string>
+    <string name="login_error_empty">Personal API キーを貼り付けてください</string>
+    <string name="login_error_rejected">Garmin がこのキーを拒否しました。キーを確認するか、新しいキーを作成してください。</string>
+    <string name="login_error_other">サインインできませんでした。もう一度お試しください。</string>
+    <string name="login_error_session_expired">キーが拒否されたか、有効期限が切れています。もう一度サインインしてください。</string>
+    <string name="activities_empty">アクティビティはまだありません。波に乗りに行きませんか？</string>
+    <string name="activity_title">アクティビティ</string>
+    <string name="metric_steps">歩数</string>
+    <string name="metric_distance">距離</string>
+    <string name="metric_intensity_minutes">強度の高い運動時間</string>
+    <string name="metric_active_kcal">アクティブカロリー</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">ストレス</string>
+    <string name="metric_resting_hr">安静時心拍数</string>
+    <string name="metric_sleep_score">睡眠スコア</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">分</string>
+    <string name="unit_h">時間</string>
+    <string name="unit_m">分</string>
+    <string name="unit_vo2max">ml/kg/分</string>
+    <string name="hrv_balanced">バランス</string>
+    <string name="hrv_unbalanced">アンバランス</string>
+    <string name="hrv_low">低</string>
+    <string name="hrv_poor">不良</string>
+    <string name="hrv_building">ベースライン作成中</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_section_key">API キー</string>
+    <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長 1 年）。期限が切れる前に新しいキーを作成してください。</string>
+    <string name="settings_replace_key">キーを置き換える</string>
+    <string name="settings_replace_key_hint">現在のキーを削除してサインイン画面を開きます</string>
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_dynamic_color">壁紙の色を使用</string>
+    <string name="settings_floating_bar">フローティングバー（試験運用）</string>
+    <string name="settings_floating_bar_hint">コンテンツの上に浮かぶ、半透明でぼかしのかかったナビゲーションバー。バッテリーセーバーまたは透明度を下げる設定がオンのときは、ぼかしの代わりにすりガラス風になります。</string>
+    <string name="settings_section_about">このアプリについて</string>
+    <string name="settings_version">Saltboard %1$s（ビルド %2$d）</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">ベータ版</string>
+    <string name="channel_nightly_description">ナイトリービルド</string>
+    <string name="channel_canary_description">カナリアビルド</string>
+    <string name="channel_dev_description">開発ビルド</string>
+    <string name="settings_build">ビルド日時 %1$s · %2$s</string>
+    <string name="settings_releases">GitHub のリリース</string>
+    <string name="settings_made_by">作者：%1$s</string>
+    <string name="settings_contributors">コントリビューター</string>
+    <string name="settings_contact">お問い合わせ・フィードバック</string>
+    <string name="settings_email">開発者にメール</string>
+    <string name="settings_clear_cache">保存済みのデータを消去</string>
+    <string name="settings_cache_cleared">保存済みのデータを消去しました</string>
+    <string name="settings_log_out">ログアウト</string>
+    <string name="settings_log_out_title">ログアウトしますか？</string>
+    <string name="settings_log_out_text">このスマートフォンから API キーと保存済みのデータがすべて削除されます。</string>
+    <string name="hint_open_garmin_connect">Garmin Connect を開く</string>
+    <string name="hint_open_garmin_connect_a11y">Garmin Connect を開く、別のアプリが開きます</string>
+</resources>

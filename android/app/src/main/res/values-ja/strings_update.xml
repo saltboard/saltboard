@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">アップデートが必要です</string>
+    <string name="update_required_body">このバージョンの Saltboard（%1$s）はサポートが終了しました。続けるにはバージョン %2$s 以降をインストールしてください。</string>
+    <string name="update_required_why">理由</string>
+    <string name="update_message_label">開発者からのお知らせ（英語）</string>
+    <string name="update_action_update">アップデート</string>
+    <string name="update_action_not_now">後で</string>
+    <string name="update_recommended_title">アップデートをおすすめします</string>
+    <string name="update_recommended_body">Saltboard %1$s 以降をおすすめします。都合のよいときにアップデートしてください。</string>
+    <string name="update_available_title">バージョン %1$s が利用可能</string>
+    <string name="update_available_body">GitHub に Saltboard の新しいリリースがあります。</string>
+    <string name="settings_section_updates">アップデート</string>
+    <string name="settings_updates_off">オフ</string>
+    <string name="settings_updates_off_hint">新しいリリースを GitHub に問い合わせません。</string>
+    <string name="settings_updates_stable">安定版</string>
+    <string name="settings_updates_stable_hint">一日一回、新しい安定版を確認します。</string>
+    <string name="settings_updates_nightly">ナイトリー</string>
+    <string name="settings_updates_nightly_hint">一日一回、新しい安定版とナイトリービルドを確認します。ナイトリーは毎晩最新の変更から作成され、不具合がある場合があります。</string>
+    <string name="settings_updates_canary">カナリア</string>
+    <string name="settings_updates_canary_hint">一日一回、新しい安定版とカナリアビルドを確認します。カナリアは変更ごとに作成され、最も不具合が起きやすい版です。</string>
+    <string name="settings_updates_privacy_title">GitHub に送られる情報</string>
+    <string name="settings_updates_privacy">アップデートの確認で GitHub に問い合わせるのは 一日一回までで、アカウントや端末の ID は送信しません。GitHub には IP アドレス、時刻、アプリのバージョンが見えます。必須アップデートの確認（一日一回）は常にオンです。</string>
+</resources>

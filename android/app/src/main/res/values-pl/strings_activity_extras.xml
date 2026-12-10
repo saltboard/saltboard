@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
+     Lap, run and interval nouns differ in gender in Polish ("następne okrążenie", "następny przejazd"):
+     strings that combine them with an adjective use a colon instead ("Dalej: okrążenie"). -->
+<resources>
+    <!-- Settings → Appearance -->
+    <string name="settings_surf_art">Ilustracje</string>
+    <string name="settings_surf_art_hint">Sceny sportowe, grafiki na kartach i zabawne porównania</string>
+    <!-- Sweat loss tile -->
+    <string name="act_sweat_loss">Utrata potu</string>
+    <string name="act_sweat_garmin_estimate">Szacunek Garmina</string>
+    <string name="act_sweat_info_text">Utrata potu to szacunek Garmina, ile płynów organizm stracił w trakcie tej aktywności. Garmin nie publikuje, jak ją liczy, więc traktuj ją orientacyjnie. To nie jest zalecenie, ile pić.</string>
+    <!-- Comparisons. %1$s = "1½" -->
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s palma</item>
+        <item quantity="few">≈ %1$s palmy</item>
+        <item quantity="many">≈ %1$s palm</item>
+        <item quantity="other">≈ %1$s palmy</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s długość basenu</item>
+        <item quantity="few">≈ %1$s długości basenu</item>
+        <item quantity="many">≈ %1$s długości basenu</item>
+        <item quantity="other">≈ %1$s długości basenu</item>
+    </plurals>
+    <string name="cmp_palm_info">Dla skali: wysoka palma kokosowa ma około 25 m (82 ft).</string>
+    <string name="cmp_pool_info">Dla skali: jedna długość basenu olimpijskiego to 50 m.</string>
+    <string name="act_stat_info_action">Pokaż szczegóły</string>
+    <!-- Laps card -->
+    <string name="act_laps_title">Okrążenia</string>
+    <string name="act_splits_title">Odcinki</string>
+    <string name="act_intervals_title">Interwały</string>
+    <string name="act_splits_per_km">na km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Automatyczne okrążenie co %1$s</string>
+    <string name="act_laps_button">Przycisk okrążenia</string>
+    <string name="act_splits_computed">Obliczone z GPS (brak zapisanych okrążeń)</string>
+    <string name="act_laps_workout">Kroki treningu z zegarka</string>
+    <string name="act_laps_pool">Basen %1$s</string>
+    <string name="act_laps_tap_lap">dotknij okrążenia, aby je wyróżnić</string>
+    <string name="act_laps_tap_km">dotknij kilometra</string>
+    <string name="act_laps_tap_interval">dotknij interwału, aby zobaczyć długości</string>
+    <string name="act_laps_faster">szybciej</string>
+    <string name="act_laps_slower">wolniej</string>
+    <string name="act_laps_elevation_note">Cień = profil wysokości</string>
+    <string name="act_laps_grey_note">Szare = rozgrzewka, regeneracja, schłodzenie</string>
+    <string name="act_laps_rest_note">Szare = odpoczynek</string>
+    <string name="act_laps_fastest">Najszybsze</string>
+    <!-- Column headers -->
+    <string name="act_col_lap">Okr.</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Interwał</string>
+    <string name="act_col_step">Krok</string>
+    <string name="act_col_pace_km">Tempo /km</string>
+    <string name="act_col_pace_100m">Tempo /%1$s m</string>
+    <string name="act_col_pace">Tempo</string>
+    <string name="act_col_vs_avg">vs śr.</string>
+    <string name="act_col_avg_hr">Śr. tętno</string>
+    <string name="act_col_dist">Dyst.</string>
+    <string name="act_col_time">Czas</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">Śr. W</string>
+    <string name="act_col_elev">Wys. ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <!-- Rows -->
+    <string name="act_lap_rest">Odpoczynek %1$s</string>
+    <string name="act_lap_length">Długość %1$d</string>
+    <string name="act_step_warmup">Rozgrzewka</string>
+    <string name="act_step_cooldown">Schłodzenie</string>
+    <string name="act_step_recovery">Regeneracja</string>
+    <string name="act_step_rest">Odpoczynek</string>
+    <string name="act_step_work">Praca</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <plurals name="act_laps_show_all">
+        <item quantity="one">Pokaż %1$d okrążenie</item>
+        <item quantity="few">Pokaż wszystkie %1$d okrążenia</item>
+        <item quantity="many">Pokaż wszystkie %1$d okrążeń</item>
+        <item quantity="other">Pokaż wszystkie %1$d okrążenia</item>
+    </plurals>
+    <string name="act_laps_show_lengths">Pokaż długości</string>
+    <string name="act_laps_hide_lengths">Ukryj długości</string>
+    <!-- TalkBack -->
+    <string name="act_lap_faster_by">%1$s szybciej niż średnio</string>
+    <string name="act_lap_slower_by">%1$s wolniej niż średnio</string>
+    <string name="act_lap_same_as_avg">tak jak średnio</string>
+    <string name="act_lap_hr_spoken">tętno %1$d</string>
+    <string name="act_laps_chart_description">%1$s w porównaniu ze średnią %2$s.</string>
+    <string name="act_laps_chart_fastest">Najszybciej: %1$s %2$d, %3$s, %4$s.</string>
+    <string name="act_laps_chart_slowest">Najwolniej: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_pace">Tempo okrążeń</string>
+    <string name="act_laps_chart_speed">Prędkość okrążeń</string>
+    <string name="act_stat_lap_calories">Kalorie · suma okrążeń</string>
+    <string name="act_scope_next">Dalej: %1$s</string>
+    <string name="act_scope_previous">Wstecz: %1$s</string>
+    <!-- Scope bar nouns -->
+    <string name="act_noun_run">przejazd</string>
+    <string name="act_noun_lap">okrążenie</string>
+    <string name="act_noun_split">km</string>
+    <string name="act_noun_interval">interwał</string>
+    <string name="act_noun_run_title">Przejazd</string>
+    <string name="act_noun_lap_title">Okrążenie</string>
+    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_interval_title">Interwał</string>
+    <string name="act_lap_no_gps">Brak GPS dla tego okrążenia</string>
+    <string name="act_split_no_gps">Brak GPS dla tego odcinka</string>
+    <string name="act_interval_no_gps">Brak GPS dla tego interwału</string>
+    <string name="act_map_of_lap">Mapa okrążenia %1$d</string>
+    <string name="act_map_of_split">Mapa odcinka %1$d</string>
+    <string name="act_map_of_interval">Mapa interwału %1$d</string>
+    <string name="act_whole_session">Sesja</string>
+    <string name="act_whole_run">Cały bieg</string>
+    <string name="act_whole_walk">Cały spacer</string>
+    <string name="act_whole_hike">Cała wędrówka</string>
+    <string name="act_whole_ride">Cała jazda</string>
+    <string name="act_whole_swim">Całe pływanie</string>
+    <string name="act_whole_activity">Cała aktywność</string>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d przejazd</item>
+        <item quantity="few">%1$d przejazdy</item>
+        <item quantity="many">%1$d przejazdów</item>
+        <item quantity="other">%1$d przejazdu</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d okrążenie</item>
+        <item quantity="few">%1$d okrążenia</item>
+        <item quantity="many">%1$d okrążeń</item>
+        <item quantity="other">%1$d okrążenia</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d km</item>
+        <item quantity="few">%1$d km</item>
+        <item quantity="many">%1$d km</item>
+        <item quantity="other">%1$d km</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d interwał</item>
+        <item quantity="few">%1$d interwały</item>
+        <item quantity="many">%1$d interwałów</item>
+        <item quantity="other">%1$d interwału</item>
+    </plurals>
+    <!-- "Okrążenie 8 z 9" -->
+    <string name="act_scope_entry_of">%1$s %2$d z %3$d</string>
+    <string name="act_scope_entry">%1$s %2$d</string>
+    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
+    <!-- "Okrążenie 3 z 9. Statystyki tylko dla: okrążenie." -->
+    <string name="act_scope_announce_entry">%1$s %2$d z %3$d%4$s. Statystyki tylko dla: %5$s.</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. Statystyki dla całości.</string>
+    <!-- Activity file (FIT) notice -->
+    <string name="act_fit_title_runs">Nie wczytano przejazdów</string>
+    <string name="act_fit_title_laps">Nie wczytano okrążeń</string>
+    <string name="act_fit_title_details">Nie wczytano części szczegółów</string>
+    <string name="act_fit_offline">Brak połączenia. Przejazdy, okrążenia i model zegarka pochodzą z pliku aktywności, który Saltboard pobiera z Garmina jeden raz. Spróbuje ponownie po powrocie do sieci.</string>
+    <string name="act_fit_rate_limited">Garmin jest teraz zajęty, więc nie udało się pobrać pliku aktywności z przejazdami, okrążeniami i modelem zegarka. Spróbuj ponownie za minutę.</string>
+    <string name="act_fit_failed">Nie udało się pobrać z Garmina pliku aktywności z przejazdami, okrążeniami i modelem zegarka.</string>
+    <string name="act_fit_no_file">Garmin nie ma pliku z zegarka dla tej aktywności, więc przejazdy, okrążenia i model zegarka nie są pokazane.</string>
+    <string name="act_fit_unreadable">Saltboard nie mógł odczytać pliku z zegarka dla tej aktywności, więc przejazdy, okrążenia i model zegarka nie są pokazane.</string>
+</resources>

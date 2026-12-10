@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Languages offered in Settings → Apps → Saltboard → Language (docs/ux-i18n.md 5). English first (the
+     default resources); add a language here, in AppLocale.SHIPPED and in localeFilters (app/build.gradle.kts)
+     in the same change: StringResourcesTest checks that the three agree with the values-* folders. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="pl" />
+    <locale android:name="ar" />
+    <locale android:name="ru" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="zh-Hant" />
+    <locale android:name="ja" />
+</locale-config>

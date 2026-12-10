@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PeriodTitlesTest {
+    private val locale = Locale.ENGLISH
+    private val today = LocalDate.parse("2026-12-03")
+    private fun d(s: String) = LocalDate.parse(s)
+
+    @Test
+    fun dayRelativeAndDates() {
+        assertEquals(
+            DayTitle(RelativeDay.Today, "Thu, 3 Dec"),
+            PeriodTitles.day(today, today, locale),
+        )
+        assertEquals(
+            RelativeDay.Yesterday,
+            PeriodTitles.day(d("2026-12-02"), today, locale).relative,
+        )
+        val other = PeriodTitles.day(d("2026-11-25"), today, locale)
+        assertNull(other.relative)
+        assertEquals("Wed, 25 Nov", other.date)
+    }
+
+    @Test
+    fun dayAddsYearOutsideCurrentYear() {
+        assertEquals("Wed, 3 Dec 2025", PeriodTitles.day(d("2025-12-03"), today, locale).date)
+    }
+
+    @Test
+    fun yesterdayAcrossNewYear() {
+        val newYear = d("2027-01-01")
+        val title = PeriodTitles.day(d("2026-12-31"), newYear, locale)
+        assertEquals(RelativeDay.Yesterday, title.relative)
+        assertEquals("Thu, 31 Dec 2026", title.date)
+    }
+
+    @Test
+    fun weekInCurrentYear() {
+        assertEquals(
+            "30 Nov – 6 Dec",
+            PeriodTitles.week(d("2026-11-30"), d("2026-12-06"), today, locale),
+        )
+        assertEquals(
+            "7 – 13 Dec",
+            PeriodTitles.week(d("2026-12-07"), d("2026-12-13"), today, locale),
+        )
+    }
+
+    @Test
+    fun weekInOtherYear() {
+        assertEquals(
+            "1 – 7 Dec 2025",
+            PeriodTitles.week(d("2025-12-01"), d("2025-12-07"), today, locale),
+        )
+    }
+
+    @Test
+    fun weekSpanningYearsShowsBothYears() {
+        assertEquals(
+            "29 Dec 2025 – 4 Jan 2026",
+            PeriodTitles.week(d("2025-12-29"), d("2026-01-04"), d("2026-01-02"), locale),
+        )
+        assertEquals(
+            "28 Dec 2026 – 3 Jan 2027",
+            PeriodTitles.week(d("2026-12-28"), d("2027-01-03"), today, locale),
+        )
+    }
+
+    @Test
+    fun monthCurrentAndOtherYear() {
+        assertEquals("December", PeriodTitles.month(YearMonth.of(2026, 12), today, locale))
+        assertEquals("October 2025", PeriodTitles.month(YearMonth.of(2025, 10), today, locale))
+    }
+}

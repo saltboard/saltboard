@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="fitness_card_title">Forme</string>
+    <string name="fitness_card_subtitle">Estimations Garmin</string>
+    <string name="fitness_vo2max">VO2 max.</string>
+    <string name="fitness_age">Âge physique</string>
+    <string name="fitness_unit_years">ans</string>
+    <string name="fitness_unit_vo2max_spoken">millilitres par kilogramme par minute</string>
+    <string name="fitness_updated">Mis à jour %1$s · %2$s</string>
+    <string name="fitness_sport_run">course</string>
+    <string name="fitness_sport_ride">vélo</string>
+    <string name="fitness_stale">Dernière estimation il y a %1$d jours. Une course en extérieur la met à jour.</string>
+    <string name="fitness_actual_age">Âge réel %1$d</string>
+    <string name="fitness_achievable">Atteignable %1$d</string>
+    <string name="fitness_vo2_a11y">VO2 max., %1$s millilitres par kilogramme par minute. %2$s</string>
+    <string name="fitness_age_a11y">Âge physique, %1$d ans. %2$s</string>
+
+    <string name="fitness_change">%1$s en %2$s</string>
+    <string name="fitness_change_same">À peu près stable en %1$s</string>
+    <string name="fitness_change_same_short">À peu près stable</string>
+    <string name="fitness_change_this_period">%1$s par rapport à la période précédente</string>
+    <string name="fitness_period_30d">30 jours</string>
+    <string name="fitness_period_90d">90 jours</string>
+    <string name="fitness_period_1y">un an</string>
+    <string name="fitness_period_all">3 ans</string>
+
+    <string name="fitness_vo2_running_estimate">Estimation course · mise à jour %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">Estimation vélo · mise à jour %1$s</string>
+    <string name="fitness_vo2_none">Pas encore d’estimation de VO2 max. Garmin l’estime après des courses ou marches en extérieur avec fréquence cardiaque.</string>
+    <string name="fitness_vo2_legend">Points = jours où Garmin a mis à jour l’estimation. Pointillés = aucune nouvelle estimation depuis.</string>
+    <string name="fitness_vo2_no_new">Aucune nouvelle estimation sur cette période</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s (course)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (vélo)</string>
+    <string name="fitness_running">Course</string>
+    <string name="fitness_cycling">Vélo</string>
+    <string name="fitness_lowest">Minimum</string>
+    <string name="fitness_highest">Maximum</string>
+    <string name="fitness_updates">Mises à jour</string>
+    <string name="fitness_vo2_chart_desc">VO2 max. sur %1$s : %2$d estimations, de %3$s à %4$s, dernière %5$s le %6$s.</string>
+    <string name="fitness_about_vo2">Estimation par Garmin de la quantité maximale d’oxygène que votre corps peut utiliser à plein effort, par kilogramme de poids et par minute. Votre montre l’estime à partir de la fréquence cardiaque et de l’allure pendant les courses et marches en extérieur (ou les sorties vélo avec capteur de puissance). Les séances de wakesurf et de natation ne la mettent pas à jour. Plus elle est haute, meilleure est généralement la forme ; comparez-la à votre propre tendance.</string>
+
+    <string name="fitness_age_line">Âge réel %1$d · atteignable %2$d · estimation Garmin</string>
+    <string name="fitness_age_line_no_achievable">Âge réel %1$d · estimation Garmin</string>
+    <string name="fitness_age_line_estimate">Estimation Garmin</string>
+    <string name="fitness_age_none">Aucun âge physique de Garmin sur cette période.</string>
+    <string name="fitness_weekly">hebdomadaire · %1$s</string>
+    <string name="fitness_partial">Certaines semaines n’ont pas pu être chargées</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s ans</string>
+    <string name="fitness_ref_actual">Âge réel %1$d</string>
+    <string name="fitness_ref_achievable">Atteignable %1$d</string>
+    <string name="fitness_age_chart_desc">Âge physique sur %1$s : %2$d valeurs hebdomadaires, de %3$s à %4$s ans.</string>
+    <string name="fitness_factors_title">Ce que Garmin prend en compte</string>
+    <string name="fitness_factor_vigorous_minutes">Minutes intenses / semaine</string>
+    <string name="fitness_factor_vigorous_days">Jours intenses / semaine</string>
+    <string name="fitness_factor_rhr">FC au repos</string>
+    <string name="fitness_factor_body_fat">Masse grasse</string>
+    <string name="fitness_factor_bmi">IMC</string>
+    <string name="fitness_factor_average_target">Moyenne sur %1$d semaines · objectif Garmin %2$s</string>
+    <string name="fitness_factor_target">Objectif Garmin %1$s</string>
+    <string name="fitness_factor_reading">Mesure du %1$s</string>
+    <string name="fitness_factor_older">mesure plus ancienne</string>
+    <string name="fitness_about_age">Estimation par Garmin de votre forme comparée à celle de personnes d’âges différents. Sur les montres actuelles, elle combine votre VO2 max. avec la FC au repos, l’activité intense et la masse grasse ou l’IMC. Garmin ne publie pas la formule : considérez-la comme une tendance, pas comme une mesure.</string>
+
+    <string name="metric_range_all">Tout</string>
+    <string name="metric_range_all_long">3 dernières années, hebdomadaire</string>
+</resources>

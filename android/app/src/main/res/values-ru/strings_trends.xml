@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="trends_hint_week_not_synced_title">За эту неделю ещё ничего не синхронизировано</string>
+    <string name="trends_hint_month_not_synced_title">За этот месяц ещё ничего не синхронизировано</string>
+    <string name="trends_hint_week_not_synced_body">Наденьте часы — как только они синхронизируются с Garmin Connect, неделя заполнится здесь.</string>
+    <string name="trends_hint_month_not_synced_body">Наденьте часы — как только они синхронизируются с Garmin Connect, месяц заполнится здесь.</string>
+    <string name="trends_hint_week_no_data_title">Нет данных с часов за эту неделю</string>
+    <string name="trends_hint_month_no_data_title">Нет данных с часов за этот месяц</string>
+    <string name="trends_hint_no_data_body">Часы ничего не прислали за %1$s.</string>
+    <string name="trends_go_to_this_week">К этой неделе</string>
+    <string name="trends_go_to_this_month">К этому месяцу</string>
+    <string name="trends_no_days_yet">дней пока нет</string>
+    <string name="trends_activities_count_title">Занятия</string>
+    <string name="trends_this_week_lower">на этой неделе</string>
+    <string name="trends_this_month_lower">в этом месяце</string>
+    <string name="trends_today_so_far_steps">Сегодня пока шагов: %1$s. Остальные дни заполнятся по мере поступления.</string>
+    <string name="trends_sleep_per_night_none_yet">за ночь · ночи ещё не синхронизированы</string>
+    <string name="trends_sleep_per_night_none">за ночь · ночи не записаны</string>
+    <string name="trends_no_readings_week">нет измерений на этой неделе</string>
+    <string name="trends_no_readings_month">нет измерений в этом месяце</string>
+    <string name="trends_steps_zero_tooltip">%1$s · %2$s</string>
+    <string name="trends_label_with_coverage">%1$s · %2$s</string>
+    <plurals name="trends_coverage_days">
+        <item quantity="one">%1$d из %2$d дня</item>
+        <item quantity="few">%1$d из %2$d дней</item>
+        <item quantity="many">%1$d из %2$d дней</item>
+        <item quantity="other">%1$d из %2$d дня</item>
+    </plurals>
+    <plurals name="trends_coverage_nights">
+        <item quantity="one">%1$d из %2$d ночи</item>
+        <item quantity="few">%1$d из %2$d ночей</item>
+        <item quantity="many">%1$d из %2$d ночей</item>
+        <item quantity="other">%1$d из %2$d ночи</item>
+    </plurals>
+    <string name="trends_partial">Часть данных не загрузилась. Потяните вниз, чтобы повторить.</string>
+    <string name="trends_footer">Saltboard показывает тренды с вашего устройства Garmin, а не медицинские рекомендации. Если вы плохо себя чувствуете, обратитесь к врачу.</string>
+    <string name="trends_recovery_title">Восстановление</string>
+
+    <string name="trends_ref_last_week">прошлая неделя</string>
+    <string name="trends_ref_last_month">прошлый месяц</string>
+    <string name="trends_ref_usual">ваш обычный уровень</string>
+    <string name="trends_ref_before">раньше</string>
+    <string name="trends_change_higher">Выше, чем: %1$s</string>
+    <string name="trends_change_lower">Ниже, чем: %1$s</string>
+    <string name="trends_change_same">Примерно как: %1$s</string>
+    <string name="trends_change_higher_on">Выше, чем %1$s</string>
+    <string name="trends_change_lower_on">Ниже, чем %1$s</string>
+    <string name="trends_change_same_on">Примерно как %1$s</string>
+    <string name="trends_usual_28d">Ваш обычный (28 дней)</string>
+
+    <string name="trends_totals_title">Итоги</string>
+    <string name="trends_steps_per_day">Шаги / день</string>
+    <string name="trends_active_kcal_per_day">Активные ккал / день</string>
+    <string name="trends_activity_time">Время занятий</string>
+    <string name="trends_intensity_per_week">Интенсивность / нед.</string>
+    <string name="trends_total_value">Всего %1$s</string>
+    <string name="trends_per_day_value">%1$s в день</string>
+    <string name="trends_of_goal">Цель %1$s</string>
+    <plurals name="trends_activity_count">
+        <item quantity="one">%1$d занятие</item>
+        <item quantity="few">%1$d занятия</item>
+        <item quantity="many">%1$d занятий</item>
+        <item quantity="other">%1$d занятия</item>
+    </plurals>
+
+    <string name="trends_average">Среднее</string>
+    <string name="trends_daily_average">Среднее за день</string>
+    <string name="trends_latest">Последнее</string>
+    <string name="trends_period_average">Среднее за период</string>
+    <string name="trends_goal">Цель</string>
+    <string name="trends_days_at_goal">Дней с выполненной целью: %1$d из %2$d</string>
+
+    <string name="trends_calendar_title">Календарь</string>
+    <string name="trends_calendar_legend">Чем темнее день, тем больше шагов. Точка отмечает день с занятием.</string>
+    <string name="trends_calendar_desc">Календарь месяца. Цель по шагам достигнута в %1$d из %2$d дней, дней с занятиями: %3$d.</string>
+
+    <string name="trends_sleep_title">Сон</string>
+    <string name="trends_avg_per_night">В среднем за ночь</string>
+    <string name="trends_avg_sleep_score">Средняя оценка</string>
+    <string name="trends_sleep_7h">%1$s ч</string>
+    <string name="trends_sleep_legend">Чем выше оценка сна, тем темнее столбец. Линия отмечает 7 часов.</string>
+    <plurals name="trends_short_nights">
+        <item quantity="one">Ночей короче 7 ч: %1$d из %2$d</item>
+        <item quantity="few">Ночей короче 7 ч: %1$d из %2$d</item>
+        <item quantity="many">Ночей короче 7 ч: %1$d из %2$d</item>
+        <item quantity="other">Ночей короче 7 ч: %1$d из %2$d</item>
+    </plurals>
+
+    <string name="trends_hrv_title">ВСР (ночью)</string>
+    <string name="trends_hrv_weekly_avg">Среднее за 7 дней</string>
+    <string name="trends_hrv_nightly_mean">Среднее ночных значений</string>
+    <string name="trends_hrv_band_legend">Затенённая полоса — ваш сбалансированный диапазон по Garmin.</string>
+
+    <string name="trends_bb_avg_high">Средний дневной максимум</string>
+    <string name="trends_bb_avg_low">Средний дневной минимум</string>
+    <string name="trends_bb_high_desc">Дневной максимум Body Battery</string>
+
+    <string name="trends_stress_rest">Отдых</string>
+    <string name="trends_stress_low">Низкий</string>
+    <string name="trends_stress_medium">Средний</string>
+    <string name="trends_stress_high">Высокий</string>
+
+    <string name="trends_activities_title">Занятия по типам</string>
+    <string name="trends_group_run">Бег</string>
+    <string name="trends_group_bike">Велосипед</string>
+    <string name="trends_group_swim">Плавание</string>
+    <string name="trends_group_water">Водные виды</string>
+    <string name="trends_group_walk">Ходьба и походы</string>
+    <string name="trends_group_strength">Силовые и кардио</string>
+    <string name="trends_group_other">Другое</string>
+
+    <string name="trends_weight_title">Вес</string>
+    <string name="trends_body_fat">Процент жира</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d взвешивание</item>
+        <item quantity="few">%1$d взвешивания</item>
+        <item quantity="many">%1$d взвешиваний</item>
+        <item quantity="other">%1$d взвешивания</item>
+    </plurals>
+
+    <string name="trends_insight_positive">Хорошие новости</string>
+    <string name="trends_insight_info">Заметка</string>
+    <string name="trends_insight_attention">Обратите внимание</string>
+    <string name="trends_insight_intensity_reached">150 минут интенсивности на этой неделе набрано. Отличная работа 🤙</string>
+    <string name="trends_insight_intensity_to_go">До 150 минут интенсивности на этой неделе осталось: %1$d.</string>
+    <string name="trends_insight_intensity_month">В этом месяце в среднем %1$s минут интенсивности в неделю — выше цели 150.</string>
+    <string name="trends_insight_short_nights">Несколько коротких ночей за период. Большинству взрослых лучше всего спать 7+ часов.</string>
+    <string name="trends_insight_vo2max_up">Оценка VO2max улучшилась по сравнению с началом периода.</string>
+
+    <string name="trends_a11y_this_week">на этой неделе</string>
+    <string name="trends_a11y_this_month">в этом месяце</string>
+    <string name="trends_a11y_in_period">за %1$s</string>
+    <string name="trends_chart_a11y_empty_yet">%1$s %2$s. Дней с данными пока нет.</string>
+    <string name="trends_chart_a11y_empty">%1$s %2$s. Нет дней с данными.</string>
+    <plurals name="trends_chart_a11y_days">
+        <item quantity="one">с данными %1$d из %2$d дня</item>
+        <item quantity="few">с данными %1$d из %2$d дней</item>
+        <item quantity="many">с данными %1$d из %2$d дней</item>
+        <item quantity="other">с данными %1$d из %2$d дня</item>
+    </plurals>
+    <plurals name="trends_chart_a11y_nights">
+        <item quantity="one">с данными %1$d из %2$d ночи</item>
+        <item quantity="few">с данными %1$d из %2$d ночей</item>
+        <item quantity="many">с данными %1$d из %2$d ночей</item>
+        <item quantity="other">с данными %1$d из %2$d ночи</item>
+    </plurals>
+    <string name="trends_chart_a11y_head">%1$s %2$s, %3$s.</string>
+    <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, всего %4$s.</string>
+    <string name="trends_chart_a11y_stats">Среднее %1$s, максимум %2$s (%3$s), минимум %4$s (%5$s).</string>
+    <string name="trends_chart_desc_empty">%1$s: нет данных за этот период.</string>
+</resources>

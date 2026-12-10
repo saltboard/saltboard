@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Tempo</string>
+    <string name="act_chart_elevation">Wysokość</string>
+    <string name="act_chart_cadence">Kadencja</string>
+    <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike -->
+    <string name="unit_spm">kr./min</string>
+    <string name="unit_rpm">obr./min</string>
+    <string name="unit_spm_spoken">kroków na minutę</string>
+    <string name="unit_rpm_spoken">obrotów na minutę</string>
+    <string name="unit_bpm_spoken">uderzeń na minutę</string>
+    <!-- Summary under a chart title -->
+    <string name="act_chart_summary">Śr. %1$s · min. %2$s · maks. %3$s</string>
+    <string name="act_chart_summary_pace">Śr. %1$s · najszybciej %2$s · najwolniej %3$s</string>
+    <!-- TalkBack summary of a chart: 1 = chart name, 2 = "over distance"/"over time", 3-5 = values -->
+    <string name="act_chart_description">%1$s %2$s. Średnio %3$s, najmniej %4$s, najwięcej %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Średnio %3$s, najszybciej %4$s, najwolniej %5$s.</string>
+    <string name="act_chart_over_distance">względem dystansu</string>
+    <string name="act_chart_over_time">względem czasu</string>
+    <string name="act_chart_laps_legend">Zacienione pasy: co drugie okrążenie</string>
+    <string name="act_chart_laps_description">Zacienione pasy oznaczają co drugie okrążenie.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Pokaż wykres</string>
+    <string name="act_chart_collapse">Ukryj wykres</string>
+    <string name="act_chart_expanded">Rozwinięty</string>
+    <string name="act_chart_collapsed">Zwinięty</string>
+    <string name="act_chart_elevation_hidden">Brak wykresu wysokości: zegarek zapisał nieprawidłową wysokość.</string>
+    <!-- Time in heart-rate zones -->
+    <string name="act_zones_title">Czas w strefach tętna</string>
+    <string name="act_zones_source_watch">Strefy z Twojego zegarka</string>
+    <string name="act_zones_source_default">Domyślne strefy Garmina z tętna maksymalnego %1$s bpm</string>
+    <string name="act_zones_counted">Policzone z zapisów tętna</string>
+    <string name="act_zones_below">Poniżej strefy 1: %1$s</string>
+    <string name="act_zone_short">S%1$d</string>
+    <string name="act_zone_name">Strefa %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d%%</string>
+    <!-- TalkBack: one zone row; 1 = zone, 2 = range, 3 = time, 4 = percent -->
+    <string name="act_zone_row_spoken">Strefa %1$d, %2$s, %3$s, %4$d procent</string>
+    <string name="act_zone_range_spoken">od %1$d do %2$d uderzeń na minutę</string>
+    <string name="act_zone_range_open_spoken">%1$d uderzeń na minutę i więcej</string>
+    <string name="act_zones_chart_description">Minuty w każdej strefie tętna. Najwięcej czasu w strefie %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Strefa %1$d · %2$s · %3$d%%</string>
+</resources>

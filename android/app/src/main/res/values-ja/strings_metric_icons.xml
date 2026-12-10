@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <string name="metric_icon_steps">砂浜の足跡</string>
+    <string name="metric_icon_distance">地図のピンへのルート</string>
+    <string name="metric_icon_calories">炎</string>
+    <string name="metric_icon_intensity">波の上の稲妻</string>
+    <string name="metric_icon_body_battery">バッテリー</string>
+    <string name="metric_icon_sleep">海に浮かぶ月</string>
+    <string name="metric_icon_heart_rate">ハート</string>
+    <string name="metric_icon_hrv">心拍線のあるハート</string>
+    <string name="metric_icon_stress">荒れた海の上のメーター</string>
+    <string name="metric_icon_spo2">酸素の泡がある血液のしずく</string>
+    <string name="metric_icon_weight">体重計</string>
+    <string name="metric_icon_vo2max">肺</string>
+    <string name="metric_icon_fitness_age">砂時計</string>
+    <string name="metric_icon_duration">ストップウォッチ</string>
+    <string name="metric_icon_speed">スピード線のあるサーフボード</string>
+    <string name="metric_icon_elevation">上向き矢印のあるうねり</string>
+    <string name="metric_icon_power">稲妻</string>
+    <string name="metric_icon_training">的</string>
+    <string name="metric_icon_swim">泳ぐ人</string>
+    <string name="metric_icon_water_temp">海の中の温度計</string>
+    <string name="metric_icon_waves">砕ける波</string>
+    <string name="metric_icon_sweat_loss">ストローを挿したココナッツ</string>
+</resources>

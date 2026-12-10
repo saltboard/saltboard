@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_show_brand">Afficher Saltboard</string>
+    <string name="share_show_brand_hint">L’icône et le nom de l’app sur l’image. La mention Garmin reste toujours.</string>
+    <string name="share_preview_expand">Afficher l’aperçu complet</string>
+</resources>

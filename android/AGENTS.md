@@ -1,0 +1,68 @@
+# Saltboard for Android — rules
+
+Android-specific rules on top of the project rules in the repository root `AGENTS.md`. This folder is the
+Gradle root (`settings.gradle.kts`, `gradle/`, `app/`, `docs/`). Paths in this file are relative to the
+repository root, except `app/…` and `gradle/…`, which are inside this folder.
+
+## Stack and structure
+
+- Kotlin + Jetpack Compose, single module `:app`, package `io.github.saltboard`, manual DI (`AppContainer`),
+  no Hilt/KSP/Room. Architecture, packages, data flow, cache policy and the prefetch spec:
+  `android/docs/architecture.md`. Layering: `feature.*` → `core.*` and `data.repository`/`data.model`, never
+  `data.network` internals or another feature; `core.ui` never touches data.
+- Versions only in `gradle/libs.versions.toml`. A new dependency needs a reason in the PR, a licence entry
+  (`NOTICE` + `core/legal/OpenSourceNotices.kt`) and a security-audit pass (no tracking/analytics/ads).
+
+## Kotlin style
+
+- Follow the official **Android Kotlin style guide**: <https://developer.android.com/kotlin/style-guide>
+  (4-space indent, 100-column limit, trailing commas, no wildcard imports, `lowerCamelCase` functions,
+  `UpperCamelCase` composables, constants `SCREAMING_SNAKE_CASE`), enforced by Spotless + ktlint
+  (`android_studio` code style, `.editorconfig`) in CI: `gradle spotlessCheck` must pass; fix with
+  `gradle spotlessApply`, never by hand against the tool (`android/docs/code-quality-tooling.md`). ktlint cannot
+  wrap comments and string literals: keep those within 100 columns yourself (older lines over 100 are a TODO).
+- **KDoc** on every public and internal declaration that is not self-evident, per the guide's
+  "Documentation" section: a summary fragment first, `[Symbol]` links, units and ranges for numbers, and
+  *why* for non-obvious decisions. Composables document their parameters when they are not obvious.
+- Pure logic (models, aggregation, formatting, policies) stays out of composables, in testable functions.
+
+## Material 3 Expressive
+
+- Use M3 Expressive everywhere: M3E components, shapes (`MaterialShapes` via `saltboardShape`), motion
+  (`MaterialTheme.motionScheme`) and emphasized typography — no plain M3 or custom look-alikes.
+- Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt`; everything else
+  calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
+  `android/docs/design.md` §12.
+- Colours from `MaterialTheme.colorScheme` / `SaltboardTheme.colors`, spacing from `SaltboardSpacing`, charts only through
+  `core/ui/chart`, maps only through `core/ui/map`. Light and dark, dynamic colour on and off.
+- The "Floating bar" look is an opt-in experimental theme on top of M3E; M3E stays the default
+  (`docs/floating-bar.md`).
+
+## Security on Android
+
+- Secrets only through `SecretCipher`/`KeystoreCipher` (Android Keystore AES-256-GCM; StrongBox when
+  available) and `CredentialStore`. `allowBackup="false"` and the data-extraction rules stay.
+- Logging: only `SafeLoggingInterceptor` in debug builds (redacted path templates). No `Log` calls with
+  data values in release code; no `printStackTrace`.
+- Manifest: only the launcher activity is exported; any new exported component, deep link, permission,
+  `PendingIntent` (must be `FLAG_IMMUTABLE`), WebView or `<queries>` entry needs a security review.
+
+## Build and tests
+
+- **CI builds**: `.github/workflows/ci.yml` (JDK 21, pinned Gradle, no wrapper jar) runs `spotlessCheck`,
+  `detekt`, `lintRelease`, the unit tests with Kover coverage and `assembleDebug`; `nightly.yml`, `canary.yml`
+  and `release.yml` build the signed release APK; `dev-build.yml` builds a PR's debug APK on a `/build` comment
+  (build channels: `docs/glossary.md`; commands for local runs: `CONTRIBUTING.md`).
+  Do not commit a Gradle wrapper jar or `local.properties`.
+- JVM unit tests in `app/src/test` (JUnit 4, kotlinx-coroutines-test, fake repository); fixtures are
+  synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Line coverage is measured by
+  Kover (CI job summary + the `reports` artifact); no gate yet (`android/docs/code-quality-tooling.md`).
+- UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
+  `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`); numbers, dates and unit symbols
+  through `core/ui/Format` (`Format.locale()`, `DateSkeleton`, `Format.dateRange` for ranges, never
+  `Locale.getDefault()` or a fixed `"d MMM"`), digits inside strings as placeholders:
+  `docs/ux-i18n.md`.
+  Debug builds have the `en-XA`/`ar-XB` pseudo-locales.
+- Right to left (Arabic): start/end only, directional icons from `Icons.AutoMirrored`, charts map x through
+  `PlotSpan`, composite values through `Format` (bidi isolates); checked by `RtlRulesTest` and the
+  "RTL previews" workflow (`ux-i18n.md` 2.2, 6).

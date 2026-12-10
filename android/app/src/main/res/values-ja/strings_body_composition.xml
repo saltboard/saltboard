@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">体脂肪率</string>
+    <string name="composition_muscle">筋肉</string>
+    <string name="composition_muscle_value">筋肉 %1$s</string>
+    <string name="composition_last_weigh_in">最終計測 %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_trend">点は各計測です。破線は14日平均（3回以上の計測）です。</string>
+    <string name="composition_legend_no_trend">点は各計測です。14日平均線には14日間に3回の計測が必要です。</string>
+    <string name="composition_empty_hint">体脂肪率と筋肉は Garmin Index 体重計から取得されます。手動入力は体重のみです。</string>
+    <string name="composition_change_title">体組成の変化</string>
+    <string name="composition_fat_mass">脂肪量</string>
+    <string name="composition_change_lower">%1$s 減</string>
+    <string name="composition_change_higher">%1$s 増</string>
+    <string name="composition_change_same">ほぼ同じ</string>
+    <string name="composition_change_needs">体脂肪付きの計測が %1$s 回、%2$s 週間以上の間隔で必要です。</string>
+    <string name="composition_change_caption">%1$s · 体脂肪付き計測の最初と最後の %2$s 回の平均</string>
+    <string name="composition_recomposition">体重はほぼ同じで、脂肪量が減り筋肉が増えています。</string>
+    <string name="composition_about">体脂肪率と筋肉は体重計の生体インピーダンスによる推定値です。1回の値は数ポイントずれることがあり、水分・食事・運動で変わります。同じ条件（例：朝の食事前）で測った数週間の傾向のほうが信頼できます。</string>
+    <string name="snapshot_fat_mass_lower">脂肪量 %1$s 減</string>
+    <string name="snapshot_fat_mass_higher">脂肪量 %1$s 増</string>
+    <string name="snapshot_fat_mass_same">脂肪量ほぼ同じ</string>
+    <string name="snapshot_muscle_lower">筋肉 %1$s 減</string>
+    <string name="snapshot_muscle_higher">筋肉 %1$s 増</string>
+    <string name="snapshot_muscle_same">筋肉ほぼ同じ</string>
+    <string name="snapshot_composition_since">%2$s から：%1$s</string>
+</resources>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_week">Неделя</string>
+    <string name="nav_month">Месяц</string>
+    <string name="nav_activities">Занятия</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_retry">Повторить</string>
+
+    <string name="error_offline">Нет сети · сохранённые данные</string>
+    <string name="error_offline_no_data">Нет подключения к интернету. Подключитесь и попробуйте снова.</string>
+    <string name="error_rate_limited">Garmin перегружен. Попробуйте через минуту.</string>
+    <string name="error_key_rejected">Ключ отклонён или истёк</string>
+    <string name="error_not_available">Недоступно для этого аккаунта</string>
+    <string name="error_unexpected_response">Garmin прислал данные, которые Saltboard пока не понимает</string>
+    <string name="error_refresh_failed">Не удалось обновить</string>
+
+    <string name="login_tagline">Ваши данные Garmin — красиво.</string>
+    <string name="login_key_label">Ключ Personal API</string>
+    <string name="login_paste">Вставить</string>
+    <string name="login_show_key">Показать ключ</string>
+    <string name="login_hide_key">Скрыть ключ</string>
+    <string name="login_sign_in">Войти</string>
+    <string name="login_create_key">Создать ключ</string>
+    <string name="login_note">Ключ хранится только на этом телефоне. Ключ действует в течение срока, выбранного при создании (не более года).</string>
+    <string name="login_error_empty">Вставьте ключ Personal API</string>
+    <string name="login_error_rejected">Garmin отклонил этот ключ. Проверьте его или создайте новый.</string>
+    <string name="login_error_other">Не удалось войти. Попробуйте снова.</string>
+    <string name="login_error_session_expired">Ключ отклонён или истёк. Войдите снова.</string>
+
+
+    <string name="activities_empty">Занятий пока нет. Пора поймать волну?</string>
+    <string name="activity_title">Занятие</string>
+
+    <string name="metric_steps">Шаги</string>
+    <string name="metric_distance">Расстояние</string>
+    <string name="metric_intensity_minutes">Минуты интенсивности</string>
+    <string name="metric_active_kcal">Активные калории</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Стресс</string>
+    <string name="metric_resting_hr">Пульс в покое</string>
+    <string name="metric_sleep_score">Оценка сна</string>
+
+    <string name="unit_bpm">уд/мин</string>
+    <string name="unit_ms">мс</string>
+    <string name="unit_kcal">ккал</string>
+    <string name="unit_min">мин</string>
+    <string name="unit_h">ч</string>
+    <string name="unit_m">мин</string>
+    <string name="unit_vo2max">мл/кг/мин</string>
+
+    <string name="hrv_balanced">Сбалансированный</string>
+    <string name="hrv_unbalanced">Несбалансированный</string>
+    <string name="hrv_low">Низкий</string>
+    <string name="hrv_poor">Плохой</string>
+    <string name="hrv_building">Формируется базовый уровень</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_key">Ключ API</string>
+    <string name="settings_key_note">Ключи Personal API действуют в течение срока, выбранного при создании (не более года). Создайте новый до истечения срока.</string>
+    <string name="settings_replace_key">Заменить ключ</string>
+    <string name="settings_replace_key_hint">Удаляет текущий ключ и открывает вход</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_dynamic_color">Цвета обоев</string>
+    <string name="settings_floating_bar">Плавающая панель (эксперимент)</string>
+    <string name="settings_floating_bar_hint">Полупрозрачная размытая панель навигации поверх содержимого. В режиме энергосбережения или при уменьшенной прозрачности — матовая вместо размытой.</string>
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_version">Saltboard %1$s (сборка %2$d)</string>
+    <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
+    <string name="channel_beta_description">Бета-версия</string>
+    <string name="channel_nightly_description">Ночная сборка</string>
+    <string name="channel_canary_description">Сборка canary</string>
+    <string name="channel_dev_description">Сборка для разработки</string>
+    <string name="settings_build">Собрано %1$s · %2$s</string>
+    <string name="settings_releases">Релизы на GitHub</string>
+    <string name="settings_made_by">Автор: %1$s</string>
+    <string name="settings_contributors">Участники</string>
+    <string name="settings_contact">Связь и отзывы</string>
+    <string name="settings_email">Написать автору</string>
+    <string name="settings_clear_cache">Удалить сохранённые данные</string>
+    <string name="settings_cache_cleared">Сохранённые данные удалены</string>
+    <string name="settings_log_out">Выйти</string>
+    <string name="settings_log_out_title">Выйти?</string>
+    <string name="settings_log_out_text">Ключ API и все сохранённые данные будут удалены с этого телефона.</string>
+
+    <string name="hint_open_garmin_connect">Открыть Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Открыть Garmin Connect, откроется другое приложение</string>
+</resources>

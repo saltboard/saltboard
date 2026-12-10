@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Snapshot tab (ux-snapshot-tab.md §1). -->
+<resources>
+    <string name="nav_snapshot">現状</string>
+    <string name="snapshot_window">期間</string>
+    <string name="snapshot_weeks">週</string>
+    <string name="snapshot_months">月</string>
+    <string name="snapshot_info">この数値について</string>
+    <string name="snapshot_chart_12_weeks">12 週</string>
+    <string name="snapshot_chart_12_months">12 か月</string>
+    <string name="snapshot_chart_90_days">90 日</string>
+    <string name="snapshot_vo2_step">%3$s に %1$s → %2$s</string>
+    <string name="snapshot_no_change_since">%1$s から変化なし</string>
+    <string name="snapshot_vo2_last">最新の推定 %1$s · %2$s</string>
+    <string name="snapshot_vo2_stale">%1$s 以降新しい推定なし</string>
+    <string name="snapshot_vo2_info">Garmin は心拍計測ありの屋外ランニングやウォーキングの後に VO2max を更新します。ウォータースポーツでは更新されません。</string>
+    <string name="snapshot_vo2_never">推定はまだありません</string>
+    <string name="snapshot_up_since">%2$s から %1$s 上昇</string>
+    <string name="snapshot_down_since">%2$s から %1$s 低下</string>
+    <string name="snapshot_fitness_age_change">%3$s から %1$s → %2$s</string>
+    <string name="snapshot_same_since">%1$s からほぼ同じ</string>
+    <string name="snapshot_sleep_title">睡眠</string>
+    <string name="snapshot_sleep_average_7">過去 7 晩の平均</string>
+    <string name="snapshot_sleep_average_30">過去 30 晩の平均</string>
+    <string name="snapshot_sleep_more_28">前の 28 晩より %1$s 長い</string>
+    <string name="snapshot_sleep_less_28">前の 28 晩より %1$s 短い</string>
+    <string name="snapshot_sleep_same_28">前の 28 晩とほぼ同じ</string>
+    <string name="snapshot_sleep_more_90">前の 90 晩より %1$s 長い</string>
+    <string name="snapshot_sleep_less_90">前の 90 晩より %1$s 短い</string>
+    <string name="snapshot_sleep_same_90">前の 90 晩とほぼ同じ</string>
+    <string name="snapshot_sleep_long_nights">7 時間以上の夜: %2$s 晩中 %1$s 晩</string>
+    <string name="snapshot_sleep_score">睡眠スコア %1$s</string>
+    <string name="snapshot_sleep_score_higher">睡眠スコア %1$s · %2$s 高い</string>
+    <string name="snapshot_sleep_score_lower">睡眠スコア %1$s · %2$s 低い</string>
+    <string name="snapshot_sleep_score_same">睡眠スコア %1$s · ほぼ同じ</string>
+    <string name="snapshot_sleep_timing">通常 %1$s · ばらつき約 %2$s</string>
+    <string name="snapshot_sleep_hot">暑い月は睡眠が短くなることがあります。</string>
+    <string name="snapshot_building">普段の値を計算中 · %1$s</string>
+    <string name="snapshot_too_few_nights_7">過去 7 日間の夜のデータが不足</string>
+    <string name="snapshot_too_few_nights_30">過去 30 日間の夜のデータが不足</string>
+    <string name="snapshot_too_few_days_7">過去 7 日間のデータが不足</string>
+    <string name="snapshot_too_few_days_30">過去 30 日間のデータが不足</string>
+    <string name="snapshot_higher_than_28_days">前の 28 日より %1$s 高い</string>
+    <string name="snapshot_lower_than_28_days">前の 28 日より %1$s 低い</string>
+    <string name="snapshot_same_as_28_days">前の 28 日とほぼ同じ</string>
+    <string name="snapshot_higher_than_90_days">前の 90 日より %1$s 高い</string>
+    <string name="snapshot_lower_than_90_days">前の 90 日より %1$s 低い</string>
+    <string name="snapshot_same_as_90_days">前の 90 日とほぼ同じ</string>
+    <string name="snapshot_recovery_title">回復</string>
+    <string name="snapshot_rhr">安静時心拍</string>
+    <string name="snapshot_rhr_info">暑さ、体調不良、飲酒、睡眠不足、きついトレーニング週は、しばらく安静時心拍を上げることがあります。</string>
+    <string name="snapshot_rhr_hot">暑い月は安静時心拍が上がりやすくなります。</string>
+    <string name="snapshot_since">%1$s から</string>
+    <string name="snapshot_hrv">HRV</string>
+    <string name="snapshot_hrv_info">HRV ステータスは Garmin によるもので、7 日間平均をあなた自身の範囲と比べます。</string>
+    <string name="snapshot_hrv_needs_weeks">Garmin には約 3 週間の睡眠データが必要です</string>
+    <string name="snapshot_status_since">%2$s から %1$s</string>
+    <string name="snapshot_hrv_share">%1$s: %2$s</string>
+    <string name="snapshot_weighed">計測 %1$s · %2$s</string>
+    <string name="snapshot_ago_today">今日</string>
+    <string name="snapshot_weight_higher_on">%2$s より %1$s 多い</string>
+    <string name="snapshot_weight_lower_on">%2$s より %1$s 少ない</string>
+    <string name="snapshot_weight_never">体重の記録はまだありません</string>
+    <string name="snapshot_weight_hint_button">Garmin Connect で体重を記録</string>
+    <string name="snapshot_weight_hint_text">Garmin Connect: 健康統計 › 体重</string>
+    <string name="settings_show_weight">体重を表示</string>
+    <string name="settings_show_weight_hint">Saltboard 全体で体重の記録を非表示にします。データは Garmin Connect に残ります。</string>
+    <plurals name="snapshot_ago_days">
+        <item quantity="other">%1$d 日前</item>
+    </plurals>
+    <plurals name="snapshot_ago_weeks">
+        <item quantity="other">%1$d 週間前</item>
+    </plurals>
+    <plurals name="snapshot_ago_months">
+        <item quantity="other">%1$d か月前</item>
+    </plurals>
+    <plurals name="snapshot_ago_years">
+        <item quantity="other">%1$d 年前</item>
+    </plurals>
+</resources>

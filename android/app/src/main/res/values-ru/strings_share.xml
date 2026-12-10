@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). MACHINE-MADE translation pending native review (issue tracker; rules:
+     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">Поделиться</string>
+    <string name="share_title">Поделиться занятием</string>
+    <string name="share_close">Закрыть</string>
+    <string name="share_failed_to_load">Не удалось загрузить занятие.</string>
+    <string name="share_format_story">История %1$s</string>
+    <string name="share_format_post">Пост %1$s</string>
+    <string name="share_style">Стиль</string>
+    <string name="share_style_sunset">Закат</string>
+    <string name="share_style_night">Ночь</string>
+    <string name="share_style_lagoon">Лагуна</string>
+    <string name="share_style_match">Как тема</string>
+    <string name="share_map">Карта</string>
+    <string name="share_map_map">Карта</string>
+    <string name="share_map_route">Маршрут</string>
+    <string name="share_map_none">Нет</string>
+    <string name="share_map_offline">Карту не удалось загрузить (нет сети?), поэтому маршрут показан без неё.</string>
+    <string name="share_hide_ends">Скрыть старт и финиш</string>
+    <string name="share_hide_ends_hint">Обрезается по %1$s м с обоих концов</string>
+    <string name="share_show_place">Показывать место</string>
+    <string name="share_show_place_hint">«%1$s» под датой</string>
+    <string name="share_privacy_note">Изображение создаётся на этом телефоне и попадает только туда, куда вы его отправите. На нём дата, а не время старта, и нет данных о местоположении. Нажмите на показатель в превью, чтобы заменить его.</string>
+    <string name="share_save">Сохранить изображение</string>
+    <string name="share_share">Поделиться…</string>
+    <string name="share_saved">Сохранено в Фото</string>
+    <string name="share_failed">Не удалось создать изображение</string>
+    <string name="share_chooser_title">Поделиться изображением занятия</string>
+    <string name="share_metric_time">Время</string>
+    <string name="share_metric_pace_100">Темп</string>
+    <string name="share_metric_waves">Волны</string>
+    <string name="share_metric_longest_wave">Самая длинная волна</string>
+    <string name="share_metric_on_the_water">На воде</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">волна</item>
+        <item quantity="few">волны</item>
+        <item quantity="many">волн</item>
+        <item quantity="other">волны</item>
+    </plurals>
+    <string name="share_sweat_line">%1$s пота</string>
+</resources>

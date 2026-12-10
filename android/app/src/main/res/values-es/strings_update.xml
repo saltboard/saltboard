@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (es). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="update_required_title">Actualización necesaria</string>
+    <string name="update_required_body">Esta versión de Saltboard (%1$s) ya no es compatible. Instala la versión %2$s o posterior para continuar.</string>
+    <string name="update_required_why">¿Por qué?</string>
+    <string name="update_message_label">Nota de los desarrolladores (en inglés)</string>
+    <string name="update_action_update">Actualizar</string>
+    <string name="update_action_not_now">Ahora no</string>
+    <string name="update_recommended_title">Actualización recomendada</string>
+    <string name="update_recommended_body">Se recomienda Saltboard %1$s o posterior. Actualiza cuando puedas.</string>
+    <string name="update_available_title">Versión %1$s disponible</string>
+    <string name="update_available_body">Hay una nueva versión de Saltboard en GitHub.</string>
+    <string name="settings_section_updates">Actualizaciones</string>
+    <string name="settings_updates_off">Desactivado</string>
+    <string name="settings_updates_off_hint">Nunca consulta a GitHub por nuevas versiones.</string>
+    <string name="settings_updates_stable">Estables</string>
+    <string name="settings_updates_stable_hint">Una vez al día, busca una nueva versión estable.</string>
+    <string name="settings_updates_nightly">Nightly</string>
+    <string name="settings_updates_nightly_hint">Una vez al día, versiones estables más nuevas y la compilación nightly: se crea cada noche con los últimos cambios y puede fallar.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Una vez al día, versiones estables más nuevas y la compilación canary: se crea tras cada cambio y es la que más puede fallar.</string>
+    <string name="settings_updates_privacy_title">Qué ve GitHub</string>
+    <string name="settings_updates_privacy">La comprobación de actualizaciones consulta a GitHub como máximo una vez al día y no envía ningún ID de cuenta ni de dispositivo; GitHub ve tu dirección IP, la hora y la versión de la app. La comprobación de actualizaciones obligatorias (una vez al día) siempre está activa.</string>
+</resources>

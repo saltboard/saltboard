@@ -1,0 +1,110 @@
+# Floating bar (experimental look)
+
+An experimental, opt-in look (Settings → Appearance → "Floating bar (experimental)"). Material 3 Expressive stays the
+default and the reference design (`design.md`); with the switch off nothing below is active. The switch is stored in DataStore
+(`AppPreferences.useFloatingBar`, key `use_floating_bar`) and applies at once.
+
+## 1. Principles
+
+- **A separate navigation layer.** The tab bar and the top bars float above the content; content scrolls under them
+  and shows through softly. **Never in the content layer**: cards, charts and data stay solid M3E surfaces.
+- **Legibility first.** The material blurs the content behind it and lays a milky tint on top; the tint rises where
+  labels would otherwise lose contrast, so buttons stay legible whatever is behind them.
+- **Flat, Material 3 Expressive.** No rims, bevels, specular highlights or refraction; only a very
+  soft shadow under the floating capsule. Selection, motion and type follow M3E.
+- **Accessibility.** Less translucency when the system asks for it (Battery Saver, "Reduce transparency",
+  "High contrast text"): a frosted, near-opaque fallback. "Remove animations" snaps the springs.
+- **Minimise on scroll.** The tab bar shrinks to the selected tab while reading on and expands when scrolling back.
+- **Concentric shapes.** A capsule's radius is half its height; a nested shape's radius is its parent's minus the
+  padding between them, with a fallback radius when standing alone.
+
+## 2. Mapping to Saltboard
+
+| Element | Saltboard with the floating bar on | Code |
+|---|---|---|
+| Floating tab bar | Glass capsule 64 dp high, 20 dp from the sides (12 dp below 360 dp; there only the selected tab shows its label, design.md §4.1), 8 dp above the gesture bar (max 560 dp wide, centred on large screens). Replaces the M3E short bar / wide rail; hidden on detail screens | `navigation/FloatingTabBar.kt`, `SaltboardApp.FloatingBarShell` |
+| Selection lens | The selected tab sits under a **tonal lens** in the M3 navigation-indicator style, the only selection visual (no per-tab background): a flat capsule one tab wide and 4 dp inside the bar (concentric), `secondaryContainer` at 90 % over the milky bar (a very light pill, barely darker than the bar in light); no rim or highlight. It highlights the whole button, not only the icon; the selected icon is filled and icon and label are `onSecondaryContainer`, the label in the emphasized style (`labelMediumEmphasized`). A soft cue (≥ 1.15:1 against the bar over calm content) and ≥ 4.5:1 for its label, in light and dark, default and dynamic colour (section 3). On a tab change it **slides** at constant width on one critically damped spring (stiffness 500, no overshoot, settles in ≈ 300 ms). The tab switches to its selected look at once when the lens's centre crosses into a tab, so exactly one tab looks selected at any moment. A **horizontal drag** across the bar moves the same lens with the finger, with a haptic tick at each tab, and selects the nearest tab on release. Reduced motion ("Remove animations"): the lens jumps | `SelectionLens` (`core/ui/glass/SelectionLens.kt`), `FloatingTabBar` |
+| Minimise on scroll | Reading on for 32 dp shrinks it to the selected tab's icon (52 dp capsule at the start); scrolling back 32 dp or tapping it expands it. Never minimises while TalkBack is on. Springs from `MaterialTheme.motionScheme` | `TabBarMinimizer` (`core/ui/glass/GlassPolicy.kt`) |
+| Bars / toolbars | `SaltboardTopAppBar` and `SaltboardPeriodTopBar` keep their M3E content (titles, channel badge, morphing icon buttons) but have no container; they sit on a full-width glass band with a hairline | `GlassTopBarContainer` |
+| Content under chrome | Screen content fills the window (`SaltboardScreenContent`); lists add the bar heights as content padding (`withGlassChrome()`), so cards scroll under the top bar and the tab bar and the last card still ends above the bar. Pull-to-refresh and the surf-wave bar start below the top bar | `core/ui/glass/Glass.kt` |
+| Glass materials | The content under a bar is redrawn from the recorded content layers into the element's own backdrop `GraphicsLayer`, which carries a `RenderEffect` chain: blur, saturation and a luminosity band. **Top bars** ("regular" glass, they carry titles): blur 24 dp, saturation ×1.6, band 50–100 % of white (light) / 0–45 % (dark), a 55 % / 60 % `surface` tint and a 22 % / 5 % top sheen. **Floating tab bar** (translucent "milky" glass): blur 24 dp, saturation ×1.6, the content's full range (no luminosity band) under a milky `surface` tint of 55 % (light) / 65 % (dark), so colours and shapes behind the bar show softly and text is only a faint smudge. Flat: no rim, top highlight, sheen, edge shadow or refraction; only a very soft ambient shadow under the floating capsule (12 dp, 12 % / 14 % black) | `GlassBackground`, `GlassMaterial` |
+| Adaptive tint | A safety net for the labels: every 0.4 s while the app is resumed the bar records the content under it into a 64 × 10 px layer, puts it through the same colour matrix, averages 3 × 3 and finds the hardest colour (darkest under light glass, brightest under dark glass). The tint would rise just enough for 5:1 (a margin above 4.5:1), at most 90 %, animated with `slowEffectsSpec`. It stays at 55 % / 65 % over calm content and rises only over near-black (light) / near-white (dark) content under the labels, to ≈ 56 % / ≈ 68 %. Before the first sample it assumes black / white content | `GlassMaterial.floatingTint`, `sampleBackdrop` |
+| Reduced transparency | Frosted fallback: `surface` at 94 %, no blur, the same lens. Used with Battery Saver, One UI "Reduce transparency and blur", or "High contrast text". **Not** gated on cross-window blur (`WindowManager.isCrossWindowBlurEnabled`): that is about blurring other windows behind ours, and some devices (One UI) report it off. The glass is an in-app `RenderEffect`, which every hardware-rendered window draws | `glassQuality`, `rememberGlassQuality` |
+| Sheets | Filter sheets: larger top radius (the display's corner radius) and a frosted 94 % container over the scrim. A sheet is its own window, so it cannot sample app content | `saltboardSheetShape`, `saltboardSheetContainerColor` |
+| Concentric corners | Shapes follow the display corner radius (`RoundedCorner`, fallback 40 dp): cards = display − 16 dp gutter (20–32 dp), inner tiles = card − 16 dp padding (≥ 12 dp), hero/sheets = card + 8 dp; small controls keep the M3E steps | `glassShapes` (`core/ui/theme/SaltboardLook.kt`) |
+| Content layer | Unchanged: cards stay solid M3E surfaces, charts, data colours, activity colours, sport art and the surf wave are untouched (no glass in the content layer) | – |
+
+Not done (by design or platform limits): refraction, rims and specular highlights (a 3D bevel is at odds with M3E), adaptive light/dark flipping of small bars by the content's brightness (the tint follows the app
+theme and only its strength adapts, which keeps the label colours fixed), a search tab or accessory in the tab bar,
+glass over the activity map (MapLibre renders into a `SurfaceView` that cannot be sampled; the detail screen keeps
+its M3E header), and inset partial sheets.
+
+## 3. Legibility and accessibility
+
+- **Vibrancy.** Unselected labels and icons on the floating tab bar use full-strength `onSurface` (never the
+  muted `onSurfaceVariant`); the selected tab shows its filled icon and an emphasized label in `onSecondaryContainer`
+  on the tonal lens. Top bars keep
+  the M3E content colours (`onSurface` titles, `onSurfaceVariant` subtitles and icons) on their calmer tint.
+- **Worst case, not average.** Top bars: the luminosity band bounds what the content can do (under light glass
+  the darkest content becomes 50 % grey, under dark glass the brightest becomes 45 % grey), then the fixed tint
+  (and in dark the 5 % sheen, which lifts a dark background) is composited. Over pure black / pure white content
+  (WCAG 2.x, app colours):
+
+  | Element | Light | Dark |
+  |---|---|---|
+  | Top bar (tint 55 % / 60 %), subtitle `onSurfaceVariant` | ≈ #C1C2C2, 5.2:1 | ≈ #404343, 5.9:1 |
+  | Top bar title `onSurface` | 9.6:1 | 7.8:1 |
+
+  The tab bar's tint is 55 % / 65 % `surface`; `GlassMaterial.floatingTint` raises it only where the labels would
+  fall below 5:1 (pure black content in light: ≈ 56 %; pure white in dark: ≈ 68 %). Even at the floor the worst
+  case stays above 4.5:1.
+- **Selection: a soft cue, not 3:1.** WCAG 1.4.11 asks 3:1 for the visual information needed to identify a
+  state. As in the M3 navigation bar (whose `secondaryContainer` indicator is ≈ 1.1–1.2:1 against its bar), the
+  selected state is not carried by the pill's colour alone: the icon switches from outlined to filled, the label
+  becomes emphasized (bolder), and TalkBack announces the tab as selected. The pill only has to be visible over
+  calm content (≥ 1.15:1); over mid-grey content it may fade, and the icon and label still mark the tab. A stronger pill
+  (`primary` at 3:1, or a deepened pill at 1.4–1.7:1) reads too heavy for a navigation layer. Contrasts (`GlassMaterialTest`: labels over content from black to white with the adaptive tint; lens
+  over the app background and white cards; frosted fallback over black and white):
+
+  | Palette | Labels on bar (worst) | Selected label on lens (worst) | Lens vs bar, calm | Frosted labels (worst) |
+  |---|---|---|---|---|
+  | App light | 5.0:1 | 12.1:1 | 1.21–1.23:1 | 13.2:1 |
+  | App dark | 5.0:1 | 7.0:1 | 1.8:1 | 7.8:1 |
+  | Dynamic, any hue, light (tones 98 / 10 / 90 / 10) | 5.1:1 | 12.2:1 (6.6:1 with a T30 `onSecondaryContainer`) | 1.21:1 | 13.3:1 (7.2:1) |
+  | Dynamic, any hue, dark (tones 6 / 90 / 30 / 90) | 5.0:1 | 7.0:1 | 1.8:1 | 7.6:1 |
+
+  WCAG luminance depends only on the tone, so the bare dynamic-colour tones stand for every wallpaper; the test
+  also runs the M3 baseline (purple) scheme. Change `GlassMaterial` and the test together.
+- TalkBack is unchanged: the tab bar is a `selectableGroup` of `Role.Tab` items with their labels, the top bars are
+  the same components, and the bar never minimises while touch exploration is on (a minimised tab still has its
+  label as content description). The selection lens and the drag are decorative: tabs are still selected by
+  tapping (or by TalkBack's double tap) exactly as before. Touch targets stay ≥ 48 dp. "Remove animations" snaps
+  the springs and makes the lens jump to the new tab.
+
+## 4. How it is built
+
+No library: `SaltboardScreenContent` records the screen into a `GraphicsLayer` (`rememberGraphicsLayer`, `record`,
+`drawLayer`) and registers it in the shell's `GlassBackdrop`. Each `GlassBackground` records those layers, shifted to
+its own position, into **its own backdrop layer** and sets `GraphicsLayer.renderEffect` on that layer:
+`RenderEffect.createChainEffect(colorFilter(saturation + luminosity), createBlurEffect(…, CLAMP))`. The effect
+therefore applies to the captured copy of the content, never to the chrome drawn on top (the tint, the lens, labels
+and icons stay sharp). The `RenderEffect` is rebuilt only when the element's size changes (while minimising; read in
+the draw phase, so no recomposition per frame); the lens is drawn over the glass, so a slide never rebuilds it. The adaptive tint's sample is a
+second small `GraphicsLayer` read back with `toImageBitmap()` (a hardware bitmap is copied before reading). Chrome never
+sits inside a source (top bars are Scaffold siblings of the content, the tab bar is outside the NavHost). The NavHost
+is `movableContentOf`, so switching the look keeps the back stack. `LocalSaltboardLook` (theme) gates everything; with M3E
+the wrappers return the exact M3E defaults.
+
+## 5. Device checklist
+
+Today, Week, Month, Activities, metric detail and Settings in light and dark, dynamic colour on and off: cards
+visibly blur under the top bar and the tab bar (text under the tab bar must not be readable, colours still show);
+the tab bar reads as clearly translucent white milk (light) / smoky glass (dark, no white haze): content visibly
+shows through, but text under it is only a blurred smudge, never legible; the bar is flat (no rim, highlight or bevel) with only a
+very soft shadow; the selected tab has a very light `secondaryContainer` pill over the whole button (barely darker
+than the bar in light), a filled icon and a bold label, and the labels stay readable over the darkest and brightest cards; tapping a tab slides one lens calmly to it
+(constant width, no overshoot) and only one tab ever looks selected; dragging along the bar moves the lens, ticks
+at each tab and selects on release; with "Remove animations" the lens jumps; the tab bar minimises on reading on and expands on scrolling back or tapping; detail
+screens hide it; the last card and the snackbar sit above it; Battery Saver (or One UI "Reduce transparency and
+blur") switches to the frosted look on return to the app; TalkBack reads tabs as before; turning the switch off
+restores the M3E bar without leaving Settings.

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Körperfett</string>
+    <string name="composition_muscle">Muskeln</string>
+    <string name="composition_muscle_value">Muskeln %1$s</string>
+    <string name="composition_last_weigh_in">Letzte Wägung %1$s</string>
+    <string name="composition_percent_value">%1$s %%</string>
+    <string name="composition_legend_trend">Punkte sind Wägungen. Die gestrichelte Linie ist der 14-Tage-Durchschnitt (ab 3 Wägungen).</string>
+    <string name="composition_legend_no_trend">Punkte sind Wägungen. Die 14-Tage-Linie braucht 3 Wägungen innerhalb von 14 Tagen.</string>
+    <string name="composition_empty_hint">Körperfett und Muskeln kommen von einer Garmin Index Waage. Manuelle Einträge haben nur das Gewicht.</string>
+    <string name="composition_change_title">Veränderung der Körperzusammensetzung</string>
+    <string name="composition_fat_mass">Fettmasse</string>
+    <string name="composition_change_lower">%1$s weniger</string>
+    <string name="composition_change_higher">%1$s mehr</string>
+    <string name="composition_change_same">Etwa gleich</string>
+    <string name="composition_change_needs">Braucht %1$s Wägungen mit Körperfett, mindestens %2$s Wochen auseinander.</string>
+    <string name="composition_change_caption">%1$s · Durchschnitte der ersten und letzten %2$s Wägungen mit Körperfett</string>
+    <string name="composition_recomposition">Gewicht etwa gleich, mit weniger Fettmasse und mehr Muskeln.</string>
+    <string name="composition_about">Körperfett und Muskeln sind Schätzungen aus der Bioimpedanz deiner Waage. Ein einzelner Wert kann um einige Prozent abweichen und schwankt mit Flüssigkeit, Mahlzeiten und Training. Der Trend über Wochen, unter gleichen Bedingungen gemessen (z. B. morgens vor dem Essen), ist verlässlicher.</string>
+    <string name="snapshot_fat_mass_lower">Fettmasse %1$s weniger</string>
+    <string name="snapshot_fat_mass_higher">Fettmasse %1$s mehr</string>
+    <string name="snapshot_fat_mass_same">Fettmasse etwa gleich</string>
+    <string name="snapshot_muscle_lower">Muskeln %1$s weniger</string>
+    <string name="snapshot_muscle_higher">Muskeln %1$s mehr</string>
+    <string name="snapshot_muscle_same">Muskeln etwa gleich</string>
+    <string name="snapshot_composition_since">%1$s seit %2$s</string>
+</resources>

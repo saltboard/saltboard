@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Ślady stóp na piasku</string>
+    <string name="metric_icon_distance">Trasa do pinezki na mapie</string>
+    <string name="metric_icon_calories">Płomień</string>
+    <string name="metric_icon_intensity">Błyskawica nad falą</string>
+    <string name="metric_icon_body_battery">Bateria</string>
+    <string name="metric_icon_sleep">Księżyc nad morzem</string>
+    <string name="metric_icon_heart_rate">Serce</string>
+    <string name="metric_icon_hrv">Serce z linią rytmu</string>
+    <string name="metric_icon_stress">Wskaźnik nad wzburzoną wodą</string>
+    <string name="metric_icon_spo2">Kropla krwi z pęcherzykami tlenu</string>
+    <string name="metric_icon_weight">Waga</string>
+    <string name="metric_icon_vo2max">Płuca</string>
+    <string name="metric_icon_fitness_age">Klepsydra</string>
+    <string name="metric_icon_duration">Stoper</string>
+    <string name="metric_icon_speed">Deska surfingowa z liniami prędkości</string>
+    <string name="metric_icon_elevation">Fala ze strzałką w górę</string>
+    <string name="metric_icon_power">Błyskawica</string>
+    <string name="metric_icon_training">Tarcza strzelnicza</string>
+    <string name="metric_icon_swim">Pływak</string>
+    <string name="metric_icon_water_temp">Termometr w morzu</string>
+    <string name="metric_icon_waves">Łamiąca się fala</string>
+    <string name="metric_icon_sweat_loss">Kokos ze słomką</string>
+</resources>

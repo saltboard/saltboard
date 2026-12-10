@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<resources>
+    <string name="composition_body_fat">Masse grasse</string>
+    <string name="composition_muscle">Muscle</string>
+    <string name="composition_muscle_value">Muscle %1$s</string>
+    <string name="composition_last_weigh_in">Dernière pesée %1$s</string>
+    <string name="composition_percent_value">%1$s %%</string>
+    <string name="composition_legend_trend">Les points sont les pesées. La ligne pointillée est la moyenne sur 14 jours (3 pesées ou plus).</string>
+    <string name="composition_legend_no_trend">Les points sont les pesées. La moyenne sur 14 jours demande 3 pesées en 14 jours.</string>
+    <string name="composition_empty_hint">La masse grasse et le muscle viennent d’une balance Garmin Index. Les saisies manuelles n’ont que le poids.</string>
+    <string name="composition_change_title">Évolution de la composition corporelle</string>
+    <string name="composition_fat_mass">Masse grasse (kg)</string>
+    <string name="composition_change_lower">%1$s de moins</string>
+    <string name="composition_change_higher">%1$s de plus</string>
+    <string name="composition_change_same">À peu près pareil</string>
+    <string name="composition_change_needs">Il faut %1$s pesées avec masse grasse, à au moins %2$s semaines d’écart.</string>
+    <string name="composition_change_caption">%1$s · moyennes des %2$s premières et dernières pesées avec masse grasse</string>
+    <string name="composition_recomposition">Poids à peu près pareil, avec moins de masse grasse et plus de muscle.</string>
+    <string name="composition_about">La masse grasse et le muscle sont des estimations par bio-impédance de votre balance. Une mesure isolée peut s’écarter de quelques points et varie avec l’hydratation, les repas et l’effort. La tendance sur plusieurs semaines, mesurée dans les mêmes conditions (par exemple le matin à jeun), est plus fiable.</string>
+    <string name="snapshot_fat_mass_lower">Masse grasse : %1$s de moins</string>
+    <string name="snapshot_fat_mass_higher">Masse grasse : %1$s de plus</string>
+    <string name="snapshot_fat_mass_same">Masse grasse à peu près pareille</string>
+    <string name="snapshot_muscle_lower">muscle : %1$s de moins</string>
+    <string name="snapshot_muscle_higher">muscle : %1$s de plus</string>
+    <string name="snapshot_muscle_same">muscle à peu près pareil</string>
+    <string name="snapshot_composition_since">%1$s depuis le %2$s</string>
+</resources>

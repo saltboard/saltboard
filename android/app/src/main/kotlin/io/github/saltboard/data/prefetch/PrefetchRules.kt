@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.prefetch
+
+/**
+ * What prefetch loads and how much it may spend (android/docs/architecture.md section 10.1): the
+ * single place to change the prefetch scope. Not a user setting. [App] is what the app uses; tests
+ * pass any configuration to [PrefetchPlanner.plan] and [Prefetcher].
+ *
+ * The goal: when the app opens, everything near what the user will look at is
+ * loaded before they swipe. Today warms, in order: the neighbouring days, the current and previous
+ * week, the current and previous month; Week/Month prefetch their neighbours. There is no request
+ * budget by default: the key is the user's own, Garmin publishes no limits, settled data is cached
+ * for good (the warm-up costs its requests once), and any HTTP 429 stops all prefetch until the
+ * shared cooldown ends.
+ *
+ * To change the scope, edit the defaults here and the table in architecture.md section 10.1
+ * together (both platforms follow the same rules), then adjust `PrefetchPlannerTest`.
+ */
+data class PrefetchRules(
+    /**
+     * Days on each side of the day Today shows (nearest first, the past before the future, never
+     * after today).
+     */
+    val dayRadius: Int = 3,
+    /** [dayRadius] on a metered network. */
+    val meteredDayRadius: Int = 1,
+    /**
+     * Periods warmed while Today is shown, after its day neighbours, in [PeriodKind] order (weeks,
+     * then months): for each, the period containing today and then [warmPreviousPeriods] periods
+     * before it. A warmed period includes everything its tab needs to draw it from the cache (its
+     * comparison period, the baseline and the fitness age), so opening Week or Month, and swiping
+     * one back, shows data at once.
+     */
+    val warmPeriods: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
+    /**
+     * Periods before the current one warmed for each of [warmPeriods] (0 = the current one only).
+     */
+    val warmPreviousPeriods: Int = 1,
+    /** [warmPeriods] on a metered network: the current week and month, so the tabs open at once. */
+    val meteredWarmPeriods: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
+    /** [warmPreviousPeriods] on a metered network: none, swiping back loads normally. */
+    val meteredWarmPreviousPeriods: Int = 0,
+    /**
+     * Week/Month screens that prefetch the periods next to the shown one: the previous one (with
+     * its own comparison period), then the next one if it has started.
+     */
+    val periodNeighbours: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
+    /**
+     * On a metered network: the kinds that still prefetch the previous period only (a closed period
+     * is settled: a one-time cost, cached for good).
+     */
+    val meteredPeriodNeighbours: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
+    /**
+     * Prefetch requests per session and budget kind (days; weeks/months), or null for no cap (the
+     * default: a 429 is the throttle). Cache hits never count.
+     */
+    val sessionBudget: Int? = null,
+    /** Prefetch requests per rolling minute and budget kind, or null for no cap (the default). */
+    val perMinuteBudget: Int? = null,
+    /**
+     * How long a swiped-to page must stay before it loads (Today's day pager, Week/Month): the
+     * "limit" for fast scrolling. Swiping quickly through pages loads none of the pages passed
+     * over, only the one the user stops on, and only then does the prefetch focus move there (its
+     * neighbours and, on Today, the warm-up).
+     */
+    val settleMillis: Long = 300L,
+    /**
+     * Quiet time after the focused screen's own load (and after foreground traffic) before prefetch
+     * starts.
+     */
+    val quietMillis: Long = 500L,
+    /**
+     * Back in the foreground after this long in the background starts a new session (fresh
+     * budgets).
+     */
+    val newSessionAfterMillis: Long = 30 * 60_000L,
+    /** How far back the app goes: no day older than this many years is prefetched. */
+    val historyYears: Long = 3L,
+    /**
+     * Warm the Snapshot tab's first paint (remembered window) after the months; never its
+     * back-fill, never on a metered network (ux-snapshot-tab.md §1.5).
+     */
+    val snapshot: Boolean = true,
+) {
+    companion object {
+        /** The rules the app runs with. */
+        val App = PrefetchRules()
+    }
+}

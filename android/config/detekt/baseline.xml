@@ -1,0 +1,213 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$!end &amp;&amp; filter.hasTypes &amp;&amp; filter.apply(all, today).size &lt; wanted &amp;&amp; pages &lt; MAX_PAGES_PER_LOAD</ID>
+    <ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$current.isLoading || current.isRefreshing || current.isLoadingMore || current.endReached</ID>
+    <ID>ComplexCondition:ActivityDetailModel.kt$!elevationUnreliable &amp;&amp; (kind == DetailKind.Run || kind == DetailKind.Walk || kind == DetailKind.Cycling)</ID>
+    <ID>ComplexCondition:ActivityStreams.kt$FitStreams$dt in 1..MAX_GAP_S &amp;&amp; d0 != null &amp;&amp; d1 != null &amp;&amp; d1 &gt;= d0</ID>
+    <ID>ComplexCondition:FitParser.kt$FitParser$bytes[8] != '.'.code.toByte() || bytes[9] != 'F'.code.toByte() || bytes[10] != 'I'.code.toByte() || bytes[11] != 'T'.code.toByte()</ID>
+    <ID>ComplexCondition:FitParser.kt$FitParser$field.size &lt; width || type == 0x08 || type == 0x09 || type == 0x0D</ID>
+    <ID>ComplexCondition:Format.kt$Format$start &gt; 0 &amp;&amp; !pattern[start - 1].isLetter() &amp;&amp; pattern[start - 1] != '\'' &amp;&amp; !pattern[start - 1].isWhitespace()</ID>
+    <ID>ComplexCondition:LapsModel.kt$(pool || workout) &amp;&amp; firstWorkDistance != null &amp;&amp; firstWorkDistance &gt; 0.0 &amp;&amp; workSegments.all { abs((it.distanceMeters ?: 0.0) - firstWorkDistance) &lt;= firstWorkDistance * UNIFORM_TOLERANCE }</ID>
+    <ID>ComplexCondition:MetricDetailViewModel.kt$MetricDetailViewModel$s.historyLoading || s.dayLoading || quietHistory || quietDay</ID>
+    <ID>ComplexCondition:PredictiveBackFrame.kt$controller.active &amp;&amp; id == controller.outgoingId &amp;&amp; seekingOut &amp;&amp; !controller.confirmed</ID>
+    <ID>ComplexCondition:SceneSetting.kt$SceneClassifier$lat == null || lon == null || lat.isNaN() || lon.isNaN()</ID>
+    <ID>ComplexCondition:TodayViewModel.kt$TodayViewModel$!refresh &amp;&amp; shown != null &amp;&amp; (snapshot.errors.isNotEmpty() || contextPart is Part.Failed)</ID>
+    <ID>ComplexCondition:TrackMap.kt$TrackGeometry.Companion$lat.isNaN() || lon.isNaN() || lat !in -90.0..90.0 || lon !in -180.0..180.0</ID>
+    <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenSettings: () -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:ActivityChartsModel.kt$ActivityCharts$private fun buildScope( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, ): ActivityChartsUi?</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun buildActivityDetailUi( activity: Activity, details: ActivityDetails?, sessions: SessionCount?, runs: ActivityRuns? = null, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ActivityDetailUi</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun buildRunsUi( runs: ActivityRuns?, sessionSeconds: Double?, details: ActivityDetails? = null, water: Boolean = true, utcOffsetSeconds: Long? = null, units: UnitSystem = UnitSystem.Metric, ): RunsUi?</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun lapStats( seg: LapSegment, model: LapsModel, water: Boolean, units: UnitSystem = model.units, ): List&lt;StatItem&gt;</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun statsFor( kind: DetailKind, s: ActivitySummary, openWater: Boolean = false, elevationUnreliable: Boolean = false, units: UnitSystem = UnitSystem.Metric, ): List&lt;StatItem&gt;</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailScreen.kt$@Composable private fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailScreen.kt$@Composable private fun scopeWords(set: ScopeSet): ScopeWords</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun DetailContent( ui: ActivityDetailUi, fitNotice: FitNotice?, isRefreshing: Boolean, revalidating: Boolean, onRefresh: () -&gt; Unit, onRetryFit: () -&gt; Unit, onBack: () -&gt; Unit, onOpenInConnect: () -&gt; Unit, onShare: (() -&gt; Unit)?, surfArt: Boolean, )</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailViewModel.kt$ActivityDetailViewModel$private fun load(refresh: Boolean, quiet: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:ActivityFilterBar.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun TypeFilterSheet( filter: ActivityFilter, facets: ActivityFacets?, onToggleGroup: (ActivityGroup) -&gt; Unit, onToggleType: (String) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:ActivityLaps.kt$FitLaps$internal fun laps( messages: List&lt;FitParser.Message&gt;, samples: List&lt;Sample&gt;, altitude: AltitudeCheck? = null, ): List&lt;ActivityLap&gt;</ID>
+    <ID>CyclomaticComplexMethod:ActivityListModel.kt$fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String?</ID>
+    <ID>CyclomaticComplexMethod:ActivityRuns.kt$FitRuns$private fun withRuns(base: ActivityRuns, messages: List&lt;FitParser.Message&gt;): ActivityRuns</ID>
+    <ID>CyclomaticComplexMethod:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
+    <ID>CyclomaticComplexMethod:DivergingBarChart.kt$@Composable fun SaltboardDivergingBarChart( bars: List&lt;DivergingBar&gt;, span: Double, color: Color, upLabel: String, downLabel: String, topAxis: String, zeroAxis: String, bottomAxis: String, description: String, modifier: Modifier = Modifier, height: Dp = 170.dp, backdrop: ChartBackdrop? = null, onSelect: (Int) -&gt; Unit = {}, actions: List&lt;CustomAccessibilityAction&gt; = emptyList(), )</ID>
+    <ID>CyclomaticComplexMethod:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
+    <ID>CyclomaticComplexMethod:FitParser.kt$FitParser$private fun decode(bytes: ByteArray, pos: Int, field: FieldDef, bigEndian: Boolean): Long?</ID>
+    <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable internal fun FitnessHero(state: MetricDetailUiState)</ID>
+    <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable internal fun FitnessHistoryCard( state: MetricDetailUiState, onRange: (DetailRange) -&gt; Unit, onSport: (Vo2Sport) -&gt; Unit, onShowDay: (LocalDate) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable private fun FactorRow(factor: FitnessAgeFactor)</ID>
+    <ID>CyclomaticComplexMethod:FloatingTabBar.kt$@Composable internal fun FloatingTabBar( current: TopLevelDestination?, minimized: Boolean, onSelect: (TopLevelDestination) -&gt; Unit, onExpand: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeOnce( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, prefetch: PrefetchRequest, ): R?</ID>
+    <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeWithRetries( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, ): R?</ID>
+    <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
+    <ID>CyclomaticComplexMethod:GitHubReleases.kt$GitHubReleases$private fun versionOf( tag: String, preRelease: Boolean, title: String?, ): Pair&lt;ReleaseChannel, SemVer&gt;?</ID>
+    <ID>CyclomaticComplexMethod:Glass.kt$@Composable fun GlassBackground( shape: Shape, modifier: Modifier = Modifier, style: GlassStyle = GlassStyle.Floating, )</ID>
+    <ID>CyclomaticComplexMethod:LapsCard.kt$@Composable private fun LapChart( model: LapsModel, chart: LapChartModel, color: Color, selected: Int?, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LapsCard.kt$@Composable private fun LapRow( model: LapsModel, seg: LapSegment, head: List&lt;Cell&gt;, color: Color, accent: Color, isSelected: Boolean, large: Boolean, expanded: Boolean, onToggleLengths: () -&gt; Unit, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LapsCard.kt$@Composable private fun LapTable( model: LapsModel, color: Color, accent: Color, selected: Int?, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LapsCard.kt$private fun valueCells(model: LapsModel, seg: LapSegment): List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun Hero(state: MetricDetailUiState)</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun HistoryCard( state: MetricDetailUiState, points: List&lt;HistoryPoint&gt;, hasValues: Boolean, onRange: (DetailRange) -&gt; Unit, onShowDay: (LocalDate) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun qualifierText(state: MetricDetailUiState, value: Double?): String?</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailViewModel.kt$MetricDetailViewModel$private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart?</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailViewModel.kt$MetricDetailViewModel.Companion$fun fromDailySummaries(metric: DetailMetric, days: List&lt;DailySummaryV2&gt;): HistoryData</ID>
+    <ID>CyclomaticComplexMethod:Prefetcher.kt$Prefetcher$private suspend fun work()</ID>
+    <ID>CyclomaticComplexMethod:SaltboardApp.kt$@Composable fun SaltboardApp(container: AppContainer)</ID>
+    <ID>CyclomaticComplexMethod:SaltboardApp.kt$@Composable private fun SaltboardNavHost( navController: NavHostController, startDestination: Any, reselects: Map&lt;TopLevelDestination, Int&gt;, )</ID>
+    <ID>CyclomaticComplexMethod:SaltboardCharts.kt$@Composable fun SaltboardColumnChart( values: List&lt;Double?&gt;, modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartInCard, labels: List&lt;String&gt; = emptyList(), highlightIndex: Int? = null, goal: Double? = null, goalLabel: String? = stringResource(R.string.chart_goal), color: Color = Color.Unspecified, barColors: List&lt;Color&gt;? = null, yFormatter: (Double) -&gt; String = ::chartAxisNumber, unit: String = "", tooltip: ((Int) -&gt; String)? = null, contentDescription: String? = null, referenceLines: List&lt;ChartReferenceLine&gt; = emptyList(), onSelect: ((Int) -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:SaltboardCharts.kt$@Composable fun SaltboardLineChart( x: List&lt;Double&gt;, y: List&lt;Double&gt;, modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartInCard, color: Color = Color.Unspecified, areaFill: Boolean = false, xRange: ClosedFloatingPointRange&lt;Double&gt;? = null, xLabels: List&lt;ChartLabel&gt;? = null, yFormatter: (Double) -&gt; String = ::chartAxisNumber, unit: String = "", gapThreshold: Double? = null, band: ClosedFloatingPointRange&lt;Double&gt;? = null, referenceLines: List&lt;ChartReferenceLine&gt; = emptyList(), tooltip: ((Int) -&gt; String)? = null, contentDescription: String? = null, xBands: List&lt;ClosedFloatingPointRange&lt;Double&gt;&gt; = emptyList(), xBandColor: Color = Color.Unspecified, stepped: Boolean = false, showPoints: Boolean = false, secondaryX: List&lt;Double&gt; = emptyList(), secondaryY: List&lt;Double&gt; = emptyList(), onSelect: ((Int) -&gt; Unit)? = null, yTicks: List&lt;Double&gt;? = null, invertY: Boolean = false, secondaryGapThreshold: Double? = gapThreshold, )</ID>
+    <ID>CyclomaticComplexMethod:SaltboardCharts.kt$@Composable fun SaltboardRangeBarChart( lows: List&lt;Double?&gt;, highs: List&lt;Double?&gt;, modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartInCard, labels: List&lt;String&gt; = emptyList(), highlightIndex: Int? = null, yRange: ClosedFloatingPointRange&lt;Double&gt;? = null, color: Color = Color.Unspecified, yFormatter: (Double) -&gt; String = ::chartAxisNumber, unit: String = "", tooltip: ((Int) -&gt; String)? = null, contentDescription: String? = null, onSelect: ((Int) -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:SaltboardCharts.kt$@Composable private fun ChartCanvas( modifier: Modifier, height: Dp, yTicks: List&lt;Double&gt;, yFormatter: (Double) -&gt; String, xLabels: List&lt;Pair&lt;Float, String&gt;&gt;, dotUnderLabelAt: Float?, invertY: Boolean = false, itemCount: Int, indexAtFraction: (Float) -&gt; Int?, fractionOfIndex: (Int) -&gt; Float, tooltipText: (Int) -&gt; String, contentDescription: String?, onSelect: ((Int) -&gt; Unit)? = null, drawData: DrawScope.( plot: Rect, span: PlotSpan, yToPx: (Double) -&gt; Float, selected: Int?, ) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:SaltboardColors.kt$ActivityGroup.Companion$fun fromTypeKey(typeKey: String?): ActivityGroup</ID>
+    <ID>CyclomaticComplexMethod:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
+    <ID>CyclomaticComplexMethod:ShareCard.kt$@Composable fun ShareCard( model: ShareCardModel, modifier: Modifier = Modifier, onSwapMetric: ((Int) -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:ShareCard.kt$@Composable fun metricLabel(kind: ShareMetricKind): String</ID>
+    <ID>CyclomaticComplexMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
+    <ID>CyclomaticComplexMethod:ShareModel.kt$ShareSport.Companion$fun of(typeKey: String?): ShareSport</ID>
+    <ID>CyclomaticComplexMethod:ShareScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ShareBody( content: ShareContent, state: ShareUiState, surfArt: Boolean, surfMode: Boolean, onSurfMode: (Boolean) -&gt; Unit, showBrand: Boolean, onShowBrand: (Boolean) -&gt; Unit, snackbar: SnackbarHostState, onOptions: ((ShareOptions) -&gt; ShareOptions) -&gt; Unit, onSwapMetric: (Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:SnapshotCards.kt$@Composable internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric)</ID>
+    <ID>CyclomaticComplexMethod:SnapshotCards.kt$@Composable internal fun SnapshotWeightCard( model: SnapshotModel, today: LocalDate, open: OpenMetric, onAddWeighIn: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:SportMotif.kt$SportMotif.Companion$fun fromTypeKey(typeKey: String?): SportMotif?</ID>
+    <ID>CyclomaticComplexMethod:StatGlyphs.kt$fun statGlyph(@StringRes label: Int): MetricGlyph?</ID>
+    <ID>CyclomaticComplexMethod:SurfScene.kt$@Composable fun SurfScene( variant: SurfSceneVariant, modifier: Modifier = Modifier, horizon: Float = variant.spec.horizon, palmHeight: Dp? = null, entrance: SurfEntrance? = null, )</ID>
+    <ID>CyclomaticComplexMethod:SurfWave.kt$fun DrawScope.drawSurfWave( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
+    <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable internal fun HeroCard( hero: HeroModel, isToday: Boolean = true, animateFill: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, missing: MissingReason = if (isToday) MissingReason.NotSynced else MissingReason.NoReading, caloriesCaption: CaloriesCaption? = null, zeroDay: Boolean = false, stepsSyncing: Boolean = false, countUp: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable internal fun SleepCard( sleep: SleepModel, showTonight: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable private fun CaloriesRow( hero: HeroModel, isToday: Boolean, onOpen: (DetailMetric) -&gt; Unit, caption: CaloriesCaption?, spokenReason: String, countUp: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:TodayCards.kt$@Composable private fun RingMetric( icon: ImageVector, label: String, unit: String, subLine: String?, value: Int?, goal: Int?, color: Color, description: String, modifier: Modifier = Modifier, missingUnit: String = unit, animateFill: Boolean = false, countUp: Boolean = false, showGoal: Boolean = true, onClick: (() -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
+    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build( snapshot: DaySnapshot, context: TodayContext?, zone: ZoneId = ZoneId.systemDefault(), ): TodayModel</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt$@Composable private fun DayCards( model: TodayModel, state: TodayUiState, dayState: DayDataState, now: LocalTime, animateFill: Boolean, countUp: Boolean, listState: LazyListState, onOpen: (DetailMetric) -&gt; Unit, onRefresh: () -&gt; Unit, onOpenActivity: (Long) -&gt; Unit, onToday: () -&gt; Unit, updateBanner: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:TodayViewModel.kt$TodayViewModel$private fun load(refresh: Boolean, debounce: Boolean = !refresh)</ID>
+    <ID>CyclomaticComplexMethod:TodayViewModel.kt$TodayViewModel$private fun startStepsSync(date: LocalDate, activityId: Long, behind: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:TrackMap.kt$@Composable fun TrackMap( track: List&lt;GeoPoint&gt;, lineColor: Color, modifier: Modifier = Modifier, interactive: Boolean = false, cameraPadding: PaddingValues = TrackMapDefaults.cameraPadding(), fallbackColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh, runs: List&lt;TrackRun&gt; = emptyList(), selectedRun: Int? = null, accentColor: Color = lineColor, transitColor: Color = MaterialTheme.colorScheme.outline, runsAreLaps: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun CalendarHeatGrid( days: List&lt;LocalDate&gt;, levels: List&lt;Int?&gt;, dotDays: Set&lt;LocalDate&gt;, today: LocalDate, weekdayLabels: List&lt;String&gt;, description: String, modifier: Modifier = Modifier, onDayClick: ((LocalDate) -&gt; Unit)? = null, openDayLabel: String? = null, cellDescription: ((Int) -&gt; String)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun TrendBarChart( values: List&lt;Double?&gt;, xLabels: List&lt;String?&gt;, description: String, tooltip: (Int) -&gt; String?, formatTick: (Double) -&gt; String, modifier: Modifier = Modifier, color: Color = SaltboardTheme.colors.seriesSteps, barColors: List&lt;Color?&gt;? = null, highlightIndex: Int? = null, goal: Double? = null, goalLabel: String? = null, height: Dp = SaltboardSizes.chartInCard, zeroTicks: List&lt;Boolean&gt;? = null, futureFrom: Int? = null, )</ID>
+    <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun TrendLineChart( values: List&lt;Double?&gt;, xLabels: List&lt;String?&gt;, description: String, tooltip: (Int) -&gt; String?, formatTick: (Double) -&gt; String, modifier: Modifier = Modifier, color: Color = SaltboardTheme.colors.seriesSteps, bandLow: List&lt;Double?&gt;? = null, bandHigh: List&lt;Double?&gt;? = null, bandColor: Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), highlightIndex: Int? = null, height: Dp = SaltboardSizes.chartInCard, futureFrom: Int? = null, )</ID>
+    <ID>CyclomaticComplexMethod:TrendsAggregation.kt$TrendsAggregator$fun insights( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats, sleep: SleepStats, vo2: Vo2MaxStats?, ): List&lt;TrendInsight&gt;</ID>
+    <ID>CyclomaticComplexMethod:TrendsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrendsScreen( period: TrendsPeriod, onOpenSettings: () -&gt; Unit, onOpenDay: (LocalDate) -&gt; Unit = {}, reselectSignal: Int = 0, onOpenMetric: (DetailMetric, LocalDate, DetailRange) -&gt; Unit = { _, _, _ -&gt; }, onOpenActivities: (ActivityGroup, DateRange) -&gt; Unit = { _, _ -&gt; }, )</ID>
+    <ID>CyclomaticComplexMethod:TrendsViewModel.kt$TrendsViewModel$private fun load(refresh: Boolean, debounce: Boolean = false)</ID>
+    <ID>CyclomaticComplexMethod:UnitsText.kt$@Composable fun spokenMeasure(measure: Measure): String</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:SemVer.kt$SemVer.Companion$val (major, minor, patch, pre) = match.destructured</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneBoundsRenderTest.kt$ShareSceneBoundsRenderTest$val (l, t, r, b) = place.subjectRect(subject, f.widthPx)</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$val (l, t, r, b) = place.subjectRect(subject, format.widthPx)</ID>
+    <ID>ExplicitItLambdaParameter:ActivitiesScreen.kt${ _, it -&gt; it.activityId }</ID>
+    <ID>ForEachOnRange:SaltboardMonthPicker.kt$(1..12).chunked(3)</ID>
+    <ID>ForbiddenComment:CachePolicyTest.kt$CachePolicyTest$ Staleness policy of the smart auto-refresh (TODO: today 5 min, yesterday 30 min until noon, older final). </ID>
+    <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.Network</ID>
+    <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.RateLimited</ID>
+    <ID>InstanceOfCheckForException:MetricDetailViewModel.kt$MetricDetailViewModel$e is GarminException.RateLimited</ID>
+    <ID>InstanceOfCheckForException:Prefetcher.kt$Prefetcher$e is GarminException.NotFound</ID>
+    <ID>InstanceOfCheckForException:Prefetcher.kt$Prefetcher$e is GarminException.RateLimited</ID>
+    <ID>LongMethod:ActivityDetailModel.kt$fun buildActivityDetailUi( activity: Activity, details: ActivityDetails?, sessions: SessionCount?, runs: ActivityRuns? = null, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ActivityDetailUi</ID>
+    <ID>LongMethod:ActivityDetailModel.kt$fun buildRunsUi( runs: ActivityRuns?, sessionSeconds: Double?, details: ActivityDetails? = null, water: Boolean = true, utcOffsetSeconds: Long? = null, units: UnitSystem = UnitSystem.Metric, ): RunsUi?</ID>
+    <ID>LongMethod:ActivityDetailModel.kt$fun statsFor( kind: DetailKind, s: ActivitySummary, openWater: Boolean = false, elevationUnreliable: Boolean = false, units: UnitSystem = UnitSystem.Metric, ): List&lt;StatItem&gt;</ID>
+    <ID>LongMethod:ActivityDetailModelTest.kt$ActivityDetailModelTest$@Test fun runScopeHasRunStatsChartsAndLocalTimes()</ID>
+    <ID>LongMethod:ActivityLaps.kt$FitLaps$internal fun laps( messages: List&lt;FitParser.Message&gt;, samples: List&lt;Sample&gt;, altitude: AltitudeCheck? = null, ): List&lt;ActivityLap&gt;</ID>
+    <ID>LongMethod:ActivityRuns.kt$FitRuns$private fun withRuns(base: ActivityRuns, messages: List&lt;FitParser.Message&gt;): ActivityRuns</ID>
+    <ID>LongMethod:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
+    <ID>LongMethod:FitParserSyntheticTest.kt$FitParserSyntheticTest$@Test fun everyNumericBaseTypeAndItsInvalidValue()</ID>
+    <ID>LongMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeWithRetries( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, ): R?</ID>
+    <ID>LongMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
+    <ID>LongMethod:MetricDetailScreen.kt$private fun LazyListScope.detailContent( state: MetricDetailUiState, viewModel: MetricDetailViewModel, )</ID>
+    <ID>LongMethod:MetricDetailViewModel.kt$MetricDetailViewModel$private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart?</ID>
+    <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
+    <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
+    <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
+    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build( snapshot: DaySnapshot, context: TodayContext?, zone: ZoneId = ZoneId.systemDefault(), ): TodayModel</ID>
+    <ID>LongMethod:TodayViewModel.kt$TodayViewModel$private fun load(refresh: Boolean, debounce: Boolean = !refresh)</ID>
+    <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize( period: TrendsPeriod, current: PeriodSnapshot, previous: PeriodSnapshot?, baselineDays: List&lt;DailySummaryV2&gt;?, today: LocalDate, fitnessAge: FitnessAge? = null, ): TrendsSummary</ID>
+    <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>
+    <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, )</ID>
+    <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( typeKey: String?, streams: ActivityStreams?, zones: HrZones?, laps: List&lt;LapWindow&gt;, units: UnitSystem, elevationUnreliable: Boolean, bandLaps: List&lt;LapWindow&gt; = laps, )</ID>
+    <ID>LongParameterList:ActivityDetailModel.kt$( details: ActivityDetails?, yKey: String, startMs: Long, endMs: Long, scale: Double, positiveOnly: Boolean, )</ID>
+    <ID>LongParameterList:DefaultGarminRepository.kt$DefaultGarminRepository$( name: String, range: DateRange, maxDays: Int, refresh: Boolean, deserializer: DeserializationStrategy&lt;List&lt;T&gt;&gt;, dateOf: (T) -&gt; String?, call: suspend (LocalDate, LocalDate) -&gt; retrofit2.Response&lt;okhttp3.ResponseBody&gt;, )</ID>
+    <ID>LongParameterList:DefaultGarminRepository.kt$DefaultGarminRepository$( name: String, range: DateRange, maxDays: Int, refresh: Boolean, deserializer: DeserializationStrategy&lt;R&gt;, call: suspend (LocalDate, LocalDate) -&gt; retrofit2.Response&lt;okhttp3.ResponseBody&gt;, )</ID>
+    <ID>LongParameterList:DefaultGarminRepository.kt$DefaultGarminRepository$( name: String, range: DateRange, maxDays: Int, refresh: Boolean, deserializer: DeserializationStrategy&lt;R&gt;, items: (R) -&gt; List&lt;T&gt;, dateOf: (T) -&gt; String?, call: suspend (LocalDate, LocalDate) -&gt; retrofit2.Response&lt;okhttp3.ResponseBody&gt;, )</ID>
+    <ID>LongParameterList:Glass.kt$( layer: GraphicsLayer, sources: List&lt;GlassSource&gt;, origin: Offset, size: IntSize, density: Density, layoutDirection: LayoutDirection, background: Color, )</ID>
+    <ID>LongParameterList:PeriodHint.kt$PeriodHint.Companion$( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, )</ID>
+    <ID>LongParameterList:PeriodSubtitleWidths.kt$PeriodSubtitleWidths$( maxWidth: Int, badge: Int, gap: Int, separator: Int, period: Int, freshness: Int?, minPart: Int, )</ID>
+    <ID>LongParameterList:PredictiveBackTransform.kt$PredictiveBackTransform$( progress: Float, commit: Float, fade: Float, edge: SwipeEdge, width: Float, height: Float, touchDeltaY: Float, minMargin: Float, maxOffsetY: Float, maxCorner: Float, )</ID>
+    <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** The privacy-trimmed track (or the whole one when "Hide start and end" is off). */ val route: List&lt;LatLon&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;ShareMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, )</ID>
+    <ID>LongParameterList:SnapshotAggregation.kt$SnapshotAggregation$( values: Map&lt;LocalDate, Double&gt;, kind: DirectionKind, baselineMean: Double, threshold: Double, from: LocalDate, end: LocalDate, )</ID>
+    <ID>LongParameterList:SurfWave.kt$( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
+    <ID>LongParameterList:TrendCharts.kt$( frame: Frame, index: Int, text: String, measurer: TextMeasurer, style: TextStyle, background: Color, guide: Color, )</ID>
+    <ID>LongParameterList:TrendCharts.kt$( frame: Frame, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, xLabels: List&lt;String?&gt;, highlightIndex: Int?, measurer: TextMeasurer, style: TextStyle, gridColor: Color, highlightColor: Color, futureFrom: Int? = null, )</ID>
+    <ID>LongParameterList:TrendCharts.kt$( measurer: TextMeasurer, style: TextStyle, tooltipStyle: TextStyle, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, count: Int, )</ID>
+    <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( days: List&lt;LocalDate&gt;, cur: Map&lt;LocalDate, DailySummaryV2&gt;, prev: List&lt;DailySummaryV2&gt;, base: List&lt;DailySummaryV2&gt;, threshold: Double, polarity: Polarity, value: (DailySummaryV2) -&gt; Double?, )</ID>
+    <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats, sleep: SleepStats, vo2: Vo2MaxStats?, )</ID>
+    <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( range: DateRange, today: LocalDate, current: PeriodSnapshot, previous: PeriodSnapshot?, vo2: Vo2MaxStats?, fitnessAge: FitnessAge?, )</ID>
+    <ID>LoopWithTooManyJumpStatements:ActivityChartsModel.kt$ActivityCharts$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FitHrZones.kt$FitHrZones$for</ID>
+    <ID>LoopWithTooManyJumpStatements:GarminProducts.kt$GarminProductTable$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MetricDetailViewModel.kt$MetricDetailViewModel$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Prefetcher.kt$Prefetcher$while</ID>
+    <ID>LoopWithTooManyJumpStatements:RtlRulesTest.kt$RtlRulesTest$for</ID>
+    <ID>LoopWithTooManyJumpStatements:SaltboardCharts.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:StringResourcesTest.kt$StringResourcesTest$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TodayViewModel.kt$TodayViewModel$for</ID>
+    <ID>NestedBlockDepth:ActivityStreams.kt$FitStreams$internal fun pauses(messages: List&lt;FitParser.Message&gt;): List&lt;LongRange&gt;</ID>
+    <ID>NestedBlockDepth:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
+    <ID>NestedBlockDepth:FitParser.kt$FitParser$private fun readData( bytes: ByteArray, start: Int, end: Int, def: Definition, ): Pair&lt;Message, Int&gt;</ID>
+    <ID>NestedBlockDepth:GlassMaterialTest.kt$GlassMaterialTest$@Test fun lensIsASoftButVisiblePillOverCalmContent()</ID>
+    <ID>NestedBlockDepth:GlassPolicy.kt$GlassMaterial$fun sampleBackdrop(pixels: IntArray, width: Int, height: Int, dark: Boolean): BackdropSample?</ID>
+    <ID>NestedBlockDepth:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$@Test fun everySubjectIsWholeAndClearOfThePanelAndPill()</ID>
+    <ID>ReturnCount:ActivityStreams.kt$ActivityStreams$fun distanceAt(epochSeconds: Long): Double?</ID>
+    <ID>ReturnCount:CardDecoration.kt$CardDecorationStrategy$fun forActivityStats( motif: SportMotif?, surfArt: Boolean, showsHeaderCard: Boolean, ): CardDecoration</ID>
+    <ID>ReturnCount:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
+    <ID>ReturnCount:FitHrZones.kt$FitHrZones$internal fun zonesFromHighs(highs: List&lt;Long?&gt;): HrZones?</ID>
+    <ID>ReturnCount:GarminProductNaming.kt$GarminProductNaming$fun displayName(code: String): String?</ID>
+    <ID>ReturnCount:KeyClipboard.kt$AndroidKeyClipboard$override fun clearIfHolds(key: String): Boolean</ID>
+    <ID>ReturnCount:PeriodHint.kt$PeriodHint.Companion$fun classify( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, ): PeriodHint?</ID>
+    <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
+    <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
+    <ID>ReturnCount:TrackMap.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
+    <ID>SpreadOperator:MetricDetailScreen.kt$( stringResource(metric.titleRes()), value?.let { formatValue(metric, it) + (unitOf(metric)?.let { u -&gt; " $u" } ?: "") } ?: gap ?: stringResource(R.string.metric_no_data_day), *weightLines.toTypedArray(), qualifier, )</ID>
+    <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $ms", *lines.map { it.text }.toTypedArray(), )</ID>
+    <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $unit", *lines.map { it.text }.toTypedArray(), )</ID>
+    <ID>SpreadOperator:SnapshotCards.kt$( title, hero, *lines.map { it.text }.toTypedArray(), )</ID>
+    <ID>SpreadOperator:SnapshotCards.kt$( title, hero?.let { "$it $bpm" }, *lines.map { it.text }.toTypedArray(), )</ID>
+    <ID>SpreadOperator:SnapshotCards.kt$( title, shown?.let { "${it.number} ${it.unit.symbol}" }, *lines.map { it.text }.toTypedArray(), )</ID>
+    <ID>SpreadOperator:SportArt.kt$( *stops.map { (offset, argb) -&gt; offset to Color(argb) }.toTypedArray(), start = Offset(x0, y0), end = Offset(x1, y1), )</ID>
+    <ID>SwallowedException:ActivitiesViewModel.kt$ActivitiesViewModel$e: Exception</ID>
+    <ID>SwallowedException:Browser.kt$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:Browser.kt$e: SecurityException</ID>
+    <ID>SwallowedException:CacheJanitor.kt$CacheJanitor$e: Exception</ID>
+    <ID>SwallowedException:CacheOnly.kt$e: Exception</ID>
+    <ID>SwallowedException:DefaultGarminRepositoryTest.kt$DefaultGarminRepositoryTest$e: GarminException.Network</ID>
+    <ID>SwallowedException:DefaultGarminRepositoryTest.kt$DefaultGarminRepositoryTest$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:GarminApiExecutor.kt$GarminApiExecutor$e: Exception</ID>
+    <ID>SwallowedException:Glass.kt$e: Exception</ID>
+    <ID>SwallowedException:LoginViewModel.kt$LoginViewModel$e: Exception</ID>
+    <ID>SwallowedException:MapTileCache.kt$e: Exception</ID>
+    <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: BudgetSpent</ID>
+    <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: Exception</ID>
+    <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: Superseded</ID>
+    <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
+    <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
+    <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:ShareViewModel.kt$ShareViewModel$e: Exception</ID>
+    <ID>SwallowedException:ShareViewModel.kt$ShareViewModel$e: GarminException</ID>
+    <ID>SwallowedException:TodayViewModel.kt$TodayViewModel$e: GarminException</ID>
+    <ID>SwallowedException:TrendsViewModel.kt$TrendsViewModel$e: GarminException</ID>
+    <ID>ThrowsCount:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
+    <ID>ThrowsCount:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
+    <ID>TooGenericExceptionCaught:ActivitiesViewModel.kt$ActivitiesViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ActivityDetailViewModel.kt$ActivityDetailViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CacheJanitor.kt$CacheJanitor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CacheOnly.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GarminApiExecutor.kt$GarminApiExecutor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Glass.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoginViewModel.kt$LoginViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MapTileCache.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Prefetcher.kt$Prefetcher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SessionManager.kt$SessionManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ShareFiles.kt$ShareFiles$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ShareViewModel.kt$ShareViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Snapshots.kt$e: Exception</ID>
+    <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("Keystore unavailable")</ID>
+    <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("StrongBox unavailable")</ID>
+    <ID>UseCheckOrError:SessionManagerTest.kt$SessionManagerTest$throw IllegalStateException("disk")</ID>
+  </CurrentIssues>
+</SmellBaseline>

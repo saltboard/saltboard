@@ -1,0 +1,36 @@
+# Hosts that appear in the app only as links opened in the browser or another app, licence URLs, or XML
+# namespaces. The app never fetches them itself. A new entry still needs a reviewer's look: make sure the
+# URL is opened with openInBrowser/an intent, never with an HTTP client.
+connect.garmin.com
+creativecommons.org
+developer.android.com
+developer.garmin.com
+# F-Droid: a possible update page in app-versions.json (opened in the browser only).
+f-droid.org
+fonts.google.com
+github.com
+kotlinlang.org
+maplibre.org
+opendatacommons.org
+openfontlicense.org
+openfreemap.org
+openmaptiles.org
+play.google.com
+schemas.android.com
+scripts.sil.org
+square.github.io
+www.apache.org
+www.naturalearthdata.com
+www.openstreetmap.org
+# Licence links of the in-app licence list, and the project links inside the bundled MapLibre
+# third-party notices (assets/licenses/maplibre-native.txt): shown as text or opened in the browser only.
+curl.haxx.se
+developer.apple.com
+freetype.org
+opensource.org
+protobuf.dev
+publicsuffix.org
+rapidjson.org
+www.angusj.com
+www.boost.org
+www.mozilla.org

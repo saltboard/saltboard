@@ -1,0 +1,295 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+import io.github.saltboard.core.ui.theme.usesSystemFont
+import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.UnitSymbols
+import io.github.saltboard.core.units.UnitSystem
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
+import java.util.Locale
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * Formatting in other languages (docs/ux-i18n.md 3): which locale formats ([AppLocale]), Polish
+ * numbers, dates and compact units, Arabic-Indic digits that follow the phone, and the whole-number
+ * check behind spoken plurals. On the JVM ICU is a stub, so dates use the fallback patterns of
+ * [DateSkeleton]; the device picks the locale's own order.
+ */
+class I18nFormatTest {
+    private lateinit var saved: Locale
+
+    @Before
+    fun setUp() {
+        saved = Locale.getDefault()
+    }
+
+    @After
+    fun tearDown() {
+        Locale.setDefault(saved)
+        AppLocale.shipped = AppLocale.SHIPPED.toSet()
+        FormatSymbols.use()
+        UnitSymbols.use(emptyMap())
+    }
+
+    private fun use(tag: String) = Locale.setDefault(Locale.forLanguageTag(tag))
+
+    // ------------------------------------------------------------ AppLocale
+
+    @Test
+    fun aShippedLanguageFormatsInItself() {
+        val polish = Locale.forLanguageTag("pl-PL")
+        assertEquals("pl-PL", AppLocale.resolve(listOf(polish)).toLanguageTag())
+    }
+
+    @Test
+    fun theFirstShippedLanguageInTheListWins() {
+        val list = listOf(Locale.forLanguageTag("nl-NL"), Locale.forLanguageTag("pl-PL"))
+        assertEquals("pl-PL", AppLocale.resolve(list).toLanguageTag())
+    }
+
+    @Test
+    fun anUnshippedLanguageFormatsInEnglishWithThePhonesRegion() {
+        // English words (the strings fall back to English) with the Dutch decimal comma.
+        val dutch = Locale.forLanguageTag("nl-NL")
+        assertEquals("en-NL", AppLocale.resolve(listOf(dutch)).toLanguageTag())
+        val korea = Locale.forLanguageTag("ko-Kore-KR")
+        assertEquals("en-KR", AppLocale.resolve(listOf(korea)).toLanguageTag())
+        assertEquals(Locale.ENGLISH, AppLocale.resolve(emptyList()))
+    }
+
+    @Test
+    fun theNumberingSystemExtensionIsKept() {
+        val latin = Locale.forLanguageTag("ar-EG-u-nu-latn")
+        assertEquals(latin, AppLocale.resolve(listOf(latin), setOf("en", "ar")))
+    }
+
+    @Test
+    fun aDutchPhoneGetsEnglishMonthsButItsOwnDecimalComma() {
+        use("nl-NL")
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("6 Dec", Format.date(LocalDate.of(2026, 12, 6), DateSkeleton.DAY_MONTH))
+    }
+
+    // ------------------------------------------------------------ Polish
+
+    @Test
+    fun polishNumbers() {
+        use("pl-PL")
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12 345", Format.integer(12345))
+        assertEquals("6,4 km", Format.distance(6400.0, UnitSystem.Metric))
+        assertEquals("5:07", Format.minutesSeconds(307))
+        assertEquals("1:02:03", Format.clock(3723))
+    }
+
+    @Test
+    fun polishDates() {
+        use("pl-PL")
+        val day = LocalDate.of(2026, 12, 6)
+        assertEquals("6 gru", Format.date(day, DateSkeleton.DAY_MONTH))
+        assertEquals("6 grudnia", Format.date(day, DateSkeleton.DAY_MONTH_LONG))
+        // Standalone (nominative) month name in a month title.
+        assertEquals("grudzień 2026", Format.date(YearMonth.of(2026, 12), DateSkeleton.MONTH_YEAR))
+        assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+    }
+
+    @Test
+    fun compactUnitsComeFromTheLanguagesSymbols() {
+        use("pl-PL")
+        FormatSymbols.use(FormatSymbols(minute = "min", thousands = "%1\$s tys."))
+        assertEquals("7h 05min", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("42min", Format.duration(42 * 60))
+        assertEquals("12 tys.", Format.thousands("12"))
+    }
+
+    @Test
+    fun unitSymbolsFollowTheLoadedTable() {
+        assertEquals("km", MeasureUnit.Kilometer.symbol)
+        UnitSymbols.use(mapOf(MeasureUnit.Kilometer to "км"))
+        assertEquals("6.4 км", Measure("6.4", MeasureUnit.Kilometer).text)
+        // A symbol the table leaves out stays English.
+        assertEquals("kg", MeasureUnit.Kilogram.symbol)
+        assertEquals(MeasureUnit.Kilometer, MeasureUnit.fromSymbol("км"))
+    }
+
+    // ------------------------------------------------------------ Russian, German, Spanish, French
+
+    @Test
+    fun russianNumbersGroupWithANoBreakSpace() {
+        use("ru-RU")
+        assertEquals("ru-RU", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12 345", Format.integer(12345))
+        assertEquals("5:07", Format.minutesSeconds(307))
+    }
+
+    @Test
+    fun russianCompactUnits() {
+        use("ru-RU")
+        FormatSymbols.use(FormatSymbols(hour = "ч", minute = "мин", thousands = "%1\$s тыс."))
+        assertEquals("7ч 05мин", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("12 тыс.", Format.thousands("12"))
+        assertEquals(21, Format.pluralQuantity("21"))
+        assertNull(Format.pluralQuantity("6,4"))
+    }
+
+    @Test
+    fun germanNumbersGroupWithADot() {
+        use("de-DE")
+        assertEquals("de-DE", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        assertEquals(12345, Format.pluralQuantity("12.345"))
+        assertNull(Format.pluralQuantity("6,4"))
+        // A German phone in Switzerland keeps the Swiss grouping.
+        val swiss = Locale.forLanguageTag("de-CH")
+        assertEquals("de-CH", AppLocale.resolve(listOf(swiss)).toLanguageTag())
+    }
+
+    @Test
+    fun spanishFollowsTheRegion() {
+        use("es-ES")
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        // Neutral Spanish strings, Mexican numbers.
+        use("es-MX")
+        assertEquals("es-MX", AppLocale.current().toLanguageTag())
+        assertEquals("6.4", Format.decimal(6.4))
+        assertEquals("12,345", Format.integer(12345))
+    }
+
+    @Test
+    fun frenchGroupsWithANarrowNoBreakSpace() {
+        use("fr-FR")
+        assertEquals("fr-FR", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12\u202F345", Format.integer(12345))
+        assertEquals(12345, Format.pluralQuantity("12\u202F345"))
+        assertNull(Format.pluralQuantity("1,5"))
+        FormatSymbols.use(FormatSymbols(minute = "min", thousands = "%1\$s\u202Fk"))
+        assertEquals("7h 05min", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("12\u202Fk", Format.thousands("12"))
+    }
+
+    // ------------------------------------------------------------ digits
+
+    @Test
+    fun arabicIndicDigitsFollowThePhoneEverywhere() {
+        AppLocale.shipped = AppLocale.SHIPPED.toSet() + "ar"
+        use("ar-EG")
+        assertEquals("١٢٬٣٤٥", Format.integer(12345))
+        assertEquals("٥:٠٧", Format.minutesSeconds(307))
+        assertEquals("٧h ٠٥m", Bidi.strip(Format.duration(7 * 3600 + 5 * 60)))
+        // java.time would print Latin digits without the locale's DecimalStyle.
+        val time = Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true)
+        assertEquals("١٣:٠٥", time.filter { it != '\u200F' })
+        val date = Format.date(LocalDate.of(2026, 12, 6), DateSkeleton.DAY_MONTH)
+        assertEquals('٦', date.first())
+    }
+
+    @Test
+    fun latinDigitsWhenThePhoneAsksForThem() {
+        AppLocale.shipped = AppLocale.SHIPPED.toSet() + "ar"
+        use("ar-EG-u-nu-latn")
+        assertEquals("5:07", Format.minutesSeconds(307))
+        assertEquals("12,345", Format.integer(12345))
+    }
+
+    @Test
+    fun arabicShipsAndFormatsInArabic() {
+        assertEquals(true, "ar" in AppLocale.SHIPPED)
+        val egypt = Locale.forLanguageTag("ar-EG")
+        val dutch = Locale.forLanguageTag("nl-NL")
+        assertEquals("ar-EG", AppLocale.resolve(listOf(dutch, egypt)).toLanguageTag())
+    }
+
+    @Test
+    fun anUnshippedRightToLeftPhoneGetsEnglishWithLatinDigits() {
+        use("he-IL")
+        assertEquals("12,345", Format.integer(12345))
+        assertEquals("5:07", Format.minutesSeconds(307))
+        // English text: no isolate marks.
+        assertEquals("7h 05m", Format.duration(7 * 3600 + 5 * 60))
+    }
+
+    // ------------------------------------------------------------ bidi (RTL)
+
+    @Test
+    fun rightToLeftLocales() {
+        for (tag in listOf("ar", "ar-EG", "ar-XB", "he", "fa-IR", "ur-PK", "pa-Arab-PK")) {
+            assertEquals(tag, true, Bidi.isRtl(Locale.forLanguageTag(tag)))
+        }
+        for (tag in listOf("en", "pl-PL", "de-DE", "en-XA", "zh-Hant-TW", "pa-Guru-IN")) {
+            assertEquals(tag, false, Bidi.isRtl(Locale.forLanguageTag(tag)))
+        }
+    }
+
+    @Test
+    fun compositeValuesAreIsolatedInArabicOnly() {
+        val fsi = Bidi.FSI
+        val pdi = Bidi.PDI
+        use("pl-PL")
+        assertEquals("6,4 km", Measure("6,4", MeasureUnit.Kilometer).text)
+        use("ar-EG")
+        UnitSymbols.use(mapOf(MeasureUnit.Kilometer to "كم", MeasureUnit.PerKilometer to "/كم"))
+        FormatSymbols.use(FormatSymbols(hour = "س", minute = "د", bpm = "ن/د", kcal = "سعرة"))
+        assertEquals("${fsi}٥:٣٢ /كم$pdi", Measure("٥:٣٢", MeasureUnit.PerKilometer).text)
+        assertEquals("${fsi}٧س ٠٥د$pdi", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("${fsi}\u2212٢٠د$pdi", Format.signedMinutes(-20))
+        assertEquals("$fsi+١س ٠٥د$pdi", Format.signedMinutes(65))
+        assertEquals("${fsi}١٣٢ ن/د$pdi", Format.bpm(132))
+        assertEquals("${fsi}٦٤٠ سعرة$pdi", Format.kcal(640))
+        val window = Format.timeWindow(LocalTime.of(1, 0), LocalTime.of(1, 20), is24Hour = true)
+        assertEquals(fsi, window.first())
+        assertEquals(pdi, window.last())
+        // Building blocks stay bare, so a composite is isolated once.
+        assertEquals("٥:٠٧", Format.minutesSeconds(307))
+        assertEquals("–", Format.bpm(null))
+    }
+
+    @Test
+    fun arabicTextIsSetInTheSystemFont() {
+        // Roboto Flex has no Arabic glyphs (docs/ux-i18n.md 2.2).
+        assertEquals(true, usesSystemFont(Locale.forLanguageTag("ar-EG")))
+        assertEquals(true, usesSystemFont(Locale.forLanguageTag("ar-XB")))
+        assertEquals(false, usesSystemFont(Locale.forLanguageTag("pl-PL")))
+        assertEquals(false, usesSystemFont(Locale.ENGLISH))
+    }
+
+    @Test
+    fun isolatingTwiceChangesNothing() {
+        val arabic = Locale.forLanguageTag("ar")
+        val once = Bidi.isolate("5:32 /km", arabic)
+        assertEquals(once, Bidi.isolate(once, arabic))
+        assertEquals("5:32 /km", Bidi.strip(once))
+        assertEquals("", Bidi.isolate("", arabic))
+        assertEquals("5:32 /km", Bidi.isolate("5:32 /km", Locale.ENGLISH))
+    }
+
+    // ------------------------------------------------------------ plural counts
+
+    @Test
+    fun wholeNumbersPickAPluralFormFractionsDoNot() {
+        use("en-US")
+        assertEquals(1000, Format.pluralQuantity("1,000"))
+        assertEquals(1, Format.pluralQuantity("1"))
+        assertNull(Format.pluralQuantity("1.0"))
+        assertNull(Format.pluralQuantity("6.4"))
+        assertNull(Format.pluralQuantity("5:32"))
+        assertNull(Format.pluralQuantity(""))
+        use("pl-PL")
+        assertEquals(12345, Format.pluralQuantity("12 345"))
+        assertNull(Format.pluralQuantity("6,4"))
+        AppLocale.shipped = AppLocale.SHIPPED.toSet() + "ar"
+        use("ar-EG")
+        assertEquals(3, Format.pluralQuantity("٣"))
+    }
+}

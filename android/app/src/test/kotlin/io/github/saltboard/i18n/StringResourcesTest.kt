@@ -1,0 +1,252 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.i18n
+
+import io.github.saltboard.core.ui.AppLocale
+import java.io.File
+import java.util.Locale
+import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.w3c.dom.Element
+
+/**
+ * The string resources of every shipped language (docs/ux-i18n.md 6). A missing translation is
+ * not an error: Android shows the English string instead. What must never happen is a
+ * translation that crashes or misleads at runtime, so this checks that
+ *
+ * - every translated key exists in English and is not `translatable="false"`;
+ * - a translation has the same placeholders (index and type) as English, so `%1$d` never meets
+ *   a string argument; strings with two or more placeholders number them (`%1$s`, `%2$s`), so a
+ *   translation can reorder them;
+ * - plurals give every form the language needs (Polish: one, few, many, other);
+ * - no key is defined twice and no English key is unused;
+ * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
+ *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
+ *   (`values-b+zh+Hans` is `zh-Hans`).
+ */
+class StringResourcesTest {
+    private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
+        .first { it.isDirectory }
+    private val sources: File = res.resolveSibling("kotlin")
+
+    /** A `<string>` or `<plurals>`; [items] maps a plural quantity ("" for a string) to text. */
+    private data class Entry(
+        val kind: String,
+        val name: String,
+        val file: String,
+        val translatable: Boolean,
+        val formatted: Boolean,
+        val items: Map<String, String>,
+    )
+
+    private fun entries(folder: String): List<Entry> {
+        val dir = File(res, folder)
+        val files = dir.listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }
+            .orEmpty().sortedBy { it.name }
+        val factory = DocumentBuilderFactory.newInstance()
+        return files.flatMap { file ->
+            val root = factory.newDocumentBuilder().parse(file).documentElement
+            val children = root.childNodes
+            (0 until children.length).mapNotNull { children.item(it) as? Element }.mapNotNull { e ->
+                val items = when (e.tagName) {
+                    "string" -> mapOf("" to e.textContent)
+
+                    "plurals" -> e.getElementsByTagName("item").let { list ->
+                        (0 until list.length).associate {
+                            val item = list.item(it) as Element
+                            item.getAttribute("quantity") to item.textContent
+                        }
+                    }
+
+                    else -> return@mapNotNull null
+                }
+                Entry(
+                    kind = e.tagName,
+                    name = e.getAttribute("name"),
+                    file = "$folder/${file.name}",
+                    translatable = e.getAttribute("translatable") != "false",
+                    formatted = e.getAttribute("formatted") != "false",
+                    items = items,
+                )
+            }
+        }
+    }
+
+    private val english: List<Entry> by lazy { entries("values") }
+    private val englishByKey: Map<Pair<String, String>, Entry> by lazy {
+        english.associateBy { it.kind to it.name }
+    }
+
+    /**
+     * `values-pl` → "pl", `values-b+zh+Hant` → "zh-Hant" for every folder with translated strings
+     * (other qualifiers ignored).
+     */
+    private val translationFolders: Map<String, String> by lazy {
+        res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }.orEmpty()
+            .filter { dir -> dir.list().orEmpty().any { it.startsWith("strings") } }
+            .associate { it.name to languageTag(it.name.removePrefix("values-")) }
+    }
+
+    /** A resource qualifier's language tag: `pl-rPL` → "pl", `b+zh+Hans` → "zh-Hans". */
+    private fun languageTag(qualifier: String): String = if (qualifier.startsWith("b+")) {
+        qualifier.removePrefix("b+").split('+').joinToString("-")
+    } else {
+        qualifier.substringBefore('-')
+    }
+
+    @Test
+    fun noKeyIsDefinedTwice() {
+        for (folder in listOf("values") + translationFolders.keys) {
+            val dupes = entries(folder).groupBy { it.kind to it.name }.filterValues { it.size > 1 }
+            val where = dupes.mapValues { e -> e.value.map { it.file } }
+            assertTrue("$folder defines twice: $where", dupes.isEmpty())
+        }
+    }
+
+    @Test
+    fun everyEnglishKeyIsUsed() {
+        val code = sources.walkTopDown().filter { it.extension == "kt" }
+            .joinToString("\n") { it.readText() }
+        val xml = res.walkTopDown().filter { it.extension == "xml" }
+            .joinToString("\n") { it.readText() } +
+            File(res.parentFile, "AndroidManifest.xml").readText() +
+            // The launcher label reaches the manifest through a placeholder set in the build script.
+            File(res.parentFile.parentFile.parentFile, "build.gradle.kts").readText()
+        val unused = english.filter { e ->
+            val type = if (e.kind == "string") "string" else "plurals"
+            "R.$type.${e.name}" !in code && "@$type/${e.name}" !in xml
+        }.map { it.name }
+        assertTrue("Unused strings (delete them): $unused", unused.isEmpty())
+    }
+
+    @Test
+    fun englishStringsWithSeveralPlaceholdersNumberThem() {
+        val bad = english.filter { e ->
+            e.formatted && e.items.values.any { text ->
+                val args = placeholders(text)
+                args.size > 1 && args.any { !it.positional }
+            }
+        }.map { it.name }
+        assertTrue("Use %1\$s, %2\$s… so translations can reorder: $bad", bad.isEmpty())
+    }
+
+    @Test
+    fun translationsOnlyHaveEnglishKeysAndTheirPlaceholders() {
+        val problems = mutableListOf<String>()
+        for ((folder, _) in translationFolders) {
+            for (t in entries(folder)) {
+                val en = englishByKey[t.kind to t.name]
+                if (en == null) {
+                    problems += "$folder: ${t.kind} ${t.name} is not in English"
+                    continue
+                }
+                if (!en.translatable) {
+                    problems += "$folder: ${t.name} is translatable=\"false\" in English"
+                    continue
+                }
+                if (!en.formatted) continue
+                val want = en.items.values.flatMap { args(it) }.toSet()
+                val union = t.items.values.flatMap { args(it) }.toSet()
+                if (union != want) problems += "$folder: ${t.name} has $union, English $want"
+                val unnumbered = t.items.values.any { text ->
+                    placeholders(text).let { it.size > 1 && it.any { p -> !p.positional } }
+                }
+                if (unnumbered) problems += "$folder: ${t.name} must number its placeholders"
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun pluralsHaveEveryFormTheLanguageNeeds() {
+        val problems = mutableListOf<String>()
+        for ((folder, language) in translationFolders + ("values" to "en")) {
+            val needed = PLURAL_FORMS[language.substringBefore('-')]
+            if (needed == null) {
+                problems += "Add the CLDR plural forms of '$language' to PLURAL_FORMS"
+                continue
+            }
+            for (p in entries(folder).filter { it.kind == "plurals" }) {
+                val missing = needed - p.items.keys
+                if (missing.isNotEmpty()) problems += "$folder: ${p.name} lacks $missing"
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun shippedLanguagesAgreeEverywhere() {
+        val shipped = AppLocale.SHIPPED.toSet()
+        assertEquals("English is the default language", "en", AppLocale.SHIPPED.first())
+        assertEquals("values-* folders", shipped - "en", translationFolders.values.toSet())
+
+        val config = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(File(res, "xml/locales_config.xml"))
+            .documentElement.getElementsByTagName("locale")
+        val configured = (0 until config.length).map {
+            (config.item(it) as Element).getAttribute("android:name")
+        }.toSet()
+        assertEquals("locales_config.xml", shipped, configured)
+
+        val gradle = File(res.parentFile.parentFile.parentFile, "build.gradle.kts").readText()
+        val filters = Regex("""localeFilters \+=\s*listOf\(([^)]*)\)""").find(gradle)
+            ?.groupValues?.get(1)
+            ?.let { list -> QUOTED.findAll(list).map { it.groupValues[1] }.toSet() }
+            .orEmpty()
+        // aapt2 compares scripts: "zh" (implied Hans) keeps only Simplified folders, so a shipped
+        // script that is not the language's default needs its own filter, "b+zh+Hant" (checked
+        // on resources by CjkResourcesTest).
+        val expected = shipped.map { tag ->
+            val locale = Locale.forLanguageTag(tag)
+            val defaultScript = AppLocale.scriptOf(Locale.forLanguageTag(locale.language))
+            if (locale.script.isEmpty() || locale.script == defaultScript) {
+                locale.language
+            } else {
+                "b+${locale.language}+${locale.script}"
+            }
+        }.toSet()
+        assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
+    }
+
+    /** A `%…` placeholder: its 1-based [index] (null when not numbered) and conversion [type]. */
+    private data class Placeholder(val index: Int?, val type: Char) {
+        val positional: Boolean get() = index != null
+    }
+
+    private fun placeholders(text: String): List<Placeholder> =
+        PLACEHOLDER.findAll(text.replace("%%", "")).map {
+            Placeholder(it.groupValues[1].ifEmpty { null }?.toInt(), it.groupValues[2].last())
+        }.toList()
+
+    /** Placeholders as "1d", "2s"; unnumbered ones count in order. */
+    private fun args(text: String): List<String> = placeholders(text).mapIndexed { i, p ->
+        "${p.index ?: (i + 1)}${if (p.type in "dx") 'd' else p.type}"
+    }
+
+    private companion object {
+        val PLACEHOLDER = Regex("""%(?:(\d+)\$)?([-#+ 0,(]*\d*(?:\.\d+)?[sdfx])""")
+
+        val QUOTED = Regex("\"([^\"]+)\"")
+
+        val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
+
+        /**
+         * Plural forms Android picks for whole numbers, per CLDR (docs/ux-i18n.md 4). "other" is
+         * always required: Android falls back to it. Add a language here when it ships.
+         */
+        val PLURAL_FORMS: Map<String, Set<String>> = mapOf(
+            "en" to setOf("one", "other"),
+            "pl" to setOf("one", "few", "many", "other"),
+            "ru" to setOf("one", "few", "many", "other"),
+            "ar" to setOf("zero", "one", "two", "few", "many", "other"),
+            "de" to setOf("one", "other"),
+            "es" to setOf("one", "many", "other"),
+            "fr" to setOf("one", "many", "other"),
+            "ja" to setOf("other"),
+            "zh" to setOf("other"),
+        )
+    }
+}
