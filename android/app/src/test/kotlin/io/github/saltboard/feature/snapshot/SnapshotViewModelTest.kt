@@ -305,7 +305,7 @@ class SnapshotViewModelTest {
         advanceUntilIdle()
         val state = vm.state.value
         assertEquals(CardLoad.Ready(null), state.model!!.recovery)
-        assertNotNull(state.model!!.sleep.cardOrNull)
+        assertNotNull(state.model.sleep.cardOrNull)
         assertEquals(error, state.error)
         vm.finish()
     }
