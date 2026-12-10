@@ -7,11 +7,11 @@ import io.github.saltboard.core.ui.AppLocale
 import java.net.URLEncoder
 
 /**
- * Creator credit and contact links shown in Settings > About, and the translation-mistake link of
- * Settings > Language.
+ * Creator credit and contact links shown in Settings > About, the translation-mistake link of
+ * Settings > Language and the full privacy policy of Settings > Data and privacy.
  *
- * The contacts are opened by other apps (browser, email client), not network hosts of the app: the
- * public repo's Issues page and the maintainer's email address (there is no project domain).
+ * The links are opened by other apps (browser, email client), not network hosts of the app: pages
+ * of the public repo and the maintainer's email address (there is no project domain).
  */
 object AboutLinks {
     /** The creator's name: a name, never translated (the "Made by %1$s" frame is). */
@@ -25,6 +25,12 @@ object AboutLinks {
 
     /** Maintainer email shown in Settings > About and opened in the user's email app. */
     const val CONTACT_EMAIL = "krukowski.bartlomiej@gmail.com"
+
+    /**
+     * Target of Settings > Data and privacy > "Full privacy policy": `PRIVACY.md` on the main
+     * branch, the current, dated policy that the in-app privacy text summarises.
+     */
+    const val PRIVACY_POLICY_URL = "https://github.com/saltboard/saltboard/blob/main/PRIVACY.md"
 
     /** The new-issue page; [translationMistakeUrl] adds the issue form and its fields. */
     const val NEW_ISSUE_URL = "https://github.com/saltboard/saltboard/issues/new"
