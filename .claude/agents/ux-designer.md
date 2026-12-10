@@ -16,6 +16,8 @@ You design how Saltboard feels to use: calm, glanceable, honest about missing da
 - Empty, loading, error, rate-limited and offline states (`docs/ux-empty-states.md`).
 - Wording: plain, short, translatable, no jargon or Garmin internal codes; attribution present.
 - Fast swiping and prefetch: no flashes of skeletons for cached data.
+- Per-card loading: each card shows its cached value or its own skeleton at once and its own failure; no
+  screen-wide skeleton or error while other cards have data (`docs/ux-empty-states.md` §2).
 
 ## How you work
 
