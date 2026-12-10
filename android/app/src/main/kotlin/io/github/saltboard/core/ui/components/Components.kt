@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -295,19 +294,22 @@ fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.cha
 }
 
 /**
- * A text line while its text loads: a `surfaceContainerHighest` block [width] wide and as tall as
- * one line of [style], so the real line takes its place without a jump.
+ * The skeleton of a text not shown yet: [text] (the real words, or a stand-in of the same length)
+ * laid out in [style] with a transparent colour over a `surfaceContainerHighest` block, so the
+ * block has the real text's size, wrapping included, at any width, font scale and language.
+ * Decorative: the loading card around it carries the TalkBack label.
  */
 @Composable
-fun SkeletonTextLine(style: TextStyle, width: Dp, modifier: Modifier = Modifier) {
-    val height = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(
-        modifier
-            .width(width)
-            .height(height)
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-    )
+fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Box(modifier.clearAndSetSemantics {}) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        )
+        Text(text, style = style, color = Color.Transparent)
+    }
 }
 
 /** First load of a list without cache: [rows] list-row skeletons (48 dp glyph block + 2 text bars). */

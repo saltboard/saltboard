@@ -135,7 +135,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.components.SkeletonCards
-import io.github.saltboard.core.ui.components.SkeletonTextLine
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
@@ -749,11 +749,19 @@ private fun ScopeCharts(
             speedCovered = speed != null || fitCharts?.hasSpeed == true,
             runBands = bands.isNotEmpty(),
         )
-        pending.heartRate?.let {
-            ChartPlaceholder(stringResource(R.string.act_loading_heart_rate_chart), it.note)
+        pending.heartRate?.let { slot ->
+            ChartPlaceholder(
+                label = stringResource(R.string.act_loading_heart_rate_chart),
+                title = stringResource(R.string.act_chart_heart_rate),
+                note = heartRateNote(ui.waterHrCaveat, bands).takeIf { slot.note },
+            )
         }
-        pending.speed?.let {
-            ChartPlaceholder(stringResource(R.string.act_loading_speed_chart), it.note)
+        pending.speed?.let { slot ->
+            ChartPlaceholder(
+                label = stringResource(R.string.act_loading_speed_chart),
+                title = stringResource(R.string.act_chart_speed),
+                note = speedNote(bands).takeIf { slot.note },
+            )
         }
         fitCharts?.let {
             ActivityChartsSection(it, activityColor, waterHrNote = ui.waterHrCaveat)
@@ -843,20 +851,17 @@ private fun MapPlaceholder(
 }
 
 /**
- * A details chart while the details load: the same [ChartCardFrame] as the real card, with a
- * skeleton title line, a skeleton note line when the real card has one ([note], see [ChartSlot])
- * and a [ChartSkeleton] of the chart's height, read by TalkBack as one [label] node.
+ * A details chart while the details load: the same [ChartCardFrame] as the real card, with its
+ * [title] and [note] (null = none, see [ChartSlot]) as [SkeletonText] of the real words, so the
+ * lines wrap exactly as the real card's, and a [ChartSkeleton] of the chart's height; read by
+ * TalkBack as one [label] node.
  */
 @Composable
-private fun ChartPlaceholder(label: String, note: Boolean) {
+internal fun ChartPlaceholder(label: String, title: String, note: String?) {
     val typography = MaterialTheme.typography
     ChartCardFrame(
-        title = { SkeletonTextLine(typography.titleMedium, width = 96.dp) },
-        note = if (note) {
-            { SkeletonTextLine(typography.labelMedium, width = 160.dp) }
-        } else {
-            null
-        },
+        title = { SkeletonText(title, typography.titleMedium) },
+        note = note?.let { { SkeletonText(it, typography.labelMedium) } },
         modifier = Modifier.clearAndSetSemantics { contentDescription = label },
     ) {
         ChartSkeleton()
@@ -1124,8 +1129,9 @@ private fun infoMarkContent(tint: Color): Map<String, InlineTextContent> = mapOf
     },
 )
 
+/** A details chart card: [title], an optional [note] line under it, then the chart ([content]). */
 @Composable
-private fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
+internal fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
     ChartCardFrame(
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         note = note?.let {
@@ -1172,6 +1178,27 @@ private const val RUN_BAND_ALPHA = 0.12f
 private fun runBandsNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
     if (runBands.isEmpty()) null else stringResource(R.string.act_chart_runs_legend)
 
+/**
+ * The heart-rate card's note line: the water-sport caveat ([dimmed]) and the runs legend; null =
+ * none ([heartRateCardHasNote], the rule its placeholder follows too).
+ */
+@Composable
+private fun heartRateNote(
+    dimmed: Boolean,
+    runBands: List<ClosedFloatingPointRange<Double>>,
+): String? {
+    if (!heartRateCardHasNote(dimmed, runBands.isNotEmpty())) return null
+    return listOfNotNull(
+        if (dimmed) stringResource(R.string.act_water_hr_note) else null,
+        runBandsNote(runBands),
+    ).joinToString(" · ")
+}
+
+/** The speed card's note line: the runs legend; null = none ([speedCardHasNote]). */
+@Composable
+private fun speedNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
+    if (speedCardHasNote(runBands.isNotEmpty())) runBandsNote(runBands) else null
+
 /** Chart description with the number of shaded runs appended for TalkBack. */
 @Composable
 private fun withRunBands(
@@ -1199,15 +1226,9 @@ private fun HeartRateCard(
         ),
         runBands,
     )
-    val notes = listOfNotNull(
-        if (dimmed) stringResource(R.string.act_water_hr_note) else null,
-        runBandsNote(runBands),
-    )
     ChartCard(
         title = stringResource(R.string.act_chart_heart_rate),
-        // The same rule as its placeholder's note line ([ChartSlot]).
-        note = notes.joinToString(" · ")
-            .takeIf { heartRateCardHasNote(dimmed, runBands.isNotEmpty()) },
+        note = heartRateNote(dimmed, runBands),
     ) {
         SaltboardLineChart(
             x = series.x,
@@ -1238,11 +1259,7 @@ private fun SpeedCard(
             stringResource(R.string.act_speed_chart_description, spokenMeasure(top)),
             runBands,
         )
-    ChartCard(
-        title = stringResource(R.string.act_chart_speed),
-        // The same rule as its placeholder's note line ([ChartSlot]).
-        note = runBandsNote(runBands).takeIf { speedCardHasNote(runBands.isNotEmpty()) },
-    ) {
+    ChartCard(title = stringResource(R.string.act_chart_speed), note = speedNote(runBands)) {
         SaltboardLineChart(
             x = series.x,
             y = series.y,
