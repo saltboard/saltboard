@@ -5,6 +5,11 @@
      review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Garmin Connect Taiwan terms
      (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
+    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
+         "Translated with AI". A full native review removes the header and sets false in the same PR
+         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
+    <bool name="translation_machine_made">true</bool>
+
     <string name="nav_today">今天</string>
     <string name="nav_week">週</string>
     <string name="nav_month">月</string>
@@ -82,4 +87,14 @@
     <string name="settings_log_out_text">這會從這部手機上刪除你的 API 金鑰和所有已儲存的資料。</string>
     <string name="hint_open_garmin_connect">開啟 Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">開啟 Garmin Connect，將開啟另一個應用程式</string>
+
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
+         only while a translation is machine-made and describes this translation itself; write "AI" in
+         the usual short form of the language. -->
+    <string name="settings_section_language">語言</string>
+    <string name="settings_translation_note">由 AI 翻譯</string>
+    <string name="settings_translation_note_hint">尚未經母語人士校對，部分用詞可能有誤。</string>
+    <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
+    <string name="settings_translation_report">回報翻譯錯誤</string>
+    <string name="settings_translation_report_hint">將開啟 GitHub，需要免費帳號。</string>
 </resources>
