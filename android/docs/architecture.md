@@ -185,8 +185,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   that is cached; only the uncached ones show their placeholder. An automatic refresh replaces the parts that
   succeeded and keeps the cached value of the parts that failed (a pull-to-refresh also reports the error).
   A slow or failing request holds only its own card; the other cards stay rendered and usable. A 429 never
-  holds a card that is cached or has already arrived; other uncached cards may wait out the shared cooldown
-  ("Rate limits" above), then each shows its own rate-limited state, never a whole-screen state.
+  holds a card that is cached or has already arrived; other uncached cards may wait out the shared
+  cooldown ("Rate limits" above), then each loads or shows its own rate-limited state, never a
+  whole-screen state.
 - **Errors.** Everything is a `GarminException` (sealed). Snapshots capture failures per part (`Part.Failed`),
   so one failing endpoint never blanks or freezes the other cards ("Per-card loading").
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
