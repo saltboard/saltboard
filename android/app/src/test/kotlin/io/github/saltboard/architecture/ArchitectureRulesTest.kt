@@ -7,6 +7,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -67,7 +68,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun allowlistLinesNameARealIssue() {
+    fun allowlistLinesNeedAnIssueNumber() {
         assertEquals(
             Entry("feature/x/A.kt", "data.network.GarminException"),
             parseAllowlistLine("feature/x/A.kt -> data.network.GarminException #10"),
@@ -78,9 +79,12 @@ class ArchitectureRulesTest {
             "feature/x/A.kt -> data.network.GarminException #",
             "feature/x/A.kt -> data.network.GarminException",
         ).forEach { line ->
+            val error = assertThrows(IllegalStateException::class.java) {
+                parseAllowlistLine(line)
+            }
             assertTrue(
-                "'$line' must be rejected",
-                runCatching { parseAllowlistLine(line) }.isFailure,
+                "'$line' is not in the message: ${error.message}",
+                error.message.orEmpty().contains("'$line'"),
             )
         }
     }
@@ -170,12 +174,12 @@ class ArchitectureRulesTest {
     }
 
     /**
-     * One allowlist line as an [Entry]. The issue number must be a real issue (`#1` or higher), so
-     * every listed break names the issue that removes it.
+     * One allowlist line as an [Entry]. The issue number must be `#1` or higher, so every listed
+     * break names the issue that removes it.
      */
     private fun parseAllowlistLine(line: String): Entry {
         val match = checkNotNull(ALLOWLIST_LINE.matchEntire(line)) {
-            "$ALLOWLIST: '$line' is not '<file>.kt -> <target> #<issue>' with a real issue number"
+            "$ALLOWLIST: '$line' is not '<file>.kt -> <target> #<issue>' (issue #1 or higher)"
         }
         return Entry(match.groupValues[1], match.groupValues[2])
     }
