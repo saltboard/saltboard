@@ -61,7 +61,7 @@ internal fun TranslationGroup(machineMade: Boolean, onReport: () -> Unit) {
     }
 }
 
-/** The group with the note forced on, as in every machine-made translation. */
+/** The group as Settings shows it; [machineMade] forces the note on (default) or off. */
 @Composable
 private fun PreviewTranslationGroup(dark: Boolean = false, machineMade: Boolean = true) {
     SaltboardTheme(darkTheme = dark, dynamicColor = false) {

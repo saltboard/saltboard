@@ -9,8 +9,8 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Before you start: issues
 
 - Search existing issues first; comment on a match instead of opening a duplicate.
-- Use the templates (bug report, feature request, translation mistake). Never attach your Personal API key, access tokens, real
-  health data, GPS tracks or activity ids; redact screenshots.
+- Use the templates (bug report, feature request, translation mistake). Never attach your Personal API key,
+  access tokens, real health data, GPS tracks or activity ids; redact screenshots.
 - New issues get `status: needs triage`. A maintainer triages them (see labels below). **Work starts only on
   issues labelled `status: accepted`**: comment that you want to take one, so it can be marked
   `status: in progress`.
@@ -56,8 +56,8 @@ Releases and the changelog are automated by release-please from the merged commi
 
 ## Correcting a translation
 
-English is the original text; every other language is translated by AI and may contain mistakes. Each of their
-string files starts with a "MACHINE-MADE translation pending native-speaker review" comment, and the app says so in
+English is the original text; every other language is translated by AI and may contain mistakes. Until a native
+speaker has reviewed a language, each of its string files starts with a MACHINE-MADE comment, and the app says so in
 Settings → Language ([docs/ux-i18n.md](docs/ux-i18n.md) §1).
 
 - **Report** a mistake with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)

@@ -234,7 +234,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
 ## 7. Checklist for a new language
 
 1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
-   machine-made comment at the top and `translation_machine_made` `true` (§5); plural forms per CLDR; placeholders unchanged; no gendered second person.
+   machine-made comment at the top and `translation_machine_made` `true` (§5); plural forms per CLDR;
+   placeholders unchanged; no gendered second person.
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
    `StringResourcesTest.PLURAL_FORMS` if the language is new there.
 3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
@@ -244,8 +245,9 @@ or a placeholder in a string resource (Android's resource formatting also writes
 7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Week, Month, metric
    detail, Activities (filters), activity detail (stats, laps, charts, zones), Share (all formats), Settings,
    Login; share previews.
-8. A native-speaker review as a `needs owner check` issue with the build number; after it, one pull request removes
-   the MACHINE-MADE comments and sets `translation_machine_made` to `false` (§5).
+8. A native speaker reviews the whole language in one pull request that corrects the strings, removes the
+   MACHINE-MADE comments and sets `translation_machine_made` to `false` (§5); the owner checks the language on a
+   phone through that pull request's "Owner check" section.
 
 ## 8. Text from Garmin
 
