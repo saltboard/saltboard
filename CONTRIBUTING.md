@@ -186,6 +186,7 @@ CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventi
 | Licence headers (REUSE) | repo root: `reuse lint` (`pip install reuse`) | add the SPDX header, or an annotation in `REUSE.toml` ([Licence headers](#licence-headers)) |
 | Workflows (actionlint) | repo root: `actionlint` | |
 | YAML (yamllint) | repo root: `yamllint .github` (config `.yamllint.yml`) | |
+| ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
