@@ -95,11 +95,20 @@ data class WeightEntry(
             ?: localDateTime?.toLocalDate()
 }
 
-/** `GET /weight-service/weight/range/{start}/{end}?includeAll=true` */
+/**
+ * `GET /weight-service/weight/range/{start}/{end}?includeAll=true`. A range without weigh-ins
+ * answers 200 with an empty [dailyWeightSummaries]; the summaries come newest first.
+ */
 @Serializable
 data class WeightRange(
     val dailyWeightSummaries: List<DailyWeightSummary>? = null,
-    /** The latest weigh-in before the range's first day (Garmin looks back without a limit). */
+    /**
+     * The latest weigh-in before the range's first day, but only within about 31 days of it
+     * (measured on the live API, #46): null means no weigh-in in those 31 days, never "no weigh-ins
+     * at all". Older ones are found by [io.github.saltboard.data.repository.WeighInSearch]. A
+     * placeholder with null fields is no weigh-in
+     * ([io.github.saltboard.data.repository.LatestWeighIn.isReal]).
+     */
     val previousDateWeight: WeightEntry? = null,
     /** The first weigh-in after the range's last day, if any. */
     val nextDateWeight: WeightEntry? = null,
@@ -111,9 +120,10 @@ data class WeightRange(
 }
 
 /**
- * Weigh-ins of a range, oldest first, and [previous], the latest weigh-in before the range (from
- * Garmin's `previousDateWeight` or an earlier weigh-in of the same request bucket), so "vs ‹date›"
- * needs no extra call.
+ * Weigh-ins of a range, oldest first, and [previous], the latest real weigh-in before the range
+ * (an earlier weigh-in of the same request bucket, else Garmin's `previousDateWeight`), so "vs
+ * ‹date›" needs no extra call. Null when there is none in the bucket or the ~31 days Garmin looks
+ * back; an older one needs [io.github.saltboard.data.repository.WeighInSearch].
  */
 data class WeightHistory(val entries: List<WeightEntry>, val previous: WeightEntry?)
 

@@ -10,6 +10,7 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
@@ -20,7 +21,8 @@ import kotlinx.coroutines.coroutineScope
  * Raw inputs of the Snapshot tab (docs/ux-snapshot-tab.md §1.5), oldest first. The lists
  * cover [loadedFrom] to today: the first paint loads the window's recent + baseline days, the
  * back-fill adds older chunks for the 12-point charts. A part that failed is empty and its error is
- * in [errors].
+ * in [errors]. The Weight card loads on its own ([SnapshotRepository.weight]): [weight] is null
+ * until it answers, and keeps its failure, so "couldn't load" is never shown as "no weigh-ins".
  */
 data class SnapshotData(
     val loadedFrom: LocalDate,
@@ -28,7 +30,10 @@ data class SnapshotData(
     val hrv: List<HrvSummary> = emptyList(),
     val maxMet: List<MaxMetDay> = emptyList(),
     val days: List<DailySummaryV2> = emptyList(),
-    val weight: WeightHistory = WeightHistory(emptyList(), null),
+    /** The Weight card's own load; null while it runs. */
+    val weight: SnapshotWeight? = null,
+    /** Weigh-ins of the back-filled chunks, for the Weight chart only. */
+    val weightChart: List<WeightEntry> = emptyList(),
     /** Garmin's fitness age today and on the window's start day (28 or 90 days ago). */
     val fitnessNow: FitnessAge? = null,
     val fitnessStart: FitnessAge? = null,
@@ -41,12 +46,7 @@ data class SnapshotData(
         hrv = mergeByDate(hrv, older.hrv) { it.calendarDate },
         maxMet = mergeByDate(maxMet, older.maxMet) { (it.generic ?: it.cycling)?.calendarDate },
         days = mergeByDate(days, older.days) { it.calendarDate },
-        weight = WeightHistory(
-            (weight.entries + older.weight.entries)
-                .distinctBy { it.date to it.weight }
-                .sortedBy { it.date ?: 0L },
-            weight.previous,
-        ),
+        weightChart = (weightChart + older.weightChart).distinctBy { it.date to it.weight },
         errors = errors + older.errors,
     )
 
@@ -59,9 +59,19 @@ data class SnapshotData(
     val rateLimited: Boolean get() = errors.any { it is GarminException.RateLimited }
 }
 
+/**
+ * The Snapshot Weight card's data ([SnapshotRepository.weight]): the weigh-ins of the first-paint
+ * days with the one before them, and [older], the backwards search's answer when those have no
+ * weigh-in (null when it was not needed).
+ */
+data class SnapshotWeight(val history: Part<WeightHistory>, val older: WeighInLookup? = null)
+
 /** Which days the Snapshot tab asks for (pure; shared by the loader, prefetch and the tests). */
 object SnapshotRequests {
-    /** First paint: recent + baseline days ending today (sleep, VO2max, resting HR, weight). */
+    /**
+     * First paint: recent + baseline days ending today (sleep, VO2max, resting HR; the Weight
+     * card's own load reads the same days).
+     */
     fun firstPaint(window: SnapshotWindow, today: LocalDate): DateRange = window.span(today)
 
     /**
@@ -70,6 +80,13 @@ object SnapshotRequests {
      */
     fun firstPaintHrv(window: SnapshotWindow, today: LocalDate): DateRange =
         DateRange(window.recent(today).start.minusDays(HRV_SINCE_LOOKBACK_DAYS), today)
+
+    /**
+     * The last day the Weight card's backwards search covers ([WeighInSearch.endBefore]): the
+     * first paint's weight reads its days, their first 28-day bucket and ~31 days before it.
+     */
+    fun weighInSearchEnd(window: SnapshotWindow, today: LocalDate): LocalDate =
+        WeighInSearch.endBefore(firstPaint(window, today).start)
 
     /** The two fitness-age days (one call each): today and the window's start day. */
     fun fitnessDays(window: SnapshotWindow, today: LocalDate): List<LocalDate> =
@@ -107,6 +124,34 @@ class SnapshotRepository(
     private val repository: GarminRepository,
     private val today: () -> LocalDate = { LocalDate.now() },
 ) {
+    /**
+     * The first-paint set of [window] answered only from the cache, stale entries included, or null
+     * when any part is not cached: the tab shows it at once while [firstPaint] refreshes behind it.
+     */
+    suspend fun cachedFirstPaint(window: SnapshotWindow): SnapshotData? =
+        repository.cachedOnly { firstPaint(window) }
+
+    /**
+     * The Weight card of [window], loaded on its own so a backwards search never holds up the other
+     * cards: the first-paint days' weigh-ins and the one before them, and only when those have no
+     * real weigh-in the [WeighInSearch] further back (stops at the first hit or failure).
+     */
+    suspend fun weight(window: SnapshotWindow, refresh: Boolean = false): SnapshotWeight {
+        val day = today()
+        val span = SnapshotRequests.firstPaint(window, day)
+        val history = loadPart { repository.weightHistory(span, refresh) }
+        val loaded = history.valueOrNull ?: return SnapshotWeight(history)
+        if (LatestWeighIn.of(loaded, day) != null) return SnapshotWeight(history)
+        val end = SnapshotRequests.weighInSearchEnd(window, day)
+        // Settled blocks: never refetched, also on a pull-to-refresh (latestUpTo).
+        val coverFrom = WeighInSearch.lookBackStart(day)
+        return SnapshotWeight(history, WeighInSearch(repository).latestUpTo(end, coverFrom))
+    }
+
+    /** [weight] answered only from the cache (stale included); null when a call is not cached. */
+    suspend fun cachedWeight(window: SnapshotWindow): SnapshotWeight? =
+        repository.cachedOnly { weight(window) }
+
     /** The first-paint set of [window] (§D.6.5): what [firstPaint] costs is what prefetch warms. */
     suspend fun firstPaint(window: SnapshotWindow, refresh: Boolean = false): SnapshotData =
         coroutineScope {
@@ -118,10 +163,9 @@ class SnapshotRepository(
             val hrv = async { loadPart { repository.hrvSummaries(hrvRange, refresh) } }
             val maxMet = async { loadPart { repository.maxMetrics(span, refresh) } }
             val days = async { loadPart { repository.dailySummaries(span, refresh) } }
-            val weight = async { loadPart { repository.weightHistory(span, refresh) } }
             val fitnessNow = async { loadPart { repository.fitnessAge(nowDay, refresh) } }
             val fitnessStart = async { loadPart { repository.fitnessAge(startDay, refresh) } }
-            val parts = listOf(sleep, hrv, maxMet, days, weight, fitnessNow, fitnessStart)
+            val parts = listOf(sleep, hrv, maxMet, days, fitnessNow, fitnessStart)
                 .map { it.await() }
             SnapshotData(
                 loadedFrom = span.start,
@@ -129,7 +173,6 @@ class SnapshotRepository(
                 hrv = hrv.await().valueOrNull.orEmpty(),
                 maxMet = maxMet.await().valueOrNull.orEmpty(),
                 days = days.await().valueOrNull.orEmpty(),
-                weight = weight.await().valueOrNull ?: WeightHistory(emptyList(), null),
                 fitnessNow = fitnessNow.await().valueOrNull,
                 fitnessStart = fitnessStart.await().valueOrNull,
                 errors = parts.mapNotNull { it.errorOrNull },
@@ -137,10 +180,11 @@ class SnapshotRepository(
         }
 
     /**
-     * One back-fill [chunk]: the chart sources, one request at a time. Stops at the first 429 (the
-     * remaining parts are skipped); the caller stops the back-fill on [SnapshotData.rateLimited].
+     * One back-fill [chunk]: the chart sources, one request at a time, the weigh-ins only
+     * [withWeight] ("Show weight" on). Stops at the first 429 (the remaining parts are skipped);
+     * the caller stops the back-fill on [SnapshotData.rateLimited].
      */
-    suspend fun backfillChunk(chunk: DateRange): SnapshotData {
+    suspend fun backfillChunk(chunk: DateRange, withWeight: Boolean = true): SnapshotData {
         val errors = mutableListOf<GarminException>()
 
         suspend fun <T> part(empty: T, block: suspend () -> T): T {
@@ -155,31 +199,34 @@ class SnapshotRepository(
         val hrv = part(emptyList()) { repository.hrvSummaries(chunk) }
         val maxMet = part(emptyList()) { repository.maxMetrics(chunk) }
         val days = part(emptyList()) { repository.dailySummaries(chunk) }
-        val weight = part(WeightHistory(emptyList(), null)) { repository.weightHistory(chunk) }
+        val none = WeightHistory(emptyList(), null)
+        val weight = if (withWeight) part(none) { repository.weightHistory(chunk) } else none
         return SnapshotData(
             loadedFrom = chunk.start,
             sleep = sleep,
             hrv = hrv,
             maxMet = maxMet,
             days = days,
-            weight = weight,
+            weightChart = weight.entries,
             errors = errors,
         )
     }
 
     /**
      * Back-fills the charts of [window] after [data], newest chunk first, calling [onChunk] with
-     * the merged data after each one. Stops on a 429. Nothing when [constrained] (§D.6.5).
+     * the merged data after each one. Stops on a 429. Nothing when [constrained] (§D.6.5). The
+     * weigh-ins only [withWeight] ("Show weight" on: a hidden card costs no request).
      */
     suspend fun backfill(
         window: SnapshotWindow,
         data: SnapshotData,
         constrained: Boolean,
+        withWeight: Boolean = true,
         onChunk: suspend (SnapshotData) -> Unit,
     ): SnapshotData {
         var merged = data
         for (chunk in SnapshotRequests.backfill(window, today(), constrained)) {
-            val older = backfillChunk(chunk)
+            val older = backfillChunk(chunk, withWeight)
             merged = merged.plusOlder(older)
             onChunk(merged)
             if (older.rateLimited) break

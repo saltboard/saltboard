@@ -160,7 +160,6 @@
     <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
     <ID>ReturnCount:TrackMap.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
-    <ID>SpreadOperator:MetricDetailScreen.kt$( stringResource(metric.titleRes()), value?.let { formatValue(metric, it) + (unitOf(metric)?.let { u -&gt; " $u" } ?: "") } ?: gap ?: stringResource(R.string.metric_no_data_day), *weightLines.toTypedArray(), qualifier, )</ID>
     <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $ms", *lines.map { it.text }.toTypedArray(), )</ID>
     <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $unit", *lines.map { it.text }.toTypedArray(), )</ID>
     <ID>SpreadOperator:SnapshotCards.kt$( title, hero, *lines.map { it.text }.toTypedArray(), )</ID>

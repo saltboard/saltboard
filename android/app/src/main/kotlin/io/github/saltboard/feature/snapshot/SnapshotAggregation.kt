@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.BodyCompositionMath
+import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
@@ -12,8 +13,12 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.SnapshotData
+import io.github.saltboard.data.repository.SnapshotWeight
+import io.github.saltboard.data.repository.WeighInLookup
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -50,9 +55,6 @@ object SnapshotAggregation {
 
     /** A VO2max estimate older than this is "No new estimate since". */
     const val VO2_STALE_DAYS = 60L
-
-    /** The weigh-in hint shows when the latest weigh-in is older than this (or there is none). */
-    const val WEIGHT_HINT_DAYS = 30L
 
     /** Days of weigh-ins the composition line compares, whatever the window (§E.3). */
     const val COMPOSITION_DAYS = 90
@@ -95,7 +97,7 @@ object SnapshotAggregation {
             fitness = fitness,
             sleep = sleep(window, data.sleep, today),
             recovery = RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null },
-            weight = if (showWeight) weight(window, data.weight, today) else null,
+            weight = if (showWeight) weight(window, data.weight, today, data.weightChart) else null,
             hotSeason = hotSeason(window, today),
             chartSpan = chartSpan,
         )
@@ -457,24 +459,54 @@ object SnapshotAggregation {
     // ---------------------------------------------------------------- 4 weight
 
     /**
-     * Weight card (§D.6.2 4): the latest weigh-in of any age, window means when both windows have
-     * ≥ 3 weigh-ins, else the previous weigh-in; the fat-mass / muscle change of the last 90 days
-     * when [BodyCompositionMath.change] allows it (§E.3, overrides §D's "never a body-fat
-     * direction"). Never a colour.
+     * Weight card (§D.6.2 4) from its own load [card] (null while it runs:
+     * [WeightState.Loading]) and the back-filled [chart] weigh-ins. Without a weigh-in in the
+     * loaded days or the ~31 days before them, the backwards search's answer decides. A failure is
+     * [WeightState.Failed] (`—`, "Couldn't load weigh-ins"), never "no weigh-ins".
+     */
+    fun weight(
+        window: SnapshotWindow,
+        card: SnapshotWeight?,
+        today: LocalDate,
+        chart: List<WeightEntry> = emptyList(),
+    ): WeightCard {
+        val load = card ?: return emptyCard(WeightState.Loading)
+        val loaded = load.history.valueOrNull?.let { it.copy(entries = it.entries + chart) }
+            ?: return emptyCard(WeightState.Failed)
+        if (LatestWeighIn.of(loaded, today) != null) return weight(window, loaded, today)
+        return when (val older = load.older) {
+            is WeighInLookup.Found -> weight(window, loaded.copy(previous = older.weighIn), today)
+            WeighInLookup.None -> emptyCard(WeightState.None)
+            is WeighInLookup.Failed -> emptyCard(WeightState.Failed)
+            null -> emptyCard(WeightState.Loading)
+        }
+    }
+
+    private fun emptyCard(state: WeightState) =
+        WeightCard(latest = null, bodyFatPercent = null, state = state, points = emptyList())
+
+    /**
+     * Weight card (§D.6.2 4) of a [history] that holds the latest weigh-in ([LatestWeighIn];
+     * without one the card is still [WeightState.Loading], the search decides); out of date
+     * ([WeighInAge]) it has no direction and no composition line; otherwise window means when both
+     * windows have ≥ 3 weigh-ins, else the previous weigh-in, and the fat-mass / muscle change of
+     * the last 90 days when [BodyCompositionMath.change] allows it (§E.3, overrides §D's "never a
+     * body-fat direction"). Never a colour.
      */
     fun weight(window: SnapshotWindow, history: WeightHistory, today: LocalDate): WeightCard {
         val all = (history.entries + listOfNotNull(history.previous))
-            .filter { (it.weightKg ?: 0.0) > 0.0 && it.localDate != null }
+            .filter { LatestWeighIn.isReal(it) && !it.localDate!!.isAfter(today) }
             .distinctBy { it.date to it.weight }
-            .sortedBy { it.date ?: 0L }
+            .sortedWith(LatestWeighIn.ORDER)
         val weighIns = all.map { WeighIn(it.localDate!!, it.weightKg!!) }
-        val latest = weighIns.lastOrNull()
+        val latestEntry = LatestWeighIn.of(history, today) ?: return emptyCard(WeightState.Loading)
+        val latest = WeighIn(latestEntry.localDate!!, latestEntry.weightKg!!)
         val recentRange = window.recent(today)
         val baselineRange = window.baseline(today)
         val recent = weighIns.filter { it.date in recentRange }.map { it.kg }
         val baseline = weighIns.filter { it.date in baselineRange }.map { it.kg }
         val state = when {
-            latest == null -> WeightState.None
+            WeighInAge.isOutOfDate(latest.date, today) -> WeightState.OutOfDate
 
             recent.size >= WEIGHT_MIN_WEIGH_INS && baseline.size >= WEIGHT_MIN_WEIGH_INS -> {
                 val delta = recent.average() - baseline.average()
@@ -486,16 +518,19 @@ object SnapshotAggregation {
         val chartStart = window.chartStart(today)
         return WeightCard(
             latest = latest,
-            bodyFatPercent = all.lastOrNull()?.bodyFat?.takeIf { it > 0.0 },
+            bodyFatPercent = latestEntry.bodyFat?.takeIf { it > 0.0 },
             state = state,
-            hint = latest == null || latest.date.isBefore(today.minusDays(WEIGHT_HINT_DAYS)),
             points = weighIns.filter { !it.date.isBefore(chartStart) }
                 .map { ChartPoint(it.date, it.kg) },
-            composition = BodyCompositionMath.changeOver(
-                BodyCompositionMath.readings(all),
-                today,
-                COMPOSITION_DAYS,
-            ),
+            composition = if (state == WeightState.OutOfDate) {
+                null
+            } else {
+                BodyCompositionMath.changeOver(
+                    BodyCompositionMath.readings(all),
+                    today,
+                    COMPOSITION_DAYS,
+                )
+            },
         )
     }
 

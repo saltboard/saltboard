@@ -151,6 +151,9 @@ fun SnapshotScreen(
                     val model = state.model
                     if (model == null || state.isLoading) {
                         item(key = "skeletons") { SkeletonCards() }
+                        if (state.showWeight) {
+                            item(key = "weight-skeleton") { WeightCardSkeleton() }
+                        }
                     } else {
                         item(key = "fitness") { SnapshotFitnessCard(model, today, open) }
                         item(key = "sleep") { SnapshotSleepCard(model, today, open) }

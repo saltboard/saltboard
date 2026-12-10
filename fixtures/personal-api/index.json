@@ -94,6 +94,13 @@
    },
    "status": 200
   },
+  "weight_range_empty": {
+   "path": "/weight-service/weight/range/2029-04-01/2029-04-28",
+   "params": {
+    "includeAll": "true"
+   },
+   "status": 200
+  },
   "weight_all_year": {
    "path": "/weight-service/weight/all/2030-03-13/2031-03-11",
    "params": {},

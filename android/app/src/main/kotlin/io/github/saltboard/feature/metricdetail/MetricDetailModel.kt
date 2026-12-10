@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.CompositionReading
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
@@ -17,6 +18,8 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -29,6 +32,19 @@ import java.util.Locale
  * metric configuration, ranges, aligned fetch chunks, the history series (1Y = weekly means), min/avg/max,
  * the 28-day baseline and the hero change.
  */
+
+/**
+ * The Weight hero's weigh-in ([MetricDetailMath.heroWeighIn]): its own day, [weight] and [muscle]
+ * in the shown unit (kg or lb), body fat in percent (null when the scale did not measure it), and
+ * whether it is out of date for the selected day ([WeighInAge]: muted, with the history icon).
+ */
+data class HeroWeighIn(
+    val date: LocalDate,
+    val weight: Double,
+    val bodyFatPercent: Double?,
+    val muscle: Double?,
+    val outOfDate: Boolean,
+)
 
 /** Accumulated history of one metric, by calendar date. */
 data class HistoryData(
@@ -323,23 +339,27 @@ object MetricDetailMath {
         values.filterKeys { !it.isAfter(date) }.maxByOrNull { it.key }?.toPair()
 
     /**
-     * The weigh-in the Weight hero shows: the latest on or before [date], with its own day. The
-     * hero labels that day ("Last weigh-in 14 Jan"), never the selected day, so an older weigh-in
-     * never reads as today's.
+     * The weigh-in the Weight hero shows: the latest on or before [date] among the loaded
+     * [weighIns] (with the weigh-in Garmin names before each chunk), picked by [LatestWeighIn] like
+     * the Snapshot card. The hero labels its own day ("Last weigh-in 14 Jan"), never the selected
+     * day, so an older weigh-in never reads as that day's. [factor] converts kg to the shown unit.
      */
-    fun heroWeighIn(history: HistoryData, date: LocalDate): Pair<LocalDate, Double>? =
-        latestOnOrBefore(history.primary, date)
-
-    /** The date of the hero's weigh-in: `14 Jan` in [today]'s year, `14 Jan 2025` otherwise. */
-    fun weighInDateText(
-        weighIn: LocalDate,
-        today: LocalDate,
-        locale: Locale = Format.locale(),
-    ): String = Format.date(
-        weighIn,
-        if (weighIn.year == today.year) DateSkeleton.DAY_MONTH else DateSkeleton.DAY_MONTH_YEAR,
-        locale,
-    )
+    fun heroWeighIn(
+        weighIns: List<WeightEntry>,
+        date: LocalDate,
+        factor: Double = 1.0,
+    ): HeroWeighIn? {
+        val entry = LatestWeighIn.of(weighIns, date) ?: return null
+        val day = entry.localDate!!
+        val reading = BodyCompositionMath.readings(listOf(entry)).firstOrNull()
+        return HeroWeighIn(
+            date = day,
+            weight = entry.weightKg!! * factor,
+            bodyFatPercent = reading?.fatPercent,
+            muscle = reading?.muscleKg?.times(factor),
+            outOfDate = WeighInAge.isOutOfDate(day, date),
+        )
+    }
 
     /** The daily values of [metric] (Weight detail metric switch, ux-snapshot-tab.md §2). */
     fun compositionValues(history: HistoryData, metric: CompositionMetric): Map<LocalDate, Double> =
