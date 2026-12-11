@@ -290,17 +290,7 @@ class MetricDetailViewModel(
         if (quiet) {
             setQuiet(history = true)
         } else {
-            // Weight: the hero's search answers again for the new days.
-            cancelWeighInSearch()
-            _state.update {
-                it.copy(
-                    historyLoading = true,
-                    failedChunks = 0,
-                    error = null,
-                    today = today,
-                    weighInSearch = WeighInSearchState.Idle,
-                )
-            }
+            startHistoryLoad(today)
         }
         historyJob = viewModelScope.launch {
             try {
@@ -388,6 +378,23 @@ class MetricDetailViewModel(
                 is WeighInLookup.Failed ->
                     _state.update { it.copy(weighInSearch = WeighInSearchState.Failed) }
             }
+        }
+    }
+
+    /**
+     * A user history load starts: the loading state over the content, and the Weight hero's search
+     * answers again for the new days.
+     */
+    private fun startHistoryLoad(today: LocalDate) {
+        cancelWeighInSearch()
+        _state.update {
+            it.copy(
+                historyLoading = true,
+                failedChunks = 0,
+                error = null,
+                today = today,
+                weighInSearch = WeighInSearchState.Idle,
+            )
         }
     }
 

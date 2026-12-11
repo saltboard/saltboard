@@ -470,12 +470,11 @@ class DefaultGarminRepositoryTest {
         // 28 days ago the newest Months block was cut a bucket earlier: that key is pruned.
         val earlier = SnapshotRequests.weighInSearchEnd(SnapshotWindow.MONTHS, today.minusDays(28))
         val moved = WeighInSearch.blockUpTo(earlier)
+        val listed = SnapshotRequests.leftoverWeighInBlockKeys(today)
         if (moved.dayCount < WeighInSearch.BLOCK_DAYS) {
             val key = "${DefaultGarminRepository.WEIGHT_BLOCK}/${moved.start}/${moved.endInclusive}"
-            assertTrue(key in SnapshotRequests.leftoverWeighInBlockKeys(today))
-            assertTrue(key in leftovers)
+            assertTrue(key in listed && key in leftovers)
         }
-        val listed = SnapshotRequests.leftoverWeighInBlockKeys(today)
         assertTrue(listed.all { it.startsWith("weight/block/") })
     }
 
