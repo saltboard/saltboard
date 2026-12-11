@@ -148,12 +148,12 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     } else {
         listOf(ageLine(state, latestDate))
     }
-    val description = listOfNotNull(
+    val spoken = listOfNotNull(
         stringResource(metric.titleRes()),
         "$number ${unitSpoken(metric) ?: unit}",
         changeText,
-        *lines.map { it.spoken }.toTypedArray(),
-    ).joinToString(", ")
+    ) + lines.map { it.spoken }
+    val description = spoken.joinToString(", ")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(
             modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {

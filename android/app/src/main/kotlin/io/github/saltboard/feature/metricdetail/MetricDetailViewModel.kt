@@ -269,8 +269,7 @@ class MetricDetailViewModel(
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
-            searchOlderWeighIn(searchEnd, refresh)
-            searchOlderVo2Change(loadedFrom)
+            searchOlder(searchEnd, loadedFrom, refresh)
             return
         }
         if (quiet) {
@@ -306,14 +305,17 @@ class MetricDetailViewModel(
                 }
                 _state.update { finished(it, quiet, failed, lastError) }
                 // After the history is shown: only the hero waits for the search.
-                if (failed == 0) {
-                    searchOlderWeighIn(searchEnd, refresh)
-                    searchOlderVo2Change(loadedFrom)
-                }
+                if (failed == 0) searchOlder(searchEnd, loadedFrom, refresh)
             } finally {
                 if (quiet) setQuiet(history = false)
             }
         }
+    }
+
+    /** The hero's backwards search: Weight from [searchEnd], VO2max before [loadedFrom]. */
+    private fun searchOlder(searchEnd: LocalDate?, loadedFrom: LocalDate?, refresh: Boolean) {
+        searchOlderWeighIn(searchEnd, refresh)
+        searchOlderVo2Change(loadedFrom)
     }
 
     /**
