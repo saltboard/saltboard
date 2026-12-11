@@ -21,6 +21,7 @@ import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
 import io.github.saltboard.core.ui.chart.TrendRangeBarChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -75,7 +76,17 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             rhr.changeVsBaseline,
             pending = rhr.baselinePending,
         ) { signedInt(it, " $bpm") }
-        if (band != null) BandLegend(R.string.metric_legend_usual_band)
+        // The legend keeps its place while the baseline loads, so the card does not grow.
+        if (summary.restingHrBandFits) {
+            if (band != null) {
+                BandLegend(R.string.metric_legend_usual_band)
+            } else {
+                SkeletonText(
+                    stringResource(R.string.metric_legend_usual_band),
+                    MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
     }
 }
 
@@ -174,6 +185,14 @@ private fun withUsualRange(
         "${Format.integer(it.endInclusive)} $unit",
     )
 } ?: description
+
+/**
+ * The resting HR card can draw its usual band: the 28 days before the period give a valid
+ * baseline, or are still loading. The card and its skeleton keep the band legend's place by this
+ * one rule, so neither grows nor shrinks when the baseline arrives.
+ */
+internal val TrendsSummary.restingHrBandFits: Boolean
+    get() = restingHr.baseline != null || TrendsInput.Baseline in pending
 
 /** The band of the latest day that has both bounds (Garmin's HRV balanced range), or null. */
 internal fun latestBand(

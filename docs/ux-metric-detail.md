@@ -33,12 +33,14 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
   | Resting HR | all | 28-day usual ± 3 bpm; needs ≥ 14 of 28 valid days, otherwise the note "Building your baseline" |
   | HRV | all | Garmin's balanced range of the latest night on or before the selected date |
   | Sleep | 90D, 1Y | 28-day usual ± 20 min (`health.md` §2.1), behind the duration bars; needs ≥ 14 of 28 nights |
-  | VO2max | 90D, 1Y | mean of the estimates in the shown range ± 1; needs ≥ 2 estimates (`ux-fitness-metrics.md` §3) |
+  | VO2max | 90D, 1Y | mean of the estimates in the shown range ± 1; needs ≥ 2 estimates (`ux-fitness-metrics.md` §3). On 1Y this is the 12-month mean; on 90D a 12-month mean would need requests the range does not make, so the band is the range's own average and the legend says so ("average of this range") |
 
   No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges that the Snapshot
   tab's weeks and months open; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a 30-day VO2max
   mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the period
-  ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card.
+  ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
+  skeleton keep the band legend's place whenever the baseline is valid or still loading (`restingHrBandFits`), so
+  the card does not grow when the baseline arrives.
 
 ## Range selector placement
 

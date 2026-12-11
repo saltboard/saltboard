@@ -104,7 +104,9 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   The Y axis is tight (floor(min) − 0.5 … ceil(max) + 0.5, 3 labels): a level chart, not a quantity, so it does not need
   to start at 0. No population categories (health.md §3). On 90D and 1Y the person's own **usual band**: the mean of
   the estimates in the range ± 1 (≥ 2 estimates), drawn as the baseline band (`ux-metric-detail.md` "Usual band"),
-  with the legend "The shaded band is your usual VO2max (average of this range ± 1)."
+  with the legend "The shaded band is your usual VO2max (average of this range ± 1)." On 1Y that is the 12-month
+  mean. On 90D a 12-month mean would need requests the range does not make, so the band is the range's own average,
+  as the legend says.
 - **Cycling:** when any `cycling` value exists in the range, a `SingleChoiceSegmentedButtonRow`-style connected toggle
   `Running | Cycling` appears above the chart inside the card (hidden when there is no cycling value).
 - **Scrubbing:** the tooltip reads `Wed 26 Nov · 42.3 (running)`. Scrubbing snaps to estimate days only.
