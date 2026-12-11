@@ -342,7 +342,6 @@ internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Mo
 /** The change of the placeholder's invisible sample line ("+10% · Higher than last week"). */
 private const val SAMPLE_PERCENT = 10.0
 
-
 // ---------------------------------------------------------------- layout pieces
 
 /**

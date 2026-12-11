@@ -63,8 +63,9 @@ fun SkeletonLine(color: Color, style: TextStyle, width: Dp, modifier: Modifier =
 
 /**
  * A chart while its data loads: a `surfaceContainerHighest` block of the chart's [height], no text
- * (docs/ux-empty-states.md section 2). Metric detail's History and Day cards and Activity detail's
- * chart placeholders use it, so a loading chart has the size of the real one.
+ * (docs/ux-empty-states.md section 2). Metric detail's History and Day cards, Activity detail's
+ * chart placeholders and the Week/Month card skeletons use it, so a loading chart has the size of
+ * the real one.
  */
 @Composable
 fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartOnDetail) {
