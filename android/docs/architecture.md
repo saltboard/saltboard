@@ -519,9 +519,9 @@ Week/Month), because mobile data costs the user money.
    prefetch is fetching waits for that response. Queue items are unique by cache key.
 5. **Respects 429.** Prefetch requests and quiet reads never retry: a 429, or a shared cooldown that is already
    running, fails them at once (a 429 starts the cooldown), and a quiet read's search stops there. Any HTTP 429
-   (foreground, quiet or prefetch) or an active shared cooldown stops all prefetch until the cooldown ends; the queue is dropped and nothing restarts by itself:
-   the next focus after the cooldown plans again. With no budget (rule 6) this is the only throttle. Network
-   errors drop the item, no retry.
+   (foreground, quiet or prefetch) or an active shared cooldown stops all prefetch until the cooldown ends; the
+   queue is dropped and nothing restarts by itself: the next focus after the cooldown plans again. With no
+   budget (rule 6) this is the only throttle. Network errors drop the item, no retry.
    401 goes through the normal re-exchange once; `requiresLogin` stops prefetch. A 404 (Garmin has nothing for
    that part, e.g. no fitness age for a date) is a final answer: the item goes on and is reported done.
 6. **No fixed budget by default; optional budgets per kind.** The app runs without a request cap (§10.1: a
@@ -544,7 +544,8 @@ Week/Month), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero keeps what it has). It reuses the same parsing, so the pager shows the cached snapshot immediately.
+   failure shows (the VO2max hero keeps what it has). Prefetch reuses the same parsing, so the pager shows the
+   cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
