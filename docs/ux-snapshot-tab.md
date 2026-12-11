@@ -32,7 +32,7 @@ final). A day with no value is left out (missing ≠ zero).
 - **Tiles and cards** use one "trend tile" anatomy: `MetricGlyph` + title + chevron; hero `headlineMedium` with
   `metricNumber`; up to two `labelMedium` lines (*since when*, *direction*); a 40 dp sparkline with the **baseline
   band** (baseline mean ± threshold, `surfaceContainerHighest` fill) behind an `onSurfaceVariant` line and one
-  4 dp `primary` dot on the latest point; caption `labelSmall` ("12 months" / "12 weeks"). Half tiles go full width
+  4 dp `primary` dot on the latest point (the shared baseline band, `android/docs/design.md` §5); caption `labelSmall` ("12 months" / "12 weeks"). Half tiles go full width
   at font scale ≥ 1.5 or when the partner tile is hidden. Tap opens the metric detail at 1Y (Months) or 90D (Weeks).
   M3E shapes and `MaterialTheme.motionScheme`; experimental APIs only via `SaltboardExpressive.kt`.
 

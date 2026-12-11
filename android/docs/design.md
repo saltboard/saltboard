@@ -353,7 +353,13 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 - **Color:** data uses the fixed series colors of section 2.1, never dynamic roles: the default is `seriesSteps`, and non-current
   bars use it at 40% alpha. **Today's or the selected bar is full `seriesSteps`**,
   with a 4 dp dot under its label. The goal line is dashed (4/4), 1 dp, `onSurfaceVariant`, labeled "Goal". Sleep stages
-  use tones of `seriesSteps` (deep 30, REM 50, light 70), with awake in `tertiary`. HRV baseline is a band of `secondaryContainer` at 60%.
+  use tones of `seriesSteps` (deep 30, REM 50, light 70), with awake in `tertiary`.
+- **Baseline band** (the person's usual range; `core/ui/chart/BaselineBand.kt`, one look for every chart): a
+  `surfaceContainerHighest` band across the plot behind an `onSurfaceVariant` line (it replaces the series colour)
+  and a `primary` dot on the latest point; on bars only the band, behind them. The band is a surface step (1.2:1
+  on the card in light, 1.5:1 in dark), never the only cue: a legend under the chart names it and the chart's
+  TalkBack description ends with "Usual range ‹low› to ‹high›." (`describeUsualRange`). The line on the band is
+  7.2:1 (light) and 6.4:1 (dark). Which charts draw it: `docs/ux-metric-detail.md` "Usual band".
   Activity charts use the activity color.
 - **Line:** 2 dp stroke, round joins, no points, area fill gradient from 20% to 0% only for HR.
 - **Bars:** 60% of slot width with 4 dp top corner radius.

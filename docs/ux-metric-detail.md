@@ -24,7 +24,21 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
   with a placeholder or the empty text while a range loads or has no data), default 30D. 1Y plots weekly means. The selected date is full `primary`, and other bars are `primary` at 40%.
 - **Range selector placement** (see below): one History card holds everything the range
   controls.
-- **Baseline band:** `secondaryContainer` at 60%. It needs ≥ 14 of 28 valid days; otherwise show the note "Building your baseline".
+- **Usual band:** the History chart draws the person's usual range as the baseline band (`android/docs/design.md`
+  §5; rules in `UsualBand`, `MetricDetailMath.usualBand`), with a legend under the chart and "Usual range ‹low› to
+  ‹high›." at the end of its TalkBack description:
+
+  | Metric | Ranges | Band |
+  |---|---|---|
+  | Resting HR | all | 28-day usual ± 3 bpm; needs ≥ 14 of 28 valid days, otherwise the note "Building your baseline" |
+  | HRV | all | Garmin's balanced range of the latest night on or before the selected date |
+  | Sleep | 90D, 1Y | 28-day usual ± 20 min (`health.md` §2.1), behind the duration bars; needs ≥ 14 of 28 nights |
+  | VO2max | 90D, 1Y | mean of the estimates in the shown range ± 1; needs ≥ 2 estimates (`ux-fitness-metrics.md` §3) |
+
+  No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges that the Snapshot
+  tab's weeks and months open; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a 30-day VO2max
+  mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the period
+  ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card.
 
 ## Range selector placement
 
@@ -60,13 +74,13 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 
 | Metric | Day chart | History | Band / reference line |
 |---|---|---|---|
-| Heart rate | line, 720 pts, area fill | resting HR line | 28-day mean ± 3 bpm |
-| Resting HR | (same screen as Heart rate) | line | 28-day mean ± 3 bpm |
-| HRV | line of ~77 overnight readings | nightly line + `weeklyAvg` dashed | Garmin balanced band |
+| Heart rate | line, 720 pts, area fill | resting HR line | usual band: 28-day mean ± 3 bpm |
+| Resting HR | (same screen as Heart rate) | line | usual band: 28-day mean ± 3 bpm |
+| HRV | line of ~77 overnight readings | nightly line + `weeklyAvg` dashed | usual band: Garmin's balanced range |
 | Body Battery | stepped line through ~6 points, **with 4 dp points**; event list below ("Sleep +42") | low–high range bars | — |
 | Stress | stacked bar: rest/low/medium/high durations | daily avg bars | — |
 | SpO2 | 24 hourly bars | avg line, lowest dotted | — (never red) |
-| Sleep | stage bar (primary tones, awake `tertiary`) + bedtime–wake; below it the Garmin Sleep Coach card (`ux-sleep-coach.md`) | duration bars; score line | dashed "7 h" + "Garmin sleep need" (Garmin's `sleepNeed`); close labels never overlap |
+| Sleep | stage bar (primary tones, awake `tertiary`) + bedtime–wake; below it the Garmin Sleep Coach card (`ux-sleep-coach.md`) | duration bars; score line | dashed "7 h" + "Garmin sleep need" (Garmin's `sleepNeed`); close labels never overlap; usual band on 90D/1Y |
 | Steps | — | bars | dashed goal 10,000 |
 | Intensity min | — | bars (1Y: weekly) | "150 / week" in 1Y |
 | Active kcal, distance | — | bars | — |
