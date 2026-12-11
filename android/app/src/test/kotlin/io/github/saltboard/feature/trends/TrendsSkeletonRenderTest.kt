@@ -118,11 +118,10 @@ class TrendsSkeletonRenderTest {
             }
         }
         val legend = compose.activity.getString(R.string.trends_hrv_band_legend)
+        // The merged tree is what TalkBack reads: cleared semantics leave no node there (the
+        // unmerged test tree still lists the cleared children).
         for (text in listOf(HIGHER, legend)) {
-            for (unmerged in listOf(true, false)) {
-                compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = unmerged)
-                    .assertCountEquals(0)
-            }
+            compose.onAllNodes(hasText(text, substring = true)).assertCountEquals(0)
         }
     }
 
