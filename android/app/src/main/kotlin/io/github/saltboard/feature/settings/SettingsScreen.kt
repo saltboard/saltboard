@@ -53,6 +53,7 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.UnitSystemToggle
@@ -81,13 +82,18 @@ private val SETTINGS_FOOTER_HEIGHT = 130.dp
 private const val RELEASES_URL = "https://github.com/saltboard/saltboard/releases"
 
 /**
- * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (translations
- * only), appearance, updates, legal, about, log out.
+ * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
+ * language; the AI note and the report link for translations only), appearance, updates, legal,
+ * about, log out. [onOpenLanguage] opens the language picker.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onOpenLanguage: () -> Unit,
+) {
     val viewModel =
         saltboardViewModel {
             SettingsViewModel(it.preferences, it.session, it.repository, it.updates)
@@ -191,25 +197,31 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
                     ) { Text(stringResource(R.string.settings_clock_format_item)) }
                 }
 
-                // Only when the strings are a translation (docs/ux-i18n.md 1): the AI note and the
-                // link to report a mistake, which names only the shipped language and the version.
+                // The app language (docs/ux-i18n.md 1.1); only when the strings are a translation
+                // (1): the AI note and the link to report a mistake, which names only the shipped
+                // language and the version.
+                val language = LocalAppContainer.current.appLanguage
                 val translationTag = remember { AppLocale.translationTag() }
-                if (translationTag != null) {
-                    SectionTitle(stringResource(R.string.settings_section_language))
-                    TranslationGroup(
-                        machineMade = booleanResource(R.bool.translation_machine_made),
-                        onReport = {
+                SectionTitle(stringResource(R.string.settings_section_language))
+                LanguageGroup(
+                    current = currentLanguageLabel(language),
+                    canChoose = language.canChoose,
+                    translated = translationTag != null,
+                    machineMade = booleanResource(R.bool.translation_machine_made),
+                    onOpenLanguage = onOpenLanguage,
+                    onReport = {
+                        translationTag?.let { tag ->
                             openInBrowser(
                                 context,
                                 AboutLinks.translationMistakeUrl(
-                                    translationTag,
+                                    tag,
                                     BuildConfig.VERSION_NAME,
                                     BuildConfig.VERSION_CODE,
                                 ),
                             )
-                        },
-                    )
-                }
+                        }
+                    },
+                )
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))
                 val appearanceItems = if (surfArt) 5 else 4

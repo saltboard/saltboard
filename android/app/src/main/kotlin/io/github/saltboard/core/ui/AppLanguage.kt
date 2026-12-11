@@ -41,6 +41,13 @@ interface AppLanguage {
     fun systemLocales(): List<Locale>
 }
 
+/**
+ * The shipped tag of the chosen language ([AppLocale.shippedTag]), or null for Automatic and for
+ * a language the app no longer ships (a stale choice counts as Automatic).
+ */
+fun AppLanguage.chosenTag(): String? =
+    choice()?.let { AppLocale.shippedTag(Locale.forLanguageTag(it)) }
+
 /** The phone's region (ISO 3166 country code) from its first system locale, or null without one. */
 fun AppLanguage.systemRegion(): String? = systemLocales().firstOrNull()?.country?.ifEmpty { null }
 
@@ -67,11 +74,12 @@ class PlatformAppLanguage(context: Context) : AppLanguage {
     }
 
     override fun systemLocales(): List<Locale> {
-        val list = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val platform = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             localeManager()?.systemLocales
         } else {
             null
-        } ?: Resources.getSystem().configuration.locales
+        }
+        val list = platform ?: Resources.getSystem().configuration.locales
         return (0 until list.size()).mapNotNull { list.get(it) }
     }
 

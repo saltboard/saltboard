@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -179,6 +180,15 @@ fun SaltboardTopAppBar(
             }
         }
     }
+    // A heading, so TalkBack users can jump to the screen's title.
+    val titleText: @Composable () -> Unit = {
+        Text(
+            title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
     val subtitleLine: @Composable () -> Unit = {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -193,7 +203,7 @@ fun SaltboardTopAppBar(
         GlassTopBarContainer {
             if (scrollBehavior != null) {
                 MediumFlexibleTopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = titleText,
                     subtitle = subtitleLine,
                     navigationIcon = navigationIcon,
                     actions = actions,
@@ -202,7 +212,7 @@ fun SaltboardTopAppBar(
                 )
             } else {
                 TopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = titleText,
                     subtitle = subtitleLine,
                     navigationIcon = navigationIcon,
                     actions = actions,
@@ -214,7 +224,7 @@ fun SaltboardTopAppBar(
     }
     if (scrollBehavior != null) {
         MediumFlexibleTopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = titleText,
             subtitle = subtitleLine,
             navigationIcon = navigationIcon,
             actions = actions,
@@ -222,7 +232,7 @@ fun SaltboardTopAppBar(
         )
     } else {
         TopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = titleText,
             subtitle = subtitleLine,
             navigationIcon = navigationIcon,
             actions = actions,

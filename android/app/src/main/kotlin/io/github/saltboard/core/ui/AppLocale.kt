@@ -107,11 +107,9 @@ object AppLocale {
     private fun withPhoneRegion(language: Locale, system: List<Locale>): Locale {
         val phone = system.firstOrNull() ?: return language
         return runCatching {
-            Locale.Builder().setLocale(phone).setVariant("")
-                .setLanguage(language.language)
-                .setScript(language.script)
-                .setRegion(phone.country.ifEmpty { language.country })
-                .build()
+            val builder = Locale.Builder().setLocale(phone).setVariant("")
+            builder.setLanguage(language.language).setScript(language.script)
+            builder.setRegion(phone.country.ifEmpty { language.country }).build()
         }.getOrDefault(language)
     }
 

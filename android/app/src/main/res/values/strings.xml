@@ -119,13 +119,33 @@
     <string name="hint_open_garmin_connect">Open Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Open Garmin Connect, opens another app</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
-         only while a translation is machine-made and describes this translation itself; write "AI" in
-         the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row show only in translated
+         languages; the note shows only while a translation is machine-made and describes this
+         translation itself; write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">Language</string>
     <string name="settings_translation_note">Translated with AI</string>
     <string name="settings_translation_note_hint">Not yet checked by a native speaker, so some words may be wrong.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Report a translation mistake</string>
     <string name="settings_translation_report_hint">Opens GitHub; needs a free account.</string>
+    <!-- Settings → Language → App language (docs/ux-i18n.md 1.1): the row and the picker's title. -->
+    <string name="settings_app_language">App language</string>
+    <!-- %1$s: the language Automatic gives, in its own language ("English", "Deutsch"). -->
+    <string name="settings_language_automatic">Automatic (%1$s)</string>
+    <string name="settings_language_automatic_hint">Uses your phone\'s language, or English if Saltboard isn\'t available in it.</string>
+    <!-- Android 12: the app cannot choose its own language. %1$d: the Android version (13). -->
+    <string name="settings_language_needs_android">Choosing a language needs Android %1$d or later.</string>
+    <!-- Each language in its own language, for the picker; never translated. -->
+    <string name="language_name_in" translatable="false">Bahasa Indonesia</string>
+    <string name="language_name_de" translatable="false">Deutsch</string>
+    <string name="language_name_en" translatable="false">English</string>
+    <string name="language_name_es" translatable="false">Español</string>
+    <string name="language_name_fr" translatable="false">Français</string>
+    <string name="language_name_pl" translatable="false">Polski</string>
+    <string name="language_name_pt_br" translatable="false">Português (Brasil)</string>
+    <string name="language_name_ru" translatable="false">Русский</string>
+    <string name="language_name_ar" translatable="false">العربية</string>
+    <string name="language_name_ja" translatable="false">日本語</string>
+    <string name="language_name_zh_hans" translatable="false">简体中文</string>
+    <string name="language_name_zh_hant" translatable="false">繁體中文</string>
 </resources>

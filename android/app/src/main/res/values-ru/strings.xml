@@ -107,4 +107,8 @@
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Сообщить об ошибке в переводе</string>
     <string name="settings_translation_report_hint">Открывает GitHub; нужна бесплатная учётная запись.</string>
+    <string name="settings_app_language">Язык приложения</string>
+    <string name="settings_language_automatic">Автоматически (%1$s)</string>
+    <string name="settings_language_automatic_hint">Используется язык телефона или английский, если Saltboard на нём недоступен.</string>
+    <string name="settings_language_needs_android">Для выбора языка нужен Android %1$d или новее.</string>
 </resources>

@@ -259,6 +259,8 @@ class AppContainer(context: Context) {
             },
             LocalDataWiper { clearMapTileCache(appContext) },
             shareOptions,
+            // Last: resetting the language recreates the activity.
+            languageWiper(appLanguage),
         )
     }
 
@@ -266,3 +268,11 @@ class AppContainer(context: Context) {
         SessionManager(credentials, tokenManager, appScope, sessionFence, localDataWipers)
     }
 }
+
+/**
+ * Sets the app language back to Automatic on sign-out (ADR 0014, AGENTS.md "Sign-out wipes
+ * everything"). Not in the signed-out branch of the UI, which also runs on every start without a
+ * key and would undo a language chosen in the system screen before signing in.
+ */
+internal fun languageWiper(language: AppLanguage): LocalDataWiper =
+    LocalDataWiper { language.set(null) }

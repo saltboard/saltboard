@@ -98,4 +98,8 @@
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">翻訳の誤りを報告</string>
     <string name="settings_translation_report_hint">GitHub が開きます。無料のアカウントが必要です。</string>
+    <string name="settings_app_language">アプリの言語</string>
+    <string name="settings_language_automatic">自動（%1$s）</string>
+    <string name="settings_language_automatic_hint">スマートフォンの言語を使います。Saltboard がその言語に対応していない場合は英語になります。</string>
+    <string name="settings_language_needs_android">言語を選ぶには Android %1$d 以降が必要です。</string>
 </resources>

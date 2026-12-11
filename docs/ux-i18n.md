@@ -249,7 +249,7 @@ or a placeholder in a string resource (Android's resource formatting also writes
   choices, and the language Automatic names. **`AppLanguageTest`** (Robolectric, API 31 and 33+): the platform
   per-app language round trip, no picker on Android 12, and the region from the system list.
   **`LanguagePickerTest`** (Robolectric): names, order, radio semantics, locale-tagged names and the Arabic RTL
-  layout.
+  layout. **`LanguageNamesTest`** (JVM): every shipped language has a name and a place in the picker order.
 - **`CjkFormatTest`** (JVM): Chinese script matching, the range fallback, the CJK type scale (text locale,
   strict line breaks, phrase breaks in Japanese), locale digits in the swim pace unit.
 - **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
