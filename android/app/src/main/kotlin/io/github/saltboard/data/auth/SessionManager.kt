@@ -34,6 +34,8 @@ enum class SignOutReason { KeyRejected, }
  * @param fence ends the session on sign-out, so a request, sync or download that started before it
  *   writes nothing afterwards.
  * @param wipers every store that holds the user's data on the device (`AppContainer` lists them).
+ * @param afterKeyRemoved wipes that change the screen (the app language reset recreates the
+ *   activity), run after the key is gone, so the screen that reappears is already Login.
  */
 class SessionManager(
     private val credentials: CredentialStore,
@@ -41,6 +43,7 @@ class SessionManager(
     private val scope: CoroutineScope,
     private val fence: SessionFence,
     private val wipers: List<LocalDataWiper>,
+    private val afterKeyRemoved: List<LocalDataWiper> = emptyList(),
 ) {
     val authState: StateFlow<AuthState> = credentials.hasApiKey
         .map { if (it) AuthState.SignedIn else AuthState.SignedOut }
@@ -76,15 +79,23 @@ class SessionManager(
     suspend fun signOut() = withContext(NonCancellable) {
         fence.end {
             try {
-                for (wiper in wipers) {
-                    try {
-                        wiper.wipe()
-                    } catch (e: Exception) {
-                        // Best effort: one failing store must not keep the others or the key.
-                    }
-                }
+                wipeAll(wipers)
             } finally {
-                tokens.signOut()
+                try {
+                    tokens.signOut()
+                } finally {
+                    wipeAll(afterKeyRemoved)
+                }
+            }
+        }
+    }
+
+    private suspend fun wipeAll(list: List<LocalDataWiper>) {
+        for (wiper in list) {
+            try {
+                wiper.wipe()
+            } catch (e: Exception) {
+                // Best effort: one failing store must not keep the others or the key.
             }
         }
     }

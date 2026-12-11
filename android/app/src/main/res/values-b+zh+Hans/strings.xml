@@ -98,4 +98,8 @@
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">报告翻译错误</string>
     <string name="settings_translation_report_hint">将打开 GitHub，需要免费账号。</string>
+    <string name="settings_app_language">应用语言</string>
+    <string name="settings_language_automatic">自动（%1$s）</string>
+    <string name="settings_language_automatic_hint">使用手机的语言；如果 Saltboard 不支持该语言，则使用英语。</string>
+    <string name="settings_language_needs_android">选择语言需要 Android %1$d 或更高版本。</string>
 </resources>

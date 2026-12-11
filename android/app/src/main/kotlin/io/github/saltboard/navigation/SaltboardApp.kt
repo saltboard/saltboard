@@ -91,6 +91,7 @@ import io.github.saltboard.feature.activities.ActivityFilterPersistence
 import io.github.saltboard.feature.activitydetail.ActivityDetailScreen
 import io.github.saltboard.feature.login.LoginScreen
 import io.github.saltboard.feature.metricdetail.MetricDetailScreen
+import io.github.saltboard.feature.settings.LanguagePickerScreen
 import io.github.saltboard.feature.settings.LicenseTextScreen
 import io.github.saltboard.feature.settings.LicensesScreen
 import io.github.saltboard.feature.settings.SettingsScreen
@@ -570,7 +571,11 @@ private fun SaltboardNavHost(
                     SettingsScreen(
                         onBack = { navController.popBackStack() },
                         onOpenLicenses = { navController.navigate(LicensesRoute) },
+                        onOpenLanguage = { navController.navigate(LanguageRoute) },
                     )
+                }
+                destination<LanguageRoute>(controller) {
+                    LanguagePickerScreen(onBack = { navController.popBackStack() })
                 }
                 destination<LicensesRoute>(controller) {
                     LicensesScreen(

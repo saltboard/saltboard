@@ -410,6 +410,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
   - Each chart has a `contentDescription` summary ("Steps this week, average 8,416, highest Friday 12,030").
     It also has `customActions` "Next day" and "Previous day" that announce each bar's value.
   - Units are spelled out in descriptions ("beats per minute", not "bpm").
+  - Every top app bar title is a heading (`SaltboardTopAppBar`), so heading navigation reaches each screen's title.
 - **Font scale up to 200%:** use no fixed heights on text containers. The totals row wraps into a 2×2 grid when
   `fontScale > 1.3`. The 3-column stats grid becomes 2 columns. Hero numbers are capped at `fontScale` 1.5 with
   `TextAutoSize` and a minimum of `headlineLarge`, so they never truncate.

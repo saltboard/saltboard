@@ -13,7 +13,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
-import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,12 +23,15 @@ private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesData
 /** Non-secret user preferences. Add new settings here (one key + one flow + one setter). */
 class AppPreferences internal constructor(
     private val store: DataStore<Preferences>,
-    /** The phone's region (ISO country code) for the default units; the locale's by default. */
+    /**
+     * The phone's region (ISO country code) for the default units: the system locales' region,
+     * never the process default's, which a per-app language replaces (docs/ux-units.md 2).
+     */
     private val region: () -> String?,
 ) {
     constructor(
         context: Context,
-        region: () -> String? = { Locale.getDefault().country },
+        region: () -> String?,
     ) : this(context.applicationContext.appPrefsDataStore, region)
 
     /**

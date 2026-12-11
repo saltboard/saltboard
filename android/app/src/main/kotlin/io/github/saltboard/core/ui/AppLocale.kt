@@ -9,13 +9,17 @@ import java.util.Locale
 /**
  * The locale numbers, dates and units are formatted in (docs/ux-i18n.md 3.1).
  *
- * Android shows the strings of the first language in the phone's (or the per-app) language list
- * that the app ships, and English when none matches. Dates and numbers must use that same
+ * Android shows the strings of the language chosen for the app ([AppLanguage], ADR 0014), or with
+ * Automatic of the first language in the phone's language list that the app ships, and English
+ * when none matches. Dates and numbers must use that same
  * language, or an English screen would show German month names ("So., 6. Dez.") on a German
  * phone. So the formatting locale is the matched entry of the list with its region and Unicode
  * extensions (a Polish phone in Germany keeps `pl-DE`; `-u-nu-arab` digits stay), and with no
  * match English with the first entry's region (`de-DE` → `en-DE`: English words, German decimal
- * comma).
+ * comma). A chosen language takes the place of the matched entry, with the region and extensions
+ * of the phone's first entry ([resolve]). The phone's list is the system list
+ * ([AppLanguage.systemLocales]), never the process default: a per-app language replaces that, and
+ * it then has no region.
  *
  * Chinese ships in two scripts, so a language match is not enough: an entry matches a shipped
  * `zh-Hans`/`zh-Hant` by its script, written (`zh-Hant`) or implied by its region the way Android
@@ -43,20 +47,89 @@ object AppLocale {
     @Volatile
     internal var shipped: Set<String> = SHIPPED.toSet()
 
-    /** The formatting locale for the phone's current language list. */
-    fun current(): Locale = resolve(preferredLocales(), shipped)
+    /** The phone's language list and the app's choice, as [load] last read them. */
+    private class Languages(val system: List<Locale>, val choice: String?)
+
+    @Volatile
+    private var languages: Languages? = null
 
     /**
-     * The first of [preferred] that a tag in [shipped] [matches]; else English with the first
-     * entry's region and extensions (script dropped: `ko-Kore-KR` → `en-KR`).
+     * Reads the phone's language list and the app's choice from [language]. `MainActivity` calls
+     * it on every start, so a new choice (which recreates the activity) is read; a change of the
+     * phone's list is read at the next start, which comes at once unless a per-app language is
+     * set (not verified then). Two system calls, so [current] does not make them on every
+     * formatted value.
      */
-    fun resolve(preferred: List<Locale>, shipped: Set<String> = SHIPPED.toSet()): Locale {
-        preferred.firstOrNull { locale -> shipped.any { matches(locale, it) } }?.let { return it }
-        val first = preferred.firstOrNull() ?: return Locale.ENGLISH
+    fun load(language: AppLanguage) {
+        languages = Languages(language.systemLocales(), language.choice())
+    }
+
+    /** Forgets what [load] read (tests). */
+    internal fun unload() {
+        languages = null
+    }
+
+    /**
+     * The formatting locale for the phone's language list and the app's choice ([load]); before
+     * [load] (JVM tests, a worker) the process default list with Automatic.
+     */
+    fun current(): Locale {
+        val loaded = languages ?: return resolve(preferredLocales(), shipped = shipped)
+        return resolve(loaded.system, loaded.choice, shipped)
+    }
+
+    /**
+     * The formatting locale for the phone's language list [system] and the app's [choice] (a
+     * BCP 47 tag; null = Automatic).
+     *
+     * A choice that a tag in [shipped] [matches] gives that tag's language and script with the
+     * region and Unicode extensions of [system]'s first entry (`pl` on `de-DE` → `pl-DE`,
+     * `zh-Hant` on `zh-CN` → `zh-Hant-CN`, `-u-nu-arab` stays), or the tag's own region when the
+     * phone has none (`pt-BR`). An unshipped or stale choice means Automatic: the first of
+     * [system] that a shipped tag matches, else English with the first entry's region and
+     * extensions (script dropped: `ko-Kore-KR` → `en-KR`).
+     */
+    fun resolve(
+        system: List<Locale>,
+        choice: String? = null,
+        shipped: Set<String> = SHIPPED.toSet(),
+    ): Locale {
+        val chosen = choice?.let { shippedTag(Locale.forLanguageTag(it), shipped) }
+        if (chosen != null) return withPhoneRegion(Locale.forLanguageTag(chosen), system)
+        system.firstOrNull { locale -> shipped.any { matches(locale, it) } }?.let { return it }
+        val first = system.firstOrNull() ?: return Locale.ENGLISH
         return runCatching {
             Locale.Builder().setLocale(first).setLanguage("en").setScript("").build()
         }.getOrDefault(Locale.ENGLISH)
     }
+
+    /**
+     * [language]'s language and script with the region and extensions of [system]'s first entry
+     * (its own region when that entry has none).
+     */
+    private fun withPhoneRegion(language: Locale, system: List<Locale>): Locale {
+        val phone = system.firstOrNull() ?: return language
+        return runCatching {
+            val builder = Locale.Builder().setLocale(phone).setVariant("")
+            builder.setLanguage(language.language).setScript(language.script)
+            builder.setRegion(phone.country.ifEmpty { language.country }).build()
+        }.getOrDefault(language)
+    }
+
+    /**
+     * The tag of [shipped] that shows [locale] (at most one [matches]: a language ships once per
+     * script), or null when the app does not ship its language.
+     */
+    fun shippedTag(locale: Locale, shipped: Set<String> = SHIPPED.toSet()): String? =
+        shipped.firstOrNull { matches(locale, it) }
+
+    /**
+     * The shipped tag Automatic shows for the phone's language list [system]: the first entry's
+     * match, else English (`[ko-KR]` → `en`, `[de-AT, en]` → `de`, `[zh-TW]` → `zh-Hant`). Names
+     * the Automatic row of the language picker.
+     */
+    fun automaticTag(system: List<Locale>): String =
+        system.firstNotNullOfOrNull { shippedTag(it) } ?: SHIPPED.first()
 
     /**
      * The shipped tag (`pl`, `zh-Hant`, one of [SHIPPED]) of the translation whose strings are on

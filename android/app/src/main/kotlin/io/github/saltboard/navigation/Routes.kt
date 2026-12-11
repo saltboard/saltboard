@@ -74,6 +74,10 @@ data class FilteredActivitiesRoute(val group: String?, val start: String?, val e
 @Serializable
 data object SettingsRoute
 
+/** The app language picker, pushed from Settings → Language (docs/ux-i18n.md 1.1). */
+@Serializable
+data object LanguageRoute
+
 /** Open-source licences, pushed from Settings → Data and privacy. */
 @Serializable
 data object LicensesRoute

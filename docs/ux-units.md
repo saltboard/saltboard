@@ -25,7 +25,9 @@ meters. Yard pools are a later item.
 
 ## 2. Default
 
-Until the user chooses, the default comes from the phone's region (the locale's country):
+Until the user chooses, the default comes from the phone's region (the country of the first entry of the phone's
+own language list; a language chosen for the app does not change it, so a US phone with Saltboard in Polish keeps
+Imperial, `ux-i18n.md` §3.1):
 
 - **Imperial**: United States (US), Liberia (LR), Myanmar (MM).
 - **Metric**: everywhere else.

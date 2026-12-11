@@ -120,4 +120,8 @@
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Zgłoś błąd w tłumaczeniu</string>
     <string name="settings_translation_report_hint">Otwiera GitHub; wymaga darmowego konta.</string>
+    <string name="settings_app_language">Język aplikacji</string>
+    <string name="settings_language_automatic">Automatycznie (%1$s)</string>
+    <string name="settings_language_automatic_hint">Używa języka telefonu albo angielskiego, jeśli Saltboard nie jest w nim dostępny.</string>
+    <string name="settings_language_needs_android">Wybór języka wymaga Androida %1$d lub nowszego.</string>
 </resources>

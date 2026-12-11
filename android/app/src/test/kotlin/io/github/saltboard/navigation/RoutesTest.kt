@@ -46,6 +46,7 @@ class RoutesTest {
         assertEquals(ActivitiesRoute, roundTrip(ActivitiesRoute.serializer(), ActivitiesRoute))
         assertEquals(SettingsRoute, roundTrip(SettingsRoute.serializer(), SettingsRoute))
         assertEquals(LicensesRoute, roundTrip(LicensesRoute.serializer(), LicensesRoute))
+        assertEquals(LanguageRoute, roundTrip(LanguageRoute.serializer(), LanguageRoute))
     }
 
     @Test

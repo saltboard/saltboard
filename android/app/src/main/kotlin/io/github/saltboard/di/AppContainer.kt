@@ -7,7 +7,10 @@ import android.content.Context
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.coroutines.AppDispatchers
 import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.core.ui.AppLanguage
+import io.github.saltboard.core.ui.PlatformAppLanguage
 import io.github.saltboard.core.ui.map.clearMapTileCache
+import io.github.saltboard.core.ui.systemRegion
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.DataStoreCredentialStore
@@ -67,7 +70,16 @@ class AppContainer(context: Context) {
     /** Lives as long as the process (session state, cache maintenance). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.compute)
 
-    val preferences: AppPreferences by lazy { AppPreferences(appContext) }
+    /**
+     * The app's language choice (the platform per-app language) and the phone's own language list
+     * (ADR 0014).
+     */
+    val appLanguage: AppLanguage by lazy { PlatformAppLanguage(appContext) }
+
+    /** Default units from the phone's region, which a per-app language does not change. */
+    val preferences: AppPreferences by lazy {
+        AppPreferences(appContext) { appLanguage.systemRegion() }
+    }
 
     val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
 
@@ -252,7 +264,15 @@ class AppContainer(context: Context) {
     }
 
     val session: SessionManager by lazy {
-        SessionManager(credentials, tokenManager, appScope, sessionFence, localDataWipers)
+        SessionManager(
+            credentials,
+            tokenManager,
+            appScope,
+            sessionFence,
+            localDataWipers,
+            // After the key: resetting the language recreates the activity, which then shows Login.
+            afterKeyRemoved = listOf(languageWiper(appLanguage)),
+        )
     }
 
     /** The hourly background refresh that `FreshDataWorker` runs. */
@@ -260,3 +280,11 @@ class AppContainer(context: Context) {
         FreshDataRefresher(credentials, repository, awaitAuthSignOut = session::awaitAuthSignOut)
     }
 }
+
+/**
+ * Sets the app language back to Automatic on sign-out (ADR 0014, AGENTS.md "Sign-out wipes
+ * everything"). Not in the signed-out branch of the UI, which also runs on every start without a
+ * key and would undo a language chosen in the system screen before signing in.
+ */
+internal fun languageWiper(language: AppLanguage): LocalDataWiper =
+    LocalDataWiper { language.set(null) }
