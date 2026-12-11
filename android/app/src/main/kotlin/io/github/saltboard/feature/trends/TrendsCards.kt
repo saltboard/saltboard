@@ -591,31 +591,7 @@ internal fun SleepCard(summary: TrendsSummary) {
                 )
             }
         }
-        ChangeLine(
-            sleep.durationChange,
-            summary.period.previousReference(),
-            pending = sleep.changePending,
-            formatDelta = ::signedDuration,
-        )
-        // The score line waits for the comparison period only when the period has a score.
-        if (sleep.scoreChange != null || (sleep.changePending && sleep.meanScore != null)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-            ) {
-                Text(
-                    stringResource(R.string.metric_sleep_score),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ChangeLine(
-                    sleep.scoreChange,
-                    summary.period.previousReference(),
-                    pending = sleep.changePending,
-                )
-            }
-        }
-        if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)
+        SleepChangeLines(summary)
         UsualTimesLine(sleep.usualTimes)
         TrendBarChart(
             values = hours,
@@ -646,6 +622,40 @@ internal fun SleepCard(summary: TrendsSummary) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * The Sleep card's comparison with the previous period: the duration change, the score change
+ * when the period has a score, and the hot-season note under them.
+ */
+@Composable
+private fun SleepChangeLines(summary: TrendsSummary) {
+    val sleep = summary.sleep
+    ChangeLine(
+        sleep.durationChange,
+        summary.period.previousReference(),
+        pending = sleep.changePending,
+        formatDelta = ::signedDuration,
+    )
+    // The score line waits for the comparison period only when the period has a score.
+    if (sleep.scoreChange != null || (sleep.changePending && sleep.meanScore != null)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Text(
+                stringResource(R.string.metric_sleep_score),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ChangeLine(
+                sleep.scoreChange,
+                summary.period.previousReference(),
+                pending = sleep.changePending,
+            )
+        }
+    }
+    if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)
 }
 
 /**
