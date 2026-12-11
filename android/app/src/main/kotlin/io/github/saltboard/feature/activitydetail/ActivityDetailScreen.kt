@@ -111,6 +111,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -123,6 +124,7 @@ import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ChannelBadge
+import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.FullScreenState
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -133,6 +135,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
@@ -233,6 +236,13 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                 else -> DetailContent(
                     ui = data.ui,
                     fitNotice = data.fitNotice,
+                    layout = DetailsLayout.of(
+                        data.ui,
+                        pending = data.detailsPending,
+                        failed = data.detailsNotice != null,
+                    ),
+                    detailsNotice = data.detailsNotice,
+                    onRetryDetails = viewModel::retryDetails,
                     isRefreshing = state.isRefreshing,
                     revalidating = revalidating,
                     onRefresh = viewModel::refresh,
@@ -247,11 +257,19 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
     }
 }
 
+/**
+ * The activity once its summary is in. [layout] says where the details (track and series) hold a
+ * place while they load or after they failed; [detailsNotice] = they failed with nothing shown,
+ * explained by a hint card whose Retry calls [onRetryDetails].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailContent(
     ui: ActivityDetailUi,
     fitNotice: FitNotice?,
+    layout: DetailsLayout,
+    detailsNotice: DetailsNotice?,
+    onRetryDetails: () -> Unit,
     isRefreshing: Boolean,
     revalidating: Boolean,
     onRefresh: () -> Unit,
@@ -299,17 +317,19 @@ private fun DetailContent(
     // "Surf mode" keeps the tropical scene wherever the activity was (docs/ux-art.md §4).
     val surfMode by LocalAppContainer.current.preferences.surfMode
         .collectAsStateWithLifecycle(initialValue = false)
-    val headerCard = motif?.takeIf { surfArt && it.isWater && !ui.hasTrack }
+    // The map header keeps its place while the details load, and after they failed, when the
+    // summary promises a track: no layout jump when the track arrives.
+    val hasHeader = layout.hasHeader
+    val headerCard = motif?.takeIf { surfArt && it.isWater && !hasHeader }
     val statsDecoration = CardDecorationStrategy.forActivityStats(
         motif,
         surfArt,
         showsHeaderCard = headerCard != null,
     )
-    val hasHeader = ui.hasTrack
 
     BoxWithConstraints(Modifier.fillMaxSize().nestedScroll(toolbarScroll)) {
         // Without GPS just room for the solid top bar.
-        val headerHeight = if (ui.hasTrack) maxHeight * 0.4f else statusTop + TOP_BAR_HEIGHT
+        val headerHeight = if (hasHeader) maxHeight * 0.4f else statusTop + TOP_BAR_HEIGHT
         val headerPx = with(density) { headerHeight.toPx() }.coerceAtLeast(1f)
         // The scope bar sticks under the top bar once it would scroll beneath it.
         val barAreaPx = with(density) { (statusTop + TOP_BAR_HEIGHT).toPx() }
@@ -327,17 +347,25 @@ private fun DetailContent(
                     .graphicsLayer { translationY = -min(scroll.value.toFloat(), headerPx) * 0.5f }
                     .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
             ) {
-                TrackMap(
-                    track = ui.track,
-                    lineColor = activityColor,
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPadding = TrackMapDefaults.cameraPadding(extraTop = statusTop),
-                    runs = mapRuns,
-                    selectedRun = runScope?.number,
-                    accentColor = LONGEST_RUN_ACCENT,
-                    transitColor = transitColor,
-                    runsAreLaps = laps != null,
-                )
+                if (ui.hasTrack) {
+                    TrackMap(
+                        track = ui.track,
+                        lineColor = activityColor,
+                        modifier = Modifier.fillMaxSize(),
+                        cameraPadding = TrackMapDefaults.cameraPadding(extraTop = statusTop),
+                        runs = mapRuns,
+                        selectedRun = runScope?.number,
+                        accentColor = LONGEST_RUN_ACCENT,
+                        transitColor = transitColor,
+                        runsAreLaps = laps != null,
+                    )
+                } else {
+                    MapPlaceholder(
+                        failure = detailsNotice?.takeIf { layout.mapFailed },
+                        iconTopPadding = statusTop + TOP_BAR_HEIGHT,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
 
@@ -352,6 +380,7 @@ private fun DetailContent(
                 // Transparent window onto the header. The map takes no scroll gestures; a tap opens it full screen.
                 val openMapLabel = stringResource(R.string.act_open_map)
                 val mapLabel = runScope?.let { stringResource(scopeNoun.mapOf, it.number) }
+                val loadingMapLabel = stringResource(R.string.act_loading_map)
                 Spacer(
                     Modifier
                         .fillMaxWidth()
@@ -370,6 +399,9 @@ private fun DetailContent(
                                             contentDescription = mapLabel
                                         }
                                     }
+                            } else if (layout.mapPending) {
+                                // One TalkBack node for the loading map (ux-empty-states.md 2).
+                                Modifier.semantics { contentDescription = loadingMapLabel }
                             } else {
                                 Modifier
                             },
@@ -452,6 +484,7 @@ private fun DetailContent(
                     // Runs, laps and the watch model come from the FIT file: say why when they are
                     // missing.
                     fitNotice?.let { FitNoticeView(it, onRetryFit) }
+                    detailsNotice?.let { DetailsNoticeView(it, onRetryDetails) }
                     runs?.let { r ->
                         RunsCard(
                             runs = r,
@@ -481,43 +514,7 @@ private fun DetailContent(
                         targetState = runScope,
                         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                         label = "scope-charts",
-                    ) { current ->
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
-                        ) {
-                            // FIT charts and HR zones (docs/ux-activity-extras.md 5) replace the
-                            // details-based HR and speed cards where they have the same metric.
-                            val fitCharts = ui.charts?.forScope(current?.number)
-                            val hr = (if (current == null) ui.heartRate else current.heartRate)
-                                .takeUnless { fitCharts?.hasHeartRate == true }
-                            val speed = (if (current == null) ui.speed else current.speed)
-                                .takeUnless { fitCharts?.hasSpeed == true }
-                            // Session scope shades each run; a run scope already shows only that run's window.
-                            val bands = if (current ==
-                                null
-                            ) {
-                                runs?.chartBands.orEmpty()
-                            } else {
-                                emptyList()
-                            }
-                            hr?.let {
-                                HeartRateCard(
-                                    it,
-                                    dimmed = ui.waterHrCaveat,
-                                    color = activityColor,
-                                    runBands = bands,
-                                )
-                            }
-                            speed?.let { SpeedCard(it, color = activityColor, runBands = bands) }
-                            fitCharts?.let {
-                                ActivityChartsSection(
-                                    it,
-                                    activityColor,
-                                    waterHrNote = ui.waterHrCaveat,
-                                )
-                            }
-                        }
-                    }
+                    ) { current -> ScopeCharts(ui, current, runs, layout, activityColor) }
                 }
             }
         }
@@ -719,6 +716,60 @@ private fun Notes(ui: ActivityDetailUi) {
 }
 
 /**
+ * The charts of one scope ([current] run or lap, null = the whole activity): the details'
+ * heart-rate and speed cards, their placeholders while the details load ([layout]), and the FIT
+ * charts and HR zones.
+ */
+@Composable
+private fun ScopeCharts(
+    ui: ActivityDetailUi,
+    current: RunScope?,
+    runs: RunsUi?,
+    layout: DetailsLayout,
+    activityColor: Color,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap)) {
+        // FIT charts and HR zones (docs/ux-activity-extras.md 5) replace the details-based HR and
+        // speed cards where they have the same metric.
+        val fitCharts = ui.charts?.forScope(current?.number)
+        val hr = (if (current == null) ui.heartRate else current.heartRate)
+            .takeUnless { fitCharts?.hasHeartRate == true }
+        val speed = (if (current == null) ui.speed else current.speed)
+            .takeUnless { fitCharts?.hasSpeed == true }
+        // Session scope shades each run; a run scope already shows only that run's window.
+        val bands = if (current == null) runs?.chartBands.orEmpty() else emptyList()
+        hr?.let {
+            HeartRateCard(it, dimmed = ui.waterHrCaveat, color = activityColor, runBands = bands)
+        }
+        speed?.let { SpeedCard(it, color = activityColor, runBands = bands) }
+        // The details charts the summary promises hold their place while the details load.
+        val pending = layout.pendingCharts(
+            ui,
+            heartRateCovered = hr != null || fitCharts?.hasHeartRate == true,
+            speedCovered = speed != null || fitCharts?.hasSpeed == true,
+            runBands = bands.isNotEmpty(),
+        )
+        pending.heartRate?.let { slot ->
+            ChartPlaceholder(
+                label = stringResource(R.string.act_loading_heart_rate_chart),
+                title = stringResource(R.string.act_chart_heart_rate),
+                note = heartRateNote(ui.waterHrCaveat, bands).takeIf { slot.note },
+            )
+        }
+        pending.speed?.let { slot ->
+            ChartPlaceholder(
+                label = stringResource(R.string.act_loading_speed_chart),
+                title = stringResource(R.string.act_chart_speed),
+                note = speedNote(bands).takeIf { slot.note },
+            )
+        }
+        fitCharts?.let {
+            ActivityChartsSection(it, activityColor, waterHrNote = ui.waterHrCaveat)
+        }
+    }
+}
+
+/**
  * Why runs, laps or the watch model are missing ([FitNotice]): a hint card with Retry for a failed
  * download (disabled while a retry runs), a quiet note when Garmin has no file or it cannot be
  * read.
@@ -732,11 +783,7 @@ private fun FitNoticeView(notice: FitNotice, onRetry: () -> Unit) {
     SaltboardHintCard(
         title = stringResource(notice.titleRes),
         body = stringResource(notice.bodyRes),
-        icon = if (notice.reason == FitReason.Offline) {
-            Icons.Outlined.CloudOff
-        } else {
-            Icons.Outlined.ErrorOutline
-        },
+        icon = notice.reason.noticeIcon(),
         tone = SaltboardHintTone.Neutral,
         action = {
             SaltboardHintActionButton(
@@ -747,6 +794,78 @@ private fun FitNoticeView(notice: FitNotice, onRetry: () -> Unit) {
             )
         },
     )
+}
+
+/**
+ * Why the map and charts are missing ([DetailsNotice]): a hint card with Retry, disabled while a
+ * retry runs.
+ */
+@Composable
+private fun DetailsNoticeView(notice: DetailsNotice, onRetry: () -> Unit) {
+    SaltboardHintCard(
+        title = stringResource(notice.titleRes),
+        body = stringResource(notice.bodyRes),
+        icon = notice.reason.noticeIcon(),
+        tone = SaltboardHintTone.Neutral,
+        action = {
+            SaltboardHintActionButton(
+                label = stringResource(R.string.action_retry),
+                onClick = onRetry,
+                icon = SaltboardRetryIcon,
+                enabled = !notice.retrying,
+            )
+        },
+    )
+}
+
+/** The icon of a notice that explains a failed download: offline or any other failure. */
+private fun FitReason.noticeIcon() =
+    if (this == FitReason.Offline) Icons.Outlined.CloudOff else Icons.Outlined.ErrorOutline
+
+/**
+ * The map header's surface while the details load, or after they failed ([failure]: its icon,
+ * centred below the top bar ([iconTopPadding]); the hint card below says why). Decorative: the
+ * window above it carries the TalkBack label.
+ */
+@Composable
+private fun MapPlaceholder(
+    failure: DetailsNotice?,
+    iconTopPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        failure?.let {
+            Box(
+                Modifier.fillMaxSize().padding(top = iconTopPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    it.reason.noticeIcon(),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A details chart while the details load: the same [ChartCardFrame] as the real card, with its
+ * [title] and [note] (null = none, see [ChartSlot]) as [SkeletonText] of the real words, so the
+ * lines wrap exactly as the real card's, and a [ChartSkeleton] of the chart's height; read by
+ * TalkBack as one [label] node.
+ */
+@Composable
+internal fun ChartPlaceholder(label: String, title: String, note: String?) {
+    val typography = MaterialTheme.typography
+    ChartCardFrame(
+        title = { SkeletonText(title, typography.titleMedium) },
+        note = note?.let { { SkeletonText(it, typography.labelMedium) } },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = label },
+    ) {
+        ChartSkeleton()
+    }
 }
 
 @Composable
@@ -1010,21 +1129,42 @@ private fun infoMarkContent(tint: Color): Map<String, InlineTextContent> = mapOf
     },
 )
 
+/** A details chart card: [title], an optional [note] line under it, then the chart ([content]). */
 @Composable
-private fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
-    SaltboardCard {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            note?.let {
+internal fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
+    ChartCardFrame(
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        note = note?.let {
+            {
                 Text(
                     it,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        },
+        content = content,
+    )
+}
+
+/**
+ * The layout of a details chart card, shared by [ChartCard] and [ChartPlaceholder] so a placeholder
+ * has the real card's padding and spacing: [title], an optional [note] line, then the chart.
+ */
+@Composable
+private fun ChartCardFrame(
+    title: @Composable () -> Unit,
+    note: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    SaltboardCard(modifier) {
+        Column(
+            Modifier.padding(SaltboardSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            title()
+            note?.invoke()
             content()
         }
     }
@@ -1037,6 +1177,27 @@ private const val RUN_BAND_ALPHA = 0.12f
 @Composable
 private fun runBandsNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
     if (runBands.isEmpty()) null else stringResource(R.string.act_chart_runs_legend)
+
+/**
+ * The heart-rate card's note line: the water-sport caveat ([dimmed]) and the runs legend; null =
+ * none ([heartRateCardHasNote], the rule its placeholder follows too).
+ */
+@Composable
+private fun heartRateNote(
+    dimmed: Boolean,
+    runBands: List<ClosedFloatingPointRange<Double>>,
+): String? {
+    if (!heartRateCardHasNote(dimmed, runBands.isNotEmpty())) return null
+    return listOfNotNull(
+        if (dimmed) stringResource(R.string.act_water_hr_note) else null,
+        runBandsNote(runBands),
+    ).joinToString(" · ")
+}
+
+/** The speed card's note line: the runs legend; null = none ([speedCardHasNote]). */
+@Composable
+private fun speedNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
+    if (speedCardHasNote(runBands.isNotEmpty())) runBandsNote(runBands) else null
 
 /** Chart description with the number of shaded runs appended for TalkBack. */
 @Composable
@@ -1065,13 +1226,9 @@ private fun HeartRateCard(
         ),
         runBands,
     )
-    val notes = listOfNotNull(
-        if (dimmed) stringResource(R.string.act_water_hr_note) else null,
-        runBandsNote(runBands),
-    )
     ChartCard(
         title = stringResource(R.string.act_chart_heart_rate),
-        note = notes.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+        note = heartRateNote(dimmed, runBands),
     ) {
         SaltboardLineChart(
             x = series.x,
@@ -1102,7 +1259,7 @@ private fun SpeedCard(
             stringResource(R.string.act_speed_chart_description, spokenMeasure(top)),
             runBands,
         )
-    ChartCard(title = stringResource(R.string.act_chart_speed), note = runBandsNote(runBands)) {
+    ChartCard(title = stringResource(R.string.act_chart_speed), note = speedNote(runBands)) {
         SaltboardLineChart(
             x = series.x,
             y = series.y,

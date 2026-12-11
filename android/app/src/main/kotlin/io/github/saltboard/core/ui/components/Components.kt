@@ -65,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -75,6 +76,7 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.glass.GlassTopBarContainer
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -272,6 +274,41 @@ fun SkeletonCards(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+/**
+ * A chart while its data loads: a `surfaceContainerHighest` block of the chart's [height], no text
+ * (docs/ux-empty-states.md section 2). Metric detail's History and Day cards and Activity detail's
+ * chart placeholders use it, so a loading chart has the size of the real one.
+ */
+@Composable
+fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartOnDetail) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    )
+}
+
+/**
+ * The skeleton of a text not shown yet: [text] (the real words, or a stand-in of the same length)
+ * laid out in [style] with a transparent colour over a `surfaceContainerHighest` block, so the
+ * block has the real text's size, wrapping included, at any width, font scale and language.
+ * Decorative: the loading card around it carries the TalkBack label.
+ */
+@Composable
+fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Box(modifier.clearAndSetSemantics {}) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        )
+        Text(text, style = style, color = Color.Transparent)
     }
 }
 

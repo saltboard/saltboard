@@ -124,4 +124,13 @@
     <string name="act_fit_failed">无法从 Garmin 下载包含趟次、圈和手表型号的活动文件。</string>
     <string name="act_fit_no_file">Garmin 没有此活动来自手表的文件，因此不显示趟次、圈和手表型号。</string>
     <string name="act_fit_unreadable">Saltboard 无法读取此活动来自手表的文件，因此不显示趟次、圈和手表型号。</string>
+    <string name="act_loading_map">正在加载地图</string>
+    <string name="act_loading_heart_rate_chart">正在加载心率图表</string>
+    <string name="act_loading_speed_chart">正在加载速度图表</string>
+    <string name="act_details_title">地图和图表未加载</string>
+    <string name="act_details_offline">你已离线。恢复联网后将加载地图和图表。</string>
+    <string name="act_details_failed">Garmin 未发送地图和图表。请稍后重试。</string>
+    <string name="act_details_title_charts">图表未加载</string>
+    <string name="act_details_offline_charts">你已离线。恢复联网后将加载图表。</string>
+    <string name="act_details_failed_charts">Garmin 未发送图表。请稍后重试。</string>
 </resources>

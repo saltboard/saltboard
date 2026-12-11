@@ -35,6 +35,8 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -54,7 +56,8 @@ import org.junit.Test
  * The metric detail screen's data: the Day chart of each metric from Garmin's intraday answers
  * (local hours, dropped gaps, events in the device zone), the history mappings, the fitness-age
  * samples (a 429 stops the fill, Retry fetches only what is missing), date navigation limits and
- * errors (a failed Day chart keeps the history, an auth error signs out). Synthetic data only.
+ * errors (a failed Day chart keeps the history, an auth error signs out), and a pull that keeps
+ * the Day card on screen. Synthetic data only.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetricDetailViewModelTest {
@@ -92,8 +95,12 @@ class MetricDetailViewModelTest {
             return fake.weighInBlock(block, refresh)
         }
 
-        private fun <T> day(value: T): T {
+        /** Day calls wait for this gate (a Day request in flight). */
+        var dayGate: CompletableDeferred<Unit>? = null
+
+        private suspend fun <T> day(value: T): T {
             dayCalls++
+            dayGate?.await()
             dayError?.let { throw it }
             return value
         }
@@ -128,6 +135,13 @@ class MetricDetailViewModelTest {
                 chronologicalAge = 45,
             )
         }
+    }
+
+    /** Every state from now on. */
+    private fun TestScope.record(vm: MetricDetailViewModel): List<MetricDetailUiState> {
+        val states = mutableListOf<MetricDetailUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(states) }
+        return states
     }
 
     private fun TestScope.viewModel(
@@ -344,6 +358,90 @@ class MetricDetailViewModelTest {
         assertNull(vm.state.value.error)
         assertTrue(vm.state.value.history.primary.isEmpty())
         assertFalse(vm.state.value.historyLoading)
+    }
+
+    @Test
+    fun aPullKeepsTheDayCardUntilTheNewOneArrives() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.summary = DailySummary(restStressPercentage = 50.0, lowStressPercentage = 50.0)
+        val vm = viewModel(DetailMetric.Stress, repo)
+        advanceUntilIdle()
+        val shown = vm.state.value.dayChart
+        assertEquals(DayChart.StressSplit(50.0, 50.0, 0.0, 0.0), shown)
+        val states = record(vm)
+
+        repo.dayGate = CompletableDeferred()
+        repo.summary = DailySummary(restStressPercentage = 40.0, lowStressPercentage = 60.0)
+        vm.refresh()
+        advanceUntilIdle()
+        // The Day request is in flight: the shown card stays, no skeleton.
+        assertEquals(shown, vm.state.value.dayChart)
+        assertFalse(vm.state.value.dayLoading)
+
+        repo.dayGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(DayChart.StressSplit(40.0, 60.0, 0.0, 0.0), vm.state.value.dayChart)
+        assertTrue("never cleared during the pull", states.none { it.dayChart == null })
+        assertTrue("never a skeleton during the pull", states.none { it.dayLoading })
+        assertEquals("one Day request per load", 2, repo.dayCalls)
+    }
+
+    @Test
+    fun aFailedPullKeepsTheDayCard() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.summary = DailySummary(restStressPercentage = 50.0, lowStressPercentage = 50.0)
+        val vm = viewModel(DetailMetric.Stress, repo)
+        advanceUntilIdle()
+        val shown = vm.state.value.dayChart
+        val states = record(vm)
+
+        val offline = GarminException.Network(IOException("offline"))
+        repo.dayError = offline
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(shown, vm.state.value.dayChart)
+        assertTrue(states.none { it.dayChart == null || it.dayLoading })
+        assertEquals("the pull reports it", offline, vm.state.value.dayError)
+
+        // The next pull clears the report and, when it succeeds, shows nothing.
+        repo.dayError = null
+        vm.refresh()
+        advanceUntilIdle()
+        assertNull(vm.state.value.dayError)
+    }
+
+    @Test
+    fun aFailedQuietDayRefreshReportsNothing() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.summary = DailySummary(restStressPercentage = 50.0, lowStressPercentage = 50.0)
+        val vm = viewModel(DetailMetric.Stress, repo)
+        advanceUntilIdle()
+        repo.fake.stale = true
+        repo.dayError = GarminException.Network(IOException("offline"))
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertNull(vm.state.value.dayError)
+        assertEquals(DayChart.StressSplit(50.0, 50.0, 0.0, 0.0), vm.state.value.dayChart)
+    }
+
+    @Test
+    fun aPullWithoutADayCardShowsItsSkeleton() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.dayError = GarminException.Network(IOException("offline"))
+        val vm = viewModel(DetailMetric.Stress, repo)
+        advanceUntilIdle()
+        assertNull(vm.state.value.dayChart)
+
+        repo.dayError = null
+        repo.dayGate = CompletableDeferred()
+        repo.summary = DailySummary(restStressPercentage = 50.0, lowStressPercentage = 50.0)
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.dayLoading)
+        repo.dayGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.dayLoading)
+        assertEquals(DayChart.StressSplit(50.0, 50.0, 0.0, 0.0), vm.state.value.dayChart)
     }
 
     // ------------------------------------------------------------------ history and errors
