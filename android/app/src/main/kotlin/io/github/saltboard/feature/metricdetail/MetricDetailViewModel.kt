@@ -151,10 +151,13 @@ class MetricDetailViewModel(
     private val loadedChunks = mutableSetOf<DateRange>()
 
     /**
-     * Weight: what each backwards search end answered, not asked again: [WeighInSearchState.Idle]
-     * when it found a weigh-in (now in the loaded weigh-ins), [WeighInSearchState.None] when not.
+     * Weight: what each backwards search answered, by its end and the first day it covers, not
+     * asked again: [WeighInSearchState.Idle] when it found a weigh-in (now in the loaded
+     * weigh-ins), [WeighInSearchState.None] when not. The first day follows the selected day
+     * ([WeighInSearch.lookBackStart]), so an earlier day with the same end, which looks further
+     * back, searches again.
      */
-    private val searchAnswers = mutableMapOf<LocalDate, WeighInSearchState>()
+    private val searchAnswers = mutableMapOf<Pair<LocalDate, LocalDate>, WeighInSearchState>()
 
     /** Weight: the end of the last backwards search started, which Retry runs again. */
     private var weighInSearchEnd: LocalDate? = null
@@ -335,20 +338,22 @@ class MetricDetailViewModel(
      * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so when
      * the loaded weigh-ins have none on or before the selected day, an older one comes from the
      * [WeighInSearch] up to [end], in its own job: the chart, the range's numbers and the refresh
-     * indicator never wait for it, only the hero updates when it answers. An end that answered is
-     * not asked again unless [refresh]; its blocks are settled, so even a [refresh] reads them from
-     * the cache. The blocks it has to fetch are quiet reads ([GarminRepository.quietly]): a 429,
-     * or a running cooldown, fails at once without a retry or a sync-status message, and the hero
-     * shows the failure with its own Retry ([retryWeighInSearch]).
+     * indicator never wait for it, only the hero updates when it answers. A search that answered
+     * ([searchAnswers]) is not asked again unless [refresh]; its blocks are settled, so even a
+     * [refresh] reads them from the cache. The blocks it has to fetch are quiet reads
+     * ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a retry or
+     * a sync-status message, and the hero shows the failure with its own Retry
+     * ([retryWeighInSearch]).
      */
     private fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
         if (metric != DetailMetric.Weight || end == null) return
         cancelWeighInSearch()
         val s = _state.value
+        val key = end to WeighInSearch.lookBackStart(s.date)
         val answer = when {
             MetricDetailMath.heroWeighIn(s.weighIns, s.date) != null -> WeighInSearchState.Idle
             refresh -> null
-            else -> searchAnswers[end]
+            else -> searchAnswers[key]
         }
         if (answer != null) {
             _state.update { it.copy(weighInSearch = answer) }
@@ -357,11 +362,12 @@ class MetricDetailViewModel(
         weighInSearchEnd = end
         _state.update { it.copy(weighInSearch = WeighInSearchState.Searching) }
         searchJob = viewModelScope.launch {
-            val coverFrom = WeighInSearch.lookBackStart(_state.value.date)
-            val found = repository.quietly { WeighInSearch(repository).latestUpTo(end, coverFrom) }
+            val found = repository.quietly {
+                WeighInSearch(repository).latestUpTo(end, coverFrom = key.second)
+            }
             when (found) {
                 is WeighInLookup.Found -> {
-                    searchAnswers[end] = WeighInSearchState.Idle
+                    searchAnswers[key] = WeighInSearchState.Idle
                     _state.update {
                         it.copy(
                             weighIns = it.weighIns + found.weighIn,
@@ -371,7 +377,7 @@ class MetricDetailViewModel(
                 }
 
                 WeighInLookup.None -> {
-                    searchAnswers[end] = WeighInSearchState.None
+                    searchAnswers[key] = WeighInSearchState.None
                     _state.update { it.copy(weighInSearch = WeighInSearchState.None) }
                 }
 

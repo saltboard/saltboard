@@ -156,6 +156,31 @@ class WeightHeroSearchTest {
     }
 
     @Test
+    fun anEarlierDayLooksFurtherBackThanTheNoneOfALaterDay() = runTest(dispatcher) {
+        // Regression: an answer was remembered by the search end alone, so an earlier day with the
+        // same end reused today's "none" although its own five years reach further back.
+        val repo = Repo()
+        // Before the oldest block today's search reads, within five years of 6 Oct 2026.
+        repo.fake.weights = listOf(
+            WeightEntry(
+                calendarDate = "2021-10-20",
+                date = ms("2021-10-20T07:00:00Z"),
+                weight = 81_000.0,
+            ),
+        )
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertEquals(WeighInSearchState.None, vm.state.value.weighInSearch)
+
+        val earlier = LocalDate.parse("2026-10-06")
+        vm.showDate(earlier)
+        advanceUntilIdle()
+        val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, earlier)!!
+        assertEquals(LocalDate.parse("2021-10-20"), hero.date)
+        assertEquals(WeightHeroLine.WeighIn, vm.state.value.weightLine())
+    }
+
+    @Test
     fun weightHeroKeepsAPlaceholderWhileTheSearchRuns() = runTest(dispatcher) {
         val repo = Repo()
         repo.fake.weights = listOf(oldWeighIn)

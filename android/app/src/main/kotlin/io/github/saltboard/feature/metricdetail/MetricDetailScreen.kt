@@ -250,16 +250,13 @@ private fun LazyListScope.detailContent(
     val metric = state.metric
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
     item(key = "source") { GarminSourceLabel() }
-    item(key = "hero") {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-        ) {
-            HeroGlyph(metric)
-            Box(Modifier.weight(1f)) { Hero(state, viewModel::retryWeighInSearch) }
+    item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }
+    if (showsAddWeighInHint(state)) {
+        item(key = "add-weigh-in") {
+            val context = LocalContext.current
+            AddWeighInHint(onClick = { openGarminConnectApp(context) })
         }
     }
-    addWeighInHint(state)
     if (state.dayLoading) {
         item(key = "day-loading") { SkeletonCards() }
     } else {
@@ -332,27 +329,6 @@ private fun LazyListScope.detailContent(
 }
 
 /**
- * Weight: the latest weigh-in is out of date, or the search found none in its look-back, and the
- * selected day is today (ux-metric-detail.md "Weight"): the neutral "Add a weigh-in in Garmin
- * Connect", never on a past day.
- */
-private fun LazyListScope.addWeighInHint(state: MetricDetailUiState) {
-    if (state.metric != DetailMetric.Weight || !state.isToday) return
-    val weighIn = MetricDetailMath.heroWeighIn(state.weighIns, state.date)
-    val line = MetricDetailMath.weightHeroLine(
-        weighIn,
-        state.weighInSearch,
-        state.historyLoading,
-        isToday = true,
-    )
-    if (weighIn?.outOfDate != true && line != WeightHeroLine.None) return
-    item(key = "add-weigh-in") {
-        val context = LocalContext.current
-        AddWeighInHint(onClick = { openGarminConnectApp(context) })
-    }
-}
-
-/**
  * "Why is ‹metric› empty?" (docs/ux-empty-states.md section 6): a neutral, factual card for a
  * metric without any value in the shown year, with Open Garmin Connect. Never advice.
  */
@@ -401,11 +377,24 @@ private fun HeroGlyph(metric: DetailMetric) {
 }
 
 /**
- * The selected day's value with its lines; [onRetryWeighIn] runs the Weight hero's failed
- * backwards search again.
+ * The hero row: the metric's glyph, the selected day's value with its lines and, when the Weight
+ * hero's backwards search failed, its Retry ([onRetryWeighIn]) at the end. Retry is its own
+ * button beside the hero's merged node, and no taller than the hero, so the hero keeps its height.
  */
 @Composable
-private fun Hero(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
+internal fun HeroRow(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
+    ) {
+        HeroGlyph(state.metric)
+        Box(Modifier.weight(1f)) { Hero(state) }
+        if (state.weightHeroLine == WeightHeroLine.Failed) WeighInRetryButton(onRetryWeighIn)
+    }
+}
+
+@Composable
+private fun Hero(state: MetricDetailUiState) {
     if (state.metric.isFitnessEstimate) {
         FitnessHero(state)
         return
@@ -429,30 +418,8 @@ private fun Hero(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val qualifier = qualifierText(state, value)
     // Weight: what stands under the value when there is no weigh-in (loading, none, failed).
-    val weightLine = if (metric == DetailMetric.Weight) {
-        MetricDetailMath.weightHeroLine(
-            weighIn,
-            state.weighInSearch,
-            state.historyLoading,
-            state.isToday,
-        )
-    } else {
-        null
-    }
-    val gap = if (weightLine == WeightHeroLine.None || weightLine == WeightHeroLine.Failed) {
-        weightGapText(weightLine)
-    } else if (value == null && !state.historyLoading && weightLine != WeightHeroLine.Loading) {
-        heroGapText(
-            MetricEmptyRules.heroGap(
-                metric,
-                state.date,
-                state.today,
-                offline = state.error is GarminException.Network,
-            ),
-        )
-    } else {
-        null
-    }
+    val weightLine = state.weightHeroLine
+    val gap = heroGapLine(state, value, weightLine)
     // Weight: the weigh-in's own date (never implying it is the selected day) and its composition.
     val weightLines = if (weighIn != null && value != null) {
         weightHeroLines(weighIn, state.today)
@@ -525,8 +492,6 @@ private fun Hero(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
         }
         if (weightLine == WeightHeroLine.Loading) {
             WeighInLinePlaceholder()
-        } else if (weightLine == WeightHeroLine.Failed && gap != null) {
-            WeighInFailedLine(gap, onRetryWeighIn)
         } else if (gap != null) {
             Text(
                 gap,
@@ -552,6 +517,29 @@ private fun Hero(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
             }
         }
     }
+}
+
+/**
+ * The line under a "—" hero: the Weight hero's own words ([weightGapText]) when its search found
+ * none or failed, else the usual reason (docs/ux-empty-states.md section 6); none while the value
+ * loads or when there is a value.
+ */
+@Composable
+private fun heroGapLine(
+    state: MetricDetailUiState,
+    value: Double?,
+    weight: WeightHeroLine?,
+): String? = when {
+    weight == WeightHeroLine.None || weight == WeightHeroLine.Failed -> weightGapText(weight)
+    value != null || state.historyLoading || weight == WeightHeroLine.Loading -> null
+    else -> heroGapText(
+        MetricEmptyRules.heroGap(
+            state.metric,
+            state.date,
+            state.today,
+            offline = state.error is GarminException.Network,
+        ),
+    )
 }
 
 /** The reason line under a "—" hero (docs/ux-empty-states.md section 6). */

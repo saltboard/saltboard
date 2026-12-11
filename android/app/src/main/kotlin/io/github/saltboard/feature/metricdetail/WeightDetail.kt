@@ -45,6 +45,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.CompositionChange
 import io.github.saltboard.core.metric.CompositionMetric
+import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.MassChange
 import io.github.saltboard.core.metric.MassDirection
@@ -122,26 +123,46 @@ internal fun WeighInLinePlaceholder() {
 }
 
 /**
- * "Couldn't load weigh-ins" with Retry, which runs only the hero's backwards search again
- * ([onRetry]). The text is read with the hero's merged node; Retry is its own button.
+ * Retry beside the Weight hero after its backwards search failed: runs only the search again
+ * ([onRetry]). Its own button, outside the hero's merged node, which reads "Couldn't load
+ * weigh-ins".
  */
 @Composable
-internal fun WeighInFailedLine(text: String, onRetry: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(
-            onClick = onRetry,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
-        ) {
-            Text(stringResource(R.string.action_retry))
-        }
+internal fun WeighInRetryButton(onRetry: () -> Unit) {
+    TextButton(
+        onClick = onRetry,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
+    ) {
+        Text(stringResource(R.string.action_retry))
     }
+}
+
+/**
+ * The Weight hero's line under its value ([MetricDetailMath.weightHeroLine]); null for other
+ * metrics.
+ */
+internal val MetricDetailUiState.weightHeroLine: WeightHeroLine?
+    get() = if (metric == DetailMetric.Weight) {
+        MetricDetailMath.weightHeroLine(
+            MetricDetailMath.heroWeighIn(weighIns, date),
+            weighInSearch,
+            historyLoading,
+            isToday,
+        )
+    } else {
+        null
+    }
+
+/**
+ * True when "Add a weigh-in in Garmin Connect" shows under the Weight hero: the selected day is
+ * today and the latest weigh-in is out of date, or the search found none in its look-back. Never on
+ * a past day.
+ */
+internal fun showsAddWeighInHint(state: MetricDetailUiState): Boolean {
+    if (state.metric != DetailMetric.Weight || !state.isToday) return false
+    val outOfDate = MetricDetailMath.heroWeighIn(state.weighIns, state.date)?.outOfDate == true
+    return outOfDate || state.weightHeroLine == WeightHeroLine.None
 }
 
 /** Width of [WeighInLinePlaceholder]: about "Last weigh-in 14 Jan" in English. */
