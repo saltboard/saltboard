@@ -15,7 +15,7 @@ class ScrollHapticPolicyTest {
 
     /** Feeds [positions] (pages) 16 ms apart while scrolling, then rests; returns the haptics. */
     private fun scroll(vararg positions: Float, rest: Boolean = true): List<SaltboardHaptic> {
-        val played = positions.mapNotNull {
+        val played = positions.toList().mapNotNull {
             now += FRAME_MS
             policy.onPosition(it, scrolling = true, nowMillis = now)
         }
