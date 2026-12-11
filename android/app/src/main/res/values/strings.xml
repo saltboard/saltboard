@@ -27,6 +27,7 @@
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
+    <string name="card_failed">Couldn\'t load %1$s</string>
 
     <!-- Errors -->
     <string name="error_offline">Offline · showing saved data</string>

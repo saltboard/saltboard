@@ -17,6 +17,7 @@
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
     <string name="action_retry">重试</string>
+    <string name="card_failed">无法加载%1$s</string>
     <string name="error_offline">离线 · 显示已保存的数据</string>
     <string name="error_offline_no_data">你处于离线状态。请连接互联网后重试。</string>
     <string name="error_rate_limited">Garmin 正忙。请一分钟后重试。</string>

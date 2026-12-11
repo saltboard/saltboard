@@ -68,6 +68,10 @@
         <item quantity="other">Aucune pesée depuis %1$d ans</item>
     </plurals>
     <string name="snapshot_weight_failed">Impossible de charger les pesées</string>
+    <string name="snapshot_loading">Chargement du bilan</string>
+    <string name="snapshot_fitness_loading">Chargement de la forme</string>
+    <string name="snapshot_sleep_loading">Chargement du sommeil</string>
+    <string name="snapshot_recovery_loading">Chargement de la récupération</string>
     <string name="snapshot_weight_loading">Chargement du poids</string>
     <string name="snapshot_weight_hint_button">Ajouter une pesée dans Garmin Connect</string>
     <string name="snapshot_weight_hint_text">Dans Garmin Connect : Statistiques de santé › Poids.</string>

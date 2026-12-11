@@ -69,6 +69,10 @@
         <item quantity="other">Brak pomiarów wagi w ciągu ostatnich %1$d roku</item>
     </plurals>
     <string name="snapshot_weight_failed">Nie udało się wczytać pomiarów wagi</string>
+    <string name="snapshot_loading">Wczytywanie stanu</string>
+    <string name="snapshot_fitness_loading">Wczytywanie kondycji</string>
+    <string name="snapshot_sleep_loading">Wczytywanie snu</string>
+    <string name="snapshot_recovery_loading">Wczytywanie regeneracji</string>
     <string name="snapshot_weight_loading">Wczytywanie wagi</string>
     <string name="snapshot_weight_hint_button">Dodaj pomiar wagi w Garmin Connect</string>
     <string name="snapshot_weight_hint_text">W Garmin Connect: Statystyki zdrowia › Waga.</string>

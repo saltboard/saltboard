@@ -28,6 +28,10 @@ inline fun <T, R> Part<T>.map(transform: (T) -> R): Part<R> = when (this) {
     is Part.Failed -> this
 }
 
+/** This part, or [shown] when this one failed and [shown] holds a value: a reload never blanks. */
+fun <T> Part<T>.orShown(shown: Part<T>?): Part<T> =
+    if (this is Part.Failed && shown is Part.Loaded) shown else this
+
 /** Runs [block] and captures any exception as [Part.Failed] (non-Garmin ones as Unexpected). Cancellation is rethrown. */
 suspend fun <T> loadPart(block: suspend () -> T): Part<T> = try {
     Part.Loaded(block())
