@@ -111,14 +111,14 @@ class DefaultGarminRepository(
         const val LEFTOVER_LOOKBACK_BUCKETS = 3
 
         /**
-         * Cache keys of range calls the app will never ask for again (TODO "prune the daily
-         * leftover cache files of the current 28-day block"). While today is inside a block, its
-         * settled part grows by a day and the live tail moves every day, so yesterday's keys
-         * (`steps/range/<block start>/<3 days ago>`, `steps/range/<2 days ago>/<yesterday>`, ...)
-         * are orphaned once today's are written. For the current block and the [lookbackBuckets] -
-         * 1 before it, this lists every key such a block can have had (its start to each day, each
-         * two-day tail and each single day) minus the keys [requestRanges] uses for [today]. Keys
-         * of the current requests are never listed, so pruning costs no extra request.
+         * Cache keys of range calls the app will never ask for again, so their cache files can be
+         * pruned. While today is inside a 28-day block, its settled part grows by a day and the
+         * live tail moves every day, so yesterday's keys (`steps/range/<block start>/<3 days ago>`,
+         * `steps/range/<2 days ago>/<yesterday>`, ...) are orphaned once today's are written. For
+         * the current block and the [lookbackBuckets] - 1 before it, this lists every key such a
+         * block can have had (its start to each day, each two-day tail and each single day) minus
+         * the keys [requestRanges] uses for [today]. Keys of the current requests are never
+         * listed, so pruning costs no extra request.
          */
         fun leftoverKeys(
             today: LocalDate,

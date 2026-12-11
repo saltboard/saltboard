@@ -43,7 +43,8 @@ spotless {
         // ktlint wraps code at 100 columns but cannot wrap comments, string literals and some long
         // expressions: about 1,700 such lines exceed it. Their lint is
         // suppressed here (not in .editorconfig: disabling the rule there also turns off the wrapping
-        // rules that depend on it) until the hand pass in the issue tracker. New code keeps to 100 columns.
+        // rules that depend on it) until those lines are wrapped by hand (#27). New code keeps to
+        // 100 columns.
         suppressLintsFor {
             step = "ktlint"
             shortCode = "standard:max-line-length"
@@ -59,9 +60,9 @@ spotless {
 }
 
 // Static analysis with detekt (CONTRIBUTING.md): the CLI on a separate configuration, so the build plugins
-// are untouched. Config: config/detekt/detekt.yml on top of detekt's defaults. Findings that existed when
-// detekt was introduced are in config/detekt/baseline.xml (`gradle detektBaseline` writes it; CI creates it
-// on the first run if it is missing); every new finding fails `gradle detekt`.
+// are untouched. Config: config/detekt/detekt.yml on top of detekt's defaults. Accepted existing findings
+// are listed in config/detekt/baseline.xml (`gradle detektBaseline` writes it; CI creates it on the first
+// run if it is missing); every new finding fails `gradle detekt`.
 val detektCli: Configuration by configurations.creating {
     isCanBeConsumed = false
 }

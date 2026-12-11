@@ -15,7 +15,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Staleness policy of the smart auto-refresh (TODO: today 5 min, yesterday 30 min until noon, older final). */
+/**
+ * Staleness policy of the smart auto-refresh: today 5 min, yesterday 30 min until noon, older days
+ * final.
+ */
 class CachePolicyTest {
     private val zone: ZoneId = ZoneOffset.ofHours(4) // Dubai, no DST
     private val today = LocalDate.parse("2026-12-03")

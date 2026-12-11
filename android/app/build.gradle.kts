@@ -70,9 +70,9 @@ val privateSigning: Map<String, String>? = run {
 }
 
 // Build time (epoch millis, UTC), set once per CI job (nightly, canary, release and dev builds). Read from
-// the environment instead of the clock, so it does not change on every configuration (that defeated
-// the configuration cache and recompiled BuildConfig). Local builds show 0 (1970)
-// next to the "local" commit.
+// the environment instead of the clock, so it stays the same across configurations: a value that
+// changes on every configuration would invalidate the configuration cache and recompile BuildConfig.
+// Local builds show 0 (1970) next to the "local" commit.
 // Distribution channel (ADR 0011): which update page app-versions.json points this build at, and
 // whether the optional GitHub update check exists. "github" (the default) for the APKs on GitHub
 // Releases; a future store build passes -PdistributionChannel=play or =fdroid (or becomes a
@@ -293,8 +293,8 @@ android {
 
     lint {
         // Lint runs as its own CI check (`gradle lintRelease`, .github/workflows/ci.yml), not inside
-        // assembleRelease. Issues that existed when it was introduced are in the baseline; every new
-        // warning fails. The baseline is created by the first run (AGP writes it and fails once).
+        // assembleRelease. Accepted existing issues are listed in the baseline; every new warning
+        // fails. The baseline is created by the first run (AGP writes it and fails once).
         checkReleaseBuilds = false
         baseline = file("lint-baseline.xml")
         warningsAsErrors = true
