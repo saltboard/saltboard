@@ -94,9 +94,13 @@ Every finding has exactly one label:
   A security **Block** (Critical/High), a licence **Block**, a red required check and a merge conflict are
   always Blocking findings.
 - **Nit**: worth fixing, cheap, does not hold the merge.
-- **Note**: no change in this PR (a remark, or a follow-up issue to open).
+- **Note**: no change in this PR (a remark, or a follow-up issue to open). A red check that is not required
+  is a Note that names the check.
 
-Security findings of severity Medium or Low are Notes with the issue the security audit opens for them.
+Every finding of the security and licence audits that needs action appears once in **Findings** with one of
+these labels; the audit sections keep the evidence, and security **Info** stays there. A security finding of
+severity Medium or Low is Blocking when this PR introduces it or it breaks a rule in `AGENTS.md`; otherwise it
+is a Note, and the reviewer opens an issue for it (`status: needs triage`) and links it in the Note.
 
 The verdict follows from the labels alone: **changes requested** if there is at least one Blocking finding,
 otherwise **approve**. The counts in the summary are counted from the labels, and each Blocking finding's
@@ -114,10 +118,12 @@ Changes requested: 2 blocking, 1 nit.
 
 For you: decide whether the Retry button belongs on every card (finding 4).
 
-Security audit: approve. Licence audit: OK. CI: green.
+Security audit: Approve. Licence audit: OK. CI: green.
 
 <details>
 <summary>Full review of 3d8e0ab</summary>
+
+Head 3d8e0ab, 2 commits behind main. CI: <each check and its result>.
 
 ### Findings
 
@@ -142,8 +148,8 @@ Security audit: approve. Licence audit: OK. CI: green.
 </details>
 ```
 
-The summary, in this order, in plain lines (no headings, code spans, file paths, SHAs, tables or emoji: they
-do not wrap or read well on a phone):
+The summary, in this order, in plain lines (no headings, code spans, file paths, tables or emoji, and a short
+SHA only to name an earlier review: they do not wrap or read well on a phone):
 
 1. `Reviewed: approve` or `Reviewed: changes requested`, alone on the first line.
 2. The verdict in words with the counts: `Approved.`, `Approved, 2 nits.` or
@@ -154,7 +160,8 @@ do not wrap or read well on a phone):
    "And 2 more blocking in the full review."
 4. `For you:` only when the owner has to act: a decision only they can make, a draft to mark ready, a
    follow-up issue to agree on, a check to add to the Owner check section. Leave it out otherwise.
-5. `Security audit: <approve | approve with notes | block>. Licence audit: <OK | block>. CI: <green | red |
+5. The audit line, with the verdict words of the audits:
+   `Security audit: <Approve | Approve with notes | Block>. Licence audit: <OK | Block>. CI: <green | red |
    running>.`
 
 The full review sits in one `<details>` block (never nested) whose `<summary>` is plain text with the short
@@ -162,7 +169,8 @@ head SHA (`Full review of 3d8e0ab`; backticks and bold do not render there). Ins
 order, leaving out the empty ones: **Findings** (Blocking first, then Nits, then Notes; each with its label,
 file:line and the fix), **Earlier findings** (re-reviews), **Decisions** (the assessment of the team's
 choices), **Checked** (one line per checklist area of section 4), **Security audit**, **Licence audit**. The
-head SHA, how far the branch is behind `main` and the CI jobs go here too, not in the summary.
+head SHA, how far the branch is behind `main` and the CI checks go on the first line inside `<details>`, not
+in the summary.
 
 GitHub renders the markdown inside `<details>` only with a blank line after `</summary>`, and text right
 after `</details>` only with a blank line before it: keep the blank lines of the template. An attribution
@@ -170,13 +178,14 @@ footer goes after `</details>`, with a blank line before its `---`.
 
 ### Re-reviews and follow-ups
 
-- A re-review after fixes uses the same template. The verdict line adds what happened to the earlier findings
-  (`Approved. All 4 earlier findings fixed.`, `Changes requested: 1 blocking (new). 3 of 4 earlier findings
-  fixed.`), and **Earlier findings** lists each one as fixed or not, verified on the new head. Refer to an
-  earlier finding as "finding 2 of the review of 3d8e0ab", never "#2" (GitHub links that to issue 2).
-- A follow-up that only confirms fixes, with nothing the full review would add, is the summary alone:
-  `Reviewed: approve`, then `Approved. Nits 1 and 2 of the review of 3d8e0ab are fixed in c7f6ef2.` and the
-  audit line, without `<details>`.
+- A re-review after fixes uses the same template. The verdict line adds what happened to the earlier Blocking
+  findings and Nits (`Approved. All 4 earlier findings fixed.`, `Changes requested: 1 blocking (new). 3 of 4
+  earlier findings fixed.`; Notes are not counted), and **Earlier findings** lists each one as fixed or not,
+  verified on the new head. Refer to an earlier finding as "finding 2 of the review of 3d8e0ab", never "#2"
+  (GitHub links that to issue 2).
+- When the earlier review approved and the new commits only fix its Nits, the follow-up is the summary alone,
+  without `<details>`: `Reviewed: approve`, then `Approved. Nits 1 and 2 of the review of 3d8e0ab are fixed.`
+  and the audit line. The audits still run on the new head; their verdicts go on the audit line.
 
 ### Posting
 
@@ -186,10 +195,12 @@ footer goes after `</details>`, with a blank line before its `---`.
 
 ### Merge
 
-- Only after an approve / "Reviewed: approve", green CI and resolved conversations: **squash merge** with
+- Only after an approve / "Reviewed: approve" on the current head, green required checks, resolved
+  conversations and with the PR out of draft: **squash merge** with
   the PR title as the whole commit message, so `main` gets exactly one Conventional Commit
   `type(scope)!: description (#<n>)` (the PR number links the commit to the PR and the changelog):
   `gh pr merge <n> --squash --delete-branch --subject "<PR title> (#<n>)" --body ""` (the repository allows only
   squash merges, default message "Pull request title"). Check the title is a valid Conventional Commit first
   (`!` for breaking changes); fix it with `gh pr edit <n> --title …` before merging.
-  Never merge with a Block, a red check or an unresolved security finding.
+  Never merge with a Blocking finding or a red required check. Open Nits do not hold the merge: the author
+  fixes them first or answers on the PR why not.

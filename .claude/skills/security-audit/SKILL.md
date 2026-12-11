@@ -30,9 +30,10 @@ skipped).
    `privacy/`, it must answer the questions in `privacy/README.md` and update `PRIVACY.md` in the same PR. A PR
    that changes the content of `PRIVACY.md` sets its `Last updated:` date to the merge day (UTC); CI checks the
    line.
-5. Hand the report (section 4) to `pr-review`: its verdict goes on the summary line of the review comment and
+5. Hand the report (section 4) to `pr-review`: its verdict goes on the audit line of the review comment and
    the report into the comment's collapsed full review (`pr-review` section 5). Verdict **Block** stops the
-   merge.
+   merge. A Critical/High finding in code the PR does not change goes through a private security advisory
+   (`SECURITY.md`), as in Mode B, and stays out of the comment.
 
 ### Mode B: whole repository (`security-audit repo`)
 
@@ -233,5 +234,5 @@ End with "Anti-tracking: OK" or the 2.9 findings (always present, also when noth
 and OK" (one line per area from section 2 with nothing found) and "Not checked" (with the reason, e.g.
 "needs CI"). Whole-app runs become `audits/security/YYYY-MM-DD.md` and a comment on their audit issue
 (section 1, Mode B); PR runs go into the full review of the `pr-review` comment, under its
-`### Security audit` heading, so the finding blocks there use `####`. Do not fix large issues inside the audit; each Medium/Low
-finding becomes its own issue.
+`### Security audit` heading, so the finding blocks there use `####`. Do not fix large issues inside the
+audit; each Medium/Low finding becomes its own issue.
