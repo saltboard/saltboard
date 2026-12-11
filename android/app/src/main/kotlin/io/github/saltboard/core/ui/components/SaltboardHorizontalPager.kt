@@ -183,8 +183,8 @@ object PagerSettle {
     /** Programmatic moves further than this many pages jump instead of animating. */
     const val MAX_ANIMATED_PAGES = 3
 
-    /** A position this close to a whole page (in pages) counts as on that page. */
-    private const val PAGE_EPSILON = 0.001f
+    /** A position this close to a whole page (in pages) is on that page (float rounding). */
+    const val PAGE_EPSILON = 0.001f
 
     /**
      * The page a release at [position] pages with [velocity] (px/s, positive towards higher pages)

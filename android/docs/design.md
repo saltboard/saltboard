@@ -197,9 +197,9 @@ never for body text.
   the release velocity; the target page is foundation's (the nearest page, or the next one in the fling's direction
   above 400 dp/s). Foundation's snap fling stops a spring at the target, so the pager settles with its own fling: the
   overshoot past the page goes through the soft limit `limit × tanh(excess / limit)`, the limit being 3 % of the
-  page width and at most 12 dp (one visible bounce, no oscillation). Arrows, pickers and `⟲` use the same spring (`springToPage`;
-  more than 3 pages away it jumps). The ends keep the platform's stretch overscroll. "Remove animations": no
-  overshoot. Haptics: §8.
+  page width and at most 12 dp (one visible bounce, no oscillation). Arrows, pickers and `⟲` use the same spring
+  (`springToPage`; more than 3 pages away it jumps). The ends keep the platform's stretch overscroll, which follows
+  the system animation setting. "Remove animations": no overshoot and no stretch. Haptics: §8.
 
 ## 3. Component inventory
 
@@ -429,7 +429,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 **Haptics** (Android 16 / M3E): chart scrubbing per step `SegmentTick`; toggles `ToggleOn` / `ToggleOff`; connected button
 group change `SegmentTick`; pull-to-refresh threshold `GestureThresholdActivate`; goal-met badge `Confirm`; login error `Reject`.
 Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `SegmentTick` per user page change, played when the
-page first reaches the new page (before the overshoot), none when a swipe snaps back, never two within 60 ms; one
+position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within 60 ms; one
 `SegmentFrequentTick` per gesture when a drag pulls past the first or last page (today / the oldest day) or the end of
 a scrolling chip row (activity detail, Activities filters). Only user drags play them: arrows, pickers, "Today" jumps
 and TalkBack scroll actions are silent (their buttons have their own feedback), and "Remove animations" keeps the

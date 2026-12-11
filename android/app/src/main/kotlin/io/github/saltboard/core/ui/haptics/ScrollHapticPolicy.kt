@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.haptics
 
+import io.github.saltboard.core.ui.components.PagerSettle.PAGE_EPSILON
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -72,9 +73,6 @@ class ScrollHapticPolicy(private val debounceMillis: Long = DEBOUNCE_MILLIS) {
     companion object {
         /** Ticks closer together than this are dropped (fast repeated swipes). */
         const val DEBOUNCE_MILLIS = 60L
-
-        /** A position this close to a whole page (in pages) is on that page (float rounding). */
-        const val PAGE_EPSILON = 0.001f
 
         /**
          * The page closest to [to] that a move from [from] to [to] (pages) reaches or crosses, or

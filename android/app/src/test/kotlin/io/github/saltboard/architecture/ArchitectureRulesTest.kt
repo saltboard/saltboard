@@ -26,10 +26,12 @@ import org.junit.Test
  *
  * Known violations are listed in `src/test/resources/architecture-allowlist.txt`, one per line
  * with the issue that removes it (`#1` or higher). The test fails on a violation that is not
- * listed and on a listed one that no longer exists, so the list only shrinks. *
+ * listed and on a listed one that no longer exists, so the list only shrinks.
+ *
  * Paging goes through the shared pager (#49, android/docs/design.md §2.4): a raw `HorizontalPager`
- * only in [SHARED_PAGER], and a hand-written horizontal drag gesture only where a drag is not
- * paging ([DRAG_ALLOWED]: chart scrubbing and the floating bar's lens).
+ * only in [SHARED_PAGER], and a hand-written drag gesture (any direction: a gesture cannot be
+ * told apart from a swipe by name alone) only where a drag is not paging ([DRAG_ALLOWED]: chart
+ * scrubbing and the floating bar's lens).
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -98,7 +100,8 @@ class ArchitectureRulesTest {
             pagingViolations(file.relativeTo(root).invariantSeparatorsPath, file.readText())
         }.toList()
         assertTrue(
-            "Use SaltboardHorizontalPager for paging (android/docs/design.md §2.4):\n" +
+            "Use SaltboardHorizontalPager for paging, no raw pager or hand-written drag gesture " +
+                "(android/docs/design.md §2.4):\n" +
                 found.joinToString("\n"),
             found.isEmpty(),
         )
@@ -111,7 +114,7 @@ class ArchitectureRulesTest {
                 "feature/x/A.kt:2 raw HorizontalPager",
                 "feature/x/A.kt:3 raw HorizontalPager",
                 "feature/x/A.kt:5 raw HorizontalPager",
-                "feature/x/A.kt:6 hand-written swipe gesture",
+                "feature/x/A.kt:6 hand-written drag gesture",
             ),
             pagingViolations("feature/x/A.kt", PAGING_SAMPLE),
         )
@@ -200,7 +203,7 @@ class ArchitectureRulesTest {
             val problem = when {
                 line.startsWith("*") || line.startsWith("/") -> null
                 !pagerAllowed && RAW_PAGER.containsMatchIn(line) -> "raw HorizontalPager"
-                !dragAllowed && SWIPE_GESTURE.containsMatchIn(line) -> "hand-written swipe gesture"
+                !dragAllowed && DRAG_GESTURE.containsMatchIn(line) -> "hand-written drag gesture"
                 else -> null
             }
             problem?.let { "$path:${index + 1} $it" }
@@ -275,7 +278,7 @@ class ArchitectureRulesTest {
         /** Where a horizontal drag is not paging: chart scrubbing and the floating bar's lens. */
         val DRAG_ALLOWED = listOf("core/ui/chart/", "navigation/FloatingTabBar.kt")
         val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
-        val SWIPE_GESTURE = Regex(
+        val DRAG_GESTURE = Regex(
             """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +
                 """anchoredDraggable|swipeable)\b""",
         )
