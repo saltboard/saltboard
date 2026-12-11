@@ -5,8 +5,8 @@ package io.github.saltboard.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -57,13 +58,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.currentFontScale
@@ -97,6 +101,12 @@ internal object FloatingTabBarDefaults {
      */
     val InnerPadding = 4.dp
 
+    /**
+     * Least room between a label and each rounded end of its tab's pill; a longer label (large
+     * fonts) ellipsizes instead of widening the pill.
+     */
+    val LabelEndPadding = 8.dp
+
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
 
@@ -113,12 +123,14 @@ internal object FloatingTabBarDefaults {
  * `secondaryContainer` as the M3 navigation indicator; a capsule [FloatingTabBarDefaults.InnerPadding]
  * inside the bar, concentric) behind the whole button; its icon is filled and its icon and label
  * are `onSecondaryContainer`, the label emphasized. The bar and the lens are flat (no rim, sheen
- * or bevel); the bar has only a very soft ambient shadow. On a tab change it slides, one tab
- * wide, to the new tab on a calm spring without overshoot ([SelectionLens]); tabs switch to their
- * selected look (filled icon, colours) when the lens's centre crosses into a tab, so exactly one
- * tab ever looks selected. A horizontal drag across the bar moves the lens with the finger, ticking
- * at each tab; releasing selects the nearest tab. With animations removed (reduced motion) the
- * lens jumps.
+ * or bevel); the bar has only a very soft ambient shadow. On a tab change the lens springs to the
+ * new tab: its leading edge leaves first, so the pill stretches a little, overshoots by a few dp
+ * and settles ([SelectionLens], [LensMotion]); tabs switch to their selected look (filled icon,
+ * colours) when the lens's centre crosses into a tab, so exactly one tab ever looks selected. A
+ * horizontal drag across the bar moves the lens with the finger, ticking at each tab; releasing
+ * selects the nearest tab and the lens springs there with the finger's velocity. Minimising and
+ * expanding move both edges with the bar, without stretch. With animations removed (reduced
+ * motion) the lens jumps. In RTL the lens is mirrored both when drawn and when dragged.
  *
  * Accessibility matches the M3E bar: a selectable group of `Role.Tab` items with their labels (the
  * lens and the drag are decorative); the caller keeps it expanded while TalkBack is on.
@@ -135,6 +147,7 @@ internal fun FloatingTabBar(
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberAnimatorDurationScale() == 0f
     val shape = RoundedCornerShape(percent = 50)
@@ -174,12 +187,19 @@ internal fun FloatingTabBar(
         // Lens geometry in px, from the start of the first tab.
         val itemPx = with(density) { itemWidth.toPx() }
         val minimizedPx = with(density) { FloatingTabBarDefaults.MinimizedItemWidth.toPx() }
+        val limits = with(density) {
+            LensLimits(SelectionLens.OvershootCap.toPx(), SelectionLens.StretchCap.toPx())
+        }
+        val travelLead = motion.fastSpatialSpec<Float>()
+        val travelTrail = motion.defaultSpatialSpec<Float>()
         val target = when {
             selectedIndex < 0 -> null
             minimized -> LensSpan(0f, minimizedPx)
             else -> SelectionLens.resting(selectedIndex, itemPx)
         }
-        val lens = remember { LensMotion(target ?: LensSpan(0f, 0f)) }
+        val lens = remember {
+            LensMotion(target ?: LensSpan(0f, 0f), LensLayout(minimized, itemPx))
+        }
         // The drag handler outlives recompositions: read the latest selection through these.
         val latestSelected by rememberUpdatedState(selectedIndex)
         val latestOnSelect by rememberUpdatedState(onSelect)
@@ -187,13 +207,21 @@ internal fun FloatingTabBar(
         var settles by remember { mutableIntStateOf(0) }
         LaunchedEffect(target, settles, reduceMotion) {
             if (target == null || dragX != null) return@LaunchedEffect
-            lens.moveTo(target, animate = !reduceMotion)
+            val resized = lens.relayout(LensLayout(minimized, itemPx))
+            val move = when {
+                reduceMotion -> LensMove.Snap
+                resized -> LensMove.Resize
+                else -> LensMove.Travel
+            }
+            // Launched outside the effect, so a new target interrupts the running springs through
+            // Animatable (keeping their velocity) instead of cancelling them (which zeroes it).
+            scope.launch { lens.moveTo(target, move, limits, travelLead, travelTrail) }
         }
         // The one tab that looks selected: the tab under the lens's centre (recomposes only when it
         // changes, not every frame of the slide).
-        val highlighted by remember(itemPx, entries.size) {
+        val highlighted by remember(itemPx, entries.size, limits) {
             derivedStateOf {
-                SelectionLens.highlightedTab(lens.start.value, itemPx, entries.size)
+                SelectionLens.highlightedTab(lens.drawn(limits), itemPx, entries.size)
             }
         }
         Box(
@@ -221,23 +249,28 @@ internal fun FloatingTabBar(
                     .fillMaxHeight()
                     .padding(FloatingTabBarDefaults.InnerPadding)
                     .selectableGroup()
-                    .pointerInput(minimized, itemPx, entries.size) {
+                    .pointerInput(minimized, itemPx, entries.size, rtl) {
                         if (minimized) return@pointerInput
                         var dragTab = -1
+                        val velocity = VelocityTracker()
+                        // Pointer x along the bar's start axis (mirrored in RTL).
+                        fun startX(x: Float) =
+                            SelectionLens.toStartAxis(x, size.width.toFloat(), rtl)
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
-                                dragX = offset.x
-                                dragTab = SelectionLens.nearestTab(offset.x, itemPx, entries.size)
+                                val x = startX(offset.x)
+                                dragX = x
+                                velocity.resetTracking()
+                                dragTab = SelectionLens.nearestTab(x, itemPx, entries.size)
                                 scope.launch {
-                                    lens.follow(
-                                        SelectionLens.dragging(offset.x, itemPx, entries.size),
-                                    )
+                                    lens.follow(SelectionLens.dragging(x, itemPx, entries.size))
                                 }
                             },
-                            onHorizontalDrag = { change, dragAmount ->
+                            onHorizontalDrag = { change, _ ->
                                 change.consume()
-                                val x = (dragX ?: change.position.x) + dragAmount
+                                val x = startX(change.position.x)
                                 dragX = x
+                                velocity.addPosition(change.uptimeMillis, Offset(x, 0f))
                                 val tab = SelectionLens.nearestTab(x, itemPx, entries.size)
                                 if (tab != dragTab) {
                                     dragTab = tab
@@ -255,6 +288,7 @@ internal fun FloatingTabBar(
                                 )
                                 dragX = null
                                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                lens.release(velocity.calculateVelocity().x)
                                 settles++
                                 if (tab != latestSelected) latestOnSelect(entries[tab])
                             },
@@ -266,11 +300,8 @@ internal fun FloatingTabBar(
                     }
                     .drawBehind {
                         if (target == null) return@drawBehind
-                        drawLensCapsule(
-                            start = lens.start.value,
-                            width = lens.width.value,
-                            fill = lensFill,
-                        )
+                        val drawn = SelectionLens.toPhysical(lens.drawn(limits), size.width, rtl)
+                        drawLensCapsule(start = drawn.start, width = drawn.width, fill = lensFill)
                     },
             ) {
                 entries.forEachIndexed { index, destination ->
@@ -307,41 +338,102 @@ internal fun FloatingTabBar(
     }
 }
 
-/**
- * The selection lens's motion: its start (px, from the first tab) and its width, which changes
- * only when the bar minimises or resizes; both on one calm spring ([SelectionLens.STIFFNESS]).
- */
-@Stable
-private class LensMotion(initial: LensSpan) {
-    val start = Animatable(initial.start)
-    val width = Animatable(initial.width)
+/** Limits of the lens's shape in px: [SelectionLens.OvershootCap], [SelectionLens.StretchCap]. */
+@Immutable
+private data class LensLimits(val overshootCap: Float, val stretchCap: Float)
 
-    private val spec = spring<Float>(
-        dampingRatio = SelectionLens.DAMPING_RATIO,
-        stiffness = SelectionLens.STIFFNESS,
-    )
+/** What the lens's width follows: the bar minimised or not, and the tab width in px. */
+private data class LensLayout(val minimized: Boolean, val itemPx: Float)
 
-    /** Slides to [target], or jumps there without [animate] (reduced motion). */
-    suspend fun moveTo(target: LensSpan, animate: Boolean) {
-        if (!animate) {
-            start.snapTo(target.start)
-            width.snapTo(target.width)
-            return
-        }
-        coroutineScope {
-            launch { start.animateTo(target.start, spec) }
-            launch { width.animateTo(target.width, spec) }
-        }
-    }
+/** How the lens gets to a new target. */
+private enum class LensMove {
+    /** Reduced motion: it jumps. */
+    Snap,
 
-    /** Jumps to [span] under the finger (a drag moves the lens 1:1). */
-    suspend fun follow(span: LensSpan) {
-        start.snapTo(span.start)
-        width.snapTo(span.width)
-    }
+    /**
+     * The bar minimises, expands or resizes: both edges on `defaultSpatialSpec`, as the tab widths
+     * and the bar height, and drawn as they are, so the lens stays on its tab.
+     */
+    Resize,
+
+    /** A tab change: the leading edge springs ahead, drawn through [SelectionLens.shaped]. */
+    Travel,
 }
 
-/** The flat selection lens: a tonal [fill] capsule from [start] px over [width] px. */
+/**
+ * The selection lens's motion: one [Animatable] per edge, in px along the bar's start axis.
+ *
+ * A [LensMove.Travel] puts the leading edge (in the direction of travel) on the fast spatial
+ * spring and the trailing edge on the default one; the difference in stiffness makes the trailing
+ * edge lag, with no delay, so a new target mid-flight continues from the current position and
+ * velocity. [drawn] gives the lens as drawn, with the overshoot and stretch limits of
+ * [SelectionLens.shaped] while travelling.
+ */
+@Stable
+private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
+    private val start = Animatable(initial.start)
+    private val end = Animatable(initial.end)
+    private var target by mutableStateOf(initial)
+    private var direction by mutableIntStateOf(0)
+    private var shaping by mutableStateOf(false)
+    private var releaseVelocity = Float.NaN
+
+    /** The lens as drawn now, in start/end px. */
+    fun drawn(limits: LensLimits): LensSpan {
+        val raw = LensSpan(start.value, end.value)
+        if (!shaping) return raw
+        return SelectionLens.shaped(raw, target, direction, limits.overshootCap, limits.stretchCap)
+    }
+
+    /** Records [next]; true when it differs from the last one (the next move is a resize). */
+    fun relayout(next: LensLayout): Boolean {
+        val changed = next != layout
+        layout = next
+        return changed
+    }
+
+    /** Finger velocity at the end of a drag (px/s along the start axis) for the next move. */
+    fun release(velocity: Float) {
+        releaseVelocity = velocity
+    }
+
+    /** Moves to [to] as [move] says; [lead] and [trail] are the springs of a [LensMove.Travel]. */
+    suspend fun moveTo(
+        to: LensSpan,
+        move: LensMove,
+        limits: LensLimits,
+        lead: FiniteAnimationSpec<Float>,
+        trail: FiniteAnimationSpec<Float>,
+    ) {
+        val from = drawn(limits)
+        val fling = releaseVelocity
+        releaseVelocity = Float.NaN
+        val startVelocity = if (fling.isNaN()) start.velocity else fling
+        val endVelocity = if (fling.isNaN()) end.velocity else fling
+        // Continue from what is drawn, so a new target or a new kind of move never jumps.
+        start.snapTo(if (move == LensMove.Snap) to.start else from.start)
+        end.snapTo(if (move == LensMove.Snap) to.end else from.end)
+        target = to
+        direction = SelectionLens.travelDirection(from, to)
+        shaping = move == LensMove.Travel
+        if (move == LensMove.Snap) return
+        val endLeads = direction >= 0
+        val startSpec = if (move == LensMove.Travel && !endLeads) lead else trail
+        val endSpec = if (move == LensMove.Travel && endLeads) lead else trail
+        coroutineScope {
+            launch { start.animateTo(to.start, startSpec, startVelocity) }
+            launch { end.animateTo(to.end, endSpec, endVelocity) }
+        }
+    }
+
+    /** Jumps to [span] under the finger (a drag moves the lens 1:1, drawn as it is). */
+    suspend fun follow(span: LensSpan) {
+        shaping = false
+        start.snapTo(span.start)
+        end.snapTo(span.end)
+    }
+}
+/** The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide. */
 private fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
     if (width <= 0f) return
     val lensSize = Size(width, size.height)
@@ -379,6 +471,7 @@ private fun GlassTab(
         contentAlignment = Alignment.Center,
     ) {
         Column(
+            Modifier.padding(horizontal = FloatingTabBarDefaults.LabelEndPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
