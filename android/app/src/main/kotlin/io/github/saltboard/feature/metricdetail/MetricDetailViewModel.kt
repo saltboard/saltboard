@@ -92,6 +92,11 @@ data class MetricDetailUiState(
     val dayChart: DayChart? = null,
     val dayLoading: Boolean = false,
     /**
+     * The Day request of a pull-to-refresh failed: the snackbar reports it (the shown Day card
+     * stays). Cleared when the next Day load starts.
+     */
+    val dayError: GarminException? = null,
+    /**
      * Sleep: Garmin's Sleep coach for the shown day (docs/ux-sleep-coach.md), read from the same
      * `dailySleep` response as the Day chart (no extra request); null = no card.
      */
@@ -198,8 +203,9 @@ class MetricDetailViewModel(
     fun nextDay() = showDate(_state.value.date.plusDays(1))
     fun goToToday() = showDate(clock())
 
+    /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
     fun refresh() {
-        loadDay(refresh = true)
+        loadDay(refresh = true, keepShown = true)
         loadHistory(refresh = true)
     }
 
@@ -215,6 +221,7 @@ class MetricDetailViewModel(
     fun refreshIfStale() {
         val s = _state.value
         if (s.historyLoading || s.dayLoading || quietHistory || quietDay) return
+        if (dayJob?.isActive == true) return
         val today = clock()
         if (today != s.today) _state.update { it.copy(today = today) }
         val staleChunks = chunkAges
@@ -442,33 +449,28 @@ class MetricDetailViewModel(
         }
 
     /**
-     * Loads the selected day's chart. [quiet] = an automatic refresh: the shown chart stays until
-     * the new one arrives, and a failure keeps it.
+     * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar); [keepShown] =
+     * a pull-to-refresh of the same day. Both keep the shown chart until the new one arrives, and a
+     * failure keeps it; a skeleton shows only when nothing is shown yet.
      */
-    private fun loadDay(refresh: Boolean, quiet: Boolean = false) {
+    private fun loadDay(refresh: Boolean, quiet: Boolean = false, keepShown: Boolean = false) {
         dayJob?.cancel()
         val date = _state.value.date
-        if (!quiet) {
+        val shown = _state.value.let { it.dayChart != null || it.sleepCoach != null }
+        val keep = quiet || (keepShown && shown)
+        if (!keep) {
             dayAge = null
             _state.update {
                 it.copy(dayChart = null, sleepCoach = null, dayLoading = hasDayChart(metric))
             }
         }
+        if (!quiet) _state.update { it.copy(dayError = null) }
         if (!hasDayChart(metric)) return
         if (quiet) setQuiet(day = true)
         dayJob = viewModelScope.launch {
             try {
-                val day = try {
-                    val fetched = repository.withDataAge { fetchDay(date, refresh) }
-                    dayAge = fetched.updatedAtMillis
-                    fetched.value
-                } catch (e: GarminException) {
-                    // A lost login: SessionManager signs out (reported by the executor).
-                    if (e.requiresLogin) return@launch
-                    // No Day card on failure (the history still shows); a quiet refresh keeps it.
-                    if (quiet) return@launch
-                    DayData(null)
-                }
+                val day = fetchDayOrKeep(date, refresh, keep, report = keepShown)
+                    ?: return@launch
                 _state.update {
                     if (it.date != date) {
                         it
@@ -480,6 +482,28 @@ class MetricDetailViewModel(
                 if (quiet) setQuiet(day = false)
             }
         }
+    }
+
+    /**
+     * The Day data of [date], or null when the shown Day card stays as it is: a lost login
+     * (SessionManager signs out, reported by the executor) or a failed refresh that [keep]s the
+     * shown card. A failure is reported in [MetricDetailUiState.dayError] when [report] (a pull);
+     * otherwise it shows no Day card (the history still shows).
+     */
+    private suspend fun fetchDayOrKeep(
+        date: LocalDate,
+        refresh: Boolean,
+        keep: Boolean,
+        report: Boolean,
+    ): DayData? = try {
+        val fetched = repository.withDataAge { fetchDay(date, refresh) }
+        dayAge = fetched.updatedAtMillis
+        fetched.value
+    } catch (e: GarminException) {
+        if (!e.requiresLogin && report) {
+            _state.update { if (it.date == date) it.copy(dayError = e) else it }
+        }
+        if (e.requiresLogin || keep) null else DayData(null)
     }
 
     /** The Day card's chart and, for Sleep, the Sleep coach from the same response. */

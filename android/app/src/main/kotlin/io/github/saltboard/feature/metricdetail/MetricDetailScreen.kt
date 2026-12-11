@@ -31,11 +31,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +91,7 @@ import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
@@ -105,6 +110,7 @@ import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSizes
@@ -145,10 +151,22 @@ fun MetricDetailScreen(
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
+    val snackbar = remember { SnackbarHostState() }
+    val dayError = state.dayError
+    val dayErrorText = dayError?.let { stringResource(it.messageRes()) }
+    val retry = stringResource(R.string.action_retry)
+    LaunchedEffect(dayError) {
+        if (dayErrorText != null) {
+            val result = snackbar.showSnackbar(dayErrorText, actionLabel = retry)
+            if (result == SnackbarResult.ActionPerformed) viewModel.refresh()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = saltboardScaffoldInsets(),
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             SaltboardPeriodTopBar(
                 state = PeriodBarState(
@@ -1159,13 +1177,7 @@ internal fun ChartPlaceholder(
     emptyHint: String? = null,
 ) {
     if (loading) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(SaltboardSizes.chartOnDetail)
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
+        ChartSkeleton()
     } else {
         val grid = MaterialTheme.colorScheme.outlineVariant
         Box(
