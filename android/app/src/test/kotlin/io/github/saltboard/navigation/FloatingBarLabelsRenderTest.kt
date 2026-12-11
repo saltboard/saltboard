@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.w3c.dom.Element
 
 /**
@@ -32,9 +33,11 @@ import org.w3c.dom.Element
  * [FloatingTabBarDefaults.labelInset] and [FloatingTabBarDefaults.labelMinInset]: at 100 % font
  * none ellipsizes; with stretched (pseudo-locale-length, +40 %) labels and at 200 % font a label
  * may ellipsize but never leaves its inset box (clear of the pill's curved ends, within the pill's
- * height under the icon). The labels are read from each `values*` folder's `strings*.xml`.
+ * height under the icon). The labels are read from each `values*` folder's `strings*.xml`; native
+ * graphics, so the text is measured with the real font.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [31], application = android.app.Application::class)
 class FloatingBarLabelsRenderTest {
     @get:Rule
