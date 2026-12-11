@@ -681,6 +681,10 @@ with the switch off. Mapping, values and contrast numbers: `floating-bar.md`.
 - **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 55 %
   (65 % dark) on the tab bar, flat (no rim or sheen). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
   "Reduce transparency and blur" or "High contrast text". Sheets: frosted container, larger radius.
+- **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
+  edge on `defaultSpatialSpec` (no delay), so it stretches by at most +12 % of its width (≤ 12 dp, never below 90 %,
+  no height change) and overshoots through a soft limit of `4 dp × tanh(excess / 4 dp)`. Minimise/expand: both edges on
+  `defaultSpatialSpec`, no stretch. Drag: 1:1, release springs with the finger's velocity. "Remove animations" snaps.
 - **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
 - **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; glass parts live in `core/ui/glass/` and
   `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withGlassChrome()` and `saltboardScaffoldInsets()`.
