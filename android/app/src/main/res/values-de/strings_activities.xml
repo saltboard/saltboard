@@ -26,14 +26,6 @@
     <string name="act_summary_in_water">%1$s im Wasser</string>
     <string name="act_summary_active_kcal">%1$s aktive kcal</string>
     <string name="act_summary_cd">Zusammenfassung: %1$s</string>
-    <plurals name="act_summary_hours_spoken">
-        <item quantity="one">%d Stunde</item>
-        <item quantity="other">%d Stunden</item>
-    </plurals>
-    <plurals name="act_summary_minutes_spoken">
-        <item quantity="one">%d Minute</item>
-        <item quantity="other">%d Minuten</item>
-    </plurals>
     <string name="act_summary_in_water_spoken">%1$s im Wasser</string>
     <string name="act_summary_of_which_in_water_spoken">davon %1$s im Wasser</string>
     <string name="act_summary_active_kcal_spoken">%1$s aktive Kilokalorien</string>

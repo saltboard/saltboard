@@ -149,4 +149,16 @@
         <item quantity="many">%1$d mil</item>
         <item quantity="other">%1$d mili</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d godzina</item>
+        <item quantity="few">%d godziny</item>
+        <item quantity="many">%d godzin</item>
+        <item quantity="other">%d godziny</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d minuta</item>
+        <item quantity="few">%d minuty</item>
+        <item quantity="many">%d minut</item>
+        <item quantity="other">%d minuty</item>
+    </plurals>
 </resources>

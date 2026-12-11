@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -454,12 +455,17 @@ internal fun StatLine(label: String, value: String, modifier: Modifier = Modifie
 /**
  * A neutral summary of the period inside a card ("Balanced on 24 of 30 days", "Usually
  * 23:20–07:05 · varies by about 40 min"): no colour and no direction; wraps at large font sizes.
+ * TalkBack reads [spoken] instead of [text] when given (times and durations as words).
  */
 @Composable
-internal fun SummaryLine(text: String, modifier: Modifier = Modifier) {
+internal fun SummaryLine(text: String, modifier: Modifier = Modifier, spoken: String? = null) {
     Text(
         text,
-        modifier = modifier,
+        modifier = if (spoken == null) {
+            modifier
+        } else {
+            modifier.clearAndSetSemantics { contentDescription = spoken }
+        },
         style = MaterialTheme.typography.labelMedium.tabularNumbers(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

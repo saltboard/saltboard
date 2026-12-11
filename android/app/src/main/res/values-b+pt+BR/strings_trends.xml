@@ -83,6 +83,7 @@
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">As barras ficam mais escuras com uma pontuação do sono mais alta. A linha marca 7 horas.</string>
     <string name="trends_sleep_usual_times">Em geral %1$s · varia cerca de %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">Em geral das %1$s às %2$s, varia cerca de %3$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d de %2$d noites com menos de 7 h</item>
         <item quantity="many">%1$d de %2$d noites com menos de 7 h</item>

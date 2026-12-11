@@ -427,5 +427,5 @@ private fun percent(fraction: Double): Int = (fraction * 100).roundToInt()
 @Composable
 private fun spokenMinutes(seconds: Double): String {
     val minutes = (seconds / SECONDS_PER_MINUTE).roundToInt()
-    return pluralStringResource(R.plurals.act_summary_minutes_spoken, minutes, minutes)
+    return pluralStringResource(R.plurals.unit_spoken_minutes, minutes, minutes)
 }

@@ -48,6 +48,9 @@ object TrendsSamples {
     /** A closed month. */
     val closedMonth: DateRange = DateRange.month(LocalDate.parse("2026-11-01"))
 
+    /** The month of [today], three days in: too early for the Sleep and HRV summary lines. */
+    val runningMonth: DateRange = DateRange.month(today)
+
     /** Every part of the [period] page of [range] with data. */
     fun parts(period: TrendsPeriod, range: DateRange): TrendsParts {
         val previous = period.previous(range)

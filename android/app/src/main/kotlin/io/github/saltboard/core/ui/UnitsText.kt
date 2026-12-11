@@ -120,6 +120,24 @@ fun spokenValue(number: String, symbol: String): String =
     MeasureUnit.fromSymbol(symbol)?.let { spokenMeasure(Measure(number, it)) }
         ?: "$number $symbol".trim()
 
+/**
+ * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
+ * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine).
+ */
+@Composable
+fun spokenDuration(seconds: Double): String {
+    val (hours, minutes) = Format.hoursMinutes(seconds)
+    val h = hours.toInt()
+    val m = minutes.toInt()
+    val hoursText = pluralStringResource(R.plurals.unit_spoken_hours, h, h)
+    val minutesText = pluralStringResource(R.plurals.unit_spoken_minutes, m, m)
+    return when {
+        h == 0 -> minutesText
+        m == 0 -> hoursText
+        else -> "$hoursText $minutesText"
+    }
+}
+
 /** The unit as a plain word for chart and metric descriptions ("kilometers", "pounds"). */
 @Composable
 fun unitWord(unit: MeasureUnit): String = when (unit) {

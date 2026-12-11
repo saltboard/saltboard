@@ -41,7 +41,8 @@ import org.robolectric.annotation.GraphicsMode
  * Each Week/Month card's skeleton has the height of the card it stands for (no layout jump when
  * its parts arrive, docs/ux-empty-states.md section 2): the card drawn with [TrendsSamples] (every
  * part with data, so every change, "usual" and legend line shows) is measured against its
- * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week and a closed month.
+ * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month
+ * and a month three days in (the Sleep and HRV summary lines need more days than that).
  * Each loading card is one TalkBack node.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -76,7 +77,18 @@ class TrendsSkeletonRenderTest {
 
     private val cases =
         cases(TrendsPeriod.Week, TrendsSamples.closedWeek, WEEK_CARDS) +
-            cases(TrendsPeriod.Week, TrendsSamples.runningWeek, listOf(TrendsCardKind.Totals)) +
+            // Four days in: the HRV share already shows, the usual sleep times not yet.
+            cases(
+                TrendsPeriod.Week,
+                TrendsSamples.runningWeek,
+                listOf(TrendsCardKind.Totals, TrendsCardKind.Sleep, TrendsCardKind.Hrv),
+            ) +
+            // Three days in: neither summary line shows, and neither skeleton keeps room for it.
+            cases(
+                TrendsPeriod.Month,
+                TrendsSamples.runningMonth,
+                listOf(TrendsCardKind.Sleep, TrendsCardKind.Hrv),
+            ) +
             cases(
                 TrendsPeriod.Month,
                 TrendsSamples.closedMonth,

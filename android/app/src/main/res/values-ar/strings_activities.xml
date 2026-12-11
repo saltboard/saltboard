@@ -37,22 +37,6 @@
     <string name="act_summary_in_water">&#x200F;%1$s في الماء</string>
     <string name="act_summary_active_kcal">&#x200F;%1$s سعرة نشطة</string>
     <string name="act_summary_cd">الملخص: %1$s</string>
-    <plurals name="act_summary_hours_spoken">
-        <item quantity="zero">&#x200F;%d ساعة</item>
-        <item quantity="one">ساعة واحدة</item>
-        <item quantity="two">ساعتان</item>
-        <item quantity="few">&#x200F;%d ساعات</item>
-        <item quantity="many">&#x200F;%d ساعة</item>
-        <item quantity="other">&#x200F;%d ساعة</item>
-    </plurals>
-    <plurals name="act_summary_minutes_spoken">
-        <item quantity="zero">&#x200F;%d دقيقة</item>
-        <item quantity="one">دقيقة واحدة</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">&#x200F;%d دقائق</item>
-        <item quantity="many">&#x200F;%d دقيقة</item>
-        <item quantity="other">&#x200F;%d دقيقة</item>
-    </plurals>
     <string name="act_summary_in_water_spoken">&#x200F;%1$s في الماء</string>
     <string name="act_summary_of_which_in_water_spoken">منها %1$s في الماء</string>
     <string name="act_summary_active_kcal_spoken">&#x200F;%1$s سعرة حرارية نشطة</string>

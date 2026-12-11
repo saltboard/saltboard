@@ -24,12 +24,6 @@
     <string name="act_summary_in_water">水中 %1$s</string>
     <string name="act_summary_active_kcal">アクティブ %1$s kcal</string>
     <string name="act_summary_cd">概要：%1$s</string>
-    <plurals name="act_summary_hours_spoken">
-        <item quantity="other">%d 時間</item>
-    </plurals>
-    <plurals name="act_summary_minutes_spoken">
-        <item quantity="other">%d 分</item>
-    </plurals>
     <string name="act_summary_in_water_spoken">水中 %1$s</string>
     <string name="act_summary_of_which_in_water_spoken">うち水中 %1$s</string>
     <string name="act_summary_active_kcal_spoken">アクティブ %1$s キロカロリー</string>

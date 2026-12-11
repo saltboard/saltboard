@@ -140,4 +140,22 @@ class TrendsSummaryLinesTest {
         assertEquals(HrvStatusShare("BALANCED", days = 30, of = 30), summary.hrv.statusShare)
         assertEquals(LocalTime.of(23, 0), summary.sleep.usualTimes!!.start)
     }
+
+    @Test
+    fun skeletonsKeepRoomOnlyForLinesThePeriodCanShowYet() {
+        fun summary(period: TrendsPeriod, range: DateRange) =
+            TrendsSamples.summary(period, TrendsSamples.parts(period, range))
+        // Four days into the week: 4 days can hold a status share, 4 nights no usual times.
+        val week = summary(TrendsPeriod.Week, TrendsSamples.runningWeek)
+        assertEquals(CardShape.Hrv, CardShape.Hrv.fitting(week))
+        assertEquals(CardShape.Sleep.copy(changeSummary = false), CardShape.Sleep.fitting(week))
+        // Three days into the month: neither line.
+        val month = summary(TrendsPeriod.Month, TrendsSamples.runningMonth)
+        assertEquals(CardShape.Hrv.copy(heroSummary = false), CardShape.Hrv.fitting(month))
+        assertEquals(CardShape.Sleep.copy(changeSummary = false), CardShape.Sleep.fitting(month))
+        // A closed period keeps both.
+        val closed = summary(TrendsPeriod.Month, TrendsSamples.closedMonth)
+        assertEquals(CardShape.Hrv, CardShape.Hrv.fitting(closed))
+        assertEquals(CardShape.Sleep, CardShape.Sleep.fitting(closed))
+    }
 }

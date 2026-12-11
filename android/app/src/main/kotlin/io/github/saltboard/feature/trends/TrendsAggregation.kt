@@ -285,6 +285,22 @@ data class TrendsSummary(
     val futureFrom: Int?
         get() = days.indexOfFirst { it.isAfter(today) }.takeIf { it >= 0 }
 
+    /**
+     * The period has enough days up to today for the HRV status share
+     * ([TrendsAggregator.minStatusDays]): before that the HRV skeleton keeps no room for it.
+     */
+    val statusShareFits: Boolean
+        get() = elapsedDays >= TrendsAggregator.minStatusDays(period)
+
+    /**
+     * The period has enough nights up to today for the usual sleep times
+     * ([SleepRegularity.minNights]): before that the Sleep skeleton keeps no room for them.
+     */
+    val usualTimesFit: Boolean
+        get() = elapsedDays >= SleepRegularity.minNights(days.size)
+
+    private val elapsedDays: Int get() = days.count { !it.isAfter(today) }
+
     /** Nothing at all to show for this period. */
     val isEmpty: Boolean
         get() = steps.validDays == 0 && distance.total == null && intensity.total == null &&

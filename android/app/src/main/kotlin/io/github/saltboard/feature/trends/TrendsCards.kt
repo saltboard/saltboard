@@ -59,6 +59,7 @@ import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -653,11 +654,18 @@ internal fun SleepCard(summary: TrendsSummary) {
 @Composable
 private fun UsualTimesLine(times: UsualSleepTimes?) {
     if (times == null) return
+    val is24Hour = is24HourClock()
     SummaryLine(
         stringResource(
             R.string.trends_sleep_usual_times,
-            Format.timeWindow(times.start, times.end, is24HourClock()),
+            Format.timeWindow(times.start, times.end, is24Hour),
             Format.duration(times.variationMinutes * 60),
+        ),
+        spoken = stringResource(
+            R.string.trends_sleep_usual_times_spoken,
+            Format.timeOfDay(times.start, is24Hour),
+            Format.timeOfDay(times.end, is24Hour),
+            spokenDuration(times.variationMinutes * 60.0),
         ),
     )
 }

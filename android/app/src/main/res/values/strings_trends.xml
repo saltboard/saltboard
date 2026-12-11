@@ -85,6 +85,7 @@
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">Bars are darker for a higher sleep score. The line marks 7 hours.</string>
     <string name="trends_sleep_usual_times">Usually %1$s · varies by about %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">Usually %1$s to %2$s, varies by about %3$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d of %2$d nights under 7 h</item>
         <item quantity="other">%1$d of %2$d nights under 7 h</item>

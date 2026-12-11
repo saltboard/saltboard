@@ -61,6 +61,15 @@ internal data class CardShape(
     /** The legend under the chart (sleep, HRV). */
     @StringRes val legend: Int? = null,
 ) {
+    /**
+     * This shape without the summary lines [summary]'s period cannot show yet (too few days so
+     * far), so an early week or month loads without a jump.
+     */
+    fun fitting(summary: TrendsSummary): CardShape = copy(
+        heroSummary = heroSummary && summary.statusShareFits,
+        changeSummary = changeSummary && summary.usualTimesFit,
+    )
+
     companion object {
         val Steps = CardShape(usual = true)
         val Sleep = CardShape(
