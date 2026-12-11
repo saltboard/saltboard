@@ -3,113 +3,91 @@
 
 package io.github.saltboard.navigation
 
-import android.content.res.Configuration
-import android.text.TextUtils
-import android.view.View
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
-import io.github.saltboard.core.ui.AppLocale
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import java.util.Locale
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.w3c.dom.Element
 
 /**
- * The floating bar's labels in every shipped language on a 360 dp phone at 100 % font, rendered
- * with the app's typography (Roboto Flex): every label shows, in the emphasized selected style
- * and the regular one, and none is ellipsized with its inset from the pill's ends
- * ([FloatingTabBarDefaults.labelInset]).
+ * The floating bar's tab labels in every shipped language fit a 360 dp phone at 100 % font: each
+ * label, measured in the app's emphasized label style (Roboto Flex, the wider selected look),
+ * fits its tab with the inset of [FloatingTabBarDefaults.labelInset], so none ellipsizes. The
+ * labels are read from each `values*` folder's `strings.xml`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(
-    sdk = [31],
-    application = android.app.Application::class,
-    qualifiers = "w360dp-h4800dp-mdpi",
-)
+@Config(sdk = [31], application = android.app.Application::class)
 class FloatingBarLabelsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun noShippedLanguageEllipsizesALabelAt360dp() {
-        val base = compose.activity
+        val names = TopLevelDestination.entries.map {
+            compose.activity.resources.getResourceEntryName(it.label)
+        }
+        val labels = labelsByFolder(names)
+        assertEquals(SHIPPED_FOLDERS, labels.keys)
+        val sideInset = CompactLayout.floatingBarSideInsetDp(WIDTH_DP)
+        val tab = FloatingTabBarDefaults.itemWidth((WIDTH_DP - 2 * sideInset).dp, names.size)
+        val widths = mutableMapOf<String, Float>()
         compose.setContent {
-            CompositionLocalProvider(
-                LocalWindowInfo provides FixedWindow(IntSize(WIDTH_DP, HEIGHT_DP)),
-                LocalDensity provides Density(1f, 1f),
-            ) {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                    Column {
-                        AppLocale.SHIPPED.forEach { tag ->
-                            val locale = Locale.forLanguageTag(tag)
-                            val config = Configuration(base.resources.configuration)
-                            config.setLocale(locale)
-                            val rtl = TextUtils.getLayoutDirectionFromLocale(locale) ==
-                                View.LAYOUT_DIRECTION_RTL
-                            CompositionLocalProvider(
-                                LocalContext provides base.createConfigurationContext(config),
-                                LocalConfiguration provides config,
-                                LocalLayoutDirection provides
-                                    if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                            ) {
-                                // Each tab once selected (emphasized label), the others regular.
-                                TopLevelDestination.entries.forEach { selected ->
-                                    FloatingTabBar(
-                                        current = selected,
-                                        minimized = false,
-                                        onSelect = {},
-                                        onExpand = {},
-                                    )
-                                }
-                            }
-                        }
+                    val measurer = rememberTextMeasurer()
+                    val style = MaterialTheme.typography.labelMediumEmphasized
+                    labels.values.flatten().forEach { label ->
+                        val layout = measurer.measure(label, style, maxLines = 1, softWrap = false)
+                        widths[label] = layout.size.width.toFloat()
                     }
                 }
             }
         }
         compose.waitForIdle()
-        val labels = compose
-            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult))
-            .fetchSemanticsNodes()
-            .map { node ->
-                val results = mutableListOf<TextLayoutResult>()
-                node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-                results.single()
-            }
-        val tabs = TopLevelDestination.entries.size
-        assertEquals(AppLocale.SHIPPED.size * tabs * tabs, labels.size)
-        val ellipsized = labels
-            .filter { it.isLineEllipsized(0) || it.hasVisualOverflow }
-            .map { it.layoutInput.text.text }
-        assertEquals(emptyList<String>(), ellipsized)
+        val tooLong = widths.filter { (_, width) ->
+            val inset = FloatingTabBarDefaults.labelInset(tab, width.dp)
+            width > (tab - inset * 2).value
+        }
+        assertTrue("Ellipsized in a ${tab.value} dp tab: $tooLong", tooLong.isEmpty())
     }
 
-    /** A window of a fixed size: the width [io.github.saltboard.core.ui.windowWidthDp] reads. */
-    private class FixedWindow(private val size: IntSize) : WindowInfo {
-        override val isWindowFocused: Boolean = true
-        override val containerSize: IntSize get() = size
+    /** The [names]d strings of every `values*` folder that has them, by folder. */
+    private fun labelsByFolder(names: List<String>): Map<String, List<String>> {
+        val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
+        return res.listFiles().orEmpty()
+            .filter { it.name.startsWith("values") }
+            .mapNotNull { folder -> File(folder, "strings.xml").takeIf { it.isFile } }
+            .mapNotNull { file ->
+                val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+                    .documentElement.getElementsByTagName("string")
+                val byName = (0 until strings.length).map { strings.item(it) as Element }
+                    .associate { it.getAttribute("name") to it.textContent }
+                names.mapNotNull { byName[it] }.takeIf { it.size == names.size }
+                    ?.let { file.parentFile.name to it }
+            }
+            .toMap()
     }
 
     private companion object {
-        const val WIDTH_DP = 360
-        const val HEIGHT_DP = 4800
+        const val WIDTH_DP = 360f
+        val SHIPPED_FOLDERS = setOf(
+            "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
+            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-b+pt+BR", "values-in",
+        )
     }
 }

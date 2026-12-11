@@ -123,6 +123,10 @@ internal object FloatingTabBarDefaults {
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
 
+    /** Width of each of [count] tabs in a bar with [available] width (at most [MaxWidth]). */
+    fun itemWidth(available: Dp, count: Int): Dp =
+        (minOf(available, MaxWidth) - InnerPadding * 2) / count.coerceAtLeast(1)
+
     /** Room screens keep free above the navigation bar: bar + gap below + gap above. */
     val Clearance = Height + BottomGap + 8.dp
 }
@@ -188,8 +192,7 @@ internal fun FloatingTabBar(
             ),
     ) {
         val wide = maxWidth > FloatingTabBarDefaults.MaxWidth
-        val barWidth = if (wide) FloatingTabBarDefaults.MaxWidth else maxWidth
-        val itemWidth = (barWidth - FloatingTabBarDefaults.InnerPadding * 2) / entries.size
+        val itemWidth = FloatingTabBarDefaults.itemWidth(maxWidth, entries.size)
         val targetHeight =
             if (minimized) FloatingTabBarDefaults.MinimizedHeight else FloatingTabBarDefaults.Height
         val height by animateDpAsState(
