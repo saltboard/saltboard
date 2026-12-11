@@ -29,9 +29,9 @@ class DayCall<T> internal constructor(
 
 /**
  * The requests behind one day, defined once: Today, prefetch (`RepositoryPrefetchTarget`) and the
- * fresh-data worker ask for the same cache keys (architecture.md section 10.1). Each one is loaded
- * on its own, so one slow or failing request holds only its own card (section 3 "Per-card
- * loading").
+ * background refresh (`FreshDataRefresher`) ask for the same cache keys (architecture.md section
+ * 10.1). Each one is loaded on its own, so one slow or failing request holds only its own card
+ * (section 3 "Per-card loading").
  */
 object DayCalls {
     val summary = DayCall<DailySummary?>("summary") { d, r -> dailySummary(d, r) }
