@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
@@ -95,15 +96,7 @@ internal fun HrvCard(summary: TrendsSummary) {
             )
             HrvStatus(hrv.latestStatus)
         }
-        hrv.statusShare?.let { share ->
-            SummaryLine(
-                stringResource(
-                    R.string.trends_hrv_status_share,
-                    hrvStatusWord(share.status),
-                    pluralText(R.plurals.trends_coverage_days, share.of, share.days, share.of),
-                ),
-            )
-        }
+        hrv.statusShare?.let { StatusShareLine(it) }
         StatLine(
             withCoverage(
                 stringResource(R.string.trends_hrv_nightly_mean),
@@ -147,6 +140,18 @@ internal fun HrvCard(summary: TrendsSummary) {
             )
         }
     }
+}
+
+/** "Balanced on 24 of 30 days": Garmin's latest status and how often it held (health.md §2). */
+@Composable
+private fun StatusShareLine(share: HrvStatusShare) {
+    SummaryLine(
+        stringResource(
+            R.string.trends_hrv_status_share,
+            hrvStatusWord(share.status),
+            pluralText(R.plurals.trends_coverage_days, share.of, share.days, share.of),
+        ),
+    )
 }
 
 // ---------------------------------------------------------------- Body Battery

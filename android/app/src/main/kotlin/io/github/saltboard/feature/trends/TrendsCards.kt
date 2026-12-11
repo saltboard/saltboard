@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.TrendMath
@@ -613,15 +614,7 @@ internal fun SleepCard(summary: TrendsSummary) {
                 )
             }
         }
-        sleep.usualTimes?.let { times ->
-            SummaryLine(
-                stringResource(
-                    R.string.trends_sleep_usual_times,
-                    Format.timeWindow(times.start, times.end, is24HourClock()),
-                    Format.duration(times.variationMinutes * 60),
-                ),
-            )
-        }
+        sleep.usualTimes?.let { UsualTimesLine(it) }
         TrendBarChart(
             values = hours,
             xLabels = xLabels(summary.period, summary.days),
@@ -651,6 +644,18 @@ internal fun SleepCard(summary: TrendsSummary) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing). */
+@Composable
+private fun UsualTimesLine(times: UsualSleepTimes) {
+    SummaryLine(
+        stringResource(
+            R.string.trends_sleep_usual_times,
+            Format.timeWindow(times.start, times.end, is24HourClock()),
+            Format.duration(times.variationMinutes * 60),
+        ),
+    )
 }
 
 // ---------------------------------------------------------------- activities by type
