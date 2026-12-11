@@ -16,11 +16,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.feature.trends.TrendsSamples.without
@@ -86,6 +89,43 @@ class TrendsSkeletonRenderTest {
     @Test
     fun skeletonsHaveTheCardsHeightOnAWideScreen() = assertSameHeights(widthDp = 600)
 
+    /**
+     * The invisible sample texts that size the placeholders (a change line, a legend) are never
+     * read by TalkBack: not in a loaded card waiting for its comparison period or baseline, and
+     * not in a skeleton.
+     */
+    @Test
+    fun placeholderSamplesAreNotRead() {
+        val parts = TrendsSamples.parts(TrendsPeriod.Week, TrendsSamples.closedWeek).without(
+            TrendsInput.PreviousDays,
+            TrendsInput.PreviousSleep,
+            TrendsInput.PreviousActivities,
+            TrendsInput.Baseline,
+            TrendsInput.Hrv,
+        )
+        val summary = TrendsSamples.summary(TrendsPeriod.Week, parts)
+        assertTrue(summary.steps.changePending && summary.steps.baselinePending)
+        val kinds = listOf(
+            TrendsCardKind.Totals,
+            TrendsCardKind.Steps,
+            TrendsCardKind.Sleep,
+            TrendsCardKind.RestingHr,
+            TrendsCardKind.Hrv,
+        )
+        render(widthDp = 360) {
+            Column(Modifier.fillMaxWidth()) {
+                kinds.forEach { TrendsCardSlot(it, summary, isCurrent = false, onOpenDay = {}) }
+            }
+        }
+        val legend = compose.activity.getString(R.string.trends_hrv_band_legend)
+        for (text in listOf(HIGHER, legend)) {
+            for (unmerged in listOf(true, false)) {
+                compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = unmerged)
+                    .assertCountEquals(0)
+            }
+        }
+    }
+
     /** Every card in [cases] against its skeleton in a column [widthDp] wide. */
     private fun assertSameHeights(widthDp: Int) {
         var case by mutableStateOf(cases.first())
@@ -133,6 +173,9 @@ class TrendsSkeletonRenderTest {
     private companion object {
         const val REAL = "real"
         const val SKELETON = "skeleton"
+
+        /** The words of the change placeholder's sample ("+10% · Higher than last week"). */
+        const val HIGHER = "Higher than"
 
         /** The cards of a week (the calendar is Month only). */
         val WEEK_CARDS = TrendsCardKind.entries - TrendsCardKind.Calendar

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -327,9 +328,10 @@ private fun ChangeText(
 internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelLarge.tabularNumbers()
     val word = stringResource(R.string.trends_change_higher, stringResource(reference.nounRes()))
-    // The same row as ChangeIndicator: a 16 dp icon slot, then the text.
+    // The same row as ChangeIndicator: a 16 dp icon slot, then the text. The sample only sizes
+    // the row: TalkBack never reads it.
     Row(
-        modifier,
+        modifier.clearAndSetSemantics {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {

@@ -42,10 +42,11 @@ fun SkeletonBlock(color: Color, width: Dp?, height: Dp, modifier: Modifier = Mod
 /**
  * A grey pill as tall as one line of [style] (measured with an invisible space, so it follows the
  * font scale): the skeleton's stand-in for a line of text, keeping the loaded layout's heights.
+ * TalkBack never reads it.
  */
 @Composable
 fun SkeletonLine(color: Color, style: TextStyle, width: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.width(width)) {
+    Box(modifier.width(width).clearAndSetSemantics {}) {
         Text(" ", style = style, color = Color.Transparent, maxLines = 1)
         Box(
             Modifier
