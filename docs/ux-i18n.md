@@ -1,7 +1,7 @@
 # Languages and formatting
 
-Platform-neutral spec. Saltboard follows the phone's language (or the per-app language) and falls
-back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
+Platform-neutral spec. Saltboard follows the phone's language, or the language chosen for the app (§1.1), and
+falls back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
 Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese,
 Portuguese (Brazil, pt-BR) and Indonesian (`in`).
 Every rule below is written so the next language only needs strings and the §7 checklist.
@@ -10,17 +10,42 @@ Every rule below is written so the next language only needs strings and the §7 
 
 | Question | Decision |
 |---|---|
-| Which language | The first entry of the phone's (or per-app) language list that the app ships; else English. Android does this for strings; [§3.1](#31-one-formatting-locale) makes numbers and dates follow the same choice. |
+| Which language | **Automatic** (the default): the first entry of the phone's language list that the app ships; else English. Or the language chosen in Settings → Language → App language or in the system's per-app language screen (§1.1). Android does this for strings; [§3.1](#31-one-formatting-locale) makes numbers and dates follow the same choice. |
 | Regional variants | One translation per language unless a region needs its own words. Portuguese ships as Brazilian Portuguese (`values-b+pt+BR`, `pt-BR` in the lists of §5); Portugal gets those strings and keeps its own number and date formats ([§3.1](#31-one-formatting-locale)). |
 | Legacy language codes | Indonesian ships under Android's legacy code `in` (`values-in`, and `in` in the lists of §5), the code Android's resource folders, its own sample `locale_config.xml` and the AndroidX libraries use. `Locale` reports one code for `id` and `in` (`in` on Android, `id` on the JVM), so a phone set to either matches. |
 | Missing strings | Fall back to English per string. A missing translation is never an error; a wrong placeholder is (§6). |
-| Per-app language | Yes: `locales_config.xml` lists the shipped languages, so Settings → Apps → Saltboard → Language works (Android 13+). No in-app language picker: the system one is enough and keeps one source of truth. |
+| Per-app language | Yes, in the app and in the system (Android 13+): `locales_config.xml` lists the shipped languages, so Settings → Apps → Saltboard → Language works, and the in-app picker (§1.1) sets the same platform per-app language, so both always show the same choice ([ADR 0014](adr/0014-in-app-language-picker.md)). Android 12 follows the phone's language only. |
 | Digits | **The locale's own digits** (Arabic-Indic `١٢٣` in `ar-EG`, Latin in `ar-AE` or when the user picks Latin digits in the phone's regional settings, `-u-nu-latn`). Never mixed on one screen: every number, time and date goes through one formatter that writes the locale's digits (§3.4). |
 | Chart time axes in RTL | **Mirror**: time runs right → left, older at the right, like the text. The day/week/month pagers mirror the same way (Compose does it for `HorizontalPager`), so swiping towards "earlier" and reading a chart towards "earlier" go the same direction. |
 | Numbers, units, clock times in RTL | Stay **LTR** inside the RTL line: `5:32 /km`, `7h 05m`, `13:05`, `2026`. Unit symbols are translated where the language writes them differently (`كم`, `км`, `公里`). |
 | Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
 | Text from Garmin | Codes are translated by the app from its own strings with English for unknown codes; free text (activity names, places, device models) is shown as Garmin sends it. The Personal API ignores `Accept-Language` (§8). |
-| Translations | Machine-made first, marked at the top of each file "pending review", until a native speaker reviews them. The app says so: Settings → **Language**, shown only when the strings on screen are a translation (`AppLocale.translationTag`; never for English, an unshipped language or a pseudo-locale), has the note "Translated with AI" while the language's `translation_machine_made` flag is on (§5) and **Report a translation mistake** for every translation, which opens the `translation_mistake.yml` issue form with only the shipped tag (`pl`, `zh-Hant`, never the full locale) and the app version filled in. How to report or correct a translation: `CONTRIBUTING.md` "Correcting a translation". |
+| Translations | Machine-made first, marked at the top of each file "pending review", until a native speaker reviews them. The app says so: Settings → **Language**, when the strings on screen are a translation (`AppLocale.translationTag`; never for English, an unshipped language or a pseudo-locale), has the note "Translated with AI" while the language's `translation_machine_made` flag is on (§5) and **Report a translation mistake** for every translation, which opens the `translation_mistake.yml` issue form with only the shipped tag (`pl`, `zh-Hant`, never the full locale) and the app version filled in. How to report or correct a translation: `CONTRIBUTING.md` "Correcting a translation". |
+
+### 1.1 Choosing the language in the app
+
+Settings → **Language** always shows. Its first row, **App language** (globe icon, trailing arrow), has the current
+choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the chosen language's own name
+("Polski"). The translation note and the report row (§1) follow it only for a translation.
+
+- **Picker**: a full-screen pushed screen titled "App language". First **Automatic (X)**, X being the language
+  Automatic gives from the phone's own language list (`[ko-KR]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
+  繁體中文), with the hint "Uses your phone's language, or English if Saltboard isn't available in it". Then every
+  shipped language in a fixed order, Latin, Cyrillic, Arabic, CJK: Bahasa Indonesia, Deutsch, English, Español,
+  Français, Polski, Português (Brasil), Русский, العربية, 日本語, 简体中文, 繁體中文.
+- **Names**: each language in its own language, from `translatable="false"` resources (not
+  `Locale.getDisplayName`, which differs between Android versions). Each name is a bidi isolate (FSI … PDI), so
+  "العربية" in an English list and "English" in an Arabic list align with the other rows, and carries its own locale
+  (`SpanStyle(localeList)`), so TalkBack pronounces it in its language and Han characters take the right glyph
+  forms. Non-Latin names use the system font, like their type scales (§2.2, §2.3).
+- **Selection**: one radio list (`selectableGroup`, each row a radio button, the current one selected); rows wrap
+  (no `maxLines`) and keep 48 dp targets at 200 % font. A tap applies the language at once: the platform recreates
+  the screen in the new language (strings, formats, fonts, layout direction), the picker stays open with the new
+  choice checked, and Back returns to Settings. The choice lasts across restarts; the system keeps it.
+- **Android 12**: no picker. The row shows "Automatic (X)" with the note that choosing a language needs Android 13,
+  and does not open anything.
+- **Sign-out** resets the choice to Automatic with the rest of the user's data.
+- An unshipped or stale choice (a language the app no longer ships) counts as Automatic.
 
 ## 2. What breaks, per language family
 
@@ -140,7 +165,11 @@ thresholds shared with large fonts: `android/docs/design.md` §4.1 (`core/ui/Com
 `core/ui/AppLocale` returns the locale numbers and dates are written in: the first shipped language in the
 phone's list **with its region and Unicode extensions** (`pl-DE` keeps German region data, `-u-nu-latn`
 stays), or **English with the first entry's region** when no shipped language matches (`de-DE` → `en-DE`:
-English month names next to English words, but the German decimal comma). Without this rule a German phone
+English month names next to English words, but the German decimal comma). A language chosen for the app (§1.1)
+takes the place of the matched entry: its language and script with the region and extensions of the phone's first
+entry (`pl` on a `de-DE` phone → `pl-DE`, `zh-Hant` on `zh-CN` → `zh-Hant-CN`, `-u-nu-arab` stays). The phone's
+list is the **system** list (`LocaleManager.systemLocales`, `Resources.getSystem()` on Android 12), never the
+process default, which a per-app language replaces and which then has no region. Without this rule a German phone
 would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the only accessor; code never calls
 `Locale.getDefault()` for display.
 
@@ -199,7 +228,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
   `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
   `StringResourcesTest`). `localeFilters` also drops other languages' library strings (Compose, Material), so
   an English screen never shows a German "Abbrechen".
-- `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit).
+- `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit, the
+  language names `language_name_*` of the picker, §1.1).
 
 ## 6. Testing
 
@@ -212,9 +242,14 @@ or a placeholder in a string resource (Android's resource formatting also writes
   no duplicate or unused keys; the three shipped-language lists agree; `translation_machine_made` matches each
   folder's MACHINE-MADE comment. It does **not** require complete
   translations (fallback to English is intended).
-- **`TranslationTagTest`** (JVM) and **`TranslationGroupTest`** (Robolectric): which translation Settings →
+- **`TranslationTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which translation Settings →
   Language reports (none for English, `en-DE`, unshipped languages and pseudo-locales), the flag per language
-  after resource resolution, and the note and report rows.
+  after resource resolution, the App language row and the note and report rows.
+- **`AppLocaleChoiceTest`** (JVM): the formatting locale for a chosen language against the phone's list, stale
+  choices, and the language Automatic names. **`AppLanguageTest`** (Robolectric, API 31 and 33+): the platform
+  per-app language round trip, no picker on Android 12, and the region from the system list.
+  **`LanguagePickerTest`** (Robolectric): names, order, radio semantics, locale-tagged names and the Arabic RTL
+  layout.
 - **`CjkFormatTest`** (JVM): Chinese script matching, the range fallback, the CJK type scale (text locale,
   strict line breaks, phrase breaks in Japanese), locale digits in the swim pace unit.
 - **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
@@ -237,7 +272,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
    machine-made comment at the top and `translation_machine_made` `true` (§5); plural forms per CLDR;
    placeholders unchanged; no gendered second person.
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
-   `StringResourcesTest.PLURAL_FORMS` if the language is new there.
+   `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and its place
+   in the picker order (`LanguageNames`, §1.1).
 3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
 4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK use `FontFamily.Default` for text (§2.2, §2.3).
 5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).

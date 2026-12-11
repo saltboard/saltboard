@@ -19,6 +19,7 @@ deleted but marked **Superseded by NNNN**.
 | [0011](0011-force-update-and-update-check.md) | Force update from `app-versions.json`; opt-in GitHub update check | Accepted |
 | [0012](0012-build-channels.md) | Build channels: stable, nightly, canary, on-demand dev builds; matching update channels | Accepted |
 | [0013](0013-auth-failures-routed-once.md) | Auth failures are routed once, by the data layer, to `SessionManager` | Accepted |
+| [0014](0014-in-app-language-picker.md) | In-app language picker on the platform per-app language (Android 13+) | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

@@ -51,6 +51,7 @@ io.github.saltboard
 │       ├── map/TrackMap                 MapLibre track map (the only file that imports MapLibre), map tile cache
 │       ├── vibe/                        illustrations: sport art, scenes, metric icons (mostly generated data files)
 │       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
+│       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
 ├── data/
 │   ├── auth/                            CredentialStore (encrypted DataStore), KeystoreCipher, AccessToken/TokenParser,
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
@@ -78,7 +79,7 @@ io.github.saltboard
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
     ├── share/        share image of an activity
-    ├── settings/     settings, licences (+ Updates: UpdateCheckGroup)
+    ├── settings/     settings, licences, the app language picker (+ Updates: UpdateCheckGroup)
     └── update/       UpdateGate + "Update required" screen (wraps the app in MainActivity), Today's update card
 ```
 
@@ -273,7 +274,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
 3. Screen: `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has
    arguments), `collectAsStateWithLifecycle()`, `Scaffold` + `SaltboardTopAppBar` (channel badge), `PullToRefreshBox`.
 4. Text: all in `res/values/strings.xml` (English) plus the same key in every shipped language
-   (`docs/ux-i18n.md`). Numbers/dates via `core/ui/Format` (device locale).
+   (`docs/ux-i18n.md`). Numbers/dates via `core/ui/Format` (the formatting locale, `AppLocale`).
    Measured values (distance, pace, speed, weight, volume, temperature, elevation) only through `Format` with
    the user's `UnitSystem` (`core/units`, `LocalUnitSystem`; spoken units via `spokenMeasure`), never ad-hoc
    conversions (`docs/ux-units.md`).
@@ -380,6 +381,12 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
+- **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
+  choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
+  `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`
+  on 31–32), which give the formatting region and the default units' region. `MainActivity` loads both into
+  `AppLocale` and `FormatSymbols` on every start; a new choice recreates the activity. Sign-out resets it through a
+  `LocalDataWiper`. Tests use `FakeAppLanguage`.
 - **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
   in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,

@@ -38,7 +38,7 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Week, Month, Snapshot and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, appearance, data and privacy, licences); offline cache and prefetch; ten languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Week, Month, Snapshot and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; ten languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
@@ -115,12 +115,15 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
 - **Key note:** keys expire; create a new one before it does, with a **Create a key** link (same URL) and
   **Replace key**.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
-- **Language** (only when the app shows a translation): "Translated with AI" while the translation is
-  machine-made, and **Report a translation mistake**, the repository's translation-mistake issue form with the
-  language and app version prefilled (`ux-i18n.md` §1). Android: `AboutLinks.translationMistakeUrl`.
+- **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
+  as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). When the app shows a translation:
+  "Translated with AI" while the translation is machine-made, and **Report a translation mistake**, the
+  repository's translation-mistake issue form with the language and app version prefilled (`ux-i18n.md` §1).
+  Android: `AboutLinks.translationMistakeUrl`.
 - **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar
   (experimental, `android/docs/floating-bar.md`).
-- **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, then show Login.
+- **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, reset the app language
+  to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.
 - **About:** "Made by Bartłomiej Krukowski" (the name is never translated) and **Contact & feedback**, a
   link to the repository's Issues page, opened in the browser (no email address). Android: `AboutLinks.CONTACT_URL`.

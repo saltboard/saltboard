@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -15,7 +15,8 @@ This page describes the Android app as built from this repository. It is checked
 |---|---|---|
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
-| Settings (units, theme, language, filters) | the app's private storage | no personal data |
+| Settings (units, theme, filters) | the app's private storage | no personal data |
+| The app's language, if you choose one | Android's per-app language setting (also in the system's Settings → Apps → Saltboard → Language) | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
 | Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
 
@@ -28,7 +29,8 @@ This page describes the Android app as built from this repository. It is checked
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
 - **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, share images, and
-  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again.
+  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, and sets the app's
+  language back to Automatic.
 - Uninstalling the app deletes everything above.
 
 ## Network connections
