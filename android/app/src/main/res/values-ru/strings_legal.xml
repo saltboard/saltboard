@@ -17,6 +17,8 @@
     <string name="settings_source_text">Официальный Personal API Garmin с вашим собственным ключом. Saltboard только показывает ваши данные: для синхронизации часов, управления устройствами, настройками и целями продолжайте пользоваться приложением Garmin Connect.</string>
     <string name="settings_privacy_title">Конфиденциальность</string>
     <string name="settings_privacy_text">Ваш ключ и данные остаются на этом телефоне. Нет сервера Saltboard, аналитики и рекламы. Ваши данные никогда не передаются, не продаются и не используются для обучения моделей ИИ. Карты загружаются с OpenFreeMap, который видит просматриваемые области карты и ваш IP-адрес. Раз в день приложение проверяет на GitHub, нет ли обязательного обновления; GitHub видит ваш IP-адрес, время и версию приложения. Иллюстрация, соответствующая месту занятия, подбирается на этом телефоне; местоположение никуда не отправляется.</string>
+    <string name="settings_privacy_policy">Полная политика конфиденциальности</string>
+    <string name="settings_privacy_policy_hint">Подробности и дата последнего изменения. Открывает GitHub.</string>
     <string name="settings_trademarks_title">Товарные знаки</string>
     <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery и другие знаки Garmin являются товарными знаками Garmin Ltd. или её дочерних компаний. Saltboard использует их только для указания источника ваших данных.</string>
     <string name="settings_open_connect">Открыть Garmin Connect</string>

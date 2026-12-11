@@ -16,6 +16,8 @@
     <string name="settings_source_text">Garmin 官方的 Personal API，使用你自己的金鑰。Saltboard 只顯示你的資料：請繼續使用 Garmin Connect 應用程式同步手錶、管理裝置、設定和目標。</string>
     <string name="settings_privacy_title">隱私</string>
     <string name="settings_privacy_text">你的金鑰和資料只儲存在這部手機上。沒有 Saltboard 伺服器，沒有分析，沒有廣告。你的資料絕不會被分享、出售或用於訓練 AI 模型。地圖從 OpenFreeMap 載入，OpenFreeMap 能看到你瀏覽的地圖區域和你的 IP 位址。App 每天向 GitHub 查詢一次是否有必要更新，GitHub 會看到你的 IP 位址、時間和 App 版本。與活動地點相符的場景插圖在這部手機上計算，位置絕不會傳送到任何地方。</string>
+    <string name="settings_privacy_policy">完整隱私權政策</string>
+    <string name="settings_privacy_policy_hint">詳細內容及最近一次變更的日期。將開啟 GitHub。</string>
     <string name="settings_trademarks_title">商標</string>
     <string name="settings_trademarks_text">Garmin、Garmin Connect、Body Battery 及其他 Garmin 標志是 Garmin Ltd. 或其子公司的商標。Saltboard 使用它們僅為說明你的資料來源。</string>
     <string name="settings_open_connect">開啟 Garmin Connect</string>
