@@ -5,10 +5,10 @@ package io.github.saltboard.core.ui.glass
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.motion.softOvershoot
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sign
-import kotlin.math.tanh
 
 /**
  * Horizontal extent of the tab bar's selection lens, in px along the bar's start axis: from the
@@ -104,25 +104,6 @@ object SelectionLens {
      */
     fun towardTarget(velocity: Float, direction: Int): Float =
         if (velocity * direction < 0f) 0f else velocity
-
-    /**
-     * An edge at [value] px drawn with a soft limit past [target] px: anything beyond the target in
-     * the [direction] of travel (both sides when 0) becomes `target + cap * tanh(excess / cap)`, so
-     * it follows the spring near the target and never goes more than [cap] px past it.
-     */
-    fun softOvershoot(value: Float, target: Float, direction: Int, cap: Float): Float {
-        val excess = value - target
-        val past = when {
-            direction > 0 -> excess > 0f
-            direction < 0 -> excess < 0f
-            else -> excess != 0f
-        }
-        return when {
-            !past -> value
-            cap <= 0f -> target
-            else -> target + cap * tanh(excess / cap)
-        }
-    }
 
     /**
      * The lens as drawn while it travels to [target] in [direction] with its edges at [raw]: each

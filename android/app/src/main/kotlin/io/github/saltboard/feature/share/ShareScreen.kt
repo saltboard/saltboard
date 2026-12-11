@@ -9,7 +9,6 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -62,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,13 +78,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -99,6 +101,9 @@ import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
+import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
+import io.github.saltboard.core.ui.components.rememberPagerMotion
+import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.vibe.SceneSetting
@@ -107,7 +112,6 @@ import io.github.saltboard.core.ui.vibe.SurferOutlinedIcon
 import io.github.saltboard.core.ui.vibe.effectiveSceneSetting
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -199,7 +203,6 @@ private fun ShareBody(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     val options = state.options
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val style = options.style.resolve(dark)
@@ -271,6 +274,11 @@ private fun ShareBody(
         }
     }.getOrNull()
 
+    val formatLabels = listOf(
+        stringResource(R.string.share_format_story, ratio(9, 16)),
+        stringResource(R.string.share_format_post, ratio(4, 5)),
+    )
+
     Column(Modifier.fillMaxSize()) {
         // The preview stays visible while the options scroll (3.1): full size at rest, it
         // shrinks as the options scroll up, then stays pinned; scrolling back to the top or a
@@ -291,21 +299,9 @@ private fun ShareBody(
                     collapsed = collapse.value > 0.5f,
                     onExpand = { scope.launch { collapse.expand(expandSpec) } },
                     modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
+                    formatLabels = formatLabels,
                     onSwapMetric = onSwapMetric,
-                    onSwipe = {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onOptions {
-                            it.copy(
-                                format = if (it.format ==
-                                    ShareFormat.Story
-                                ) {
-                                    ShareFormat.Post
-                                } else {
-                                    ShareFormat.Story
-                                },
-                            )
-                        }
-                    },
+                    onFormat = { format -> onOptions { it.copy(format = format) } },
                 )
                 Column(
                     Modifier
@@ -317,10 +313,7 @@ private fun ShareBody(
                     verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
                 ) {
                     ConnectedChoice(
-                        labels = listOf(
-                            stringResource(R.string.share_format_story, ratio(9, 16)),
-                            stringResource(R.string.share_format_post, ratio(4, 5)),
-                        ),
+                        labels = formatLabels,
                         selected = ShareFormat.entries.indexOf(options.format),
                         onSelect = { i -> onOptions { it.copy(format = ShareFormat.entries[i]) } },
                     )
@@ -460,7 +453,11 @@ private fun ShareBody(
 
 /**
  * The preview stage: the full-size image composed off-screen size and scaled to fit, recorded into [layer] so the
- * exported PNG is exactly what is shown. A horizontal swipe switches the format.
+ * exported PNG is exactly what is shown. The formats are the pages of a
+ * [SaltboardHorizontalPager]: a swipe springs to the other format and calls [onFormat] once it
+ * settles; choosing a format elsewhere springs the pager there. Only the page of the chosen format
+ * records into [layer]. The page dots below announce the format ([formatLabels], one per
+ * [ShareFormat]) to TalkBack when it changes.
  */
 @Composable
 private fun PreviewStage(
@@ -470,13 +467,32 @@ private fun PreviewStage(
     height: Dp,
     collapsed: Boolean,
     onExpand: () -> Unit,
+    formatLabels: List<String>,
     onSwapMetric: (Int) -> Unit,
-    onSwipe: () -> Unit,
+    onFormat: (ShareFormat) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val f = model.format
     val expandLabel = stringResource(R.string.share_preview_expand)
+    val formats = ShareFormat.entries
+    val pagerState = rememberPagerState(initialPage = formats.indexOf(f)) { formats.size }
+    val pagerMotion = rememberPagerMotion()
+    val currentOnFormat by rememberUpdatedState(onFormat)
+    val currentFormat by rememberUpdatedState(f)
+    // Swipe -> format.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            if (formats[page] != currentFormat) currentOnFormat(formats[page])
+        }
+    }
+    // Format chosen in the options -> page, on the same spring as a swipe.
+    LaunchedEffect(f) {
+        val target = formats.indexOf(f)
+        if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
+            pagerState.springToPage(target, pagerMotion)
+        }
+    }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints(
             Modifier
@@ -484,7 +500,6 @@ private fun PreviewStage(
                 .height(height)
                 .clip(MaterialTheme.shapes.extraLarge)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .pointerSwipe(onSwipe)
                 .then(
                     if (collapsed) {
                         Modifier.clickable(onClickLabel = expandLabel, onClick = onExpand)
@@ -497,26 +512,46 @@ private fun PreviewStage(
         ) {
             val availableW = with(density) { (maxWidth - 32.dp).toPx() }
             val availableH = with(density) { (maxHeight - 32.dp).toPx() }
-            val scale = minOf(availableW / f.widthPx, availableH / f.heightPx)
-            val fullW = with(density) { f.widthPx.toDp() }
-            val fullH = with(density) { f.heightPx.toDp() }
-            Box(
-                Modifier
-                    .requiredSize(fullW, fullH)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
+            SaltboardHorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                val format = formats[page]
+                val chosen = format == f
+                val scale = minOf(availableW / format.widthPx, availableH / format.heightPx)
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .requiredSize(
+                                with(density) { format.widthPx.toDp() },
+                                with(density) { format.heightPx.toDp() },
+                            )
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .drawWithContent {
+                                if (chosen) {
+                                    layer.record { this@drawWithContent.drawContent() }
+                                    drawLayer(layer)
+                                } else {
+                                    drawContent()
+                                }
+                            },
+                    ) {
+                        ShareCard(model.inFormat(format), onSwapMetric = onSwapMetric)
                     }
-                    .drawWithContent {
-                        layer.record { this@drawWithContent.drawContent() }
-                        drawLayer(layer)
-                    },
-            ) {
-                ShareCard(model, onSwapMetric = onSwapMetric)
+                }
             }
         }
+        val formatLabel = formatLabels[formats.indexOf(f)]
         Row(
-            Modifier.padding(top = SaltboardSpacing.xs),
+            Modifier
+                .padding(top = SaltboardSpacing.xs)
+                .semantics {
+                    contentDescription = formatLabel
+                    liveRegion = LiveRegionMode.Polite
+                },
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
             ShareFormat.entries.forEach { entry ->
@@ -587,19 +622,6 @@ private fun rememberPreviewCollapse(heights: SharePreviewHeights): PreviewCollap
         state.value = state.value.coerceIn(0f, heights.range)
     }
     return state
-}
-
-/** Calls [onSwipe] once per horizontal swipe longer than 48 dp. */
-@Composable
-private fun Modifier.pointerSwipe(onSwipe: () -> Unit): Modifier {
-    val current by rememberUpdatedState(onSwipe)
-    return this.pointerInput(Unit) {
-        var total = 0f
-        detectHorizontalDragGestures(
-            onDragStart = { total = 0f },
-            onDragEnd = { if (abs(total) > 48.dp.toPx()) current() },
-        ) { _, amount -> total += amount }
-    }
 }
 
 /** M3E connected single-select group (design.md §12). */

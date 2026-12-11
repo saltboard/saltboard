@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -59,11 +58,14 @@ import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
+import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.fitnessChangeText
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.rememberPagerMotion
+import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -265,17 +267,12 @@ private fun DayPager(
             pagerState.settledPage
         }.collect { page -> showDate(currentToday.minusDays(page.toLong())) }
     }
-    // Arrows / picker / "Today" -> page.
+    // Arrows / picker / "Today" -> page, on the same spring as a swipe.
+    val pagerMotion = rememberPagerMotion()
     LaunchedEffect(state.date, today) {
         val target = pageOf(state.date)
         if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            if (abs(pagerState.currentPage - target) <=
-                3
-            ) {
-                pagerState.animateScrollToPage(target)
-            } else {
-                pagerState.scrollToPage(target)
-            }
+            pagerState.springToPage(target, pagerMotion)
         }
     }
 
@@ -284,7 +281,7 @@ private fun DayPager(
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
-        HorizontalPager(
+        SaltboardHorizontalPager(
             state = pagerState,
             reverseLayout = true,
             modifier = Modifier.fillMaxSize(),
@@ -328,8 +325,6 @@ private fun DayPager(
         }
     }
 }
-
-private fun abs(v: Int) = if (v < 0) -v else v
 
 /**
  * One day's page: the skeleton until its first data, then the cards in [listState].

@@ -139,6 +139,7 @@ import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
+import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapDefaults
@@ -1446,6 +1447,8 @@ private fun ScopeBar(
     modifier: Modifier = Modifier,
 ) {
     val chipState = rememberLazyListState()
+    // A drag against either end of the row: one "wall" tick (design.md §8).
+    val edgeHaptics = rememberScrollHaptics(chipState.interactionSource)
     val words = scopeWords(scopes)
     val selectedIndex =
         selected?.let { n -> scopes.entries.indexOfFirst { it.number == n } + 1 } ?: 0
@@ -1464,6 +1467,7 @@ private fun ScopeBar(
             .padding(vertical = SaltboardSpacing.xs),
     ) {
         LazyRow(
+            modifier = Modifier.nestedScroll(edgeHaptics),
             state = chipState,
             contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),

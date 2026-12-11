@@ -106,7 +106,33 @@ class ShareCardModel(
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
     val showBrand: Boolean = true,
-)
+) {
+    /**
+     * This card in [format], for the preview's other page while swiping. The map image is drawn for
+     * the chosen format only, so the other format shows the card without it, as it does right after
+     * switching until its own image arrives.
+     */
+    fun inFormat(format: ShareFormat): ShareCardModel = if (format == this.format) {
+        this
+    } else {
+        ShareCardModel(
+            content = content,
+            format = format,
+            palette = palette,
+            mapMode = mapMode,
+            route = route,
+            runMarkers = runMarkers,
+            mapImage = null,
+            showPlace = showPlace,
+            secondary = secondary,
+            showSweat = showSweat,
+            scene = scene,
+            sceneTint = sceneTint,
+            sceneSetting = sceneSetting,
+            showBrand = showBrand,
+        )
+    }
+}
 
 /** Test tags of the text panel and the attribution pill (the share-image previews measure them). */
 const val SHARE_PANEL_TAG = "share-panel"

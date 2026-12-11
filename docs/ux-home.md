@@ -275,7 +275,8 @@ later, so Today briefly shows a new run with the steps from before it.
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
   offset (also Week/Month); only the tab reselect goes back to the top.
 - **No long-press or edit mode** (D9).
-- **Haptics:** none on Home beyond the pull-to-refresh threshold (design.md §8).
+- **Haptics:** the pull-to-refresh threshold, one `SegmentTick` when a swipe lands on another day and one
+  `SegmentFrequentTick` when a swipe pulls past today or the oldest day (design.md §8).
 
 ## 7. Loading, empty and error states
 
