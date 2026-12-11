@@ -308,8 +308,8 @@ internal fun lineSegments(
 }
 
 /**
- * Draws [segments] in [color]: a segment of one point is a 1.5 dp dot. [areaFill] adds the
- * 20% → 0% gradient under the line down to the bottom of [plot].
+ * Draws [segments] in [color]: a segment of one point is a 1.5 dp dot. [areaFill] adds
+ * [drawAreaFill] under the line.
  */
 private fun DrawScope.drawLineSegments(
     segments: List<List<Offset>>,
@@ -317,33 +317,34 @@ private fun DrawScope.drawLineSegments(
     areaFill: Boolean,
     plot: Rect,
 ) {
-    if (areaFill) {
-        val brush = Brush.verticalGradient(
-            listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0f)),
-            startY = plot.top,
-            endY = plot.bottom,
-        )
-        segments.filter { it.size >= 2 }.forEach { segment ->
-            val area = Path().apply {
-                moveTo(segment.first().x, plot.bottom)
-                segment.forEach { lineTo(it.x, it.y) }
-                lineTo(segment.last().x, plot.bottom)
-                close()
-            }
-            drawPath(area, brush)
-        }
-    }
+    if (areaFill) drawAreaFill(segments, color, plot)
     val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     segments.forEach { segment ->
         if (segment.size == 1) {
             drawCircle(color, radius = 1.5.dp.toPx(), center = segment.first())
         } else {
-            val path = Path().apply {
-                moveTo(segment.first().x, segment.first().y)
-                segment.drop(1).forEach { lineTo(it.x, it.y) }
-            }
+            val path = Path()
+            path.moveTo(segment.first().x, segment.first().y)
+            segment.drop(1).forEach { path.lineTo(it.x, it.y) }
             drawPath(path, color, style = stroke)
         }
+    }
+}
+
+/** The 20% → 0% gradient of [color] under each segment of two or more points, down to [plot]. */
+private fun DrawScope.drawAreaFill(segments: List<List<Offset>>, color: Color, plot: Rect) {
+    val brush = Brush.verticalGradient(
+        listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0f)),
+        startY = plot.top,
+        endY = plot.bottom,
+    )
+    segments.filter { it.size >= 2 }.forEach { segment ->
+        val area = Path()
+        area.moveTo(segment.first().x, plot.bottom)
+        segment.forEach { area.lineTo(it.x, it.y) }
+        area.lineTo(segment.last().x, plot.bottom)
+        area.close()
+        drawPath(area, brush)
     }
 }
 
