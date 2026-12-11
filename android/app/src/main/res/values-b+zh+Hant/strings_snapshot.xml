@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 個月</string>
     <string name="snapshot_chart_90_days">90 天</string>
     <string name="snapshot_vo2_step">%3$s：%1$s → %2$s</string>
-    <string name="snapshot_no_change_since">自 %1$s 起無變化</string>
     <string name="snapshot_vo2_last">最近估算 %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">自 %1$s 起無新估算</string>
-    <string name="snapshot_vo2_info">Garmin 會在有心率的戶外跑步或步行後更新最大攝氧量。水上運動不會更新。</string>
     <string name="snapshot_vo2_never">尚無估算</string>
     <string name="snapshot_up_since">自 %2$s 起上升 %1$s</string>
     <string name="snapshot_down_since">自 %2$s 起下降 %1$s</string>

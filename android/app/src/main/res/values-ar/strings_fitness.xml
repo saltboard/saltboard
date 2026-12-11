@@ -36,6 +36,11 @@
     <string name="fitness_vo2_none">لا يوجد تقدير لـ VO2max بعد. تقدّره Garmin بعد الجري أو المشي في الهواء الطلق مع قياس نبض القلب.</string>
     <string name="fitness_vo2_legend">النقاط = أيام حدّثت فيها Garmin التقدير. المتقطع = لا تقدير جديد منذ ذلك الحين.</string>
     <string name="fitness_vo2_no_new">لا يوجد تقدير جديد في هذا النطاق</string>
+    <string name="fitness_vo2_changed">تغيّر من %1$s إلى %2$s في %3$s</string>
+    <string name="fitness_vo2_no_change_since">بلا تغيير منذ %1$s</string>
+    <string name="fitness_vo2_stale">لا تقدير جديد منذ %1$s</string>
+    <string name="fitness_vo2_info">يحدّث Garmin قيمة VO2max بعد الجري أو المشي في الخارج مع قياس النبض. الرياضات المائية لا تحدّثها.</string>
+    <string name="fitness_vo2_stale_why">لماذا لا تتحدّث قيمة VO2max</string>
     <string name="fitness_vo2_tooltip_running">&#x200F;%1$s · %2$s (الجري)</string>
     <string name="fitness_vo2_tooltip_cycling">&#x200F;%1$s · %2$s (ركوب الدراجة)</string>
     <string name="fitness_running">الجري</string>

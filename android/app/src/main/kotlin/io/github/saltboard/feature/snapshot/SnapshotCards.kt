@@ -410,14 +410,14 @@ private fun Vo2Tile(
         )
     }
         ?: tile.unchangedSince?.let {
-            stringResource(R.string.snapshot_no_change_since, shortDate(it))
+            stringResource(R.string.fitness_vo2_no_change_since, shortDate(it))
         }
     val sport =
         stringResource(
             if (tile.fromRun) R.string.fitness_sport_run else R.string.fitness_sport_ride,
         )
     val lastLine = if (tile.stale) {
-        stringResource(R.string.snapshot_vo2_stale, shortDate(tile.latestDate))
+        stringResource(R.string.fitness_vo2_stale, shortDate(tile.latestDate))
     } else {
         stringResource(R.string.snapshot_vo2_last, shortDate(tile.latestDate), sport)
     }
@@ -440,7 +440,7 @@ private fun Vo2Tile(
             toneOf(d.kind, upIsGood = true),
         )
     }
-    val info = if (tile.stale) stringResource(R.string.snapshot_vo2_info) else null
+    val info = if (tile.stale) stringResource(R.string.fitness_vo2_info) else null
     val lines = listOfNotNull(
         stepLine?.let { TileLine(it) },
         TileLine(lastLine, small = true),
@@ -470,7 +470,7 @@ private fun Vo2Tile(
 private fun Vo2NeverTile(modifier: Modifier) {
     val title = stringResource(R.string.fitness_vo2max)
     val never = stringResource(R.string.snapshot_vo2_never)
-    val info = stringResource(R.string.snapshot_vo2_info)
+    val info = stringResource(R.string.fitness_vo2_info)
     TrendTile(
         title = title,
         glyph = MetricGlyph.Vo2Max,

@@ -15,10 +15,7 @@
     <string name="snapshot_chart_12_months">12 meses</string>
     <string name="snapshot_chart_90_days">90 dias</string>
     <string name="snapshot_vo2_step">%1$s → %2$s em %3$s</string>
-    <string name="snapshot_no_change_since">Sem mudança desde %1$s</string>
     <string name="snapshot_vo2_last">Última estimativa %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Nenhuma estimativa nova desde %1$s</string>
-    <string name="snapshot_vo2_info">A Garmin atualiza o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca. Esportes aquáticos não o atualizam.</string>
     <string name="snapshot_vo2_never">Ainda sem estimativa</string>
     <string name="snapshot_up_since">Subiu %1$s desde %2$s</string>
     <string name="snapshot_down_since">Caiu %1$s desde %2$s</string>

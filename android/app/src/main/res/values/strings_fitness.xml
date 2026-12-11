@@ -35,6 +35,11 @@
     <string name="fitness_vo2_none">No VO2max estimate yet. Garmin estimates it after outdoor runs or walks with heart rate.</string>
     <string name="fitness_vo2_legend">Dots = days Garmin updated the estimate. Dashed = no new estimate since.</string>
     <string name="fitness_vo2_no_new">No new estimate in this range</string>
+    <string name="fitness_vo2_changed">Changed from %1$s to %2$s on %3$s</string>
+    <string name="fitness_vo2_no_change_since">No change since %1$s</string>
+    <string name="fitness_vo2_stale">No new estimate since %1$s</string>
+    <string name="fitness_vo2_info">Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not update it.</string>
+    <string name="fitness_vo2_stale_why">Why VO2max is not updating</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (running)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (cycling)</string>
     <string name="fitness_running">Running</string>

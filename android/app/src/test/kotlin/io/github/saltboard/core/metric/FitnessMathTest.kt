@@ -97,6 +97,69 @@ class FitnessMathTest {
     }
 
     @Test
+    fun vo2StatusIsTheLastIntegerChangeUpToTheDate() {
+        val estimates = FitnessMath.vo2Estimates(
+            listOf(
+                run("2026-08-01", 40.6, 41.0),
+                run("2026-09-01", 41.2, 41.0),
+                run("2026-11-12", 41.6, 42.0),
+                run("2026-11-26", 42.3, 42.0),
+                run("2026-12-10", 43.1, 43.0),
+            ),
+        )
+        val status = FitnessMath.vo2Status(estimates, today)!!
+        assertEquals(LocalDate.parse("2026-11-26"), status.latest.date)
+        assertEquals(Vo2Step(41, 42, LocalDate.parse("2026-11-12")), status.step)
+        assertNull(status.unchangedSince)
+        // Before the change: no change since the first estimate.
+        val earlier = FitnessMath.vo2Status(estimates, LocalDate.parse("2026-10-01"))!!
+        assertNull(earlier.step)
+        assertEquals(LocalDate.parse("2026-08-01"), earlier.unchangedSince)
+        assertNull(FitnessMath.vo2Status(estimates, LocalDate.parse("2026-07-31")))
+    }
+
+    @Test
+    fun vo2StatusLooksOnly12MonthsBack() {
+        val estimates = FitnessMath.vo2Estimates(
+            listOf(
+                run("2025-06-01", 41.0, 41.0),
+                run("2025-11-01", 42.0, 42.0),
+                run("2026-02-01", 42.2, 42.0),
+                run("2026-11-26", 42.3, 42.0),
+            ),
+        )
+        // The change on 1 Nov 2025 is more than 12 months before 3 Dec 2026.
+        val status = FitnessMath.vo2Status(estimates, today)!!
+        assertNull(status.step)
+        assertEquals(LocalDate.parse("2026-02-01"), status.unchangedSince)
+        // A latest estimate older than 12 months: only "No new estimate since", not its date twice.
+        val old = FitnessMath.vo2Status(estimates, LocalDate.parse("2027-12-01"))!!
+        assertNull(old.step)
+        assertNull(old.unchangedSince)
+        assertTrue(old.stale)
+    }
+
+    @Test
+    fun vo2IsStaleAfterMoreThan60Days() {
+        val estimates = FitnessMath.vo2Estimates(listOf(run("2026-10-04", 42.0, 42.0)))
+        // 3 Dec is 60 days after 4 Oct, 4 Dec is 61.
+        assertFalse(FitnessMath.vo2Status(estimates, today)!!.stale)
+        assertTrue(FitnessMath.vo2Status(estimates, today.plusDays(1))!!.stale)
+    }
+
+    @Test
+    fun cyclingCountsOnlyWithoutAnyRunningValue() {
+        val ride = MaxMetDay(
+            cycling = MaxMetValue(calendarDate = "2026-11-01", vo2MaxPreciseValue = 50.0),
+        )
+        val both = FitnessMath.vo2EstimatesAnySport(listOf(run("2026-10-01", 42.0, 42.0), ride))
+        assertEquals(listOf(Vo2Sport.Running), both.map { it.sport })
+        val rides = FitnessMath.vo2EstimatesAnySport(listOf(ride))
+        assertEquals(listOf(Vo2Sport.Cycling), rides.map { it.sport })
+        assertTrue(FitnessMath.vo2EstimatesAnySport(emptyList()).isEmpty())
+    }
+
+    @Test
     fun cardHidesWhenBothTilesAreMissing() {
         assertNull(FitnessMath.card(emptyList(), null, today))
         assertNull(FitnessMath.card(emptyList(), FitnessAge(fitnessAge = 0.0), today))

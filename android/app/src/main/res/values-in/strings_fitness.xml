@@ -34,6 +34,11 @@
     <string name="fitness_vo2_none">Belum ada perkiraan VO2max. Garmin memperkirakannya setelah lari atau jalan kaki di luar ruangan dengan denyut jantung.</string>
     <string name="fitness_vo2_legend">Titik = hari saat Garmin memperbarui perkiraan. Garis putus-putus = belum ada perkiraan baru sejak itu.</string>
     <string name="fitness_vo2_no_new">Tidak ada perkiraan baru dalam rentang ini</string>
+    <string name="fitness_vo2_changed">Berubah dari %1$s ke %2$s pada %3$s</string>
+    <string name="fitness_vo2_no_change_since">Tidak berubah sejak %1$s</string>
+    <string name="fitness_vo2_stale">Tidak ada perkiraan baru sejak %1$s</string>
+    <string name="fitness_vo2_info">Garmin memperbarui VO2max setelah lari atau jalan kaki di luar ruangan dengan denyut jantung. Olahraga air tidak memperbaruinya.</string>
+    <string name="fitness_vo2_stale_why">Mengapa VO2max tidak diperbarui</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (lari)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (bersepeda)</string>
     <string name="fitness_running">Lari</string>

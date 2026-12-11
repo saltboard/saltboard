@@ -25,9 +25,11 @@ import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.network.QuietRequest
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 
 /**
  * The only entry point of feature code into Garmin data.
@@ -124,6 +126,13 @@ interface GarminRepository {
      * return a non-null value, or a complete result cannot be told from a miss.
      */
     suspend fun <T> cachedOnly(block: suspend () -> T): T? = runCacheOnly(block)
+
+    /**
+     * Runs [block] (calls to this repository) as quiet reads ([QuietRequest],
+     * android/docs/architecture.md section 10.2): for searches that fill one line of a screen, such
+     * as the VO2max detail's last change.
+     */
+    suspend fun <T> quietly(block: suspend () -> T): T = withContext(QuietRequest()) { block() }
 
     /**
      * True when data fetched at [updatedAtMillis] whose newest day is [lastDate] should be refetched now

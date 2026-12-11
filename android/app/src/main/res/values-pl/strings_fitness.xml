@@ -34,6 +34,11 @@
     <string name="fitness_vo2_none">Jeszcze brak szacunku VO2max. Garmin wylicza go po biegach lub spacerach na zewnątrz z pomiarem tętna.</string>
     <string name="fitness_vo2_legend">Kropki = dni, w których Garmin zaktualizował szacunek. Przerywana linia = brak nowego szacunku od tego czasu.</string>
     <string name="fitness_vo2_no_new">Brak nowego szacunku w tym zakresie</string>
+    <string name="fitness_vo2_changed">Zmiana z %1$s na %2$s dnia %3$s</string>
+    <string name="fitness_vo2_no_change_since">Bez zmian od %1$s</string>
+    <string name="fitness_vo2_stale">Brak nowego pomiaru od %1$s</string>
+    <string name="fitness_vo2_info">Garmin aktualizuje VO2max po biegach lub marszach na zewnątrz z pomiarem tętna. Sporty wodne go nie aktualizują.</string>
+    <string name="fitness_vo2_stale_why">Dlaczego VO2max się nie aktualizuje</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (bieganie)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (rower)</string>
     <string name="fitness_running">Bieganie</string>

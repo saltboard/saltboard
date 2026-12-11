@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">١٢ شهرًا</string>
     <string name="snapshot_chart_90_days">٩٠ يومًا</string>
     <string name="snapshot_vo2_step">من %1$s إلى %2$s في %3$s</string>
-    <string name="snapshot_no_change_since">بلا تغيير منذ %1$s</string>
     <string name="snapshot_vo2_last">آخر تقدير %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">لا تقدير جديد منذ %1$s</string>
-    <string name="snapshot_vo2_info">يحدّث Garmin قيمة VO2max بعد الجري أو المشي في الخارج مع قياس النبض. الرياضات المائية لا تحدّثها.</string>
     <string name="snapshot_vo2_never">لا يوجد تقدير بعد</string>
     <string name="snapshot_up_since">ارتفاع %1$s منذ %2$s</string>
     <string name="snapshot_down_since">انخفاض %1$s منذ %2$s</string>

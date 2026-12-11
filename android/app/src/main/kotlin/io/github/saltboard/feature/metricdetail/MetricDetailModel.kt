@@ -9,6 +9,9 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.CompositionReading
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.Vo2Estimate
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
@@ -60,6 +63,8 @@ data class HistoryData(
     val goal: Map<LocalDate, Double> = emptyMap(),
     /** The number Garmin itself shows for the day, when it differs from [primary] (VO2max: integer value). */
     val display: Map<LocalDate, Double> = emptyMap(),
+    /** The number Garmin shows for [secondary] (VO2max: the cycling integer value). */
+    val secondaryDisplay: Map<LocalDate, Double> = emptyMap(),
     /** Weight: body fat in percent of the day's last weigh-in (never unit-converted). */
     val bodyFat: Map<LocalDate, Double> = emptyMap(),
     /** Weight: muscle mass of the day's last weigh-in, in kg (converted with the weight). */
@@ -73,6 +78,7 @@ data class HistoryData(
         bandHigh + other.bandHigh,
         goal + other.goal,
         display + other.display,
+        secondaryDisplay + other.secondaryDisplay,
         bodyFat + other.bodyFat,
         muscle + other.muscle,
     )
@@ -330,6 +336,20 @@ object MetricDetailMath {
     /** Index of the point containing [date], for the highlighted bar. */
     fun indexOf(points: List<HistoryPoint>, date: LocalDate): Int? =
         points.indexOfFirst { !date.isBefore(it.start) && !date.isAfter(it.end) }.takeIf { it >= 0 }
+
+    /**
+     * The loaded VO2max estimates of [sport], oldest first, with Garmin's integer
+     * ([HistoryData.display] for running, [HistoryData.secondaryDisplay] for cycling), as
+     * [FitnessMath.vo2Estimates] reads them.
+     */
+    fun vo2Estimates(history: HistoryData, sport: Vo2Sport): List<Vo2Estimate> {
+        val cycling = sport == Vo2Sport.Cycling
+        val values = if (cycling) history.secondary else history.primary
+        val shown = if (cycling) history.secondaryDisplay else history.display
+        return values.toSortedMap().map { (date, precise) ->
+            Vo2Estimate(date, precise, FitnessMath.roundHalfUp(shown[date] ?: precise), sport)
+        }
+    }
 
     /** Latest value on or before [date] (weight: the last weigh-in). */
     fun latestOnOrBefore(

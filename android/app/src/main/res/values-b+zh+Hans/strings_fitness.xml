@@ -32,6 +32,11 @@
     <string name="fitness_vo2_none">还没有最大摄氧量估算。Garmin 会在佩戴心率进行户外跑步或步行后估算。</string>
     <string name="fitness_vo2_legend">圆点 = Garmin 更新估算的日期。虚线 = 此后没有新估算。</string>
     <string name="fitness_vo2_no_new">此范围内没有新估算</string>
+    <string name="fitness_vo2_changed">%3$s 从 %1$s 变为 %2$s</string>
+    <string name="fitness_vo2_no_change_since">自 %1$s 起无变化</string>
+    <string name="fitness_vo2_stale">自 %1$s 起无新估算</string>
+    <string name="fitness_vo2_info">Garmin 会在带心率的户外跑步或步行后更新最大摄氧量。水上运动不会更新。</string>
+    <string name="fitness_vo2_stale_why">为什么最大摄氧量没有更新</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s（跑步）</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（骑行）</string>
     <string name="fitness_running">跑步</string>

@@ -125,6 +125,22 @@ class DefaultGarminRepositoryTest {
     }
 
     @Test
+    fun aQuietReadFailsAtOnceOnA429AndLeavesTheSyncStatus() = runBlocking {
+        val repo = repository { Answer(code = 429, body = "") }
+        val status = repo.syncStatus.value
+        val day = today.minusDays(40)
+        val first = runCatching { repo.quietly { repo.maxMetrics(DateRange(day, day)) } }
+        assertTrue(first.exceptionOrNull() is GarminException.RateLimited)
+        // No retry, and nothing for the sync status to report.
+        assertEquals(1, requests.size)
+        assertEquals(status, repo.syncStatus.value)
+        // The cooldown it started: the next quiet read fails without a request.
+        val next = runCatching { repo.quietly { repo.maxMetrics(DateRange(day, day)) } }
+        assertTrue(next.exceptionOrNull() is GarminException.RateLimited)
+        assertEquals(1, requests.size)
+    }
+
+    @Test
     fun aDayIsFetchedOnceAndThenServedFromTheCache() = runBlocking {
         val repo = repository { Answer(body = """{"calendarDate":"$today","totalSteps":1}""") }
         repo.dailySummary(today)

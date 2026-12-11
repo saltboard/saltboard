@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 mois</string>
     <string name="snapshot_chart_90_days">90 jours</string>
     <string name="snapshot_vo2_step">%1$s → %2$s le %3$s</string>
-    <string name="snapshot_no_change_since">Aucun changement depuis le %1$s</string>
     <string name="snapshot_vo2_last">Dernière estimation %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Pas de nouvelle estimation depuis le %1$s</string>
-    <string name="snapshot_vo2_info">Garmin met à jour la VO2max après des courses ou marches en extérieur avec fréquence cardiaque. Les sports nautiques ne la mettent pas à jour.</string>
     <string name="snapshot_vo2_never">Pas encore d\'estimation</string>
     <string name="snapshot_up_since">%1$s de plus depuis le %2$s</string>
     <string name="snapshot_down_since">%1$s de moins depuis le %2$s</string>

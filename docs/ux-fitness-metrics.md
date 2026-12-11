@@ -67,8 +67,9 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 │ Data from Garmin · fēnix 7 Pro Solar│
 │ 42 ml/kg/min                        │ hero: vo2MaxValue
 │ ↑ 1.7 in 90 days                    │ change, precise values, trend colour
+│ Changed from 41 to 42 on 12 Nov     │ last integer change, labelMedium
 │ Running estimate · last updated     │ labelMedium, onSurfaceVariant
-│   Wed, 26 Nov                        │
+│   Wed, 26 Nov                        │ (stale: "No new estimate since 26 Sep" ⓘ)
 │ ╭ History            5 Sep – 3 Dec ╮│ range label = resolved dates
 │ │ [30D |✓90D | 1Y | All]           ││ connected ToggleButtons
 │ │      •─•─•──•───────•─•──● - - - ││ points + line, dashed carry-forward
@@ -80,6 +81,22 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 ```
 
 - **No Day chart** (no intraday data).
+- **Last change** (hero, below the change line): the last change of Garmin's integer value (running or cycling,
+  following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
+  `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
+  line at all when the latest estimate is older than 12 months (`No new estimate since` names its date). The
+  12-month bound makes the line the same on every range, however much older history is loaded. When the loaded
+  chunks hold no change (or no estimate) of the shown sport, older 28-day blocks are read newest first, one at a
+  time, until its change is found or the 12 months are covered; switching the toggle searches for the other sport.
+  The blocks are settled and come from the cache when they can; the others are quiet reads
+  (`GarminRepository.quietly`): a 429 or a running cooldown fails at once, with no retry and no sync-status
+  message, and any failure stops the search. Only the hero waits for it. The rule is `FitnessMath.vo2Status`,
+  shared with the Snapshot VO2max tile.
+- **Estimate age** (hero, last line): when the latest estimate on or before the shown date is more than 60 days
+  old (`FitnessMath.STALE_DAYS`; 60 days is not stale, 61 is), `No new estimate since 26 Sep` replaces
+  `Running estimate · last updated …`, with an ⓘ button ("Why VO2max is not updating", ≥ 48 dp, outside the
+  hero's TalkBack node) that opens a sheet: "Garmin updates VO2max after outdoor runs or walks with heart rate.
+  Water sports do not update it." No colour, no prompt.
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years). 7D is hidden: there would usually be 0–2 points.
 - **Chart (`HistoryChart.Points`):** a point (4 dp, `seriesSteps`) on each estimate day using `vo2MaxPreciseValue`, joined by a
   2 dp line (no gaps: the value is defined between estimates). From the last estimate to the range end, a **dashed**
@@ -165,6 +182,9 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 
 - Card tiles: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, updated 26 November after a run.
   Double-tap to view trend." / "Fitness age, 34 years. Actual age 35, achievable 31."
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, Changed from 41 to 42 on
+  12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
+  since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`).
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November") and
   `customActions` "Previous estimate" / "Next estimate".
 
