@@ -60,7 +60,7 @@ internal data class CardShape(
     val changeSummary: Boolean = false,
     /** The two "usual (28 days)" lines under the chart (steps, resting HR, stress). */
     val usual: Boolean = false,
-    /** The legend under the chart (sleep, HRV). */
+    /** The legend under the chart and its "usual" lines (sleep, resting HR, HRV). */
     @StringRes val legend: Int? = null,
 ) {
     /**
@@ -85,6 +85,7 @@ internal data class CardShape(
         val RestingHr = CardShape(
             hotSeasonNote = R.string.trends_rhr_hot_season,
             usual = true,
+            legend = R.string.metric_legend_usual_band,
         )
         val Hrv = CardShape(
             heroSummary = true,

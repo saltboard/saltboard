@@ -3,9 +3,11 @@
 
 package io.github.saltboard.core.ui.chart
 
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/** The band runs of [TrendLineChart] and the line segments of [SaltboardLineChart]. */
 class BandRunsTest {
     @Test
     fun runsSplitWhereABoundIsMissing() {
@@ -24,5 +26,18 @@ class BandRunsTest {
     @Test
     fun noBoundsNoRuns() {
         assertEquals(emptyList<List<Int>>(), bandRuns(listOf(null), listOf(null), 1))
+    }
+
+    @Test
+    fun lineSegmentsBreakAtGapsAndHoldStepsUntilTheNextPoint() {
+        val points = listOf(Offset(0f, 10f), Offset(1f, 20f), Offset(2f, 30f))
+        assertEquals(
+            listOf(listOf(points[0]), listOf(points[1], Offset(2f, 20f), points[2])),
+            lineSegments(points, listOf(true, true, false), stepped = true),
+        )
+        assertEquals(
+            listOf(points),
+            lineSegments(points, listOf(true, false, false), stepped = false),
+        )
     }
 }

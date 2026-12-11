@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -47,6 +48,23 @@ internal fun DrawScope.drawBaselineBand(
     right: Float = size.width,
 ) {
     drawRect(color, Offset(left, top), Size(right - left, (bottom - top).coerceAtLeast(1f)))
+}
+
+/** Draws [band] (nothing when null) across [plot], its values placed by [yToPx]. */
+internal fun DrawScope.drawBaselineBand(
+    color: Color,
+    band: ClosedFloatingPointRange<Double>?,
+    plot: Rect,
+    yToPx: (Double) -> Float,
+) {
+    if (band == null) return
+    drawBaselineBand(
+        color,
+        top = yToPx(band.endInclusive),
+        bottom = yToPx(band.start),
+        left = plot.left,
+        right = plot.right,
+    )
 }
 
 /**

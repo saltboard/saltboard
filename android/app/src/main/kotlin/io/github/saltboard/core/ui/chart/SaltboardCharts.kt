@@ -234,15 +234,7 @@ fun SaltboardLineChart(
                 )
             }
         }
-        if (band != null) {
-            drawBaselineBand(
-                bandColors.band,
-                top = yToPx(band.endInclusive),
-                bottom = yToPx(band.start),
-                left = plot.left,
-                right = plot.right,
-            )
-        }
+        drawBaselineBand(bandColors.band, band, plot, yToPx)
         drawReferenceLines(referenceLines, plot, yToPx, refStyle)
         if (secondaryCount >= 2) {
             val dashed = Stroke(
@@ -270,16 +262,14 @@ fun SaltboardLineChart(
             }
         }
         if (count >= 2) {
-            drawLineSeries(
+            val segments = lineSegments(
                 points = (0 until count).map { Offset(span.xAt(fraction(x[it])), yToPx(y[it])) },
                 breaks = (0 until count).map { i ->
                     i == 0 || (gapThreshold != null && x[i] - x[i - 1] > gapThreshold)
                 },
-                color = lineColor,
                 stepped = stepped,
-                areaFill = areaFill,
-                plot = plot,
             )
+            drawLineSegments(segments, lineColor, areaFill, plot)
         }
         if (band != null && count > 0) {
             drawLatestDot(
@@ -296,28 +286,37 @@ fun SaltboardLineChart(
 }
 
 /**
- * The line of [SaltboardLineChart] through [points] (canvas offsets, ascending x): a new segment
- * starts where [breaks] is true (a gap); [stepped] holds each value until the next point; a
- * segment of one point is a 1.5 dp dot. [areaFill] adds the 20% → 0% gradient under the line.
+ * Segments of [SaltboardLineChart]'s line through [points] (canvas offsets, ascending x): a new
+ * segment starts where [breaks] is true (a gap); [stepped] holds each value until the next point.
  */
-private fun DrawScope.drawLineSeries(
+internal fun lineSegments(
     points: List<Offset>,
     breaks: List<Boolean>,
-    color: Color,
     stepped: Boolean,
+): List<List<Offset>> {
+    val segments = mutableListOf<MutableList<Offset>>()
+    points.forEachIndexed { i, point ->
+        val segment = segments.lastOrNull()
+        when {
+            breaks[i] || segment == null -> segments += mutableListOf(point)
+            // Stepped: hold the previous value until this point's X, then jump.
+            stepped -> segment += listOf(Offset(point.x, segment.last().y), point)
+            else -> segment += point
+        }
+    }
+    return segments
+}
+
+/**
+ * Draws [segments] in [color]: a segment of one point is a 1.5 dp dot. [areaFill] adds the
+ * 20% → 0% gradient under the line down to the bottom of [plot].
+ */
+private fun DrawScope.drawLineSegments(
+    segments: List<List<Offset>>,
+    color: Color,
     areaFill: Boolean,
     plot: Rect,
 ) {
-    val segments = mutableListOf<MutableList<Offset>>()
-    points.forEachIndexed { i, point ->
-        if (breaks[i]) {
-            segments += mutableListOf(point)
-        } else {
-            // Stepped: hold the previous value until this point's X, then jump.
-            if (stepped) segments.last().add(Offset(point.x, segments.last().last().y))
-            segments.last().add(point)
-        }
-    }
     if (areaFill) {
         val brush = Brush.verticalGradient(
             listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0f)),
@@ -341,7 +340,7 @@ private fun DrawScope.drawLineSeries(
         } else {
             val path = Path().apply {
                 moveTo(segment.first().x, segment.first().y)
-                for (k in 1 until segment.size) lineTo(segment[k].x, segment[k].y)
+                segment.drop(1).forEach { lineTo(it.x, it.y) }
             }
             drawPath(path, color, style = stroke)
         }
@@ -392,7 +391,7 @@ fun SaltboardColumnChart(
             referenceLines.map { it.value }
         ).maxOrNull() ?: 1.0
     val yTicks = remember(dataMax) { niceTicks(0.0, dataMax, includeZero = true) }
-    val slot = if (count == 0) 1f else 1f / count
+    val slot = 1f / count.coerceAtLeast(1)
     fun center(i: Int): Float = (i + 0.5f) * slot
 
     ChartCanvas(
@@ -419,15 +418,7 @@ fun SaltboardColumnChart(
         contentDescription = contentDescription,
         onSelect = onSelect,
     ) { plot, span, yToPx, selected ->
-        band?.let {
-            drawBaselineBand(
-                bandColor,
-                top = yToPx(it.endInclusive),
-                bottom = yToPx(it.start),
-                left = plot.left,
-                right = plot.right,
-            )
-        }
+        drawBaselineBand(bandColor, band, plot, yToPx)
         val barWidth = plot.width * slot * 0.6f
         values.forEachIndexed { i, value ->
             if (value == null || value <= 0.0) return@forEachIndexed

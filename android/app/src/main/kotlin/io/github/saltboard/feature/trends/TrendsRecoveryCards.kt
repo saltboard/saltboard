@@ -68,7 +68,6 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
-        if (band != null) BandLegend(R.string.metric_legend_usual_band)
         UsualLine(
             rhr.baseline?.let {
                 "${Format.integer(it)} $bpm"
@@ -76,6 +75,7 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             rhr.changeVsBaseline,
             pending = rhr.baselinePending,
         ) { signedInt(it, " $bpm") }
+        if (band != null) BandLegend(R.string.metric_legend_usual_band)
     }
 }
 
