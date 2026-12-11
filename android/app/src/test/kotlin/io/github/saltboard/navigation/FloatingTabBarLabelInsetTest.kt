@@ -37,9 +37,15 @@ class FloatingTabBarLabelInsetTest {
     }
 
     @Test
-    fun anEdgeAtOrPastThePillsTopOrBottomTakesTheWholeRadius() {
-        // 200 % font: a 32 dp label under the icon reaches the pill's bottom (28 dp).
-        assertEquals(28.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-4).dp, 32.dp))
-        assertEquals(28.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-6).dp, 36.dp))
+    fun largeFontsKeepRoomForTheLabelWithAtMostTwelveDp() {
+        // 200 % font: a 32 dp label under the icon reaches the pill's bottom, where the curve is
+        // the whole radius (28 dp) deep; the inset stops at 12 dp so the label keeps some room.
+        assertEquals(12.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-4).dp, 32.dp))
+        assertEquals(12.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-6).dp, 36.dp))
+        // Just below the cap the curve still decides: an edge 24 dp from the line, about 13.6 dp
+        // deep, is capped; one 21 dp away (about 9.5 dp) is not.
+        assertEquals(12.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = 4.dp, 20.dp))
+        val inset = FloatingTabBarDefaults.labelInset(radius, labelOffset = 4.dp, 17.dp)
+        assertEquals(curve(21f), inset.value, 0.001f)
     }
 }

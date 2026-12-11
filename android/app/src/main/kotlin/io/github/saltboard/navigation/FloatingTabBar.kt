@@ -116,11 +116,19 @@ internal object FloatingTabBarDefaults {
     val LabelMinInset = 4.dp
 
     /**
+     * Most room between a label and each end of its pill. At large fonts the label reaches the
+     * pill's top or bottom, where the curve is the whole radius deep; clearing it there would leave
+     * a 360 dp phone's tab only a few dp for the label (just "…"), so the label keeps some room and
+     * may touch the curve slightly instead.
+     */
+    val LabelMaxInset = 12.dp
+
+    /**
      * Room on each side of a label so that it clears the curved ends of a capsule pill of
      * [radius]: the curve's depth at whichever of the label's top or bottom edge is farther from
      * the pill's centre line, `r − sqrt(r² − d²)` (the whole radius when that edge is at or past
-     * the pill's top or bottom), but at least [LabelMinInset]. A label that does not fit in the
-     * rest of the tab ellipsizes; it never widens the pill.
+     * the pill's top or bottom), kept between [LabelMinInset] and [LabelMaxInset]. A label that
+     * does not fit in the rest of the tab ellipsizes; it never widens the pill.
      *
      * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
      *   below it).
@@ -130,7 +138,7 @@ internal object FloatingTabBarDefaults {
         val r = radius.value
         val d = maxOf(abs(labelOffset.value), abs((labelOffset + labelHeight).value))
         val curve = if (d >= r) r else r - sqrt(r * r - d * d)
-        return maxOf(curve.dp, LabelMinInset)
+        return curve.dp.coerceIn(LabelMinInset, LabelMaxInset)
     }
 
     /** The bar never gets wider than this on large screens (it is centred there). */
