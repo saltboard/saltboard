@@ -22,18 +22,21 @@ gh pr checks <n>
 ## 2. Security audit (always)
 
 Run `.claude/skills/security-audit/SKILL.md` in **PR mode** (`security-audit pr <n>`) on every PR, every
-time. Its anti-tracking section runs in full. A **Block** verdict (any Critical/High) blocks this review.
+time. Its anti-tracking section runs in full. Its verdict (**Approve**, **Approve with notes** or **Block**)
+goes on the summary's audit line and its report into the full review (section 5); a **Block** (any
+Critical/High) is a Blocking finding.
 
 ## 3. Licence audit (always)
 
 Run `.claude/skills/licence-audit/SKILL.md` in **pull request mode** on every PR, every time, whatever it
 touches (a PR without new third-party code, data, fonts or assets is a quick check, not a skipped one).
 A missing `NOTICE` or in-app entry for something the PR ships or shows, or a licence incompatible with
-Apache-2.0, blocks this review.
+Apache-2.0, makes its verdict **Block**, a Blocking finding; otherwise it is **OK**. The verdict goes on the
+summary's audit line and its report into the full review (section 5).
 
 ## 4. Checklist
 
-Mark each line OK / finding / n.a. in the report.
+Mark each line OK / finding / n.a. in the **Checked** part of the full review (section 5).
 
 - **Title and description**: Conventional Commits title (`type(scope)!: description`, imperative, the right
   type; `!` for breaking changes); template sections filled (Problem → Solution → Diagram → Tests →
@@ -79,21 +82,126 @@ Mark each line OK / finding / n.a. in the report.
 
 ## 5. Outcome
 
-Write one review comment:
+Write one review comment with two layers: a short summary the owner reads on a phone without expanding
+anything, and the full review for the agent that fixes the code, collapsed in `<details>`. This section is the
+only definition of the format; the audits feed it (sections 2 and 3).
 
-```text
-Review: <Approve | Changes requested>  (security audit: <Approve | Approve with notes | Block>; licence audit: <OK | findings>)
-Findings: <numbered list, most important first, each with file:line and the fix>
-Checked: <one line per checklist area>
+### Findings and verdict
+
+Every finding has exactly one label:
+
+- **Blocking**: must change before the merge, however small (a one-line fix that has to happen is Blocking).
+  A security **Block** (Critical/High), a licence **Block**, a red CI check and a merge conflict are always
+  Blocking findings.
+- **Nit**: worth fixing, cheap, does not hold the merge.
+- **Note**: no change in this PR (a remark, or a follow-up issue to open).
+
+Every finding of the security and licence audits that needs action appears once in **Findings** with one of
+these labels; the audit sections keep the evidence, and security **Info** stays there. A security finding of
+severity Medium or Low is Blocking when this PR introduces it or it breaks a rule in `AGENTS.md`; otherwise it
+is a Note, and the reviewer opens an issue for it (`status: needs triage`) and links it in the Note.
+
+The verdict follows from the labels alone: **changes requested** if there is at least one Blocking finding,
+otherwise **approve**. The counts in the summary are counted from the labels, and each Blocking finding's
+title is the plain sentence shown in the summary, so the two layers cannot disagree.
+
+### Template
+
+```markdown
+Reviewed: changes requested
+
+Changes requested: 2 blocking, 1 nit.
+
+1. A swipe that starts on a loading card does not scroll the list.
+2. Arabic users see the new label in English: the string is missing in that language.
+
+For you: decide whether the Retry button belongs on every card (finding 4).
+
+Security audit: Approve. Licence audit: OK. CI: green.
+
+<details>
+<summary>Full review of 3d8e0ab</summary>
+
+Head 3d8e0ab, 2 commits behind main. CI: <each check and its result>.
+
+### Findings
+
+1. **Blocking: a swipe that starts on a loading card does not scroll the list.** `<file>:<line>`: <what is wrong>. Fix: <the change>.
+2. **Blocking: ...**
+3. **Nit: ...**
+4. **Note: ...**
+
+### Checked
+
+- Title and description: OK
+- ...
+
+### Security audit
+
+<the security-audit PR-mode report>
+
+### Licence audit
+
+<the licence-audit PR-mode report>
+
+</details>
 ```
 
-- **Someone else's PR**: `gh pr review <n> --approve --body-file review.md`, or `--request-changes`.
-- **The owner's own PR** (GitHub does not allow approving your own PR): `gh pr comment <n> --body-file review.md`
-  with the first line `Reviewed: approve` (or `Reviewed: changes requested`).
-- Only after an approve / "Reviewed: approve", green CI and resolved conversations: **squash merge** with
+The summary, in this order, in plain lines (no headings, code spans, file paths, tables or emoji, and a short
+SHA only to name an earlier review: they do not wrap or read well on a phone):
+
+1. `Reviewed: approve` or `Reviewed: changes requested`, alone on the first line.
+2. The verdict in words with the counts: `Approved.`, `Approved, 2 nits.` or
+   `Changes requested: 1 blocking, 2 nits.` Notes are not counted.
+3. Changes requested: one numbered line per Blocking finding, in at most 20 words, saying what goes wrong
+   for the user (or, if nothing is user-facing, what the project risks: "A regression in the 429 stop would
+   go unnoticed: no test covers it."), with the same number as in the full review. At most three; then
+   "And 2 more blocking in the full review."
+4. `For you:` only when the owner has to act: a decision only they can make, a draft to mark ready, a
+   follow-up issue to agree on, a check to add to the Owner check section. Leave it out otherwise.
+5. The audit line, with the verdict words of the audits:
+   `Security audit: <Approve | Approve with notes | Block>. Licence audit: <OK | Block>. CI: <green | red |
+   running>.`
+
+The full review sits in one `<details>` block (never nested) whose `<summary>` is plain text with the short
+head SHA (`Full review of 3d8e0ab`; backticks and bold do not render there). Inside, `###` headings in this
+order, leaving out the empty ones: **Findings** (Blocking first, then Nits, then Notes; each with its label,
+file:line and the fix), **Earlier findings** (re-reviews), **Decisions** (the assessment of the team's
+choices), **Checked** (one line per checklist area of section 4), **Security audit**, **Licence audit**. The
+head SHA, how far the branch is behind `main` and the CI checks go on the first line inside `<details>`, not
+in the summary.
+
+GitHub renders the markdown inside `<details>` only with a blank line after `</summary>`, and text right
+after `</details>` only with a blank line before it: keep the blank lines of the template. An attribution
+footer goes after `</details>`, with a blank line before its `---`.
+
+### Re-reviews and follow-ups
+
+- A re-review after fixes uses the same template. The verdict line adds what happened to the earlier Blocking
+  findings and Nits (`Approved. All 4 earlier findings fixed.`, `Changes requested: 1 blocking (new). 3 of 4
+  earlier findings fixed.`; Notes are not counted), and **Earlier findings** lists each one as fixed or not,
+  verified on the new head. Refer to an earlier finding as "finding 2 of the review of 3d8e0ab", never "#2"
+  (GitHub links that to issue 2).
+- When the earlier review approved and the new commits only fix its Nits, the follow-up is the summary alone,
+  without `<details>`: `Reviewed: approve`, then `Approved. Nits 1 and 2 of the review of 3d8e0ab are fixed.`
+  and the audit line. The audits still run on the new head; their verdicts go on the audit line. The same
+  short form fits an approved branch updated from `main` without conflicts: `Approved. Updated from main, no
+  conflicts.`
+
+### Posting
+
+- **The owner's own PR** (GitHub does not allow approving your own PR): `gh pr comment <n> --body-file review.md`.
+- **Someone else's PR**: `gh pr review <n> --approve --body-file review.md`, or `--request-changes`; the
+  review state carries the verdict, so the body starts at the verdict line (no `Reviewed:` line).
+
+### Merge
+
+- Only after an approve / "Reviewed: approve" on the current head, green CI, resolved conversations and with
+  the PR out of draft: **squash merge** with
   the PR title as the whole commit message, so `main` gets exactly one Conventional Commit
   `type(scope)!: description (#<n>)` (the PR number links the commit to the PR and the changelog):
   `gh pr merge <n> --squash --delete-branch --subject "<PR title> (#<n>)" --body ""` (the repository allows only
   squash merges, default message "Pull request title"). Check the title is a valid Conventional Commit first
   (`!` for breaking changes); fix it with `gh pr edit <n> --title …` before merging.
-  Never merge with a Block, a red check or an unresolved security finding.
+  Never merge with a Blocking finding or a red check. Open Nits do not hold the merge: the author
+  fixes them first or answers on the PR why not.
