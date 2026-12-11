@@ -26,7 +26,10 @@ import org.junit.Test
  *
  * Known violations are listed in `src/test/resources/architecture-allowlist.txt`, one per line
  * with the issue that removes it (`#1` or higher). The test fails on a violation that is not
- * listed and on a listed one that no longer exists, so the list only shrinks.
+ * listed and on a listed one that no longer exists, so the list only shrinks. *
+ * Paging goes through the shared pager (#49, android/docs/design.md §2.4): a raw `HorizontalPager`
+ * only in [SHARED_PAGER], and a hand-written horizontal drag gesture only where a drag is not
+ * paging ([DRAG_ALLOWED]: chart scrubbing and the floating bar's lens).
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -87,6 +90,36 @@ class ArchitectureRulesTest {
                 error.message.orEmpty().contains("'$line'"),
             )
         }
+    }
+
+    @Test
+    fun pagingGoesThroughTheSharedPager() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            pagingViolations(file.relativeTo(root).invariantSeparatorsPath, file.readText())
+        }.toList()
+        assertTrue(
+            "Use SaltboardHorizontalPager for paging (android/docs/design.md §2.4):\n" +
+                found.joinToString("\n"),
+            found.isEmpty(),
+        )
+    }
+
+    @Test
+    fun pagingRuleFindsRawPagersAndSwipeGestures() {
+        assertEquals(
+            listOf(
+                "feature/x/A.kt:2 raw HorizontalPager",
+                "feature/x/A.kt:3 raw HorizontalPager",
+                "feature/x/A.kt:5 raw HorizontalPager",
+                "feature/x/A.kt:6 hand-written swipe gesture",
+            ),
+            pagingViolations("feature/x/A.kt", PAGING_SAMPLE),
+        )
+        assertEquals(emptyList<String>(), pagingViolations(SHARED_PAGER, PAGING_SAMPLE))
+        assertEquals(
+            emptyList<String>(),
+            pagingViolations("core/ui/chart/C.kt", "detectHorizontalDragGestures { }"),
+        )
     }
 
     @Test
@@ -158,6 +191,22 @@ class ArchitectureRulesTest {
             .toList()
     }
 
+    /** Raw pagers and swipe gestures in the source file at [path] with [text], one line each. */
+    private fun pagingViolations(path: String, text: String): List<String> {
+        val pagerAllowed = path == SHARED_PAGER
+        val dragAllowed = path == SHARED_PAGER || DRAG_ALLOWED.any { path.startsWith(it) }
+        return text.lines().mapIndexedNotNull { index, raw ->
+            val line = raw.trim()
+            val problem = when {
+                line.startsWith("*") || line.startsWith("/") -> null
+                !pagerAllowed && RAW_PAGER.containsMatchIn(line) -> "raw HorizontalPager"
+                !dragAllowed && SWIPE_GESTURE.containsMatchIn(line) -> "hand-written swipe gesture"
+                else -> null
+            }
+            problem?.let { "$path:${index + 1} $it" }
+        }
+    }
+
     private fun violationOf(entry: Entry): String? {
         val pkg = entry.file.substringBeforeLast('/', "").replace('/', '.')
         return violation(pkg, entry.target)
@@ -219,6 +268,26 @@ class ArchitectureRulesTest {
         val PACKAGE = Regex("""package ([\w.]+)""")
         val REFERENCE = Regex("""\bio\.github\.saltboard\.(\w+(?:\.\w+)*)""")
         val ALLOWLIST_LINE = Regex("""(\S+\.kt) -> (\S+) +#[1-9]\d*""")
+
+        /** The only file that may use foundation's `HorizontalPager` directly. */
+        const val SHARED_PAGER = "core/ui/components/SaltboardHorizontalPager.kt"
+
+        /** Where a horizontal drag is not paging: chart scrubbing and the floating bar's lens. */
+        val DRAG_ALLOWED = listOf("core/ui/chart/", "navigation/FloatingTabBar.kt")
+        val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
+        val SWIPE_GESTURE = Regex(
+            """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +
+                """anchoredDraggable|swipeable)\b""",
+        )
+        val PAGING_SAMPLE =
+            """
+            /** Not a [HorizontalPager( call: comments are skipped. */
+            import androidx.compose.foundation.pager.HorizontalPager
+            HorizontalPager(state) { page -> Text(page.toString()) }
+            SaltboardHorizontalPager(state) { }
+            foundation.pager.HorizontalPager (state) { }
+            Modifier.pointerInput(Unit) { detectHorizontalDragGestures { _, _ -> } }
+            """.trimIndent()
 
         val QUALIFIED_SAMPLE =
             """

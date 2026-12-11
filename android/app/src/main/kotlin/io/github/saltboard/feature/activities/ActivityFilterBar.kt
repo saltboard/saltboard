@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -64,6 +65,7 @@ import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
 import io.github.saltboard.core.ui.glass.saltboardSheetShape
+import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.icon
@@ -95,11 +97,15 @@ internal fun ActivityFilterBar(
     onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val chipScroll = rememberScrollState()
+    // A drag against either end of the row: one "wall" tick (design.md §8).
+    val edgeHaptics = rememberScrollHaptics(chipScroll.interactionSource)
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .nestedScroll(edgeHaptics)
+                .horizontalScroll(chipScroll)
                 .padding(horizontal = SaltboardSpacing.gutter),
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
