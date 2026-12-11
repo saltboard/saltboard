@@ -116,7 +116,9 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  * @param xLabels X axis labels; when null, 3-4 clean values of the X range are shown.
  * @param gapThreshold when two consecutive points are further apart than this (in X units), the
  *   line breaks.
- * @param band shaded band (e.g. HRV baseline), `secondaryContainer` at 60%.
+ * @param band the person's usual range (resting HR, HRV, VO2max), in the baseline band style
+ *   ([baselineBandColors]): the band behind an `onSurfaceVariant` line, which replaces [color],
+ *   and the `primary` dot on the latest point.
  * @param tooltip text of the marker for point i; defaults to the Y value + [unit].
  * @param xBands shaded X ranges drawn behind the data (e.g. wakesurf runs on an activity chart), in
  *   X units.
@@ -170,8 +172,12 @@ fun SaltboardLineChart(
     } else {
         xBandColor
     }
-    val lineColor = if (color == Color.Unspecified) SaltboardTheme.colors.seriesSteps else color
-    val bandColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+    val bandColors = baselineBandColors()
+    val lineColor = when {
+        band != null -> bandColors.line
+        color == Color.Unspecified -> SaltboardTheme.colors.seriesSteps
+        else -> color
+    }
     val surface = MaterialTheme.colorScheme.surface
     val refStyle = rememberRefLineStyle()
 
@@ -228,18 +234,7 @@ fun SaltboardLineChart(
                 )
             }
         }
-        if (band != null) {
-            val top = yToPx(band.endInclusive)
-            val bottom = yToPx(band.start)
-            drawRect(
-                bandColor,
-                topLeft = Offset(plot.left, top),
-                size = Size(
-                    plot.width,
-                    bottom - top,
-                ),
-            )
-        }
+        drawBaselineBand(bandColors.band, band, plot, yToPx)
         drawReferenceLines(referenceLines, plot, yToPx, refStyle)
         if (secondaryCount >= 2) {
             val dashed = Stroke(
@@ -266,53 +261,90 @@ fun SaltboardLineChart(
                 )
             }
         }
-        if (count < 2) return@ChartCanvas
-
-        val segments = mutableListOf<MutableList<Offset>>()
-        for (i in 0 until count) {
-            val point = Offset(span.xAt(fraction(x[i])), yToPx(y[i]))
-            val breakHere = i == 0 || (gapThreshold != null && x[i] - x[i - 1] > gapThreshold)
-            if (breakHere) {
-                segments += mutableListOf(point)
-            } else {
-                // Stepped: hold the previous value until this point's X, then jump.
-                if (stepped) segments.last().add(Offset(point.x, segments.last().last().y))
-                segments.last().add(point)
-            }
-        }
-        if (areaFill) {
-            val brush = Brush.verticalGradient(
-                listOf(lineColor.copy(alpha = 0.2f), lineColor.copy(alpha = 0f)),
-                startY = plot.top,
-                endY = plot.bottom,
+        if (count >= 2) {
+            val segments = lineSegments(
+                points = (0 until count).map { Offset(span.xAt(fraction(x[it])), yToPx(y[it])) },
+                breaks = (0 until count).map { i ->
+                    i == 0 || (gapThreshold != null && x[i] - x[i - 1] > gapThreshold)
+                },
+                stepped = stepped,
             )
-            segments.filter { it.size >= 2 }.forEach { points ->
-                val area = Path().apply {
-                    moveTo(points.first().x, plot.bottom)
-                    points.forEach { lineTo(it.x, it.y) }
-                    lineTo(points.last().x, plot.bottom)
-                    close()
-                }
-                drawPath(area, brush)
-            }
+            drawLineSegments(segments, lineColor, areaFill, plot)
         }
-        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        segments.forEach { points ->
-            if (points.size == 1) {
-                drawCircle(lineColor, radius = 1.5.dp.toPx(), center = points.first())
-            } else {
-                val path = Path().apply {
-                    moveTo(points.first().x, points.first().y)
-                    for (k in 1 until points.size) lineTo(points[k].x, points[k].y)
-                }
-                drawPath(path, lineColor, style = stroke)
-            }
+        if (band != null && count > 0) {
+            drawLatestDot(
+                bandColors.dot,
+                Offset(span.xAt(fraction(x[count - 1])), yToPx(y[count - 1])),
+            )
         }
         if (selected != null && selected < count) {
             val center = Offset(span.xAt(fraction(x[selected])), yToPx(y[selected]))
             drawCircle(surface, radius = 5.dp.toPx(), center = center)
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = center)
         }
+    }
+}
+
+/**
+ * Segments of [SaltboardLineChart]'s line through [points] (canvas offsets, ascending x): a new
+ * segment starts where [breaks] is true (a gap); [stepped] holds each value until the next point.
+ */
+internal fun lineSegments(
+    points: List<Offset>,
+    breaks: List<Boolean>,
+    stepped: Boolean,
+): List<List<Offset>> {
+    val segments = mutableListOf<MutableList<Offset>>()
+    points.forEachIndexed { i, point ->
+        val segment = segments.lastOrNull()
+        when {
+            breaks[i] || segment == null -> segments += mutableListOf(point)
+            // Stepped: hold the previous value until this point's X, then jump.
+            stepped -> segment += listOf(Offset(point.x, segment.last().y), point)
+            else -> segment += point
+        }
+    }
+    return segments
+}
+
+/**
+ * Draws [segments] in [color]: a segment of one point is a 1.5 dp dot. [areaFill] adds
+ * [drawAreaFill] under the line.
+ */
+private fun DrawScope.drawLineSegments(
+    segments: List<List<Offset>>,
+    color: Color,
+    areaFill: Boolean,
+    plot: Rect,
+) {
+    if (areaFill) drawAreaFill(segments, color, plot)
+    val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    segments.forEach { segment ->
+        if (segment.size == 1) {
+            drawCircle(color, radius = 1.5.dp.toPx(), center = segment.first())
+        } else {
+            val path = Path()
+            path.moveTo(segment.first().x, segment.first().y)
+            segment.drop(1).forEach { path.lineTo(it.x, it.y) }
+            drawPath(path, color, style = stroke)
+        }
+    }
+}
+
+/** The 20% → 0% gradient of [color] under each segment of two or more points, down to [plot]. */
+private fun DrawScope.drawAreaFill(segments: List<List<Offset>>, color: Color, plot: Rect) {
+    val brush = Brush.verticalGradient(
+        listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0f)),
+        startY = plot.top,
+        endY = plot.bottom,
+    )
+    segments.filter { it.size >= 2 }.forEach { segment ->
+        val area = Path()
+        area.moveTo(segment.first().x, plot.bottom)
+        segment.forEach { area.lineTo(it.x, it.y) }
+        area.lineTo(segment.last().x, plot.bottom)
+        area.close()
+        drawPath(area, brush)
     }
 }
 
@@ -329,6 +361,8 @@ fun SaltboardLineChart(
  * @param barColors per-bar color override (e.g. sleep colored by score); highlight alpha still
  *   applies.
  * @param tooltip text of the marker for bar i; defaults to the label + value + [unit].
+ * @param band the person's usual range (sleep), the baseline band ([baselineBandColors]) behind
+ *   the bars; the bars keep their colours and highlight, which already mark the selected bar.
  */
 @Composable
 fun SaltboardColumnChart(
@@ -347,15 +381,18 @@ fun SaltboardColumnChart(
     contentDescription: String? = null,
     referenceLines: List<ChartReferenceLine> = emptyList(),
     onSelect: ((Int) -> Unit)? = null,
+    band: ClosedFloatingPointRange<Double>? = null,
 ) {
     val count = values.size
     val baseColor = if (color == Color.Unspecified) SaltboardTheme.colors.seriesSteps else color
+    val bandColor = baselineBandColors().band
     val refStyle = rememberRefLineStyle()
-    val dataMax =
-        (values.filterNotNull() + listOfNotNull(goal) + referenceLines.map { it.value }).maxOrNull()
-            ?: 1.0
+    val dataMax = (
+        values.filterNotNull() + listOfNotNull(goal, band?.endInclusive) +
+            referenceLines.map { it.value }
+        ).maxOrNull() ?: 1.0
     val yTicks = remember(dataMax) { niceTicks(0.0, dataMax, includeZero = true) }
-    val slot = if (count == 0) 1f else 1f / count
+    val slot = 1f / count.coerceAtLeast(1)
     fun center(i: Int): Float = (i + 0.5f) * slot
 
     ChartCanvas(
@@ -363,14 +400,7 @@ fun SaltboardColumnChart(
         height = height,
         yTicks = yTicks,
         yFormatter = yFormatter,
-        xLabels = labels.take(count).mapIndexedNotNull { i, text ->
-            if (text.isEmpty()) {
-                null
-            } else {
-                center(i) to
-                    text
-            }
-        },
+        xLabels = columnLabels(labels.take(count), ::center),
         dotUnderLabelAt = highlightIndex?.takeIf {
             it in 0 until count && labels.isNotEmpty()
         }?.let { center(it) },
@@ -385,41 +415,21 @@ fun SaltboardColumnChart(
             }
         },
         fractionOfIndex = { center(it) },
-        tooltipText = tooltip ?: { i ->
-            val value = values[i]?.let { withUnit(chartValueNumber(it), unit) } ?: "–"
-            listOfNotNull(
-                labels.getOrNull(i)?.takeIf {
-                    it.isNotEmpty()
-                },
-                value,
-            ).joinToString(" · ")
-        },
+        tooltipText = tooltip ?: { i -> columnTooltip(labels.getOrNull(i), values[i], unit) },
         contentDescription = contentDescription,
         onSelect = onSelect,
     ) { plot, span, yToPx, selected ->
+        drawBaselineBand(bandColor, band, plot, yToPx)
         val barWidth = plot.width * slot * 0.6f
-        val radius = CornerRadius(4.dp.toPx())
         values.forEachIndexed { i, value ->
             if (value == null || value <= 0.0) return@forEachIndexed
             val c = barColors?.getOrNull(i) ?: baseColor
-            val emphasized = highlightIndex == null || i == highlightIndex || i == selected
-            val left = span.xAt(center(i)) - barWidth / 2
-            val top = yToPx(value)
-            val path = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        left = left,
-                        top = top,
-                        right = left + barWidth,
-                        bottom = plot.bottom,
-                        topLeftCornerRadius = radius,
-                        topRightCornerRadius = radius,
-                        bottomRightCornerRadius = CornerRadius.Zero,
-                        bottomLeftCornerRadius = CornerRadius.Zero,
-                    ),
-                )
-            }
-            drawPath(path, if (emphasized) c else c.copy(alpha = 0.4f))
+            drawColumn(
+                color = if (isEmphasized(i, highlightIndex, selected)) c else c.copy(alpha = 0.4f),
+                topLeft = Offset(span.xAt(center(i)) - barWidth / 2, yToPx(value)),
+                width = barWidth,
+                bottom = plot.bottom,
+            )
         }
         drawReferenceLines(
             listOfNotNull(
@@ -433,6 +443,40 @@ fun SaltboardColumnChart(
         )
     }
 }
+
+/** A bar is full colour when nothing is highlighted, or when it is highlighted or selected. */
+private fun isEmphasized(i: Int, highlightIndex: Int?, selected: Int?): Boolean =
+    highlightIndex == null || i == highlightIndex || i == selected
+
+/** One column from [topLeft] down to [bottom], [width] wide, 4 dp top corners (design.md §5). */
+private fun DrawScope.drawColumn(color: Color, topLeft: Offset, width: Float, bottom: Float) {
+    val radius = CornerRadius(4.dp.toPx())
+    val path = Path().apply {
+        addRoundRect(
+            RoundRect(
+                left = topLeft.x,
+                top = topLeft.y,
+                right = topLeft.x + width,
+                bottom = bottom,
+                topLeftCornerRadius = radius,
+                topRightCornerRadius = radius,
+                bottomRightCornerRadius = CornerRadius.Zero,
+                bottomLeftCornerRadius = CornerRadius.Zero,
+            ),
+        )
+    }
+    drawPath(path, color)
+}
+
+/** X labels of a bar chart: one per bar at [center], skipping empty ones. */
+private fun columnLabels(labels: List<String>, center: (Int) -> Float): List<Pair<Float, String>> =
+    labels.mapIndexedNotNull { i, text -> text.takeIf { it.isNotEmpty() }?.let { center(i) to it } }
+
+/** Default marker text of a column: "‹label› · ‹value unit›", "–" for a missing value. */
+private fun columnTooltip(label: String?, value: Double?, unit: String): String = listOfNotNull(
+    label?.takeIf { it.isNotEmpty() },
+    value?.let { withUnit(chartValueNumber(it), unit) } ?: "–",
+).joinToString(" · ")
 
 /**
  * Range bars (design.md: Body Battery high/low per day). Each bar spans [lows] to [highs];
@@ -468,14 +512,7 @@ fun SaltboardRangeBarChart(
         height = height,
         yTicks = yTicks,
         yFormatter = yFormatter,
-        xLabels = labels.take(count).mapIndexedNotNull { i, text ->
-            if (text.isEmpty()) {
-                null
-            } else {
-                center(i) to
-                    text
-            }
-        },
+        xLabels = columnLabels(labels.take(count), ::center),
         dotUnderLabelAt = highlightIndex?.takeIf {
             it in 0 until count && labels.isNotEmpty()
         }?.let { center(it) },

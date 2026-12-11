@@ -73,6 +73,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HistoryChart
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
@@ -89,6 +90,7 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
+import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChartSkeleton
@@ -951,7 +953,8 @@ private fun HistoryCard(
     ) -> String = { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
     val values = points.map { it.value }
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
-    val description = historyDescription(metric, points, unit)
+    val band = MetricDetailMath.usualBand(metric, state.history, state.date, state.range)
+    val description = historyDescription(metric, points, unit, band)
 
     val window = MetricDetailMath.window(state.date, state.range)
     SaltboardCard {
@@ -1042,6 +1045,7 @@ private fun HistoryCard(
                         contentDescription = description,
                         referenceLines = refs,
                         onSelect = { selected = it },
+                        band = band,
                     )
                     if (metric == DetailMetric.Sleep) SleepScoreLine(points, labels)
                 }
@@ -1072,21 +1076,6 @@ private fun HistoryCard(
                     } else {
                         emptyList()
                     }
-                    val band = when (metric) {
-                        DetailMetric.HeartRate -> baseline?.let { (it.mean - 3.0)..(it.mean + 3.0) }
-
-                        DetailMetric.Hrv -> {
-                            val day = MetricDetailMath.latestOnOrBefore(
-                                state.history.bandLow,
-                                state.date,
-                            )?.first
-                            val lo = day?.let { state.history.bandLow[it] }
-                            val hi = day?.let { state.history.bandHigh[it] }
-                            if (lo != null && hi != null && hi > lo) lo..hi else null
-                        }
-
-                        else -> null
-                    }
                     SaltboardLineChart(
                         x = idx.map { it.toDouble() },
                         y = idx.map { values[it]!! },
@@ -1106,29 +1095,14 @@ private fun HistoryCard(
                         contentDescription = description,
                         onSelect = { i -> selected = idx.getOrNull(i) },
                     )
-                    val legend = when (metric) {
-                        DetailMetric.HeartRate -> if (band !=
-                            null
-                        ) {
-                            stringResource(R.string.metric_legend_usual_band)
-                        } else {
-                            null
-                        }
-
-                        DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv)
-
-                        DetailMetric.Spo2 -> stringResource(R.string.metric_legend_spo2)
-
-                        else -> null
-                    }
-                    legend?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
+            }
+            historyLegend(metric, band)?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (baseline == null && usesBaseline(metric) && metric == DetailMetric.HeartRate) {
                 Text(
@@ -1329,18 +1303,44 @@ private fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
     )
 }
 
+/**
+ * The History chart's legend under it: what the shaded usual [band] is (resting HR, sleep), or
+ * what HRV's and SpO2's lines are; null when there is nothing to explain.
+ */
+@Composable
+private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? =
+    when (metric) {
+        DetailMetric.HeartRate -> band?.let { stringResource(R.string.metric_legend_usual_band) }
+
+        DetailMetric.Sleep -> band?.let {
+            stringResource(
+                R.string.metric_legend_sleep_band,
+                Format.integer(MetricDetailMath.BASELINE_DAYS),
+                Format.integer(UsualBand.SLEEP_HOURS * 60),
+            )
+        }
+
+        DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv)
+
+        DetailMetric.Spo2 -> stringResource(R.string.metric_legend_spo2)
+
+        else -> null
+    }
+
+/** TalkBack summary of the History chart, with the usual [band] when one is drawn. */
 @Composable
 private fun historyDescription(
     metric: DetailMetric,
     points: List<HistoryPoint>,
     unit: String,
+    band: ClosedFloatingPointRange<Double>?,
 ): String {
     val stats = MetricDetailMath.stats(points.map { it.value })
     val name = stringResource(metric.titleRes())
     if (stats == null) return stringResource(R.string.trends_chart_desc_empty, name)
     val spokenUnit = unitSpoken(metric) ?: unit
     fun v(x: Double) = "${formatValue(metric, x)} $spokenUnit".trim()
-    return stringResource(
+    val summary = stringResource(
         R.string.metric_history_desc,
         name,
         points.size,
@@ -1348,6 +1348,9 @@ private fun historyDescription(
         v(stats.min),
         v(stats.max),
     )
+    return band?.let {
+        describeUsualRange(summary, formatValue(metric, it.start), v(it.endInclusive))
+    } ?: summary
 }
 
 // ---------------------------------------------------------------- stats + about

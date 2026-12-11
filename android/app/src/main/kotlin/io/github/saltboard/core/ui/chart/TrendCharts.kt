@@ -395,9 +395,11 @@ fun TrendBarChart(
 }
 
 /**
- * Line through the non-null values (gaps where data is missing), with an optional band
- * ([bandLow]..[bandHigh], e.g. Garmin's HRV baseline) drawn behind it. Labels from [futureFrom]
- * (the first day after today) on fade, as in [TrendBarChart].
+ * Line through the non-null values (gaps where data is missing). With a band ([bandLow]..[bandHigh]
+ * per day: Garmin's HRV balanced range, or the usual resting HR) the chart takes the baseline band
+ * style ([baselineBandColors]): the band behind an `onSurfaceVariant` line, which replaces [color],
+ * and the `primary` dot on the latest value. Labels from [futureFrom] (the first day after today)
+ * on fade, as in [TrendBarChart].
  */
 @Composable
 fun TrendLineChart(
@@ -410,7 +412,6 @@ fun TrendLineChart(
     color: Color = SaltboardTheme.colors.seriesSteps,
     bandLow: List<Double?>? = null,
     bandHigh: List<Double?>? = null,
-    bandColor: Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
     highlightIndex: Int? = null,
     height: Dp = SaltboardSizes.chartInCard,
     futureFrom: Int? = null,
@@ -423,6 +424,9 @@ fun TrendLineChart(
     val tooltipBg = MaterialTheme.colorScheme.inverseSurface
     val grid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val guide = MaterialTheme.colorScheme.onSurfaceVariant
+    val bandColors = baselineBandColors()
+    val banded = bandLow != null && bandHigh != null
+    val lineColor = if (banded) bandColors.line else color
     val all =
         values.filterNotNull() + bandLow.orEmpty().filterNotNull() +
             bandHigh.orEmpty().filterNotNull()
@@ -430,6 +434,8 @@ fun TrendLineChart(
     val hi = all.maxOrNull() ?: 1.0
     val pad = maxOf((hi - lo) * 0.1, 1.0)
     val ticks = niceTicks(lo - pad, hi + pad, fromZero = false)
+    // Banded: the primary dot marks the latest value; otherwise today's point is drawn larger.
+    val dotIndex = if (banded) values.indexOfLast { it != null } else highlightIndex
 
     ChartCanvas(values.size, description, height, modifier, isSelectable = {
         values.getOrNull(it) !=
@@ -437,97 +443,111 @@ fun TrendLineChart(
     }) { selected, plot ->
         val frame = measuredFrame(measurer, style, tooltipStyle, ticks, formatTick, values.size)
         plot.span = frame.span
-        drawGridAndAxes(frame, ticks, formatTick, xLabels, highlightIndex, measurer, style, grid, color, futureFrom)
-
-        // Band: one polygon per run of consecutive days that have both bounds.
+        drawGridAndAxes(
+            frame,
+            ticks,
+            formatTick,
+            xLabels,
+            highlightIndex,
+            measurer,
+            style,
+            grid,
+            lineColor,
+            futureFrom,
+        )
         if (bandLow != null && bandHigh != null) {
-            val runs = mutableListOf<MutableList<Int>>()
-            for (i in values.indices) {
-                if (bandLow.getOrNull(i) != null && bandHigh.getOrNull(i) != null) {
-                    if (runs.isEmpty() ||
-                        runs.last().last() != i - 1
-                    ) {
-                        runs.add(mutableListOf(i))
-                    } else {
-                        runs.last().add(i)
-                    }
-                }
-            }
-            runs.forEach { run ->
-                val half = frame.slot / 2f
-                val path = Path()
-                run.forEachIndexed { k, i ->
-                    val x = if (run.size == 1) frame.x(i) - half else frame.x(i)
-                    val y = frame.y(bandHigh[i]!!)
-                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                if (run.size ==
-                    1
-                ) {
-                    path.lineTo(frame.x(run.first()) + half, frame.y(bandHigh[run.first()]!!))
-                }
-                if (run.size ==
-                    1
-                ) {
-                    path.lineTo(frame.x(run.first()) + half, frame.y(bandLow[run.first()]!!))
-                }
-                run.asReversed().forEach { i ->
-                    val x = if (run.size == 1) frame.x(i) - half else frame.x(i)
-                    path.lineTo(x, frame.y(bandLow[i]!!))
-                }
-                path.close()
-                drawPath(path, bandColor)
-            }
+            drawBandRuns(frame, bandLow, bandHigh, bandColors.band)
         }
-
-        // Line segments between consecutive days with data; isolated points as dots.
-        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        var path: Path? = null
-        var runLength = 0
-        fun flush(lastIndex: Int) {
-            val p = path
-            if (p != null) {
-                if (runLength == 1) {
-                    drawCircle(
-                        color,
-                        radius = 3.dp.toPx(),
-                        center = Offset(frame.x(lastIndex), frame.y(values[lastIndex]!!)),
-                    )
-                } else {
-                    drawPath(p, color, style = stroke)
-                }
-            }
-            path = null
-            runLength = 0
-        }
-        values.forEachIndexed { i, v ->
-            if (v == null) {
-                if (i > 0) flush(i - 1)
-                return@forEachIndexed
-            }
-            val point = Offset(frame.x(i), frame.y(v))
-            val p = path
-            if (p == null) {
-                path = Path().apply { moveTo(point.x, point.y) }
-            } else {
-                p.lineTo(point.x, point.y)
-            }
-            runLength++
-        }
-        if (values.isNotEmpty()) flush(values.lastIndex)
-
-        highlightIndex?.let { i ->
+        drawValueRuns(frame, values, lineColor)
+        dotIndex?.let { i ->
             values.getOrNull(i)?.let {
-                drawCircle(color, 4.dp.toPx(), Offset(frame.x(i), frame.y(it)))
+                val center = Offset(frame.x(i), frame.y(it))
+                if (banded) {
+                    drawLatestDot(bandColors.dot, center)
+                } else {
+                    drawCircle(lineColor, 4.dp.toPx(), center)
+                }
             }
         }
         selected?.let { i ->
             values.getOrNull(i)?.let {
-                drawCircle(color, 4.dp.toPx(), Offset(frame.x(i), frame.y(it)))
+                drawCircle(lineColor, 4.dp.toPx(), Offset(frame.x(i), frame.y(it)))
             }
             tooltip(i)?.let { drawTooltip(frame, i, it, measurer, tooltipStyle, tooltipBg, guide) }
         }
     }
+}
+
+/** Indices of the runs of consecutive days that have both band bounds. */
+internal fun bandRuns(
+    bandLow: List<Double?>,
+    bandHigh: List<Double?>,
+    count: Int,
+): List<List<Int>> {
+    val runs = mutableListOf<MutableList<Int>>()
+    for (i in 0 until count) {
+        if (bandLow.getOrNull(i) == null || bandHigh.getOrNull(i) == null) continue
+        if (runs.lastOrNull()?.last() == i - 1) runs.last().add(i) else runs.add(mutableListOf(i))
+    }
+    return runs
+}
+
+/**
+ * The band of [TrendLineChart]: one polygon per run of days with both bounds; a single day is a
+ * slot-wide block.
+ */
+private fun DrawScope.drawBandRuns(
+    frame: Frame,
+    bandLow: List<Double?>,
+    bandHigh: List<Double?>,
+    color: Color,
+) {
+    val half = frame.slot / 2f
+    bandRuns(bandLow, bandHigh, frame.count).forEach { run ->
+        val path = Path()
+        if (run.size == 1) {
+            val i = run.single()
+            val top = frame.y(bandHigh[i]!!)
+            val bottom = frame.y(bandLow[i]!!)
+            path.moveTo(frame.x(i) - half, top)
+            path.lineTo(frame.x(i) + half, top)
+            path.lineTo(frame.x(i) + half, bottom)
+            path.lineTo(frame.x(i) - half, bottom)
+        } else {
+            run.forEachIndexed { k, i ->
+                val y = frame.y(bandHigh[i]!!)
+                if (k == 0) path.moveTo(frame.x(i), y) else path.lineTo(frame.x(i), y)
+            }
+            run.asReversed().forEach { i -> path.lineTo(frame.x(i), frame.y(bandLow[i]!!)) }
+        }
+        path.close()
+        drawPath(path, color)
+    }
+}
+
+/** Line segments between consecutive days with data; a day alone between gaps is a 3 dp dot. */
+private fun DrawScope.drawValueRuns(frame: Frame, values: List<Double?>, color: Color) {
+    val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    var run = mutableListOf<Offset>()
+    fun flush() {
+        when (run.size) {
+            0 -> Unit
+            1 -> drawCircle(color, radius = 3.dp.toPx(), center = run.single())
+            else -> drawPath(
+                Path().apply {
+                    moveTo(run.first().x, run.first().y)
+                    run.drop(1).forEach { lineTo(it.x, it.y) }
+                },
+                color,
+                style = stroke,
+            )
+        }
+        run = mutableListOf()
+    }
+    values.forEachIndexed { i, v ->
+        if (v == null) flush() else run.add(Offset(frame.x(i), frame.y(v)))
+    }
+    flush()
 }
 
 /**

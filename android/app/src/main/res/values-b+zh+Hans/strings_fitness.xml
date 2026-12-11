@@ -31,6 +31,7 @@
     <string name="fitness_vo2_cycling_estimate">骑行估算 · 最近更新于 %1$s</string>
     <string name="fitness_vo2_none">还没有最大摄氧量估算。Garmin 会在佩戴心率进行户外跑步或步行后估算。</string>
     <string name="fitness_vo2_legend">圆点 = Garmin 更新估算的日期。虚线 = 此后没有新估算。</string>
+    <string name="fitness_vo2_band_legend">阴影带是你平时的最大摄氧量（此时段平均 ± %1$s）。</string>
     <string name="fitness_vo2_no_new">此范围内没有新估算</string>
     <string name="fitness_vo2_changed">%3$s 从 %1$s 变为 %2$s</string>
     <string name="fitness_vo2_no_change_since">自 %1$s 起无变化</string>

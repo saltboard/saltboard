@@ -33,6 +33,7 @@
     <string name="fitness_vo2_cycling_estimate">Estimativa de ciclismo · atualizada em %1$s</string>
     <string name="fitness_vo2_none">Ainda não há estimativa de VO2 máximo. A Garmin a calcula depois de corridas ou caminhadas ao ar livre com frequência cardíaca.</string>
     <string name="fitness_vo2_legend">Pontos = dias em que a Garmin atualizou a estimativa. Tracejado = nenhuma estimativa nova desde então.</string>
+    <string name="fitness_vo2_band_legend">A faixa sombreada é seu VO2 máximo habitual (média deste período ± %1$s).</string>
     <string name="fitness_vo2_no_new">Nenhuma estimativa nova neste intervalo</string>
     <string name="fitness_vo2_changed">Mudou de %1$s para %2$s em %3$s</string>
     <string name="fitness_vo2_no_change_since">Sem mudança desde %1$s</string>

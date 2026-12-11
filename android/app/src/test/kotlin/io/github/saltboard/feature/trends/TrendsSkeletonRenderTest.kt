@@ -138,11 +138,45 @@ class TrendsSkeletonRenderTest {
             }
         }
         val legend = compose.activity.getString(R.string.trends_hrv_band_legend)
+        val usualBand = compose.activity.getString(R.string.metric_legend_usual_band)
         // The merged tree is what TalkBack reads: cleared semantics leave no node there (the
         // unmerged test tree still lists the cleared children).
-        for (text in listOf(HIGHER, legend)) {
+        for (text in listOf(HIGHER, legend, usualBand)) {
             compose.onAllNodes(hasText(text, substring = true)).assertCountEquals(0)
         }
+    }
+
+    /**
+     * The resting HR card keeps the place of its band legend while the baseline loads, so it has
+     * the same height before and after the baseline arrives (no jump under it).
+     */
+    @Test
+    fun restingHrCardKeepsItsHeightWhenTheBaselineArrives() {
+        val parts = TrendsSamples.parts(TrendsPeriod.Week, TrendsSamples.closedWeek)
+        val loaded = TrendsSamples.summary(TrendsPeriod.Week, parts)
+        val pending = TrendsSamples.summary(TrendsPeriod.Week, parts.without(TrendsInput.Baseline))
+        assertTrue(loaded.restingHr.baseline != null && pending.restingHr.baselinePending)
+        render(widthDp = 360) {
+            Column(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().testTag(REAL)) {
+                    TrendsCardSlot(
+                        TrendsCardKind.RestingHr,
+                        loaded,
+                        isCurrent = false,
+                        onOpenDay = {},
+                    )
+                }
+                Box(Modifier.fillMaxWidth().testTag(BASELINE_PENDING)) {
+                    TrendsCardSlot(
+                        TrendsCardKind.RestingHr,
+                        pending,
+                        isCurrent = false,
+                        onOpenDay = {},
+                    )
+                }
+            }
+        }
+        assertEquals(height(REAL), height(BASELINE_PENDING), 1f)
     }
 
     /** Every card in [cases] against its skeleton in a column [widthDp] wide. */
@@ -192,6 +226,7 @@ class TrendsSkeletonRenderTest {
     private companion object {
         const val REAL = "real"
         const val SKELETON = "skeleton"
+        const val BASELINE_PENDING = "baseline-pending"
 
         /** The words of the change placeholder's sample ("+10% · Higher than last week"). */
         const val HIGHER = "Higher than"

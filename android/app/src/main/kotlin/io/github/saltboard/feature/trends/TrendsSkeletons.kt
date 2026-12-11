@@ -62,16 +62,20 @@ internal data class CardShape(
     val usual: Boolean = false,
     /** The legend under the chart (sleep, HRV). */
     @StringRes val legend: Int? = null,
+    /** The usual band's legend under the "usual" lines (resting HR), when the band can show. */
+    @StringRes val bandLegend: Int? = null,
 ) {
     /**
      * This shape without the summary lines [summary]'s period cannot show yet (too few days so
      * far) and without the hot-season note when the period shows none, so the card loads without
-     * a jump.
+     * a jump; the band legend only where the period can have a valid baseline
+     * ([restingHrBandFits]).
      */
     fun fitting(summary: TrendsSummary): CardShape = copy(
         heroSummary = heroSummary && summary.statusShareFits,
         hotSeasonNote = hotSeasonNote?.takeIf { summary.hotSeasonNote },
         changeSummary = changeSummary && summary.usualTimesFit,
+        bandLegend = bandLegend?.takeIf { summary.restingHrBandFits },
     )
 
     companion object {
@@ -85,6 +89,7 @@ internal data class CardShape(
         val RestingHr = CardShape(
             hotSeasonNote = R.string.trends_rhr_hot_season,
             usual = true,
+            bandLegend = R.string.metric_legend_usual_band,
         )
         val Hrv = CardShape(
             heroSummary = true,
@@ -120,6 +125,7 @@ internal fun TrendCardSkeleton(
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
         if (shape.usual) UsualLinePlaceholder()
+        shape.bandLegend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         shape.legend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
     }
 }

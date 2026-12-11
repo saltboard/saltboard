@@ -68,6 +68,7 @@
     <string name="metric_150_week">%1$s / semana</string>
     <string name="metric_sleep_need">Necessidade de sono da Garmin</string>
     <string name="metric_legend_usual_band">A faixa sombreada é sua frequência cardíaca em repouso habitual (média de 28 dias ± 3 bpm).</string>
+    <string name="metric_legend_sleep_band">A faixa sombreada é seu sono habitual (média de %1$s dias ± %2$s min).</string>
     <string name="metric_legend_hrv">A faixa sombreada é sua faixa equilibrada segundo a Garmin. A linha tracejada é a média de 7 dias.</string>
     <string name="metric_legend_spo2">A linha contínua é a média diária; a tracejada, a leitura mais baixa.</string>
     <string name="metric_partial">Alguns dias não carregaram</string>

@@ -6,6 +6,7 @@
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="chart_goal">目標</string>
+    <string name="chart_desc_usual_range">%1$s 普段の範囲は %2$s から %3$s です。</string>
     <string name="today_go_to_today_long">今日に移動</string>
     <string name="today_loading">今日のデータを読み込み中</string>
     <string name="today_loading_day">この日のデータを読み込み中</string>

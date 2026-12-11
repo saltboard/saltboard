@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -27,10 +26,10 @@ import androidx.compose.ui.unit.dp
 data class SparkPoint(val fraction: Float, val value: Double, val hollow: Boolean = false)
 
 /**
- * The Snapshot tab's 40 dp trend line (ux-snapshot-tab.md §1.1): the baseline [band] as a
- * `surfaceContainerHighest` block behind an `onSurfaceVariant` line, an optional dashed
- * [reference] (7 h for sleep), and one 4 dp `primary` dot on the latest point (hollow while that
- * week or month runs). With [connect] false the points are drawn alone (weigh-ins: no line, no
+ * The Snapshot tab's 40 dp trend line (ux-snapshot-tab.md §1.1) in the baseline band style
+ * ([baselineBandColors]): the baseline [band] behind the line, an optional dashed [reference]
+ * (7 h for sleep), and the `primary` dot on the latest point (hollow while that week or month
+ * runs). With [connect] false the points are drawn alone (weigh-ins: no line, no
  * smoothing). Decorative: the tile's text carries the numbers. Time runs from the start edge, so
  * the line mirrors in right-to-left layouts ([PlotSpan]).
  */
@@ -44,9 +43,7 @@ fun Sparkline(
 ) {
     if (points.isEmpty()) return
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val bandColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    val lineColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val dotColor = MaterialTheme.colorScheme.primary
+    val colors = baselineBandColors()
     val referenceColor = MaterialTheme.colorScheme.outline
     val surface = MaterialTheme.colorScheme.surfaceContainer
     Canvas(modifier.fillMaxWidth().height(SPARKLINE_HEIGHT)) {
@@ -62,11 +59,7 @@ fun Sparkline(
         val bottom = size.height - inset
         fun y(v: Double): Float = (bottom - (v - low) / range * (bottom - top)).toFloat()
 
-        band?.let {
-            val y1 = y(it.endInclusive)
-            val y2 = y(it.start)
-            drawRect(bandColor, Offset(0f, y1), Size(size.width, (y2 - y1).coerceAtLeast(1f)))
-        }
+        band?.let { drawBaselineBand(colors.band, top = y(it.endInclusive), bottom = y(it.start)) }
         reference?.let {
             drawLine(
                 referenceColor,
@@ -85,20 +78,13 @@ fun Sparkline(
             }
             drawPath(
                 path,
-                lineColor,
+                colors.line,
                 style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         } else if (!connect) {
-            offsets.dropLast(1).forEach { drawCircle(lineColor, dot / 2, it) }
+            offsets.dropLast(1).forEach { drawCircle(colors.line, dot / 2, it) }
         }
-        val last = sorted.last()
-        val latest = offsets.last()
-        if (last.hollow) {
-            drawCircle(surface, dot * 0.75f, latest)
-            drawCircle(dotColor, dot * 0.75f, latest, style = Stroke(1.5.dp.toPx()))
-        } else {
-            drawCircle(dotColor, dot * 0.75f, latest)
-        }
+        drawLatestDot(colors.dot, offsets.last(), hollow = sorted.last().hollow, fill = surface)
     }
 }
 

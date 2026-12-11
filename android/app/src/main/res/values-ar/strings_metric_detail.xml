@@ -75,6 +75,7 @@
     <string name="metric_150_week">&#x200F;%1$s / أسبوع</string>
     <string name="metric_sleep_need">احتياج النوم من Garmin</string>
     <string name="metric_legend_usual_band">الشريط المظلل هو نبض قلبك المعتاد أثناء الراحة (متوسط ثمانية وعشرين يومًا ± ثلاث نبضات في الدقيقة).</string>
+    <string name="metric_legend_sleep_band">الشريط المظلل هو نومك المعتاد (متوسط %1$s يومًا ± %2$s دقيقة).</string>
     <string name="metric_legend_hrv">الشريط المظلل هو نطاقك المتوازن من Garmin. الخط المتقطع هو متوسط سبعة أيام.</string>
     <string name="metric_legend_spo2">الخط المتصل هو المتوسط اليومي، والخط المتقطع أدنى قراءة.</string>
     <string name="metric_partial">تعذّر تحميل بعض الأيام</string>

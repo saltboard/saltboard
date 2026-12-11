@@ -70,6 +70,7 @@
     <string name="metric_150_week">%1$s / minggu</string>
     <string name="metric_sleep_need">Kebutuhan tidur Garmin</string>
     <string name="metric_legend_usual_band">Pita berarsir adalah denyut jantung istirahat Anda yang biasa (rata-rata 28 hari ± 3 bpm).</string>
+    <string name="metric_legend_sleep_band">Pita berarsir adalah tidur Anda yang biasa (rata-rata %1$s hari ± %2$s menit).</string>
     <string name="metric_legend_hrv">Pita berarsir adalah rentang seimbang Anda dari Garmin. Garis putus-putus adalah rata-rata 7 hari.</string>
     <string name="metric_legend_spo2">Garis utuh adalah rata-rata harian, garis putus-putus adalah pembacaan terendah.</string>
     <string name="metric_partial">Beberapa hari tidak dapat dimuat</string>

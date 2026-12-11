@@ -67,6 +67,7 @@
     <string name="metric_150_week">%1$s / нед.</string>
     <string name="metric_sleep_need">Потребность во сне по Garmin</string>
     <string name="metric_legend_usual_band">Затенённая полоса — ваш обычный пульс покоя (среднее за 28 дней ± 3 уд/мин).</string>
+    <string name="metric_legend_sleep_band">Затенённая полоса — ваш обычный сон (среднее за %1$s дн. ± %2$s мин).</string>
     <string name="metric_legend_hrv">Затенённая полоса — ваш сбалансированный диапазон по Garmin. Пунктир — среднее за 7 дней.</string>
     <string name="metric_legend_spo2">Сплошная линия — среднее за день, пунктир — минимальное значение.</string>
     <string name="metric_partial">Некоторые дни не загрузились</string>

@@ -10,6 +10,7 @@ import io.github.saltboard.core.metric.CompositionReading
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
@@ -321,6 +322,52 @@ object MetricDetailMath {
         val days = (1..BASELINE_DAYS).mapNotNull { values[date.minusDays(it.toLong())] }
         val mean = TrendMath.baseline(days) ?: return null
         return Baseline(mean, days.size)
+    }
+
+    /**
+     * Ranges on which sleep and VO2max draw their usual band: the trend ranges (90D, 1Y) that
+     * the Snapshot tab's weeks and months open. Resting HR and HRV draw theirs on every range.
+     */
+    val TREND_BAND_RANGES = setOf(DetailRange.D90, DetailRange.Y1)
+
+    /**
+     * The usual band behind the History chart (docs/ux-metric-detail.md "Usual band"), or null:
+     * resting HR the 28-day usual ± 3 bpm and HRV Garmin's balanced range of the latest night on
+     * or before [date], on every range; on [TREND_BAND_RANGES] also sleep, the 28-day usual
+     * ± 20 min, and VO2max, the mean of the estimates in [vo2] within the shown range ± 1.
+     * Resting HR and sleep need a valid baseline ([baseline]).
+     */
+    fun usualBand(
+        metric: DetailMetric,
+        history: HistoryData,
+        date: LocalDate,
+        range: DetailRange,
+        vo2: Map<LocalDate, Double> = history.primary,
+    ): ClosedFloatingPointRange<Double>? {
+        val trend = range in TREND_BAND_RANGES
+        return when (metric) {
+            DetailMetric.HeartRate ->
+                UsualBand.around(baseline(history.primary, date)?.mean, UsualBand.RESTING_HR_BPM)
+
+            DetailMetric.Hrv -> latestOnOrBefore(history.bandLow, date)?.let { (day, low) ->
+                UsualBand.balanced(low, history.bandHigh[day])
+            }
+
+            DetailMetric.Sleep -> if (trend) {
+                UsualBand.around(baseline(history.primary, date)?.mean, UsualBand.SLEEP_HOURS)
+            } else {
+                null
+            }
+
+            DetailMetric.Vo2Max -> if (trend) {
+                val shown = window(date, range)
+                UsualBand.vo2Max(vo2.filterKeys { it in shown }.values)
+            } else {
+                null
+            }
+
+            else -> null
+        }
     }
 
     /** Change of the day's value vs the baseline, with the metric's threshold and polarity. */

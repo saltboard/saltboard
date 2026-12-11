@@ -61,6 +61,7 @@
     <string name="metric_150_week">%1$s / 週</string>
     <string name="metric_sleep_need">Garmin 睡眠需求</string>
     <string name="metric_legend_usual_band">陰影帶是你平時的靜止心率（28 天平均 ± 3 次/分）。</string>
+    <string name="metric_legend_sleep_band">陰影帶是你平時的睡眠時長（%1$s 天平均 ± %2$s 分鐘）。</string>
     <string name="metric_legend_hrv">陰影帶是 Garmin 給出的你的平衡範圍。虛線是 7 天平均值。</string>
     <string name="metric_legend_spo2">實線是每日平均值，虛線是最低讀數。</string>
     <string name="metric_partial">部分日期的資料無法載入</string>

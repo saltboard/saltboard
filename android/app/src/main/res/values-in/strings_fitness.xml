@@ -33,6 +33,7 @@
     <string name="fitness_vo2_cycling_estimate">Perkiraan bersepeda · terakhir diperbarui %1$s</string>
     <string name="fitness_vo2_none">Belum ada perkiraan VO2max. Garmin memperkirakannya setelah lari atau jalan kaki di luar ruangan dengan denyut jantung.</string>
     <string name="fitness_vo2_legend">Titik = hari saat Garmin memperbarui perkiraan. Garis putus-putus = belum ada perkiraan baru sejak itu.</string>
+    <string name="fitness_vo2_band_legend">Pita berarsir adalah VO2max Anda yang biasa (rata-rata rentang ini ± %1$s).</string>
     <string name="fitness_vo2_no_new">Tidak ada perkiraan baru dalam rentang ini</string>
     <string name="fitness_vo2_changed">Berubah dari %1$s ke %2$s pada %3$s</string>
     <string name="fitness_vo2_no_change_since">Tidak berubah sejak %1$s</string>

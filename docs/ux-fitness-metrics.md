@@ -102,7 +102,11 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   2 dp line (no gaps: the value is defined between estimates). From the last estimate to the range end, a **dashed**
   2 dp segment at the same level ("no new estimate since"). The selected date's point is 6 dp with a 2 dp surface ring.
   The Y axis is tight (floor(min) − 0.5 … ceil(max) + 0.5, 3 labels): a level chart, not a quantity, so it does not need
-  to start at 0. No reference band or population categories (health.md §3).
+  to start at 0. No population categories (health.md §3). On 90D and 1Y the person's own **usual band**: the mean of
+  the estimates in the range ± 1 (≥ 2 estimates), drawn as the baseline band (`ux-metric-detail.md` "Usual band"),
+  with the legend "The shaded band is your usual VO2max (average of this range ± 1)." On 1Y that is the 12-month
+  mean. On 90D a 12-month mean would need requests the range does not make, so the band is the range's own average,
+  as the legend says.
 - **Cycling:** when any `cycling` value exists in the range, a `SingleChoiceSegmentedButtonRow`-style connected toggle
   `Running | Cycling` appears above the chart inside the card (hidden when there is no cycling value).
 - **Scrubbing:** the tooltip reads `Wed 26 Nov · 42.3 (running)`. Scrubbing snaps to estimate days only.
@@ -185,7 +189,8 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 - VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, Changed from 41 to 42 on
   12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`).
-- Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November") and
+- Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then
+  "Usual range 40.4 to 42.4 millilitres per kilogram per minute." when the band shows) and
   `customActions` "Previous estimate" / "Next estimate".
 
 ## 7. States
