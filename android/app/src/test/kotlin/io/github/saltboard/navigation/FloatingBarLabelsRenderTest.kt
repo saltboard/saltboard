@@ -28,12 +28,12 @@ import org.robolectric.annotation.GraphicsMode
 import org.w3c.dom.Element
 
 /**
- * The floating bar's tab labels in every shipped language never get clipped by the pill on a
- * 360 dp phone: measured in the app's emphasized label style (Roboto Flex, native graphics) at
- * 100 % and 200 % font, and stretched to pseudo-locale length (+40 %), each label laid out with
- * the inset of [FloatingTabBarDefaults.labelInset] stays inside its inset box in one uncut line.
- * A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten", "Aujourd’hui"). The labels
- * are read from each `values*` folder's `strings*.xml`.
+ * Every shipped language's tab labels fit their inset box on a 360 dp phone: measured in the app's
+ * emphasized label style (Roboto Flex, native graphics) at 100 % and 200 % font, and stretched to
+ * pseudo-locale length (+40 %), each label laid out in its tab minus the inset of
+ * [FloatingTabBarDefaults.labelInset] on both sides stays within that width on one line whose
+ * height is not cut. A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten",
+ * "Aujourd’hui"). The labels are read from each `values*` folder's `strings*.xml`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,18 +53,18 @@ class FloatingBarLabelsRenderTest {
     }
 
     @Test
-    fun labelsAreNeverClippedByThePill() {
+    fun eachLabelFitsItsInsetBoxOnOneLine() {
         val shipped = shippedLabels()
         // Pseudo-locale length: about 40 % longer than the real label.
         val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
-        val clipped = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
+        val outside = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
             val layout = it.layout
             it.room <= 0f ||
                 layout.lineCount != 1 ||
                 layout.size.height < layout.multiParagraph.height ||
                 layout.size.width > it.room
         }
-        assertTrue("Clipped: $clipped", clipped.isEmpty())
+        assertTrue("Outside the inset box: $outside", outside.isEmpty())
     }
 
     private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {

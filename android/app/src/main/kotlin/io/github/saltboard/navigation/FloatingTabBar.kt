@@ -11,7 +11,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -491,7 +494,9 @@ private fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
  * One tab. [selected] is the navigation state (semantics); [underLens] is the look (filled icon,
  * `onSecondaryContainer` on the lens with the emphasized label style), switched at once with the
  * lens, never crossfaded, so only one tab looks selected. Other tabs use full-strength `onSurface`
- * (vibrancy). GlassMaterialTest checks both against the glass and the lens.
+ * (vibrancy). GlassMaterialTest checks both against the glass and the lens. Only the press ripple
+ * is clipped to the pill's capsule; the icon and label are not, so at large fonts a label may sit
+ * slightly over the curve ([FloatingTabBarDefaults.LabelMaxInset]) but its glyphs are never cut.
  */
 @Composable
 private fun GlassTab(
@@ -521,11 +526,19 @@ private fun GlassTab(
         }
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
+    val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
+            // The tab's own rectangle: content never spills into a neighbour while the bar
+            // minimises (tab widths shrink to 0).
             .clipToBounds()
-            .clip(RoundedCornerShape(percent = 50))
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
+            .selectable(
+                selected = selected,
+                interactionSource = interactions,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            )
             // Minimised, the label is hidden: keep the tab's name for screen readers and Switch
             // Access.
             .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
@@ -565,5 +578,12 @@ private fun GlassTab(
                 )
             }
         }
+        // The press ripple, alone clipped to the pill's capsule.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(RoundedCornerShape(percent = 50))
+                .indication(interactions, LocalIndication.current),
+        )
     }
 }
