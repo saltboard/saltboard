@@ -1447,7 +1447,7 @@ private fun ScopeBar(
     modifier: Modifier = Modifier,
 ) {
     val chipState = rememberLazyListState()
-    // A drag against either end of the row: one "wall" tick (design.md §8).
+    // A drag against either end of the row: one "wall" double click (design.md §8).
     val edgeHaptics = rememberScrollHaptics(chipState.interactionSource)
     val words = scopeWords(scopes)
     val selectedIndex =

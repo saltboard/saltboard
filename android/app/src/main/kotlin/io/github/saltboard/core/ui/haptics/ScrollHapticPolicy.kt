@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  *
  * - one [SaltboardHaptic.PageChange] when the scroll position first reaches a page other than the
  *   last one reached (before any overshoot; the bounce back onto it is not a second change), only
- *   during a user gesture, and never within [debounceMillis] of the previous tick;
+ *   during a user gesture, and never within [debounceMillis] of the previous page-change feedback;
  * - nothing when a swipe snaps back to the page it started on;
  * - one [SaltboardHaptic.ScrollEdge] per user gesture when it first pulls past an end;
  * - nothing for programmatic scrolling (arrows, date picker, TalkBack scroll actions): a gesture
@@ -28,7 +28,7 @@ class ScrollHapticPolicy(private val debounceMillis: Long = DEBOUNCE_MILLIS) {
     private var edgePlayed = false
     private var position = Float.NaN
     private var page = 0
-    private var lastTickMillis: Long? = null
+    private var lastPageChangeMillis: Long? = null
 
     /** A user drag starts (a `DragInteraction.Start` of the scrollable's interaction source). */
     fun onDragStart() {
@@ -51,9 +51,9 @@ class ScrollHapticPolicy(private val debounceMillis: Long = DEBOUNCE_MILLIS) {
         val reached = reachedPage(previous, position)
         if (reached != null && reached != page) {
             page = reached
-            val last = lastTickMillis
+            val last = lastPageChangeMillis
             if (userGesture && (last == null || nowMillis - last >= debounceMillis)) {
-                lastTickMillis = nowMillis
+                lastPageChangeMillis = nowMillis
                 haptic = SaltboardHaptic.PageChange
             }
         }
@@ -71,7 +71,7 @@ class ScrollHapticPolicy(private val debounceMillis: Long = DEBOUNCE_MILLIS) {
     }
 
     companion object {
-        /** Ticks closer together than this are dropped (fast repeated swipes). */
+        /** Page-change feedback closer together than this is dropped (fast repeated swipes). */
         const val DEBOUNCE_MILLIS = 60L
 
         /**

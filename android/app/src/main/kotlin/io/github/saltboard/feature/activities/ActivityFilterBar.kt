@@ -98,7 +98,7 @@ internal fun ActivityFilterBar(
     modifier: Modifier = Modifier,
 ) {
     val chipScroll = rememberScrollState()
-    // A drag against either end of the row: one "wall" tick (design.md §8).
+    // A drag against either end of the row: one "wall" double click (design.md §8).
     val edgeHaptics = rememberScrollHaptics(chipScroll.interactionSource)
     Column(modifier.fillMaxWidth()) {
         Row(
