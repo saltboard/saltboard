@@ -41,6 +41,10 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   everything.
 - No secrets in the repo (keys, tokens, keystores, `local.properties`). Fixtures are synthetic; never commit
   real health data, tracks or activity ids.
+- **No AI session links**: never add a link to an AI agent session (such as `claude.ai/code/session_…` or
+  another agent's equivalent) to commits, commit trailers, PR titles or descriptions, issues, comments or
+  files; such a link points to a private transcript. A generic attribution line without a link to a session
+  (for example "Generated with Claude Code") is fine.
 
 ## Quality
 
@@ -84,7 +88,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **Pull requests only**, never direct pushes to `main`. Draft PR early, PR template filled in
   (Problem → Solution → Diagram → Tests → Screenshots → Owner check).
 - **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
-  commit message.
+  commit message. Commit messages, trailers, PR text, issues and comments carry no AI session links (see
+  Privacy and security).
 - **Before every merge**: the `pr-review` skill (which always runs `security-audit` and `licence-audit` in PR
   mode) and green CI.
   No pull request is merged without actually running the skill, whatever its size; a "Reviewed" comment

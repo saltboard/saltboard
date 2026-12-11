@@ -46,6 +46,8 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    `build` `ci` `chore` `revert`; scope is the area (`today`, `sleep`, `share`, `i18n`, `auth`, `ci`, …);
    `!` marks a breaking change. Examples: `feat(snapshot): add weight card`, `fix(auth): keep the key after a
    429`. Commit messages inside the branch should follow the same format (CI checks both).
+   Commit messages, trailers, PR titles and descriptions, issues and comments never contain a link to an AI
+   agent session (such as `claude.ai/code/session_…`); a generic attribution line without such a link is fine.
 4. CI must be green. Workflows from forks run only after a maintainer approves them.
 5. A maintainer reviews every PR with the `pr-review` checklist (`.claude/skills/pr-review/SKILL.md`), which always
    includes the security audit and the licence audit. Only **squash merge** is enabled; the branch is deleted afterwards.

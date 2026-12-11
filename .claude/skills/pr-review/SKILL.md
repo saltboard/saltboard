@@ -38,7 +38,9 @@ Mark each line OK / finding / n.a. in the report.
 - **Title and description**: Conventional Commits title (`type(scope)!: description`, imperative, the right
   type; `!` for breaking changes); template sections filled (Problem → Solution → Diagram → Tests →
   Screenshots → Owner check). A UI change, or anything else that needs a look on a phone, lists those checks
-  in the "Owner check" section (no separate issue per change).
+  in the "Owner check" section (no separate issue per change). No link to an AI agent session (such as
+  `claude.ai/code/session_…`) in the title, description, commit messages or trailers, comments or files
+  (`AGENTS.md`); a generic attribution line without such a link is fine.
 - **Product rules**: read-only Garmin companion, attribution "Data from Garmin …" on new data screens/images,
   no coaching/social/device management, no medical claims (ask the panel in `.claude/agents/` when unsure).
 - **Comments and docs**: explain what and why in the present tense; no history (who asked, dates, "was … before",
