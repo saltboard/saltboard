@@ -14,10 +14,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** A signed-in [CredentialStore] in memory (fake key, no token). */
-class InMemoryCredentialStore : CredentialStore {
-    private var key: String? = "key"
-    override val hasApiKey: Flow<Boolean> = MutableStateFlow(true)
+/** A [CredentialStore] in memory (fake key, no token), signed in unless [signedIn] is false. */
+class InMemoryCredentialStore(signedIn: Boolean = true) : CredentialStore {
+    private var key: String? = if (signedIn) "key" else null
+    override val hasApiKey: Flow<Boolean> = MutableStateFlow(signedIn)
 
     override suspend fun apiKey() = key
 
