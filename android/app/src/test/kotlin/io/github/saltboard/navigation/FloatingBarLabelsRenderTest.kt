@@ -28,7 +28,7 @@ import org.w3c.dom.Element
  * The floating bar's tab labels in every shipped language fit a 360 dp phone at 100 % font: each
  * label, measured in the app's emphasized label style (Roboto Flex, the wider selected look),
  * fits its tab with the inset of [FloatingTabBarDefaults.labelInset], so none ellipsizes. The
- * labels are read from each `values*` folder's `strings.xml`.
+ * labels are read from each `values*` folder's `strings*.xml`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -66,21 +66,28 @@ class FloatingBarLabelsRenderTest {
         assertTrue("Ellipsized in a ${tab.value} dp tab: $tooLong", tooLong.isEmpty())
     }
 
-    /** The [names]d strings of every `values*` folder that has them, by folder. */
+    /** The [names]d strings of every `values*` folder that has them all, by folder. */
     private fun labelsByFolder(names: List<String>): Map<String, List<String>> {
         val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
         return res.listFiles().orEmpty()
-            .filter { it.name.startsWith("values") }
-            .mapNotNull { folder -> File(folder, "strings.xml").takeIf { it.isFile } }
-            .mapNotNull { file ->
-                val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-                    .documentElement.getElementsByTagName("string")
-                val byName = (0 until strings.length).map { strings.item(it) as Element }
-                    .associate { it.getAttribute("name") to it.textContent }
+            .filter { it.isDirectory && it.name.startsWith("values") }
+            .mapNotNull { folder ->
+                val byName = folder.listFiles().orEmpty()
+                    .filter { it.name.startsWith("strings") && it.extension == "xml" }
+                    .flatMap { file -> stringsOf(file).toList() }
+                    .toMap()
                 names.mapNotNull { byName[it] }.takeIf { it.size == names.size }
-                    ?.let { file.parentFile.name to it }
+                    ?.let { folder.name to it }
             }
             .toMap()
+    }
+
+    /** The `<string>` resources of [file], by name. */
+    private fun stringsOf(file: File): Map<String, String> {
+        val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            .documentElement.getElementsByTagName("string")
+        return (0 until strings.length).map { strings.item(it) as Element }
+            .associate { it.getAttribute("name") to it.textContent }
     }
 
     private companion object {
