@@ -27,6 +27,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.feature.trends.TrendsSamples.without
+import java.time.LocalDate
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,8 +42,9 @@ import org.robolectric.annotation.GraphicsMode
  * Each Week/Month card's skeleton has the height of the card it stands for (no layout jump when
  * its parts arrive, docs/ux-empty-states.md section 2): the card drawn with [TrendsSamples] (every
  * part with data, so every change, "usual" and legend line shows) is measured against its
- * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month
- * and a month three days in (the Sleep and HRV summary lines need more days than that).
+ * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month,
+ * a month three days in (the Sleep and HRV summary lines need more days than that) and a month
+ * with the hot-season note.
  * Each loading card is one TalkBack node.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -93,6 +95,12 @@ class TrendsSkeletonRenderTest {
                 TrendsPeriod.Month,
                 TrendsSamples.closedMonth,
                 listOf(TrendsCardKind.Totals, TrendsCardKind.Calendar),
+            ) +
+            // October after September: the hot-season note shows, and both skeletons keep room.
+            cases(
+                TrendsPeriod.Month,
+                DateRange.month(LocalDate.parse("2026-10-01")),
+                listOf(TrendsCardKind.RestingHr, TrendsCardKind.Sleep),
             )
 
     @Test

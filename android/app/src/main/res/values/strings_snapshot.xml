@@ -33,7 +33,6 @@
     <string name="snapshot_sleep_score_higher">Sleep score %1$s · %2$s higher</string>
     <string name="snapshot_sleep_score_lower">Sleep score %1$s · %2$s lower</string>
     <string name="snapshot_sleep_score_same">Sleep score %1$s · about the same</string>
-    <string name="snapshot_sleep_hot">Hot months can shorten sleep.</string>
     <string name="snapshot_building">Building your usual · %1$s</string>
     <string name="snapshot_too_few_nights_7">Not enough nights in the last 7 days</string>
     <string name="snapshot_too_few_nights_30">Not enough nights in the last 30 days</string>
@@ -48,7 +47,6 @@
     <string name="snapshot_recovery_title">Recovery</string>
     <string name="snapshot_rhr">Resting HR</string>
     <string name="snapshot_rhr_info">Heat, illness, alcohol, poor sleep or a hard training week can raise resting heart rate for a while.</string>
-    <string name="snapshot_rhr_hot">Hot months often raise resting heart rate.</string>
     <string name="snapshot_since">Since %1$s</string>
     <string name="snapshot_hrv">HRV</string>
     <string name="snapshot_hrv_info">The HRV status is Garmin\'s: it compares your 7-day average with your own baseline range.</string>

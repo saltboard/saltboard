@@ -6,6 +6,7 @@ package io.github.saltboard.feature.activitydetail
 import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityTotals
+import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.map.TrackRun
@@ -31,7 +32,6 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.Month
 import java.time.ZoneOffset
 import kotlin.math.roundToLong
 
@@ -472,8 +472,6 @@ fun speedSeries(details: ActivityDetails?, units: UnitSystem = UnitSystem.Metric
     return ChartSeries(pairs.map { it.first / 60.0 }, pairs.map { units.speed(it.second) })
 }
 
-private val HOT_SEASON = Month.MAY..Month.SEPTEMBER
-
 /** Runs section from the FIT runs; null when there are none. [sessionSeconds] = the activity's duration. */
 fun buildRunsUi(
     runs: ActivityRuns?,
@@ -845,7 +843,7 @@ fun buildActivityDetailUi(
         waterHrCaveat = water && hrRecorded,
         distanceApprox = kind == DetailKind.Swim && (summary.distance ?: 0.0) > 0.0,
         hrNotRecorded = !hrRecorded,
-        hotSeasonRun = kind == DetailKind.Run && start != null && start.month in HOT_SEASON,
+        hotSeasonRun = kind == DetailKind.Run && start != null && start.month in HotSeason.MONTHS,
         // Unknown maker = plain "Garmin" (the brand guidelines' fallback); only a named other maker changes it.
         notFromGarminDevice = notFromGarmin,
         // Never attribute another maker's data to a Garmin model (brand guidelines).

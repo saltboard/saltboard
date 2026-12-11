@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">درجة النوم %1$s · أعلى بمقدار %2$s</string>
     <string name="snapshot_sleep_score_lower">درجة النوم %1$s · أقل بمقدار %2$s</string>
     <string name="snapshot_sleep_score_same">درجة النوم %1$s · مثلها تقريبًا</string>
-    <string name="snapshot_sleep_hot">قد تقصّر الأشهر الحارة النوم.</string>
     <string name="snapshot_building">جارٍ تحديد معدلك المعتاد · %1$s</string>
     <string name="snapshot_too_few_nights_7">ليالٍ غير كافية في آخر ٧ أيام</string>
     <string name="snapshot_too_few_nights_30">ليالٍ غير كافية في آخر ٣٠ يومًا</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">التعافي</string>
     <string name="snapshot_rhr">نبض الراحة</string>
     <string name="snapshot_rhr_info">الحر أو المرض أو الكحول أو قلة النوم أو أسبوع تدريب شاق قد ترفع نبض الراحة لفترة.</string>
-    <string name="snapshot_rhr_hot">غالبًا ما ترفع الأشهر الحارة نبض الراحة.</string>
     <string name="snapshot_since">منذ %1$s</string>
     <string name="snapshot_hrv">تقلب النبض</string>
     <string name="snapshot_hrv_info">حالة تقلب النبض من Garmin: تقارن متوسط ٧ أيام بنطاقك الخاص.</string>

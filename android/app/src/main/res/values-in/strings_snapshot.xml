@@ -34,7 +34,6 @@
     <string name="snapshot_sleep_score_higher">Skor tidur %1$s · %2$s lebih tinggi</string>
     <string name="snapshot_sleep_score_lower">Skor tidur %1$s · %2$s lebih rendah</string>
     <string name="snapshot_sleep_score_same">Skor tidur %1$s · hampir sama</string>
-    <string name="snapshot_sleep_hot">Bulan-bulan panas dapat memperpendek tidur.</string>
     <string name="snapshot_building">Menyusun nilai dasar Anda · %1$s</string>
     <string name="snapshot_too_few_nights_7">Tidak cukup malam dalam 7 hari terakhir</string>
     <string name="snapshot_too_few_nights_30">Tidak cukup malam dalam 30 hari terakhir</string>
@@ -49,7 +48,6 @@
     <string name="snapshot_recovery_title">Pemulihan</string>
     <string name="snapshot_rhr">HR istirahat</string>
     <string name="snapshot_rhr_info">Panas, sakit, alkohol, tidur yang buruk, atau minggu latihan yang berat dapat menaikkan denyut jantung istirahat untuk sementara.</string>
-    <string name="snapshot_rhr_hot">Bulan-bulan panas sering menaikkan denyut jantung istirahat.</string>
     <string name="snapshot_since">Sejak %1$s</string>
     <string name="snapshot_hrv">HRV</string>
     <string name="snapshot_hrv_info">Status HRV berasal dari Garmin: status ini membandingkan rata-rata 7 hari Anda dengan rentang dasar Anda sendiri.</string>

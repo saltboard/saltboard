@@ -615,6 +615,7 @@ internal fun SleepCard(summary: TrendsSummary) {
                 )
             }
         }
+        if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)
         UsualTimesLine(sleep.usualTimes)
         TrendBarChart(
             values = hours,

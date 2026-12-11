@@ -99,6 +99,8 @@
     <string name="trends_hrv_nightly_mean">Среднее ночных значений</string>
     <string name="trends_hrv_band_legend">Затенённая полоса — ваш сбалансированный диапазон по Garmin.</string>
     <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">Жаркие месяцы часто повышают пульс покоя.</string>
+    <string name="trends_sleep_hot_season">Жаркие месяцы могут сокращать сон.</string>
 
     <string name="trends_bb_avg_high">Средний дневной максимум</string>
     <string name="trends_bb_avg_low">Средний дневной минимум</string>

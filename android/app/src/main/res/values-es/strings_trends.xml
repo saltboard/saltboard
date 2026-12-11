@@ -95,6 +95,8 @@
     <string name="trends_hrv_nightly_mean">Media de los valores nocturnos</string>
     <string name="trends_hrv_band_legend">La franja sombreada es tu rango equilibrado según Garmin.</string>
     <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">Los meses calurosos suelen subir la FC en reposo.</string>
+    <string name="trends_sleep_hot_season">Los meses calurosos pueden acortar el sueño.</string>
 
     <string name="trends_bb_avg_high">Máximo diario medio</string>
     <string name="trends_bb_avg_low">Mínimo diario medio</string>

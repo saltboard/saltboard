@@ -453,6 +453,20 @@ internal fun StatLine(label: String, value: String, modifier: Modifier = Modifie
 }
 
 /**
+ * The hot-season note under a card's change lines ([TrendsSummary.hotSeasonNote],
+ * docs/health.md §2): neutral context for the numbers, no colour and no direction.
+ */
+@Composable
+internal fun HotSeasonNote(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(text),
+        modifier = modifier,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
  * A neutral summary of the period inside a card ("Balanced on 24 of 30 days", "Usually
  * 23:20–07:05 · varies by about 40 min"): no colour and no direction; wraps at large font sizes.
  * TalkBack reads [spoken] instead of [text] when given (times and durations as words).

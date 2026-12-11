@@ -45,6 +45,7 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             summary.period.previousReference(),
             pending = rhr.changePending,
         ) { signedInt(it, " $bpm") }
+        if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_rhr_hot_season)
         TrendLineChart(
             values = rhr.perDay,
             xLabels = xLabels(summary.period, summary.days),

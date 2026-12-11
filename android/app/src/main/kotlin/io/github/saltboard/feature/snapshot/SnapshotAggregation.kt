@@ -5,6 +5,7 @@ package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.SleepRegularity
 import io.github.saltboard.core.metric.Vo2Sport
@@ -25,7 +26,6 @@ import io.github.saltboard.data.repository.SnapshotData
 import io.github.saltboard.data.repository.SnapshotWeight
 import io.github.saltboard.data.repository.WeighInLookup
 import java.time.LocalDate
-import java.time.Month
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -61,12 +61,6 @@ object SnapshotAggregation {
 
     /** Days a 7-day mean needs to count for a "since" date (as the Weeks window: 4 of 7). */
     const val SINCE_MIN_DAYS = 4
-
-    /** Hot-season note: the two windows' shares of May–Sep days differ by this much or more. */
-    const val HOT_SHARE_DIFFERENCE = 0.5
-
-    /** The hot season (health.md R8, Gulf summer); same months as the activity heat note. */
-    val HOT_SEASON = Month.MAY..Month.SEPTEMBER
 
     /**
      * The whole model for [window] from [data] on [today]; [showWeight] = the app-wide setting.
@@ -220,14 +214,11 @@ object SnapshotAggregation {
     }
 
     /**
-     * Hot-season note (§D.6.3, X8): the shares of hot-season days in the recent window and the
-     * baseline (both ending on [end]) differ by 50 percentage points or more.
+     * Hot-season note (§D.6.3, X8): [HotSeason.noteShown] for the recent window and the baseline,
+     * both ending on [end].
      */
-    fun hotSeason(window: SnapshotWindow, end: LocalDate): Boolean {
-        fun share(range: DateRange): Double =
-            range.days().count { it.month in HOT_SEASON }.toDouble() / range.dayCount
-        return abs(share(window.recent(end)) - share(window.baseline(end))) >= HOT_SHARE_DIFFERENCE
-    }
+    fun hotSeason(window: SnapshotWindow, end: LocalDate): Boolean =
+        HotSeason.noteShown(window.recent(end).days(), window.baseline(end).days())
 
     /**
      * One point per chart bucket (ISO week or calendar month) from the chart start to [today]: the

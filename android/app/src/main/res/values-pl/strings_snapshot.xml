@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Ocena snu %1$s · o %2$s wyżej</string>
     <string name="snapshot_sleep_score_lower">Ocena snu %1$s · o %2$s niżej</string>
     <string name="snapshot_sleep_score_same">Ocena snu %1$s · mniej więcej bez zmian</string>
-    <string name="snapshot_sleep_hot">Gorące miesiące mogą skracać sen.</string>
     <string name="snapshot_building">Ustalanie Twojej normy · %1$s</string>
     <string name="snapshot_too_few_nights_7">Za mało nocy w ostatnich 7 dniach</string>
     <string name="snapshot_too_few_nights_30">Za mało nocy w ostatnich 30 dniach</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">Regeneracja</string>
     <string name="snapshot_rhr">Tętno spoczynkowe</string>
     <string name="snapshot_rhr_info">Upał, choroba, alkohol, słaby sen lub ciężki tydzień treningowy mogą na jakiś czas podnieść tętno spoczynkowe.</string>
-    <string name="snapshot_rhr_hot">Gorące miesiące często podnoszą tętno spoczynkowe.</string>
     <string name="snapshot_since">Od %1$s</string>
     <string name="snapshot_hrv">HRV</string>
     <string name="snapshot_hrv_info">Status HRV pochodzi z Garmina: porównuje średnią z 7 dni z Twoim własnym zakresem.</string>

@@ -54,6 +54,8 @@ internal data class CardShape(
     val statLine: Boolean = false,
     /** A second change line under the first (the sleep score's). */
     val secondChange: Boolean = false,
+    /** The [HotSeasonNote] under the change lines (resting HR, sleep); its text sets the height. */
+    @StringRes val hotSeasonNote: Int? = null,
     /** A [SummaryLine] under the change lines (sleep's usual times). */
     val changeSummary: Boolean = false,
     /** The two "usual (28 days)" lines under the chart (steps, resting HR, stress). */
@@ -63,10 +65,12 @@ internal data class CardShape(
 ) {
     /**
      * This shape without the summary lines [summary]'s period cannot show yet (too few days so
-     * far), so an early week or month loads without a jump.
+     * far) and without the hot-season note when the period shows none, so the card loads without
+     * a jump.
      */
     fun fitting(summary: TrendsSummary): CardShape = copy(
         heroSummary = heroSummary && summary.statusShareFits,
+        hotSeasonNote = hotSeasonNote?.takeIf { summary.hotSeasonNote },
         changeSummary = changeSummary && summary.usualTimesFit,
     )
 
@@ -74,10 +78,14 @@ internal data class CardShape(
         val Steps = CardShape(usual = true)
         val Sleep = CardShape(
             secondChange = true,
+            hotSeasonNote = R.string.trends_sleep_hot_season,
             changeSummary = true,
             legend = R.string.trends_sleep_legend,
         )
-        val RestingHr = CardShape(usual = true)
+        val RestingHr = CardShape(
+            hotSeasonNote = R.string.trends_rhr_hot_season,
+            usual = true,
+        )
         val Hrv = CardShape(
             heroSummary = true,
             statLine = true,
@@ -108,6 +116,7 @@ internal fun TrendCardSkeleton(
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
         ChangeLinePlaceholder(reference)
         if (shape.secondChange) ChangeLinePlaceholder(reference)
+        shape.hotSeasonNote?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
         if (shape.usual) UsualLinePlaceholder()

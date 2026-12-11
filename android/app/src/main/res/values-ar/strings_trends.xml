@@ -117,6 +117,8 @@
     <string name="trends_hrv_nightly_mean">متوسط القيم الليلية</string>
     <string name="trends_hrv_band_legend">الشريط المظلل هو نطاقك المتوازن من Garmin.</string>
     <string name="trends_hrv_status_share">&#x200F;%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">غالبًا ما ترفع الأشهر الحارة نبض الراحة.</string>
+    <string name="trends_sleep_hot_season">قد تقصّر الأشهر الحارة النوم.</string>
 
     <!-- Body Battery -->
     <string name="trends_bb_avg_high">متوسط الأعلى اليومي</string>

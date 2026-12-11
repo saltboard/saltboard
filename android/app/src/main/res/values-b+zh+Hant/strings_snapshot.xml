@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">睡眠分數 %1$s · 高 %2$s</string>
     <string name="snapshot_sleep_score_lower">睡眠分數 %1$s · 低 %2$s</string>
     <string name="snapshot_sleep_score_same">睡眠分數 %1$s · 大致不變</string>
-    <string name="snapshot_sleep_hot">炎熱月份可能縮短睡眠。</string>
     <string name="snapshot_building">正在建立你的常態 · %1$s</string>
     <string name="snapshot_too_few_nights_7">最近 7 天的夜晚資料不足</string>
     <string name="snapshot_too_few_nights_30">最近 30 天的夜晚資料不足</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">恢復</string>
     <string name="snapshot_rhr">靜止心率</string>
     <string name="snapshot_rhr_info">炎熱、生病、飲酒、睡眠不佳或高強度訓練週都可能暫時提高靜止心率。</string>
-    <string name="snapshot_rhr_hot">炎熱月份常會提高靜止心率。</string>
     <string name="snapshot_since">自 %1$s 起</string>
     <string name="snapshot_hrv">HRV</string>
     <string name="snapshot_hrv_info">HRV 狀態來自 Garmin：它將你的 7 天平均值與你自己的範圍比較。</string>

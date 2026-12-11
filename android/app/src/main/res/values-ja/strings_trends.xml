@@ -82,6 +82,8 @@
     <string name="trends_hrv_nightly_mean">毎晩の値の平均</string>
     <string name="trends_hrv_band_legend">網かけの帯は Garmin によるバランスの範囲です。</string>
     <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">暑い月は安静時心拍が上がりやすくなります。</string>
+    <string name="trends_sleep_hot_season">暑い月は睡眠が短くなることがあります。</string>
     <string name="trends_bb_avg_high">1 日の最高値の平均</string>
     <string name="trends_bb_avg_low">1 日の最低値の平均</string>
     <string name="trends_bb_high_desc">Body Battery の 1 日の最高値</string>
