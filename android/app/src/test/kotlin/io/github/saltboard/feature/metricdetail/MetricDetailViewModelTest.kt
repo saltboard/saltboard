@@ -5,7 +5,9 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Step
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.json.GarminJson
@@ -19,6 +21,7 @@ import io.github.saltboard.data.model.HrvBaseline
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
@@ -83,6 +86,20 @@ class MetricDetailViewModelTest {
         var dayCalls = 0
         val historyCalls = mutableListOf<DateRange>()
         val fitnessAgeCalls = mutableListOf<LocalDate>()
+
+        /** VO2max estimates the history calls answer with (each call: the days of its range). */
+        var maxMet: List<MaxMetDay> = emptyList()
+        val maxMetCalls = mutableListOf<DateRange>()
+
+        /** VO2max calls of a range starting before this date fail with a 429. */
+        var maxMetLimitedBefore: LocalDate? = null
+
+        override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            maxMetCalls += range
+            val limited = maxMetLimitedBefore?.let { range.start.isBefore(it) } == true
+            if (limited) throw GarminException.RateLimited(30)
+            return maxMet.filter { LocalDate.parse(it.generic!!.calendarDate) in range }
+        }
 
         /** The fitness-age call with this 1-based number fails with a 429. */
         var rateLimitedCall: Int? = null
@@ -528,6 +545,63 @@ class MetricDetailViewModelTest {
         assertEquals(DetailRange.D30, vm.state.value.range)
         vm.setVo2Sport(Vo2Sport.Cycling)
         assertEquals(Vo2Sport.Cycling, vm.state.value.vo2Sport)
+    }
+
+    private fun vo2(date: String, precise: Double, value: Double) = MaxMetDay(
+        generic = MaxMetValue(
+            calendarDate = date,
+            vo2MaxPreciseValue = precise,
+            vo2MaxValue = value,
+        ),
+    )
+
+    private fun MetricDetailViewModel.vo2Status() = FitnessMath.vo2Status(
+        MetricDetailMath.vo2Estimates(state.value.history, Vo2Sport.Running),
+        state.value.date,
+    )
+
+    @Test
+    fun vo2MaxReadsOlderBlocksOnlyUntilTheLastChange() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(
+            vo2("2026-06-10", 41.2, 41.0),
+            vo2("2026-07-15", 41.6, 42.0),
+            vo2("2026-11-20", 42.1, 42.0),
+            vo2("2026-12-01", 42.3, 42.0),
+        )
+        val vm = viewModel(DetailMetric.Vo2Max, repo)
+        advanceUntilIdle()
+        assertEquals(Vo2Step(41, 42, LocalDate.parse("2026-07-15")), vm.vo2Status()!!.step)
+        // The search ends with the block that holds 10 Jun: nothing older is asked.
+        val june = LocalDate.parse("2026-06-10")
+        assertEquals(1, repo.maxMetCalls.count { june in it })
+        assertTrue(repo.maxMetCalls.none { it.endInclusive.isBefore(june) })
+        assertEquals(repo.maxMetCalls.size, repo.maxMetCalls.toSet().size)
+    }
+
+    @Test
+    fun vo2MaxWithoutAChangeLooksBackTwelveMonths() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(vo2("2026-02-01", 42.0, 42.0), vo2("2026-12-01", 42.3, 42.0))
+        val vm = viewModel(DetailMetric.Vo2Max, repo)
+        advanceUntilIdle()
+        val limit = today.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
+        val oldest = repo.maxMetCalls.minOf { it.start }
+        assertTrue(limit in DateRange(oldest, oldest.plusDays(27)))
+        val status = vm.vo2Status()!!
+        assertNull(status.step)
+        assertEquals(LocalDate.parse("2026-02-01"), status.unchangedSince)
+    }
+
+    @Test
+    fun aRateLimitStopsTheVo2MaxSearch() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(vo2("2026-12-01", 42.3, 42.0))
+        repo.maxMetLimitedBefore = today.minusDays(120)
+        viewModel(DetailMetric.Vo2Max, repo)
+        advanceUntilIdle()
+        // One refused block, then no further request.
+        assertEquals(1, repo.maxMetCalls.count { it.start.isBefore(today.minusDays(120)) })
     }
 
     // ------------------------------------------------------------------ fitness age

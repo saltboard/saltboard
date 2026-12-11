@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.CompositionChange
+import io.github.saltboard.core.metric.Vo2Step
 import io.github.saltboard.core.time.SnapshotWindow
 import java.time.LocalDate
 import java.time.LocalTime
@@ -62,9 +63,6 @@ data class ChartSeries(
  * How much history the charts have: 12 weeks, 12 months, or only the 90 loaded days (constrained).
  */
 enum class ChartSpan { WEEKS_12, MONTHS_12, DAYS_90 }
-
-/** The last change of the integer VO2max: [from] → [to] on [date]. */
-data class Vo2Step(val from: Int, val to: Int, val date: LocalDate)
 
 /**
  * VO2max tile (§D.6.2 1a). [latest] is Garmin's integer value of the latest estimate on

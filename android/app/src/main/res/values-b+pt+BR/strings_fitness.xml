@@ -34,6 +34,11 @@
     <string name="fitness_vo2_none">Ainda não há estimativa de VO2 máximo. A Garmin a calcula depois de corridas ou caminhadas ao ar livre com frequência cardíaca.</string>
     <string name="fitness_vo2_legend">Pontos = dias em que a Garmin atualizou a estimativa. Tracejado = nenhuma estimativa nova desde então.</string>
     <string name="fitness_vo2_no_new">Nenhuma estimativa nova neste intervalo</string>
+    <string name="fitness_vo2_changed">Mudou de %1$s para %2$s em %3$s</string>
+    <string name="fitness_vo2_no_change_since">Sem mudança desde %1$s</string>
+    <string name="fitness_vo2_stale">Nenhuma estimativa nova desde %1$s</string>
+    <string name="fitness_vo2_stale_info">A Garmin atualiza o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca. Esportes aquáticos não o atualizam.</string>
+    <string name="fitness_vo2_stale_why">Por que o VO2 máximo não é atualizado</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (corrida)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (ciclismo)</string>
     <string name="fitness_running">Corrida</string>

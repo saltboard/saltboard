@@ -49,7 +49,7 @@ on text or containers; **weight never coloured**.
 |---|---|
 | Data | `GET /metrics-service/metrics/maxmet/daily/{start}/{end}` (≤ 28 days per call), `generic.vo2MaxValue` / `vo2MaxPreciseValue` / `calendarDate`; cycling only when there is no running value at all. `GarminRepository.maxMetrics` |
 | Hero | latest `vo2MaxValue` (integer) + "ml/kg/min" |
-| Line 1 (since when) | last integer change: "41 → 42 on 12 Nov"; if none in 12 months: "No change since ‹first date in range›" |
+| Line 1 (since when) | last integer change: "41 → 42 on 12 Nov"; if none in 12 months: "No change since ‹first date in range›" (`FitnessMath.vo2Status`, shared with the VO2max detail, `ux-fitness-metrics.md` §3) |
 | Line 2 | "Last estimate 26 Nov · run" — and when the latest estimate is > 60 days old: "No new estimate since 26 Sep" + info-sheet text "Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not update it." |
 | Direction | net change of the precise value, window start → now (Weeks: 28 days, Months: 90 days), threshold ±1; shown as "Up 2 since 7 Sep" **only** when it differs from line 1's single step; arrow ↑ favourable |
 | Chart | weekly / monthly mean of daily estimates; band = 12-month mean ± 1 |

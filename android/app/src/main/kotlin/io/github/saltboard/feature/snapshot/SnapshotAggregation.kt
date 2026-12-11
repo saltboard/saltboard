@@ -4,6 +4,8 @@
 package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.BodyCompositionMath
+import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
@@ -35,7 +37,7 @@ import kotlin.math.sqrt
 
 /**
  * Pure aggregation of the Snapshot tab (docs/ux-snapshot-tab.md §1.2, §1.3): windows,
- * validity, means, fixed thresholds, "since" dates, the VO2max last change, the HRV status run,
+ * validity, means, fixed thresholds, "since" dates, the HRV status run,
  * sleep timing, weight states and the hot-season flag. Unit-tested in SnapshotAggregationTest.
  */
 object SnapshotAggregation {
@@ -53,9 +55,6 @@ object SnapshotAggregation {
 
     /** Weight: 0.5 kg (neutral, no colour). */
     const val WEIGHT_THRESHOLD_KG = 0.5
-
-    /** A VO2max estimate older than this is "No new estimate since". */
-    const val VO2_STALE_DAYS = 60L
 
     /** Days of weigh-ins the composition line compares, whatever the window (§E.3). */
     const val COMPOSITION_DAYS = 90
@@ -98,7 +97,8 @@ object SnapshotAggregation {
             val row = FitnessRow(
                 vo2 = vo2Max(window, maxMet, today),
                 // "Never estimated" only when Garmin answered: a failed request says nothing.
-                vo2Never = f.maxMet is Part.Loaded && estimates(maxMet).isEmpty(),
+                vo2Never = f.maxMet is Part.Loaded &&
+                    FitnessMath.vo2EstimatesAnySport(maxMet).isEmpty(),
                 fitnessAge = fitnessAge(window, f.now.valueOrNull, f.start.valueOrNull, today),
             )
             val shown = row.takeIf { it.vo2 != null || it.fitnessAge != null || it.vo2Never }
@@ -264,30 +264,15 @@ object SnapshotAggregation {
 
     // ---------------------------------------------------------------- 1a VO2max
 
-    /** One VO2max estimate: [precise] value, Garmin's integer [value], from running or cycling. */
-    data class Estimate(val date: LocalDate, val precise: Double, val value: Int, val run: Boolean)
-
-    /** Running estimates; cycling ones only when there is no running value at all (§D.6.2 1a). */
-    fun estimates(days: List<MaxMetDay>): List<Estimate> {
-        fun pick(run: Boolean) = days.mapNotNull { day ->
-            val v = (if (run) day.generic else day.cycling) ?: return@mapNotNull null
-            val precise = v.vo2MaxPreciseValue ?: v.vo2MaxValue ?: return@mapNotNull null
-            if (precise <= 0.0) return@mapNotNull null
-            val date = TrendMath.parseDate(v.calendarDate) ?: return@mapNotNull null
-            Estimate(date, precise, (v.vo2MaxValue ?: precise).roundToInt(), run)
-        }.distinctBy { it.date }.sortedBy { it.date }
-        return pick(run = true).ifEmpty { pick(run = false) }
-    }
-
-    /** VO2max tile, or null when there is no estimate in the loaded days. */
+    /**
+     * VO2max tile, or null when there is no estimate in the loaded days. The last change and the
+     * stale rule are [FitnessMath.vo2Status], shared with the VO2max detail.
+     */
     fun vo2Max(window: SnapshotWindow, days: List<MaxMetDay>, today: LocalDate): Vo2MaxTile? {
-        val all = estimates(days)
-        val latest = all.lastOrNull() ?: return null
-        val step = all.indices.reversed().drop(1).firstNotNullOfOrNull { i ->
-            val before = all[i]
-            val after = all[i + 1]
-            Vo2Step(before.value, after.value, after.date).takeIf { before.value != after.value }
-        }
+        val all = FitnessMath.vo2EstimatesAnySport(days)
+        val status = FitnessMath.vo2Status(all, today) ?: return null
+        val latest = status.latest
+        val step = status.step
         val windowStart = today.minusDays(window.baselineDays.toLong())
         val reference = all.lastOrNull { !it.date.isAfter(windowStart) }
         val direction = reference?.let { ref ->
@@ -300,12 +285,12 @@ object SnapshotAggregation {
         val points = chart(all.associate { it.date to it.precise }, window, today)
         val yearMean = points.map { it.value }.averageOrNull()
         return Vo2MaxTile(
-            latest = latest.value,
+            latest = latest.rounded,
             latestDate = latest.date,
-            fromRun = latest.run,
+            fromRun = latest.sport == Vo2Sport.Running,
             step = step,
-            unchangedSince = if (step == null) all.first().date else null,
-            stale = latest.date.isBefore(today.minusDays(VO2_STALE_DAYS)),
+            unchangedSince = status.unchangedSince,
+            stale = status.stale,
             direction = direction,
             directionSince = windowStart,
             chart = ChartSeries(points, band(yearMean, VO2_THRESHOLD)),

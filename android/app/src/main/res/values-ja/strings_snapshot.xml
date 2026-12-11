@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 か月</string>
     <string name="snapshot_chart_90_days">90 日</string>
     <string name="snapshot_vo2_step">%3$s に %1$s → %2$s</string>
-    <string name="snapshot_no_change_since">%1$s から変化なし</string>
     <string name="snapshot_vo2_last">最新の推定 %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">%1$s 以降新しい推定なし</string>
-    <string name="snapshot_vo2_info">Garmin は心拍計測ありの屋外ランニングやウォーキングの後に VO2max を更新します。ウォータースポーツでは更新されません。</string>
     <string name="snapshot_vo2_never">推定はまだありません</string>
     <string name="snapshot_up_since">%2$s から %1$s 上昇</string>
     <string name="snapshot_down_since">%2$s から %1$s 低下</string>

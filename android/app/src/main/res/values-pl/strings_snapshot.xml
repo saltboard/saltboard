@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 miesięcy</string>
     <string name="snapshot_chart_90_days">90 dni</string>
     <string name="snapshot_vo2_step">%1$s → %2$s dnia %3$s</string>
-    <string name="snapshot_no_change_since">Bez zmian od %1$s</string>
     <string name="snapshot_vo2_last">Ostatni pomiar %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Brak nowego pomiaru od %1$s</string>
-    <string name="snapshot_vo2_info">Garmin aktualizuje VO2max po biegach lub marszach na zewnątrz z pomiarem tętna. Sporty wodne go nie aktualizują.</string>
     <string name="snapshot_vo2_never">Jeszcze brak pomiaru</string>
     <string name="snapshot_up_since">Wzrost o %1$s od %2$s</string>
     <string name="snapshot_down_since">Spadek o %1$s od %2$s</string>

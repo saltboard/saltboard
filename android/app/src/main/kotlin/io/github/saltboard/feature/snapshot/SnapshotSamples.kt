@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.snapshot
 
+import io.github.saltboard.core.metric.Vo2Step
 import io.github.saltboard.core.time.SnapshotWindow
 import java.time.LocalDate
 import java.time.LocalTime

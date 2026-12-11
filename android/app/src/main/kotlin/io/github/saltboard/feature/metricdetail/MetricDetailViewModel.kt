@@ -24,6 +24,7 @@ import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
+import io.github.saltboard.data.repository.loadPart
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -154,7 +155,7 @@ class MetricDetailViewModel(
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
 
-    /** Weight: the backwards search for the hero, apart from the history load. */
+    /** Weight and VO2max: the backwards search for the hero, apart from the history load. */
     private var searchJob: Job? = null
     private var dayJob: Job? = null
 
@@ -261,13 +262,15 @@ class MetricDetailViewModel(
         val window = MetricDetailMath.fetchWindow(s.date, s.range, metric)
         val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
         val chunks = allChunks.filter { refresh || it !in loadedChunks }
+        val loadedFrom = allChunks.minOfOrNull { it.start }
         // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero.
-        val searchEnd = allChunks.minOfOrNull { it.start }?.let { WeighInSearch.endBefore(it) }
+        val searchEnd = loadedFrom?.let { WeighInSearch.endBefore(it) }
         if (chunks.isEmpty()) {
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
             searchOlderWeighIn(searchEnd, refresh)
+            searchOlderVo2Change(loadedFrom)
             return
         }
         if (quiet) {
@@ -303,7 +306,10 @@ class MetricDetailViewModel(
                 }
                 _state.update { finished(it, quiet, failed, lastError) }
                 // After the history is shown: only the hero waits for the search.
-                if (failed == 0) searchOlderWeighIn(searchEnd, refresh)
+                if (failed == 0) {
+                    searchOlderWeighIn(searchEnd, refresh)
+                    searchOlderVo2Change(loadedFrom)
+                }
             } finally {
                 if (quiet) setQuiet(history = false)
             }
@@ -342,6 +348,52 @@ class MetricDetailViewModel(
 
                 is WeighInLookup.Failed -> Unit
             }
+        }
+    }
+
+    /**
+     * VO2max: the hero's last integer change ([FitnessMath.vo2Status]) can be older than the chunks
+     * of the range. While the latest running estimate on or before the shown date, or the last
+     * change of a sport that has one, is missing, older blocks before [loadedFrom] are read newest
+     * first, one at a time, back to [FitnessMath.LAST_CHANGE_DAYS] before the shown date. It runs
+     * in its own job like the weigh-in search: the chart never waits for it, only the hero updates.
+     * The blocks are settled and cached; a failure (a 429 included) stops the search, and the next
+     * load tries again.
+     */
+    private fun searchOlderVo2Change(loadedFrom: LocalDate?) {
+        if (metric != DetailMetric.Vo2Max || loadedFrom == null || !needsVo2Search()) return
+        val from = _state.value.date.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
+        if (!from.isBefore(loadedFrom)) return
+        val older = MetricDetailMath.chunks(
+            DateRange(from, loadedFrom.minusDays(1)),
+            metric.source.chunkDays,
+            clock(),
+        )
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            var rest = older.filter { it !in loadedChunks }
+            while (rest.isNotEmpty() && needsVo2Search()) {
+                val chunk = rest.first()
+                val loaded = loadPart { fetchChunk(chunk, refresh = false) }.valueOrNull
+                rest = if (loaded == null) emptyList() else rest.drop(1)
+                if (loaded != null) {
+                    loadedChunks += chunk
+                    _state.update { it.copy(history = it.history + loaded.history) }
+                }
+            }
+        }
+    }
+
+    /**
+     * True while the loaded VO2max history has no running estimate on or before the shown date, or
+     * a sport's latest estimate has no last change yet (see [searchOlderVo2Change]).
+     */
+    private fun needsVo2Search(): Boolean {
+        val s = _state.value
+        return Vo2Sport.entries.any { sport ->
+            val estimates = MetricDetailMath.vo2Estimates(s.history, sport)
+            val status = FitnessMath.vo2Status(estimates, s.date)
+            if (status == null) sport == Vo2Sport.Running else status.step == null
         }
     }
 

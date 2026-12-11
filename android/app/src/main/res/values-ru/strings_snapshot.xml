@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 месяцев</string>
     <string name="snapshot_chart_90_days">90 дней</string>
     <string name="snapshot_vo2_step">%1$s → %2$s (%3$s)</string>
-    <string name="snapshot_no_change_since">Без изменений с %1$s</string>
     <string name="snapshot_vo2_last">Последняя оценка %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Нет новой оценки с %1$s</string>
-    <string name="snapshot_vo2_info">Garmin обновляет VO2max после бега или ходьбы на улице с пульсом. Водные виды спорта его не обновляют.</string>
     <string name="snapshot_vo2_never">Оценки пока нет</string>
     <string name="snapshot_up_since">Рост на %1$s с %2$s</string>
     <string name="snapshot_down_since">Снижение на %1$s с %2$s</string>

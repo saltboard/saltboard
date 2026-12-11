@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.MassDirection
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.DailySummaryV2
@@ -28,6 +29,21 @@ import org.junit.Test
 class MetricDetailModelTest {
     private val today = LocalDate.parse("2026-12-03") // Thursday
     private val eps = 1e-9
+
+    @Test
+    fun vo2EstimatesUseGarminsIntegerForRunningAndRoundCycling() {
+        val history = HistoryData(
+            primary = mapOf(today to 41.6, today.minusDays(9) to 40.4),
+            secondary = mapOf(today to 45.5),
+            display = mapOf(today to 41.0, today.minusDays(9) to 40.0),
+        )
+        val running = MetricDetailMath.vo2Estimates(history, Vo2Sport.Running)
+        assertEquals(listOf(today.minusDays(9), today), running.map { it.date })
+        assertEquals(listOf(40, 41), running.map { it.rounded })
+        val cycling = MetricDetailMath.vo2Estimates(history, Vo2Sport.Cycling).single()
+        assertEquals(46, cycling.rounded)
+        assertEquals(Vo2Sport.Cycling, cycling.sport)
+    }
 
     @Test
     fun statsIgnoreGaps() {

@@ -3,21 +3,31 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +48,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeFactor
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Status
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.DateSkeleton
@@ -47,6 +58,8 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
+import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -70,7 +83,10 @@ private val TooltipDayFormat: DateTimeFormatter get() = Format.formatter(
 private fun MetricDetailUiState.vo2Values(): Map<LocalDate, Double> =
     if (vo2Sport == Vo2Sport.Cycling) history.secondary else history.primary
 
-/** Hero of the two fitness details: Garmin's number, the change over the range and a plain context line. */
+/**
+ * Hero of the two fitness details: Garmin's number, the change over the range and plain context
+ * lines (VO2max: [vo2Lines], with an info button while the estimate is stale).
+ */
 @Composable
 internal fun FitnessHero(state: MetricDetailUiState) {
     val metric = state.metric
@@ -119,68 +135,152 @@ internal fun FitnessHero(state: MetricDetailUiState) {
         FitnessMath.fitnessAgeChange(values.filterKeys { it in window && !it.isAfter(state.date) })
     }
     val changeText = change?.let { fitnessChangeText(it, state.range) }
-    val context = if (metric == DetailMetric.Vo2Max) {
-        val day = latestDate.format(DayFormat)
-        stringResource(
-            if (state.vo2Sport ==
-                Vo2Sport.Cycling
-            ) {
-                R.string.fitness_vo2_cycling_estimate
-            } else {
-                R.string.fitness_vo2_running_estimate
-            },
-            day,
+    val vo2 = if (metric == DetailMetric.Vo2Max) {
+        FitnessMath.vo2Status(
+            MetricDetailMath.vo2Estimates(state.history, state.vo2Sport),
+            state.date,
         )
     } else {
-        val age = state.fitnessAges[latestDate]
-        val actual = age?.chronologicalAge?.takeIf { it > 0 }
-        val achievable = age?.achievableFitnessAge?.takeIf {
-            it > 0.0
-        }?.let(FitnessMath::roundHalfUp)
-        when {
-            actual != null && achievable != null -> stringResource(
-                R.string.fitness_age_line,
-                actual,
-                achievable,
-            )
-
-            actual != null -> stringResource(R.string.fitness_age_line_no_achievable, actual)
-
-            else -> stringResource(R.string.fitness_age_line_estimate)
-        }
+        null
+    }
+    val lines = if (vo2 != null) {
+        vo2Lines(vo2, state.vo2Sport)
+    } else {
+        listOf(ageLine(state, latestDate))
     }
     val description = listOfNotNull(
         stringResource(metric.titleRes()),
         "$number ${unitSpoken(metric) ?: unit}",
         changeText,
-        context,
+        *lines.map { it.spoken }.toTypedArray(),
     ).joinToString(", ")
-    Column(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            liveRegion = LiveRegionMode.Polite
-            contentDescription = description
-        },
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Column(
+            modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = description
+            },
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
+                Text(
+                    number,
+                    style = MaterialTheme.typography.displaySmall.metricNumber(),
+                    modifier = Modifier.alignByBaseline(),
+                )
+                Text(
+                    unit,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+            if (change != null && changeText != null) FitnessChangeLine(change, changeText)
+            lines.forEach {
+                Text(
+                    it.shown,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        // Outside the merged hero node: its own TalkBack button.
+        if (vo2?.stale == true) Vo2StaleInfo()
+    }
+}
+
+/** A hero line as shown (short date) and as TalkBack reads it (long date). */
+internal data class HeroLine(val shown: String, val spoken: String)
+
+/** A line with [date] as its last argument, after [values]. */
+@Composable
+private fun datedLine(@StringRes res: Int, date: LocalDate, vararg values: String): HeroLine =
+    HeroLine(
+        stringResource(res, *values, Format.date(date, DateSkeleton.DAY_MONTH)),
+        stringResource(res, *values, Format.date(date, DateSkeleton.DAY_MONTH_LONG)),
+    )
+
+/**
+ * The VO2max hero's lines (ux-fitness-metrics.md section 3): the last integer change ("Changed
+ * from 41 to 42 on 12 Nov", or "No change since" the first loaded estimate), then the estimate's
+ * day, or "No new estimate since" when it is more than [FitnessMath.STALE_DAYS] days old.
+ */
+@Composable
+internal fun vo2Lines(status: Vo2Status, sport: Vo2Sport): List<HeroLine> {
+    val lastChange = status.step?.let {
+        datedLine(
+            R.string.fitness_vo2_changed,
+            it.date,
+            Format.integer(it.from),
+            Format.integer(it.to),
+        )
+    } ?: status.unchangedSince?.let { datedLine(R.string.fitness_vo2_no_change_since, it) }
+    val estimate = if (status.stale) {
+        datedLine(R.string.fitness_vo2_stale, status.latest.date)
+    } else {
+        val text = stringResource(
+            if (sport == Vo2Sport.Cycling) {
+                R.string.fitness_vo2_cycling_estimate
+            } else {
+                R.string.fitness_vo2_running_estimate
+            },
+            status.latest.date.format(DayFormat),
+        )
+        HeroLine(text, text)
+    }
+    return listOfNotNull(lastChange, estimate)
+}
+
+/** The fitness-age hero's line: actual and achievable age from Garmin's response of [date]. */
+@Composable
+private fun ageLine(state: MetricDetailUiState, date: LocalDate): HeroLine {
+    val age = state.fitnessAges[date]
+    val actual = age?.chronologicalAge?.takeIf { it > 0 }
+    val achievable = age?.achievableFitnessAge?.takeIf { it > 0.0 }?.let(FitnessMath::roundHalfUp)
+    val text = when {
+        actual != null && achievable != null -> stringResource(
+            R.string.fitness_age_line,
+            actual,
+            achievable,
+        )
+
+        actual != null -> stringResource(R.string.fitness_age_line_no_achievable, actual)
+
+        else -> stringResource(R.string.fitness_age_line_estimate)
+    }
+    return HeroLine(text, text)
+}
+
+/** ⓘ beside "No new estimate since": a sheet says which activities update VO2max. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Vo2StaleInfo() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.fitness_vo2_stale_why)
+    IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+        Icon(Icons.Outlined.Info, contentDescription = title)
+    }
+    if (!open) return
+    ModalBottomSheet(
+        onDismissRequest = { open = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = saltboardSheetShape(),
+        containerColor = saltboardSheetContainerColor(),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
+        Column(
+            Modifier.padding(horizontal = SaltboardSpacing.l).padding(bottom = SaltboardSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
             Text(
-                number,
-                style = MaterialTheme.typography.displaySmall.metricNumber(),
-                modifier = Modifier.alignByBaseline(),
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
-                unit,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline(),
+                stringResource(R.string.fitness_vo2_stale_info),
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
-        if (change != null && changeText != null) FitnessChangeLine(change, changeText)
-        Text(
-            context,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

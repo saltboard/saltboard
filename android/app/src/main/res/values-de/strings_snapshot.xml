@@ -12,10 +12,7 @@
     <string name="snapshot_chart_12_months">12 Monate</string>
     <string name="snapshot_chart_90_days">90 Tage</string>
     <string name="snapshot_vo2_step">%1$s → %2$s am %3$s</string>
-    <string name="snapshot_no_change_since">Keine Änderung seit %1$s</string>
     <string name="snapshot_vo2_last">Letzte Schätzung %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Keine neue Schätzung seit %1$s</string>
-    <string name="snapshot_vo2_info">Garmin aktualisiert VO2max nach Läufen oder Gehen im Freien mit Herzfrequenz. Wassersport aktualisiert es nicht.</string>
     <string name="snapshot_vo2_never">Noch keine Schätzung</string>
     <string name="snapshot_up_since">%1$s höher seit %2$s</string>
     <string name="snapshot_down_since">%1$s niedriger seit %2$s</string>

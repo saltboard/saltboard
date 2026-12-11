@@ -35,6 +35,21 @@ data class Vo2Estimate(
     val sport: Vo2Sport,
 )
 
+/** The last change of Garmin's integer VO2max: [from] → [to] on [date]. */
+data class Vo2Step(val from: Int, val to: Int, val date: LocalDate)
+
+/**
+ * How current the latest VO2max estimate on or before a date is (ux-fitness-metrics.md section 3):
+ * its last integer change [step], or, without one in the loaded estimates, [unchangedSince] = the
+ * first loaded estimate; [stale] = no new estimate for more than [FitnessMath.STALE_DAYS] days.
+ */
+data class Vo2Status(
+    val latest: Vo2Estimate,
+    val step: Vo2Step?,
+    val unchangedSince: LocalDate?,
+    val stale: Boolean,
+)
+
 /** The VO2max tile of the Fitness card. */
 data class Vo2Tile(
     val estimate: Vo2Estimate,
@@ -84,8 +99,14 @@ object FitnessMath {
     /** The Fitness card's VO2max change compares with the value 90 days earlier. */
     const val CHANGE_DAYS = 90
 
-    /** No new VO2max estimate for longer than this: the tile goes quiet (no change line). */
+    /**
+     * No new VO2max estimate for longer than this: the tile goes quiet (no change line) and the
+     * detail says "No new estimate since".
+     */
     const val STALE_DAYS = 60
+
+    /** How far before the shown date the VO2max detail looks for the last change (12 months). */
+    const val LAST_CHANGE_DAYS = 365
 
     /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
     fun vo2Estimates(days: List<MaxMetDay>, sport: Vo2Sport = Vo2Sport.Running): List<Vo2Estimate> =
@@ -100,6 +121,36 @@ object FitnessMath {
             val rounded = value.vo2MaxValue?.takeIf { it > 0.0 } ?: precise
             Vo2Estimate(date, precise, roundHalfUp(rounded), sport)
         }.distinctBy { it.date }.sortedBy { it.date }
+
+    /**
+     * The estimates of one sport: running ones, and cycling ones only when [days] hold no running
+     * value at all (a person who never runs still has a number).
+     */
+    fun vo2EstimatesAnySport(days: List<MaxMetDay>): List<Vo2Estimate> =
+        vo2Estimates(days, Vo2Sport.Running).ifEmpty { vo2Estimates(days, Vo2Sport.Cycling) }
+
+    /** True when the estimate of [estimateDate] is more than [STALE_DAYS] days before [date]. */
+    fun isStale(estimateDate: LocalDate, date: LocalDate): Boolean =
+        ChronoUnit.DAYS.between(estimateDate, date) > STALE_DAYS
+
+    /**
+     * The status of the latest of [estimates] (one sport, oldest first) on or before [date]: the
+     * last change of Garmin's integer value up to then, or the first estimate when it never
+     * changed; null without an estimate.
+     */
+    fun vo2Status(estimates: List<Vo2Estimate>, date: LocalDate): Vo2Status? {
+        val upTo = estimates.filter { !it.date.isAfter(date) }
+        val latest = upTo.lastOrNull() ?: return null
+        val step = upTo.zipWithNext()
+            .lastOrNull { (before, after) -> before.rounded != after.rounded }
+            ?.let { (before, after) -> Vo2Step(before.rounded, after.rounded, after.date) }
+        return Vo2Status(
+            latest = latest,
+            step = step,
+            unchangedSince = if (step == null) upTo.first().date else null,
+            stale = isStale(latest.date, date),
+        )
+    }
 
     /** The newest estimate on or before [date]. */
     fun latestOnOrBefore(estimates: List<Vo2Estimate>, date: LocalDate): Vo2Estimate? =
@@ -129,7 +180,7 @@ object FitnessMath {
     ): Vo2Tile? {
         val latest = latestOnOrBefore(estimates, date) ?: return null
         val age = ChronoUnit.DAYS.between(latest.date, date).toInt()
-        val stale = age > STALE_DAYS
+        val stale = isStale(latest.date, date)
         return Vo2Tile(
             estimate = latest,
             change = if (stale) null else vo2Change(estimates, date, changeDays),

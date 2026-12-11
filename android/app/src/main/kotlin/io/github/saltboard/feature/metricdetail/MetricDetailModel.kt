@@ -9,6 +9,9 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.CompositionReading
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.Vo2Estimate
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
@@ -330,6 +333,19 @@ object MetricDetailMath {
     /** Index of the point containing [date], for the highlighted bar. */
     fun indexOf(points: List<HistoryPoint>, date: LocalDate): Int? =
         points.indexOfFirst { !date.isBefore(it.start) && !date.isAfter(it.end) }.takeIf { it >= 0 }
+
+    /**
+     * The loaded VO2max estimates of [sport], oldest first: running ones carry Garmin's integer
+     * ([HistoryData.display]); cycling ones round their precise value, as
+     * [FitnessMath.vo2Estimates] does.
+     */
+    fun vo2Estimates(history: HistoryData, sport: Vo2Sport): List<Vo2Estimate> {
+        val values = if (sport == Vo2Sport.Cycling) history.secondary else history.primary
+        return values.toSortedMap().map { (date, precise) ->
+            val shown = history.display[date].takeIf { sport == Vo2Sport.Running } ?: precise
+            Vo2Estimate(date, precise, FitnessMath.roundHalfUp(shown), sport)
+        }
+    }
 
     /** Latest value on or before [date] (weight: the last weigh-in). */
     fun latestOnOrBefore(

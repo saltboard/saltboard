@@ -14,10 +14,7 @@
     <string name="snapshot_chart_12_months">12 bulan</string>
     <string name="snapshot_chart_90_days">90 hari</string>
     <string name="snapshot_vo2_step">%1$s → %2$s pada %3$s</string>
-    <string name="snapshot_no_change_since">Tidak berubah sejak %1$s</string>
     <string name="snapshot_vo2_last">Perkiraan terakhir %1$s · %2$s</string>
-    <string name="snapshot_vo2_stale">Tidak ada perkiraan baru sejak %1$s</string>
-    <string name="snapshot_vo2_info">Garmin memperbarui VO2max setelah lari atau jalan kaki di luar ruangan dengan denyut jantung. Olahraga air tidak memperbaruinya.</string>
     <string name="snapshot_vo2_never">Belum ada perkiraan</string>
     <string name="snapshot_up_since">Naik %1$s sejak %2$s</string>
     <string name="snapshot_down_since">Turun %1$s sejak %2$s</string>
