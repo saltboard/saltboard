@@ -6,9 +6,9 @@ package io.github.saltboard.core.metric
 import java.time.LocalDate
 
 /**
- * When a weigh-in is out of date (docs/ux-snapshot-tab.md §1.2 Weight, §2): one rule for the
- * Snapshot Weight card and the Weight detail hero. An out-of-date weigh-in is still shown, muted
- * and marked, with no comparisons, because comparing it would describe the past as now.
+ * When a weigh-in is out of date (docs/ux-metric-detail.md "Weight"): one rule for the Weight
+ * detail hero and the Snapshot Weight card. An out-of-date weigh-in is still shown, muted and
+ * marked, with no comparisons, because comparing it would describe the past as now.
  */
 object WeighInAge {
     /** A weigh-in more than this many days before the shown day is out of date. */

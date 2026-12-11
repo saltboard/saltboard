@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Body composition rules (docs/ux-snapshot-tab.md §2) on synthetic weigh-ins. */
+/** Body composition rules (docs/ux-metric-detail.md "Weight") on synthetic weigh-ins. */
 class BodyCompositionTest {
     private val eps = 1e-9
     private val start = LocalDate.parse("2026-09-01")

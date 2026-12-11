@@ -138,6 +138,33 @@ object SnapshotRequests {
     fun weighInSearchEnd(window: SnapshotWindow, today: LocalDate): LocalDate =
         WeighInSearch.endBefore(firstPaint(window, today).start)
 
+    /**
+     * Cache keys of the Weight card searches' newest blocks that moved on: the newest block is
+     * cut at [weighInSearchEnd], which moves every 28 days, so the cut block of the
+     * [lookbackBuckets] ends before is never asked again (unless it is a whole block, still
+     * searched as an older one). Keys in use today are never listed. The Weight detail's search
+     * ends never move ([WeighInSearch.endBefore]), so it leaves no such keys.
+     */
+    fun leftoverWeighInBlockKeys(
+        today: LocalDate,
+        lookbackBuckets: Int = WEIGH_IN_LEFTOVER_LOOKBACK_BUCKETS,
+    ): List<String> {
+        fun key(block: DateRange) =
+            "${DefaultGarminRepository.WEIGHT_BLOCK}/${block.start}/${block.endInclusive}"
+        val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
+        val ends = SnapshotWindow.entries.map { weighInSearchEnd(it, today) }
+        val inUse = ends.map { key(WeighInSearch.blockUpTo(it)) }.toSet()
+        val moved = ends.flatMap { end ->
+            (1..lookbackBuckets).map { back ->
+                WeighInSearch.blockUpTo(end.minusDays(back * bucket))
+            }
+        }
+        return moved.filter { it.dayCount < WeighInSearch.BLOCK_DAYS }
+            .map(::key)
+            .filter { it !in inUse }
+            .distinct()
+    }
+
     /** The two fitness-age days (one call each): today and the window's start day. */
     fun fitnessDays(window: SnapshotWindow, today: LocalDate): List<LocalDate> =
         listOf(today, today.minusDays(window.baselineDays.toLong()))
@@ -163,6 +190,9 @@ object SnapshotRequests {
      * Days before the recent window the first paint loads HRV for (the status run's "since" date).
      */
     const val HRV_SINCE_LOOKBACK_DAYS = 28L
+
+    /** How many past newest-block ends per window [leftoverWeighInBlockKeys] looks at. */
+    const val WEIGH_IN_LEFTOVER_LOOKBACK_BUCKETS = 3
 }
 
 /**

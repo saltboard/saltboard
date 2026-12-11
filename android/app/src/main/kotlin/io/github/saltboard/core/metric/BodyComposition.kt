@@ -8,7 +8,7 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /*
- * Body composition from a bioimpedance scale (docs/ux-snapshot-tab.md §2): the daily
+ * Body composition from a bioimpedance scale (docs/ux-metric-detail.md "Weight"): the daily
  * readings, the 14-day trend line and the fat-mass / muscle change between two groups of weigh-ins.
  * Shared by the Weight detail screen and the Snapshot Weight card; unit-tested in
  * BodyCompositionTest.

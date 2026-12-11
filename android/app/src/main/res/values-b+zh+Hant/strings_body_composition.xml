@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<!-- MACHINE-MADE translation pending review. Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
 <resources>
     <string name="composition_body_fat">體脂率</string>
     <string name="composition_muscle">肌肉</string>
@@ -27,4 +27,10 @@
     <string name="snapshot_muscle_higher">肌肉增加 %1$s</string>
     <string name="snapshot_muscle_same">肌肉大致不變</string>
     <string name="snapshot_composition_since">自 %2$s 起：%1$s</string>
+    <plurals name="weight_none_years">
+        <item quantity="other">過去 %1$d 年內沒有體重紀錄</item>
+    </plurals>
+    <string name="weight_load_failed">無法載入體重紀錄</string>
+    <string name="weight_add_hint_button">在 Garmin Connect 中新增體重</string>
+    <string name="weight_add_hint_text">在 Garmin Connect 中：健康統計 › 體重。</string>
 </resources>

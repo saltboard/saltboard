@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [LatestWeighIn]: the one "latest weigh-in" rule of the Snapshot card and the Weight detail. */
+/** [LatestWeighIn]: the one "latest weigh-in" rule of the Weight detail and the Snapshot card. */
 class LatestWeighInTest {
     private fun weighIn(day: String, kg: Double, hour: Int = 7) = WeightEntry(
         calendarDate = day,

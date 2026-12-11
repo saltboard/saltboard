@@ -55,20 +55,11 @@
     <string name="snapshot_ago_today">сегодня</string>
     <string name="snapshot_weight_higher_on">На %1$s больше, чем %2$s</string>
     <string name="snapshot_weight_lower_on">На %1$s меньше, чем %2$s</string>
-    <plurals name="snapshot_weight_none_years">
-        <item quantity="one">Нет взвешиваний уже %1$d год</item>
-        <item quantity="few">Нет взвешиваний уже %1$d года</item>
-        <item quantity="many">Нет взвешиваний уже %1$d лет</item>
-        <item quantity="other">Нет взвешиваний уже %1$d года</item>
-    </plurals>
-    <string name="snapshot_weight_failed">Не удалось загрузить взвешивания</string>
     <string name="snapshot_loading">Загрузка сводки</string>
     <string name="snapshot_fitness_loading">Загрузка формы</string>
     <string name="snapshot_sleep_loading">Загрузка сна</string>
     <string name="snapshot_recovery_loading">Загрузка восстановления</string>
     <string name="snapshot_weight_loading">Загрузка веса</string>
-    <string name="snapshot_weight_hint_button">Добавить взвешивание в Garmin Connect</string>
-    <string name="snapshot_weight_hint_text">В Garmin Connect: Статистика здоровья › Вес.</string>
     <string name="settings_show_weight">Показывать вес</string>
     <string name="settings_show_weight_hint">Скрывает взвешивания во всём Saltboard. Данные остаются в Garmin Connect.</string>
     <plurals name="snapshot_ago_days">

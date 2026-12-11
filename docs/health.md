@@ -75,7 +75,7 @@ last 30 days vs the 90 before. Days without a value are left out (missing ≠ ze
 | Hot-season note | when the shares of May–Sep days in the recent window and the baseline differ by ≥ 50 points: "Hot months often raise resting heart rate." / "Hot months can shorten sleep." (R8 months) |
 | Never | notifications, badges, streaks, goals, scores, summaries, a thresholded "see a doctor" |
 
-### 2.2 Body composition (`ux-snapshot-tab.md` §2)
+### 2.2 Body composition (`ux-metric-detail.md` "Weight")
 
 Body fat %, muscle mass and fat mass (weight × body fat %) from a bioimpedance scale. Single readings are off by
 several points; changes over weeks under the same conditions are far more reliable, so only smoothed trends and

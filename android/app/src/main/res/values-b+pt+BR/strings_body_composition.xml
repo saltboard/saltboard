@@ -29,4 +29,12 @@
     <string name="snapshot_muscle_higher">músculo %1$s a mais</string>
     <string name="snapshot_muscle_same">músculo praticamente igual</string>
     <string name="snapshot_composition_since">%1$s desde %2$s</string>
+    <plurals name="weight_none_years">
+        <item quantity="one">Nenhuma pesagem há %1$d ano</item>
+        <item quantity="many">Nenhuma pesagem há %1$d anos</item>
+        <item quantity="other">Nenhuma pesagem há %1$d anos</item>
+    </plurals>
+    <string name="weight_load_failed">Não foi possível carregar as pesagens</string>
+    <string name="weight_add_hint_button">Adicionar uma pesagem no Garmin Connect</string>
+    <string name="weight_add_hint_text">No Garmin Connect: Estatísticas de saúde › Peso.</string>
 </resources>

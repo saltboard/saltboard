@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -14,10 +15,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -49,18 +53,20 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import kotlin.math.abs
 
 /*
- * The Weight detail screen's body composition (docs/ux-snapshot-tab.md §2): the hero's
- * weigh-in date and composition line, the History card with the Weight · Body fat · Muscle switch
- * (dots + 14-day average), and the composition change card. Pure rules live in MetricDetailMath and
- * BodyCompositionMath.
+ * The Weight detail screen's latest weigh-in and body composition (docs/ux-metric-detail.md
+ * "Weight"): the hero's weigh-in date and composition line or why it has none, the History card
+ * with the Weight · Body fat · Muscle switch (dots + 14-day average), and the composition change
+ * card. Pure rules live in MetricDetailMath and BodyCompositionMath.
  */
 
 /**
@@ -84,6 +90,62 @@ internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<Strin
         composition.takeIf { it.isNotEmpty() },
     )
 }
+
+/**
+ * The Weight hero's line without a weigh-in: "No weigh-ins in the last 5 years" (the search's
+ * bounded look-back, never "no weigh-ins at all") or "Couldn't load weigh-ins"; null otherwise.
+ */
+@Composable
+internal fun weightGapText(line: WeightHeroLine?): String? = when (line) {
+    WeightHeroLine.None -> pluralStringResource(
+        R.plurals.weight_none_years,
+        WeighInSearch.LOOK_BACK_YEARS,
+        WeighInSearch.LOOK_BACK_YEARS,
+    )
+
+    WeightHeroLine.Failed -> stringResource(R.string.weight_load_failed)
+
+    else -> null
+}
+
+/**
+ * The Weight hero's date line while its weigh-in is not known yet: a pill as tall as "Last weigh-in
+ * 14 Jan", so the hero does not grow when the weigh-in arrives.
+ */
+@Composable
+internal fun WeighInLinePlaceholder() {
+    SkeletonLine(
+        MaterialTheme.colorScheme.surfaceContainerHighest,
+        MaterialTheme.typography.labelLarge,
+        WEIGH_IN_LINE_PLACEHOLDER_WIDTH,
+    )
+}
+
+/**
+ * "Couldn't load weigh-ins" with Retry, which runs only the hero's backwards search again
+ * ([onRetry]). The text is read with the hero's merged node; Retry is its own button.
+ */
+@Composable
+internal fun WeighInFailedLine(text: String, onRetry: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = onRetry,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
+        ) {
+            Text(stringResource(R.string.action_retry))
+        }
+    }
+}
+
+/** Width of [WeighInLinePlaceholder]: about "Last weigh-in 14 Jan" in English. */
+private val WEIGH_IN_LINE_PLACEHOLDER_WIDTH = 140.dp
 
 /** A mass in the user's weight unit (the history is already converted): "41.6 kg". */
 @Composable

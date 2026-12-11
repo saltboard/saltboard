@@ -45,7 +45,7 @@
     <ID>CyclomaticComplexMethod:LapsCard.kt$@Composable private fun LapTable( model: LapsModel, color: Color, accent: Color, selected: Int?, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:LapsCard.kt$private fun valueCells(model: LapsModel, seg: LapSegment): List&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
-    <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun Hero(state: MetricDetailUiState)</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun Hero(state: MetricDetailUiState, onRetryWeighIn: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun HistoryCard( state: MetricDetailUiState, points: List&lt;HistoryPoint&gt;, hasValues: Boolean, onRange: (DetailRange) -&gt; Unit, onShowDay: (LocalDate) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:MetricDetailScreen.kt$@Composable private fun qualifierText(state: MetricDetailUiState, value: Double?): String?</ID>
     <ID>CyclomaticComplexMethod:MetricDetailViewModel.kt$MetricDetailViewModel$private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart?</ID>

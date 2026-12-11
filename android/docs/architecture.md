@@ -162,7 +162,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
   key today's requests use; plus the Snapshot weigh-in search's moved newest blocks,
-  `WeighInSearch.leftoverBlockKeys`); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
+  `SnapshotRequests.leftoverWeighInBlockKeys`; the Weight detail's search ends never move); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
   `garmin-cache/fit-runs/` (parsed FIT extras) above 16 MiB down to 12 MiB, oldest stored first, and deletes
   temp files (`*.tmp`) older than an hour; (3) empties `cacheDir/share/`. The policy is pure
   (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting a settled day only costs one
@@ -250,8 +250,8 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `steps(range)` / `stress(range)` / `hydration(range)` | stats ranges | `List<StepsDay>` / `List<StressDay>` / `List<HydrationDay>` |
 | `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
 | `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
-| `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Snapshot Weight card, Weight detail hero). `previousDateWeight` reaches only ~31 days before the range |
-| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh; the moved newest-block keys are cache-janitor leftovers, `WeighInSearch.leftoverBlockKeys`) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom)` (364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure): `WeighInLookup.Found` / `None` / `Failed` |
+| `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Weight detail hero, Snapshot Weight card). `previousDateWeight` reaches only ~31 days before the range |
+| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh; the Snapshot search's moved newest-block keys are cache-janitor leftovers, `SnapshotRequests.leftoverWeighInBlockKeys`) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom)` (364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure): `WeighInLookup.Found` / `None` / `Failed` |
 | `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
@@ -513,9 +513,10 @@ Week/Month), because mobile data costs the user money.
    foreground request is running (the executor keeps a foreground in-flight counter). The quiet period runs once
    after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
    a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
-   fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3). It reads the cache
-   first like any request; a request that goes to Garmin is counted in the foreground counter, so prefetch yields
-   to it, and it shares prefetch's 429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
+   fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the Weight detail
+   hero's older weigh-in (`ux-metric-detail.md` "Weight"). It reads the cache first like any request; a request
+   that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
+   429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
    `settleMillis` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
    over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
@@ -558,8 +559,8 @@ Week/Month), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero keeps what it has). Prefetch reuses the same parsing, so the pager shows the
-   cached snapshot immediately.
+   failure shows (the VO2max hero keeps what it has; the Weight hero says "Couldn't load weigh-ins" with
+   Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read

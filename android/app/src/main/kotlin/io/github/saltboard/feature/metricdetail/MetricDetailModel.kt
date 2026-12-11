@@ -49,6 +49,45 @@ data class HeroWeighIn(
     val outOfDate: Boolean,
 )
 
+/**
+ * Where the Weight hero's backwards search ([io.github.saltboard.data.repository.WeighInSearch])
+ * stands: it runs only when the loaded days hold no weigh-in on or before the selected day.
+ */
+enum class WeighInSearchState {
+    /** Not running and nothing to report: not needed, not started yet, or it found a weigh-in. */
+    Idle,
+
+    /** Running: only the hero waits for it. */
+    Searching,
+
+    /**
+     * No weigh-in in its look-back
+     * ([io.github.saltboard.data.repository.WeighInSearch.LOOK_BACK_YEARS] years).
+     */
+    None,
+
+    /** It failed and nothing for the hero is cached; Retry runs only the search again. */
+    Failed,
+}
+
+/** What the Weight hero shows under its value ([MetricDetailMath.weightHeroLine]). */
+enum class WeightHeroLine {
+    /** The weigh-in's date line and its composition line. */
+    WeighIn,
+
+    /** The weigh-in is not known yet: a placeholder as tall as the date line. */
+    Loading,
+
+    /** "No weigh-ins in the last 5 years", with the "Add a weigh-in" hint below the hero. */
+    None,
+
+    /** "Couldn't load weigh-ins" with Retry; never [None], the account may have weigh-ins. */
+    Failed,
+
+    /** The usual reason under a `—` hero ([MetricEmptyRules.heroGap]). */
+    Gap,
+}
+
 /** Accumulated history of one metric, by calendar date. */
 data class HistoryData(
     val primary: Map<LocalDate, Double> = emptyMap(),
@@ -360,9 +399,10 @@ object MetricDetailMath {
 
     /**
      * The weigh-in the Weight hero shows: the latest on or before [date] among the loaded
-     * [weighIns] (with the weigh-in Garmin names before each chunk), picked by [LatestWeighIn] like
-     * the Snapshot card. The hero labels its own day ("Last weigh-in 14 Jan"), never the selected
-     * day, so an older weigh-in never reads as that day's. [factor] converts kg to the shown unit.
+     * [weighIns] (with the weigh-in Garmin names before each chunk and the one the backwards search
+     * found), picked by [LatestWeighIn]. The hero labels its own day ("Last weigh-in 14 Jan"), never
+     * the selected day, so an older weigh-in never reads as that day's. [factor] converts kg to the
+     * shown unit.
      */
     fun heroWeighIn(
         weighIns: List<WeightEntry>,
@@ -381,7 +421,26 @@ object MetricDetailMath {
         )
     }
 
-    /** The daily values of [metric] (Weight detail metric switch, ux-snapshot-tab.md §2). */
+    /**
+     * The Weight hero's line under its value (docs/ux-metric-detail.md "Weight"): the [weighIn]
+     * when there is one; a placeholder while the history or the [search] runs; the search's failure
+     * on any day; "No weigh-ins in the last 5 years" only on today ([isToday]), where "the last 5
+     * years" are the search's look-back; otherwise the usual gap.
+     */
+    fun weightHeroLine(
+        weighIn: HeroWeighIn?,
+        search: WeighInSearchState,
+        historyLoading: Boolean,
+        isToday: Boolean,
+    ): WeightHeroLine = when {
+        weighIn != null -> WeightHeroLine.WeighIn
+        historyLoading || search == WeighInSearchState.Searching -> WeightHeroLine.Loading
+        search == WeighInSearchState.Failed -> WeightHeroLine.Failed
+        search == WeighInSearchState.None && isToday -> WeightHeroLine.None
+        else -> WeightHeroLine.Gap
+    }
+
+    /** The daily values of [metric] (Weight detail metric switch, ux-metric-detail.md "Weight"). */
     fun compositionValues(history: HistoryData, metric: CompositionMetric): Map<LocalDate, Double> =
         when (metric) {
             CompositionMetric.Weight -> history.primary

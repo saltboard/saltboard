@@ -90,8 +90,16 @@ class MetricDetailViewModelTest {
         /** Weigh-in search blocks wait for this gate (the Weight hero's backwards search). */
         var blockGate: CompletableDeferred<Unit>? = null
 
+        /** Thrown by a search block that is not cached (a failed request; cached ones answer). */
+        var blockError: GarminException? = null
+
+        /** Search blocks asked for, cached or not. */
+        val blockCalls = mutableListOf<DateRange>()
+
         override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+            blockCalls += block
             blockGate?.await()
+            if ("weight/$block" !in fake.cached) blockError?.let { throw it }
             return fake.weighInBlock(block, refresh)
         }
 
@@ -664,7 +672,7 @@ class MetricDetailViewModelTest {
     @Test
     fun weightHeroSearchesBackLikeTheSnapshotWhenTheChunksHaveNone() = runTest(dispatcher) {
         // Garmin's previousDateWeight reaches only ~31 days back: an older latest weigh-in comes
-        // from the backwards search, the same one the Snapshot card runs.
+        // from the backwards search (WeighInSearch), which the Snapshot card runs too.
         val repo = Repo()
         repo.fake.weights = listOf(
             WeightEntry(
@@ -707,6 +715,100 @@ class MetricDetailViewModelTest {
         advanceUntilIdle()
         val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
         assertEquals(LocalDate.parse("2024-05-01"), hero.date)
+    }
+
+    /** The Weight hero's line for the state as the screen draws it. */
+    private fun MetricDetailUiState.weightLine(): WeightHeroLine = MetricDetailMath.weightHeroLine(
+        MetricDetailMath.heroWeighIn(weighIns, date),
+        weighInSearch,
+        historyLoading,
+        isToday,
+    )
+
+    private val oldWeighIn = WeightEntry(
+        calendarDate = "2024-05-01",
+        date = ms("2024-05-01T07:00:00Z"),
+        weight = 82_000.0,
+    )
+
+    @Test
+    fun weightHeroFindsAnOldWeighInAlsoFromTheCacheWhenGarminFails() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(oldWeighIn)
+        val first = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        assertEquals(WeightHeroLine.WeighIn, first.state.value.weightLine())
+        assertEquals(WeighInSearchState.Idle, first.state.value.weighInSearch)
+
+        // Garmin fails now, but the search's blocks are cached: the hero still shows the weigh-in.
+        repo.blockError = GarminException.Network(IOException("offline"))
+        val again = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        val hero = MetricDetailMath.heroWeighIn(again.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2024-05-01"), hero.date)
+        assertEquals(WeighInSearchState.Idle, again.state.value.weighInSearch)
+    }
+
+    @Test
+    fun weightHeroSaysNoWeighInsOnlyWhenTheSearchAnsweredNone() = runTest(dispatcher) {
+        val repo = Repo()
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        assertEquals(WeighInSearchState.None, vm.state.value.weighInSearch)
+        assertEquals(WeightHeroLine.None, vm.state.value.weightLine())
+
+        // From the cache too: the blocks answered empty before, Garmin fails now.
+        repo.blockError = GarminException.Network(IOException("offline"))
+        val cached = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        assertEquals(WeightHeroLine.None, cached.state.value.weightLine())
+
+        // On a past day "the last 5 years" would not count from that day: the usual gap.
+        val past = viewModel(DetailMetric.Weight, Repo(), date = today.minusDays(40))
+        advanceUntilIdle()
+        assertEquals(WeighInSearchState.None, past.state.value.weighInSearch)
+        assertEquals(WeightHeroLine.Gap, past.state.value.weightLine())
+    }
+
+    @Test
+    fun weightHeroFailsWithoutACacheAndRetryRunsOnlyTheSearch() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(oldWeighIn)
+        repo.blockError = GarminException.RateLimited(30)
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        // A failure is never "No weigh-ins": the account may have them.
+        assertEquals(WeighInSearchState.Failed, vm.state.value.weighInSearch)
+        assertEquals(WeightHeroLine.Failed, vm.state.value.weightLine())
+        // A 429 stops the search at its first block.
+        assertEquals(1, repo.blockCalls.size)
+
+        repo.blockError = null
+        val before = repo.fake.network.size
+        vm.retryWeighInSearch()
+        advanceUntilIdle()
+        assertEquals(WeightHeroLine.WeighIn, vm.state.value.weightLine())
+        val hero = MetricDetailMath.heroWeighIn(vm.state.value.weighIns, today)!!
+        assertEquals(LocalDate.parse("2024-05-01"), hero.date)
+        // Only the search's blocks went out again, never the history chunks.
+        val retried = repo.fake.network.drop(before)
+        assertTrue(retried.isNotEmpty())
+        assertEquals(repo.blockCalls.drop(1).map { "weight/$it" }, retried)
+        assertFalse(vm.state.value.historyLoading)
+    }
+
+    @Test
+    fun weightHeroKeepsAPlaceholderWhileTheSearchRuns() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(oldWeighIn)
+        repo.blockGate = CompletableDeferred()
+        val vm = viewModel(DetailMetric.Weight, repo)
+        advanceUntilIdle()
+        assertEquals(WeighInSearchState.Searching, vm.state.value.weighInSearch)
+        assertEquals(WeightHeroLine.Loading, vm.state.value.weightLine())
+        repo.blockGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(WeightHeroLine.WeighIn, vm.state.value.weightLine())
     }
 
     @Test

@@ -472,10 +472,11 @@ class DefaultGarminRepositoryTest {
         val moved = WeighInSearch.blockUpTo(earlier)
         if (moved.dayCount < WeighInSearch.BLOCK_DAYS) {
             val key = "${DefaultGarminRepository.WEIGHT_BLOCK}/${moved.start}/${moved.endInclusive}"
-            assertTrue(key in WeighInSearch.leftoverBlockKeys(today))
+            assertTrue(key in SnapshotRequests.leftoverWeighInBlockKeys(today))
             assertTrue(key in leftovers)
         }
-        assertTrue(WeighInSearch.leftoverBlockKeys(today).all { it.startsWith("weight/block/") })
+        val listed = SnapshotRequests.leftoverWeighInBlockKeys(today)
+        assertTrue(listed.all { it.startsWith("weight/block/") })
     }
 
     /** Snapshot tab cost (ux-snapshot-tab.md §1.5, §1 S2), counted at the HTTP level. */

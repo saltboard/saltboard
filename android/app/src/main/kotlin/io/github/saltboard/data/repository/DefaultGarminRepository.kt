@@ -528,11 +528,11 @@ class DefaultGarminRepository(
     override suspend fun clearCache() = cache.clear()
 
     /**
-     * [leftoverKeys] for today and the weigh-in search's moved newest blocks
-     * ([WeighInSearch.leftoverBlockKeys]): what the cache janitor drops at app start.
+     * [leftoverKeys] for today and the Snapshot weigh-in search's moved newest blocks
+     * ([SnapshotRequests.leftoverWeighInBlockKeys]): what the cache janitor drops at app start.
      */
     fun leftoverKeys(): List<String> =
-        leftoverKeys(today()) + WeighInSearch.leftoverBlockKeys(today())
+        leftoverKeys(today()) + SnapshotRequests.leftoverWeighInBlockKeys(today())
 
     // ---------------------------------------------------------------- freshness
 

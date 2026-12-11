@@ -433,7 +433,7 @@ object Format {
         formatter(skeleton, locale).format(date)
 
     /**
-     * The day of a weigh-in, as the Snapshot Weight card and the Weight detail hero write it:
+     * The day of a weigh-in, as the Weight detail hero and the Snapshot Weight card write it:
      * `14 Jan` in [today]'s year, `14 Jan 2025` otherwise, so an old weigh-in never reads as this
      * year's. One isolated run in right-to-left text (Bidi).
      */

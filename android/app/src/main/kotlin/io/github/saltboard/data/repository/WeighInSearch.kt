@@ -4,7 +4,6 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
@@ -27,11 +26,12 @@ sealed interface WeighInLookup {
 }
 
 /**
- * The backwards search for the latest weigh-in of any age (docs/ux-snapshot-tab.md §1.2 Weight,
- * #46). Garmin's `previousDateWeight` looks back only about 31 days, so a weigh-in older than the
- * loaded days plus those 31 days is found here: aligned blocks of [BLOCK_DAYS] days (one request
- * each, [GarminRepository.weighInBlock]), newest first, until they cover [LOOK_BACK_YEARS] full
- * years (at most [MAX_BLOCKS]), stopping at the first block with a weigh-in. Block starts are
+ * The backwards search for the latest weigh-in of any age (docs/ux-metric-detail.md "Weight",
+ * #46): the Weight detail hero's, also run by the Snapshot Weight card. Garmin's
+ * `previousDateWeight` looks back only about 31 days, so a weigh-in older than the loaded days
+ * plus those 31 days is found here: aligned blocks of [BLOCK_DAYS] days (one request each,
+ * [GarminRepository.weighInBlock]), newest first, until they cover [LOOK_BACK_YEARS] full years
+ * (at most [MAX_BLOCKS]), stopping at the first block with a weigh-in. Block starts are
  * epoch-aligned like the 28-day buckets, so a settled block keeps its cache key and is fetched
  * once ever.
  */
@@ -80,9 +80,6 @@ class WeighInSearch(private val repository: GarminRepository) {
          */
         const val MAX_BLOCKS = 6
 
-        /** How many past newest-block ends per Snapshot window [leftoverBlockKeys] looks at. */
-        const val LEFTOVER_LOOKBACK_BUCKETS = 3
-
         /** The first day the search must cover on [today]: [LOOK_BACK_YEARS] years back. */
         fun lookBackStart(today: LocalDate): LocalDate = today.minusYears(LOOK_BACK_YEARS.toLong())
 
@@ -108,38 +105,15 @@ class WeighInSearch(private val repository: GarminRepository) {
          * The last day the search covers for a load whose weight starts on [firstDay]: the day
          * before the 28-day bucket that holds it. [GarminRepository.weightHistory] reads that whole
          * bucket, and its `previousDateWeight` the ~31 days before the bucket, so the search only
-         * has to look further back. The day moves once per bucket, so the newest block's key
-         * changes every 28 days and the older blocks' never.
+         * has to look further back. The Weight detail passes the start of its first loaded
+         * history chunk; its chunks are epoch-aligned, so each chunk has one fixed search end and
+         * no block key moves. A [firstDay] that moves with today (the Snapshot Weight card's)
+         * moves the end once per bucket: the newest block's key then changes every 28 days.
          */
         fun endBefore(firstDay: LocalDate): LocalDate {
             val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
             return LocalDate.ofEpochDay(Math.floorDiv(firstDay.toEpochDay(), bucket) * bucket)
                 .minusDays(1)
-        }
-
-        /**
-         * Cache keys of the Snapshot searches' newest blocks that moved on: the newest block is
-         * cut at [SnapshotRequests.weighInSearchEnd], which moves every 28 days, so the cut block
-         * of the [lookbackBuckets] ends before is never asked again (unless it is a whole block,
-         * still searched as an older one). Keys in use today are never listed. Weight detail
-         * searches end on other days; their files are bounded by the cache's size budget.
-         */
-        fun leftoverBlockKeys(
-            today: LocalDate,
-            lookbackBuckets: Int = LEFTOVER_LOOKBACK_BUCKETS,
-        ): List<String> {
-            fun key(block: DateRange) =
-                "${DefaultGarminRepository.WEIGHT_BLOCK}/${block.start}/${block.endInclusive}"
-            val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
-            val ends = SnapshotWindow.entries.map { SnapshotRequests.weighInSearchEnd(it, today) }
-            val inUse = ends.map { key(blockUpTo(it)) }.toSet()
-            val moved = ends.flatMap { end ->
-                (1..lookbackBuckets).map { back -> blockUpTo(end.minusDays(back * bucket)) }
-            }
-            return moved.filter { it.dayCount < BLOCK_DAYS }
-                .map(::key)
-                .filter { it !in inUse }
-                .distinct()
         }
     }
 }

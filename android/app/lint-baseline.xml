@@ -37,12 +37,12 @@
     <issue
         id="Typos"
         message="Repeated word &quot;in&quot; in message: possible typo"
-        errorLine1="    &lt;string name=&quot;snapshot_weight_hint_button&quot;>Add a weigh-in in Garmin Connect&lt;/string>"
-        errorLine2="                                                           ~~~~~">
+        errorLine1="    &lt;string name=&quot;weight_add_hint_button&quot;>Add a weigh-in in Garmin Connect&lt;/string>"
+        errorLine2="                                                      ~~~~~">
         <location
-            file="src/main/res/values/strings_snapshot.xml"
-            line="67"
-            column="60"/>
+            file="src/main/res/values/strings_body_composition.xml"
+            line="35"
+            column="55"/>
     </issue>
 
     <issue

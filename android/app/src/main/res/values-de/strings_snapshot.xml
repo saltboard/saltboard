@@ -55,18 +55,11 @@
     <string name="snapshot_ago_today">heute</string>
     <string name="snapshot_weight_higher_on">%1$s mehr als am %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s weniger als am %2$s</string>
-    <plurals name="snapshot_weight_none_years">
-        <item quantity="one">Keine Wägungen im letzten Jahr</item>
-        <item quantity="other">Keine Wägungen in den letzten %1$d Jahren</item>
-    </plurals>
-    <string name="snapshot_weight_failed">Wägungen konnten nicht geladen werden</string>
     <string name="snapshot_loading">Stand wird geladen</string>
     <string name="snapshot_fitness_loading">Fitness wird geladen</string>
     <string name="snapshot_sleep_loading">Schlaf wird geladen</string>
     <string name="snapshot_recovery_loading">Erholung wird geladen</string>
     <string name="snapshot_weight_loading">Gewicht wird geladen</string>
-    <string name="snapshot_weight_hint_button">Wägung in Garmin Connect hinzufügen</string>
-    <string name="snapshot_weight_hint_text">In Garmin Connect: Gesundheitsstatistiken › Gewicht.</string>
     <string name="settings_show_weight">Gewicht anzeigen</string>
     <string name="settings_show_weight_hint">Blendet Wägungen in ganz Saltboard aus. Deine Daten bleiben in Garmin Connect.</string>
     <plurals name="snapshot_ago_days">
