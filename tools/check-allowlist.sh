@@ -13,11 +13,12 @@ set -eu
 cd "$(dirname "$0")/.."
 list() { grep -vE '^\s*(#|$)' "privacy/$1"; }
 fail=0
-src=android/app/src/main
+src="android/app/src/main android/app/src/generated"
 
 # 1. Hosts.
-found=$( { grep -rhoIE 'https?://[A-Za-z0-9.-]+' "$src" | sed -E 's#https?://##'
-           grep -rhoIE '"[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|io|app|dev|eu|de|co|me|cloud)"' --include='*.kt' "$src" \
+# shellcheck disable=SC2086 # $src is a list of folders
+found=$( { grep -rshoIE 'https?://[A-Za-z0-9.-]+' $src | sed -E 's#https?://##'
+           grep -rshoIE '"[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|io|app|dev|eu|de|co|me|cloud)"' --include='*.kt' $src \
              | tr -d '"'; } | tr 'A-Z' 'a-z' | sort -u)
 allowed=$( { list hosts.txt; list links.txt; } | sort -u)
 new_hosts=$(printf '%s\n' "$found" | while read -r h; do
@@ -32,7 +33,7 @@ fi
 
 # 2. Denylisted SDKs in build files.
 for g in $(list denylist.txt); do
-  hits=$(grep -rnF "$g" android/gradle/libs.versions.toml android/*.gradle.kts android/app/*.gradle.kts 2>/dev/null || true)
+  hits=$(grep -rnF "$g" android/gradle/libs.versions.toml android/*.gradle.kts android/app/*.gradle.kts android/build-logic 2>/dev/null || true)
   if [ -n "$hits" ]; then
     echo "::error::Tracking/ads/crash SDK '$g' in the build files:"
     echo "$hits"

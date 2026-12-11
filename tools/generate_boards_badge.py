@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generate android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/CrossedBoardsIcon.kt: the goal-met badge glyph.
+"""Generate android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/CrossedBoardsIcon.kt: the goal-met badge glyph.
 
 The crossed surfboards of the app icon (design/icon, the lower part of the logo), redrawn
 as a one-color 24 dp glyph that reads at ~20 dp: the front board (tail lower left, nose upper right) is solid with
@@ -31,7 +31,7 @@ SPDX_HEADER = (
 )
 # REUSE-IgnoreEnd
 
-OUT = Path(__file__).resolve().parent.parent / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/CrossedBoardsIcon.kt"
+OUT = Path(__file__).resolve().parent.parent / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/CrossedBoardsIcon.kt"
 
 LENGTH = 23.4  # board length, viewport units (24 x 24)
 WIDTH = 6.9  # widest point

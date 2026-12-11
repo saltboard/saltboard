@@ -7,7 +7,7 @@
 Four viewfinder corner brackets frame a curling wave crest with a dot on it (the latest value).
 Outlined style: the crest is a 1.5 px stroke; filled style: the crest is solid. Original art,
 nothing for NOTICE. Writes the two SVGs to design/icons/snapshot/ and the Kotlin ImageVectors to
-android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SnapshotIcons.kt.
+android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SnapshotIcons.kt.
 
 Run from the repository root: python3 tools/generate_snapshot_icon.py
 """
@@ -90,7 +90,7 @@ def main() -> None:
         + "\n"
         + vector("SnapshotOutlinedIcon", "Viewfinder swell, outlined crest: the Snapshot tab when not selected.", False)
     )
-    (ROOT / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SnapshotIcons.kt").write_text(SPDX_HEADER + kotlin)
+    (ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SnapshotIcons.kt").write_text(SPDX_HEADER + kotlin)
 
 
 if __name__ == "__main__":

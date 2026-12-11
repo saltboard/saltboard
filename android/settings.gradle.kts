@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pluginManagement {
+    // Task classes and plugins of this build (build-logic/, android/docs/architecture.md §7).
+    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()

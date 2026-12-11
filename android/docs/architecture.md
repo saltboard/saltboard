@@ -49,7 +49,7 @@ io.github.saltboard
 │       ├── glass/                       experimental floating bar look: backdrop blur, SaltboardScreenContent, policies (floating-bar.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── map/TrackMap                 MapLibre track map (the only file that imports MapLibre), map tile cache
-│       ├── vibe/                        illustrations: sport art, scenes, metric icons (mostly generated data files)
+│       ├── vibe/                        illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
 │       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
 │       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
 ├── data/
@@ -354,6 +354,15 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `main` (`VERSION_CODE`), so later builds always install over earlier ones.
 - Signing: the private release key from Actions secrets (`docs/release-signing.md`); no keystore is
   committed. Without the secrets the release APK is unsigned; debug builds use the default debug key.
+- Generated Kotlin (art and tables written by `tools/` and `design/`) lives in `app/src/generated/kotlin`, in the
+  same packages as the code that uses it; `app/build.gradle.kts` adds the folder to every variant. Spotless and
+  detekt leave the folder out and Kover leaves its classes out, so a new generated file needs no exclude. Run
+  the generator instead of editing the file. `GarminProductCodes.kt` is generated into `build/` at build time
+  (`-PfitProductNames=true`, ADR 0003) and never committed.
+- Build logic: `build-logic/` is an included build (`settings.gradle.kts`) with the task classes and plugins
+  that would otherwise sit inline in the build scripts: the plugin `saltboard.garmin-product-codes` (the
+  `fitSdk` configuration and the task `generateGarminProductCodes`) and `generatedKotlinClasses` (Kover's
+  exclude for the generated folder).
 - Local builds (Android Studio) work the same way; there is no `gradlew` (use Android Studio's Gradle or a local
   Gradle 9.6.1).
 

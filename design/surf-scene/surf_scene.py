@@ -34,7 +34,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SurfSceneData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SurfSceneData.kt')
 WORK = os.environ.get('SURF_WORK', '/tmp/surf-scene')
 
 # ------------------------------------------------------------------ palette (full mode)
