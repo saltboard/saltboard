@@ -19,6 +19,8 @@ import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.InMemoryCredentialStore
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -83,6 +85,14 @@ class FreshDataRefresherTest {
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun requestsRunInParallel() = runTest {
+        refresher().refresh()
+        // 16 requests of REQUEST_MILLIS each take REQUEST_MILLIS in all, not 16 times as long.
+        assertEquals(REQUEST_MILLIS, testScheduler.currentTime)
+    }
+
     @Test
     fun rateLimitedRetriesAfterAskingForEveryPart() = runTest {
         repository.failures["hrv"] = GarminException.RateLimited(retryAfterSeconds = 60)
@@ -125,6 +135,11 @@ class FreshDataRefresherTest {
         assertEquals(16, repository.requests.size)
     }
 
+    private companion object {
+        /** How long each request of [RecordingRepository] takes. */
+        const val REQUEST_MILLIS = 1_000L
+    }
+
     /**
      * Records each call the refresh makes as "<DayCall name> <date or range> refresh=<flag>" and
      * throws the error set in [failures] for that name; everything else answers like
@@ -136,8 +151,10 @@ class FreshDataRefresherTest {
         val requests = mutableListOf<String>()
         val failures = mutableMapOf<String, GarminException>()
 
-        private fun record(name: String, arg: Any, refresh: Boolean) {
+        /** Records the call, then answers after [REQUEST_MILLIS] of virtual time. */
+        private suspend fun record(name: String, arg: Any, refresh: Boolean) {
             requests += "$name $arg refresh=$refresh"
+            delay(REQUEST_MILLIS)
             failures[name]?.let { throw it }
         }
 

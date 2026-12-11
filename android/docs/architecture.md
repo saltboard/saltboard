@@ -177,8 +177,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   bar, never a spinner, and a failure keeps what is shown. `data/sync/FreshDataWorker`
   (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`)
   runs `FreshDataRefresher`, which refreshes today + yesterday and Today's 28-day context so the app opens
-  fresh. Garmin only has new data after the
-  watch synced to Garmin Connect.
+  fresh. Garmin only has new data after the watch synced to Garmin Connect.
 - **Steps catching up with a new activity.** Garmin lists a synced activity before it recomputes the day's
   steps. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
   fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
@@ -259,7 +258,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `clearCache()` | — | |
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
-weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataWorker` load each one
+weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataRefresher` load each one
 on its own, so they ask for the same cache keys. `period` bundles Week/Month's parts for prefetch, the cache peek and
 tests; a screen consumes the parts one by one and never awaits the whole snapshot before its first render (§3
 "Per-card loading").
