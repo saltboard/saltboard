@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -312,52 +311,12 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
                     UpdateCheckGroup(updateMode, viewModel::setUpdateCheckMode)
                 }
 
-                // Disclaimer, data source, privacy and trademarks
-                // (AGENTS.md "Product rules", PRIVACY.md, docs/health.md).
                 SectionTitle(stringResource(R.string.settings_section_legal))
-                SegmentedGroup {
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(0, 6),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_unofficial_text))
-                        },
-                    ) { Text(stringResource(R.string.settings_unofficial_title)) }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(1, 6),
-                        supportingContent = { Text(stringResource(R.string.settings_source_text)) },
-                    ) { Text(stringResource(R.string.settings_source_title)) }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(2, 6),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_privacy_text))
-                        },
-                    ) { Text(stringResource(R.string.settings_privacy_title)) }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(3, 6),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_trademarks_text))
-                        },
-                    ) { Text(stringResource(R.string.settings_trademarks_title)) }
-                    SegmentedListItem(
-                        // The Garmin Connect app when installed, otherwise the website.
-                        onClick = { openGarminConnectApp(context, preferStore = false) },
-                        shapes = ListItemDefaults.segmentedShapes(4, 6),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.settings_open_connect)) }
-                    SegmentedListItem(
-                        onClick = onOpenLicenses,
-                        shapes = ListItemDefaults.segmentedShapes(5, 6),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_licenses_hint))
-                        },
-                        trailingContent = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                            )
-                        },
-                    ) { Text(stringResource(R.string.settings_licenses)) }
-                }
+                LegalGroup(
+                    // The Garmin Connect app when installed, otherwise the website.
+                    onOpenConnect = { openGarminConnectApp(context, preferStore = false) },
+                    onOpenLicenses = onOpenLicenses,
+                )
 
                 SectionTitle(stringResource(R.string.settings_section_about))
                 SegmentedGroup {

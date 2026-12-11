@@ -19,6 +19,8 @@
     <string name="settings_source_text">Personal API resmi dari Garmin, dengan kunci Anda sendiri. Saltboard hanya menampilkan data Anda: tetap gunakan aplikasi Garmin Connect untuk menyinkronkan jam tangan serta mengelola perangkat, setelan, dan target.</string>
     <string name="settings_privacy_title">Privasi</string>
     <string name="settings_privacy_text">Kunci dan data Anda tetap berada di ponsel ini. Tanpa server Saltboard, tanpa pelacakan penggunaan, tanpa iklan. Data Anda tidak pernah dibagikan, dijual, atau digunakan untuk melatih model AI. Peta dimuat dari OpenFreeMap, yang dapat melihat area peta yang Anda buka dan alamat IP Anda. Sekali sehari aplikasi menanyakan ke GitHub apakah pembaruan diwajibkan; GitHub dapat melihat alamat IP Anda, waktunya, dan versi aplikasi. Gambar pemandangan yang sesuai dengan lokasi aktivitas ditentukan di ponsel ini; lokasinya tidak pernah dikirim ke mana pun.</string>
+    <string name="settings_privacy_policy">Kebijakan privasi lengkap</string>
+    <string name="settings_privacy_policy_hint">Rincian dan tanggal perubahan terakhir. Membuka GitHub.</string>
     <string name="settings_trademarks_title">Merek dagang</string>
     <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery, dan merek Garmin lainnya adalah merek dagang dari Garmin Ltd. atau anak perusahaannya. Saltboard menggunakannya hanya untuk menyebutkan asal data Anda.</string>
     <string name="settings_open_connect">Buka Garmin Connect</string>
