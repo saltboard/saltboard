@@ -138,9 +138,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (at once when `Retry-After` is over 60 s: never retry before Garmin allows it) and a shared cooldown
   (Retry-After, else 5 min; 1–15 min) during which requests serve the cache or fail fast. One request waits at
   most 60 s in total (shared cooldowns plus its own backoffs), then gives up with `RateLimited`.
-  A prefetch request (§10.2 rule 5) never retries: its 429 fails at once and starts the same shared cooldown
-  (Retry-After, else 60 s; 1 s–15 min) without touching the sync status, so prefetch stops and the screens
-  keep working.
+  A prefetch request or a quiet read (§10.2 rule 5) never retries: its 429 fails at once and starts the same
+  shared cooldown (Retry-After, else 60 s; 1 s–15 min) without touching the sync status, so prefetch stops and
+  the screens keep working.
   Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
   cache key are deduplicated (one lock per key; the waiter reuses the response).
 - **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
