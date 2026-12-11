@@ -87,6 +87,8 @@ data class MetricDetailUiState(
      * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
      */
     val weighIns: List<WeightEntry> = emptyList(),
+    /** Weight: the hero's backwards search for a weigh-in older than the loaded days. */
+    val weighInSearch: WeighInSearchState = WeighInSearchState.Idle,
     val historyLoading: Boolean = true,
     val failedChunks: Int = 0,
     val error: GarminException? = null,
@@ -148,8 +150,17 @@ class MetricDetailViewModel(
 
     private val loadedChunks = mutableSetOf<DateRange>()
 
-    /** Weight: ends of backwards searches that answered (found or none), not asked again. */
-    private val searchedEnds = mutableSetOf<LocalDate>()
+    /**
+     * Weight: what each backwards search answered, by its end and the first day it covers, not
+     * asked again: [WeighInSearchState.Idle] when it found a weigh-in (now in the loaded
+     * weigh-ins), [WeighInSearchState.None] when not. The first day follows the selected day
+     * ([WeighInSearch.lookBackStart]), so an earlier day with the same end, which looks further
+     * back, searches again.
+     */
+    private val searchAnswers = mutableMapOf<Pair<LocalDate, LocalDate>, WeighInSearchState>()
+
+    /** Weight: the end of the last backwards search started, which Retry runs again. */
+    private var weighInSearchEnd: LocalDate? = null
 
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
@@ -215,6 +226,12 @@ class MetricDetailViewModel(
     /** Retries only the chunks that failed (loaded ones are kept). */
     fun retry() = loadHistory(refresh = false)
 
+    /** Weight: Retry under the hero after the backwards search failed; runs only that search. */
+    fun retryWeighInSearch() {
+        if (_state.value.weighInSearch != WeighInSearchState.Failed) return
+        searchOlderWeighIn(weighInSearchEnd, refresh = false)
+    }
+
     /**
      * Refresh-on-return: called each time the screen becomes visible. Refetches, behind the
      * content, the chunks, samples and Day chart whose live data is stale, and the chunks that
@@ -276,9 +293,7 @@ class MetricDetailViewModel(
         if (quiet) {
             setQuiet(history = true)
         } else {
-            _state.update {
-                it.copy(historyLoading = true, failedChunks = 0, error = null, today = today)
-            }
+            startHistoryLoad(today)
         }
         historyJob = viewModelScope.launch {
             try {
@@ -320,38 +335,78 @@ class MetricDetailViewModel(
     }
 
     /**
-     * Weight: true when the loaded weigh-ins have none on or before the selected day and the
-     * backwards search up to [end] has not answered yet (or [refresh] asks again).
-     */
-    private fun needsWeighInSearch(end: LocalDate?, refresh: Boolean): Boolean =
-        metric == DetailMetric.Weight &&
-            end != null &&
-            (refresh || end !in searchedEnds) &&
-            MetricDetailMath.heroWeighIn(_state.value.weighIns, _state.value.date) == null
-
-    /**
-     * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so an
-     * older latest weigh-in comes from the same [WeighInSearch] as the Snapshot card, in its own
-     * job: the chart, the range's numbers and the refresh indicator never wait for it, only the
-     * hero updates when it answers. Its blocks are settled, so even a [refresh] reads them from the
-     * cache. A failure leaves the hero's gap; the next load tries again.
+     * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so when
+     * the loaded weigh-ins have none on or before the selected day, an older one comes from the
+     * [WeighInSearch] up to [end], in its own job: the chart, the range's numbers and the refresh
+     * indicator never wait for it, only the hero updates when it answers. A search that answered
+     * ([searchAnswers]) is not asked again unless [refresh]; its blocks are settled, so even a
+     * [refresh] reads them from the cache. The blocks it has to fetch are quiet reads
+     * ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a retry or
+     * a sync-status message, and the hero shows the failure with its own Retry
+     * ([retryWeighInSearch]).
      */
     private fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
-        if (end == null || !needsWeighInSearch(end, refresh)) return
-        searchJob?.cancel()
+        if (metric != DetailMetric.Weight || end == null) return
+        cancelWeighInSearch()
+        val s = _state.value
+        val key = end to WeighInSearch.lookBackStart(s.date)
+        val answer = when {
+            MetricDetailMath.heroWeighIn(s.weighIns, s.date) != null -> WeighInSearchState.Idle
+            refresh -> null
+            else -> searchAnswers[key]
+        }
+        if (answer != null) {
+            _state.update { it.copy(weighInSearch = answer) }
+            return
+        }
+        weighInSearchEnd = end
+        _state.update { it.copy(weighInSearch = WeighInSearchState.Searching) }
         searchJob = viewModelScope.launch {
-            val coverFrom = WeighInSearch.lookBackStart(_state.value.date)
-            when (val found = WeighInSearch(repository).latestUpTo(end, coverFrom)) {
+            val found = repository.quietly {
+                WeighInSearch(repository).latestUpTo(end, coverFrom = key.second)
+            }
+            when (found) {
                 is WeighInLookup.Found -> {
-                    searchedEnds += end
-                    _state.update { it.copy(weighIns = it.weighIns + found.weighIn) }
+                    searchAnswers[key] = WeighInSearchState.Idle
+                    _state.update {
+                        it.copy(
+                            weighIns = it.weighIns + found.weighIn,
+                            weighInSearch = WeighInSearchState.Idle,
+                        )
+                    }
                 }
 
-                WeighInLookup.None -> searchedEnds += end
+                WeighInLookup.None -> {
+                    searchAnswers[key] = WeighInSearchState.None
+                    _state.update { it.copy(weighInSearch = WeighInSearchState.None) }
+                }
 
-                is WeighInLookup.Failed -> Unit
+                is WeighInLookup.Failed ->
+                    _state.update { it.copy(weighInSearch = WeighInSearchState.Failed) }
             }
         }
+    }
+
+    /**
+     * A user history load starts: the loading state over the content, and the Weight hero's search
+     * answers again for the new days.
+     */
+    private fun startHistoryLoad(today: LocalDate) {
+        cancelWeighInSearch()
+        _state.update {
+            it.copy(
+                historyLoading = true,
+                failedChunks = 0,
+                error = null,
+                today = today,
+                weighInSearch = WeighInSearchState.Idle,
+            )
+        }
+    }
+
+    /** Weight: stops a running search, so it never reports into the hero of other days. */
+    private fun cancelWeighInSearch() {
+        if (metric == DetailMetric.Weight) searchJob?.cancel()
     }
 
     /**
@@ -499,7 +554,7 @@ class MetricDetailViewModel(
             HistorySource.Sleep -> Chunk(fromSleep(repository.sleepSummaries(chunk, refresh)))
 
             // weightHistory, not weighIns: the weigh-in before the chunk is the hero's when the
-            // loaded days have none (the same source as the Snapshot card).
+            // loaded days have none (LatestWeighIn's sources).
             HistorySource.Weight -> repository.weightHistory(chunk, refresh).let {
                 Chunk(fromWeighIns(it.entries), it.entries + listOfNotNull(it.previous))
             }
@@ -835,7 +890,7 @@ class MetricDetailViewModel(
 
         /**
          * Weight in kg, the last weigh-in of each day, with that weigh-in's body fat (%) and
-         * muscle mass (kg) when the scale measured them (ux-snapshot-tab.md §2).
+         * muscle mass (kg) when the scale measured them (ux-metric-detail.md "Weight").
          */
         fun fromWeighIns(entries: List<WeightEntry>): HistoryData {
             val primary = mutableMapOf<LocalDate, Double>()

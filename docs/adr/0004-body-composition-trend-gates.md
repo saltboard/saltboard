@@ -23,5 +23,5 @@ and body shape are sensitive topics; numbers that swing from day to day invite w
 
 - People who weigh in rarely see readings but no change until the gates pass; the card says what is missing ("Needs
   6 weigh-ins with body fat, 4 weeks apart").
-- The rules are pure functions with unit tests (`docs/ux-snapshot-tab.md` §2,
+- The rules are pure functions with unit tests (`docs/ux-metric-detail.md` "Weight",
   `docs/health.md` §2.2).

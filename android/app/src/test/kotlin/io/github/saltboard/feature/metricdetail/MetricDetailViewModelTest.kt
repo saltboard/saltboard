@@ -664,7 +664,7 @@ class MetricDetailViewModelTest {
     @Test
     fun weightHeroSearchesBackLikeTheSnapshotWhenTheChunksHaveNone() = runTest(dispatcher) {
         // Garmin's previousDateWeight reaches only ~31 days back: an older latest weigh-in comes
-        // from the backwards search, the same one the Snapshot card runs.
+        // from the backwards search (WeighInSearch), which the Snapshot card runs too.
         val repo = Repo()
         repo.fake.weights = listOf(
             WeightEntry(

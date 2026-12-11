@@ -889,7 +889,7 @@ private fun weightDescription(
     shown: Measure?,
 ): String {
     if (card.state == WeightState.Failed) {
-        return "$title, ${stringResource(R.string.snapshot_weight_failed)}"
+        return "$title, ${stringResource(R.string.weight_load_failed)}"
     }
     val units = LocalUnitSystem.current
     val spoken = weightLines(card, window, today) { spokenMeasure(weightMeasure(it, units)) }
@@ -942,14 +942,14 @@ private fun weightLines(
         state == WeightState.None -> add(
             TileLine(
                 pluralStringResource(
-                    R.plurals.snapshot_weight_none_years,
+                    R.plurals.weight_none_years,
                     WeighInSearch.LOOK_BACK_YEARS,
                     WeighInSearch.LOOK_BACK_YEARS,
                 ),
             ),
         )
 
-        latest == null -> add(TileLine(stringResource(R.string.snapshot_weight_failed)))
+        latest == null -> add(TileLine(stringResource(R.string.weight_load_failed)))
 
         else -> add(
             TileLine(

@@ -29,4 +29,10 @@
     <string name="snapshot_muscle_higher">otot %1$s lebih tinggi</string>
     <string name="snapshot_muscle_same">otot hampir sama</string>
     <string name="snapshot_composition_since">%1$s sejak %2$s</string>
+    <plurals name="weight_none_years">
+        <item quantity="other">Tidak ada penimbangan dalam %1$d tahun terakhir</item>
+    </plurals>
+    <string name="weight_load_failed">Tidak dapat memuat penimbangan</string>
+    <string name="weight_add_hint_button">Tambahkan penimbangan di Garmin Connect</string>
+    <string name="weight_add_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>
 </resources>

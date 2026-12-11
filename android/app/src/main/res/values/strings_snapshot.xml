@@ -56,18 +56,11 @@
     <string name="snapshot_ago_today">today</string>
     <string name="snapshot_weight_higher_on">%1$s higher than on %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s lower than on %2$s</string>
-    <plurals name="snapshot_weight_none_years">
-        <item quantity="one">No weigh-ins in the last year</item>
-        <item quantity="other">No weigh-ins in the last %1$d years</item>
-    </plurals>
-    <string name="snapshot_weight_failed">Couldn\'t load weigh-ins</string>
     <string name="snapshot_loading">Loading snapshot</string>
     <string name="snapshot_fitness_loading">Loading fitness</string>
     <string name="snapshot_sleep_loading">Loading sleep</string>
     <string name="snapshot_recovery_loading">Loading recovery</string>
     <string name="snapshot_weight_loading">Loading weight</string>
-    <string name="snapshot_weight_hint_button">Add a weigh-in in Garmin Connect</string>
-    <string name="snapshot_weight_hint_text">In Garmin Connect: Health stats › Weight.</string>
     <string name="settings_show_weight">Show weight</string>
     <string name="settings_show_weight_hint">Hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
     <plurals name="snapshot_ago_days">

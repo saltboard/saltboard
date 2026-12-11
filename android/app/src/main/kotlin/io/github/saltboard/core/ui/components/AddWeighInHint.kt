@@ -26,7 +26,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
- * "Add a weigh-in in Garmin Connect" (docs/ux-snapshot-tab.md §1.2 Weight, §2): a quiet text
+ * "Add a weigh-in in Garmin Connect" (docs/ux-metric-detail.md "Weight"): a quiet text
  * button with a trailing open-in-new icon (it leaves Saltboard) and the supporting text "In Garmin
  * Connect: Health stats › Weight." Shown when there is no weigh-in or the latest is out of date;
  * neutral, never a reminder. Saltboard is read-only, so the weigh-in is added in Garmin Connect.
@@ -43,7 +43,7 @@ fun AddWeighInHint(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: 
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
         ) {
-            Text(stringResource(R.string.snapshot_weight_hint_button))
+            Text(stringResource(R.string.weight_add_hint_button))
             Spacer(Modifier.width(SaltboardSpacing.xs))
             // Decorative: the label says where the button goes.
             Icon(
@@ -53,7 +53,7 @@ fun AddWeighInHint(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: 
             )
         }
         Text(
-            stringResource(R.string.snapshot_weight_hint_text),
+            stringResource(R.string.weight_add_hint_text),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = SaltboardSpacing.s),

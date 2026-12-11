@@ -343,6 +343,31 @@ class MetricDetailModelTest {
     }
 
     @Test
+    fun weightHeroLineFollowsTheWeighInAndTheSearch() {
+        val found = MetricDetailMath.heroWeighIn(listOf(weighIn("2026-11-20", 80.0)), today)
+        fun line(
+            weighIn: HeroWeighIn?,
+            search: WeighInSearchState,
+            loading: Boolean = false,
+            isToday: Boolean = true,
+        ) = MetricDetailMath.weightHeroLine(weighIn, search, loading, isToday)
+
+        // A weigh-in always wins, also over a search that failed for other days.
+        assertEquals(WeightHeroLine.WeighIn, line(found, WeighInSearchState.Failed))
+        // Not known yet: the history or the search still runs.
+        assertEquals(WeightHeroLine.Loading, line(null, WeighInSearchState.Idle, loading = true))
+        assertEquals(WeightHeroLine.Loading, line(null, WeighInSearchState.Searching))
+        // A failure is on any day and never reads as "No weigh-ins".
+        assertEquals(WeightHeroLine.Failed, line(null, WeighInSearchState.Failed))
+        assertEquals(WeightHeroLine.Failed, line(null, WeighInSearchState.Failed, isToday = false))
+        // "No weigh-ins in the last 5 years" counts from today only.
+        assertEquals(WeightHeroLine.None, line(null, WeighInSearchState.None))
+        assertEquals(WeightHeroLine.Gap, line(null, WeighInSearchState.None, isToday = false))
+        // No search ran (a history chunk failed): the usual gap.
+        assertEquals(WeightHeroLine.Gap, line(null, WeighInSearchState.Idle))
+    }
+
+    @Test
     fun weightHeroIsOutOfDateAfterThirtyDaysBeforeTheSelectedDay() {
         val weighIns = listOf(weighIn("2026-11-01", 80.0))
         val fresh = MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2026-12-01"))!!

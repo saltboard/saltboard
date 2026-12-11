@@ -55,19 +55,11 @@
     <string name="snapshot_ago_today">hoy</string>
     <string name="snapshot_weight_higher_on">%1$s más que el %2$s</string>
     <string name="snapshot_weight_lower_on">%1$s menos que el %2$s</string>
-    <plurals name="snapshot_weight_none_years">
-        <item quantity="one">No hay pesajes en el último año</item>
-        <item quantity="many">No hay pesajes en los últimos %1$d años</item>
-        <item quantity="other">No hay pesajes en los últimos %1$d años</item>
-    </plurals>
-    <string name="snapshot_weight_failed">No se pudieron cargar los pesajes</string>
     <string name="snapshot_loading">Cargando estado</string>
     <string name="snapshot_fitness_loading">Cargando forma física</string>
     <string name="snapshot_sleep_loading">Cargando sueño</string>
     <string name="snapshot_recovery_loading">Cargando recuperación</string>
     <string name="snapshot_weight_loading">Cargando peso</string>
-    <string name="snapshot_weight_hint_button">Añade un pesaje en Garmin Connect</string>
-    <string name="snapshot_weight_hint_text">En Garmin Connect: Estadísticas de salud › Peso.</string>
     <string name="settings_show_weight">Mostrar peso</string>
     <string name="settings_show_weight_hint">Oculta los pesajes en todo Saltboard. Tus datos siguen en Garmin Connect.</string>
     <plurals name="snapshot_ago_days">

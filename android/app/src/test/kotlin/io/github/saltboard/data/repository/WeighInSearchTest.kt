@@ -3,8 +3,8 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.core.metric.HistorySource
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.testing.FakeGarminRepository
@@ -66,21 +66,42 @@ class WeighInSearchTest {
         assertEquals(blocks.drop(1).take(3), later.drop(1).take(3))
     }
 
+    /**
+     * The Weight detail's search end for a load whose window starts on [windowStart]: the day
+     * before the bucket of its first epoch-aligned history chunk.
+     */
+    private fun detailSearchEnd(windowStart: LocalDate): LocalDate {
+        val chunk = HistorySource.Weight.chunkDays.toLong()
+        val first = Math.floorDiv(windowStart.toEpochDay(), chunk) * chunk
+        return WeighInSearch.endBefore(LocalDate.ofEpochDay(first))
+    }
+
     @Test
     fun theSearchCoversFiveFullYearsWithAtMostSixRequestsOnEveryDay() {
         // "No weigh-ins in the last 5 years" must be true whatever today is: every day of eight
-        // years, for both windows.
+        // years, for the Weight detail's shortest and longest load (7D's 28 baseline days, 1Y).
         var day = LocalDate.parse("2020-01-01")
         while (day.isBefore(LocalDate.parse("2028-01-01"))) {
-            for (window in SnapshotWindow.entries) {
-                val end = SnapshotRequests.weighInSearchEnd(window, day)
+            for (back in listOf(28L, 364L)) {
+                val end = detailSearchEnd(day.minusDays(back))
                 val blocks = WeighInSearch.blocks(end, WeighInSearch.lookBackStart(day))
                 val oldest = blocks.last().start
-                assertTrue("$window $day: $oldest", !oldest.isAfter(day.minusYears(5)))
-                assertTrue("$window $day: ${blocks.size}", blocks.size <= 6)
+                assertTrue("$back $day: $oldest", !oldest.isAfter(day.minusYears(5)))
+                assertTrue("$back $day: ${blocks.size}", blocks.size <= 6)
             }
             day = day.plusDays(1)
         }
+    }
+
+    @Test
+    fun theWeightDetailsSearchEndIsFixedForEachHistoryChunk() {
+        // Every day whose load starts in the same chunk searches the same blocks: no block key
+        // moves, so the detail leaves no leftover blocks for the cache janitor.
+        val chunk = HistorySource.Weight.chunkDays.toLong()
+        val chunkStart = LocalDate.ofEpochDay(Math.floorDiv(today.toEpochDay(), chunk) * chunk)
+        val ends = (0 until chunk).map { detailSearchEnd(chunkStart.plusDays(it)) }.toSet()
+        assertEquals(1, ends.size)
+        assertTrue(ends.single().isBefore(chunkStart))
     }
 
     @Test

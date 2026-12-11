@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- MACHINE-MADE translation pending review. Body composition (ux-snapshot-tab.md §2). -->
+<!-- MACHINE-MADE translation pending review. Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
 <resources>
     <string name="composition_body_fat">Körperfett</string>
     <string name="composition_muscle">Muskeln</string>
@@ -27,4 +27,11 @@
     <string name="snapshot_muscle_higher">Muskeln %1$s mehr</string>
     <string name="snapshot_muscle_same">Muskeln etwa gleich</string>
     <string name="snapshot_composition_since">%1$s seit %2$s</string>
+    <plurals name="weight_none_years">
+        <item quantity="one">Keine Wägungen im letzten Jahr</item>
+        <item quantity="other">Keine Wägungen in den letzten %1$d Jahren</item>
+    </plurals>
+    <string name="weight_load_failed">Wägungen konnten nicht geladen werden</string>
+    <string name="weight_add_hint_button">Wägung in Garmin Connect hinzufügen</string>
+    <string name="weight_add_hint_text">In Garmin Connect: Gesundheitsstatistiken › Gewicht.</string>
 </resources>
