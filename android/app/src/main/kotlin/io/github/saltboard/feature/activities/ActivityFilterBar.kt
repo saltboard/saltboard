@@ -77,9 +77,9 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
 /*
- * Smart filters of the Activities list (TODO "smart filters in Activities"): a chip row under the top bar
- * (Type, Period, Clear), a summary line, and the Type / Period bottom sheets. Options come from the owner's own
- * history (the local index, [ActivityFacets]); nothing he never did is offered.
+ * Smart filters of the Activities list: a chip row under the top bar (Type, Period, Clear), a
+ * summary line, and the Type / Period bottom sheets. Options come from the owner's own history
+ * (the local index, [ActivityFacets]); nothing they never did is offered.
  */
 
 /** Which filter sheet is open. */

@@ -83,7 +83,7 @@ import java.time.temporal.ChronoUnit
 /** How far back the day pager goes (product.md: 3 years). */
 private const val MAX_DAYS_BACK = 3 * 366
 
-/** While Today stays visible, stale data is refreshed this often (TODO "smart auto-refresh"). */
+/** While Today stays visible, stale data is refreshed this often (smart auto-refresh). */
 private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 
 /**

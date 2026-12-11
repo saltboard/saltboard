@@ -199,7 +199,7 @@ sealed interface Freshness {
 }
 
 /**
- * Staleness by data age (TODO "smart auto-refresh"):
+ * Staleness by data age, which drives the smart auto-refresh:
  * - **today** (and ranges ending today or later) is live: stale after [TODAY_MAX_AGE_MILLIS] (5 min);
  * - **yesterday** keeps changing until noon (sleep, HRV and Body Battery are finalised late):
  *   stale after [YESTERDAY_MAX_AGE_MILLIS] (30 min) until [SETTLE_TIME] local time;
