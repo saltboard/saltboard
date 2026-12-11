@@ -71,6 +71,7 @@ import kotlin.math.min
 
 /** Ring diameter (docs/ux-home.md section 5.1); on narrow screens the ring shrinks with its column, square. */
 internal val RingSize = RingTextLayout.DESIGN_DIAMETER_DP.dp
+/** Stroke width of a ring's track and arc, shared with the hero skeleton. */
 internal val RingStroke = 11.dp
 
 /** Smallest size of a ring's number when it auto-sizes to fit the inner circle. */

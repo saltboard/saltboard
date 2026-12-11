@@ -51,6 +51,7 @@ import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.abs
 
+/** The three tiles of the vitals row, in order; the vitals skeleton lays out one block per tile. */
 internal enum class VitalTile { RestingHr, Hrv, Stress }
 
 /**
