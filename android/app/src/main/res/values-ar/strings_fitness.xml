@@ -35,6 +35,7 @@
     <string name="fitness_vo2_cycling_estimate">تقدير ركوب الدراجة · آخر تحديث %1$s</string>
     <string name="fitness_vo2_none">لا يوجد تقدير لـ VO2max بعد. تقدّره Garmin بعد الجري أو المشي في الهواء الطلق مع قياس نبض القلب.</string>
     <string name="fitness_vo2_legend">النقاط = أيام حدّثت فيها Garmin التقدير. المتقطع = لا تقدير جديد منذ ذلك الحين.</string>
+    <string name="fitness_vo2_band_legend">الشريط المظلل هو VO2max المعتاد لديك (متوسط هذه الفترة ± %1$s).</string>
     <string name="fitness_vo2_no_new">لا يوجد تقدير جديد في هذا النطاق</string>
     <string name="fitness_vo2_changed">تغيّر من %1$s إلى %2$s في %3$s</string>
     <string name="fitness_vo2_no_change_since">بلا تغيير منذ %1$s</string>

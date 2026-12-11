@@ -67,6 +67,7 @@
     <string name="metric_150_week">%1$s / semana</string>
     <string name="metric_sleep_need">Necesidad de sueño de Garmin</string>
     <string name="metric_legend_usual_band">La franja sombreada es tu FC en reposo habitual (media de 28 días ± 3 ppm).</string>
+    <string name="metric_legend_sleep_band">La franja sombreada es tu sueño habitual (media de %1$s días ± %2$s min).</string>
     <string name="metric_legend_hrv">La franja sombreada es tu rango equilibrado según Garmin. La línea discontinua es la media de 7 días.</string>
     <string name="metric_legend_spo2">La línea continua es la media diaria; la discontinua, la lectura más baja.</string>
     <string name="metric_partial">Algunos días no se cargaron</string>

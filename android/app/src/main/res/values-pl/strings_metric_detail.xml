@@ -68,6 +68,7 @@
     <string name="metric_150_week">%1$s / tydzień</string>
     <string name="metric_sleep_need">Potrzeba snu wg Garmina</string>
     <string name="metric_legend_usual_band">Zacieniony pas to Twoje zwykłe tętno spoczynkowe (średnia z 28 dni ± 3 bpm).</string>
+    <string name="metric_legend_sleep_band">Zacieniony pas to Twój zwykły sen (średnia z %1$s dni ± %2$s min).</string>
     <string name="metric_legend_hrv">Zacieniony pas to Twój zrównoważony zakres według Garmina. Przerywana linia to średnia 7-dniowa.</string>
     <string name="metric_legend_spo2">Ciągła linia to średnia dzienna, przerywana — najniższy odczyt.</string>
     <string name="metric_partial">Części dni nie udało się wczytać</string>

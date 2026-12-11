@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.SleepRegularity
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.TrendMath
@@ -36,7 +37,7 @@ import kotlin.math.roundToInt
  */
 object SnapshotAggregation {
     /** Resting HR: a change of 3 bpm or more counts (health.md). */
-    const val RHR_THRESHOLD_BPM = 3.0
+    const val RHR_THRESHOLD_BPM = UsualBand.RESTING_HR_BPM
 
     /** Sleep duration: 20 minutes, in seconds. */
     const val SLEEP_THRESHOLD_SECONDS = 20 * 60.0
@@ -45,7 +46,7 @@ object SnapshotAggregation {
     const val SCORE_THRESHOLD = 5.0
 
     /** VO2max: 1 ml/kg/min. */
-    const val VO2_THRESHOLD = 1.0
+    const val VO2_THRESHOLD = UsualBand.VO2MAX
 
     /** Weight: 0.5 kg (neutral, no colour). */
     const val WEIGHT_THRESHOLD_KG = 0.5
@@ -241,9 +242,6 @@ object SnapshotAggregation {
             }
     }
 
-    private fun band(mean: Double?, threshold: Double): ClosedFloatingPointRange<Double>? =
-        mean?.let { (it - threshold)..(it + threshold) }
-
     // ---------------------------------------------------------------- 1a VO2max
 
     /**
@@ -275,7 +273,7 @@ object SnapshotAggregation {
             stale = status.stale,
             direction = direction,
             directionSince = windowStart,
-            chart = ChartSeries(points, band(yearMean, VO2_THRESHOLD)),
+            chart = ChartSeries(points, UsualBand.around(yearMean, VO2_THRESHOLD)),
         )
     }
 
@@ -331,7 +329,7 @@ object SnapshotAggregation {
             hotSeasonNote = hotSeason(window, today),
             chart = ChartSeries(
                 chart(durations, window, today),
-                band(stats.baselineMean, SLEEP_THRESHOLD_SECONDS),
+                UsualBand.around(stats.baselineMean, SLEEP_THRESHOLD_SECONDS),
                 reference = LONG_NIGHT_SECONDS.toDouble(),
             ),
         )
@@ -360,7 +358,7 @@ object SnapshotAggregation {
             hotSeasonNote = hotSeason(window, end),
             chart = ChartSeries(
                 chart(values, window, end),
-                band(stats.baselineMean, RHR_THRESHOLD_BPM),
+                UsualBand.around(stats.baselineMean, RHR_THRESHOLD_BPM),
             ),
         )
     }
@@ -383,9 +381,7 @@ object SnapshotAggregation {
         val share = HrvStatusMath.share(status, window.recent(today).days()) { byDay[it]?.status }
         val values = byDay.mapNotNull { (d, s) -> s.weeklyAvg?.let { d to it.toDouble() } }.toMap()
         val balanced = latest.value.baseline?.let { b ->
-            val low = b.balancedLow ?: return@let null
-            val high = b.balancedUpper ?: return@let null
-            low.toDouble()..high.toDouble()
+            UsualBand.balanced(b.balancedLow?.toDouble(), b.balancedUpper?.toDouble())
         }
         return HrvTile(
             weeklyAvg = latest.value.weeklyAvg!!,

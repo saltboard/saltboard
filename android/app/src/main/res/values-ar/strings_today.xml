@@ -7,6 +7,7 @@
 <resources>
     <!-- Charts -->
     <string name="chart_goal">الهدف</string>
+    <string name="chart_desc_usual_range">&#x200F;%1$s النطاق المعتاد من %2$s إلى %3$s.</string>
 
     <!-- Date navigation -->
     <string name="today_go_to_today_long">الانتقال إلى اليوم</string>

@@ -6,6 +6,7 @@
      exactly as in values/. No gendered second person (the app does not know the user's gender). -->
 <resources>
     <string name="chart_goal">Meta</string>
+    <string name="chart_desc_usual_range">%1$s Faixa habitual de %2$s a %3$s.</string>
 
     <string name="today_go_to_today_long">Ir para hoje</string>
 

@@ -67,6 +67,7 @@
     <string name="metric_150_week">%1$s / semaine</string>
     <string name="metric_sleep_need">Besoin de sommeil Garmin</string>
     <string name="metric_legend_usual_band">La bande ombrée est votre FC au repos habituelle (moyenne sur 28 jours ± 3 bpm).</string>
+    <string name="metric_legend_sleep_band">La bande ombrée est votre sommeil habituel (moyenne sur %1$s jours ± %2$s min).</string>
     <string name="metric_legend_hrv">La bande ombrée est votre plage équilibrée selon Garmin. La ligne pointillée est la moyenne sur 7 jours.</string>
     <string name="metric_legend_spo2">La ligne pleine est la moyenne du jour, la ligne pointillée la mesure la plus basse.</string>
     <string name="metric_partial">Certains jours n’ont pas pu être chargés</string>

@@ -67,6 +67,7 @@
     <string name="metric_150_week">%1$s / Woche</string>
     <string name="metric_sleep_need">Garmin-Schlafbedarf</string>
     <string name="metric_legend_usual_band">Der schattierte Streifen ist deine übliche Ruheherzfrequenz (28-Tage-Schnitt ± 3 S/min).</string>
+    <string name="metric_legend_sleep_band">Der schattierte Streifen ist dein üblicher Schlaf (%1$s-Tage-Schnitt ± %2$s min).</string>
     <string name="metric_legend_hrv">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin. Die gestrichelte Linie ist der 7-Tage-Schnitt.</string>
     <string name="metric_legend_spo2">Die durchgezogene Linie ist der Tagesdurchschnitt, die gestrichelte der niedrigste Wert.</string>
     <string name="metric_partial">Einige Tage nicht geladen</string>

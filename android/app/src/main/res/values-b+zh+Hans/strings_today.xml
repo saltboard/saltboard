@@ -6,6 +6,7 @@
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="chart_goal">目标</string>
+    <string name="chart_desc_usual_range">%1$s 平时范围 %2$s 至 %3$s。</string>
     <string name="today_go_to_today_long">转到今天</string>
     <string name="today_loading">正在加载今天的数据</string>
     <string name="today_loading_day">正在加载这一天的数据</string>

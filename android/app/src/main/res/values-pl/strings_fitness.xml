@@ -33,6 +33,7 @@
     <string name="fitness_vo2_cycling_estimate">Szacunek z jazdy na rowerze · zaktualizowano %1$s</string>
     <string name="fitness_vo2_none">Jeszcze brak szacunku VO2max. Garmin wylicza go po biegach lub spacerach na zewnątrz z pomiarem tętna.</string>
     <string name="fitness_vo2_legend">Kropki = dni, w których Garmin zaktualizował szacunek. Przerywana linia = brak nowego szacunku od tego czasu.</string>
+    <string name="fitness_vo2_band_legend">Zacieniony pas to Twoje zwykłe VO2max (średnia z tego zakresu ± %1$s).</string>
     <string name="fitness_vo2_no_new">Brak nowego szacunku w tym zakresie</string>
     <string name="fitness_vo2_changed">Zmiana z %1$s na %2$s dnia %3$s</string>
     <string name="fitness_vo2_no_change_since">Bez zmian od %1$s</string>

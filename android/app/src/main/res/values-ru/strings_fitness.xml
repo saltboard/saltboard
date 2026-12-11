@@ -32,6 +32,7 @@
     <string name="fitness_vo2_cycling_estimate">Оценка для велосипеда · обновлено %1$s</string>
     <string name="fitness_vo2_none">Оценки VO2max пока нет. Garmin рассчитывает её после пробежек или прогулок на улице с измерением пульса.</string>
     <string name="fitness_vo2_legend">Точки — дни, когда Garmin обновил оценку. Пунктир — с тех пор новой оценки нет.</string>
+    <string name="fitness_vo2_band_legend">Затенённая полоса — ваш обычный VO2max (среднее за этот период ± %1$s).</string>
     <string name="fitness_vo2_no_new">Нет новой оценки в этом периоде</string>
     <string name="fitness_vo2_changed">Изменение с %1$s до %2$s (%3$s)</string>
     <string name="fitness_vo2_no_change_since">Без изменений с %1$s</string>

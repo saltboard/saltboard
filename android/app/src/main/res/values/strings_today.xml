@@ -5,6 +5,7 @@
 <resources>
     <!-- Charts -->
     <string name="chart_goal">Goal</string>
+    <string name="chart_desc_usual_range">%1$s Usual range %2$s to %3$s.</string>
 
     <!-- Date navigation -->
     <string name="today_go_to_today_long">Go to today</string>

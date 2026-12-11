@@ -74,6 +74,7 @@
     <string name="metric_150_week">%1$s / week</string>
     <string name="metric_sleep_need">Garmin sleep need</string>
     <string name="metric_legend_usual_band">The shaded band is your usual resting heart rate (28-day average ± 3 bpm).</string>
+    <string name="metric_legend_sleep_band">The shaded band is your usual sleep (%1$s-day average ± %2$s min).</string>
     <string name="metric_legend_hrv">The shaded band is your balanced range from Garmin. The dashed line is the 7-day average.</string>
     <string name="metric_legend_spo2">The solid line is the daily average, the dashed line the lowest reading.</string>
     <string name="metric_partial">Some days couldn\'t load</string>

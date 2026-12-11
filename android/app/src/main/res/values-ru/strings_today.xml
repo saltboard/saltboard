@@ -5,6 +5,7 @@
      docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="chart_goal">Цель</string>
+    <string name="chart_desc_usual_range">%1$s Обычный диапазон от %2$s до %3$s.</string>
 
     <string name="today_go_to_today_long">К сегодняшнему дню</string>
 

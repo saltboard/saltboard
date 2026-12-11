@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -14,10 +15,12 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.HrvStatusShare
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
 import io.github.saltboard.core.ui.chart.TrendRangeBarChart
+import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -46,19 +49,26 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             pending = rhr.changePending,
         ) { signedInt(it, " $bpm") }
         if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_rhr_hot_season)
+        // The usual band: the 28 days before the period ± 3 bpm, the same days as "Your usual".
+        val band = UsualBand.around(rhr.baseline, UsualBand.RESTING_HR_BPM)
         TrendLineChart(
             values = rhr.perDay,
             xLabels = xLabels(summary.period, summary.days),
-            description = seriesDescription(metric, summary, rhr.perDay) {
-                "${Format.integer(it)} $bpm"
-            },
+            description = withUsualRange(
+                seriesDescription(metric, summary, rhr.perDay) { "${Format.integer(it)} $bpm" },
+                band,
+                bpm,
+            ),
             tooltip = { i ->
                 rhr.perDay[i]?.let { "${dayLabel(summary.days[i])} · ${Format.integer(it)} $bpm" }
             },
             formatTick = { Format.integer(it) },
+            bandLow = band?.let { b -> rhr.perDay.map { b.start } },
+            bandHigh = band?.let { b -> rhr.perDay.map { b.endInclusive } },
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
+        if (band != null) BandLegend(R.string.metric_legend_usual_band)
         UsualLine(
             rhr.baseline?.let {
                 "${Format.integer(it)} $bpm"
@@ -114,9 +124,13 @@ internal fun HrvCard(summary: TrendsSummary) {
         TrendLineChart(
             values = hrv.perNight,
             xLabels = xLabels(summary.period, summary.days),
-            description = seriesDescription(metric, summary, hrv.perNight, nights = true) {
-                "${Format.integer(it)} $ms"
-            },
+            description = withUsualRange(
+                seriesDescription(metric, summary, hrv.perNight, nights = true) {
+                    "${Format.integer(it)} $ms"
+                },
+                latestBand(hrv.bandLow, hrv.bandHigh),
+                ms,
+            ),
             tooltip = { i ->
                 hrv.perNight[i]?.let { v ->
                     val band = if (hrv.bandLow[i] != null && hrv.bandHigh[i] != null) {
@@ -133,15 +147,40 @@ internal fun HrvCard(summary: TrendsSummary) {
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
-        if (hrv.bandLow.any { it != null }) {
-            Text(
-                stringResource(R.string.trends_hrv_band_legend),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        if (hrv.bandLow.any { it != null }) BandLegend(R.string.trends_hrv_band_legend)
     }
 }
+
+/** What the shaded band of a recovery chart is, under the chart. */
+@Composable
+private fun BandLegend(@StringRes text: Int) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** [description] and "Usual range ‹low› to ‹high› ‹unit›." when a [band] is drawn. */
+@Composable
+private fun withUsualRange(
+    description: String,
+    band: ClosedFloatingPointRange<Double>?,
+    unit: String,
+): String = band?.let {
+    describeUsualRange(
+        description,
+        Format.integer(it.start),
+        "${Format.integer(it.endInclusive)} $unit",
+    )
+} ?: description
+
+/** The band of the latest day that has both bounds (Garmin's HRV balanced range), or null. */
+internal fun latestBand(
+    low: List<Double?>,
+    high: List<Double?>,
+): ClosedFloatingPointRange<Double>? =
+    low.indices.reversed().firstNotNullOfOrNull { UsualBand.balanced(low[it], high.getOrNull(it)) }
 
 /**
  * "Balanced on 24 of 30 days": Garmin's latest status and how often it held (docs/health.md

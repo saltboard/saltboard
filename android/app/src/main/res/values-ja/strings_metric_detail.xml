@@ -61,6 +61,7 @@
     <string name="metric_150_week">%1$s / 週</string>
     <string name="metric_sleep_need">Garmin の必要睡眠時間</string>
     <string name="metric_legend_usual_band">網かけの帯は普段の安静時心拍数です（28 日平均 ± 3 bpm）。</string>
+    <string name="metric_legend_sleep_band">網かけの帯は普段の睡眠時間です（%1$s 日平均 ± %2$s 分）。</string>
     <string name="metric_legend_hrv">網かけの帯は Garmin によるバランスの範囲です。破線は 7 日平均です。</string>
     <string name="metric_legend_spo2">実線は 1 日の平均、破線は最低値です。</string>
     <string name="metric_partial">一部の日を読み込めませんでした</string>

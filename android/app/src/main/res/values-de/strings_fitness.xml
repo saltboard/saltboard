@@ -32,6 +32,7 @@
     <string name="fitness_vo2_cycling_estimate">Schätzung Radfahren · zuletzt aktualisiert %1$s</string>
     <string name="fitness_vo2_none">Noch keine VO2max-Schätzung. Garmin schätzt sie nach Läufen oder Spaziergängen im Freien mit Herzfrequenz.</string>
     <string name="fitness_vo2_legend">Punkte = Tage, an denen Garmin die Schätzung aktualisiert hat. Gestrichelt = seitdem keine neue Schätzung.</string>
+    <string name="fitness_vo2_band_legend">Der schattierte Streifen ist dein üblicher VO2max (Schnitt dieses Zeitraums ± %1$s).</string>
     <string name="fitness_vo2_no_new">Keine neue Schätzung in diesem Zeitraum</string>
     <string name="fitness_vo2_changed">Am %3$s von %1$s auf %2$s geändert</string>
     <string name="fitness_vo2_no_change_since">Keine Änderung seit %1$s</string>

@@ -47,6 +47,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeFactor
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Status
 import io.github.saltboard.core.stats.Polarity
@@ -55,6 +56,7 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessChangeText
@@ -297,6 +299,8 @@ internal fun FitnessHistoryCard(
     val window = MetricDetailMath.window(state.date, state.range)
     val values = if (isVo2) state.vo2Values() else state.history.primary
     val series = MetricDetailMath.levelSeries(values, window)
+    val band =
+        MetricDetailMath.usualBand(metric, state.history, state.date, state.range, vo2 = values)
     val dates = window.days()
     var selected by remember(state.range, state.date, state.vo2Sport) { mutableStateOf<Int?>(null) }
     val unit = unitOf(metric).orEmpty()
@@ -342,7 +346,7 @@ internal fun FitnessHistoryCard(
                     dates,
                     points,
                     state.range,
-                )
+                )?.let { withUsualRange(it, band) }
             } else {
                 ageDescription(
                     points.map {
@@ -362,6 +366,7 @@ internal fun FitnessHistoryCard(
                 stepped = !isVo2,
                 showPoints = isVo2,
                 referenceLines = refs,
+                band = band,
                 // Dashed "no new estimate since" from the last value to the range end.
                 secondaryX = carry?.let {
                     listOf(it.first.toDouble(), lastIndex.toDouble())
@@ -371,10 +376,7 @@ internal fun FitnessHistoryCard(
                 contentDescription = description,
                 onSelect = { i -> selected = i },
             )
-            if (isVo2) {
-                Legend(stringResource(R.string.fitness_vo2_legend))
-                if (series.onlyCarried) Legend(stringResource(R.string.fitness_vo2_no_new))
-            }
+            if (isVo2) Vo2Legends(band != null, series.onlyCarried)
             selected?.let { i ->
                 val point = points.getOrNull(i) ?: return@let
                 SelectedPointRow(tooltips[i], dates[point.first], state.date, onShowDay)
@@ -455,6 +457,28 @@ private fun periodText(range: DetailRange): String = stringResource(
         DetailRange.All -> R.string.fitness_period_all
     },
 )
+
+/** The VO2max chart's [description] and, with a [band], "Usual range ‹low› to ‹high› …". */
+@Composable
+private fun withUsualRange(description: String, band: ClosedFloatingPointRange<Double>?): String {
+    if (band == null) return description
+    val unit = stringResource(R.string.fitness_unit_vo2max_spoken)
+    return describeUsualRange(
+        description,
+        Format.decimal(band.start),
+        "${Format.decimal(band.endInclusive)} $unit",
+    )
+}
+
+/** The VO2max chart's legends: the dots and dashes, the usual [banded] range, "no new estimate". */
+@Composable
+private fun Vo2Legends(banded: Boolean, onlyCarried: Boolean) {
+    Legend(stringResource(R.string.fitness_vo2_legend))
+    if (banded) {
+        Legend(stringResource(R.string.fitness_vo2_band_legend, Format.integer(UsualBand.VO2MAX)))
+    }
+    if (onlyCarried) Legend(stringResource(R.string.fitness_vo2_no_new))
+}
 
 @Composable
 private fun Legend(text: String) {

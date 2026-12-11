@@ -31,6 +31,7 @@
     <string name="fitness_vo2_cycling_estimate">サイクリングでの推定 · 最終更新 %1$s</string>
     <string name="fitness_vo2_none">VO2 Max の推定値はまだありません。Garmin は心拍計測ありの屋外ランニングやウォーキングの後に推定します。</string>
     <string name="fitness_vo2_legend">点 = Garmin が推定値を更新した日。破線 = その後新しい推定値なし。</string>
+    <string name="fitness_vo2_band_legend">網かけの帯は普段の VO2 Max です（この期間の平均 ± %1$s）。</string>
     <string name="fitness_vo2_no_new">この期間に新しい推定値はありません</string>
     <string name="fitness_vo2_changed">%3$s に %1$s から %2$s に変化</string>
     <string name="fitness_vo2_no_change_since">%1$s から変化なし</string>

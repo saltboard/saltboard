@@ -34,6 +34,7 @@
     <string name="fitness_vo2_cycling_estimate">Cycling estimate · last updated %1$s</string>
     <string name="fitness_vo2_none">No VO2max estimate yet. Garmin estimates it after outdoor runs or walks with heart rate.</string>
     <string name="fitness_vo2_legend">Dots = days Garmin updated the estimate. Dashed = no new estimate since.</string>
+    <string name="fitness_vo2_band_legend">The shaded band is your usual VO2max (average of this range ± %1$s).</string>
     <string name="fitness_vo2_no_new">No new estimate in this range</string>
     <string name="fitness_vo2_changed">Changed from %1$s to %2$s on %3$s</string>
     <string name="fitness_vo2_no_change_since">No change since %1$s</string>
