@@ -4,10 +4,17 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.cache.Freshness
+import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
+import io.github.saltboard.data.network.QuietRequest
+import io.github.saltboard.testing.fakeTokens
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -18,9 +25,12 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.Response
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PrefetcherTest {
@@ -154,6 +164,43 @@ class PrefetcherTest {
         runCurrent()
         assertTrue(target.fetched.isEmpty())
         gate.foregroundInFlight.value = 0
+        settle()
+        assertEquals(12, target.fetched.size)
+    }
+
+    @Test
+    fun waitsForAQuietRead() = runTest {
+        // The app's gate: the executor's foreground counter, which counts quiet reads.
+        val executor = GarminApiExecutor(
+            tokens = fakeTokens(),
+            cache = MemoryResponseCache(),
+            fence = SessionFence(),
+            clock = { testScheduler.currentTime },
+            io = StandardTestDispatcher(testScheduler),
+            compute = StandardTestDispatcher(testScheduler),
+        )
+        val gate = object : PrefetchGate {
+            override val foregroundInFlight get() = executor.foregroundInFlight
+
+            override fun isCoolingDown() = executor.isCoolingDown()
+        }
+        val answer = CompletableDeferred<Unit>()
+        val search = launch {
+            withContext(QuietRequest()) {
+                executor.getRaw("search", Freshness.MaxAge(60_000L), refresh = false) {
+                    answer.await()
+                    Response.success("x".toResponseBody())
+                }
+            }
+        }
+        runCurrent()
+        val target = FakeTarget()
+        prefetcher(target, gate).focus(PrefetchFocus.Day(focusDay))
+        testScheduler.advanceTimeBy(10_000)
+        runCurrent()
+        assertTrue(target.fetched.isEmpty())
+        answer.complete(Unit)
+        search.join()
         settle()
         assertEquals(12, target.fetched.size)
     }

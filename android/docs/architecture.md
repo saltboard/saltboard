@@ -497,7 +497,11 @@ Week/Month), because mobile data costs the user money.
    (`Dispatchers.IO.limitedParallelism(1)`): at most **one prefetch request in flight**. It starts only after
    the focused screen's own load finished (foreground idle) plus a 500 ms quiet period, and it pauses while any
    foreground request is running (the executor keeps a foreground in-flight counter). The quiet period runs once
-   after a focus change or foreground traffic, not before every part.
+   after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
+   a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
+   fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3). It reads the cache
+   first like any request; a request that goes to Garmin is counted in the foreground counter, so prefetch yields
+   to it, and it shares prefetch's 429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
    `settleMillis` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
    over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
@@ -513,8 +517,9 @@ Week/Month), because mobile data costs the user money.
 4. **Deduplicated.** Prefetch goes through the normal `GarminApiExecutor`, so its per-key lock joins a running
    foreground request for the same key instead of sending a second one, and a foreground request for a key that
    prefetch is fetching waits for that response. Queue items are unique by cache key.
-5. **Respects 429.** Prefetch requests never retry. Any HTTP 429 (foreground or prefetch) or an active shared
-   cooldown stops all prefetch until the cooldown ends; the queue is dropped and nothing restarts by itself:
+5. **Respects 429.** Prefetch requests and quiet reads never retry: a 429, or a shared cooldown that is already
+   running, fails them at once (a 429 starts the cooldown), and a quiet read's search stops there. Any HTTP 429
+   (foreground, quiet or prefetch) or an active shared cooldown stops all prefetch until the cooldown ends; the queue is dropped and nothing restarts by itself:
    the next focus after the cooldown plans again. With no budget (rule 6) this is the only throttle. Network
    errors drop the item, no retry.
    401 goes through the normal re-exchange once; `requiresLogin` stops prefetch. A 404 (Garmin has nothing for
@@ -538,7 +543,8 @@ Week/Month), because mobile data costs the user money.
    - only while a screen is visible: no prefetch from the background (the hourly `FreshDataWorker` stays the only
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
-   a failed prefetch is silent. It reuses the same parsing, so the pager shows the cached snapshot immediately.
+   a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
+   failure shows (the VO2max hero keeps what it has). It reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read

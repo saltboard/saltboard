@@ -623,6 +623,36 @@ class GarminApiExecutorTest {
     }
 
     @Test
+    fun aQuietReadCountsAsForegroundAndFailsAtOnceOnA429() = runTest {
+        cache.put("cached", "x", nowMillis = START)
+        val executor = executor()
+        val statusBefore = status.status.value
+        withContext(QuietRequest()) {
+            // The cache first, as for any request.
+            assertEquals("x", executor.getRaw("cached", FRESH, refresh = false) { httpError(500) })
+            assertEquals("y", executor.getRaw("missing", FRESH, refresh = false) {
+                // Prefetch pauses while it runs (architecture.md section 10.2, rule 2).
+                assertEquals(1, executor.foregroundInFlight.value)
+                ok("y")
+            })
+            val calls = Calls({ httpError(429, "30") })
+            val first = runCatching { executor.getRaw("a", FRESH, refresh = false, calls.call) }
+            assertTrue(first.exceptionOrNull() is GarminException.RateLimited)
+            // No retry, no wait: one request at once.
+            assertEquals(1, calls.count)
+            assertEquals(0L, elapsed)
+            // The cooldown it started fails the next quiet read without a request.
+            val next = Calls()
+            val second = runCatching { executor.getRaw("b", FRESH, refresh = false, next.call) }
+            assertTrue(second.exceptionOrNull() is GarminException.RateLimited)
+            assertEquals(0, next.count)
+        }
+        assertTrue(executor.isCoolingDown())
+        assertEquals(0, executor.foregroundInFlight.value)
+        assertEquals(statusBefore, status.status.value)
+    }
+
+    @Test
     fun prefetchCountsOnlyRequestsThatGoToGarmin() = runTest {
         cache.put("cached", "x", nowMillis = START)
         val executor = executor()

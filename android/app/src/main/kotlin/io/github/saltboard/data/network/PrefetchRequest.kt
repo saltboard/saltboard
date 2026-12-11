@@ -7,8 +7,7 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Marks the calls made inside it as prefetch (docs: android/docs/architecture.md section 10), or
- * as a quiet read ([io.github.saltboard.data.repository.GarminRepository.quietly]): the executor
+ * Marks the calls made inside it as prefetch (docs: android/docs/architecture.md section 10): the executor
  * then never retries a 429 or waits out a cooldown (it fails at once and starts the shared cooldown), leaves the
  * sync status alone (prefetch is invisible) and reports every request that really goes to Garmin through
  * [onNetworkRequest], so cache hits never count against the prefetch budget (nor wait for it). The hook may

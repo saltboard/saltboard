@@ -78,8 +78,9 @@ class GarminApiExecutor(
     private val foregroundRequests = MutableStateFlow(0)
 
     /**
-     * Requests of the screens (not prefetch) in flight right now. Prefetch waits until this is 0, so it never
-     * competes with what the user is looking at (architecture.md section 10.2, rule 2).
+     * Requests of the screens in flight right now, quiet reads ([QuietRequest]) included, prefetch
+     * not. Prefetch waits until this is 0, so it never competes with what the user is looking at
+     * (architecture.md section 10.2, rule 2).
      */
     val foregroundInFlight: StateFlow<Int> = foregroundRequests.asStateFlow()
 
@@ -230,13 +231,18 @@ class GarminApiExecutor(
         call: suspend () -> Response<ResponseBody>,
         onSuccess: (Response<ResponseBody>) -> R?,
     ): R? = try {
-        val prefetch = currentCoroutineContext()[PrefetchRequest]
+        val context = currentCoroutineContext()
+        val prefetch = context[PrefetchRequest]
         if (prefetch != null) {
-            executeOnce(name, call, onSuccess, prefetch)
+            executeOnce(name, call, onSuccess, prefetch::recordNetworkRequest)
         } else {
             foregroundRequests.update { it + 1 }
             try {
-                executeWithRetries(name, call, onSuccess)
+                if (context[QuietRequest] != null) {
+                    executeOnce(name, call, onSuccess) {}
+                } else {
+                    executeWithRetries(name, call, onSuccess)
+                }
             } finally {
                 foregroundRequests.update { it - 1 }
             }
@@ -248,15 +254,16 @@ class GarminApiExecutor(
     }
 
     /**
-     * A prefetch request (architecture.md section 10.2): no 429 retry and no waiting out a cooldown (both fail
-     * at once; a 429 starts the shared cooldown), one re-exchange on 401 like any request, and no sync-status
-     * updates, so prefetch stays invisible.
+     * A prefetch request or a quiet read (architecture.md section 10.2): no 429 retry and no waiting
+     * out a cooldown (both fail at once; a 429 starts the shared cooldown), one re-exchange on 401
+     * like any request, and no sync-status updates, so neither shows. [onNetworkRequest] runs right
+     * before a request is sent.
      */
     private suspend fun <R> executeOnce(
         name: String,
         call: suspend () -> Response<ResponseBody>,
         onSuccess: (Response<ResponseBody>) -> R?,
-        prefetch: PrefetchRequest,
+        onNetworkRequest: suspend () -> Unit,
     ): R? = withContext(io) {
         var reauthenticated = false
         while (true) {
@@ -271,7 +278,7 @@ class GarminApiExecutor(
             } catch (e: Exception) {
                 throw GarminException.Unexpected(e)
             }
-            prefetch.recordNetworkRequest()
+            onNetworkRequest()
             val response = try {
                 call()
             } catch (e: CancellationException) {

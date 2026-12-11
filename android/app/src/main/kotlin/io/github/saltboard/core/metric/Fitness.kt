@@ -41,8 +41,9 @@ data class Vo2Step(val from: Int, val to: Int, val date: LocalDate)
 /**
  * How current the latest VO2max estimate on or before a date is (ux-fitness-metrics.md section 3):
  * its last integer change within [FitnessMath.LAST_CHANGE_DAYS] before the date [step], or, without
- * one, [unchangedSince] = the first estimate in those days (the latest one when it is older);
- * [stale] = no new estimate for more than [FitnessMath.STALE_DAYS] days.
+ * one, [unchangedSince] = the first estimate in those days (null when the latest estimate is older:
+ * "No new estimate since" already names its date); [stale] = no new estimate for more than
+ * [FitnessMath.STALE_DAYS] days.
  */
 data class Vo2Status(
     val latest: Vo2Estimate,
@@ -153,7 +154,7 @@ object FitnessMath {
         return Vo2Status(
             latest = latest,
             step = step,
-            unchangedSince = if (step == null) (recent.firstOrNull() ?: latest).date else null,
+            unchangedSince = if (step == null) recent.firstOrNull()?.date else null,
             stale = isStale(latest.date, date),
         )
     }

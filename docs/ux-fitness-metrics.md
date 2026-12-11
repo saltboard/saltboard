@@ -83,7 +83,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **No Day chart** (no intraday data).
 - **Last change** (hero, below the change line): the last change of Garmin's integer value (running or cycling,
   following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
-  `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`. The
+  `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
+  line at all when the latest estimate is older than 12 months (`No new estimate since` names its date). The
   12-month bound makes the line the same on every range, however much older history is loaded. When the loaded
   chunks hold no change (or no estimate) of the shown sport, older 28-day blocks are read newest first, one at a
   time, until its change is found or the 12 months are covered; switching the toggle searches for the other sport.

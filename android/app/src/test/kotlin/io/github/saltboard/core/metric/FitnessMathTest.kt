@@ -132,10 +132,10 @@ class FitnessMathTest {
         val status = FitnessMath.vo2Status(estimates, today)!!
         assertNull(status.step)
         assertEquals(LocalDate.parse("2026-02-01"), status.unchangedSince)
-        // A latest estimate older than 12 months: no change since that estimate.
+        // A latest estimate older than 12 months: only "No new estimate since", not its date twice.
         val old = FitnessMath.vo2Status(estimates, LocalDate.parse("2027-12-01"))!!
         assertNull(old.step)
-        assertEquals(LocalDate.parse("2026-11-26"), old.unchangedSince)
+        assertNull(old.unchangedSince)
         assertTrue(old.stale)
     }
 

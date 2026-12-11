@@ -91,4 +91,13 @@ class FitnessHeroTest {
         compose.onNodeWithContentDescription(string(R.string.fitness_vo2_stale_why))
             .assertExists()
     }
+
+    @Test
+    fun anEstimateOlderThanTwelveMonthsNamesItsDateOnce() {
+        show("2025-10-01" to 42)
+        compose.onNodeWithText(string(R.string.fitness_vo2_stale, short("2025-10-01")))
+            .assertExists()
+        compose.onNodeWithText(string(R.string.fitness_vo2_no_change_since, short("2025-10-01")))
+            .assertDoesNotExist()
+    }
 }
