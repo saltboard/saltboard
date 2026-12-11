@@ -19,8 +19,8 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.PeriodSnapshot
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.abs
@@ -48,6 +48,10 @@ data class StepsStats(
     val changeVsBaseline: Change?,
     val daysAtGoal: Int,
     val validDays: Int,
+    /** The comparison period is still loading: the change line keeps its place. */
+    val changePending: Boolean = false,
+    /** The 28-day baseline is still loading: the "usual" line keeps its place. */
+    val baselinePending: Boolean = false,
     /**
      * Per day: Garmin has a record with exactly 0 steps. Such a day is left out of [perDay] and the
      * averages (not worn), but the chart draws it as a 2 dp baseline tick instead of an empty
@@ -56,7 +60,13 @@ data class StepsStats(
     val zeroDays: List<Boolean> = emptyList(),
 )
 
-data class SumStats(val total: Double?, val dailyAverage: Double?, val change: Change?)
+data class SumStats(
+    val total: Double?,
+    val dailyAverage: Double?,
+    val change: Change?,
+    /** The comparison period is still loading: the change line keeps its place. */
+    val changePending: Boolean = false,
+)
 
 data class IntensityStats(
     val perDay: List<Double?>,
@@ -65,6 +75,8 @@ data class IntensityStats(
     val perWeekAverage: Double?,
     val weeklyGoal: Int,
     val change: Change?,
+    /** The comparison period is still loading and a change will be shown: it keeps its place. */
+    val changePending: Boolean = false,
 )
 
 data class MeanSeries(
@@ -73,6 +85,10 @@ data class MeanSeries(
     val change: Change?,
     val baseline: Double?,
     val changeVsBaseline: Change?,
+    /** The comparison period is still loading: the change line keeps its place. */
+    val changePending: Boolean = false,
+    /** The 28-day baseline is still loading: the "usual" line keeps its place. */
+    val baselinePending: Boolean = false,
 ) {
     val hasData: Boolean get() = mean != null
 }
@@ -87,6 +103,8 @@ data class SleepStats(
     val nights: Int,
     val durationChange: Change?,
     val scoreChange: Change?,
+    /** The comparison period is still loading: the change lines keep their place. */
+    val changePending: Boolean = false,
 ) {
     val hasData: Boolean get() = nights > 0
 }
@@ -100,6 +118,8 @@ data class HrvStats(
     val latestWeeklyAverage: Int?,
     val latestStatus: String?,
     val change: Change?,
+    /** The comparison period is still loading: the change line keeps its place. */
+    val changePending: Boolean = false,
 ) {
     val hasData: Boolean get() = mean != null
 }
@@ -110,6 +130,8 @@ data class BodyBatteryStats(
     val meanHigh: Double?,
     val meanLow: Double?,
     val change: Change?,
+    /** The comparison period is still loading: the change line keeps its place. */
+    val changePending: Boolean = false,
 ) {
     val hasData: Boolean get() = meanHigh != null || meanLow != null
 }
@@ -129,6 +151,8 @@ data class ActivityStats(
     val activeDays: Set<LocalDate>,
     val timeChange: Change?,
     val totals: ActivityTotals = ActivityTotals.of(emptyList()),
+    /** The comparison period is still loading and a change will be shown: it keeps its place. */
+    val changePending: Boolean = false,
 )
 
 data class Vo2MaxStats(
@@ -181,8 +205,11 @@ sealed interface TrendInsight {
     }
 }
 
-/** Which parts of the snapshot failed to load (for the "partial data" note). */
-data class FailedParts(val names: List<TrendPart>) {
+/**
+ * Which of the shown period's parts failed without a cached value (for the "partial data" note),
+ * and the [error] of the first one (the hint card of an empty period names it).
+ */
+data class FailedParts(val names: List<TrendPart>, val error: GarminException? = null) {
     val any: Boolean get() = names.isNotEmpty()
 }
 
@@ -217,7 +244,26 @@ data class TrendsSummary(
      * means a new user: the Welcome card.
      */
     val baselineHasData: Boolean? = null,
+    /**
+     * The inputs still loading ([TrendsParts.pending]): a card whose own parts are among them
+     * shows its skeleton (android/docs/architecture.md section 3 "Per-card loading").
+     */
+    val pending: Set<TrendsInput> = emptySet(),
+    /**
+     * The parts that decide whether the period is empty have settled (its own parts, the baseline
+     * and the comparison period's weigh-ins), so the hint card ([PeriodHint]), the empty frames
+     * and the "partial data" note can be decided without flashing.
+     */
+    val hintReady: Boolean = true,
+    /**
+     * The insights still wait for their parts: their slot shows a skeleton until then, so they
+     * never push the cards below them down ([insights] is empty meanwhile).
+     */
+    val insightsPending: Boolean = false,
 ) {
+    /** True while any of [inputs] is loading: the card that reads them shows its skeleton. */
+    fun loading(vararg inputs: TrendsInput): Boolean = inputs.any { it in pending }
+
     /**
      * Index of the first day after today, or null when the whole period has happened. Days from
      * here on keep their chart label at 45 % and are never counted as missing.
@@ -256,21 +302,25 @@ internal fun DailySummaryV2.bbLowOrNull(): Double? = bodyBattery?.minValue?.toDo
 /** Builds everything the Week/Month screens show. */
 object TrendsAggregator {
 
-    fun summarize(
-        period: TrendsPeriod,
-        current: PeriodSnapshot,
-        previous: PeriodSnapshot?,
-        baselineDays: List<DailySummaryV2>?,
-        today: LocalDate,
-        fitnessAge: FitnessAge? = null,
-    ): TrendsSummary {
+    /**
+     * The summary of the page of [parts], built from whatever has arrived: a pending part counts
+     * as no data and is listed in [TrendsSummary.pending]; insights, the Fitness card and the
+     * Weight card are built only once all their parts have settled (they would flash otherwise).
+     */
+    fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary {
+        val current = parts.current
+        val previous = parts.previous
+        val pending = parts.pending
+        val baselineDays = parts.baseline?.valueOrNull
         val range = current.range
         val days = range.days()
         val elapsed = days.filter { !it.isAfter(today) }
         val isComplete = range.endInclusive.isBefore(today)
+        val previousDaysPending = TrendsInput.PreviousDays in pending
+        val baselinePending = TrendsInput.Baseline in pending
 
-        val cur = current.days.valueOrNull.orEmpty().byDate()
-        val prev = previous?.days?.valueOrNull.orEmpty().byDate()
+        val cur = current.days?.valueOrNull.orEmpty().byDate()
+        val prev = previous.days?.valueOrNull.orEmpty().byDate()
         val prevValues = prev.values.toList()
         val base = baselineDays.orEmpty()
 
@@ -308,11 +358,14 @@ object TrendsAggregator {
             daysAtGoal = stepsPerDay.count { it != null && it >= stepGoal },
             validDays = stepsPerDay.count { it != null },
             zeroDays = days.map { cur[it]?.movement?.steps?.value == 0.0 },
-        )
+        ).pendingOn(previousDaysPending, baselinePending)
 
-        val distance =
-            sumStats(days, cur, prevValues, Polarity.HigherIsBetter) { it.distanceOrNull() }
-        val activeKcal = sumStats(days, cur, prevValues, Polarity.Neutral) { it.activeKcalOrNull() }
+        val distance = sumStats(days, cur, prevValues, Polarity.HigherIsBetter) {
+            it.distanceOrNull()
+        }.pendingOn(previousDaysPending)
+        val activeKcal = sumStats(days, cur, prevValues, Polarity.Neutral) {
+            it.activeKcalOrNull()
+        }.pendingOn(previousDaysPending)
 
         // Intensity minutes: Week = Mon–Sun total; Month = mean per elapsed week.
         val intensityPerDay = TrendMath.perDay(days, cur) { it.intensityOrNull() }
@@ -337,23 +390,30 @@ object TrendsAggregator {
 
             TrendsPeriod.Month -> TrendMath.change(
                 perWeek,
-                perWeekAverage(prevIntensityTotal, previous?.range?.dayCount ?: 0),
+                perWeekAverage(prevIntensityTotal, previous.range.dayCount),
                 10.0,
                 Polarity.HigherIsBetter,
                 percent = true,
             )
         }
-        val intensity =
-            IntensityStats(intensityPerDay, intensityTotal, perWeek, weeklyGoal, intensityChange)
+        val intensity = IntensityStats(
+            intensityPerDay,
+            intensityTotal,
+            perWeek,
+            weeklyGoal,
+            intensityChange,
+            changePending = previousDaysPending &&
+                intensityChangeShown(period, isComplete, intensityTotal, perWeek),
+        )
 
         val restingHr =
             meanSeries(days, cur, prevValues, base, 3.0, Polarity.LowerIsBetter) {
                 it.restingHrOrNull()
-            }
+            }.pendingOn(previousDaysPending, baselinePending)
         val stress =
             meanSeries(days, cur, prevValues, base, 5.0, Polarity.LowerIsBetter) {
                 it.stressOrNull()
-            }
+            }.pendingOn(previousDaysPending, baselinePending)
 
         // Body Battery
         val bbHigh = TrendMath.perDay(days, cur) { it.bbHighOrNull() }
@@ -374,43 +434,49 @@ object TrendsAggregator {
                 10.0,
                 Polarity.HigherIsBetter,
             ),
-        )
+        ).pendingOn(previousDaysPending)
 
         val sleep =
             sleepStats(
                 days,
-                current.sleep.valueOrNull.orEmpty(),
-                previous?.sleep?.valueOrNull.orEmpty(),
-            )
+                current.sleep?.valueOrNull.orEmpty(),
+                previous.sleep?.valueOrNull.orEmpty(),
+            ).pendingOn(TrendsInput.PreviousSleep in pending)
         val hrv =
-            hrvStats(days, current.hrv.valueOrNull.orEmpty(), previous?.hrv?.valueOrNull.orEmpty())
+            hrvStats(days, current.hrv?.valueOrNull.orEmpty(), previous.hrv?.valueOrNull.orEmpty())
+                .pendingOn(TrendsInput.PreviousHrv in pending)
         val activities = activityStats(
-            current.activities.valueOrNull.orEmpty(),
-            previous?.activities?.valueOrNull,
+            current.activities?.valueOrNull.orEmpty(),
+            previous.activities?.valueOrNull,
             isComplete,
-        )
+        ).pendingOn(TrendsInput.PreviousActivities in pending, isComplete)
         val vo2 =
             vo2MaxStats(
                 days,
-                current.maxMetrics.valueOrNull.orEmpty(),
-                previous?.maxMetrics?.valueOrNull.orEmpty(),
+                current.maxMetrics?.valueOrNull.orEmpty(),
+                previous.maxMetrics?.valueOrNull.orEmpty(),
             )
-        val weight =
+        val weight = if (parts.settled(TrendsInput.Weight, TrendsInput.PreviousWeight)) {
             weightStats(
-                current.weighIns.valueOrNull.orEmpty(),
-                previous?.weighIns?.valueOrNull.orEmpty(),
-                current.weighInBefore,
+                current.weight?.valueOrNull?.entries.orEmpty(),
+                previous.weight?.valueOrNull?.entries.orEmpty(),
+                current.weight?.valueOrNull?.previous,
             )
+        } else {
+            null
+        }
 
-        val failed = FailedParts(
-            buildList {
-                if (current.days is Part.Failed) add(TrendPart.Days)
-                if (current.sleep is Part.Failed) add(TrendPart.Sleep)
-                if (current.hrv is Part.Failed) add(TrendPart.Hrv)
-                if (current.activities is Part.Failed) add(TrendPart.Activities)
-                if (current.maxMetrics is Part.Failed) add(TrendPart.Vo2Max)
-                if (current.weighIns is Part.Failed) add(TrendPart.Weight)
-            },
+        val failed = failedParts(parts)
+        val insightsReady = parts.settled(
+            TrendsInput.Days,
+            TrendsInput.Sleep,
+            TrendsInput.MaxMetrics,
+            TrendsInput.PreviousMaxMetrics,
+        )
+        val fitnessReady = parts.settled(
+            TrendsInput.MaxMetrics,
+            TrendsInput.PreviousMaxMetrics,
+            TrendsInput.FitnessAge,
         )
 
         return TrendsSummary(
@@ -431,10 +497,21 @@ object TrendsAggregator {
             activities = activities,
             vo2max = vo2,
             weight = weight,
-            insights = insights(period, range, today, intensity, sleep, vo2),
+            insightsPending = !insightsReady,
+            insights = if (insightsReady) {
+                insights(period, range, today, intensity, sleep, vo2)
+            } else {
+                emptyList()
+            },
             failed = failed,
-            fitness = fitnessCard(range, today, current, previous, vo2, fitnessAge),
+            fitness = if (fitnessReady) {
+                fitnessCard(range, today, parts, vo2, parts.fitnessAge?.valueOrNull)
+            } else {
+                null
+            },
             baselineHasData = baselineDays?.any { it.hasWellnessData },
+            pending = pending,
+            hintReady = HINT_INPUTS.none { it in pending },
         )
     }
 
@@ -446,18 +523,82 @@ object TrendsAggregator {
     fun fitnessCard(
         range: DateRange,
         today: LocalDate,
-        current: PeriodSnapshot,
-        previous: PeriodSnapshot?,
+        parts: TrendsParts,
         vo2: Vo2MaxStats?,
         fitnessAge: FitnessAge?,
     ): FitnessCardModel? {
         val end = if (range.endInclusive.isAfter(today)) today else range.endInclusive
         val estimates = FitnessMath.vo2Estimates(
-            previous?.maxMetrics?.valueOrNull.orEmpty() + current.maxMetrics.valueOrNull.orEmpty(),
+            parts.previous.maxMetrics?.valueOrNull.orEmpty() +
+                parts.current.maxMetrics?.valueOrNull.orEmpty(),
         )
         val card = FitnessMath.card(estimates, fitnessAge, end) ?: return null
         val tile = card.vo2?.let { if (it.stale) it else it.copy(change = vo2?.change) }
         return card.copy(vo2 = tile)
+    }
+
+    /**
+     * The inputs that decide whether the period is empty ([TrendsSummary.isEmpty]) and whether its
+     * user is new: the period's own parts, the baseline and the comparison period's weigh-ins (the
+     * Weight card waits for them).
+     */
+    private val HINT_INPUTS = TrendsInput.own + TrendsInput.Baseline + TrendsInput.PreviousWeight
+
+    /**
+     * Whether an intensity change is shown: a running week has none (it is not comparable with a
+     * full one), and a period without intensity minutes has nothing to compare.
+     */
+    private fun intensityChangeShown(
+        period: TrendsPeriod,
+        isComplete: Boolean,
+        total: Double?,
+        perWeek: Double?,
+    ): Boolean = when (period) {
+        TrendsPeriod.Week -> isComplete && total != null
+        TrendsPeriod.Month -> perWeek != null
+    }
+
+    /*
+     * The stats waiting for the comparison period or the baseline: only a known value has a change
+     * or a "usual" line to wait for (a card without readings shows "—" and no change line).
+     */
+
+    private fun SumStats.pendingOn(previous: Boolean) =
+        copy(changePending = previous && dailyAverage != null)
+
+    private fun StepsStats.pendingOn(previous: Boolean, baseline: Boolean) = copy(
+        changePending = previous && dailyAverage != null,
+        baselinePending = baseline && dailyAverage != null,
+    )
+
+    private fun BodyBatteryStats.pendingOn(previous: Boolean) =
+        copy(changePending = previous && meanHigh != null)
+
+    private fun SleepStats.pendingOn(previous: Boolean) = copy(changePending = previous && hasData)
+
+    private fun HrvStats.pendingOn(previous: Boolean) = copy(changePending = previous && hasData)
+
+    /** Only a closed period ([isComplete]) with activities shows an activity-time change. */
+    private fun ActivityStats.pendingOn(previous: Boolean, isComplete: Boolean) =
+        copy(changePending = previous && isComplete && count > 0)
+
+    private fun MeanSeries.pendingOn(previous: Boolean, baseline: Boolean) =
+        copy(changePending = previous && hasData, baselinePending = baseline && hasData)
+
+    /** The shown period's parts that failed, for the "partial data" note and the hint card. */
+    private fun failedParts(parts: TrendsParts): FailedParts {
+        val current = parts.current
+        return FailedParts(
+            buildList {
+                if (current.days is Part.Failed) add(TrendPart.Days)
+                if (current.sleep is Part.Failed) add(TrendPart.Sleep)
+                if (current.hrv is Part.Failed) add(TrendPart.Hrv)
+                if (current.activities is Part.Failed) add(TrendPart.Activities)
+                if (current.maxMetrics is Part.Failed) add(TrendPart.Vo2Max)
+                if (current.weight is Part.Failed) add(TrendPart.Weight)
+            },
+            error = TrendsInput.own.firstNotNullOfOrNull { parts.part(it)?.errorOrNull },
+        )
     }
 
     /** Total divided by the number of (elapsed) weeks; null without data or days. */

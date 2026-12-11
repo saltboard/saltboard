@@ -126,7 +126,8 @@ class TrendsViewModelPrefetchTest {
         val repo = FakeGarminRepository()
         val vm = viewModel(repo)
         advanceUntilIdle()
-        vm.showContaining(lastWeek.start)
+        // A week with nothing cached (last week's parts are this week's comparison: cached).
+        vm.showContaining(today.minusWeeks(3))
         assertTrue(vm.state.value.content.isLoading)
         advanceUntilIdle()
         val states = record(vm)

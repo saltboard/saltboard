@@ -23,9 +23,9 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.PeriodSnapshot
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,14 +71,49 @@ class TrendsAggregationTest {
         activities: List<ActivityListItem> = emptyList(),
         maxMet: List<MaxMetDay> = emptyList(),
         weights: List<WeightEntry> = emptyList(),
-    ) = PeriodSnapshot(
+        before: WeightEntry? = null,
+    ) = PeriodParts(
         range = range,
         days = Part.Loaded(days),
         sleep = Part.Loaded(sleep),
         hrv = Part.Loaded(hrv),
         activities = Part.Loaded(activities),
         maxMetrics = Part.Loaded(maxMet),
-        weighIns = Part.Loaded(weights),
+        weight = Part.Loaded(WeightHistory(weights, before)),
+    )
+
+    private val unavailable = Part.Failed(GarminException.Network(java.io.IOException("none")))
+
+    /** A period whose parts all failed: nothing to compare with. */
+    private fun unavailable(range: DateRange) = PeriodParts(
+        range,
+        unavailable,
+        unavailable,
+        unavailable,
+        unavailable,
+        unavailable,
+        unavailable,
+    )
+
+    /**
+     * The summary of a page whose parts have all arrived; a null [previous] or [baselineDays] did
+     * not load.
+     */
+    private fun summarize(
+        period: TrendsPeriod,
+        current: PeriodParts,
+        previous: PeriodParts?,
+        baselineDays: List<DailySummaryV2>?,
+        today: LocalDate,
+    ) = TrendsAggregator.summarize(
+        period,
+        TrendsParts(
+            current = current,
+            previous = previous ?: unavailable(period.previous(current.range)),
+            baseline = baselineDays?.let { Part.Loaded(it) } ?: unavailable,
+            fitnessAge = Part.Loaded(null),
+        ),
+        today,
     )
 
     private val week = DateRange.isoWeek(d("2026-11-23")) // Mon 23 .. Sun 29 Nov
@@ -176,7 +211,7 @@ class TrendsAggregationTest {
                     day("2026-11-17", steps = 5_000.0),
                 ),
             )
-        val s = TrendsAggregator.summarize(TrendsPeriod.Week, current, previous, null, afterWeek)
+        val s = summarize(TrendsPeriod.Week, current, previous, null, afterWeek)
 
         assertEquals(7, s.days.size)
         assertEquals(10_000.0, s.steps.dailyAverage!!, eps)
@@ -201,7 +236,7 @@ class TrendsAggregationTest {
                 days = listOf(day("2026-11-16", rhr = 55), day("2026-11-17", rhr = 57)),
             )
         val baseline = (1..20).map { day(week.start.minusDays(it.toLong()).toString(), rhr = 56) }
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             current,
             previous,
@@ -225,20 +260,20 @@ class TrendsAggregationTest {
                 day("2026-11-25", moderate = 40, vigorous = 0),
             ),
         )
-        val s = TrendsAggregator.summarize(TrendsPeriod.Week, current, null, null, afterWeek)
+        val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek)
         assertEquals(110.0, s.intensity.total!!, eps)
         assertEquals(150, s.intensity.weeklyGoal)
         assertTrue(s.insights.none { it is TrendInsight.IntensityGoalReached })
 
         val more = snapshot(week, days = listOf(day("2026-11-23", moderate = 100, vigorous = 30)))
-        val s2 = TrendsAggregator.summarize(TrendsPeriod.Week, more, null, null, afterWeek)
+        val s2 = summarize(TrendsPeriod.Week, more, null, null, afterWeek)
         assertTrue(s2.insights.any { it is TrendInsight.IntensityGoalReached })
     }
 
     @Test
     fun intensityToGoOnlyFromThursdayOfTheCurrentWeek() {
         val current = snapshot(week, days = listOf(day("2026-11-23", moderate = 20)))
-        val thursday = TrendsAggregator.summarize(
+        val thursday = summarize(
             TrendsPeriod.Week,
             current,
             null,
@@ -249,7 +284,7 @@ class TrendsAggregationTest {
         assertEquals(130, toGo.minutesToGo)
         assertFalse(thursday.isComplete)
 
-        val tuesday = TrendsAggregator.summarize(
+        val tuesday = summarize(
             TrendsPeriod.Week,
             current,
             null,
@@ -263,7 +298,7 @@ class TrendsAggregationTest {
     fun runningWeekDoesNotCompareIntensityTotal() {
         val current = snapshot(week, days = listOf(day("2026-11-23", moderate = 20)))
         val previous = snapshot(prevWeek, days = listOf(day("2026-11-16", moderate = 200)))
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             current,
             previous,
@@ -291,7 +326,7 @@ class TrendsAggregationTest {
             night("2026-11-26", 8.0, 85),
             DailySleep(calendarDate = "2026-11-27", sleepTimeSeconds = 0), // no data
         )
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             snapshot(week, sleep = nights),
             null,
@@ -324,7 +359,7 @@ class TrendsAggregationTest {
                 baseline = HrvBaseline(balancedLow = 41, balancedUpper = 57),
             ),
         )
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             snapshot(week, hrv = hrv),
             null,
@@ -345,7 +380,7 @@ class TrendsAggregationTest {
                 day("2026-11-23", bbHigh = 80, bbLow = 10),
                 day("2026-11-24", bbHigh = 90, bbLow = 20),
             )
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             snapshot(week, days = days),
             null,
@@ -370,7 +405,7 @@ class TrendsAggregationTest {
             act(3, "running", 2400.0, "2026-11-25 06:00:00"),
         )
         val prev = listOf(act(4, "running", 1500.0, "2026-11-17 06:00:00"))
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             snapshot(week, activities = acts),
             snapshot(prevWeek, activities = prev),
@@ -394,7 +429,7 @@ class TrendsAggregationTest {
     fun vo2MaxLatestAndChangeVsPreviousPeriod() {
         fun vo2(date: String, v: Double) =
             MaxMetDay(generic = MaxMetValue(calendarDate = date, vo2MaxPreciseValue = v))
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Week,
             snapshot(week, maxMet = listOf(vo2("2026-11-24", 42.3))),
             snapshot(prevWeek, maxMet = listOf(vo2("2026-11-17", 41.0))),
@@ -462,9 +497,9 @@ class TrendsAggregationTest {
     fun weekUsesTheWeighInBeforeThePeriod() {
         val weighIn = WeightEntry(calendarDate = "2026-11-25", date = 2L, weight = 79_000.0)
         val before = WeightEntry(calendarDate = "2026-10-02", date = 1L, weight = 80_000.0)
-        val current = snapshot(week, weights = listOf(weighIn)).copy(weighInBefore = before)
+        val current = snapshot(week, weights = listOf(weighIn), before = before)
         val previous = snapshot(prevWeek)
-        val summary = TrendsAggregator.summarize(
+        val summary = summarize(
             TrendsPeriod.Week,
             current,
             previous,
@@ -478,18 +513,12 @@ class TrendsAggregationTest {
 
     @Test
     fun emptyPeriodAndFailedParts() {
-        val failed = PeriodSnapshot(
-            range = week,
-            days = Part.Failed(GarminException.Network(java.io.IOException("offline"))),
-            sleep = Part.Loaded(emptyList()),
-            hrv = Part.Loaded(emptyList()),
-            activities = Part.Loaded(emptyList()),
-            maxMetrics = Part.Loaded(emptyList()),
-            weighIns = Part.Loaded(emptyList()),
-        )
-        val s = TrendsAggregator.summarize(TrendsPeriod.Week, failed, null, null, afterWeek)
+        val offline = GarminException.Network(java.io.IOException("offline"))
+        val failed = snapshot(week).copy(days = Part.Failed(offline))
+        val s = summarize(TrendsPeriod.Week, failed, null, null, afterWeek)
         assertTrue(s.isEmpty)
         assertEquals(listOf(TrendPart.Days), s.failed.names)
+        assertEquals(offline, s.failed.error)
         assertNotNull(s.steps)
     }
 
@@ -499,7 +528,7 @@ class TrendsAggregationTest {
     fun monthIntensityIsMeanPerWeekAndInsightsAtMostTwo() {
         val month = DateRange.month(d("2026-11-01")) // 30 days
         val days = month.days().map { day(it.toString(), steps = 9_000.0, moderate = 30) } // 900 min total
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Month,
             snapshot(month, days = days),
             null,
@@ -518,7 +547,7 @@ class TrendsAggregationTest {
         val month = DateRange.month(d("2026-12-01"))
         val days = listOf(day("2026-12-01", moderate = 70), day("2026-12-02", moderate = 80))
         val today = d("2026-12-07") // 7 elapsed days = 1 week
-        val s = TrendsAggregator.summarize(
+        val s = summarize(
             TrendsPeriod.Month,
             snapshot(month, days = days),
             null,
@@ -551,7 +580,7 @@ class TrendsAggregationTest {
                 day("2026-11-25"),
             ),
         )
-        val s = TrendsAggregator.summarize(TrendsPeriod.Week, current, null, null, afterWeek)
+        val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek)
         assertEquals(listOf(true, false, false, false, false, false, false), s.steps.zeroDays)
         // Left out of the average and the "days with data".
         assertNull(s.steps.perDay[0])
@@ -562,7 +591,7 @@ class TrendsAggregationTest {
     @Test
     fun futureDaysStartAfterToday() {
         val current = snapshot(week)
-        val wednesday = TrendsAggregator.summarize(
+        val wednesday = summarize(
             TrendsPeriod.Week,
             current,
             null,
@@ -570,7 +599,7 @@ class TrendsAggregationTest {
             d("2026-11-25"),
         )
         assertEquals(3, wednesday.futureFrom)
-        val sunday = TrendsAggregator.summarize(
+        val sunday = summarize(
             TrendsPeriod.Week,
             current,
             null,
@@ -583,7 +612,7 @@ class TrendsAggregationTest {
     @Test
     fun theBaselineTellsWhetherTheWatchSentAnythingBefore() {
         val current = snapshot(week)
-        val none = TrendsAggregator.summarize(
+        val none = summarize(
             TrendsPeriod.Week,
             current,
             null,
@@ -598,18 +627,18 @@ class TrendsAggregationTest {
         )
         assertEquals(
             false,
-            TrendsAggregator.summarize(TrendsPeriod.Week, current, null, listOf(flagOff), afterWeek)
+            summarize(TrendsPeriod.Week, current, null, listOf(flagOff), afterWeek)
                 .baselineHasData,
         )
         val worn = day("2026-11-20", steps = 4_000.0)
         assertEquals(
             true,
-            TrendsAggregator.summarize(TrendsPeriod.Week, current, null, listOf(worn), afterWeek)
+            summarize(TrendsPeriod.Week, current, null, listOf(worn), afterWeek)
                 .baselineHasData,
         )
         // Not loaded: unknown, never a new user.
         assertNull(
-            TrendsAggregator.summarize(
+            summarize(
                 TrendsPeriod.Week,
                 current,
                 null,

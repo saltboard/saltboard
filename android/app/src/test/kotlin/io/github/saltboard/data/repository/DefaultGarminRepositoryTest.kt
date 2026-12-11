@@ -665,7 +665,7 @@ class DefaultGarminRepositoryTest {
     }
 
     @Test
-    fun aPeriodSnapshotReportsALoginErrorOfAnyPart() = runBlocking {
+    fun aPeriodPartWithALostLoginKeepsTheOtherParts() = runBlocking {
         val repo = repository { request ->
             if (request.url.encodedPath.startsWith(
                     "/sleep-service/",
@@ -677,10 +677,13 @@ class DefaultGarminRepositoryTest {
             }
         }
         val week = DateRange(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"))
-        val period = repo.period(week)
-        assertTrue(period.loginError is GarminException.Unauthorized)
-        assertEquals(emptyList<Any>(), period.days.valueOrNull)
-        assertEquals(1, period.errors.size)
+        // Each part of a week is its own request (PeriodCalls), loaded on its own.
+        val parts = PeriodCalls.own.associateWith { call ->
+            loadPart { call.load(repo, week, today) }
+        }
+        assertTrue(parts.getValue(PeriodCalls.sleep).errorOrNull is GarminException.Unauthorized)
+        assertEquals(emptyList<Any>(), parts.getValue(PeriodCalls.days).valueOrNull)
+        assertEquals(1, parts.values.count { it is Part.Failed })
     }
 
     // ------------------------------------------------------------------ freshness

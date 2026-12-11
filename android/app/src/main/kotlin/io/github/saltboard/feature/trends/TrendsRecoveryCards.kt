@@ -38,7 +38,11 @@ internal fun RestingHrCard(summary: TrendsSummary) {
                 summary.coverage(rhr.perDay),
             ),
         )
-        ChangeLine(rhr.change, summary.period.previousReference()) { signedInt(it, " $bpm") }
+        ChangeLine(
+            rhr.change,
+            summary.period.previousReference(),
+            pending = rhr.changePending,
+        ) { signedInt(it, " $bpm") }
         TrendLineChart(
             values = rhr.perDay,
             xLabels = xLabels(summary.period, summary.days),
@@ -57,6 +61,7 @@ internal fun RestingHrCard(summary: TrendsSummary) {
                 "${Format.integer(it)} $bpm"
             },
             rhr.changeVsBaseline,
+            pending = rhr.baselinePending,
         ) { signedInt(it, " $bpm") }
     }
 }
@@ -97,7 +102,11 @@ internal fun HrvCard(summary: TrendsSummary) {
             ),
             "${Format.integer(mean)} $ms",
         )
-        ChangeLine(hrv.change, summary.period.previousReference()) { signedInt(it, " $ms") }
+        ChangeLine(
+            hrv.change,
+            summary.period.previousReference(),
+            pending = hrv.changePending,
+        ) { signedInt(it, " $ms") }
         TrendLineChart(
             values = hrv.perNight,
             xLabels = xLabels(summary.period, summary.days),
@@ -153,7 +162,7 @@ internal fun BodyBatteryCard(summary: TrendsSummary) {
                 label = stringResource(R.string.trends_bb_avg_low),
             )
         }
-        ChangeLine(bb.change, summary.period.previousReference())
+        ChangeLine(bb.change, summary.period.previousReference(), pending = bb.changePending)
         TrendRangeBarChart(
             low = bb.lowPerDay,
             high = bb.highPerDay,
@@ -200,7 +209,11 @@ internal fun StressCard(summary: TrendsSummary) {
                 summary.coverage(stress.perDay),
             ),
         )
-        ChangeLine(stress.change, summary.period.previousReference())
+        ChangeLine(
+            stress.change,
+            summary.period.previousReference(),
+            pending = stress.changePending,
+        )
         TrendBarChart(
             values = stress.perDay,
             xLabels = xLabels(summary.period, summary.days),
@@ -216,7 +229,11 @@ internal fun StressCard(summary: TrendsSummary) {
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
-        UsualLine(stress.baseline?.let { Format.integer(it) }, stress.changeVsBaseline)
+        UsualLine(
+            stress.baseline?.let { Format.integer(it) },
+            stress.changeVsBaseline,
+            pending = stress.baselinePending,
+        )
     }
 }
 

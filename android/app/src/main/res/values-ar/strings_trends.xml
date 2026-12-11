@@ -183,4 +183,19 @@
     <string name="trends_chart_a11y_head_total">&#x200F;%1$s %2$s، %3$s، المجموع %4$s.</string>
     <string name="trends_chart_a11y_stats">المتوسط %1$s، الأعلى %2$s في %3$s، الأدنى %4$s في %5$s.</string>
     <string name="trends_chart_desc_empty">&#x200F;%1$s: لا توجد بيانات لهذه الفترة.</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">جارٍ تحميل هذا الأسبوع</string>
+    <string name="trends_loading_month">جارٍ تحميل هذا الشهر</string>
+    <string name="trends_loading_a_week">جارٍ تحميل الأسبوع</string>
+    <string name="trends_loading_a_month">جارٍ تحميل الشهر</string>
+    <string name="trends_loading_insights">جارٍ تحميل الملاحظات</string>
+    <string name="trends_loading_totals">جارٍ تحميل المجاميع</string>
+    <string name="trends_loading_calendar">جارٍ تحميل التقويم</string>
+    <string name="trends_loading_steps">جارٍ تحميل الخطوات</string>
+    <string name="trends_loading_sleep">جارٍ تحميل النوم</string>
+    <string name="trends_loading_resting_hr">جارٍ تحميل نبض الراحة</string>
+    <string name="trends_loading_hrv">جارٍ تحميل HRV</string>
+    <string name="trends_loading_body_battery">جارٍ تحميل Body Battery</string>
+    <string name="trends_loading_stress">جارٍ تحميل التوتر</string>
 </resources>

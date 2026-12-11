@@ -136,6 +136,7 @@ import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.SkeletonText
+import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
@@ -862,7 +863,7 @@ internal fun ChartPlaceholder(label: String, title: String, note: String?) {
     ChartCardFrame(
         title = { SkeletonText(title, typography.titleMedium) },
         note = note?.let { { SkeletonText(it, typography.labelMedium) } },
-        modifier = Modifier.clearAndSetSemantics { contentDescription = label },
+        modifier = Modifier.loadingCard(label),
     ) {
         ChartSkeleton()
     }

@@ -47,8 +47,9 @@ suspend fun <T> runCacheOnly(block: suspend () -> T): T? {
 }
 
 /**
- * The ranges the screens load besides `day()` and `period()`, defined once, so the screens and prefetch
- * (`RepositoryPrefetchTarget`) ask for the same cache keys (architecture.md section 10.1).
+ * The ranges behind [DayCalls] and [PeriodCalls] beyond the shown day or period, defined once, so
+ * the screens and prefetch (`RepositoryPrefetchTarget`) ask for the same cache keys
+ * (architecture.md section 10.1).
  */
 object ScreenRequests {
     /** Days before the shown day in Today's context (its 28-day baselines). */

@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.UiState
-import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PeriodKind
 import io.github.saltboard.data.prefetch.PrefetchFocus
@@ -16,10 +14,6 @@ import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.PeriodSnapshot
-import io.github.saltboard.data.repository.ScreenRequests
-import io.github.saltboard.data.repository.loadPart
 import java.io.IOException
 import java.time.LocalDate
 import java.time.YearMonth
@@ -28,7 +22,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -124,20 +123,12 @@ data class TrendsUiState(
     )
 }
 
-/** Everything one Week/Month page is built from, with the age of the visible period's live data. */
-private class PeriodData(
-    val current: PeriodSnapshot,
-    val previous: PeriodSnapshot,
-    val baseline: Part<List<DailySummaryV2>>,
-    /** Null when not read (a peek reads it on its own: the page does without it). */
-    val fitnessAge: Part<FitnessAge?>?,
-    val updatedAtMillis: Long?,
-)
-
 /**
- * Week and Month share this ViewModel (one instance per tab). Loads the period, the previous period
- * (for "change vs last week/month") and the 28 days before the period (baseline, health.md), then
- * aggregates them with [TrendsAggregator] (pure, unit-tested).
+ * Week and Month share this ViewModel (one instance per tab). Loads each part of the period, the
+ * previous period (for "change vs last week/month"), the 28 days before the period (baseline,
+ * health.md) and the fitness age on its own and rebuilds the summary with [TrendsAggregator]
+ * (pure, unit-tested) as each part arrives (android/docs/architecture.md section 3 "Per-card
+ * loading").
  */
 class TrendsViewModel(
     private val period: TrendsPeriod,
@@ -168,10 +159,16 @@ class TrendsViewModel(
     private var visible = true
 
     /**
-     * Last built summaries (and their fetch time), so swiping to a period shows it at once: periods shown
-     * before and the neighbours of the shown one read from the cache.
+     * The parts of each period in memory: the one copy that loads and cache peeks merge into (on
+     * the main dispatcher), so neither overwrites the other's newer part.
      */
-    private val recent = LinkedHashMap<DateRange, Pair<TrendsSummary, Long?>>()
+    private val parts = HashMap<DateRange, TrendsParts>()
+
+    /**
+     * Summaries built from [parts], newest last, so swiping to a period shows it at once: periods
+     * shown before and the neighbours of the shown one read from the cache.
+     */
+    private val recent = LinkedHashMap<DateRange, TrendsSummary>()
 
     init {
         load(refresh = false)
@@ -193,9 +190,10 @@ class TrendsViewModel(
     fun refresh() = load(refresh = true)
 
     /**
-     * Smart auto-refresh: called when the screen becomes visible (foreground, screen on, tab switch). Refetches
-     * the current period only when its live days are stale; closed weeks/months are final and never refetched.
-     * When the week/month changed while the app was away, a screen that showed the current period moves on.
+     * Smart auto-refresh: called when the screen becomes visible (foreground, screen on, tab
+     * switch). Refetches the shown period only when it needs it ([needsRefresh]); a closed week
+     * or month is final, so only a card of it that failed is asked for again. When the week/month
+     * changed while the app was away, a screen that showed the current period moves on.
      */
     fun refreshIfStale() {
         val current = _state.value
@@ -205,20 +203,21 @@ class TrendsViewModel(
             return
         }
         if (loadJob?.isActive == true) return
-        val lastDate = if (current.range.endInclusive.isAfter(
-                today,
-            )
-        ) {
-            today
-        } else {
-            current.range.endInclusive
-        }
         val stale = when {
             current.content.data == null -> current.content.error != null
-            else -> repository.isStale(current.updatedAtMillis, lastDate)
+            else -> needsRefresh(current.range, current.updatedAtMillis)
         }
         if (stale) load(refresh = false)
     }
+
+    /**
+     * Whether [range] should be fetched again: its live days are stale, or one of its cards failed
+     * with nothing cached (it is retried quietly; offline or in a 429 cool-down the request fails
+     * at once).
+     */
+    private fun needsRefresh(range: DateRange, updatedAtMillis: Long?): Boolean =
+        isStale(range, updatedAtMillis) || parts[range]?.failed?.isNotEmpty() == true
+
     fun previous() {
         if (_state.value.canGoBack) showContaining(period.shift(_state.value.range.start, -1))
     }
@@ -244,8 +243,8 @@ class TrendsViewModel(
             it.copy(
                 range = range,
                 today = today,
-                content = UiState(data = cached?.first, isLoading = cached == null),
-                updatedAtMillis = cached?.second,
+                content = UiState(data = cached, isLoading = cached == null),
+                updatedAtMillis = parts[range]?.updatedAtMillis,
             )
         }
         publishNeighbours()
@@ -260,63 +259,143 @@ class TrendsViewModel(
 
     private fun load(refresh: Boolean, debounce: Boolean = false) {
         loadJob?.cancel()
+        neighboursJob?.cancel()
         val range = _state.value.range
         _state.update {
-            // A shown summary is refreshed behind the wavy bar only when it is stale; a fresh one (a cached
-            // neighbour, a closed period) is just re-read from the cache without any indicator.
-            val stale = it.content.data != null && isStale(range, it.updatedAtMillis)
+            // A shown summary is refreshed behind the wavy bar only when it needs it; a fresh one
+            // (a cached neighbour, a closed period) is re-read from the cache without an indicator.
+            val stale = it.content.data != null && needsRefresh(range, it.updatedAtMillis)
             it.copy(
                 today = clock(),
                 content = it.content.copy(isRefreshing = refresh || stale, error = null),
             )
         }
         loadJob = viewModelScope.launch {
-            // Nothing in memory: show what the cache has (prefetched) at once, before the debounce.
-            if (!refresh && _state.value.content.data == null) {
-                peek(range)?.let { (summary, updatedAt) -> showPeeked(range, summary, updatedAt) }
-            }
+            // Show every card the cache has at once, before the debounce (also for a period that is
+            // only partly in memory).
+            if (!refresh && !complete(range)) peekInto(range)
+            val shownBefore = _state.value.content.data != null
             // Swiping or tapping through several periods quickly costs no requests.
             if (debounce) delay(settleMillis)
-            val data = fetch(range, refresh)
-            val current = data.current
-            val loginError =
-                current.loginError ?: data.previous.loginError
-                    ?: (data.baseline as? Part.Failed)?.error?.takeIf { it.requiresLogin }
-            if (loginError != null) {
-                // The executor already told SessionManager, which signs out and shows Login.
-                return@launch
+            val failures = loadParts(range, refresh)
+            val loaded = partsOf(range)
+            // A pull reports what failed; an automatic refresh keeps the cached values quietly
+            // (the header shows how old they are), and a first load reports the cards that failed
+            // without a cached value.
+            val error = when {
+                refresh -> failures.firstOrNull() ?: unreachableError()
+                shownBefore -> null
+                else -> TrendsInput.own.firstNotNullOfOrNull { loaded.part(it)?.errorOrNull }
             }
-            if (!refresh && _state.value.content.data != null && current.errors.isNotEmpty()) {
-                // A failed automatic refresh keeps the numbers on screen (stale-while-revalidate).
-                _state.update {
-                    if (it.range != range) {
-                        it
-                    } else {
-                        it.copy(content = it.content.copy(isRefreshing = false))
-                    }
-                }
-                // The shown numbers stay: prefetch around them anyway (it checks the network itself).
-                if (_state.value.range == range) reportFocus(prefetchFocus(range))
-                return@launch
-            }
-            val summary = summarize(data)
-            remember(range, summary, data.updatedAtMillis)
             _state.update {
                 if (it.range != range) {
                     it
                 } else {
-                    val error =
-                        current.errors.firstOrNull() ?: if (refresh) unreachableError() else null
                     it.copy(
-                        content = UiState(data = summary, error = error),
-                        updatedAtMillis = data.updatedAtMillis,
+                        content = it.content.copy(isRefreshing = false, error = error),
+                        updatedAtMillis = loaded.updatedAtMillis,
                     )
                 }
             }
-            checkNewUser(range, summary, refresh)
+            recent[range]?.let { checkNewUser(range, it, refresh) }
             preloadNeighbours(range)
             reportFocus(prefetchFocus(range))
         }
+    }
+
+    /**
+     * Loads every part of [range] on its own (architecture.md section 3 "Per-card loading"): each
+     * arrival is merged into [parts] at once (a failure keeps a cached value) and the summary is
+     * rebuilt off the main thread, conflated, so a slow or failing request holds only its own
+     * card. Returns the errors of the period's own parts. A lost login cancels the load: the
+     * session shows Login.
+     */
+    private suspend fun loadParts(range: DateRange, refresh: Boolean): List<GarminException> {
+        val load = currentCoroutineContext().job
+        val today = clock()
+        // Only the latest parts are built: arrivals during a build collapse into the next one.
+        val arrivals = Channel<Unit>(Channel.CONFLATED)
+        val failures = mutableListOf<GarminException>()
+        coroutineScope {
+            val builder = launch { arrivals.consumeEach { rebuild(range) } }
+            coroutineScope {
+                for (request in TrendsRequests.all) {
+                    launch {
+                        val arrival = request.arrive(repository, partsOf(range), today, refresh)
+                        val error = arrival.error
+                        // The executor already told SessionManager: it signs out, Login shows.
+                        if (error?.requiresLogin == true) {
+                            load.cancel()
+                            return@launch
+                        }
+                        // Every arrival resumes on the ViewModel's main dispatcher, one at a time.
+                        if (error != null && arrival.key in TrendsInput.own) failures += error
+                        parts[range] = arrival.into(partsOf(range))
+                        arrivals.send(Unit)
+                    }
+                }
+            }
+            arrivals.close()
+            builder.join()
+        }
+        return failures.toList()
+    }
+
+    /** The parts of [range] in memory; none yet when it was never read. */
+    private fun partsOf(range: DateRange): TrendsParts =
+        parts[range] ?: TrendsParts.of(period, range)
+
+    /** True when every part of [range] is in memory: nothing more to read from the cache. */
+    private fun complete(range: DateRange): Boolean = parts[range]?.allSettled == true
+
+    /**
+     * Builds the summary of [range]'s parts off the main thread and shows it, unless newer parts
+     * arrived meanwhile (whoever merged them builds again). [fromCache]: the parts were read from
+     * the cache, so a period shown for the first time refreshes behind the wavy bar only if stale.
+     */
+    private suspend fun rebuild(range: DateRange, fromCache: Boolean = false) {
+        val built = partsOf(range)
+        if (!built.anyArrived) return
+        val summary = withContext(compute) { TrendsAggregator.summarize(period, built, clock()) }
+        if (parts[range] !== built) return
+        remember(range, summary)
+        val updatedAt = built.updatedAtMillis
+        _state.update {
+            if (it.range != range) {
+                it
+            } else {
+                val stale = it.content.data == null && fromCache && isStale(range, updatedAt)
+                it.copy(
+                    content = it.content.copy(
+                        data = summary,
+                        isLoading = false,
+                        isRefreshing = it.content.isRefreshing || stale,
+                    ),
+                    updatedAtMillis = updatedAt,
+                )
+            }
+        }
+    }
+
+    /**
+     * Fills the parts of [range] that are not in memory from the cache (prefetched or seen before),
+     * each read on its own, so a part missing from the cache leaves only its own card loading
+     * (architecture.md section 10.2 rule 9), and shows them. A part already in memory is never
+     * replaced. Never goes to Garmin.
+     */
+    private suspend fun peekInto(range: DateRange) {
+        val empty = TrendsParts.of(period, range)
+        val today = clock()
+        val cached = coroutineScope {
+            TrendsRequests.all.map { async { it.peek(repository, empty, today) } }
+                .awaitAll()
+                .fold(empty) { found, arrival -> arrival?.into(found) ?: found }
+        }
+        val current = partsOf(range)
+        val filled = current.filledFrom(cached)
+        if (filled == current) return
+        parts[range] = filled
+        rebuild(range, fromCache = true)
     }
 
     /**
@@ -336,73 +415,6 @@ class TrendsViewModel(
         _state.update { if (found == null) it else it.copy(anyActivityEver = found) }
     }
 
-    /**
-     * The period, its comparison period (for "change vs last week/month"), the 28-day baseline and the
-     * fitness age at the period's end, in parallel. Past periods are cached for good, so only the visible
-     * period and its fitness age are refetched on pull-to-refresh; only the visible period's live days count
-     * for "Updated 3 min ago".
-     */
-    private suspend fun fetch(
-        range: DateRange,
-        refresh: Boolean,
-        withFitnessAge: Boolean = true,
-    ): PeriodData = coroutineScope {
-        val currentJob = async { repository.withDataAge { repository.period(range, refresh) } }
-        val previousJob = async { repository.period(period.previous(range), refresh = false) }
-        val baselineRange = ScreenRequests.periodBaseline(range)
-        val fitnessDate = ScreenRequests.periodFitnessDate(range, clock())
-        val baselineJob = async {
-            loadPart { repository.dailySummaries(baselineRange, refresh = false) }
-        }
-        val fitnessJob = async {
-            if (withFitnessAge) loadPart { repository.fitnessAge(fitnessDate, refresh) } else null
-        }
-        val current = currentJob.await()
-        PeriodData(
-            current = current.value,
-            previous = previousJob.await(),
-            baseline = baselineJob.await(),
-            fitnessAge = fitnessJob.await(),
-            updatedAtMillis = current.updatedAtMillis,
-        )
-    }
-
-    private suspend fun summarize(data: PeriodData): TrendsSummary = withContext(compute) {
-        TrendsAggregator.summarize(
-            period,
-            data.current,
-            data.previous,
-            data.baseline.valueOrNull,
-            clock(),
-            data.fitnessAge?.valueOrNull,
-        )
-    }
-
-    /**
-     * The summary of [range] built from the cache alone (prefetched or seen before), with its fetch time;
-     * null when anything but the fitness age is not cached. Never goes to Garmin. The fitness age is read on
-     * its own: one not cached yet (e.g. today's, not loaded before) must not keep the period from being
-     * drawn; the load fills it in when the period is shown.
-     */
-    private suspend fun peek(range: DateRange): Pair<TrendsSummary, Long?>? {
-        val data =
-            repository.cachedOnly { fetch(range, refresh = false, withFitnessAge = false) }
-                ?: return null
-        val failed = data.current.errors.isNotEmpty() || data.previous.errors.isNotEmpty() ||
-            data.baseline is Part.Failed
-        if (failed) return null
-        val fitnessDate = ScreenRequests.periodFitnessDate(range, clock())
-        val fitnessAge = repository.cachedOnly { repository.fitnessAge(fitnessDate) }
-        val withFitness = PeriodData(
-            data.current,
-            data.previous,
-            data.baseline,
-            Part.Loaded(fitnessAge),
-            data.updatedAtMillis,
-        )
-        return summarize(withFitness) to data.updatedAtMillis
-    }
-
     /** True when data of [range] fetched at [updatedAt] should be refetched (only its live days can be). */
     private fun isStale(range: DateRange, updatedAt: Long?): Boolean {
         val today = clock()
@@ -410,26 +422,16 @@ class TrendsViewModel(
         return repository.isStale(updatedAt, lastDate)
     }
 
-    /** Shows a summary read from the cache for [range] while it is still loading. */
-    private fun showPeeked(range: DateRange, summary: TrendsSummary, updatedAt: Long?) {
-        remember(range, summary, updatedAt)
-        _state.update {
-            if (it.range != range || it.content.data != null) {
-                it
-            } else {
-                it.copy(
-                    content = UiState(data = summary, isRefreshing = isStale(range, updatedAt)),
-                    updatedAtMillis = updatedAt,
-                )
-            }
-        }
-    }
-
-    /** Keeps [summary] in [recent] (newest last, at most [MAX_RECENT]) and updates the neighbours. */
-    private fun remember(range: DateRange, summary: TrendsSummary, updatedAt: Long?) {
+    /** Keeps [summary] of [range] in [recent] (newest last, at most [MAX_RECENT]); pager too. */
+    private fun remember(range: DateRange, summary: TrendsSummary) {
         recent.remove(range)
-        recent[range] = summary to updatedAt
-        while (recent.size > MAX_RECENT) recent.remove(recent.keys.first())
+        recent[range] = summary
+        while (recent.size > MAX_RECENT) {
+            val oldest = recent.keys.first()
+            recent.remove(oldest)
+            // Its parts go too, unless it is the period on screen.
+            if (oldest != _state.value.range) parts.remove(oldest)
+        }
         publishNeighbours()
     }
 
@@ -443,7 +445,7 @@ class TrendsViewModel(
     private fun publishNeighbours() {
         _state.update { s ->
             val neighbours =
-                neighboursOf(s.range).mapNotNull { r -> recent[r]?.let { r to it.first } }.toMap()
+                neighboursOf(s.range).mapNotNull { r -> recent[r]?.let { r to it } }.toMap()
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }
@@ -453,26 +455,19 @@ class TrendsViewModel(
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
             for (other in neighboursOf(range)) {
-                if (other in recent) continue
-                peek(other)?.let { (summary, updatedAt) -> remember(other, summary, updatedAt) }
+                if (!complete(other)) peekInto(other)
             }
         }
     }
 
     /**
-     * Prefetch finished [range]: if it is the shown period or next to it, read it from the cache now (again
-     * when it is in memory already: an earlier peek may have lacked the fitness age).
+     * Prefetch finished [range]: if it is the shown period or next to it, read the parts not in
+     * memory yet from the cache now.
      */
     private suspend fun onPrefetched(range: DateRange) {
         val shown = _state.value.range
-        if (range != shown && range !in neighboursOf(shown)) return
-        peek(range)?.let { (summary, updatedAt) ->
-            if (range == _state.value.range) {
-                showPeeked(range, summary, updatedAt)
-            } else {
-                remember(range, summary, updatedAt)
-            }
-        }
+        if (complete(range) || (range != shown && range !in neighboursOf(shown))) return
+        peekInto(range)
     }
 
     private fun prefetchFocus(range: DateRange) = PrefetchFocus.Period(

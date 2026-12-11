@@ -40,7 +40,8 @@ enum class PeriodHint {
          * and an [error] picks the offline / failed / rate-limit card. A built summary that
          * [isEmpty] shows the error card only when one of its parts failed ([failedAny]); otherwise
          * it is a period without data, [isCurrent] telling "nothing synced yet" from "no watch
-         * data", and [newUser] turning "nothing synced yet" into the Welcome card. A login error
+         * data", and [newUser] turning "nothing synced yet" into the Welcome card. While the
+         * summary's parts have not [settled], no hint is decided (it would flash). A login error
          * shows nothing (the app goes to Login).
          */
         fun classify(
@@ -51,18 +52,37 @@ enum class PeriodHint {
             error: GarminException?,
             failedAny: Boolean,
             newUser: Boolean = false,
+            settled: Boolean = true,
         ): PeriodHint? {
             if (error?.requiresLogin == true) return null
             if (!hasSummary) {
                 return if (loading || error == null) null else errorHint(error)
             }
-            if (!isEmpty) return null
+            if (!isEmpty || !settled) return null
             if (failedAny) return errorHint(error)
             return when {
                 !isCurrent -> NoWatchData
                 newUser -> Welcome
                 else -> NothingSyncedYet
             }
+        }
+
+        /**
+         * The hint of the page of [state]: [classify] with its summary, where a part that failed
+         * names the reason ([FailedParts.error]) before the load has ended.
+         */
+        fun of(state: TrendsUiState): PeriodHint? {
+            val summary = state.content.data
+            return classify(
+                hasSummary = summary != null,
+                isEmpty = summary?.isEmpty == true,
+                isCurrent = state.isCurrent,
+                loading = state.content.isLoading || state.content.isRefreshing,
+                error = state.content.error ?: summary?.failed?.error,
+                failedAny = summary?.failed?.any == true,
+                newUser = isNewUser(summary?.baselineHasData, state.anyActivityEver),
+                settled = summary?.hintReady ?: true,
+            )
         }
 
         /**

@@ -21,7 +21,17 @@ class PeriodHintTest {
         error: GarminException? = null,
         failedAny: Boolean = false,
         newUser: Boolean = false,
-    ) = PeriodHint.classify(hasSummary, isEmpty, isCurrent, loading, error, failedAny, newUser)
+        settled: Boolean = true,
+    ) = PeriodHint.classify(
+        hasSummary,
+        isEmpty,
+        isCurrent,
+        loading,
+        error,
+        failedAny,
+        newUser,
+        settled,
+    )
 
     private val offline = GarminException.Network(IOException("offline"))
 
@@ -86,5 +96,15 @@ class PeriodHintTest {
         // Unknown never shows the Welcome card.
         assertFalse(PeriodHint.isNewUser(baselineHasData = null, anyActivityEver = false))
         assertFalse(PeriodHint.isNewUser(baselineHasData = false, anyActivityEver = null))
+    }
+
+    /** A summary whose parts have not settled decides no hint yet: it would flash. */
+    @Test
+    fun noHintWhileTheSummaryHasNotSettled() {
+        assertNull(hint(settled = false))
+        assertNull(hint(settled = false, failedAny = true, error = offline))
+        assertNull(hint(settled = false, isCurrent = false))
+        // Before any summary, an error with nothing cached still shows its card.
+        assertEquals(PeriodHint.Offline, hint(hasSummary = false, error = offline, settled = false))
     }
 }

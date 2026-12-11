@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -55,6 +54,7 @@ import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
@@ -196,7 +196,7 @@ internal fun SnapshotLoading(window: SnapshotWindow, showWeight: Boolean, today:
     val loading = stringResource(R.string.snapshot_loading)
     val model = SnapshotSamples.loading(window, showWeight)
     Column(
-        Modifier.clearAndSetSemantics { contentDescription = loading },
+        Modifier.loadingCard(loading),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
         SnapshotCardKind.entries.forEach { SnapshotCardSlot(it, model, today, null, onRetry = {}) }

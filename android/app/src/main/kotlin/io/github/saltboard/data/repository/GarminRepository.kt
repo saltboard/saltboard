@@ -101,11 +101,6 @@ interface GarminRepository {
     suspend fun heartRateZones(refresh: Boolean = false): List<HeartRateZones>
     suspend fun userSettings(refresh: Boolean = false): UserSettings?
 
-    // ---------------------------------------------------------------- aggregates for screens
-
-    /** Everything Week/Month need, loaded in parallel; a failing part does not fail the others. */
-    suspend fun period(range: DateRange, refresh: Boolean = false): PeriodSnapshot
-
     /** Drops all cached responses (logout, "clear cache"). */
     suspend fun clearCache()
 
