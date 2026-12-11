@@ -332,7 +332,9 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
 - `.github/workflows/ci.yml` (pull requests and `main`): Spotless, detekt, Android Lint (`lintRelease`, with
   baselines), unit tests with Kover, `assembleDebug`, the privacy allowlist (hosts, runtime dependency groups,
   tracking SDKs), plus actionlint, yamllint, and markdownlint. JDK 21, Gradle 9.6.1 via
-  `gradle/actions/setup-gradle`.
+  `gradle/actions/setup-gradle`, which also restores the local Gradle build cache saved on `main`. The Gradle
+  checks run as two parallel jobs, "Android lint" and "Android tests", behind the required "Android" check,
+  which passes only when both succeed.
 - Build channels (`docs/adr/0012-build-channels.md`, `docs/glossary.md`):
   - `dev-build-command.yml` → `dev-build.yml` → `dev-build-sign.yml`: on a `/build` PR comment from a repository
     admin, a "Saltboard Dev" APK (`-PprBuild=true`: applicationId suffix `.dev`, `BuildConfig.DEV_BUILD`,
