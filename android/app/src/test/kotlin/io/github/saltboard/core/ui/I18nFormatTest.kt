@@ -69,7 +69,7 @@ class I18nFormatTest {
     @Test
     fun theNumberingSystemExtensionIsKept() {
         val latin = Locale.forLanguageTag("ar-EG-u-nu-latn")
-        assertEquals(latin, AppLocale.resolve(listOf(latin), setOf("en", "ar")))
+        assertEquals(latin, AppLocale.resolve(listOf(latin), shipped = setOf("en", "ar")))
     }
 
     @Test

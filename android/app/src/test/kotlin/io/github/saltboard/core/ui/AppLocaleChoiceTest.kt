@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+import io.github.saltboard.testing.FakeAppLanguage
+import java.util.Locale
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/**
+ * The formatting locale with a language chosen for the app (docs/ux-i18n.md 1.1, 3.1): the
+ * choice's language and script with the phone's region and extensions; a stale choice is
+ * Automatic; and the language the Automatic row names.
+ */
+class AppLocaleChoiceTest {
+    @After
+    fun tearDown() = AppLocale.unload()
+
+    private fun resolve(choice: String?, vararg system: String): String =
+        AppLocale.resolve(system.map(Locale::forLanguageTag), choice).toLanguageTag()
+
+    @Test
+    fun aChoiceTakesThePhoneRegion() {
+        assertEquals("pl-DE", resolve("pl", "de-DE"))
+        assertEquals("de-US", resolve("de", "en-US", "pl-PL"))
+        assertEquals("ar-AE", resolve("ar", "en-AE"))
+    }
+
+    @Test
+    fun chineseChoicesKeepTheirScript() {
+        assertEquals("zh-Hant-CN", resolve("zh-Hant", "zh-CN"))
+        assertEquals("zh-Hans-TW", resolve("zh-Hans", "zh-TW"))
+        assertEquals("zh-Hant-TW", resolve("zh-Hant", "zh-Hant-TW"))
+    }
+
+    @Test
+    fun anotherLanguageDropsThePhoneScript() {
+        assertEquals("ja-KR", resolve("ja", "ko-Kore-KR"))
+        assertEquals("pl-TW", resolve("pl", "zh-Hant-TW"))
+    }
+
+    @Test
+    fun unicodeExtensionsStay() {
+        assertEquals("pl-EG-u-nu-arab", resolve("pl", "ar-EG-u-nu-arab"))
+        assertEquals("ar-AE-u-nu-latn", resolve("ar", "ar-AE-u-nu-latn"))
+    }
+
+    @Test
+    fun withoutAPhoneRegionTheTagKeepsItsOwn() {
+        assertEquals("pt-BR", resolve("pt-BR", "en"))
+        assertEquals("pt-US", resolve("pt-BR", "en-US"))
+        assertEquals("pl", resolve("pl"))
+    }
+
+    @Test
+    fun automaticIsThePhoneList() {
+        assertEquals("de-AT", resolve(null, "de-AT", "en"))
+        assertEquals("en-KR", resolve(null, "ko-KR"))
+        assertEquals("zh-TW", resolve(null, "zh-TW"))
+    }
+
+    @Test
+    fun anUnshippedOrStaleChoiceIsAutomatic() {
+        assertEquals("de-AT", resolve("ko", "de-AT", "en"))
+        assertEquals("en-KR", resolve("fi", "ko-KR"))
+        assertEquals("de-AT", resolve("", "de-AT"))
+    }
+
+    @Test
+    fun shippedTagMatchesScriptsAndLegacyCodes() {
+        assertEquals("zh-Hant", AppLocale.shippedTag(Locale.forLanguageTag("zh-TW")))
+        assertEquals("zh-Hans", AppLocale.shippedTag(Locale.forLanguageTag("zh")))
+        assertEquals("pt-BR", AppLocale.shippedTag(Locale.forLanguageTag("pt-PT")))
+        assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("id-ID")))
+        assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("in")))
+        assertNull(AppLocale.shippedTag(Locale.forLanguageTag("ko-KR")))
+    }
+
+    @Test
+    fun automaticNamesTheLanguageThePhoneListGives() {
+        fun automatic(vararg system: String) =
+            AppLocale.automaticTag(system.map(Locale::forLanguageTag))
+        assertEquals("en", automatic("ko-KR"))
+        assertEquals("de", automatic("de-AT", "en"))
+        assertEquals("zh-Hant", automatic("zh-TW"))
+        assertEquals("ja", automatic("ko-KR", "ja-JP"))
+        assertEquals("en", automatic())
+    }
+
+    @Test
+    fun currentFollowsTheLoadedChoiceAndSystemList() {
+        val language = FakeAppLanguage(system = listOf("en-US"), chosen = "pl")
+        AppLocale.load(language)
+        assertEquals("pl-US", AppLocale.current().toLanguageTag())
+        language.chosen = null
+        language.system = listOf(Locale.forLanguageTag("fr-CA"))
+        AppLocale.load(language)
+        assertEquals("fr-CA", AppLocale.current().toLanguageTag())
+    }
+}

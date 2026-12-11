@@ -7,7 +7,10 @@ import android.content.Context
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.coroutines.AppDispatchers
 import io.github.saltboard.core.time.SnapshotWindow
+import io.github.saltboard.core.ui.AppLanguage
+import io.github.saltboard.core.ui.PlatformAppLanguage
 import io.github.saltboard.core.ui.map.clearMapTileCache
+import io.github.saltboard.core.ui.systemRegion
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.DataStoreCredentialStore
@@ -66,7 +69,16 @@ class AppContainer(context: Context) {
     /** Lives as long as the process (session state, cache maintenance). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.compute)
 
-    val preferences: AppPreferences by lazy { AppPreferences(appContext) }
+    /**
+     * The app's language choice (the platform per-app language) and the phone's own language list
+     * (ADR 0014).
+     */
+    val appLanguage: AppLanguage by lazy { PlatformAppLanguage(appContext) }
+
+    /** Default units from the phone's region, which a per-app language does not change. */
+    val preferences: AppPreferences by lazy {
+        AppPreferences(appContext) { appLanguage.systemRegion() }
+    }
 
     val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
 

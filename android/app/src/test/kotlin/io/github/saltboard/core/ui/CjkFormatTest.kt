@@ -50,19 +50,22 @@ class CjkFormatTest {
 
     @Test
     fun chineseFormatsInItselfWithItsRegion() {
-        assertEquals("zh-TW", AppLocale.resolve(listOf(l("zh-TW")), chinese).toLanguageTag())
-        assertEquals("zh-CN", AppLocale.resolve(listOf(l("zh-CN")), chinese).toLanguageTag())
-        val list = listOf(l("ko-KR"), l("ja-JP"))
-        assertEquals("ja-JP", AppLocale.resolve(list, chinese).toLanguageTag())
+        assertEquals("zh-TW", resolve(listOf(l("zh-TW")), chinese))
+        assertEquals("zh-CN", resolve(listOf(l("zh-CN")), chinese))
+        assertEquals("ja-JP", resolve(listOf(l("ko-KR"), l("ja-JP")), chinese))
     }
 
     @Test
     fun anUnshippedScriptFallsBackToEnglish() {
         // Only Simplified shipped: a Taiwanese phone gets English (Android shows English strings).
         val simplifiedOnly = setOf("en", "zh-Hans")
-        assertEquals("en-TW", AppLocale.resolve(listOf(l("zh-TW")), simplifiedOnly).toLanguageTag())
-        assertEquals("zh-CN", AppLocale.resolve(listOf(l("zh-CN")), simplifiedOnly).toLanguageTag())
+        assertEquals("en-TW", resolve(listOf(l("zh-TW")), simplifiedOnly))
+        assertEquals("zh-CN", resolve(listOf(l("zh-CN")), simplifiedOnly))
     }
+
+    /** The formatting locale's tag for the phone's list [system] when only [shipped] ship. */
+    private fun resolve(system: List<Locale>, shipped: Set<String>): String =
+        AppLocale.resolve(system, shipped = shipped).toLanguageTag()
 
     // ------------------------------------------------------------ ranges (JVM fallback)
 

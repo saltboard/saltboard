@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.LocalClockFormat
@@ -29,8 +30,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as SaltboardApplication).container
-        // Unit symbols in the app's language for Format (docs/ux-i18n.md 3.2). The activity is
-        // recreated when the phone's or the per-app language changes, so this runs again then.
+        // The formatting locale (docs/ux-i18n.md 3.1) and the unit symbols in the app's language for
+        // Format (3.2). The activity is recreated when the phone's or the per-app language changes,
+        // so this runs again then.
+        AppLocale.load(container.appLanguage)
         FormatSymbols.load(resources)
         setContent {
             val dynamicColor by container.preferences.useDynamicColor.collectAsStateWithLifecycle(
