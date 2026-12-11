@@ -614,7 +614,7 @@ internal fun SleepCard(summary: TrendsSummary) {
                 )
             }
         }
-        sleep.usualTimes?.let { UsualTimesLine(it) }
+        UsualTimesLine(sleep.usualTimes)
         TrendBarChart(
             values = hours,
             xLabels = xLabels(summary.period, summary.days),
@@ -646,9 +646,13 @@ internal fun SleepCard(summary: TrendsSummary) {
     }
 }
 
-/** "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing). */
+/**
+ * "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing); nothing
+ * without [times] (too few nights).
+ */
 @Composable
-private fun UsualTimesLine(times: UsualSleepTimes) {
+private fun UsualTimesLine(times: UsualSleepTimes?) {
+    if (times == null) return
     SummaryLine(
         stringResource(
             R.string.trends_sleep_usual_times,

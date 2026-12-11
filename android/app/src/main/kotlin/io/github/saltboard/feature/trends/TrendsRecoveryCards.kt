@@ -96,7 +96,7 @@ internal fun HrvCard(summary: TrendsSummary) {
             )
             HrvStatus(hrv.latestStatus)
         }
-        hrv.statusShare?.let { StatusShareLine(it) }
+        StatusShareLine(hrv.statusShare)
         StatLine(
             withCoverage(
                 stringResource(R.string.trends_hrv_nightly_mean),
@@ -142,9 +142,13 @@ internal fun HrvCard(summary: TrendsSummary) {
     }
 }
 
-/** "Balanced on 24 of 30 days": Garmin's latest status and how often it held (health.md §2). */
+/**
+ * "Balanced on 24 of 30 days": Garmin's latest status and how often it held (docs/health.md
+ * §2); nothing without [share] (no status or too few days).
+ */
 @Composable
-private fun StatusShareLine(share: HrvStatusShare) {
+private fun StatusShareLine(share: HrvStatusShare?) {
+    if (share == null) return
     SummaryLine(
         stringResource(
             R.string.trends_hrv_status_share,
