@@ -70,6 +70,10 @@
     <string name="trends_avg_sleep_score">平均スコア</string>
     <string name="trends_sleep_7h">%1$s 時間</string>
     <string name="trends_sleep_legend">睡眠スコアが高いほど棒の色が濃くなります。線は 7 時間を示します。</string>
+    <string name="trends_sleep_usual_times">通常 %1$s · ばらつき約 %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">通常 %1$sから%2$s、ばらつき約 %3$s</string>
+    <string name="trends_sleep_usual_times_steady">通常 %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">通常 %1$sから%2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%2$d 晩中 %1$d 晩が 7 時間未満</item>
     </plurals>
@@ -77,6 +81,7 @@
     <string name="trends_hrv_weekly_avg">7 日平均</string>
     <string name="trends_hrv_nightly_mean">毎晩の値の平均</string>
     <string name="trends_hrv_band_legend">網かけの帯は Garmin によるバランスの範囲です。</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
     <string name="trends_bb_avg_high">1 日の最高値の平均</string>
     <string name="trends_bb_avg_low">1 日の最低値の平均</string>
     <string name="trends_bb_high_desc">Body Battery の 1 日の最高値</string>

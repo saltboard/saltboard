@@ -180,4 +180,20 @@
         <item quantity="many">&#x200F;%1$d ميلًا</item>
         <item quantity="other">&#x200F;%1$d ميل</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="zero">&#x200F;%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">&#x200F;%d ساعات</item>
+        <item quantity="many">&#x200F;%d ساعة</item>
+        <item quantity="other">&#x200F;%d ساعة</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="zero">&#x200F;%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">&#x200F;%d دقائق</item>
+        <item quantity="many">&#x200F;%d دقيقة</item>
+        <item quantity="other">&#x200F;%d دقيقة</item>
+    </plurals>
 </resources>

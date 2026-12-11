@@ -116,4 +116,12 @@
         <item quantity="one">%1$d Meile</item>
         <item quantity="other">%1$d Meilen</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d Stunde</item>
+        <item quantity="other">%d Stunden</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d Minute</item>
+        <item quantity="other">%d Minuten</item>
+    </plurals>
 </resources>

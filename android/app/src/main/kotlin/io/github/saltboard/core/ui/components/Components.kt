@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -496,35 +497,45 @@ fun ChangeIndicator(
 @Composable
 fun HrvStatus(status: String?, modifier: Modifier = Modifier) {
     val colors = SaltboardTheme.colors
-    val (icon, tint, text) = when (status?.uppercase()) {
-        "BALANCED" -> Triple(
-            Icons.Filled.CheckCircle,
-            colors.trendGood,
-            stringResource(R.string.hrv_balanced),
-        )
-
-        "UNBALANCED" -> Triple(
-            Icons.Filled.Warning,
-            colors.trendWarn,
-            stringResource(R.string.hrv_unbalanced),
-        )
-
-        "LOW" -> Triple(Icons.Filled.Warning, colors.trendWarn, stringResource(R.string.hrv_low))
-
-        "POOR" -> Triple(Icons.Filled.Warning, colors.trendWarn, stringResource(R.string.hrv_poor))
-
-        else -> Triple(
-            Icons.Filled.Info,
-            colors.trendNeutral,
-            stringResource(R.string.hrv_building),
-        )
+    val kind = HrvStatusKind.of(status)
+    val tint = when (kind) {
+        HrvStatusKind.Balanced -> colors.trendGood
+        HrvStatusKind.Building -> colors.trendNeutral
+        else -> colors.trendWarn
     }
     Row(
         modifier.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
+        Icon(kind.icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Text(stringResource(kind.word), style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}
+
+/** Garmin's HRV status code as a translated word, never the raw code; "Building" without one. */
+@Composable
+fun hrvStatusWord(status: String?): String = stringResource(HrvStatusKind.of(status).word)
+
+/**
+ * Garmin's HRV status codes (health.md §2: BALANCED is good, UNBALANCED, LOW and POOR call for
+ * attention), each with its translated [word] and [icon]; anything else is [Building].
+ */
+private enum class HrvStatusKind(@StringRes val word: Int, val icon: ImageVector) {
+    Balanced(R.string.hrv_balanced, Icons.Filled.CheckCircle),
+    Unbalanced(R.string.hrv_unbalanced, Icons.Filled.Warning),
+    Low(R.string.hrv_low, Icons.Filled.Warning),
+    Poor(R.string.hrv_poor, Icons.Filled.Warning),
+    Building(R.string.hrv_building, Icons.Filled.Info),
+    ;
+
+    companion object {
+        fun of(status: String?): HrvStatusKind = when (status?.uppercase()) {
+            "BALANCED" -> Balanced
+            "UNBALANCED" -> Unbalanced
+            "LOW" -> Low
+            "POOR" -> Poor
+            else -> Building
+        }
     }
 }

@@ -27,6 +27,8 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.ScreenRequests
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Synthetic Week/Month pages where every part has data, so every card shows all its lines
@@ -45,6 +47,9 @@ object TrendsSamples {
 
     /** A closed month. */
     val closedMonth: DateRange = DateRange.month(LocalDate.parse("2026-11-01"))
+
+    /** The month of [today], three days in: too early for the Sleep and HRV summary lines. */
+    val runningMonth: DateRange = DateRange.month(today)
 
     /** Every part of the [period] page of [range] with data. */
     fun parts(period: TrendsPeriod, range: DateRange): TrendsParts {
@@ -127,11 +132,24 @@ object TrendsSamples {
         includesWellnessData = true,
     )
 
-    private fun night(date: LocalDate, shift: Int) = DailySleep(
-        calendarDate = "$date",
-        sleepTimeSeconds = 7 * 3600 + 600 - shift * 300,
-        sleepScores = SleepScores(overall = SleepScore(value = 80 - shift, qualifierKey = "GOOD")),
-    )
+    /** A night ending on [date]: in bed at 23:00 the evening before, half an hour awake. */
+    private fun night(date: LocalDate, shift: Int): DailySleep {
+        val seconds = 7 * 3600 + 600 - shift * 300
+        val bed = date.minusDays(1).atTime(23, 0)
+        return DailySleep(
+            calendarDate = "$date",
+            sleepTimeSeconds = seconds,
+            sleepScores = SleepScores(
+                overall = SleepScore(value = 80 - shift, qualifierKey = "GOOD"),
+            ),
+            sleepStartTimestampLocal = localMillis(bed),
+            sleepEndTimestampLocal = localMillis(bed.plusSeconds(seconds + 1800L)),
+        )
+    }
+
+    /** Garmin's local timestamps: the wall-clock time written as if it were UTC. */
+    private fun localMillis(time: LocalDateTime): Long =
+        time.toInstant(ZoneOffset.UTC).toEpochMilli()
 
     private fun hrv(date: LocalDate, shift: Int) = HrvSummary(
         calendarDate = "$date",

@@ -82,6 +82,10 @@
     <string name="trends_avg_sleep_score">Pontuação média</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">As barras ficam mais escuras com uma pontuação do sono mais alta. A linha marca 7 horas.</string>
+    <string name="trends_sleep_usual_times">Em geral %1$s · varia cerca de %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">Em geral das %1$s às %2$s, varia cerca de %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Em geral %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Em geral das %1$s às %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d de %2$d noites com menos de 7 h</item>
         <item quantity="many">%1$d de %2$d noites com menos de 7 h</item>
@@ -92,6 +96,7 @@
     <string name="trends_hrv_weekly_avg">Média de 7 dias</string>
     <string name="trends_hrv_nightly_mean">Média dos valores noturnos</string>
     <string name="trends_hrv_band_legend">A faixa sombreada é sua faixa equilibrada segundo a Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s em %2$s</string>
 
     <string name="trends_bb_avg_high">Máxima diária média</string>
     <string name="trends_bb_avg_low">Mínima diária média</string>

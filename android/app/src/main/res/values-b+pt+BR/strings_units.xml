@@ -129,4 +129,14 @@
         <item quantity="many">%1$d de milhas</item>
         <item quantity="other">%1$d milhas</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="many">%d de horas</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d de minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
 </resources>

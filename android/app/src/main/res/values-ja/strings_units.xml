@@ -99,4 +99,10 @@
     <plurals name="act_count_splits_mi">
         <item quantity="other">%1$d マイル</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="other">%d 時間</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="other">%d 分</item>
+    </plurals>
 </resources>

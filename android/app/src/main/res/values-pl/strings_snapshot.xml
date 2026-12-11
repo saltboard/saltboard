@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Ocena snu %1$s · o %2$s wyżej</string>
     <string name="snapshot_sleep_score_lower">Ocena snu %1$s · o %2$s niżej</string>
     <string name="snapshot_sleep_score_same">Ocena snu %1$s · mniej więcej bez zmian</string>
-    <string name="snapshot_sleep_timing">Zwykle %1$s · różnica około %2$s</string>
     <string name="snapshot_sleep_hot">Gorące miesiące mogą skracać sen.</string>
     <string name="snapshot_building">Ustalanie Twojej normy · %1$s</string>
     <string name="snapshot_too_few_nights_7">Za mało nocy w ostatnich 7 dniach</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">Status HRV pochodzi z Garmina: porównuje średnią z 7 dni z Twoim własnym zakresem.</string>
     <string name="snapshot_hrv_needs_weeks">Garmin potrzebuje około 3 tygodni danych o śnie</string>
     <string name="snapshot_status_since">%1$s od %2$s</string>
-    <string name="snapshot_hrv_share">%1$s: %2$s</string>
     <string name="snapshot_weighed">Pomiar %1$s · %2$s</string>
     <string name="snapshot_ago_today">dziś</string>
     <string name="snapshot_weight_higher_on">O %1$s więcej niż %2$s</string>

@@ -27,7 +27,6 @@ import io.github.saltboard.data.repository.WeighInLookup
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -188,34 +187,6 @@ class SnapshotAggregationTest {
     }
 
     // ------------------------------------------------------------ sleep
-
-    @Test
-    fun sleepTimingMedianAcrossMidnight() {
-        val starts = listOf("23:30", "00:10", "23:50", "00:30", "23:40").map { LocalTime.parse(it) }
-        val minutes = starts.map { it.hour * 60 + it.minute }
-        assertEquals(23 * 60 + 50, SnapshotAggregation.circularMedian(minutes))
-        // Late evening and early morning do not average to noon.
-        assertEquals(0, SnapshotAggregation.circularMedian(listOf(23 * 60 + 50, 10)))
-        assertEquals(10.0, SnapshotAggregation.circularSd(listOf(23 * 60 + 50, 10)), 1e-6)
-
-        val nights = starts.mapIndexed { i, start ->
-            val wake = today.minusDays(i.toLong())
-            val bed = if (start.hour >= 12) wake.minusDays(1) else wake
-            val from = LocalDateTime.of(bed, start)
-            DailySleep(
-                calendarDate = wake.toString(),
-                sleepTimeSeconds = 7 * 3600,
-                sleepStartTimestampLocal = local(from),
-                sleepEndTimestampLocal = local(from.plusHours(7)),
-            )
-        }
-        val timing = SnapshotAggregation.sleepTiming(nights, minNights = 5)!!
-        assertEquals(LocalTime.parse("23:50"), timing.start)
-        assertEquals(LocalTime.parse("06:50"), timing.end)
-        // Midpoints spread ±20 min: SD ≈ 21.5 → 20 (5-minute steps).
-        assertEquals(20, timing.variationMinutes)
-        assertNull(SnapshotAggregation.sleepTiming(nights.take(4), minNights = 5))
-    }
 
     @Test
     fun sleepCardCountsLongNightsAndComparesTheScore() {

@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">睡眠スコア %1$s · %2$s 高い</string>
     <string name="snapshot_sleep_score_lower">睡眠スコア %1$s · %2$s 低い</string>
     <string name="snapshot_sleep_score_same">睡眠スコア %1$s · ほぼ同じ</string>
-    <string name="snapshot_sleep_timing">通常 %1$s · ばらつき約 %2$s</string>
     <string name="snapshot_sleep_hot">暑い月は睡眠が短くなることがあります。</string>
     <string name="snapshot_building">普段の値を計算中 · %1$s</string>
     <string name="snapshot_too_few_nights_7">過去 7 日間の夜のデータが不足</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">HRV ステータスは Garmin によるもので、7 日間平均をあなた自身の範囲と比べます。</string>
     <string name="snapshot_hrv_needs_weeks">Garmin には約 3 週間の睡眠データが必要です</string>
     <string name="snapshot_status_since">%2$s から %1$s</string>
-    <string name="snapshot_hrv_share">%1$s: %2$s</string>
     <string name="snapshot_weighed">計測 %1$s · %2$s</string>
     <string name="snapshot_ago_today">今日</string>
     <string name="snapshot_weight_higher_on">%2$s より %1$s 多い</string>

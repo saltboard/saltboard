@@ -16,6 +16,7 @@ import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.SummaryPart
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
@@ -94,19 +95,4 @@ private fun spokenText(part: SummaryPart): String = when (part) {
         R.string.act_summary_active_kcal_spoken,
         Format.integer(part.kcal),
     )
-}
-
-/** "6 hours 40 minutes", "40 minutes", "2 hours". */
-@Composable
-private fun spokenDuration(seconds: Double): String {
-    val (hours, minutes) = Format.hoursMinutes(seconds)
-    val h = hours.toInt()
-    val m = minutes.toInt()
-    val hoursText = pluralStringResource(R.plurals.act_summary_hours_spoken, h, h)
-    val minutesText = pluralStringResource(R.plurals.act_summary_minutes_spoken, m, m)
-    return when {
-        h == 0 -> minutesText
-        m == 0 -> hoursText
-        else -> "$hoursText $minutesText"
-    }
 }

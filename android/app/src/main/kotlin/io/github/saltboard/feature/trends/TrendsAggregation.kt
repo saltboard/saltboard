@@ -6,6 +6,10 @@ package io.github.saltboard.feature.trends
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.HrvStatusMath
+import io.github.saltboard.core.metric.HrvStatusShare
+import io.github.saltboard.core.metric.SleepRegularity
+import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
@@ -103,6 +107,11 @@ data class SleepStats(
     val nights: Int,
     val durationChange: Change?,
     val scoreChange: Change?,
+    /**
+     * When the person usually sleeps in the period; null below
+     * [SleepRegularity.minNights] nights with both times (missing is not zero).
+     */
+    val usualTimes: UsualSleepTimes?,
     /** The comparison period is still loading: the change lines keep their place. */
     val changePending: Boolean = false,
 ) {
@@ -117,6 +126,11 @@ data class HrvStats(
     /** Garmin's 7-day average and status of the last night with data in the period. */
     val latestWeeklyAverage: Int?,
     val latestStatus: String?,
+    /**
+     * How many of the period's days up to today had [latestStatus]; null without a status or
+     * below [TrendsAggregator.minStatusDays] days with one.
+     */
+    val statusShare: HrvStatusShare?,
     val change: Change?,
     /** The comparison period is still loading: the change line keeps its place. */
     val changePending: Boolean = false,
@@ -270,6 +284,22 @@ data class TrendsSummary(
      */
     val futureFrom: Int?
         get() = days.indexOfFirst { it.isAfter(today) }.takeIf { it >= 0 }
+
+    /**
+     * The period has enough days up to today for the HRV status share
+     * ([TrendsAggregator.minStatusDays]): before that the HRV skeleton keeps no room for it.
+     */
+    val statusShareFits: Boolean
+        get() = elapsedDays >= TrendsAggregator.minStatusDays(period)
+
+    /**
+     * The period has enough nights up to today for the usual sleep times
+     * ([SleepRegularity.minNights]): before that the Sleep skeleton keeps no room for them.
+     */
+    val usualTimesFit: Boolean
+        get() = elapsedDays >= SleepRegularity.minNights(days.size)
+
+    private val elapsedDays: Int get() = days.count { !it.isAfter(today) }
 
     /** Nothing at all to show for this period. */
     val isEmpty: Boolean
@@ -443,7 +473,13 @@ object TrendsAggregator {
                 previous.sleep?.valueOrNull.orEmpty(),
             ).pendingOn(TrendsInput.PreviousSleep in pending)
         val hrv =
-            hrvStats(days, current.hrv?.valueOrNull.orEmpty(), previous.hrv?.valueOrNull.orEmpty())
+            hrvStats(
+                period,
+                days,
+                elapsed,
+                current.hrv?.valueOrNull.orEmpty(),
+                previous.hrv?.valueOrNull.orEmpty(),
+            )
                 .pendingOn(TrendsInput.PreviousHrv in pending)
         val activities = activityStats(
             current.activities?.valueOrNull.orEmpty(),
@@ -696,11 +732,29 @@ object TrendsAggregator {
                 5.0,
                 Polarity.HigherIsBetter,
             ),
+            usualTimes = SleepRegularity.usualTimes(
+                days.mapNotNull { byDate[it] },
+                SleepRegularity.minNights(days.size),
+            ),
         )
     }
 
+    /**
+     * Days with a Garmin HRV status a [TrendsPeriod] needs before the status share is shown: 4 of
+     * a week, 15 of a month (docs/health.md §2, HRV).
+     */
+    fun minStatusDays(period: TrendsPeriod): Int = when (period) {
+        TrendsPeriod.Week -> 4
+        TrendsPeriod.Month -> 15
+    }
+
+    /**
+     * HRV of the period's [days]; the status share counts the [elapsed] days (those up to today).
+     */
     fun hrvStats(
+        period: TrendsPeriod,
         days: List<LocalDate>,
+        elapsed: List<LocalDate>,
         summaries: List<HrvSummary>,
         previous: List<HrvSummary>,
     ): HrvStats {
@@ -717,13 +771,21 @@ object TrendsAggregator {
                     null
             }
         }
+        val latestStatus = HrvStatusMath.known(latest?.status)
+        val statusDays = elapsed.count { HrvStatusMath.known(byDate[it]?.status) != null }
+        val statusShare = if (statusDays >= minStatusDays(period)) {
+            HrvStatusMath.share(latestStatus, elapsed) { byDate[it]?.status }
+        } else {
+            null
+        }
         return HrvStats(
             perNight = nightly,
             bandLow = TrendMath.perDay(days, byDate) { it.baseline?.balancedLow?.toDouble() },
             bandHigh = TrendMath.perDay(days, byDate) { it.baseline?.balancedUpper?.toDouble() },
             mean = mean,
             latestWeeklyAverage = latest?.weeklyAvg,
-            latestStatus = latest?.status?.takeIf { it.isNotBlank() && it != "NONE" },
+            latestStatus = latestStatus,
+            statusShare = statusShare,
             // HRV is judged by Garmin's status, so the change is shown without a color.
             change = TrendMath.change(
                 mean,

@@ -77,7 +77,7 @@ on text or containers; **weight never coloured**.
 | Line 1 (direction) | mean vs baseline mean, ±20 min: "18 min more than the 90 nights before" / "About the same as …"; arrow ↑ favourable up to 9 h, neutral above (`health.md`) |
 | Line 2 | "Nights of 7 h or more: 17 of 30" (no colour) |
 | Line 3 | score: "Sleep score 79 · about the same" (mean vs baseline, ±5; no Garmin qualifier word for a mean) |
-| Line 4 (timing) | "Usually 23:20 – 07:05 · varies by about 40 min": median start and end (local clock, circular median across midnight); variation = SD of the sleep midpoint, rounded to 5 min, needs ≥ 5 (Weeks) / 15 (Months) nights. No direction, no judgement |
+| Line 4 (timing) | "Usually 23:20 – 07:05 · varies by about 40 min": median start and end (local clock, circular median across midnight); variation = SD of the sleep midpoint, rounded to 5 min, needs ≥ 5 (Weeks) / 15 (Months) nights. No direction, no judgement. Same rule and wording as the Week/Month Sleep card (`SleepRegularity`, `health.md` §2) |
 | Hot-season note | Hot-season rule (§1.3), `labelSmall`: "Hot months can shorten sleep." |
 | Chart | weekly / monthly mean duration; dashed 7 h reference; band = baseline ± 20 min |
 | Not here | stages, last night, the nightly score label, sleep need (Today and the Sleep detail own them) |
@@ -104,7 +104,7 @@ on text or containers; **weight never coloured**.
 | Data | `GET /hrv-service/hrv/daily/{start}/{end}` (≤ 28 days per call), `hrvSummaries[].weeklyAvg`, `status`, `baseline.balancedLow/balancedUpper`. `GarminRepository.hrvSummaries` |
 | Hero | latest `weeklyAvg` ms + Garmin status word (translated code) with its `health.md` glyph |
 | Line 1 (since when) | "Balanced since 28 Nov" (first day of the current status run) |
-| Line 2 | share in the window: "Balanced on 24 of 30 days" (Months) / "6 of 7 days" (Weeks) |
+| Line 2 | share in the window: "Balanced on 24 of 30 days" (Months) / "6 of 7 days" (Weeks); same rule and wording as the Week/Month HRV card (`HrvStatusMath`, `health.md` §2) |
 | Direction | none of ours |
 | Chart | weekly / monthly mean of `weeklyAvg`, band = latest Garmin balanced range |
 | Sparse | no status yet → "Garmin needs about 3 weeks of sleep data"; no HRV at all (older device) → tile hidden, Resting HR full width |

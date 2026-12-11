@@ -26,12 +26,6 @@
     <string name="act_summary_in_water">%1$s di air</string>
     <string name="act_summary_active_kcal">%1$s kkal aktif</string>
     <string name="act_summary_cd">Ringkasan: %1$s</string>
-    <plurals name="act_summary_hours_spoken">
-        <item quantity="other">%d jam</item>
-    </plurals>
-    <plurals name="act_summary_minutes_spoken">
-        <item quantity="other">%d menit</item>
-    </plurals>
     <string name="act_summary_in_water_spoken">%1$s di air</string>
     <string name="act_summary_of_which_in_water_spoken">termasuk %1$s di air</string>
     <string name="act_summary_active_kcal_spoken">%1$s kilokalori aktif</string>

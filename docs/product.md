@@ -82,8 +82,10 @@ Battery, heart rate, stress, fitness and weight below. Tapping a metric opens it
 
 1. **Totals row:** steps, distance, active kcal, intensity minutes (vs. 150 per week goal), activity time.
 2. **Steps bar chart** per day (Month: per day, with a goal line).
-3. **Sleep:** average score and duration, with a bar per night colored by score.
-4. **Recovery trends:** resting HR line, HRV line with baseline band, Body Battery high/low range bars.
+3. **Sleep:** average score and duration, with a bar per night colored by score; nights under 7 h; when the person
+   usually sleeps and how much it varies (`health.md` §2, sleep timing).
+4. **Recovery trends:** resting HR line, HRV line with baseline band and the share of days with Garmin's latest
+   status (`health.md` §2), Body Battery high/low range bars.
 5. **Activities by type:** count and total time per type, as a horizontal bar sorted by time.
 6. **Stress:** average and a daily bar.
 7. **VO2max:** latest value and change vs. the start of the period. Hidden if there is none.

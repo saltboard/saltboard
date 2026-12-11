@@ -30,18 +30,6 @@
     <string name="act_summary_in_water">%1$s в воде</string>
     <string name="act_summary_active_kcal">%1$s активных ккал</string>
     <string name="act_summary_cd">Итого: %1$s</string>
-    <plurals name="act_summary_hours_spoken">
-        <item quantity="one">%d час</item>
-        <item quantity="few">%d часа</item>
-        <item quantity="many">%d часов</item>
-        <item quantity="other">%d часа</item>
-    </plurals>
-    <plurals name="act_summary_minutes_spoken">
-        <item quantity="one">%d минута</item>
-        <item quantity="few">%d минуты</item>
-        <item quantity="many">%d минут</item>
-        <item quantity="other">%d минуты</item>
-    </plurals>
     <string name="act_summary_in_water_spoken">%1$s в воде</string>
     <string name="act_summary_of_which_in_water_spoken">из них %1$s в воде</string>
     <string name="act_summary_active_kcal_spoken">%1$s активных килокалорий</string>

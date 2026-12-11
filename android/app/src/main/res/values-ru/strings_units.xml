@@ -142,4 +142,16 @@
         <item quantity="many">%1$d миль</item>
         <item quantity="other">%1$d мили</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часа</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
 </resources>

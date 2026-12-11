@@ -128,4 +128,12 @@
         <item quantity="one">%1$d mile</item>
         <item quantity="other">%1$d miles</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

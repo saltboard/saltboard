@@ -99,4 +99,10 @@
     <plurals name="act_count_splits_mi">
         <item quantity="other">%1$d 英里</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
 </resources>

@@ -105,4 +105,10 @@
     <plurals name="act_count_splits_mi">
         <item quantity="other">%1$d mil</item>
     </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="other">%d jam</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="other">%d menit</item>
+    </plurals>
 </resources>

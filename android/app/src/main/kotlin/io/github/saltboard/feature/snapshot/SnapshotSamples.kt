@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.snapshot
 
+import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.metric.Vo2Step
 import io.github.saltboard.core.time.SnapshotWindow
 import java.time.LocalDate
@@ -61,7 +62,7 @@ internal object SnapshotSamples {
         longNights = window.recentDays / 2,
         scoreMean = 80.0,
         scoreDirection = Direction(DirectionKind.SAME, 1.0),
-        timing = SleepTiming(LocalTime.of(23, 10), LocalTime.of(6, 40), 20),
+        timing = UsualSleepTimes(LocalTime.of(23, 10), LocalTime.of(6, 40), 20),
         hotSeasonNote = false,
         chart = chart(window, today),
     )
