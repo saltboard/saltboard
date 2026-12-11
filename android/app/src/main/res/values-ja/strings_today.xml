@@ -7,7 +7,6 @@
 <resources>
     <string name="chart_goal">目標</string>
     <string name="today_go_to_today_long">今日に移動</string>
-    <string name="today_part_failed">%1$sを読み込めませんでした</string>
     <string name="today_loading">今日のデータを読み込み中</string>
     <string name="today_loading_day">この日のデータを読み込み中</string>
     <string name="today_loading_hero">歩数、運動強度、Body Battery を読み込み中</string>

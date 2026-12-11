@@ -69,6 +69,10 @@
         <item quantity="other">Нет взвешиваний уже %1$d года</item>
     </plurals>
     <string name="snapshot_weight_failed">Не удалось загрузить взвешивания</string>
+    <string name="snapshot_loading">Загрузка сводки</string>
+    <string name="snapshot_fitness_loading">Загрузка формы</string>
+    <string name="snapshot_sleep_loading">Загрузка сна</string>
+    <string name="snapshot_recovery_loading">Загрузка восстановления</string>
     <string name="snapshot_weight_loading">Загрузка веса</string>
     <string name="snapshot_weight_hint_button">Добавить взвешивание в Garmin Connect</string>
     <string name="snapshot_weight_hint_text">В Garmin Connect: Статистика здоровья › Вес.</string>

@@ -128,6 +128,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (debug builds). Exception messages carry only redacted path templates (`SafePath`), never a cause's message.
   `network_security_config.xml`: HTTPS only, system CAs only, no pins.
 - **No data.** HTTP 204, an empty body or `null` → `null`/empty list. Sleep nights with no sleep time are dropped.
+  Where Garmin answers 404 for "nothing here" (a day without a fitness age, an empty weigh-in search block) the
+  404 is cached like a 204 (`GarminApiExecutor.getOrEmpty`), under the same data-age rules: a settled day is
+  never asked again and a cache-only peek finds it.
 - **Rate limits.** HTTP 429 → wait `Retry-After` (else 2, 4, 8 s; max 60 s), up to 3 retries, then `RateLimited`
   (at once when `Retry-After` is over 60 s: never retry before Garmin allows it) and a shared cooldown
   (Retry-After, else 5 min; 1–15 min) during which requests serve the cache or fail fast. One request waits at
@@ -228,7 +231,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
 | `hrv(date)` | `hrv/{date}` | `HrvDay?` |
 | `heartRate(date)` | `wellness/dailyHeartRate` | `HeartRateDay?` (`samples()`) |
-| `spo2(date)` / `fitnessAge(date)` | spo2acclimation / fitnessage v2 | `Spo2Day?` / `FitnessAge?` |
+| `spo2(date)` / `fitnessAge(date)` | spo2acclimation / fitnessage v2 (a 404 is cached as no data, §3 "No data") | `Spo2Day?` / `FitnessAge?` |
 | `dailySummaries(range)` | `v2/dailysummaries` (unwrapped from `data`) | `List<DailySummaryV2>` |
 | `sleepSummaries(range)` | `dailySleepSummariesByDate` | `List<DailySleep>` |
 | `hrvSummaries(range)` | `hrv/daily/{s}/{e}` | `List<HrvSummary>` |
@@ -524,11 +527,12 @@ Week/Month), because mobile data costs the user money.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
-   from the cache on its own, so the peek shows every cached part, and only a part missing from the cache (a
-   miss, or a 404 such as a fitness age, which is never cached) shows its own placeholder (§3 "Per-card
-   loading"). The pager draws the pages during the swipe and the swiped-to page starts with that content, not
-   Loading; a page not in memory reads the cache before the 300 ms debounce. Stale cached data is shown at once
-   and refreshed behind the wavy bar; fresh data shows no indicator.
+   from the cache on its own, so the peek shows every cached part, and only a part missing from the cache
+   shows its own placeholder (§3 "Per-card loading"); a fitness age Garmin has none for (404) is cached as no
+   data (§3 "No data"), so it never holds a card back. The pager draws the pages during the swipe and the
+   swiped-to page starts with that content, not Loading; a page not in memory reads the cache before the
+   300 ms debounce. Stale cached data is shown at once and refreshed behind the wavy bar; fresh data shows no
+   indicator.
 10. **Privacy.** Prefetch fetches only the user's own data from the Garmin host; nothing new leaves the device.
 
 ### 10.3 Shape (Android)

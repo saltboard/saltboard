@@ -53,6 +53,7 @@ import io.github.saltboard.core.ui.RelativeDay
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.CountUp
+import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.FitnessCard
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels

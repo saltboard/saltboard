@@ -66,7 +66,6 @@
     <ID>CyclomaticComplexMethod:ShareModel.kt$ShareSport.Companion$fun of(typeKey: String?): ShareSport</ID>
     <ID>CyclomaticComplexMethod:ShareScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ShareBody( content: ShareContent, state: ShareUiState, surfArt: Boolean, surfMode: Boolean, onSurfMode: (Boolean) -&gt; Unit, showBrand: Boolean, onShowBrand: (Boolean) -&gt; Unit, snackbar: SnackbarHostState, onOptions: ((ShareOptions) -&gt; ShareOptions) -&gt; Unit, onSwapMetric: (Int) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:SnapshotCards.kt$@Composable internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric)</ID>
-    <ID>CyclomaticComplexMethod:SnapshotCards.kt$@Composable internal fun SnapshotWeightCard( model: SnapshotModel, today: LocalDate, open: OpenMetric, onAddWeighIn: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:SportMotif.kt$SportMotif.Companion$fun fromTypeKey(typeKey: String?): SportMotif?</ID>
     <ID>CyclomaticComplexMethod:StatGlyphs.kt$fun statGlyph(@StringRes label: Int): MetricGlyph?</ID>
     <ID>CyclomaticComplexMethod:SurfScene.kt$@Composable fun SurfScene( variant: SurfSceneVariant, modifier: Modifier = Modifier, horizon: Float = variant.spec.horizon, palmHeight: Dp? = null, entrance: SurfEntrance? = null, )</ID>

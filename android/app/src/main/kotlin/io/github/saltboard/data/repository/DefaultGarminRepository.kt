@@ -249,8 +249,17 @@ class DefaultGarminRepository(
     override suspend fun spo2(date: LocalDate, refresh: Boolean) =
         single("spo2/day", date, refresh, Spo2Day.serializer()) { api.spo2Acclimation(it) }
 
-    override suspend fun fitnessAge(date: LocalDate, refresh: Boolean) =
-        single("fitnessage/day", date, refresh, FitnessAge.serializer()) { api.fitnessAge(it) }
+    /**
+     * Garmin answers 404 for a day without a fitness age: cached as no data like a 204, so a
+     * settled day is never asked again and a cache-only peek finds it (architecture.md §3).
+     */
+    override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? =
+        executor.getOrEmpty(
+            "fitnessage/day/$date",
+            maxAge(date),
+            refresh,
+            FitnessAge.serializer(),
+        ) { api.fitnessAge(date) }
 
     // ---------------------------------------------------------------- ranges
 

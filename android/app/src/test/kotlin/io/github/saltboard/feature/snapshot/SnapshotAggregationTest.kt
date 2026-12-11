@@ -18,6 +18,9 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
+import io.github.saltboard.data.repository.SnapshotFitness
+import io.github.saltboard.data.repository.SnapshotHistory
+import io.github.saltboard.data.repository.SnapshotRecovery
 import io.github.saltboard.data.repository.SnapshotWeight
 import io.github.saltboard.data.repository.WeighInLookup
 import java.io.IOException
@@ -42,6 +45,10 @@ class SnapshotAggregationTest {
     private fun rhrDays(values: Map<LocalDate, Int>) = values.map { (day, bpm) ->
         DailySummaryV2(calendarDate = day.toString(), heartRate = HeartRateV2(restingValue = bpm))
     }
+
+    /** A 7-hour night that ends on [day]. */
+    private fun sleepNight(day: LocalDate) =
+        DailySleep(calendarDate = day.toString(), sleepTimeSeconds = 7 * 3600)
 
     /** Local wall-clock time as Garmin writes it: epoch millis read as UTC. */
     private fun local(time: LocalDateTime) = time.toInstant(ZoneOffset.UTC).toEpochMilli()
@@ -465,7 +472,6 @@ class SnapshotAggregationTest {
         assertTrue(failed.points.isEmpty())
         // Through build(), from SnapshotData.
         val data = SnapshotData(
-            loadedFrom = today.minusDays(119),
             weight = SnapshotWeight(Part.Failed(GarminException.Network(IOException("offline")))),
         )
         val model = SnapshotAggregation.build(
@@ -525,7 +531,13 @@ class SnapshotAggregationTest {
     @Test
     fun buildHidesWeightWhenTheSettingIsOff() {
         val data = SnapshotData(
-            loadedFrom = today.minusDays(119),
+            fitness = SnapshotFitness(
+                Part.Loaded(emptyList()),
+                Part.Loaded(null),
+                Part.Loaded(null),
+            ),
+            sleep = Part.Loaded(emptyList()),
+            recovery = SnapshotRecovery(Part.Loaded(emptyList()), Part.Loaded(emptyList())),
             weight = SnapshotWeight(Part.Loaded(WeightHistory(listOf(weighIn(today, 80.0)), null))),
         )
         val shown =
@@ -540,8 +552,69 @@ class SnapshotAggregationTest {
         )
         assertNull(hidden.weight)
         // No data at all: only the (never estimated) Fitness row and the Weight card remain.
-        assertNull(shown.sleep)
-        assertNull(shown.recovery)
-        assertTrue(shown.fitness!!.vo2Never)
+        assertEquals(CardLoad.Ready(null), shown.sleep)
+        assertEquals(CardLoad.Ready(null), shown.recovery)
+        assertTrue(shown.fitness.cardOrNull!!.vo2Never)
+    }
+
+    @Test
+    fun aCardIsLoadingUntilItsOwnSourcesAnswer() {
+        val nights = (1L..30L).map { sleepNight(today.minusDays(it)) }
+        val data = SnapshotData(sleep = Part.Loaded(nights))
+        val model =
+            SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)
+        assertNotNull(model.sleep.cardOrNull)
+        assertEquals(CardLoad.Loading, model.fitness)
+        assertEquals(CardLoad.Loading, model.recovery)
+        assertEquals(WeightState.Loading, model.weight!!.state)
+        assertFalse(model.allLoading)
+        val nothing = SnapshotAggregation.build(
+            SnapshotWindow.MONTHS,
+            SnapshotData(),
+            today,
+            ChartSpan.MONTHS_12,
+        )
+        assertTrue(nothing.allLoading)
+    }
+
+    @Test
+    fun aFailedPartIsAFailedCardNeverNeverEstimatedOrOlderDaysAlone() {
+        val offline = Part.Failed(GarminException.Network(IOException("offline")))
+        val older = SnapshotHistory(sleep = listOf(sleepNight(today.minusDays(200))))
+        val data = SnapshotData(
+            fitness = SnapshotFitness(offline, Part.Loaded(null), Part.Loaded(null)),
+            sleep = offline,
+            history = older,
+        )
+        val model =
+            SnapshotAggregation.build(SnapshotWindow.MONTHS, data, today, ChartSpan.MONTHS_12)
+        // A failed VO2max request is not "Garmin has never estimated VO2max": the card failed
+        // (its inline Retry).
+        assertEquals(CardLoad.Failed, model.fitness)
+        // Back-filled nights alone would call the recent window empty: failed too.
+        assertEquals(CardLoad.Failed, model.sleep)
+    }
+
+    @Test
+    fun theBackFillAddsOlderDaysToItsCardOnly() {
+        val recent = (1L..30L).map { sleepNight(today.minusDays(it)) }
+        val older = SnapshotHistory(
+            sleep = (200L..230L).map { sleepNight(today.minusDays(it)) } + recent.take(1),
+        )
+        val without = SnapshotAggregation.build(
+            SnapshotWindow.MONTHS,
+            SnapshotData(sleep = Part.Loaded(recent)),
+            today,
+            ChartSpan.MONTHS_12,
+        )
+        val filled = SnapshotAggregation.build(
+            SnapshotWindow.MONTHS,
+            SnapshotData(sleep = Part.Loaded(recent), history = older),
+            today,
+            ChartSpan.MONTHS_12,
+        )
+        val before = without.sleep.cardOrNull!!.chart.points.size
+        assertTrue(filled.sleep.cardOrNull!!.chart.points.size > before)
+        assertEquals(CardLoad.Loading, filled.fitness)
     }
 }

@@ -67,6 +67,10 @@
         <item quantity="other">Keine Wägungen in den letzten %1$d Jahren</item>
     </plurals>
     <string name="snapshot_weight_failed">Wägungen konnten nicht geladen werden</string>
+    <string name="snapshot_loading">Stand wird geladen</string>
+    <string name="snapshot_fitness_loading">Fitness wird geladen</string>
+    <string name="snapshot_sleep_loading">Schlaf wird geladen</string>
+    <string name="snapshot_recovery_loading">Erholung wird geladen</string>
     <string name="snapshot_weight_loading">Gewicht wird geladen</string>
     <string name="snapshot_weight_hint_button">Wägung in Garmin Connect hinzufügen</string>
     <string name="snapshot_weight_hint_text">In Garmin Connect: Gesundheitsstatistiken › Gewicht.</string>

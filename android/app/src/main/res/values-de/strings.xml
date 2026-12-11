@@ -17,6 +17,7 @@
     <string name="action_back">Zurück</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_retry">Wiederholen</string>
+    <string name="card_failed">%1$s konnte nicht geladen werden</string>
 
     <string name="error_offline">Offline · gespeicherte Daten</string>
     <string name="error_offline_no_data">Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.</string>

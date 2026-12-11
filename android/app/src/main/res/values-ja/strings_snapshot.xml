@@ -66,6 +66,10 @@
         <item quantity="other">過去 %1$d 年間、体重の記録はありません</item>
     </plurals>
     <string name="snapshot_weight_failed">体重の記録を読み込めませんでした</string>
+    <string name="snapshot_loading">現状を読み込み中</string>
+    <string name="snapshot_fitness_loading">フィットネスを読み込み中</string>
+    <string name="snapshot_sleep_loading">睡眠を読み込み中</string>
+    <string name="snapshot_recovery_loading">回復を読み込み中</string>
     <string name="snapshot_weight_loading">体重を読み込み中</string>
     <string name="snapshot_weight_hint_button">Garmin Connect で体重を記録</string>
     <string name="snapshot_weight_hint_text">Garmin Connect: 健康統計 › 体重</string>

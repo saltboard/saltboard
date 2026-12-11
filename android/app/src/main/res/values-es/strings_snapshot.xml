@@ -68,6 +68,10 @@
         <item quantity="other">No hay pesajes en los últimos %1$d años</item>
     </plurals>
     <string name="snapshot_weight_failed">No se pudieron cargar los pesajes</string>
+    <string name="snapshot_loading">Cargando estado</string>
+    <string name="snapshot_fitness_loading">Cargando forma física</string>
+    <string name="snapshot_sleep_loading">Cargando sueño</string>
+    <string name="snapshot_recovery_loading">Cargando recuperación</string>
     <string name="snapshot_weight_loading">Cargando peso</string>
     <string name="snapshot_weight_hint_button">Añade un pesaje en Garmin Connect</string>
     <string name="snapshot_weight_hint_text">En Garmin Connect: Estadísticas de salud › Peso.</string>
