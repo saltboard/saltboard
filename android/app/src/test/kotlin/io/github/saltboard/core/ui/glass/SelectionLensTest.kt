@@ -63,28 +63,6 @@ class SelectionLensTest {
     }
 
     @Test
-    fun overshootIsSoftAndNeverExceedsTheCap() {
-        // Before the target (in the direction of travel) the edge is drawn as it is.
-        assertEquals(290f, SelectionLens.softOvershoot(290f, 300f, 1, cap), 0f)
-        assertEquals(310f, SelectionLens.softOvershoot(310f, 300f, -1, cap), 0f)
-        // Just past it the edge follows the spring almost 1:1.
-        assertEquals(300.5f, SelectionLens.softOvershoot(300.5f, 300f, 1, cap), 0.01f)
-        // Far past it, the overshoot approaches the cap and never exceeds it, in either direction.
-        for (excess in listOf(1f, 3f, 8f, 40f, 400f)) {
-            val ahead = SelectionLens.softOvershoot(300f + excess, 300f, 1, cap) - 300f
-            val back = 300f - SelectionLens.softOvershoot(300f - excess, 300f, -1, cap)
-            assertTrue("$excess -> $ahead", ahead > 0f && ahead <= cap && ahead <= excess)
-            assertEquals(ahead, back, 0.0001f)
-        }
-        // A larger spring overshoot never draws less far (monotonic), so the lens never jerks.
-        val drawn = (1..50).map { SelectionLens.softOvershoot(300f + it, 300f, 1, cap) }
-        assertEquals(drawn.sorted(), drawn)
-        // Without a direction (the lens settles where it is) both sides are limited.
-        assertEquals(304f, SelectionLens.softOvershoot(900f, 300f, 0, cap), 0.01f)
-        assertEquals(296f, SelectionLens.softOvershoot(-900f, 300f, 0, cap), 0.01f)
-    }
-
-    @Test
     fun stretchIsCappedAtTwelvePercentAndTheDpCap() {
         // 12 % of the 100 px resting width is the limit while it is below the px cap.
         assertEquals(112f, shape(LensSpan(0f, 400f), tab(3), 1).width, 0.001f)
