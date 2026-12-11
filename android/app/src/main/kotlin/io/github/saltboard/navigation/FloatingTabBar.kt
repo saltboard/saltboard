@@ -80,6 +80,7 @@ import io.github.saltboard.core.ui.glass.LensSpan
 import io.github.saltboard.core.ui.glass.SelectionLens
 import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.windowWidthDp
+import kotlin.math.sqrt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -107,18 +108,34 @@ internal object FloatingTabBarDefaults {
     val LabelEndPadding = 8.dp
 
     /**
-     * Least room between a label and each end of its pill: a label that does not fit with
-     * [LabelEndPadding] takes the room down to this before it ellipsizes (never widening the
-     * pill).
+     * Least room between a label and each end of its pill, whatever the end's shape: a label that
+     * does not fit with [LabelEndPadding] takes the room down to [labelMinInset] (never below this)
+     * before it ellipsizes, never widening the pill.
      */
     val LabelMinEndPadding = 4.dp
 
+    /** Height of the selection pill: the bar minus its inner padding (a capsule, radius half). */
+    val LensHeight = Height - InnerPadding * 2
+
+    /**
+     * Least inset at which a label [labelHeight] high clears the curved end of a capsule pill of
+     * [radius]: where the end's curve is at the label's half height, `r − sqrt(r² − (h / 2)²)`
+     * (the whole radius once the label is as high as the pill), but at least
+     * [LabelMinEndPadding].
+     */
+    fun labelMinInset(radius: Dp, labelHeight: Dp): Dp {
+        val r = radius.value
+        val half = labelHeight.value / 2
+        val curve = if (half >= r) r else r - sqrt(r * r - half * half)
+        return maxOf(curve.dp, LabelMinEndPadding)
+    }
+
     /**
      * Room on each side of a label [labelWidth] wide in a tab [tabWidth] wide: [LabelEndPadding]
-     * when it fits, otherwise what is left, but at least [LabelMinEndPadding].
+     * when it fits, otherwise what is left, but at least [minInset] (from [labelMinInset]).
      */
-    fun labelInset(tabWidth: Dp, labelWidth: Dp): Dp =
-        ((tabWidth - labelWidth) / 2).coerceIn(LabelMinEndPadding, LabelEndPadding)
+    fun labelInset(tabWidth: Dp, labelWidth: Dp, minInset: Dp): Dp =
+        ((tabWidth - labelWidth) / 2).coerceIn(minInset, maxOf(minInset, LabelEndPadding))
 
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
@@ -490,9 +507,14 @@ private fun GlassTab(
     val emphasized = MaterialTheme.typography.labelMediumEmphasized
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val labelWidth = remember(label, emphasized, measurer, density) {
+    val labelInset = remember(label, emphasized, measurer, density, tabWidth) {
         with(density) {
-            measurer.measure(label, emphasized, maxLines = 1, softWrap = false).size.width.toDp()
+            val size = measurer.measure(label, emphasized, maxLines = 1, softWrap = false).size
+            val minInset = FloatingTabBarDefaults.labelMinInset(
+                radius = FloatingTabBarDefaults.LensHeight / 2,
+                labelHeight = size.height.toDp(),
+            )
+            FloatingTabBarDefaults.labelInset(tabWidth, size.width.toDp(), minInset)
         }
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
@@ -508,7 +530,7 @@ private fun GlassTab(
     ) {
         Column(
             Modifier.padding(
-                horizontal = FloatingTabBarDefaults.labelInset(tabWidth, labelWidth),
+                horizontal = labelInset,
             ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
