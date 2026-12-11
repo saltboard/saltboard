@@ -95,8 +95,8 @@ class ScrollHapticPolicyTest {
 
     @Test
     fun eventsMapToTheDesignedFeedback() {
-        assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.PageChange.type)
-        assertEquals(HapticFeedbackType.SegmentFrequentTick, SaltboardHaptic.ScrollEdge.type)
+        assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.PageChange.type)
+        assertEquals(HapticFeedbackType.Reject, SaltboardHaptic.ScrollEdge.type)
     }
 
     private companion object {

@@ -35,8 +35,8 @@ import kotlin.math.sign
  * The app's only horizontal pager (Today, Week, Month, Share; android/docs/design.md §2.4): a
  * foundation [HorizontalPager] that settles on the motion scheme's `defaultSpatialSpec` with a
  * small overshoot past the page and one bounce back ([pagerFlingBehavior]), keeps the platform's
- * stretch overscroll at the ends, and plays one `SegmentTick` per user page change and one
- * `SegmentFrequentTick` per gesture at an end ([rememberScrollHaptics]). Programmatic page changes
+ * stretch overscroll at the ends, and plays one `VirtualKey` click per user page change and one
+ * `Reject` double click per gesture at an end ([rememberScrollHaptics]). Programmatic page changes
  * go through [springToPage], on the same spring and silent. `ArchitectureRulesTest` forbids a raw
  * `HorizontalPager` anywhere else.
  *

@@ -428,12 +428,13 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 
 **Haptics** (Android 16 / M3E): chart scrubbing per step `SegmentTick`; toggles `ToggleOn` / `ToggleOff`; connected button
 group change `SegmentTick`; pull-to-refresh threshold `GestureThresholdActivate`; goal-met badge `Confirm`; login error `Reject`.
-Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `SegmentTick` per user page change, played when the
-position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within 60 ms; one
-`SegmentFrequentTick` per gesture when a drag pulls past the first or last page (today / the oldest day) or the end of
-a scrolling chip row (activity detail, Activities filters). Only user drags play them: arrows, pickers, "Today" jumps
-and TalkBack scroll actions are silent (their buttons have their own feedback), and "Remove animations" keeps the
-ticks. No other haptics on scrolling.
+Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `VirtualKey` (a full click) per user page change, played
+when the position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within
+60 ms; one `Reject` (a double click, a different pattern, so the end never reads as another page) per gesture when a
+drag pulls past the first or last page (today / the oldest day) or the end of a scrolling chip row (activity detail,
+Activities filters). Only user drags play them: arrows, pickers, "Today" jumps and TalkBack scroll actions are silent
+(their buttons have their own feedback), and "Remove animations" keeps both. `LongPress` is not used: a heavy click is
+too much for fast swiping. No other haptics on scrolling.
 
 ## 9. Design-review checklist
 
@@ -721,7 +722,7 @@ The release notes and the API dump disagree on two names; the dump wins:
   `WideNavigationRailExpanded`, `DropdownMenuPopup`, `DropdownMenuGroup`, `MenuDefaults.groupShape`/`itemShape`.
   Shared transitions (`SharedTransitionLayout`, `sharedBounds`, `rememberSharedContentState`) are stable in Compose
   animation 1.10.
-- **Haptics** (`compose-ui`): `HapticFeedbackType.SegmentTick`, `SegmentFrequentTick`, `ToggleOn`, `ToggleOff`,
+- **Haptics** (`compose-ui`): `HapticFeedbackType.SegmentTick`, `VirtualKey`, `ToggleOn`, `ToggleOff`,
   `Confirm`, `Reject`, `GestureThresholdActivate`, `GestureEnd`, `ContextClick`.
 - **Deprecated:** `ListItem(headlineContent = …)`; use the overload whose headline is the trailing `content` lambda.
 
@@ -747,7 +748,7 @@ The release notes and the API dump disagree on two names; the dump wins:
 4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
    and corner size, not elevation; one `primary` accent per screen (§1).
-5. **Haptics:** one `SegmentTick` per user page change and one `SegmentFrequentTick` per gesture at an end (§8),
+5. **Haptics:** one `VirtualKey` per user page change and one `Reject` per gesture at an end (§8),
    through `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).
    Never on plain scrolling.
 6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
