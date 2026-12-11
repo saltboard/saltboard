@@ -17,6 +17,8 @@
     <string name="settings_source_text">La Personal API officielle de Garmin, avec votre propre clé. Saltboard ne fait qu’afficher vos données : continuez d’utiliser l’app Garmin Connect pour synchroniser votre montre et gérer appareils, réglages et objectifs.</string>
     <string name="settings_privacy_title">Confidentialité</string>
     <string name="settings_privacy_text">Votre clé et vos données restent sur ce téléphone. Pas de serveur Saltboard, pas d’analyses, pas de publicité. Vos données ne sont jamais partagées, vendues ni utilisées pour entraîner des modèles d’IA. Les cartes sont chargées depuis OpenFreeMap, qui voit les zones de carte consultées et votre adresse IP. Une fois par jour, l’app demande à GitHub si une mise à jour est requise ; GitHub voit votre adresse IP, l’heure et la version de l’app. L’illustration assortie au lieu d’une activité est déterminée sur ce téléphone ; ce lieu n’est jamais envoyé nulle part.</string>
+    <string name="settings_privacy_policy">Politique de confidentialité complète</string>
+    <string name="settings_privacy_policy_hint">Détails et date de la dernière modification. Ouvre GitHub.</string>
     <string name="settings_trademarks_title">Marques</string>
     <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery et les autres marques Garmin sont des marques de Garmin Ltd. ou de ses filiales. Saltboard ne les utilise que pour indiquer d’où viennent vos données.</string>
     <string name="settings_open_connect">Ouvrir Garmin Connect</string>
