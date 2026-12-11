@@ -18,7 +18,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 
-/** What the header says about the age of the data on screen (TODO "smart auto-refresh"). */
+/** What the header says about the age of the data on screen (smart auto-refresh). */
 sealed interface FreshnessLabel {
     data object JustNow : FreshnessLabel
     data class MinutesAgo(val minutes: Long) : FreshnessLabel

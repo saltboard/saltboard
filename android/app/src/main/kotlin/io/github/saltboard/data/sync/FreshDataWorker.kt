@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Background part of the smart auto-refresh: about every hour (network available, battery not
  * low) runs [FreshDataRefresher] (today, yesterday and today's 28-day context), so the app opens
- * with fresh numbers. Widgets can reuse it later.
+ * with fresh numbers.
  *
  * Note: Garmin only has new data after the watch synced to Garmin Connect on the phone.
  */
