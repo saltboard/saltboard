@@ -28,7 +28,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SportArtLocalData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SportArtLocalData.kt')
 
 MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kitesurf': 'Kitesurf',
          'windsurf': 'Windsurf', 'wingfoil': 'Wingfoil', 'foil': 'Foil', 'sup': 'Sup', 'waterski': 'Waterski', 'run': 'Run',

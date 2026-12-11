@@ -28,7 +28,8 @@ saltboard/
 │   ├── AGENTS.md, CLAUDE.md        Android rules
 │   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml
 │   ├── .editorconfig               ktlint config (docs/code-quality-tooling.md)
-│   ├── app/                        the app module
+│   ├── build-logic/                included build: Gradle task classes and plugins of the app build
+│   ├── app/                        the app module; generated art and tables in app/src/generated/kotlin
 │   └── docs/                       Android-only docs: architecture.md, design.md (M3E), floating-bar.md,
 │                                   code-quality-tooling.md, release-signing.md
 ```

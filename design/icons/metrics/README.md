@@ -27,7 +27,7 @@ The source of the 24 × 24 glyphs is the generator (shapely geometry), not the S
 python3 tools/generate_metric_icons.py --preview
 ```
 
-It writes `android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt` (`MetricGlyph` with `mono` and
+It writes `android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt` (`MetricGlyph` with `mono` and
 `duo` ImageVectors, plus `MetricIcons.CoconutLight` / `CoconutDark`), the SVGs and the contact sheet. Edit the
 script, never the Kotlin. Which metric gets which glyph is hand-written in `MetricGlyphs.kt`, `StatGlyphs.kt` and
 `ShareMetricGlyphs.kt` (unit-tested: no metric without a glyph, no glyph without a metric).

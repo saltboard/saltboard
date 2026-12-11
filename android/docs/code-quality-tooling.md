@@ -22,9 +22,9 @@ wildcard imports. Spotless was chosen over the ktlint-gradle plugin because one 
   android_studio`, trailing commas, `@Composable` functions exempt from function naming). Android Studio
   honours the same file.
 - **Config**: root `build.gradle.kts`, `spotless { kotlin { … } kotlinGradle { … } }`. Targets
-  `app/src/**/*.kt` and the Gradle scripts. **Excluded**: the generated files (`ComparisonIcons.kt`,
-  `CrossedBoardsIcon.kt`, `MetricIcons.kt`, `SportArtData.kt`, `SurfSceneData.kt`) — change their generators
-  in `tools/` or `design/` instead. `GarminProductCodes.kt` is generated into `build/` and never formatted.
+  `app/src/**/*.kt`, `build-logic/src/**/*.kt` and the Gradle scripts. **Excluded**: the generated Kotlin in
+  `app/src/generated/kotlin` (one exclude for the whole folder) — change its generators in `tools/` or
+  `design/` instead. `GarminProductCodes.kt` is generated into `build/` and never formatted.
 - **Use**: `gradle spotlessApply` formats; CI runs `gradle spotlessCheck` (blocking, before the tests).
 - **Formatting-only commits** are listed in `.git-blame-ignore-revs` at the repository root (GitHub uses it
   in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
@@ -48,7 +48,9 @@ JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
 
 - **Config**: `app/build.gradle.kts`, `kover { reports { filters { excludes { … } } } }`. Excluded:
   `@Composable` and `@Preview` functions (UI is not unit-tested; no instrumented tests in CI),
-  `BuildConfig`, `R`, `ComposableSingletons`, the generated tables/art, and the `core.ui.theme` package.
+  `BuildConfig`, `R`, `ComposableSingletons`, `GarminProductCodes`, every class compiled from
+  `app/src/generated/kotlin` (`generatedKotlinClasses` in `build-logic/` lists them from the folder), and the
+  `core.ui.theme` package.
 - **CI**: step "Unit tests + coverage", then "Coverage summary" writes the total and a per-package table to
   the job summary (and the log); the HTML report and XML are uploaded in the `reports` artifact.
 - **No gate** (no `verify` rule): coverage is a review aid (§2.2).

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generate android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SurferIcons.kt: the Activities tab glyph.
+"""Generate android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SurferIcons.kt: the Activities tab glyph.
 
 A surfer on a board riding a wave, drawn from scratch here (no third-party icon data, so nothing to add to NOTICE),
 in the Material Symbols manner: 24 x 24 grid, 2-unit strokes, round caps, one colour tinted by the caller.
@@ -39,7 +39,7 @@ SPDX_HEADER = (
 )
 # REUSE-IgnoreEnd
 
-OUT = Path(__file__).resolve().parent.parent / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SurferIcons.kt"
+OUT = Path(__file__).resolve().parent.parent / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SurferIcons.kt"
 
 STROKE = 2.0  # Material Symbols stroke at weight 400
 GAP = 1.0  # clearance cut into the wave around the surfer and the board

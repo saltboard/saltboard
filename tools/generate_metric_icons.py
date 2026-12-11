@@ -4,7 +4,7 @@
 """Generate the surf-vibe metric icon family (android/docs/design.md section 10.1 "Metric icons").
 
 Writes:
-- android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt: `MetricGlyph` (one entry per glyph,
+- android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt: `MetricGlyph` (one entry per glyph,
   with a `mono` and a `duo` ImageVector) and the full-colour coconut (`MetricIcons.CoconutLight` / `CoconutDark`).
 - design/icons/metrics/<glyph>-mono.svg and <glyph>-duo.svg: the exported glyphs (24 x 24).
 - design/icons/metrics/contact-sheet.png with --preview: every glyph at 48 px and at real size (18 and 24 dp at
@@ -49,7 +49,7 @@ SPDX_HEADER = (
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "design/icons/metrics"
-OUT = ROOT / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt"
+OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt"
 NS = "{http://www.w3.org/2000/svg}"
 
 STROKE = 2.0  # Material Symbols stroke at weight 400

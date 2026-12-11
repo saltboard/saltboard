@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generate android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/ComparisonIcons.kt from design/comparisons/*.svg.
+"""Generate android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/ComparisonIcons.kt from design/comparisons/*.svg.
 
 The playful comparison icons of docs/ux-activity-extras.md 1.5 (palm tree for elevation gain, pool for open-water
 distance) as Compose ImageVectors: color variants with fixed paints, and one-color "mono" glyphs that take their tint
@@ -32,7 +32,7 @@ SPDX_HEADER = (
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "design/comparisons"
-OUT = ROOT / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/ComparisonIcons.kt"
+OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/ComparisonIcons.kt"
 NS = "{http://www.w3.org/2000/svg}"
 
 ICONS = [

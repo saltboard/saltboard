@@ -3,7 +3,7 @@
 
 """Generate the water-sport activity-type icons (android/docs/design.md section 10.2).
 
-Writes android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/WaterSportIcons.kt: one filled 24 x 24
+Writes android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/WaterSportIcons.kt: one filled 24 x 24
 ImageVector per board/boat water sport and `SportMotif.typeIcon()`, which `ActivityGlyph` shows instead of the
 group's generic Material "Surfing" icon. With --preview also design/icons/sport-types/preview.png: before (Material
 "Surfing" for every water sport) and after, in the activity glyph (Cookie9 tint + water accent) at 24 and 48 dp,
@@ -44,7 +44,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/WaterSportIcons.kt"
+OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/WaterSportIcons.kt"
 PREVIEW = ROOT / "design/icons/sport-types/preview.png"
 
 GAP = 0.9  # clearance cut into equipment around the rider, so the figure stays separate at 24 dp

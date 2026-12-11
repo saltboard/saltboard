@@ -93,5 +93,5 @@ import re
 # Long literals everywhere
 body=re.sub(r'0x([0-9A-F]{8})\b', r'0x\1L', body)
 HERE = os.path.dirname(os.path.abspath(__file__))
-open(os.path.join(HERE, '../../android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SportArtData.kt'), 'w').write(SPDX_HEADER + body)
+open(os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SportArtData.kt'), 'w').write(SPDX_HEADER + body)
 print('max path',mx,'total',total,'file',len(body))
