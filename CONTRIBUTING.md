@@ -190,7 +190,7 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
   annotated there with their own copyright and licence; licence texts are in `LICENSES/` (`LICENSE` stays for
   GitHub). A new third-party file gets an annotation there as well as an entry in `NOTICE`.
 - Generated files get the header from their generator (`tools/`, `design/`): edit the generator, not the
-  output.
+  output. Generated Kotlin lives in `android/app/src/generated/kotlin`.
 - Kotlin and Gradle scripts: `gradle spotlessApply` adds a missing header, `gradle spotlessCheck` fails
   without it. Everything else: `reuse lint` (CI, "Repository checks").
 

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(HERE, '../sport-art'))
 import bands  # noqa: E402
 from out import path_d, _f  # noqa: E402
 
-KT_OUT = os.path.join(HERE, '../../android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/CardBandData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/CardBandData.kt')
 KIND = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'kite': 'Kite', 'surf': 'Surf'}
 
 

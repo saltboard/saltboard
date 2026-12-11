@@ -25,7 +25,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/main/kotlin/io/github/saltboard/core/ui/vibe/SportArtFamilyData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SportArtFamilyData.kt')
 SETTING = {'tropical': 'Tropical', 'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter',
            'mountains': 'Mountains', 'desert': 'Desert'}
 
