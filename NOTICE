@@ -84,7 +84,7 @@ Built-in data (generated tables compiled into the app)
   device only and are never released, uploaded as public artifacts or shared with anyone (section 2(c) of
   the licence below); not in the source tree and not in any released build, which attribute data to plain
   "Garmin". No workflow of this repository sets the property. The Gradle task
-  generateGarminProductCodes (android/app/build.gradle.kts) then reads Garmin's product ids and code names
+  generateGarminProductCodes (android/build-logic) then reads Garmin's product ids and code names
   from the Garmin FIT SDK (com.garmin:fit, https://developer.garmin.com/fit/) at build time; the app turns
   them into model names. That data is under Garmin's Flexible and Interoperable Data Transfer (FIT)
   Protocol License Agreement (https://github.com/garmin/fit-java-sdk/blob/main/LICENSE.txt), not under the
