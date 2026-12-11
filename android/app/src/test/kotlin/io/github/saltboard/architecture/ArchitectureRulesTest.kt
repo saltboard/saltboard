@@ -275,7 +275,7 @@ class ArchitectureRulesTest {
         /** The only file that may use foundation's `HorizontalPager` directly. */
         const val SHARED_PAGER = "core/ui/components/SaltboardHorizontalPager.kt"
 
-        /** Where a horizontal drag is not paging: chart scrubbing and the floating bar's lens. */
+        /** Where a drag gesture is not paging: chart scrubbing and the floating bar's lens. */
         val DRAG_ALLOWED = listOf("core/ui/chart/", "navigation/FloatingTabBar.kt")
         val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
         val DRAG_GESTURE = Regex(

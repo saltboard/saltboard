@@ -21,6 +21,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
+import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.motion.softOvershoot
 import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import kotlin.math.abs
@@ -182,9 +183,6 @@ object PagerSettle {
 
     /** Programmatic moves further than this many pages jump instead of animating. */
     const val MAX_ANIMATED_PAGES = 3
-
-    /** A position this close to a whole page (in pages) is on that page (float rounding). */
-    const val PAGE_EPSILON = 0.001f
 
     /**
      * The page a release at [position] pages with [velocity] (px/s, positive towards higher pages)
