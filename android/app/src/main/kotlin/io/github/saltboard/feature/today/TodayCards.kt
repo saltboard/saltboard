@@ -36,10 +36,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -190,30 +188,6 @@ private fun minutesText(minutes: Int): String = shortDuration(minutes * 60)
 
 @Composable
 private fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-
-/** A card for a part that failed to load: title, message and Retry (the rest of the screen stays). */
-@Composable
-internal fun FailedCard(title: String, onRetry: () -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(
-                start = SaltboardSpacing.cardPadding,
-                end = SaltboardSpacing.xs,
-                top = SaltboardSpacing.xs,
-                bottom = SaltboardSpacing.xs,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.today_part_failed, title),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
-        }
-    }
-}
 
 // ---------------------------------------------------------------- insights
 

@@ -32,12 +32,14 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * neutral, never a reminder. Saltboard is read-only, so the weigh-in is added in Garmin Connect.
  *
  * @param onClick opens Garmin Connect.
+ * @param enabled false in a skeleton: laid out only, never focused or tapped.
  */
 @Composable
-fun AddWeighInHint(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AddWeighInHint(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
         TextButton(
             onClick = onClick,
+            enabled = enabled,
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
         ) {

@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -54,7 +55,6 @@ import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
@@ -149,19 +149,24 @@ fun SnapshotScreen(
                     item(key = "source") { GarminSourceLabel() }
                     item(key = "window") { WindowToggle(state.window, viewModel::selectWindow) }
                     val model = state.model
-                    if (model == null || state.isLoading) {
-                        item(key = "skeletons") { SkeletonCards() }
-                        if (state.showWeight) {
-                            item(key = "weight-skeleton") { WeightCardSkeleton() }
+                    if (model == null || model.allLoading) {
+                        // Every card is loading: one TalkBack node for the screen.
+                        item(key = "loading") {
+                            SnapshotLoading(state.window, state.showWeight, today)
                         }
                     } else {
-                        item(key = "fitness") { SnapshotFitnessCard(model, today, open) }
-                        item(key = "sleep") { SnapshotSleepCard(model, today, open) }
-                        item(key = "recovery") {
-                            SnapshotRecoveryCard(model, today, open) { showInfo = true }
-                        }
-                        item(key = "weight") {
-                            SnapshotWeightCard(model, today, open) { openGarminConnectApp(context) }
+                        SnapshotCardKind.entries.forEach { card ->
+                            item(key = card.name) {
+                                SnapshotCardSlot(
+                                    card,
+                                    model,
+                                    today,
+                                    open,
+                                    onRetry = { viewModel.retry(card) },
+                                    onInfo = { showInfo = true },
+                                    onAddWeighIn = { openGarminConnectApp(context) },
+                                )
+                            }
                         }
                         item(key = "footer") {
                             Text(
@@ -180,6 +185,22 @@ fun SnapshotScreen(
         }
     }
     if (showInfo) RecoveryInfoSheet { showInfo = false }
+}
+
+/**
+ * Every card's skeleton, read by TalkBack as one node, "Loading snapshot", until a card has data
+ * (docs/ux-empty-states.md §2); then each loading card is its own node.
+ */
+@Composable
+internal fun SnapshotLoading(window: SnapshotWindow, showWeight: Boolean, today: LocalDate) {
+    val loading = stringResource(R.string.snapshot_loading)
+    val model = SnapshotSamples.loading(window, showWeight)
+    Column(
+        Modifier.clearAndSetSemantics { contentDescription = loading },
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+    ) {
+        SnapshotCardKind.entries.forEach { SnapshotCardSlot(it, model, today, null, onRetry = {}) }
+    }
 }
 
 /**

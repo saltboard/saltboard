@@ -381,8 +381,8 @@ class TrendsViewModel(
     /**
      * The summary of [range] built from the cache alone (prefetched or seen before), with its fetch time;
      * null when anything but the fitness age is not cached. Never goes to Garmin. The fitness age is read on
-     * its own: one Garmin has nothing for (404, never cached) must not keep the period from being drawn; the
-     * load fills it in when the period is shown.
+     * its own: one not cached yet (e.g. today's, not loaded before) must not keep the period from being
+     * drawn; the load fills it in when the period is shown.
      */
     private suspend fun peek(range: DateRange): Pair<TrendsSummary, Long?>? {
         val data =

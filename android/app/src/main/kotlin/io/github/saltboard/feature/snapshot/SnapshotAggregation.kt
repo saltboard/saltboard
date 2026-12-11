@@ -16,6 +16,7 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.LatestWeighIn
+import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
 import io.github.saltboard.data.repository.SnapshotWeight
 import io.github.saltboard.data.repository.WeighInLookup
@@ -77,7 +78,11 @@ object SnapshotAggregation {
     private const val MINUTES_PER_DAY = 24 * 60
     private const val TIMING_ROUND_MINUTES = 5
 
-    /** The whole model for [window] from [data] on [today]; [showWeight] = the app-wide setting. */
+    /**
+     * The whole model for [window] from [data] on [today]; [showWeight] = the app-wide setting.
+     * A card whose own load has not answered is [CardLoad.Loading]; each card's lists are its
+     * first-paint days merged with the back-filled older ones.
+     */
     fun build(
         window: SnapshotWindow,
         data: SnapshotData,
@@ -85,23 +90,55 @@ object SnapshotAggregation {
         chartSpan: ChartSpan,
         showWeight: Boolean = true,
     ): SnapshotModel {
-        val fitness = FitnessRow(
-            vo2 = vo2Max(window, data.maxMet, today),
-            vo2Never = estimates(data.maxMet).isEmpty(),
-            fitnessAge = fitnessAge(window, data.fitnessNow, data.fitnessStart, today),
-        ).takeIf { it.vo2 != null || it.fitnessAge != null || it.vo2Never }
-        val rhr = restingHr(window, data.days, today)
-        val hrv = hrv(window, data.hrv, today)
+        val history = data.history
+        val fitness = data.fitness?.let { f ->
+            val maxMet = merged(f.maxMet.valueOrNull, history.maxMet) {
+                (it.generic ?: it.cycling)?.calendarDate
+            }
+            val row = FitnessRow(
+                vo2 = vo2Max(window, maxMet, today),
+                // "Never estimated" only when Garmin answered: a failed request says nothing.
+                vo2Never = f.maxMet is Part.Loaded && estimates(maxMet).isEmpty(),
+                fitnessAge = fitnessAge(window, f.now.valueOrNull, f.start.valueOrNull, today),
+            )
+            val shown = row.takeIf { it.vo2 != null || it.fitnessAge != null || it.vo2Never }
+            loaded(shown, f.errors.any())
+        } ?: CardLoad.Loading
+        val sleepCard = data.sleep?.let { part ->
+            val nights = merged(part.valueOrNull, history.sleep) { it.calendarDate }
+            loaded(sleep(window, nights, today), part is Part.Failed)
+        } ?: CardLoad.Loading
+        val recovery = data.recovery?.let { r ->
+            val days = merged(r.days.valueOrNull, history.days) { it.calendarDate }
+            val rhr = restingHr(window, days, today)
+            val hrv = hrv(window, merged(r.hrv.valueOrNull, history.hrv) { it.calendarDate }, today)
+            loaded(RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null }, r.errors.any())
+        } ?: CardLoad.Loading
         return SnapshotModel(
             window = window,
             fitness = fitness,
-            sleep = sleep(window, data.sleep, today),
-            recovery = RecoveryRow(rhr, hrv).takeIf { rhr != null || hrv != null },
-            weight = if (showWeight) weight(window, data.weight, today, data.weightChart) else null,
+            sleep = sleepCard,
+            recovery = recovery,
+            weight = if (showWeight) weight(window, data.weight, today, history.weight) else null,
             hotSeason = hotSeason(window, today),
             chartSpan = chartSpan,
         )
     }
+
+    /**
+     * A loaded card: [card], or [CardLoad.Failed] when it has nothing to show and a source [failed]
+     * (its inline Retry), never "no data" for a failed request.
+     */
+    private fun <T> loaded(card: T?, failed: Boolean): CardLoad<T> =
+        if (card == null && failed) CardLoad.Failed else CardLoad.Ready(card)
+
+    /**
+     * A card's first-paint [recent] days merged with the back-filled [older] ones by day (the
+     * recent value kept), oldest first. A failed part ([recent] null) gives nothing: older days
+     * alone would describe the recent window as empty.
+     */
+    private fun <T> merged(recent: List<T>?, older: List<T>, day: (T) -> String?): List<T> =
+        recent?.let { (it + older).distinctBy(day).sortedBy { d -> day(d).orEmpty() } }.orEmpty()
 
     // ---------------------------------------------------------------- shared rules
 

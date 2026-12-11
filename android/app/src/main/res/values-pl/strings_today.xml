@@ -10,7 +10,6 @@
     <!-- Date navigation -->
     <string name="today_go_to_today_long">Przejdź do dziś</string>
     <!-- States -->
-    <string name="today_part_failed">Nie udało się wczytać: %1$s</string>
     <string name="today_loading">Wczytywanie dzisiejszego dnia</string>
     <string name="today_loading_day">Wczytywanie tego dnia</string>
     <string name="today_loading_hero">Wczytywanie kroków, intensywności i Body Battery</string>

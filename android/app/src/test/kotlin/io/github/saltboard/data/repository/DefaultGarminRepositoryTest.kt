@@ -16,6 +16,7 @@ import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.testing.RecordingDispatcher
 import io.github.saltboard.testing.fakeTokens
+import io.github.saltboard.testing.loadCards
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -475,8 +476,9 @@ class DefaultGarminRepositoryTest {
         }
         val snapshot = SnapshotRepository(repo) { today }
 
-        // Cold Months: recent 30 + baseline 90 days in 28-day buckets (+ the live tail).
-        snapshot.firstPaint(SnapshotWindow.MONTHS)
+        // Cold Months: recent 30 + baseline 90 days in 28-day buckets (+ the live tail), the
+        // Fitness, Sleep and Recovery cards.
+        snapshot.loadCards(SnapshotWindow.MONTHS)
         // The Weight card loads on its own, outside the first paint.
         assertEquals(0, paths.count { "/weight-service/" in it })
         val firstPaint = requests.size
@@ -501,15 +503,15 @@ class DefaultGarminRepositoryTest {
 
         // The back-fill to 12 months, once.
         requests.clear()
-        snapshot.backfill(SnapshotWindow.MONTHS, SnapshotData(today), constrained = false) {}
+        snapshot.backfill(SnapshotWindow.MONTHS, constrained = false) {}
         assertTrue("back-fill: ${requests.size}", requests.size <= BACKFILL_BUDGET)
 
         // Second open: nothing settled is asked again (same clock: the live tail is fresh too),
         // the search's blocks neither.
         requests.clear()
-        snapshot.firstPaint(SnapshotWindow.MONTHS)
+        snapshot.loadCards(SnapshotWindow.MONTHS)
         snapshot.weight(SnapshotWindow.MONTHS)
-        snapshot.backfill(SnapshotWindow.MONTHS, SnapshotData(today), constrained = false) {}
+        snapshot.backfill(SnapshotWindow.MONTHS, constrained = false) {}
         assertEquals(0, requests.size)
         // Constrained (metered, Battery or Data Saver): no back-fill at all.
         val constrained = SnapshotRequests.backfill(
@@ -537,7 +539,7 @@ class DefaultGarminRepositoryTest {
             .filterIsInstance<PrefetchItem.Period>()
             .forEach { item -> target.parts(item).forEach { runCatching { it.fetch() } } }
         requests.clear()
-        SnapshotRepository(repo) { today }.firstPaint(SnapshotWindow.MONTHS)
+        SnapshotRepository(repo) { today }.loadCards(SnapshotWindow.MONTHS)
         assertTrue("warm Months first paint: ${requests.size}", requests.size <= 20)
     }
 

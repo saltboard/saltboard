@@ -17,6 +17,7 @@
     <string name="action_back">戻る</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_retry">再試行</string>
+    <string name="card_failed">%1$sを読み込めませんでした</string>
     <string name="error_offline">オフライン · 保存済みのデータを表示中</string>
     <string name="error_offline_no_data">オフラインです。インターネットに接続して、もう一度お試しください。</string>
     <string name="error_rate_limited">Garmin が混み合っています。1 分後にもう一度お試しください。</string>
