@@ -29,13 +29,23 @@ class FakeKeyBackend(
         generated += alias to strongBox
         if (generateFailure) throw IllegalStateException("Keystore unavailable")
         if (strongBox && strongBoxFailure) throw IllegalStateException("StrongBox unavailable")
-        val bytes = ByteArray(32).also(SecureRandom()::nextBytes)
-        val key = SecretKeySpec(bytes, if (strongBox && strongBoxBroken) "HmacSHA256" else "AES")
+        val broken = strongBox && strongBoxBroken
+        // A broken key has no valid AES length, so every security provider rejects it for AES-GCM,
+        // not only the JDK's, which also checks the algorithm name (Robolectric tests can register
+        // another provider for the whole test JVM).
+        val bytes = ByteArray(if (broken) BROKEN_KEY_BYTES else AES_KEY_BYTES)
+        SecureRandom().nextBytes(bytes)
+        val key = SecretKeySpec(bytes, if (broken) "HmacSHA256" else "AES")
         keys[alias] = key
         return key
     }
 
     override fun delete(alias: String) {
         keys.remove(alias)
+    }
+
+    private companion object {
+        const val AES_KEY_BYTES = 32
+        const val BROKEN_KEY_BYTES = 7
     }
 }

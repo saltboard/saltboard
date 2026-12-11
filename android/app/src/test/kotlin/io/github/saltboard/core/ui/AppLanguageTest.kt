@@ -24,7 +24,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.ConscryptMode
 
 /**
  * [PlatformAppLanguage] on Robolectric (ADR 0014): the platform per-app language round trip on
@@ -35,9 +34,6 @@ import org.robolectric.annotation.ConscryptMode
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 35], qualifiers = "en-rUS", application = android.app.Application::class)
-// Conscrypt off: Robolectric registers it as the JVM-wide first security provider, and this class
-// runs before the plain JVM KeystoreCipherTest, whose software AES-GCM must reject a non-AES key.
-@ConscryptMode(ConscryptMode.Mode.OFF)
 class AppLanguageTest {
     private val language by lazy { PlatformAppLanguage(RuntimeEnvironment.getApplication()) }
     private val defaultLocale: Locale = Locale.getDefault()
