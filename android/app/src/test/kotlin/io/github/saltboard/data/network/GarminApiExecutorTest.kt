@@ -630,11 +630,14 @@ class GarminApiExecutorTest {
         withContext(QuietRequest()) {
             // The cache first, as for any request.
             assertEquals("x", executor.getRaw("cached", FRESH, refresh = false) { httpError(500) })
-            assertEquals("y", executor.getRaw("missing", FRESH, refresh = false) {
-                // Prefetch pauses while it runs (architecture.md section 10.2, rule 2).
-                assertEquals(1, executor.foregroundInFlight.value)
-                ok("y")
-            })
+            assertEquals(
+                "y",
+                executor.getRaw("missing", FRESH, refresh = false) {
+                    // Prefetch pauses while it runs (architecture.md section 10.2, rule 2).
+                    assertEquals(1, executor.foregroundInFlight.value)
+                    ok("y")
+                },
+            )
             val calls = Calls({ httpError(429, "30") })
             val first = runCatching { executor.getRaw("a", FRESH, refresh = false, calls.call) }
             assertTrue(first.exceptionOrNull() is GarminException.RateLimited)
