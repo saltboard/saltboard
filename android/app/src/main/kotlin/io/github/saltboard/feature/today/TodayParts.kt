@@ -118,7 +118,7 @@ data class TodayParts(
 
 /**
  * The request of one [DayPart], made through the shared [DayCalls], so Today, prefetch and the
- * fresh-data worker ask for the same cache keys.
+ * background refresh (`FreshDataRefresher`) ask for the same cache keys.
  */
 class DayRequest<T> internal constructor(
     val key: DayPart,

@@ -65,7 +65,8 @@ io.github.saltboard
 │   ├── fit/                             FitParser and the FIT extras: runs, laps, streams, HR zones, device; ActivityRunsStore
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
 │   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport)
-│   ├── sync/FreshDataWorker             hourly background refresh of today + yesterday (WorkManager)
+│   ├── sync/                            FreshDataWorker (hourly, WorkManager) runs FreshDataRefresher
+│   │                                    (today + yesterday, today's 28-day context)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodSnapshot/Part
@@ -79,7 +80,8 @@ io.github.saltboard
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
     ├── share/        share image of an activity
     ├── settings/     settings, licences (+ Updates: UpdateCheckGroup)
-    └── update/       UpdateGate + "Update required" screen (wraps the app in MainActivity), Today's update card
+    └── update/       UpdateGate (updateGateContent, pure) + "Update required" screen (wraps the app in
+                      MainActivity), Today's update card
 ```
 
 Rules:
@@ -173,9 +175,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   failed first load, details download or FIT download is retried; an activity of a live day is reloaded once
   its fetch time, `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
   bar, never a spinner, and a failure keeps what is shown. `data/sync/FreshDataWorker`
-  (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`) refreshes
-  today + yesterday and Today's 28-day context so the app opens fresh. Garmin only has new data after the
-  watch synced to Garmin Connect.
+  (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`)
+  runs `FreshDataRefresher`, which refreshes today + yesterday and Today's 28-day context so the app opens
+  fresh. Garmin only has new data after the watch synced to Garmin Connect.
 - **Steps catching up with a new activity.** Garmin lists a synced activity before it recomputes the day's
   steps. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
   fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
@@ -222,8 +224,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   ViewModels take no `SessionManager` for errors and never sign out: most stop a load that failed with a
   `requiresLogin` error without an error card (Login replaces the screen); other errors show their normal
   error state. `FreshDataWorker`
-  never navigates: its failed request has already been reported, and it waits for the sign-out
-  (`awaitAuthSignOut()`) so the next app start opens Login. The reason is kept in memory only: after a
+  never navigates: its failed request has already been reported, and its `FreshDataRefresher` waits for the
+  sign-out (`awaitAuthSignOut()`) so the next app start opens Login. The reason is kept in memory only: after a
   background sign-out and a process restart, Login opens without the explanation.
 
 ## 4. Repository API (what features call)
@@ -256,7 +258,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `clearCache()` | — | |
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
-weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataWorker` load each one
+weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataRefresher` load each one
 on its own, so they ask for the same cache keys. `period` bundles Week/Month's parts for prefetch, the cache peek and
 tests; a screen consumes the parts one by one and never awaits the whole snapshot before its first render (§3
 "Per-card loading").

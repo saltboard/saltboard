@@ -36,6 +36,7 @@ import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.sync.FreshDataRefresher
 import io.github.saltboard.data.update.DataStoreUpdateStore
 import io.github.saltboard.data.update.OkHttpUpdateHttp
 import io.github.saltboard.data.update.UpdateChecker
@@ -252,5 +253,10 @@ class AppContainer(context: Context) {
 
     val session: SessionManager by lazy {
         SessionManager(credentials, tokenManager, appScope, sessionFence, localDataWipers)
+    }
+
+    /** The hourly background refresh that `FreshDataWorker` runs. */
+    val freshDataRefresher: FreshDataRefresher by lazy {
+        FreshDataRefresher(credentials, repository, awaitAuthSignOut = session::awaitAuthSignOut)
     }
 }
