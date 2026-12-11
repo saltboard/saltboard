@@ -251,12 +251,7 @@ private fun LazyListScope.detailContent(
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
     item(key = "source") { GarminSourceLabel() }
     item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }
-    if (showsAddWeighInHint(state)) {
-        item(key = "add-weigh-in") {
-            val context = LocalContext.current
-            AddWeighInHint(onClick = { openGarminConnectApp(context) })
-        }
-    }
+    addWeighInHint(state)
     if (state.dayLoading) {
         item(key = "day-loading") { SkeletonCards() }
     } else {
@@ -326,6 +321,15 @@ private fun LazyListScope.detailContent(
     )
     if (whyEmpty) item(key = "why-empty") { WhyEmptyCard(metric) }
     item(key = "about") { AboutCard(metric) }
+}
+
+/** Weight: "Add a weigh-in in Garmin Connect" under the hero when [showsAddWeighInHint]. */
+private fun LazyListScope.addWeighInHint(state: MetricDetailUiState) {
+    if (!showsAddWeighInHint(state)) return
+    item(key = "add-weigh-in") {
+        val context = LocalContext.current
+        AddWeighInHint(onClick = { openGarminConnectApp(context) })
+    }
 }
 
 /**
