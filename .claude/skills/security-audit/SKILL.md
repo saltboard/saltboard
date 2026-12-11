@@ -32,8 +32,9 @@ skipped).
    line.
 5. Hand the report (section 4) to `pr-review`: its verdict goes on the audit line of the review comment and
    the report into the comment's collapsed full review (`pr-review` section 5). Verdict **Block** stops the
-   merge. A Critical/High finding in code the PR does not change goes through a private security advisory
-   (`SECURITY.md`), as in Mode B, and stays out of the comment.
+   merge. A Critical/High that already exists on `main` without this PR does not count toward the verdict: it
+   goes through a private security advisory (`SECURITY.md`), as in Mode B, and stays out of the comment. One
+   that the PR reaches through new code (step 2) is this PR's finding.
 
 ### Mode B: whole repository (`security-audit repo`)
 
@@ -235,4 +236,5 @@ and OK" (one line per area from section 2 with nothing found) and "Not checked" 
 "needs CI"). Whole-app runs become `audits/security/YYYY-MM-DD.md` and a comment on their audit issue
 (section 1, Mode B); PR runs go into the full review of the `pr-review` comment, under its
 `### Security audit` heading, so the finding blocks there use `####`. Do not fix large issues inside the
-audit; each Medium/Low finding becomes its own issue.
+audit. Each Medium/Low finding becomes its own issue; in PR mode, only one the PR does not fix (`pr-review`
+section 5).

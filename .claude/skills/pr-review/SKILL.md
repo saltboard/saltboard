@@ -91,11 +91,10 @@ only definition of the format; the audits feed it (sections 2 and 3).
 Every finding has exactly one label:
 
 - **Blocking**: must change before the merge, however small (a one-line fix that has to happen is Blocking).
-  A security **Block** (Critical/High), a licence **Block**, a red required check and a merge conflict are
-  always Blocking findings.
+  A security **Block** (Critical/High), a licence **Block**, a red CI check and a merge conflict are always
+  Blocking findings.
 - **Nit**: worth fixing, cheap, does not hold the merge.
-- **Note**: no change in this PR (a remark, or a follow-up issue to open). A red check that is not required
-  is a Note that names the check.
+- **Note**: no change in this PR (a remark, or a follow-up issue to open).
 
 Every finding of the security and licence audits that needs action appears once in **Findings** with one of
 these labels; the audit sections keep the evidence, and security **Info** stays there. A security finding of
@@ -185,7 +184,9 @@ footer goes after `</details>`, with a blank line before its `---`.
   (GitHub links that to issue 2).
 - When the earlier review approved and the new commits only fix its Nits, the follow-up is the summary alone,
   without `<details>`: `Reviewed: approve`, then `Approved. Nits 1 and 2 of the review of 3d8e0ab are fixed.`
-  and the audit line. The audits still run on the new head; their verdicts go on the audit line.
+  and the audit line. The audits still run on the new head; their verdicts go on the audit line. The same
+  short form fits an approved branch updated from `main` without conflicts: `Approved. Updated from main, no
+  conflicts.`
 
 ### Posting
 
@@ -195,12 +196,12 @@ footer goes after `</details>`, with a blank line before its `---`.
 
 ### Merge
 
-- Only after an approve / "Reviewed: approve" on the current head, green required checks, resolved
-  conversations and with the PR out of draft: **squash merge** with
+- Only after an approve / "Reviewed: approve" on the current head, green CI, resolved conversations and with
+  the PR out of draft: **squash merge** with
   the PR title as the whole commit message, so `main` gets exactly one Conventional Commit
   `type(scope)!: description (#<n>)` (the PR number links the commit to the PR and the changelog):
   `gh pr merge <n> --squash --delete-branch --subject "<PR title> (#<n>)" --body ""` (the repository allows only
   squash merges, default message "Pull request title"). Check the title is a valid Conventional Commit first
   (`!` for breaking changes); fix it with `gh pr edit <n> --title …` before merging.
-  Never merge with a Blocking finding or a red required check. Open Nits do not hold the merge: the author
+  Never merge with a Blocking finding or a red check. Open Nits do not hold the merge: the author
   fixes them first or answers on the PR why not.
