@@ -80,6 +80,7 @@
     <string name="trends_avg_sleep_score">Puntuación media</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">Las barras son más oscuras con mejor puntuación de sueño. La línea marca 7 horas.</string>
+    <string name="trends_sleep_usual_times">Normalmente %1$s · varía unos %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d de %2$d noches con menos de 7 h</item>
         <item quantity="many">%1$d de %2$d noches con menos de 7 h</item>
@@ -90,6 +91,7 @@
     <string name="trends_hrv_weekly_avg">Media de 7 días</string>
     <string name="trends_hrv_nightly_mean">Media de los valores nocturnos</string>
     <string name="trends_hrv_band_legend">La franja sombreada es tu rango equilibrado según Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
 
     <string name="trends_bb_avg_high">Máximo diario medio</string>
     <string name="trends_bb_avg_low">Mínimo diario medio</string>

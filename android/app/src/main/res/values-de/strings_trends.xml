@@ -77,6 +77,7 @@
     <string name="trends_avg_sleep_score">Ø Wert</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">Balken sind bei höherem Schlafwert dunkler. Die Linie markiert 7 Stunden.</string>
+    <string name="trends_sleep_usual_times">Meist %1$s · schwankt um etwa %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d von %2$d Nächten unter 7 h</item>
         <item quantity="other">%1$d von %2$d Nächten unter 7 h</item>
@@ -86,6 +87,7 @@
     <string name="trends_hrv_weekly_avg">7-Tage-Schnitt</string>
     <string name="trends_hrv_nightly_mean">Schnitt der Nachtwerte</string>
     <string name="trends_hrv_band_legend">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s an %2$s</string>
 
     <string name="trends_bb_avg_high">Ø Tageshöchstwert</string>
     <string name="trends_bb_avg_low">Ø Tagestiefstwert</string>

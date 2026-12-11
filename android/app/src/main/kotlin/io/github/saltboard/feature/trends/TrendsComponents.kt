@@ -451,5 +451,19 @@ internal fun StatLine(label: String, value: String, modifier: Modifier = Modifie
     }
 }
 
+/**
+ * A neutral summary of the period inside a card ("Balanced on 24 of 30 days", "Usually
+ * 23:20–07:05 · varies by about 40 min"): no colour and no direction; wraps at large font sizes.
+ */
+@Composable
+internal fun SummaryLine(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium.tabularNumbers(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 /** Rounds to the nearest integer for display. */
 internal fun Double.rounded(): Int = roundToInt()

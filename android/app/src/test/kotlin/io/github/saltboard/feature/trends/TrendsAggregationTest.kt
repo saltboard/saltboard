@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.Tone
@@ -27,6 +28,9 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -371,6 +375,126 @@ class TrendsAggregationTest {
         assertEquals("UNBALANCED", s.hrv.latestStatus)
         assertEquals(41.0, s.hrv.bandLow[2]!!, eps)
         assertNull(s.hrv.bandLow[1])
+    }
+
+    /** A night of [hours] ending on [date], in bed at [bed] (wall clock) the evening before. */
+    private fun timedNight(
+        date: LocalDate,
+        hours: Double = 7.5,
+        bed: LocalTime = LocalTime.of(23, 0),
+    ): DailySleep {
+        val from = LocalDateTime.of(date.minusDays(1), bed)
+        val to = from.plusMinutes((hours * 60).toLong())
+        return DailySleep(
+            calendarDate = "$date",
+            sleepTimeSeconds = (hours * 3600).toInt(),
+            sleepStartTimestampLocal = from.toInstant(ZoneOffset.UTC).toEpochMilli(),
+            sleepEndTimestampLocal = to.toInstant(ZoneOffset.UTC).toEpochMilli(),
+        )
+    }
+
+    private fun hrvDay(date: LocalDate, status: String?) = HrvSummary(
+        calendarDate = "$date",
+        lastNightAvg = 45,
+        weeklyAvg = 45,
+        status = status,
+    )
+
+    private val november = DateRange.month(d("2026-11-01")) // 30 days
+
+    @Test
+    fun aNightOfExactlySevenHoursIsNotShort() {
+        val nights = listOf(
+            timedNight(d("2026-11-23"), hours = 7.0),
+            DailySleep(calendarDate = "2026-11-24", sleepTimeSeconds = 7 * 3600 - 1),
+        )
+        val s = summarize(TrendsPeriod.Week, snapshot(week, sleep = nights), null, null, afterWeek)
+        assertEquals(2, s.sleep.nights)
+        assertEquals(1, s.sleep.shortNights)
+    }
+
+    @Test
+    fun weekUsualSleepTimesNeedFiveNights() {
+        val beds = listOf("23:00", "23:20", "23:40", "00:00", "23:20").map { LocalTime.parse(it) }
+        // Only the clock times count, so every night starts the evening before its date.
+        val five = beds.mapIndexed { i, bed ->
+            timedNight(week.start.plusDays(i.toLong()), bed = bed)
+        }
+        fun times(nights: List<DailySleep>) = summarize(
+            TrendsPeriod.Week,
+            snapshot(week, sleep = nights),
+            null,
+            null,
+            afterWeek,
+        ).sleep.usualTimes
+        val usual = times(five)!!
+        assertEquals(LocalTime.parse("23:20"), usual.start)
+        assertEquals(LocalTime.parse("06:50"), usual.end)
+        // Midpoints 02:45–03:45: SD ≈ 20.4 → 20 (5-minute steps).
+        assertEquals(20, usual.variationMinutes)
+        assertNull(times(five.take(4)))
+        // Nights without their times count for the duration only, not for the usual times.
+        val untimed = five.take(4) + five[4].copy(sleepStartTimestampLocal = null)
+        assertNull(times(untimed))
+    }
+
+    @Test
+    fun monthUsualSleepTimesNeedFifteenNights() {
+        val nights = november.days().map { timedNight(it) }
+        fun times(count: Int) = summarize(
+            TrendsPeriod.Month,
+            snapshot(november, sleep = nights.take(count)),
+            null,
+            null,
+            afterWeek,
+        ).sleep.usualTimes
+        assertEquals(LocalTime.parse("23:00"), times(15)!!.start)
+        assertEquals(0, times(15)!!.variationMinutes)
+        assertNull(times(14))
+    }
+
+    @Test
+    fun weekStatusShareCountsTheLatestStatusAndNeedsFourDays() {
+        val days = week.days()
+        val hrv = listOf(
+            hrvDay(days[0], "UNBALANCED"),
+            hrvDay(days[1], "BALANCED"),
+            hrvDay(days[2], "NONE"),
+            hrvDay(days[3], "BALANCED"),
+            hrvDay(days[4], "BALANCED"),
+        )
+        fun share(summaries: List<HrvSummary>) = summarize(
+            TrendsPeriod.Week,
+            snapshot(week, hrv = summaries),
+            null,
+            null,
+            afterWeek,
+        ).hrv.statusShare
+        assertEquals(HrvStatusShare("BALANCED", days = 3, of = 7), share(hrv))
+        // "NONE" is no status: three days with one are too few for a week.
+        assertNull(share(hrv.take(4)))
+    }
+
+    @Test
+    fun runningWeekStatusShareCountsDaysUpToToday() {
+        val running = DateRange.isoWeek(afterWeek) // Thursday: 4 days so far
+        val hrv = running.days().take(4).map { hrvDay(it, "LOW") }
+        val s = summarize(TrendsPeriod.Week, snapshot(running, hrv = hrv), null, null, afterWeek)
+        assertEquals(HrvStatusShare("LOW", days = 4, of = 4), s.hrv.statusShare)
+    }
+
+    @Test
+    fun monthStatusShareNeedsFifteenDays() {
+        val hrv = november.days().map { hrvDay(it, "BALANCED") }
+        fun share(count: Int) = summarize(
+            TrendsPeriod.Month,
+            snapshot(november, hrv = hrv.take(count)),
+            null,
+            null,
+            afterWeek,
+        ).hrv.statusShare
+        assertEquals(HrvStatusShare("BALANCED", days = 15, of = 30), share(15))
+        assertNull(share(14))
     }
 
     @Test

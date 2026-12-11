@@ -83,6 +83,7 @@
     <string name="trends_avg_sleep_score">Средняя оценка</string>
     <string name="trends_sleep_7h">%1$s ч</string>
     <string name="trends_sleep_legend">Чем выше оценка сна, тем темнее столбец. Линия отмечает 7 часов.</string>
+    <string name="trends_sleep_usual_times">Обычно %1$s · разброс около %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">Ночей короче 7 ч: %1$d из %2$d</item>
         <item quantity="few">Ночей короче 7 ч: %1$d из %2$d</item>
@@ -94,6 +95,7 @@
     <string name="trends_hrv_weekly_avg">Среднее за 7 дней</string>
     <string name="trends_hrv_nightly_mean">Среднее ночных значений</string>
     <string name="trends_hrv_band_legend">Затенённая полоса — ваш сбалансированный диапазон по Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
 
     <string name="trends_bb_avg_high">Средний дневной максимум</string>
     <string name="trends_bb_avg_low">Средний дневной минимум</string>

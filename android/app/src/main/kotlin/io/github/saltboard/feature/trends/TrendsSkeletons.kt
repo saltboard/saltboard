@@ -48,10 +48,14 @@ import java.time.LocalDate
 
 /** The lines a metric card ([TrendCard]) has besides its title, hero, change line and chart. */
 internal data class CardShape(
+    /** A [SummaryLine] under the hero (HRV's status share). */
+    val heroSummary: Boolean = false,
     /** A "label  value" line under the hero (HRV's nightly mean). */
     val statLine: Boolean = false,
     /** A second change line under the first (the sleep score's). */
     val secondChange: Boolean = false,
+    /** A [SummaryLine] under the change lines (sleep's usual times). */
+    val changeSummary: Boolean = false,
     /** The two "usual (28 days)" lines under the chart (steps, resting HR, stress). */
     val usual: Boolean = false,
     /** The legend under the chart (sleep, HRV). */
@@ -59,9 +63,17 @@ internal data class CardShape(
 ) {
     companion object {
         val Steps = CardShape(usual = true)
-        val Sleep = CardShape(secondChange = true, legend = R.string.trends_sleep_legend)
+        val Sleep = CardShape(
+            secondChange = true,
+            changeSummary = true,
+            legend = R.string.trends_sleep_legend,
+        )
         val RestingHr = CardShape(usual = true)
-        val Hrv = CardShape(statLine = true, legend = R.string.trends_hrv_band_legend)
+        val Hrv = CardShape(
+            heroSummary = true,
+            statLine = true,
+            legend = R.string.trends_hrv_band_legend,
+        )
         val BodyBattery = CardShape()
         val Stress = CardShape(usual = true)
     }
@@ -83,9 +95,11 @@ internal fun TrendCardSkeleton(
     SkeletonCard(modifier) {
         SkeletonLine(block, typography.titleMedium, 104.dp)
         HeroSkeleton(block, large = true, label = true)
+        if (shape.heroSummary) SkeletonLine(block, typography.labelMedium, 160.dp)
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
         ChangeLinePlaceholder(reference)
         if (shape.secondChange) ChangeLinePlaceholder(reference)
+        if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
         if (shape.usual) UsualLinePlaceholder()
         shape.legend?.let { SkeletonText(stringResource(it), typography.labelSmall) }

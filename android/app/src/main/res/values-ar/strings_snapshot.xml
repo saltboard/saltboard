@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">درجة النوم %1$s · أعلى بمقدار %2$s</string>
     <string name="snapshot_sleep_score_lower">درجة النوم %1$s · أقل بمقدار %2$s</string>
     <string name="snapshot_sleep_score_same">درجة النوم %1$s · مثلها تقريبًا</string>
-    <string name="snapshot_sleep_timing">عادةً %1$s · يتفاوت بنحو %2$s</string>
     <string name="snapshot_sleep_hot">قد تقصّر الأشهر الحارة النوم.</string>
     <string name="snapshot_building">جارٍ تحديد معدلك المعتاد · %1$s</string>
     <string name="snapshot_too_few_nights_7">ليالٍ غير كافية في آخر ٧ أيام</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">حالة تقلب النبض من Garmin: تقارن متوسط ٧ أيام بنطاقك الخاص.</string>
     <string name="snapshot_hrv_needs_weeks">يحتاج Garmin إلى نحو ٣ أسابيع من بيانات النوم</string>
     <string name="snapshot_status_since">&#x200F;%1$s منذ %2$s</string>
-    <string name="snapshot_hrv_share">&#x200F;%1$s: %2$s</string>
     <string name="snapshot_weighed">الوزن في %1$s · %2$s</string>
     <string name="snapshot_ago_today">اليوم</string>
     <string name="snapshot_weight_higher_on">أكثر بمقدار %1$s من يوم %2$s</string>

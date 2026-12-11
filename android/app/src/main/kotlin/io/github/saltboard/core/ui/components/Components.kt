@@ -496,29 +496,12 @@ fun ChangeIndicator(
 @Composable
 fun HrvStatus(status: String?, modifier: Modifier = Modifier) {
     val colors = SaltboardTheme.colors
-    val (icon, tint, text) = when (status?.uppercase()) {
-        "BALANCED" -> Triple(
-            Icons.Filled.CheckCircle,
-            colors.trendGood,
-            stringResource(R.string.hrv_balanced),
-        )
-
-        "UNBALANCED" -> Triple(
-            Icons.Filled.Warning,
-            colors.trendWarn,
-            stringResource(R.string.hrv_unbalanced),
-        )
-
-        "LOW" -> Triple(Icons.Filled.Warning, colors.trendWarn, stringResource(R.string.hrv_low))
-
-        "POOR" -> Triple(Icons.Filled.Warning, colors.trendWarn, stringResource(R.string.hrv_poor))
-
-        else -> Triple(
-            Icons.Filled.Info,
-            colors.trendNeutral,
-            stringResource(R.string.hrv_building),
-        )
+    val (icon, tint) = when (status?.uppercase()) {
+        "BALANCED" -> Icons.Filled.CheckCircle to colors.trendGood
+        "UNBALANCED", "LOW", "POOR" -> Icons.Filled.Warning to colors.trendWarn
+        else -> Icons.Filled.Info to colors.trendNeutral
     }
+    val text = hrvStatusWord(status)
     Row(
         modifier.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
@@ -528,3 +511,15 @@ fun HrvStatus(status: String?, modifier: Modifier = Modifier) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
     }
 }
+
+/** Garmin's HRV status code as a translated word, never the raw code; "Building" without one. */
+@Composable
+fun hrvStatusWord(status: String?): String = stringResource(
+    when (status?.uppercase()) {
+        "BALANCED" -> R.string.hrv_balanced
+        "UNBALANCED" -> R.string.hrv_unbalanced
+        "LOW" -> R.string.hrv_low
+        "POOR" -> R.string.hrv_poor
+        else -> R.string.hrv_building
+    },
+)

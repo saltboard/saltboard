@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Оценка сна %1$s · выше на %2$s</string>
     <string name="snapshot_sleep_score_lower">Оценка сна %1$s · ниже на %2$s</string>
     <string name="snapshot_sleep_score_same">Оценка сна %1$s · примерно так же</string>
-    <string name="snapshot_sleep_timing">Обычно %1$s · разброс около %2$s</string>
     <string name="snapshot_sleep_hot">Жаркие месяцы могут сокращать сон.</string>
     <string name="snapshot_building">Определяем вашу норму · %1$s</string>
     <string name="snapshot_too_few_nights_7">Мало ночей за последние 7 дней</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">Статус ВСР — оценка Garmin: он сравнивает ваше среднее за 7 дней с вашим собственным диапазоном.</string>
     <string name="snapshot_hrv_needs_weeks">Garmin нужно около 3 недель данных о сне</string>
     <string name="snapshot_status_since">%1$s с %2$s</string>
-    <string name="snapshot_hrv_share">%1$s: %2$s</string>
     <string name="snapshot_weighed">Взвешивание %1$s · %2$s</string>
     <string name="snapshot_ago_today">сегодня</string>
     <string name="snapshot_weight_higher_on">На %1$s больше, чем %2$s</string>

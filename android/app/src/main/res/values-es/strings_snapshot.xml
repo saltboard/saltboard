@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Puntuación de sueño %1$s · %2$s más</string>
     <string name="snapshot_sleep_score_lower">Puntuación de sueño %1$s · %2$s menos</string>
     <string name="snapshot_sleep_score_same">Puntuación de sueño %1$s · similar</string>
-    <string name="snapshot_sleep_timing">Normalmente %1$s · varía unos %2$s</string>
     <string name="snapshot_sleep_hot">Los meses calurosos pueden acortar el sueño.</string>
     <string name="snapshot_building">Calculando tu valor habitual · %1$s</string>
     <string name="snapshot_too_few_nights_7">No hay suficientes noches en los últimos 7 días</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">El estado de VFC es de Garmin: compara tu media de 7 días con tu propio rango.</string>
     <string name="snapshot_hrv_needs_weeks">Garmin necesita unas 3 semanas de datos de sueño</string>
     <string name="snapshot_status_since">%1$s desde el %2$s</string>
-    <string name="snapshot_hrv_share">%1$s: %2$s</string>
     <string name="snapshot_weighed">Pesaje %1$s · %2$s</string>
     <string name="snapshot_ago_today">hoy</string>
     <string name="snapshot_weight_higher_on">%1$s más que el %2$s</string>

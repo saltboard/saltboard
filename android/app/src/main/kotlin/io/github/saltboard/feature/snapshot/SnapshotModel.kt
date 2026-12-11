@@ -4,10 +4,10 @@
 package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.CompositionChange
+import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.metric.Vo2Step
 import io.github.saltboard.core.time.SnapshotWindow
 import java.time.LocalDate
-import java.time.LocalTime
 
 /*
  * The Snapshot tab's model (docs/ux-snapshot-tab.md §1 model contract). Pure
@@ -97,11 +97,6 @@ data class FitnessAgeTile(
 data class FitnessRow(val vo2: Vo2MaxTile?, val vo2Never: Boolean, val fitnessAge: FitnessAgeTile?)
 
 /**
- * Usual sleep times: circular medians of the recent nights and the spread of the midpoint (5 min).
- */
-data class SleepTiming(val start: LocalTime, val end: LocalTime, val variationMinutes: Int)
-
-/**
  * Sleep card (§D.6.2 2). Durations in seconds. [meanSeconds] is the recent mean (null while
  * [validity] is [ValidityState.TOO_FEW]); [longNights] of [nights] lasted 7 h or more.
  */
@@ -113,7 +108,7 @@ data class SleepCard(
     val longNights: Int,
     val scoreMean: Double?,
     val scoreDirection: Direction?,
-    val timing: SleepTiming?,
+    val timing: UsualSleepTimes?,
     val hotSeasonNote: Boolean,
     val chart: ChartSeries,
 )

@@ -87,6 +87,7 @@
     <string name="trends_avg_sleep_score">Średnia ocena</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">Słupki są ciemniejsze przy wyższej ocenie snu. Linia oznacza 7 godzin.</string>
+    <string name="trends_sleep_usual_times">Zwykle %1$s · różnica około %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d z %2$d nocy poniżej 7 h</item>
         <item quantity="few">%1$d z %2$d nocy poniżej 7 h</item>
@@ -98,6 +99,7 @@
     <string name="trends_hrv_weekly_avg">Średnia 7-dniowa</string>
     <string name="trends_hrv_nightly_mean">Średnia z wartości nocnych</string>
     <string name="trends_hrv_band_legend">Zacieniony pas to Twój zrównoważony zakres według Garmina.</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
     <!-- Body Battery -->
     <string name="trends_bb_avg_high">Średnie dzienne maksimum</string>
     <string name="trends_bb_avg_low">Średnie dzienne minimum</string>

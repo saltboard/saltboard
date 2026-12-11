@@ -76,6 +76,7 @@
     <string name="trends_avg_sleep_score">Skor rata-rata</string>
     <string name="trends_sleep_7h">%1$s j</string>
     <string name="trends_sleep_legend">Batang lebih gelap untuk skor tidur yang lebih tinggi. Garis menandai 7 jam.</string>
+    <string name="trends_sleep_usual_times">Biasanya %1$s · bervariasi sekitar %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%1$d dari %2$d malam kurang dari 7 jam</item>
     </plurals>
@@ -84,6 +85,7 @@
     <string name="trends_hrv_weekly_avg">Rata-rata 7 hari</string>
     <string name="trends_hrv_nightly_mean">Rata-rata nilai per malam</string>
     <string name="trends_hrv_band_legend">Pita berarsir adalah rentang seimbang Anda dari Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s pada %2$s</string>
 
     <string name="trends_bb_avg_high">Rata-rata tertinggi harian</string>
     <string name="trends_bb_avg_low">Rata-rata terendah harian</string>

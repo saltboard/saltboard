@@ -18,6 +18,7 @@ import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
 import io.github.saltboard.core.ui.chart.TrendRangeBarChart
 import io.github.saltboard.core.ui.components.HrvStatus
+import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
@@ -93,6 +94,15 @@ internal fun HrvCard(summary: TrendsSummary) {
                 ),
             )
             HrvStatus(hrv.latestStatus)
+        }
+        hrv.statusShare?.let { share ->
+            SummaryLine(
+                stringResource(
+                    R.string.trends_hrv_status_share,
+                    hrvStatusWord(share.status),
+                    pluralText(R.plurals.trends_coverage_days, share.of, share.days, share.of),
+                ),
+            )
         }
         StatLine(
             withCoverage(

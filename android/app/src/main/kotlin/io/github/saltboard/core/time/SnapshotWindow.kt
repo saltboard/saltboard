@@ -14,14 +14,12 @@ import java.time.LocalDate
  * @property baselineDays length of the baseline window before it, in days.
  * @property recentMinDays days with a value the recent window needs to count (hero and direction).
  * @property baselineMinDays days with a value the baseline needs before any direction is shown.
- * @property timingMinNights nights the sleep-timing line needs (median times and their variation).
  */
 enum class SnapshotWindow(
     val recentDays: Int,
     val baselineDays: Int,
     val recentMinDays: Int,
     val baselineMinDays: Int,
-    val timingMinNights: Int,
 ) {
     /** Last 7 days vs the 28 before; the chart has the last 12 ISO weeks. */
     WEEKS(
@@ -29,7 +27,6 @@ enum class SnapshotWindow(
         baselineDays = 28,
         recentMinDays = 4,
         baselineMinDays = 14,
-        timingMinNights = 5,
     ),
 
     /** Last 30 days vs the 90 before; the chart has the last 12 calendar months. */
@@ -38,7 +35,6 @@ enum class SnapshotWindow(
         baselineDays = 90,
         recentMinDays = 15,
         baselineMinDays = 45,
-        timingMinNights = 15,
     ),
     ;
 

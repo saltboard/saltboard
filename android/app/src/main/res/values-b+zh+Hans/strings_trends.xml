@@ -70,6 +70,7 @@
     <string name="trends_avg_sleep_score">平均分数</string>
     <string name="trends_sleep_7h">%1$s 小时</string>
     <string name="trends_sleep_legend">睡眠分数越高，柱形颜色越深。横线表示 7 小时。</string>
+    <string name="trends_sleep_usual_times">通常 %1$s · 波动约 %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%2$d 晚中有 %1$d 晚不足 7 小时</item>
     </plurals>
@@ -77,6 +78,7 @@
     <string name="trends_hrv_weekly_avg">7 天平均</string>
     <string name="trends_hrv_nightly_mean">每晚数值的平均</string>
     <string name="trends_hrv_band_legend">阴影带是 Garmin 给出的你的平衡范围。</string>
+    <string name="trends_hrv_status_share">%1$s：%2$s</string>
     <string name="trends_bb_avg_high">每日最高平均</string>
     <string name="trends_bb_avg_low">每日最低平均</string>
     <string name="trends_bb_high_desc">身体电量每日最高</string>

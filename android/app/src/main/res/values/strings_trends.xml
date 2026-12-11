@@ -84,6 +84,7 @@
     <string name="trends_avg_sleep_score">Average score</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_legend">Bars are darker for a higher sleep score. The line marks 7 hours.</string>
+    <string name="trends_sleep_usual_times">Usually %1$s · varies by about %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d of %2$d nights under 7 h</item>
         <item quantity="other">%1$d of %2$d nights under 7 h</item>
@@ -94,6 +95,7 @@
     <string name="trends_hrv_weekly_avg">7-day average</string>
     <string name="trends_hrv_nightly_mean">Average of nightly values</string>
     <string name="trends_hrv_band_legend">The shaded band is your balanced range from Garmin.</string>
+    <string name="trends_hrv_status_share">%1$s on %2$s</string>
 
     <!-- Body Battery -->
     <string name="trends_bb_avg_high">Average daily high</string>

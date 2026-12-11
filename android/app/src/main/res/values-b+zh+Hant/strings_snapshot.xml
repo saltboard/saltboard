@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">睡眠分數 %1$s · 高 %2$s</string>
     <string name="snapshot_sleep_score_lower">睡眠分數 %1$s · 低 %2$s</string>
     <string name="snapshot_sleep_score_same">睡眠分數 %1$s · 大致不變</string>
-    <string name="snapshot_sleep_timing">通常 %1$s · 波動約 %2$s</string>
     <string name="snapshot_sleep_hot">炎熱月份可能縮短睡眠。</string>
     <string name="snapshot_building">正在建立你的常態 · %1$s</string>
     <string name="snapshot_too_few_nights_7">最近 7 天的夜晚資料不足</string>
@@ -54,7 +53,6 @@
     <string name="snapshot_hrv_info">HRV 狀態來自 Garmin：它將你的 7 天平均值與你自己的範圍比較。</string>
     <string name="snapshot_hrv_needs_weeks">Garmin 需要約 3 週的睡眠資料</string>
     <string name="snapshot_status_since">自 %2$s 起%1$s</string>
-    <string name="snapshot_hrv_share">%1$s：%2$s</string>
     <string name="snapshot_weighed">量體重 %1$s · %2$s</string>
     <string name="snapshot_ago_today">今天</string>
     <string name="snapshot_weight_higher_on">比 %2$s 多 %1$s</string>

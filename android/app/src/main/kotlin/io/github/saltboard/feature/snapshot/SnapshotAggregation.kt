@@ -5,6 +5,8 @@ package io.github.saltboard.feature.snapshot
 
 import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.HrvStatusMath
+import io.github.saltboard.core.metric.SleepRegularity
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.TrendMath
@@ -22,23 +24,15 @@ import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.SnapshotData
 import io.github.saltboard.data.repository.SnapshotWeight
 import io.github.saltboard.data.repository.WeighInLookup
-import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.Month
-import java.time.ZoneOffset
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Pure aggregation of the Snapshot tab (docs/ux-snapshot-tab.md §1.2, §1.3): windows,
  * validity, means, fixed thresholds, "since" dates, the HRV status run,
- * sleep timing, weight states and the hot-season flag. Unit-tested in SnapshotAggregationTest.
+ * weight states and the hot-season flag. Unit-tested in SnapshotAggregationTest.
  */
 object SnapshotAggregation {
     /** Resting HR: a change of 3 bpm or more counts (health.md). */
@@ -73,9 +67,6 @@ object SnapshotAggregation {
 
     /** The hot season (health.md R8, Gulf summer); same months as the activity heat note. */
     val HOT_SEASON = Month.MAY..Month.SEPTEMBER
-
-    private const val MINUTES_PER_DAY = 24 * 60
-    private const val TIMING_ROUND_MINUTES = 5
 
     /**
      * The whole model for [window] from [data] on [today]; [showWeight] = the app-wide setting.
@@ -342,7 +333,10 @@ object SnapshotAggregation {
             longNights = recentNights.count { it.sleepTimeSeconds!! >= LONG_NIGHT_SECONDS },
             scoreMean = scoreStats.recentMean,
             scoreDirection = scoreStats.direction,
-            timing = sleepTiming(recentNights, window.timingMinNights),
+            timing = SleepRegularity.usualTimes(
+                recentNights,
+                SleepRegularity.minNights(window.recentDays),
+            ),
             hotSeasonNote = hotSeason(window, today),
             chart = ChartSeries(
                 chart(durations, window, today),
@@ -350,72 +344,6 @@ object SnapshotAggregation {
                 reference = LONG_NIGHT_SECONDS.toDouble(),
             ),
         )
-    }
-
-    /**
-     * Usual sleep times of [nights] (E5): circular medians of the local start and end times, and
-     * the standard deviation of the sleep midpoint rounded to 5 minutes. Null below [minNights]
-     * nights.
-     */
-    fun sleepTiming(nights: List<DailySleep>, minNights: Int): SleepTiming? {
-        val spans = nights.mapNotNull { n ->
-            val start = n.sleepStartTimestampLocal ?: return@mapNotNull null
-            val end = n.sleepEndTimestampLocal ?: return@mapNotNull null
-            (start to end).takeIf { end > start }
-        }
-        if (spans.size < minNights || spans.isEmpty()) return null
-        val starts = spans.map { minuteOfDay(it.first) }
-        val ends = spans.map { minuteOfDay(it.second) }
-        val midpoints = spans.map { minuteOfDay(it.first + (it.second - it.first) / 2) }
-        val spread = circularSd(midpoints)
-        return SleepTiming(
-            start = timeOf(circularMedian(starts)),
-            end = timeOf(circularMedian(ends)),
-            variationMinutes = (spread / TIMING_ROUND_MINUTES).roundToInt() * TIMING_ROUND_MINUTES,
-        )
-    }
-
-    /**
-     * Minute of the day of a local timestamp (Garmin writes local wall-clock time as epoch millis).
-     */
-    private fun minuteOfDay(localMillis: Long): Int {
-        val time = Instant.ofEpochMilli(localMillis).atOffset(ZoneOffset.UTC).toLocalTime()
-        return time.hour * 60 + time.minute
-    }
-
-    private fun timeOf(minute: Int): LocalTime = LocalTime.of(minute / 60, minute % 60)
-
-    /** Circular mean of minutes of the day (0..1439), so 23:50 and 00:10 average to midnight. */
-    private fun circularMean(minutes: List<Int>): Double {
-        val angles = minutes.map { it * 2 * PI / MINUTES_PER_DAY }
-        val mean = atan2(angles.sumOf { sin(it) }, angles.sumOf { cos(it) })
-        return ((mean * MINUTES_PER_DAY / (2 * PI)) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-    }
-
-    /** [minutes] unwrapped around their circular mean: no jump at midnight. */
-    private fun unwrap(minutes: List<Int>): List<Double> {
-        val mean = circularMean(minutes)
-        return minutes.map { m ->
-            var d = m - mean
-            while (d >= MINUTES_PER_DAY / 2) d -= MINUTES_PER_DAY
-            while (d < -MINUTES_PER_DAY / 2) d += MINUTES_PER_DAY
-            mean + d
-        }
-    }
-
-    /** Circular median of minutes of the day, as a minute of the day. */
-    fun circularMedian(minutes: List<Int>): Int {
-        val sorted = unwrap(minutes).sorted()
-        val mid = sorted.size / 2
-        val median = if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
-        return ((median.roundToInt() % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-    }
-
-    /** Standard deviation in minutes of minutes of the day, across midnight. */
-    fun circularSd(minutes: List<Int>): Double {
-        val values = unwrap(minutes)
-        val mean = values.average()
-        return sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size)
     }
 
     // ---------------------------------------------------------------- 3 recovery
@@ -452,7 +380,7 @@ object SnapshotAggregation {
             TrendMath.parseDate(s.calendarDate)?.let { it to s }
         }.toMap().toSortedMap()
         val latest = byDay.entries.lastOrNull { it.value.weeklyAvg != null } ?: return null
-        val status = latest.value.status?.takeIf { it.isNotBlank() && it != "NONE" }
+        val status = HrvStatusMath.known(latest.value.status)
         var since: LocalDate? = null
         if (status != null) {
             var day = latest.key
@@ -461,7 +389,7 @@ object SnapshotAggregation {
                 day = day.minusDays(1)
             }
         }
-        val recent = window.recent(today).days()
+        val share = HrvStatusMath.share(status, window.recent(today).days()) { byDay[it]?.status }
         val values = byDay.mapNotNull { (d, s) -> s.weeklyAvg?.let { d to it.toDouble() } }.toMap()
         val balanced = latest.value.baseline?.let { b ->
             val low = b.balancedLow ?: return@let null
@@ -472,8 +400,8 @@ object SnapshotAggregation {
             weeklyAvg = latest.value.weeklyAvg!!,
             status = status,
             statusSince = since,
-            statusDays = if (status == null) 0 else recent.count { byDay[it]?.status == status },
-            windowDays = recent.size,
+            statusDays = share?.days ?: 0,
+            windowDays = window.recentDays,
             chart = ChartSeries(chart(values, window, today), balanced),
         )
     }

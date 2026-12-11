@@ -60,6 +60,7 @@ import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -615,7 +616,7 @@ internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: Ope
     val timing = card.timing?.let {
         TileLine(
             stringResource(
-                R.string.snapshot_sleep_timing,
+                R.string.trends_sleep_usual_times,
                 Format.timeWindow(it.start, it.end, is24Hour),
                 Format.duration(it.variationMinutes * 60),
             ),
@@ -776,7 +777,7 @@ private fun HrvView(
             },
             TileLine(
                 stringResource(
-                    R.string.snapshot_hrv_share,
+                    R.string.trends_hrv_status_share,
                     statusWord,
                     pluralStringResource(
                         R.plurals.trends_coverage_days,
@@ -809,18 +810,6 @@ private fun HrvView(
         onClick = open?.let { { it(DetailMetric.Hrv) } },
     )
 }
-
-/** Garmin's HRV status code as a translated word (never the raw code). */
-@Composable
-private fun hrvStatusWord(status: String?): String = stringResource(
-    when (status?.uppercase()) {
-        "BALANCED" -> R.string.hrv_balanced
-        "UNBALANCED" -> R.string.hrv_unbalanced
-        "LOW" -> R.string.hrv_low
-        "POOR" -> R.string.hrv_poor
-        else -> R.string.hrv_building
-    },
-)
 
 // ---------------------------------------------------------------- 4 weight
 

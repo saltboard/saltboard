@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -611,6 +612,15 @@ internal fun SleepCard(summary: TrendsSummary) {
                     pending = sleep.changePending,
                 )
             }
+        }
+        sleep.usualTimes?.let { times ->
+            SummaryLine(
+                stringResource(
+                    R.string.trends_sleep_usual_times,
+                    Format.timeWindow(times.start, times.end, is24HourClock()),
+                    Format.duration(times.variationMinutes * 60),
+                ),
+            )
         }
         TrendBarChart(
             values = hours,
