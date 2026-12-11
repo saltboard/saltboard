@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.settings
 
 import io.github.saltboard.core.ui.AppLocale
+import java.io.File
 import java.net.URI
 import java.net.URLDecoder
 import org.junit.Assert.assertEquals
@@ -13,7 +14,8 @@ import org.junit.Test
 
 /**
  * Settings > About: the creator credit, the "Contact & feedback" link and the maintainer email;
- * Settings > Language: the "Report a translation mistake" link.
+ * Settings > Language: the "Report a translation mistake" link; Settings > Data and privacy: the
+ * "Full privacy policy" link.
  */
 class AboutLinksTest {
     @Test
@@ -35,6 +37,21 @@ class AboutLinksTest {
             AboutLinks.CONTRIBUTORS_URL.startsWith("https://github.com/saltboard/saltboard/"),
         )
         assertTrue(AboutLinks.CONTRIBUTORS_URL.endsWith("/graphs/contributors"))
+    }
+
+    @Test
+    fun privacyPolicyIsPrivacyMdOnTheMainBranchOnGitHub() {
+        val uri = URI(AboutLinks.PRIVACY_POLICY_URL)
+        assertEquals("https", uri.scheme)
+        assertEquals("github.com", uri.host)
+        assertEquals("/saltboard/saltboard/blob/main/PRIVACY.md", uri.path)
+        assertEquals(null, uri.query)
+    }
+
+    @Test
+    fun privacyPolicyFileIsInTheRepository() {
+        // The link points at the root PRIVACY.md: the file must exist under that name.
+        assertTrue(listOf(File("../../PRIVACY.md"), File("../PRIVACY.md")).any { it.isFile })
     }
 
     @Test
