@@ -79,11 +79,10 @@ fun UpdateGate(updates: UpdateChecker, content: @Composable () -> Unit) {
         onStopOrDispose { }
     }
     val state by updates.state.collectAsStateWithLifecycle()
-    val required = state.required
-    when {
-        !state.loaded -> Box(Modifier.fillMaxSize())
-        required != null -> UpdateRequiredScreen(required)
-        else -> content()
+    when (val gate = updateGateContent(state)) {
+        UpdateGateContent.Waiting -> Box(Modifier.fillMaxSize())
+        is UpdateGateContent.Required -> UpdateRequiredScreen(gate.notice)
+        is UpdateGateContent.App -> content()
     }
 }
 
@@ -94,7 +93,7 @@ fun UpdateGate(updates: UpdateChecker, content: @Composable () -> Unit) {
 @Composable
 fun updateBannerSlot(updates: UpdateChecker): (@Composable () -> Unit)? {
     val state by updates.state.collectAsStateWithLifecycle()
-    val notice = state.banner ?: return null
+    val notice = (updateGateContent(state) as? UpdateGateContent.App)?.banner ?: return null
     return { UpdateBanner(notice, onDismiss = { updates.dismiss(notice) }) }
 }
 
