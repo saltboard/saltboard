@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      issues: write
+      issues: write # remove and add status labels
     steps:
       - name: Update labels
         env:
@@ -36,16 +36,17 @@ jobs:
           LABELS: ${{ toJSON(github.event.issue.labels) }}
         run: |
           set -euo pipefail
+          err="$RUNNER_TEMP/gh-error.txt"
           # Remove every "status: …" label; a label that is already gone (404) is fine.
           while IFS= read -r name; do
             [ -n "$name" ] || continue
             encoded=$(jq -rn --arg s "$name" '$s|@uri')
-            if gh api -X DELETE "repos/$REPO/issues/$ISSUE/labels/$encoded" --silent 2>err.txt; then
+            if gh api -X DELETE "repos/$REPO/issues/$ISSUE/labels/$encoded" --silent 2>"$err"; then
               echo "Removed '$name'"
-            elif grep -q 'HTTP 404' err.txt; then
+            elif grep -q 'HTTP 404' "$err"; then
               echo "'$name' was already removed"
             else
-              cat err.txt >&2
+              cat "$err" >&2
               exit 1
             fi
           done < <(printf '%s' "$LABELS" | jq -r '.[].name | select(startswith("status: "))')
