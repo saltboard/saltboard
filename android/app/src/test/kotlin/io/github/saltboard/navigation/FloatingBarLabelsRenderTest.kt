@@ -43,18 +43,17 @@ class FloatingBarLabelsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** One label laid out in its tab at [fontScale]. */
+    /** One label (with its font scale in [name]) laid out in its tab. */
     private class Fitted(
-        val label: String,
-        val fontScale: Float,
+        val name: String,
         val natural: Float,
         val inset: Float,
         val minInset: Float,
         val room: Float,
         val layout: TextLayoutResult,
     ) {
-        override fun toString() = "\"$label\" at ${fontScale}x: $natural wide, inset $inset, " +
-            "room $room, laid out ${layout.size}"
+        override fun toString() =
+            "$name: $natural wide, inset $inset, room $room, laid out ${layout.size}"
     }
 
     private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
@@ -93,8 +92,7 @@ class FloatingBarLabelsRenderTest {
                             density = density,
                         )
                         fitted += Fitted(
-                            label,
-                            fontScale,
+                            "\"$label\" at ${fontScale}x",
                             natural.width.toFloat(),
                             inset.value,
                             minInset.value,
