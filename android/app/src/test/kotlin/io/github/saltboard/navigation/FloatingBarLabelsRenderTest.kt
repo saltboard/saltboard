@@ -132,7 +132,7 @@ class FloatingBarLabelsRenderTest {
             val layout = it.layout
             it.room <= 0f ||
                 layout.lineCount != 1 ||
-                layout.didOverflowHeight ||
+                layout.size.height < layout.multiParagraph.height ||
                 layout.size.width > it.room ||
                 it.inset < it.minInset ||
                 ICON_DP + layout.size.height > FloatingTabBarDefaults.LensHeight.value
