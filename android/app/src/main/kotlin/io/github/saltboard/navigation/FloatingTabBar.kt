@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
@@ -80,6 +81,7 @@ import io.github.saltboard.core.ui.glass.LensSpan
 import io.github.saltboard.core.ui.glass.SelectionLens
 import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.windowWidthDp
+import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -104,38 +106,32 @@ internal object FloatingTabBarDefaults {
      */
     val InnerPadding = 4.dp
 
-    /** Room between a label and each rounded end of its pill, where the tab is wide enough. */
-    val LabelEndPadding = 8.dp
-
-    /**
-     * Least room between a label and each end of its pill, whatever the end's shape: a label that
-     * does not fit with [LabelEndPadding] takes the room down to [labelMinInset] (never below this)
-     * before it ellipsizes, never widening the pill.
-     */
-    val LabelMinEndPadding = 4.dp
-
     /** Height of the selection pill: the bar minus its inner padding (a capsule, radius half). */
     val LensHeight = Height - InnerPadding * 2
 
-    /**
-     * Least inset at which a label [labelHeight] high clears the curved end of a capsule pill of
-     * [radius]: where the end's curve is at the label's half height, `r − sqrt(r² − (h / 2)²)`
-     * (the whole radius once the label is as high as the pill), but at least
-     * [LabelMinEndPadding].
-     */
-    fun labelMinInset(radius: Dp, labelHeight: Dp): Dp {
-        val r = radius.value
-        val half = labelHeight.value / 2
-        val curve = if (half >= r) r else r - sqrt(r * r - half * half)
-        return maxOf(curve.dp, LabelMinEndPadding)
-    }
+    /** Size of a tab's icon, above its label. */
+    val IconSize = 24.dp
+
+    /** Least room between a label and each end of its pill, whatever the end's shape. */
+    val LabelMinInset = 4.dp
 
     /**
-     * Room on each side of a label [labelWidth] wide in a tab [tabWidth] wide: [LabelEndPadding]
-     * when it fits, otherwise what is left, but at least [minInset] (from [labelMinInset]).
+     * Room on each side of a label so that it clears the curved ends of a capsule pill of
+     * [radius]: the curve's depth at whichever of the label's top or bottom edge is farther from
+     * the pill's centre line, `r − sqrt(r² − d²)` (the whole radius when that edge is at or past
+     * the pill's top or bottom), but at least [LabelMinInset]. A label that does not fit in the
+     * rest of the tab ellipsizes; it never widens the pill.
+     *
+     * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
+     *   below it).
+     * @param labelHeight the label's line height.
      */
-    fun labelInset(tabWidth: Dp, labelWidth: Dp, minInset: Dp): Dp =
-        ((tabWidth - labelWidth) / 2).coerceIn(minInset, maxOf(minInset, LabelEndPadding))
+    fun labelInset(radius: Dp, labelOffset: Dp, labelHeight: Dp): Dp {
+        val r = radius.value
+        val d = maxOf(abs(labelOffset.value), abs((labelOffset + labelHeight).value))
+        val curve = if (d >= r) r else r - sqrt(r * r - d * d)
+        return maxOf(curve.dp, LabelMinInset)
+    }
 
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
@@ -366,7 +362,6 @@ internal fun FloatingTabBar(
                                     fontScale,
                                     entries.size,
                                 ),
-                            tabWidth = itemWidth,
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
                             modifier = Modifier.width(width).fillMaxHeight(),
                         )
@@ -496,25 +491,25 @@ private fun GlassTab(
     selected: Boolean,
     underLens: Boolean,
     showLabel: Boolean,
-    tabWidth: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val label = stringResource(destination.label)
-    // Measured in the wider, emphasized style, so the inset does not change with the highlight.
     val emphasized = MaterialTheme.typography.labelMediumEmphasized
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val labelInset = remember(label, emphasized, measurer, density, tabWidth) {
+    // The icon and label are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2
+    // from the pill's centre line.
+    val labelInset = remember(label, emphasized, measurer, density) {
         with(density) {
-            val size = measurer.measure(label, emphasized, maxLines = 1, softWrap = false).size
-            val minInset = FloatingTabBarDefaults.labelMinInset(
+            val height = measurer.measure(label, emphasized, maxLines = 1).size.height.toDp()
+            FloatingTabBarDefaults.labelInset(
                 radius = FloatingTabBarDefaults.LensHeight / 2,
-                labelHeight = size.height.toDp(),
+                labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
+                labelHeight = height,
             )
-            FloatingTabBarDefaults.labelInset(tabWidth, size.width.toDp(), minInset)
         }
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
@@ -529,9 +524,6 @@ private fun GlassTab(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.padding(
-                horizontal = labelInset,
-            ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -539,6 +531,7 @@ private fun GlassTab(
                 if (underLens) destination.selectedIcon else destination.icon,
                 contentDescription = null,
                 tint = content,
+                modifier = Modifier.size(FloatingTabBarDefaults.IconSize),
             )
             AnimatedVisibility(
                 visible = showLabel,
@@ -559,6 +552,8 @@ private fun GlassTab(
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    // Only the label is inset: the icon sits in the pill's straight middle.
+                    modifier = Modifier.padding(horizontal = labelInset),
                 )
             }
         }

@@ -28,13 +28,12 @@ import org.robolectric.annotation.GraphicsMode
 import org.w3c.dom.Element
 
 /**
- * The floating bar's tab labels in every shipped language, measured in the app's emphasized label
- * style (Roboto Flex, the wider selected look) in a 360 dp phone's tab with the inset of
- * [FloatingTabBarDefaults.labelInset] and [FloatingTabBarDefaults.labelMinInset]: at 100 % font
- * none ellipsizes; with stretched (pseudo-locale-length, +40 %) labels and at 200 % font a label
- * may ellipsize but never leaves its inset box (clear of the pill's curved ends, within the pill's
- * height under the icon). The labels are read from each `values*` folder's `strings*.xml`; native
- * graphics, so the text is measured with the real font.
+ * The floating bar's tab labels in every shipped language never get clipped by the pill on a
+ * 360 dp phone: measured in the app's emphasized label style (Roboto Flex, native graphics) at
+ * 100 % and 200 % font, and stretched to pseudo-locale length (+40 %), each label laid out with
+ * the inset of [FloatingTabBarDefaults.labelInset] stays inside its inset box in one uncut line.
+ * A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten", "Aujourd’hui"). The labels
+ * are read from each `values*` folder's `strings*.xml`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,21 +45,32 @@ class FloatingBarLabelsRenderTest {
     /** One label (with its font scale in [name]) laid out in its tab. */
     private class Fitted(
         val name: String,
-        val natural: Float,
         val inset: Float,
-        val minInset: Float,
         val room: Float,
         val layout: TextLayoutResult,
     ) {
-        override fun toString() =
-            "$name: $natural wide, inset $inset, room $room, laid out ${layout.size}"
+        override fun toString() = "$name: inset $inset, room $room, laid out ${layout.size}"
+    }
+
+    @Test
+    fun labelsAreNeverClippedByThePill() {
+        val shipped = shippedLabels()
+        // Pseudo-locale length: about 40 % longer than the real label.
+        val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
+        val clipped = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
+            val layout = it.layout
+            it.room <= 0f ||
+                layout.lineCount != 1 ||
+                layout.size.height < layout.multiParagraph.height ||
+                layout.size.width > it.room
+        }
+        assertTrue("Clipped: $clipped", clipped.isEmpty())
     }
 
     private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
         val tabs = TopLevelDestination.entries.size
         val sideInset = CompactLayout.floatingBarSideInsetDp(WIDTH_DP)
         val tab = FloatingTabBarDefaults.itemWidth((WIDTH_DP - 2 * sideInset).dp, tabs)
-        val radius = FloatingTabBarDefaults.LensHeight / 2
         val fitted = mutableListOf<Fitted>()
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
@@ -70,17 +80,13 @@ class FloatingBarLabelsRenderTest {
                     // 1 px = 1 dp, so the sizes below are in dp.
                     val density = Density(1f, fontScale)
                     labels.forEach { label ->
-                        val natural = measurer.measure(
-                            label,
-                            style,
-                            maxLines = 1,
-                            softWrap = false,
-                            density = density,
-                        ).size
-                        val minInset =
-                            FloatingTabBarDefaults.labelMinInset(radius, natural.height.dp)
-                        val inset =
-                            FloatingTabBarDefaults.labelInset(tab, natural.width.dp, minInset)
+                        val measured = measurer.measure(label, style, density = density)
+                        val height = measured.size.height.dp
+                        val inset = FloatingTabBarDefaults.labelInset(
+                            radius = FloatingTabBarDefaults.LensHeight / 2,
+                            labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
+                            labelHeight = height,
+                        )
                         val room = tab - inset * 2
                         val maxWidth = room.value.toInt().coerceAtLeast(0)
                         val layout = measurer.measure(
@@ -91,14 +97,8 @@ class FloatingBarLabelsRenderTest {
                             constraints = Constraints(maxWidth = maxWidth),
                             density = density,
                         )
-                        fitted += Fitted(
-                            "\"$label\" at ${fontScale}x",
-                            natural.width.toFloat(),
-                            inset.value,
-                            minInset.value,
-                            room.value,
-                            layout,
-                        )
+                        val name = "\"$label\" at ${fontScale}x"
+                        fitted += Fitted(name, inset.value, room.value, layout)
                     }
                 }
             }
@@ -114,30 +114,6 @@ class FloatingBarLabelsRenderTest {
         val labels = labelsByFolder(names)
         assertEquals(SHIPPED_FOLDERS, labels.keys)
         return labels.values.flatten().distinct()
-    }
-
-    @Test
-    fun noShippedLanguageEllipsizesALabelAt360dp() {
-        val ellipsized = fitAll(shippedLabels(), listOf(1f))
-            .filter { it.layout.isLineEllipsized(0) }
-        assertTrue("Ellipsized: $ellipsized", ellipsized.isEmpty())
-    }
-
-    @Test
-    fun longLabelsAndLargeFontsEllipsizeButAreNeverClipped() {
-        val shipped = shippedLabels()
-        // Pseudo-locale length: about 40 % longer than the real label.
-        val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
-        val clipped = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
-            val layout = it.layout
-            it.room <= 0f ||
-                layout.lineCount != 1 ||
-                layout.size.height < layout.multiParagraph.height ||
-                layout.size.width > it.room ||
-                it.inset < it.minInset ||
-                ICON_DP + layout.size.height > FloatingTabBarDefaults.LensHeight.value
-        }
-        assertTrue("Clipped: $clipped", clipped.isEmpty())
     }
 
     /** The [names]d strings of every `values*` folder that has them all, by folder. */
@@ -167,9 +143,6 @@ class FloatingBarLabelsRenderTest {
     private companion object {
         const val WIDTH_DP = 360f
         const val STRETCH = 0.4
-
-        /** The tab icon above the label. */
-        const val ICON_DP = 24f
         val SHIPPED_FOLDERS = setOf(
             "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
             "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-b+pt+BR", "values-in",

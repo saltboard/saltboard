@@ -8,41 +8,38 @@ import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Room between a floating-bar label and the ends of its pill (docs/floating-bar.md 2). */
+/** Room between a floating-bar label and the curved ends of its pill (docs/floating-bar.md 2). */
 class FloatingTabBarLabelInsetTest {
-    private val four = 4.dp
+    private val radius = 28.dp
+
+    private fun curve(d: Float) = 28f - sqrt(28f * 28f - d * d)
 
     @Test
-    fun aLabelThatFitsKeepsEightDpFromEachEnd() {
-        assertEquals(8.dp, FloatingTabBarDefaults.labelInset(72.dp, labelWidth = 30.dp, four))
-        assertEquals(8.dp, FloatingTabBarDefaults.labelInset(72.dp, labelWidth = 56.dp, four))
+    fun theLabelUnderTheIconClearsTheCurveAtItsBottomEdge() {
+        // A 16 dp label under a 24 dp icon spans 4..20 dp below the centre line: the curve at
+        // 20 dp is about 8.4 dp in.
+        val inset = FloatingTabBarDefaults.labelInset(radius, labelOffset = 4.dp, 16.dp)
+        assertEquals(curve(20f), inset.value, 0.001f)
+        assertEquals(8.4f, inset.value, 0.05f)
     }
 
     @Test
-    fun aLongerLabelTakesTheRoomDownToTheMinimum() {
-        assertEquals(6.dp, FloatingTabBarDefaults.labelInset(62.dp, labelWidth = 50.dp, four))
-        assertEquals(4.dp, FloatingTabBarDefaults.labelInset(62.dp, labelWidth = 54.dp, four))
+    fun theFartherEdgeCountsAboveTheCentreLineToo() {
+        // A label from 22 dp above to 6 dp above the centre line: its top edge is the farther.
+        val inset = FloatingTabBarDefaults.labelInset(radius, labelOffset = (-22).dp, 16.dp)
+        assertEquals(curve(22f), inset.value, 0.001f)
     }
 
     @Test
-    fun aLabelTooLongEvenThenKeepsTheMinimumAndEllipsizes() {
-        assertEquals(4.dp, FloatingTabBarDefaults.labelInset(62.dp, labelWidth = 80.dp, four))
-        // A minimum above 8 dp (a very large font) wins over the usual 8 dp.
-        assertEquals(11.dp, FloatingTabBarDefaults.labelInset(62.dp, labelWidth = 20.dp, 11.dp))
+    fun aCentredLabelNeedsAtLeastFourDp() {
+        // A 16 dp label centred on the line: the curve at 8 dp is only 1.2 dp in.
+        assertEquals(4.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-8).dp, 16.dp))
     }
 
     @Test
-    fun theMinimumClearsTheCapsulesCurveAtTheLabelsHeight() {
-        // A 16 dp label in a 28 dp radius end: the curve is 1.2 dp in, so 4 dp is the floor.
-        assertEquals(4.dp, FloatingTabBarDefaults.labelMinInset(28.dp, labelHeight = 16.dp))
-        // A 40 dp label (large font): the curve at ±20 dp is 28 − sqrt(28² − 20²) ≈ 8.4 dp in.
-        val curve = 28f - sqrt(28f * 28f - 20f * 20f)
-        assertEquals(
-            curve,
-            FloatingTabBarDefaults.labelMinInset(28.dp, labelHeight = 40.dp).value,
-            0.001f,
-        )
-        // As high as the pill or higher: the whole radius.
-        assertEquals(28.dp, FloatingTabBarDefaults.labelMinInset(28.dp, labelHeight = 70.dp))
+    fun anEdgeAtOrPastThePillsTopOrBottomTakesTheWholeRadius() {
+        // 200 % font: a 32 dp label under the icon reaches the pill's bottom (28 dp).
+        assertEquals(28.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-4).dp, 32.dp))
+        assertEquals(28.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = (-6).dp, 36.dp))
     }
 }
