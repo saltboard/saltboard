@@ -64,13 +64,26 @@ class ChartPlaceholderRenderTest {
     }
 
     @Test
-    fun aWrappingNoteAtTwiceTheFontSizeKeepsTheHeightsEqual() {
+    fun aLongNoteAtTwiceTheFontSizeKeepsTheHeightsEqual() {
         show(fontScale = 2f) {
             Real(note = LONG_NOTE)
             Placeholder(note = LONG_NOTE)
+        }
+        assertEquals(height(REAL), height(PLACEHOLDER))
+    }
+
+    /**
+     * A note of several lines: the line break makes the second line certain whatever the test
+     * fonts measure, and the placeholder lays out the same text, so it grows with it.
+     */
+    @Test
+    fun aNoteOfSeveralLinesKeepsTheHeightsEqual() {
+        show(fontScale = 2f) {
+            Real(note = TWO_LINE_NOTE)
+            Placeholder(note = TWO_LINE_NOTE)
             Box(Modifier.testTag(ONE_LINE)) { ChartCard(TITLE, SHORT_NOTE) { Chart() } }
         }
-        assertTrue("the long note wraps", height(REAL) > height(ONE_LINE))
+        assertTrue("two lines are taller than one", height(REAL) > height(ONE_LINE))
         assertEquals(height(REAL), height(PLACEHOLDER))
     }
 
@@ -115,6 +128,8 @@ class ChartPlaceholderRenderTest {
         const val TITLE = "Heart rate"
         const val SHORT_NOTE = "Runs shaded"
         const val LONG_NOTE = "Wrist heart rate in water is often too low or too high · " +
+            "The shaded areas mark the single runs of this session"
+        const val TWO_LINE_NOTE = "Wrist heart rate in water is often too low or too high\n" +
             "The shaded areas mark the single runs of this session"
     }
 }
