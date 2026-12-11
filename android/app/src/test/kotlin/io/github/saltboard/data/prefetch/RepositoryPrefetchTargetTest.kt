@@ -10,6 +10,7 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SnapshotRequests
 import io.github.saltboard.data.repository.WeighInSearch
@@ -51,16 +52,31 @@ class RepositoryPrefetchTargetTest {
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(week, previous)
         RepositoryPrefetchTarget(repo) { today }.parts(item).forEach { it.fetch() }
+        // Week/Month read every PeriodCalls part on its own: the period's and its comparison
+        // period's own parts, the baseline and the fitness age.
         val shown = repo.cachedOnly {
-            repo.period(week)
-            repo.period(previous)
-            repo.dailySummaries(ScreenRequests.periodBaseline(week))
-            repo.fitnessAge(ScreenRequests.periodFitnessDate(week, today))
+            PeriodCalls.own.forEach { it.load(repo, week, today) }
+            PeriodCalls.own.forEach { it.load(repo, previous, today) }
+            PeriodCalls.context.forEach { it.load(repo, week, today) }
             // Not null: Garmin's "no fitness age" must not read as a cache miss.
             true
         }
         assertNotNull("misses: ${repo.misses}", shown)
         assertTrue(repo.misses.isEmpty())
+    }
+
+    /** The prefetch keys of a period: one per PeriodCalls part, its comparison period too. */
+    @Test
+    fun periodPartsAreKeyedByRangeAndName() {
+        val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
+        val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
+        val keys = RepositoryPrefetchTarget(FakeGarminRepository()) { today }
+            .parts(PrefetchItem.Period(week, previous))
+            .map { it.key }
+        val own = listOf("days", "sleep", "hrv", "activities", "maxmet", "weight")
+        val expected = own.map { "period/$week/$it" } + own.map { "period/$previous/$it" } +
+            listOf("period/$week/baseline", "period/$week/fitnessage")
+        assertEquals(expected, keys)
     }
 
     @Test

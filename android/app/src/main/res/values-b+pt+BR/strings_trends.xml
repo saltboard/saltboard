@@ -147,4 +147,19 @@
     <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, total %4$s.</string>
     <string name="trends_chart_a11y_stats">Média %1$s, máximo %2$s em %3$s, mínimo %4$s em %5$s.</string>
     <string name="trends_chart_desc_empty">%1$s: sem dados neste período.</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">Carregando esta semana</string>
+    <string name="trends_loading_month">Carregando este mês</string>
+    <string name="trends_loading_a_week">Carregando a semana</string>
+    <string name="trends_loading_a_month">Carregando o mês</string>
+    <string name="trends_loading_insights">Carregando observações</string>
+    <string name="trends_loading_totals">Carregando totais</string>
+    <string name="trends_loading_calendar">Carregando calendário</string>
+    <string name="trends_loading_steps">Carregando passos</string>
+    <string name="trends_loading_sleep">Carregando sono</string>
+    <string name="trends_loading_resting_hr">Carregando FC em repouso</string>
+    <string name="trends_loading_hrv">Carregando VFC</string>
+    <string name="trends_loading_body_battery">Carregando Body Battery</string>
+    <string name="trends_loading_stress">Carregando estresse</string>
 </resources>

@@ -8,8 +8,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
@@ -34,6 +38,7 @@ import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChangeDirection
 import io.github.saltboard.core.ui.components.ChangeIndicator
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -250,6 +255,7 @@ private fun Reference.nounRes(): Int = when (this) {
  * Arrow + signed number + word, colored by tone (health.md 6: never color alone).
  * [formatDelta] formats the signed delta (e.g. "+3 bpm"); percentages are formatted automatically.
  * With [onDate] the line names the day it compares with ("Lower than on 2 Dec"), not [reference].
+ * [pending]: what it compares with is still loading, so a placeholder keeps the line's place.
  */
 @Composable
 internal fun ChangeLine(
@@ -257,9 +263,24 @@ internal fun ChangeLine(
     reference: Reference,
     modifier: Modifier = Modifier,
     onDate: LocalDate? = null,
+    pending: Boolean = false,
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
-    if (change == null) return
+    when {
+        change != null -> ChangeText(change, reference, modifier, onDate, formatDelta)
+        pending -> ChangeLinePlaceholder(reference, modifier)
+    }
+}
+
+/** The [ChangeLine] of a known [change]. */
+@Composable
+private fun ChangeText(
+    change: Change,
+    reference: Reference,
+    modifier: Modifier,
+    onDate: LocalDate?,
+    formatDelta: (Double) -> String,
+) {
     val color = toneColor(change.tone)
     val word = if (onDate != null) {
         val day = Format.date(onDate, DateSkeleton.DAY_MONTH)
@@ -295,6 +316,31 @@ internal fun ChangeLine(
         modifier,
     )
 }
+
+/**
+ * A change line against [reference] still waiting for the comparison period or the baseline: as
+ * tall as a typical change line laid out (invisibly) at this width, which wraps in a narrow totals
+ * tile, with a grey pill on its first line, so the line fills in without moving the card
+ * (docs/ux-empty-states.md section 2).
+ */
+@Composable
+internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelLarge.tabularNumbers()
+    val word = stringResource(R.string.trends_change_higher, stringResource(reference.nounRes()))
+    // The same row as ChangeIndicator: a 16 dp icon slot, then the text. The sample only sizes
+    // the row: TalkBack never reads it.
+    Row(
+        modifier.clearAndSetSemantics {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+    ) {
+        Spacer(Modifier.size(16.dp))
+        SkeletonText("${signedPercent(SAMPLE_PERCENT)} · $word", style)
+    }
+}
+
+/** The change of the placeholder's invisible sample line ("+10% · Higher than last week"). */
+private const val SAMPLE_PERCENT = 10.0
 
 // ---------------------------------------------------------------- layout pieces
 

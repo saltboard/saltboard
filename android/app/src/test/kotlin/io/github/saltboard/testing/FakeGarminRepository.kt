@@ -30,9 +30,7 @@ import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.PeriodSnapshot
 import io.github.saltboard.data.repository.SyncStatus
-import io.github.saltboard.data.repository.loadPart
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
@@ -163,18 +161,6 @@ class FakeGarminRepository : GarminRepository {
         call("hrzones", emptyList())
 
     override suspend fun userSettings(refresh: Boolean): UserSettings? = call("settings", null)
-
-    /** Like the real repository: the per-part calls, a failing part does not fail the others. */
-    override suspend fun period(range: DateRange, refresh: Boolean): PeriodSnapshot =
-        PeriodSnapshot(
-            range = range,
-            days = loadPart { dailySummaries(range, refresh) },
-            sleep = loadPart { sleepSummaries(range, refresh) },
-            hrv = loadPart { hrvSummaries(range, refresh) },
-            activities = loadPart { activitiesIn(range, refresh) },
-            maxMetrics = loadPart { maxMetrics(range, refresh) },
-            weighIns = loadPart { weighIns(range, refresh) },
-        )
 
     override suspend fun clearCache() = cached.clear()
 

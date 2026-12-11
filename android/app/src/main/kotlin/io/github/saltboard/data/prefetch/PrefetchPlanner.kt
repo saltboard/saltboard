@@ -30,7 +30,10 @@ sealed interface PrefetchItem {
      */
     data class Day(val date: LocalDate) : PrefetchItem
 
-    /** `period(range)` plus its comparison period [previous] (Week/Month load both). */
+    /**
+     * The `PeriodCalls` parts of [range] and of its comparison period [previous], plus the
+     * baseline and the fitness age of [range] (Week/Month load all of them).
+     */
     data class Period(val range: DateRange, val previous: DateRange) : PrefetchItem
 
     /**

@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +60,7 @@ import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.HrvStatus
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
@@ -1133,7 +1133,7 @@ private fun CardSkeleton(loading: String, card: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkeleton provides true) {
         // Its buttons are disabled in a skeleton: never a focus stop, a tap does nothing, and a
         // drag starting on it still scrolls the list.
-        Box(Modifier.clearAndSetSemantics { contentDescription = loading }) { card() }
+        Box(Modifier.loadingCard(loading)) { card() }
     }
 }
 

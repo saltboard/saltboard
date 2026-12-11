@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.trends
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.components.loadingCard
+import java.time.LocalDate
+
+/**
+ * The Week/Month cards that keep their frame: each shows its own skeleton ([loadingLabel] for
+ * TalkBack) while the [inputs] it reads are loading (android/docs/architecture.md section 3
+ * "Per-card loading").
+ */
+internal enum class TrendsCardKind(
+    val inputs: List<TrendsInput>,
+    @StringRes val loadingLabel: Int,
+    /** The metric card's skeleton lines; null for the totals and the calendar. */
+    val shape: CardShape? = null,
+) {
+    Totals(listOf(TrendsInput.Days, TrendsInput.Activities), R.string.trends_loading_totals),
+    Calendar(listOf(TrendsInput.Days, TrendsInput.Activities), R.string.trends_loading_calendar),
+    Steps(listOf(TrendsInput.Days), R.string.trends_loading_steps, CardShape.Steps),
+    Sleep(listOf(TrendsInput.Sleep), R.string.trends_loading_sleep, CardShape.Sleep),
+    RestingHr(listOf(TrendsInput.Days), R.string.trends_loading_resting_hr, CardShape.RestingHr),
+    Hrv(listOf(TrendsInput.Hrv), R.string.trends_loading_hrv, CardShape.Hrv),
+    BodyBattery(
+        listOf(TrendsInput.Days),
+        R.string.trends_loading_body_battery,
+        CardShape.BodyBattery,
+    ),
+    Stress(listOf(TrendsInput.Days), R.string.trends_loading_stress, CardShape.Stress),
+    ;
+
+    /** The totals and the calendar draw an empty frame for an empty period. */
+    val hasEmptyFrame: Boolean get() = this == Totals || this == Calendar
+}
+
+/**
+ * True while [kind] shows its skeleton: its own parts are loading, or it would draw the empty
+ * frame of an empty period ([TrendsSummary.isEmpty]) before the parts that decide emptiness have
+ * settled ([TrendsSummary.hintReady]): a part still loading may bring data.
+ */
+internal fun TrendsSummary.showsSkeleton(kind: TrendsCardKind): Boolean =
+    kind.inputs.any { it in pending } || (kind.hasEmptyFrame && isEmpty && !hintReady)
+
+/**
+ * The card of [kind] for [summary]: its skeleton while it loads ([showsSkeleton]), else the card
+ * or its empty frame. [isCurrent] adds "Today so far" under an empty steps chart; a Month
+ * calendar day opens [onOpenDay].
+ */
+@Composable
+internal fun TrendsCardSlot(
+    kind: TrendsCardKind,
+    summary: TrendsSummary,
+    isCurrent: Boolean,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    if (summary.showsSkeleton(kind)) {
+        TrendsCardSkeleton(kind, summary)
+        return
+    }
+    val empty = summary.isEmpty
+    when (kind) {
+        TrendsCardKind.Totals -> if (empty) EmptyTotalsCard(summary) else TotalsCard(summary)
+
+        TrendsCardKind.Calendar -> HeatGridCard(summary, onOpenDay, showEmpty = empty)
+
+        TrendsCardKind.Steps -> if (summary.steps.dailyAverage == null) {
+            EmptyStepsCard(summary, isCurrent)
+        } else {
+            StepsCard(summary)
+        }
+
+        TrendsCardKind.Sleep -> if (summary.sleep.hasData) {
+            SleepCard(summary)
+        } else {
+            EmptySleepCard(isCurrent)
+        }
+
+        TrendsCardKind.RestingHr -> RestingHrCard(summary)
+
+        TrendsCardKind.Hrv -> HrvCard(summary)
+
+        TrendsCardKind.BodyBattery -> BodyBatteryCard(summary)
+
+        TrendsCardKind.Stress -> StressCard(summary)
+    }
+}
+
+/** The skeleton of [kind], one TalkBack node ("Loading sleep"). */
+@Composable
+private fun TrendsCardSkeleton(kind: TrendsCardKind, summary: TrendsSummary) {
+    val modifier = Modifier.loadingCard(stringResource(kind.loadingLabel))
+    val shape = kind.shape
+    when {
+        shape != null -> TrendCardSkeleton(shape, summary.period, modifier)
+        kind == TrendsCardKind.Totals -> TotalsSkeleton(summary, modifier)
+        else -> CalendarSkeleton(summary.days, modifier)
+    }
+}

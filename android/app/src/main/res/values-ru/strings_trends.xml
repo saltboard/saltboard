@@ -152,4 +152,19 @@
     <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, всего %4$s.</string>
     <string name="trends_chart_a11y_stats">Среднее %1$s, максимум %2$s (%3$s), минимум %4$s (%5$s).</string>
     <string name="trends_chart_desc_empty">%1$s: нет данных за этот период.</string>
+
+    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
+    <string name="trends_loading_week">Загрузка этой недели</string>
+    <string name="trends_loading_month">Загрузка этого месяца</string>
+    <string name="trends_loading_a_week">Загрузка недели</string>
+    <string name="trends_loading_a_month">Загрузка месяца</string>
+    <string name="trends_loading_insights">Загрузка подсказок</string>
+    <string name="trends_loading_totals">Загрузка итогов</string>
+    <string name="trends_loading_calendar">Загрузка календаря</string>
+    <string name="trends_loading_steps">Загрузка шагов</string>
+    <string name="trends_loading_sleep">Загрузка сна</string>
+    <string name="trends_loading_resting_hr">Загрузка пульса покоя</string>
+    <string name="trends_loading_hrv">Загрузка ВСР</string>
+    <string name="trends_loading_body_battery">Загрузка Body Battery</string>
+    <string name="trends_loading_stress">Загрузка стресса</string>
 </resources>

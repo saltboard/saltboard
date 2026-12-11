@@ -4,10 +4,9 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.PeriodSnapshot
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
@@ -50,12 +49,12 @@ class TrendsViewModelRefreshTest {
         GarminRepository by fake {
         var failing = false
 
-        override suspend fun period(range: DateRange, refresh: Boolean): PeriodSnapshot {
-            val snapshot = fake.period(range, refresh)
-            if (!failing) return snapshot
-            return snapshot.copy(
-                days = Part.Failed(GarminException.Network(IOException("offline"))),
-            )
+        override suspend fun dailySummaries(
+            range: DateRange,
+            refresh: Boolean,
+        ): List<DailySummaryV2> {
+            if (failing) throw GarminException.Network(IOException("offline"))
+            return fake.dailySummaries(range, refresh)
         }
     }
 

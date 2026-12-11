@@ -53,6 +53,7 @@ import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.FitnessCard
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -233,6 +234,7 @@ private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Ref
                 summary.coverage(summary.steps.perDay),
             ),
             change = summary.steps.change,
+            changePending = summary.steps.changePending,
             reference = reference,
             metric = DetailMetric.Steps,
         )
@@ -248,6 +250,7 @@ private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Ref
                 Format.distance(summary.distance.dailyAverage, units),
             ),
             change = summary.distance.change,
+            changePending = summary.distance.changePending,
             reference = reference,
             metric = DetailMetric.Distance,
         )
@@ -261,6 +264,7 @@ private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Ref
                 Format.integer(summary.activeKcal.total),
             ),
             change = summary.activeKcal.change,
+            changePending = summary.activeKcal.changePending,
             reference = reference,
             metric = DetailMetric.ActiveKcal,
         )
@@ -278,6 +282,7 @@ private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Ref
                 summary.activities.count,
             ),
             change = summary.activities.timeChange,
+            changePending = summary.activities.changePending,
             reference = reference,
         )
     }
@@ -292,6 +297,7 @@ private fun TotalTile(
     secondary: String?,
     change: Change?,
     reference: Reference,
+    changePending: Boolean = false,
     formatDelta: (Double) -> String = { signedInt(it) },
     metric: DetailMetric? = null,
 ) {
@@ -312,7 +318,7 @@ private fun TotalTile(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        ChangeLine(change, reference, formatDelta = formatDelta)
+        ChangeLine(change, reference, pending = changePending, formatDelta = formatDelta)
     }
 }
 
@@ -348,7 +354,11 @@ private fun IntensityTile(summary: TrendsSummary) {
             color = SaltboardTheme.colors.seriesIntensity,
             modifier = Modifier.padding(vertical = SaltboardSpacing.xxs),
         )
-        ChangeLine(intensity.change, summary.period.previousReference())
+        ChangeLine(
+            intensity.change,
+            summary.period.previousReference(),
+            pending = intensity.changePending,
+        )
     }
 }
 
@@ -446,9 +456,13 @@ internal fun StepsCard(summary: TrendsSummary) {
                 summary.coverage(steps.perDay),
             ),
         )
-        ChangeLine(steps.change, summary.period.previousReference())
+        ChangeLine(steps.change, summary.period.previousReference(), pending = steps.changePending)
         StepsChart(summary, metric)
-        UsualLine(steps.baseline?.let { Format.integer(it) }, steps.changeVsBaseline)
+        UsualLine(
+            steps.baseline?.let { Format.integer(it) },
+            steps.changeVsBaseline,
+            pending = steps.baselinePending,
+        )
     }
 }
 
@@ -485,16 +499,37 @@ internal fun StepsChart(summary: TrendsSummary, metric: String) {
     )
 }
 
-/** "Your usual (28 days): X" + change vs usual; hidden when the baseline is not valid (< 14 days). */
+/**
+ * "Your usual (28 days): X" + change vs usual; hidden when the baseline is not valid (< 14 days).
+ * [pending]: the baseline is still loading, so placeholders keep the two lines' place.
+ */
 @Composable
 internal fun UsualLine(
     usual: String?,
     change: Change?,
+    pending: Boolean = false,
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
-    if (usual == null) return
+    if (usual == null) {
+        if (pending) UsualLinePlaceholder()
+        return
+    }
     StatLine(stringResource(R.string.trends_usual_28d), usual)
     ChangeLine(change, Reference.Usual, formatDelta = formatDelta)
+}
+
+/**
+ * The two [UsualLine] lines while their baseline loads (also in a card's skeleton): grey pills
+ * as tall as the lines, so they fill in without moving the card.
+ */
+@Composable
+internal fun UsualLinePlaceholder() {
+    SkeletonLine(
+        MaterialTheme.colorScheme.surfaceContainerHighest,
+        MaterialTheme.typography.bodyMedium,
+        USUAL_PLACEHOLDER_WIDTH,
+    )
+    ChangeLinePlaceholder(Reference.Usual)
 }
 
 // ---------------------------------------------------------------- sleep
@@ -556,9 +591,11 @@ internal fun SleepCard(summary: TrendsSummary) {
         ChangeLine(
             sleep.durationChange,
             summary.period.previousReference(),
+            pending = sleep.changePending,
             formatDelta = ::signedDuration,
         )
-        if (sleep.scoreChange != null) {
+        // The score line waits for the comparison period only when the period has a score.
+        if (sleep.scoreChange != null || (sleep.changePending && sleep.meanScore != null)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
@@ -568,7 +605,11 @@ internal fun SleepCard(summary: TrendsSummary) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                ChangeLine(sleep.scoreChange, summary.period.previousReference())
+                ChangeLine(
+                    sleep.scoreChange,
+                    summary.period.previousReference(),
+                    pending = sleep.changePending,
+                )
             }
         }
         TrendBarChart(
@@ -664,7 +705,7 @@ internal fun ActivityTypesCard(summary: TrendsSummary) {
                 if (openActivities != null) TrendChevron(20.dp)
             }
         }
-        if (stats.timeChange != null) {
+        if (stats.timeChange != null || stats.changePending) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.trends_activity_time),
@@ -672,7 +713,11 @@ internal fun ActivityTypesCard(summary: TrendsSummary) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(SaltboardSpacing.xs))
-                ChangeLine(stats.timeChange, summary.period.previousReference())
+                ChangeLine(
+                    stats.timeChange,
+                    summary.period.previousReference(),
+                    pending = stats.changePending,
+                )
             }
         }
     }
@@ -750,3 +795,6 @@ internal fun WeightCard(summary: TrendsSummary) {
         }
     }
 }
+
+/** Width of the placeholder of a "usual" line whose baseline is still loading. */
+private val USUAL_PLACEHOLDER_WIDTH = 200.dp

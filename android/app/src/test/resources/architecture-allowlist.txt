@@ -59,6 +59,8 @@ feature/today/TodayViewModel.kt -> data.prefetch.PrefetchItem #14
 feature/today/TodayViewModel.kt -> data.prefetch.PrefetchRules #14
 feature/today/TodayViewModel.kt -> data.prefetch.Prefetcher #14
 feature/trends/PeriodHint.kt -> data.network.GarminException #10
+feature/trends/TrendsAggregation.kt -> data.network.GarminException #10
+feature/trends/TrendsParts.kt -> data.network.GarminException #10
 feature/trends/TrendsScreen.kt -> data.network.GarminException #10
 feature/trends/TrendsViewModel.kt -> data.network.GarminException #10
 feature/trends/TrendsViewModel.kt -> data.prefetch.PeriodKind #14
