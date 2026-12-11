@@ -96,6 +96,16 @@ object SelectionLens {
     fun travelDirection(from: LensSpan, to: LensSpan): Int = sign(to.center - from.center).toInt()
 
     /**
+     * The part of a drag's release [velocity] (px/s along the start axis) that carries the lens
+     * towards its target in [direction]: none when the finger still moves away from it. The soft
+     * limit ([softOvershoot]) only bounds the side beyond the target, so a release velocity
+     * pointing back would swing the lens, unbounded, over the neighbouring tab and flip the
+     * highlight.
+     */
+    fun towardTarget(velocity: Float, direction: Int): Float =
+        if (velocity * direction < 0f) 0f else velocity
+
+    /**
      * An edge at [value] px drawn with a soft limit past [target] px: anything beyond the target in
      * the [direction] of travel (both sides when 0) becomes `target + cap * tanh(excess / cap)`, so
      * it follows the spring near the target and never goes more than [cap] px past it.

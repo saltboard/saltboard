@@ -66,7 +66,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
@@ -101,11 +103,22 @@ internal object FloatingTabBarDefaults {
      */
     val InnerPadding = 4.dp
 
-    /**
-     * Least room between a label and each rounded end of its tab's pill; a longer label (large
-     * fonts) ellipsizes instead of widening the pill.
-     */
+    /** Room between a label and each rounded end of its pill, where the tab is wide enough. */
     val LabelEndPadding = 8.dp
+
+    /**
+     * Least room between a label and each end of its pill: a label that does not fit with
+     * [LabelEndPadding] takes the room down to this before it ellipsizes (never widening the
+     * pill).
+     */
+    val LabelMinEndPadding = 4.dp
+
+    /**
+     * Room on each side of a label [labelWidth] wide in a tab [tabWidth] wide: [LabelEndPadding]
+     * when it fits, otherwise what is left, but at least [LabelMinEndPadding].
+     */
+    fun labelInset(tabWidth: Dp, labelWidth: Dp): Dp =
+        ((tabWidth - labelWidth) / 2).coerceIn(LabelMinEndPadding, LabelEndPadding)
 
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
@@ -290,8 +303,12 @@ internal fun FloatingTabBar(
                                 dragX = null
                                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                 lens.release(velocity.calculateVelocity().x)
-                                settles++
-                                if (tab != latestSelected) latestOnSelect(entries[tab])
+                                // One move per release: the new target, or back to the same tab.
+                                if (tab != latestSelected) {
+                                    latestOnSelect(entries[tab])
+                                } else {
+                                    settles++
+                                }
                             },
                             onDragCancel = {
                                 dragX = null
@@ -329,6 +346,7 @@ internal fun FloatingTabBar(
                                     fontScale,
                                     entries.size,
                                 ),
+                            tabWidth = itemWidth,
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
                             modifier = Modifier.width(width).fillMaxHeight(),
                         )
@@ -407,15 +425,18 @@ private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
         trail: FiniteAnimationSpec<Float>,
     ) {
         val from = drawn(limits)
+        val travel = SelectionLens.travelDirection(from, to)
         val fling = releaseVelocity
         releaseVelocity = Float.NaN
-        val startVelocity = if (fling.isNaN()) start.velocity else fling
-        val endVelocity = if (fling.isNaN()) end.velocity else fling
+        // A finger still moving away from the chosen tab must not carry the lens past it.
+        val released = SelectionLens.towardTarget(fling, travel)
+        val startVelocity = if (fling.isNaN()) start.velocity else released
+        val endVelocity = if (fling.isNaN()) end.velocity else released
         // Continue from what is drawn, so a new target or a new kind of move never jumps.
         start.snapTo(if (move == LensMove.Snap) to.start else from.start)
         end.snapTo(if (move == LensMove.Snap) to.end else from.end)
         target = to
-        direction = SelectionLens.travelDirection(from, to)
+        direction = travel
         shaping = move == LensMove.Travel
         if (move == LensMove.Snap) return
         val endLeads = direction >= 0
@@ -455,12 +476,22 @@ private fun GlassTab(
     selected: Boolean,
     underLens: Boolean,
     showLabel: Boolean,
+    tabWidth: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val label = stringResource(destination.label)
+    // Measured in the wider, emphasized style, so the inset does not change with the highlight.
+    val emphasized = MaterialTheme.typography.labelMediumEmphasized
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelWidth = remember(label, emphasized, measurer, density) {
+        with(density) {
+            measurer.measure(label, emphasized, maxLines = 1, softWrap = false).size.width.toDp()
+        }
+    }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
     Box(
         modifier
@@ -473,7 +504,9 @@ private fun GlassTab(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.padding(horizontal = FloatingTabBarDefaults.LabelEndPadding),
+            Modifier.padding(
+                horizontal = FloatingTabBarDefaults.labelInset(tabWidth, labelWidth),
+            ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -494,7 +527,7 @@ private fun GlassTab(
                 Text(
                     label,
                     style = if (underLens) {
-                        MaterialTheme.typography.labelMediumEmphasized
+                        emphasized
                     } else {
                         MaterialTheme.typography.labelMedium
                     },

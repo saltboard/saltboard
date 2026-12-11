@@ -119,6 +119,18 @@ class SelectionLensTest {
     }
 
     @Test
+    fun releaseVelocityOnlyCarriesTheLensTowardsItsTarget() {
+        // A finger still moving away from the chosen tab adds no swing past it.
+        assertEquals(0f, SelectionLens.towardTarget(-2000f, 1), 0f)
+        assertEquals(0f, SelectionLens.towardTarget(1500f, -1), 0f)
+        // Moving towards it, the lens keeps the finger's speed.
+        assertEquals(2000f, SelectionLens.towardTarget(2000f, 1), 0f)
+        assertEquals(-1500f, SelectionLens.towardTarget(-1500f, -1), 0f)
+        // Already on the target (both sides softly limited): the speed stays.
+        assertEquals(800f, SelectionLens.towardTarget(800f, 0), 0f)
+    }
+
+    @Test
     fun travelDirectionFollowsTheCentre() {
         assertEquals(1, SelectionLens.travelDirection(tab(1), tab(3)))
         assertEquals(-1, SelectionLens.travelDirection(tab(3), tab(1)))
