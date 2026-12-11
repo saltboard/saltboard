@@ -6,7 +6,6 @@ package io.github.saltboard.feature.trends
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,7 +38,7 @@ import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChangeDirection
 import io.github.saltboard.core.ui.components.ChangeIndicator
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.SkeletonLine
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -336,22 +335,13 @@ internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Mo
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
         Spacer(Modifier.size(16.dp))
-        Box {
-            val sample = "${signedPercent(SAMPLE_PERCENT)} · $word"
-            Text(sample, style = style, color = Color.Transparent)
-            SkeletonLine(
-                MaterialTheme.colorScheme.surfaceContainerHighest,
-                style,
-                CHANGE_PLACEHOLDER_WIDTH,
-            )
-        }
+        SkeletonText("${signedPercent(SAMPLE_PERCENT)} · $word", style)
     }
 }
 
 /** The change of the placeholder's invisible sample line ("+10% · Higher than last week"). */
 private const val SAMPLE_PERCENT = 10.0
 
-private val CHANGE_PLACEHOLDER_WIDTH = 160.dp
 
 // ---------------------------------------------------------------- layout pieces
 

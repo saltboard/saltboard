@@ -22,18 +22,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.LocalDate
@@ -86,15 +86,9 @@ internal fun TrendCardSkeleton(
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
         ChangeLinePlaceholder(reference)
         if (shape.secondChange) ChangeLinePlaceholder(reference)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(SaltboardSizes.chartInCard)
-                .clip(MaterialTheme.shapes.medium)
-                .background(block),
-        )
+        ChartSkeleton(height = SaltboardSizes.chartInCard)
         if (shape.usual) UsualLinePlaceholder()
-        shape.legend?.let { SkeletonText(block, stringResource(it), typography.labelSmall) }
+        shape.legend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
     }
 }
 
@@ -197,7 +191,6 @@ internal fun CalendarSkeleton(days: List<LocalDate>, modifier: Modifier = Modifi
         }
         // The legend row's dot is shorter than its text: the text sets the height.
         SkeletonText(
-            block,
             stringResource(R.string.trends_calendar_legend),
             MaterialTheme.typography.labelSmall,
             Modifier.padding(start = 6.dp + SaltboardSpacing.xs),
@@ -250,24 +243,6 @@ private fun HeroSkeleton(block: Color, large: Boolean, label: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
         SkeletonLine(block, heroStyle(large), if (large) 120.dp else 64.dp)
         if (label) SkeletonLine(block, MaterialTheme.typography.labelMedium, 96.dp)
-    }
-}
-
-/**
- * A static [text] (a chart legend) while its card loads: as tall as the text wrapped at this
- * width (laid out invisibly), with a grey pill on its first line.
- */
-@Composable
-private fun SkeletonText(
-    block: Color,
-    text: String,
-    style: TextStyle,
-    modifier: Modifier = Modifier,
-) {
-    // The text only sizes the box: TalkBack never reads it.
-    Box(modifier.fillMaxWidth().clearAndSetSemantics {}) {
-        Text(text, style = style, color = Color.Transparent)
-        SkeletonLine(block, style, 200.dp)
     }
 }
 

@@ -6,10 +6,12 @@ package io.github.saltboard.core.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,11 +22,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.SaltboardSizes
 
 /*
  * The pieces of a card skeleton (docs/ux-empty-states.md section 2): grey blocks in the final
- * layout of the card, so nothing shifts when its data arrives. Today and Week/Month build their
- * card skeletons from these.
+ * layout of the card, so nothing shifts when its data arrives. Every screen builds its card
+ * skeletons from these (one version of each piece).
  */
 
 /** A grey pill [width] wide (null = the full width) and at least [height] tall. */
@@ -55,6 +58,41 @@ fun SkeletonLine(color: Color, style: TextStyle, width: Dp, modifier: Modifier =
                 .clip(CircleShape)
                 .background(color),
         )
+    }
+}
+
+/**
+ * A chart while its data loads: a `surfaceContainerHighest` block of the chart's [height], no text
+ * (docs/ux-empty-states.md section 2). Metric detail's History and Day cards and Activity detail's
+ * chart placeholders use it, so a loading chart has the size of the real one.
+ */
+@Composable
+fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.chartOnDetail) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    )
+}
+
+/**
+ * The skeleton of a text not shown yet: [text] (the real words, or a stand-in of the same length)
+ * laid out in [style] with a transparent colour over a `surfaceContainerHighest` block, so the
+ * block has the real text's size, wrapping included, at any width, font scale and language.
+ * Decorative: the loading card around it carries the TalkBack label.
+ */
+@Composable
+fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Box(modifier.clearAndSetSemantics {}) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        )
+        Text(text, style = style, color = Color.Transparent)
     }
 }
 
