@@ -53,6 +53,12 @@ Notes:
 - Nights of 7 h or more: Week/Month count the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
   7 h"); a night of exactly 7 h is not short. The Snapshot Sleep card counts the same nights from the other side
   ("Nights of 7 h or more: 17 of 30").
+- Hot-season note (Week/Month, Snapshot): "Hot months often raise resting heart rate." on the resting HR card and
+  "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
+  the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
+  50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the previous
+  period (the comparison of the change lines), Snapshot the recent window with its baseline. Dates only, no
+  weather (`HotSeason`).
 
 ### 2.1 Snapshot tab (`ux-snapshot-tab.md` §1)
 

@@ -625,7 +625,7 @@ internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: Ope
     val validity = validityLine(card.validity, window, nights = true)
     val hot = if (card.hotSeasonNote) {
         TileLine(
-            stringResource(R.string.snapshot_sleep_hot),
+            stringResource(R.string.trends_sleep_hot_season),
             small = true,
         )
     } else {
@@ -726,7 +726,7 @@ private fun RhrTile(
     val validity = validityLine(tile.validity, model.window, nights = false)?.let { TileLine(it) }
     val hot = if (tile.hotSeasonNote) {
         TileLine(
-            stringResource(R.string.snapshot_rhr_hot),
+            stringResource(R.string.trends_rhr_hot_season),
             small = true,
         )
     } else {

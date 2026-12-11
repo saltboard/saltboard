@@ -78,7 +78,7 @@ on text or containers; **weight never coloured**.
 | Line 2 | "Nights of 7 h or more: 17 of 30" (no colour) |
 | Line 3 | score: "Sleep score 79 · about the same" (mean vs baseline, ±5; no Garmin qualifier word for a mean) |
 | Line 4 (timing) | "Usually 23:20 – 07:05 · varies by about 40 min": median start and end (local clock, circular median across midnight); variation = SD of the sleep midpoint, rounded to 5 min, needs ≥ 5 (Weeks) / 15 (Months) nights. No direction, no judgement. Same rule and wording as the Week/Month Sleep card (`SleepRegularity`, `health.md` §2) |
-| Hot-season note | Hot-season rule (§1.3), `labelSmall`: "Hot months can shorten sleep." |
+| Hot-season note | Hot-season rule (§1.3), `labelSmall`: "Hot months can shorten sleep." Same rule and wording as the Week/Month Sleep card (`HotSeason`, `health.md` §2) |
 | Chart | weekly / monthly mean duration; dashed 7 h reference; band = baseline ± 20 min |
 | Not here | stages, last night, the nightly score label, sleep need (Today and the Sleep detail own them) |
 | Sparse | baseline invalid → hero + "Building your usual · 9 of 14 nights"; recent invalid → "Not enough nights in the last 7 days" (no hero number) |
@@ -93,7 +93,7 @@ on text or containers; **weight never coloured**.
 | Line 1 (direction) | vs baseline mean, ±3 bpm: "3 bpm lower than the 90 days before"; arrow ↓ favourable |
 | Line 2 (since when) | when a direction holds: "since ‹date›" = first day the 7-day mean left the band and stayed out; else nothing |
 | Info sheet | "Heat, illness, alcohol, poor sleep or a hard training week can raise resting heart rate for a while." + `health.md` footer. No thresholded doctor prompt |
-| Hot-season note | Hot-season rule (§1.3): "Hot months often raise resting heart rate." |
+| Hot-season note | Hot-season rule (§1.3): "Hot months often raise resting heart rate." Same rule and wording as the Week/Month resting HR card (`HotSeason`, `health.md` §2) |
 | Chart | weekly / monthly means; band = baseline ± 3 |
 | TalkBack | "Resting heart rate, average 52 beats per minute, 3 lower than the 90 days before, since 20 November." |
 

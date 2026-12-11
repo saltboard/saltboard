@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Puntuación de sueño %1$s · %2$s más</string>
     <string name="snapshot_sleep_score_lower">Puntuación de sueño %1$s · %2$s menos</string>
     <string name="snapshot_sleep_score_same">Puntuación de sueño %1$s · similar</string>
-    <string name="snapshot_sleep_hot">Los meses calurosos pueden acortar el sueño.</string>
     <string name="snapshot_building">Calculando tu valor habitual · %1$s</string>
     <string name="snapshot_too_few_nights_7">No hay suficientes noches en los últimos 7 días</string>
     <string name="snapshot_too_few_nights_30">No hay suficientes noches en los últimos 30 días</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">Recuperación</string>
     <string name="snapshot_rhr">FC en reposo</string>
     <string name="snapshot_rhr_info">El calor, una enfermedad, el alcohol, dormir mal o una semana de entrenamiento dura pueden subir la FC en reposo durante un tiempo.</string>
-    <string name="snapshot_rhr_hot">Los meses calurosos suelen subir la FC en reposo.</string>
     <string name="snapshot_since">Desde el %1$s</string>
     <string name="snapshot_hrv">VFC</string>
     <string name="snapshot_hrv_info">El estado de VFC es de Garmin: compara tu media de 7 días con tu propio rango.</string>

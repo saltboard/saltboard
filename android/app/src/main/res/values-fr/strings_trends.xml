@@ -95,6 +95,8 @@
     <string name="trends_hrv_nightly_mean">Moyenne des valeurs nocturnes</string>
     <string name="trends_hrv_band_legend">La bande ombrée est votre plage équilibrée selon Garmin.</string>
     <string name="trends_hrv_status_share">%1$s : %2$s</string>
+    <string name="trends_rhr_hot_season">Les mois chauds élèvent souvent la FC au repos.</string>
+    <string name="trends_sleep_hot_season">Les mois chauds peuvent raccourcir le sommeil.</string>
 
     <string name="trends_bb_avg_high">Maximum quotidien moyen</string>
     <string name="trends_bb_avg_low">Minimum quotidien moyen</string>

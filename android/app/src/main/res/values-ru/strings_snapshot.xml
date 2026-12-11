@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Оценка сна %1$s · выше на %2$s</string>
     <string name="snapshot_sleep_score_lower">Оценка сна %1$s · ниже на %2$s</string>
     <string name="snapshot_sleep_score_same">Оценка сна %1$s · примерно так же</string>
-    <string name="snapshot_sleep_hot">Жаркие месяцы могут сокращать сон.</string>
     <string name="snapshot_building">Определяем вашу норму · %1$s</string>
     <string name="snapshot_too_few_nights_7">Мало ночей за последние 7 дней</string>
     <string name="snapshot_too_few_nights_30">Мало ночей за последние 30 дней</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">Восстановление</string>
     <string name="snapshot_rhr">Пульс покоя</string>
     <string name="snapshot_rhr_info">Жара, болезнь, алкоголь, плохой сон или тяжёлая тренировочная неделя могут на время повысить пульс покоя.</string>
-    <string name="snapshot_rhr_hot">Жаркие месяцы часто повышают пульс покоя.</string>
     <string name="snapshot_since">С %1$s</string>
     <string name="snapshot_hrv">ВСР</string>
     <string name="snapshot_hrv_info">Статус ВСР — оценка Garmin: он сравнивает ваше среднее за 7 дней с вашим собственным диапазоном.</string>

@@ -82,6 +82,8 @@
     <string name="trends_hrv_nightly_mean">每晚數值的平均</string>
     <string name="trends_hrv_band_legend">陰影帶是 Garmin 給出的你的平衡範圍。</string>
     <string name="trends_hrv_status_share">%1$s：%2$s</string>
+    <string name="trends_rhr_hot_season">炎熱月份常會提高靜止心率。</string>
+    <string name="trends_sleep_hot_season">炎熱月份可能縮短睡眠。</string>
     <string name="trends_bb_avg_high">每日最高平均</string>
     <string name="trends_bb_avg_low">每日最低平均</string>
     <string name="trends_bb_high_desc">身體能量指數每日最高</string>

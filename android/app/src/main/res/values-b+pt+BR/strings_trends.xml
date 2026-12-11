@@ -97,6 +97,8 @@
     <string name="trends_hrv_nightly_mean">Média dos valores noturnos</string>
     <string name="trends_hrv_band_legend">A faixa sombreada é sua faixa equilibrada segundo a Garmin.</string>
     <string name="trends_hrv_status_share">%1$s em %2$s</string>
+    <string name="trends_rhr_hot_season">Meses quentes costumam elevar a frequência cardíaca em repouso.</string>
+    <string name="trends_sleep_hot_season">Meses quentes podem encurtar o sono.</string>
 
     <string name="trends_bb_avg_high">Máxima diária média</string>
     <string name="trends_bb_avg_low">Mínima diária média</string>

@@ -145,17 +145,19 @@ class TrendsSummaryLinesTest {
     fun skeletonsKeepRoomOnlyForLinesThePeriodCanShowYet() {
         fun summary(period: TrendsPeriod, range: DateRange) =
             TrendsSamples.summary(period, TrendsSamples.parts(period, range))
+        // The samples are outside the hot season: no room for its note (TrendsHotSeasonNoteTest).
+        val sleep = CardShape.Sleep.copy(hotSeasonNote = null)
         // Four days into the week: 4 days can hold a status share, 4 nights no usual times.
         val week = summary(TrendsPeriod.Week, TrendsSamples.runningWeek)
         assertEquals(CardShape.Hrv, CardShape.Hrv.fitting(week))
-        assertEquals(CardShape.Sleep.copy(changeSummary = false), CardShape.Sleep.fitting(week))
+        assertEquals(sleep.copy(changeSummary = false), CardShape.Sleep.fitting(week))
         // Three days into the month: neither line.
         val month = summary(TrendsPeriod.Month, TrendsSamples.runningMonth)
         assertEquals(CardShape.Hrv.copy(heroSummary = false), CardShape.Hrv.fitting(month))
-        assertEquals(CardShape.Sleep.copy(changeSummary = false), CardShape.Sleep.fitting(month))
+        assertEquals(sleep.copy(changeSummary = false), CardShape.Sleep.fitting(month))
         // A closed period keeps both.
         val closed = summary(TrendsPeriod.Month, TrendsSamples.closedMonth)
         assertEquals(CardShape.Hrv, CardShape.Hrv.fitting(closed))
-        assertEquals(CardShape.Sleep, CardShape.Sleep.fitting(closed))
+        assertEquals(sleep, CardShape.Sleep.fitting(closed))
     }
 }

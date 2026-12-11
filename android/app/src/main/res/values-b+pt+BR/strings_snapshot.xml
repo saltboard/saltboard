@@ -35,7 +35,6 @@
     <string name="snapshot_sleep_score_higher">Pontuação do sono %1$s · %2$s a mais</string>
     <string name="snapshot_sleep_score_lower">Pontuação do sono %1$s · %2$s a menos</string>
     <string name="snapshot_sleep_score_same">Pontuação do sono %1$s · praticamente igual</string>
-    <string name="snapshot_sleep_hot">Meses quentes podem encurtar o sono.</string>
     <string name="snapshot_building">Calculando o seu normal · %1$s</string>
     <string name="snapshot_too_few_nights_7">Noites insuficientes nos últimos 7 dias</string>
     <string name="snapshot_too_few_nights_30">Noites insuficientes nos últimos 30 dias</string>
@@ -50,7 +49,6 @@
     <string name="snapshot_recovery_title">Recuperação</string>
     <string name="snapshot_rhr">FC em repouso</string>
     <string name="snapshot_rhr_info">Calor, doença, álcool, sono ruim ou uma semana de treino pesado podem elevar a frequência cardíaca em repouso por um tempo.</string>
-    <string name="snapshot_rhr_hot">Meses quentes costumam elevar a frequência cardíaca em repouso.</string>
     <string name="snapshot_since">Desde %1$s</string>
     <string name="snapshot_hrv">VFC</string>
     <string name="snapshot_hrv_info">O status da VFC é o da Garmin: ele compara sua média de 7 dias com a sua própria faixa de base.</string>

@@ -103,6 +103,8 @@
     <string name="trends_hrv_nightly_mean">Średnia z wartości nocnych</string>
     <string name="trends_hrv_band_legend">Zacieniony pas to Twój zrównoważony zakres według Garmina.</string>
     <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">Gorące miesiące często podnoszą tętno spoczynkowe.</string>
+    <string name="trends_sleep_hot_season">Gorące miesiące mogą skracać sen.</string>
     <!-- Body Battery -->
     <string name="trends_bb_avg_high">Średnie dzienne maksimum</string>
     <string name="trends_bb_avg_low">Średnie dzienne minimum</string>

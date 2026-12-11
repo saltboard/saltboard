@@ -32,7 +32,6 @@
     <string name="snapshot_sleep_score_higher">Schlafwert %1$s · %2$s höher</string>
     <string name="snapshot_sleep_score_lower">Schlafwert %1$s · %2$s niedriger</string>
     <string name="snapshot_sleep_score_same">Schlafwert %1$s · etwa gleich</string>
-    <string name="snapshot_sleep_hot">Heiße Monate können den Schlaf verkürzen.</string>
     <string name="snapshot_building">Dein Normalwert entsteht · %1$s</string>
     <string name="snapshot_too_few_nights_7">Zu wenige Nächte in den letzten 7 Tagen</string>
     <string name="snapshot_too_few_nights_30">Zu wenige Nächte in den letzten 30 Tagen</string>
@@ -47,7 +46,6 @@
     <string name="snapshot_recovery_title">Erholung</string>
     <string name="snapshot_rhr">Ruhepuls</string>
     <string name="snapshot_rhr_info">Hitze, Krankheit, Alkohol, schlechter Schlaf oder eine harte Trainingswoche können den Ruhepuls eine Zeit lang erhöhen.</string>
-    <string name="snapshot_rhr_hot">Heiße Monate erhöhen oft den Ruhepuls.</string>
     <string name="snapshot_since">Seit %1$s</string>
     <string name="snapshot_hrv">HRV</string>
     <string name="snapshot_hrv_info">Der HRV-Status stammt von Garmin: Er vergleicht deinen 7-Tage-Durchschnitt mit deinem eigenen Bereich.</string>

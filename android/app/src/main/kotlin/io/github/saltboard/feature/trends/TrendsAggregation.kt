@@ -6,6 +6,7 @@ package io.github.saltboard.feature.trends
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.SleepRegularity
@@ -298,6 +299,17 @@ data class TrendsSummary(
      */
     val usualTimesFit: Boolean
         get() = elapsedDays >= SleepRegularity.minNights(days.size)
+
+    /**
+     * The hot-season note of the Resting HR and Sleep cards ([HotSeason.noteShown]): the period's
+     * days up to today against the previous period, the comparison their change lines name.
+     * It depends on dates only, so the skeletons keep room for it before any data arrives.
+     */
+    val hotSeasonNote: Boolean
+        get() = HotSeason.noteShown(
+            days.filter { !it.isAfter(today) },
+            period.previous(range).days(),
+        )
 
     private val elapsedDays: Int get() = days.count { !it.isAfter(today) }
 
