@@ -122,7 +122,10 @@ unmodified), CC BY 4.0 and ODbL **for data displayed at run time** (attribution 
 
 ## 5. Report
 
-In pull request mode, write the findings into the pull request. A whole-app audit follows the audit process in
+In pull request mode, the report starts with the verdict: **Block** if the PR ships or shows something
+without a correct `NOTICE` and in-app entry, or brings a licence conflict (section 4.2); otherwise **OK**.
+The verdict goes on the summary line of the `pr-review` comment and the report into its collapsed full review
+(`pr-review` section 5); the findings table is left out when it has no rows. A whole-app audit follows the audit process in
 `audits/README.md`: the results go to the owner first, licence conflicts first of all, and each conflict
 becomes its own issue; the report is saved as `audits/licences/YYYY-MM-DD.md` in the pull request that closes
 the audit issue and posted as a comment on that issue. Findings table:
