@@ -81,12 +81,16 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 ```
 
 - **No Day chart** (no intraday data).
-- **Last change** (hero, below the change line): the last change of Garmin's integer value on or before the
-  shown date, `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first loaded estimate>`. It
-  follows the Running / Cycling toggle. When the range's chunks hold no change (or no running estimate), older
-  28-day blocks are read newest first, one at a time, until one is found or 12 months before the shown date are
-  covered (`FitnessMath.LAST_CHANGE_DAYS`); the blocks are settled and cached, a failure or 429 stops the
-  search, and only the hero waits for it. `FitnessMath.vo2Status`, the rule the Snapshot VO2max tile uses too.
+- **Last change** (hero, below the change line): the last change of Garmin's integer value (running or cycling,
+  following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
+  `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`. The
+  12-month bound makes the line the same on every range, however much older history is loaded. When the loaded
+  chunks hold no change (or no estimate) of the shown sport, older 28-day blocks are read newest first, one at a
+  time, until its change is found or the 12 months are covered; switching the toggle searches for the other sport.
+  The blocks are settled and come from the cache when they can; the others are quiet reads
+  (`GarminRepository.quietly`): a 429 or a running cooldown fails at once, with no retry and no sync-status
+  message, and any failure stops the search. Only the hero waits for it. The rule is `FitnessMath.vo2Status`,
+  shared with the Snapshot VO2max tile.
 - **Estimate age** (hero, last line): when the latest estimate on or before the shown date is more than 60 days
   old (`FitnessMath.STALE_DAYS`; 60 days is not stale, 61 is), `No new estimate since 26 Sep` replaces
   `Running estimate · last updated …`, with an ⓘ button ("Why VO2max is not updating", ≥ 48 dp, outside the

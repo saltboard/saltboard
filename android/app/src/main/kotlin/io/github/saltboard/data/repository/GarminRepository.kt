@@ -25,9 +25,11 @@ import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.network.PrefetchRequest
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 
 /**
  * The only entry point of feature code into Garmin data.
@@ -124,6 +126,16 @@ interface GarminRepository {
      * return a non-null value, or a complete result cannot be told from a miss.
      */
     suspend fun <T> cachedOnly(block: suspend () -> T): T? = runCacheOnly(block)
+
+    /**
+     * Runs [block] (calls to this repository) as a quiet read, with prefetch's request rules
+     * (android/docs/architecture.md section 10): cached responses are served as usual, and a
+     * request that has to go to Garmin never retries a 429 nor waits out a cooldown. It fails at
+     * once as rate limited (a 429 still starts the shared cooldown) and leaves the sync status
+     * alone. For searches that fill one line of a screen, such as the VO2max
+     * detail's last change.
+     */
+    suspend fun <T> quietly(block: suspend () -> T): T = withContext(PrefetchRequest {}) { block() }
 
     /**
      * True when data fetched at [updatedAtMillis] whose newest day is [lastDate] should be refetched now

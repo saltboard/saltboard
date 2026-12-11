@@ -113,12 +113,16 @@ internal fun FitnessHero(state: MetricDetailUiState) {
         return
     }
     val (latestDate, latestValue) = latest
-    val number = if (metric == DetailMetric.Vo2Max && state.vo2Sport == Vo2Sport.Running) {
-        state.history.display[latestDate]?.let { Format.integer(it) }
-            ?: Format.integer(FitnessMath.roundHalfUp(latestValue))
+    val vo2 = if (metric == DetailMetric.Vo2Max) {
+        FitnessMath.vo2Status(
+            MetricDetailMath.vo2Estimates(state.history, state.vo2Sport),
+            state.date,
+        )
     } else {
-        Format.integer(FitnessMath.roundHalfUp(latestValue))
+        null
     }
+    // VO2max: Garmin's own integer of the shown sport, the number the watch shows.
+    val number = Format.integer(vo2?.latest?.rounded ?: FitnessMath.roundHalfUp(latestValue))
     val change = if (metric == DetailMetric.Vo2Max) {
         // Against the last estimate on or before the range start (the line's starting level).
         val reference = MetricDetailMath.latestOnOrBefore(values, window.start)?.takeIf {
@@ -135,14 +139,6 @@ internal fun FitnessHero(state: MetricDetailUiState) {
         FitnessMath.fitnessAgeChange(values.filterKeys { it in window && !it.isAfter(state.date) })
     }
     val changeText = change?.let { fitnessChangeText(it, state.range) }
-    val vo2 = if (metric == DetailMetric.Vo2Max) {
-        FitnessMath.vo2Status(
-            MetricDetailMath.vo2Estimates(state.history, state.vo2Sport),
-            state.date,
-        )
-    } else {
-        null
-    }
     val lines = if (vo2 != null) {
         vo2Lines(vo2, state.vo2Sport)
     } else {
@@ -202,8 +198,9 @@ private fun datedLine(@StringRes res: Int, date: LocalDate, vararg values: Strin
 
 /**
  * The VO2max hero's lines (ux-fitness-metrics.md section 3): the last integer change ("Changed
- * from 41 to 42 on 12 Nov", or "No change since" the first loaded estimate), then the estimate's
- * day, or "No new estimate since" when it is more than [FitnessMath.STALE_DAYS] days old.
+ * from 41 to 42 on 12 Nov", or "No change since" the first estimate within 12 months), then the
+ * estimate's day, or "No new estimate since" when it is more than [FitnessMath.STALE_DAYS] days
+ * old.
  */
 @Composable
 internal fun vo2Lines(status: Vo2Status, sport: Vo2Sport): List<HeroLine> {
@@ -277,7 +274,7 @@ private fun Vo2StaleInfo() {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                stringResource(R.string.fitness_vo2_stale_info),
+                stringResource(R.string.fitness_vo2_info),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

@@ -36,7 +36,7 @@
     <string name="fitness_vo2_changed">Passée de %1$s à %2$s le %3$s</string>
     <string name="fitness_vo2_no_change_since">Aucun changement depuis le %1$s</string>
     <string name="fitness_vo2_stale">Pas de nouvelle estimation depuis le %1$s</string>
-    <string name="fitness_vo2_stale_info">Garmin met à jour la VO2max après des courses ou marches en extérieur avec fréquence cardiaque. Les sports nautiques ne la mettent pas à jour.</string>
+    <string name="fitness_vo2_info">Garmin met à jour la VO2max après des courses ou marches en extérieur avec fréquence cardiaque. Les sports nautiques ne la mettent pas à jour.</string>
     <string name="fitness_vo2_stale_why">Pourquoi la VO2 max. n’est pas mise à jour</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (course)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (vélo)</string>

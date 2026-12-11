@@ -35,7 +35,7 @@
     <string name="fitness_vo2_changed">%3$s に %1$s から %2$s に変化</string>
     <string name="fitness_vo2_no_change_since">%1$s から変化なし</string>
     <string name="fitness_vo2_stale">%1$s 以降新しい推定なし</string>
-    <string name="fitness_vo2_stale_info">Garmin は心拍計測ありの屋外ランニングやウォーキングの後に VO2max を更新します。ウォータースポーツでは更新されません。</string>
+    <string name="fitness_vo2_info">Garmin は心拍計測ありの屋外ランニングやウォーキングの後に VO2max を更新します。ウォータースポーツでは更新されません。</string>
     <string name="fitness_vo2_stale_why">VO2max が更新されない理由</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s（ランニング）</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（サイクリング）</string>

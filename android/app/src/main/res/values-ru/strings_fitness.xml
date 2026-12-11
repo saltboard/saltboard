@@ -36,7 +36,7 @@
     <string name="fitness_vo2_changed">Изменение с %1$s до %2$s (%3$s)</string>
     <string name="fitness_vo2_no_change_since">Без изменений с %1$s</string>
     <string name="fitness_vo2_stale">Нет новой оценки с %1$s</string>
-    <string name="fitness_vo2_stale_info">Garmin обновляет VO2max после бега или ходьбы на улице с пульсом. Водные виды спорта его не обновляют.</string>
+    <string name="fitness_vo2_info">Garmin обновляет VO2max после бега или ходьбы на улице с пульсом. Водные виды спорта его не обновляют.</string>
     <string name="fitness_vo2_stale_why">Почему VO2max не обновляется</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (бег)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (велосипед)</string>

@@ -440,7 +440,7 @@ private fun Vo2Tile(
             toneOf(d.kind, upIsGood = true),
         )
     }
-    val info = if (tile.stale) stringResource(R.string.fitness_vo2_stale_info) else null
+    val info = if (tile.stale) stringResource(R.string.fitness_vo2_info) else null
     val lines = listOfNotNull(
         stepLine?.let { TileLine(it) },
         TileLine(lastLine, small = true),
@@ -470,7 +470,7 @@ private fun Vo2Tile(
 private fun Vo2NeverTile(modifier: Modifier) {
     val title = stringResource(R.string.fitness_vo2max)
     val never = stringResource(R.string.snapshot_vo2_never)
-    val info = stringResource(R.string.fitness_vo2_stale_info)
+    val info = stringResource(R.string.fitness_vo2_info)
     TrendTile(
         title = title,
         glyph = MetricGlyph.Vo2Max,

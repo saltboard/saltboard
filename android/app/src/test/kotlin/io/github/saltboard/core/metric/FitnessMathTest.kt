@@ -119,6 +119,27 @@ class FitnessMathTest {
     }
 
     @Test
+    fun vo2StatusLooksOnly12MonthsBack() {
+        val estimates = FitnessMath.vo2Estimates(
+            listOf(
+                run("2025-06-01", 41.0, 41.0),
+                run("2025-11-01", 42.0, 42.0),
+                run("2026-02-01", 42.2, 42.0),
+                run("2026-11-26", 42.3, 42.0),
+            ),
+        )
+        // The change on 1 Nov 2025 is more than 12 months before 3 Dec 2026.
+        val status = FitnessMath.vo2Status(estimates, today)!!
+        assertNull(status.step)
+        assertEquals(LocalDate.parse("2026-02-01"), status.unchangedSince)
+        // A latest estimate older than 12 months: no change since that estimate.
+        val old = FitnessMath.vo2Status(estimates, LocalDate.parse("2027-12-01"))!!
+        assertNull(old.step)
+        assertEquals(LocalDate.parse("2026-11-26"), old.unchangedSince)
+        assertTrue(old.stale)
+    }
+
+    @Test
     fun vo2IsStaleAfterMoreThan60Days() {
         val estimates = FitnessMath.vo2Estimates(listOf(run("2026-10-04", 42.0, 42.0)))
         // 3 Dec is 60 days after 4 Oct, 4 Dec is 61.

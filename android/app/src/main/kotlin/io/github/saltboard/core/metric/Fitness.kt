@@ -40,8 +40,9 @@ data class Vo2Step(val from: Int, val to: Int, val date: LocalDate)
 
 /**
  * How current the latest VO2max estimate on or before a date is (ux-fitness-metrics.md section 3):
- * its last integer change [step], or, without one in the loaded estimates, [unchangedSince] = the
- * first loaded estimate; [stale] = no new estimate for more than [FitnessMath.STALE_DAYS] days.
+ * its last integer change within [FitnessMath.LAST_CHANGE_DAYS] before the date [step], or, without
+ * one, [unchangedSince] = the first estimate in those days (the latest one when it is older);
+ * [stale] = no new estimate for more than [FitnessMath.STALE_DAYS] days.
  */
 data class Vo2Status(
     val latest: Vo2Estimate,
@@ -105,7 +106,10 @@ object FitnessMath {
      */
     const val STALE_DAYS = 60
 
-    /** How far before the shown date the VO2max detail looks for the last change (12 months). */
+    /**
+     * The last VO2max change counts only within this many days before the shown date (12 months),
+     * so the answer does not depend on how much older history happens to be loaded.
+     */
     const val LAST_CHANGE_DAYS = 365
 
     /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
@@ -135,19 +139,21 @@ object FitnessMath {
 
     /**
      * The status of the latest of [estimates] (one sport, oldest first) on or before [date]: the
-     * last change of Garmin's integer value up to then, or the first estimate when it never
-     * changed; null without an estimate.
+     * last change of Garmin's integer value within [LAST_CHANGE_DAYS] before it, or the first
+     * estimate of those days when there is none; null without an estimate.
      */
     fun vo2Status(estimates: List<Vo2Estimate>, date: LocalDate): Vo2Status? {
         val upTo = estimates.filter { !it.date.isAfter(date) }
         val latest = upTo.lastOrNull() ?: return null
-        val step = upTo.zipWithNext()
+        val from = date.minusDays(LAST_CHANGE_DAYS.toLong())
+        val recent = upTo.filter { !it.date.isBefore(from) }
+        val step = recent.zipWithNext()
             .lastOrNull { (before, after) -> before.rounded != after.rounded }
             ?.let { (before, after) -> Vo2Step(before.rounded, after.rounded, after.date) }
         return Vo2Status(
             latest = latest,
             step = step,
-            unchangedSince = if (step == null) upTo.first().date else null,
+            unchangedSince = if (step == null) (recent.firstOrNull() ?: latest).date else null,
             stale = isStale(latest.date, date),
         )
     }

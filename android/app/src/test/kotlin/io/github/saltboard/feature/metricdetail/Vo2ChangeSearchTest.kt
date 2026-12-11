@@ -58,7 +58,9 @@ class Vo2ChangeSearchTest {
             calls += range
             val limited = limitedBefore?.let { range.start.isBefore(it) } == true
             if (limited) throw GarminException.RateLimited(30)
-            return maxMet.filter { LocalDate.parse(it.generic!!.calendarDate) in range }
+            return maxMet.filter {
+                LocalDate.parse((it.generic ?: it.cycling)!!.calendarDate) in range
+            }
         }
     }
 
@@ -78,10 +80,19 @@ class Vo2ChangeSearchTest {
         clock = { today },
     )
 
-    private fun MetricDetailViewModel.status() = FitnessMath.vo2Status(
-        MetricDetailMath.vo2Estimates(state.value.history, Vo2Sport.Running),
-        state.value.date,
+    private fun ride(date: String, precise: Double, value: Double) = MaxMetDay(
+        cycling = MaxMetValue(
+            calendarDate = date,
+            vo2MaxPreciseValue = precise,
+            vo2MaxValue = value,
+        ),
     )
+
+    private fun MetricDetailViewModel.status(sport: Vo2Sport = Vo2Sport.Running) =
+        FitnessMath.vo2Status(
+            MetricDetailMath.vo2Estimates(state.value.history, sport),
+            state.value.date,
+        )
 
     @Test
     fun readsOlderBlocksOnlyUntilTheLastChange() = runTest(dispatcher) {
@@ -114,6 +125,50 @@ class Vo2ChangeSearchTest {
         val status = vm.status()!!
         assertNull(status.step)
         assertEquals(LocalDate.parse("2026-02-01"), status.unchangedSince)
+    }
+
+    @Test
+    fun theLineIsTheSameOnEveryRange() = runTest(dispatcher) {
+        val repo = Repo()
+        // A change two years ago, none within the last 12 months.
+        repo.maxMet = listOf(
+            vo2("2024-11-01", 41.0, 41.0),
+            vo2("2024-12-01", 42.0, 42.0),
+            vo2("2026-03-01", 42.1, 42.0),
+            vo2("2026-12-01", 42.3, 42.0),
+        )
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val short = vm.status()
+        assertNull(short!!.step)
+        assertEquals(LocalDate.parse("2026-03-01"), short.unchangedSince)
+        vm.setRange(DetailRange.All)
+        advanceUntilIdle()
+        assertEquals(short, vm.status())
+        vm.setRange(DetailRange.D30)
+        advanceUntilIdle()
+        assertEquals(short, vm.status())
+    }
+
+    @Test
+    fun theSearchFollowsTheShownSport() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(
+            ride("2026-03-01", 50.4, 50.0),
+            ride("2026-11-25", 51.2, 51.0),
+            vo2("2026-11-20", 41.6, 41.0),
+            vo2("2026-12-01", 42.3, 42.0),
+        )
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        // Running has its change in the range: no older block is read for the cycling one.
+        val rangeCalls = repo.calls.size
+        assertEquals(Vo2Step(41, 42, LocalDate.parse("2026-12-01")), vm.status()!!.step)
+        vm.setVo2Sport(Vo2Sport.Cycling)
+        advanceUntilIdle()
+        assertTrue(repo.calls.size > rangeCalls)
+        val cycling = vm.status(Vo2Sport.Cycling)!!
+        assertEquals(Vo2Step(50, 51, LocalDate.parse("2026-11-25")), cycling.step)
     }
 
     @Test

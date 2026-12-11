@@ -39,7 +39,7 @@
     <string name="fitness_vo2_changed">تغيّر من %1$s إلى %2$s في %3$s</string>
     <string name="fitness_vo2_no_change_since">بلا تغيير منذ %1$s</string>
     <string name="fitness_vo2_stale">لا تقدير جديد منذ %1$s</string>
-    <string name="fitness_vo2_stale_info">يحدّث Garmin قيمة VO2max بعد الجري أو المشي في الخارج مع قياس النبض. الرياضات المائية لا تحدّثها.</string>
+    <string name="fitness_vo2_info">يحدّث Garmin قيمة VO2max بعد الجري أو المشي في الخارج مع قياس النبض. الرياضات المائية لا تحدّثها.</string>
     <string name="fitness_vo2_stale_why">لماذا لا تتحدّث قيمة VO2max</string>
     <string name="fitness_vo2_tooltip_running">&#x200F;%1$s · %2$s (الجري)</string>
     <string name="fitness_vo2_tooltip_cycling">&#x200F;%1$s · %2$s (ركوب الدراجة)</string>

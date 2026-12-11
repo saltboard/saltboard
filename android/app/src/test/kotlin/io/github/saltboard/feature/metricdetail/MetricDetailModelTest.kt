@@ -31,17 +31,23 @@ class MetricDetailModelTest {
     private val eps = 1e-9
 
     @Test
-    fun vo2EstimatesUseGarminsIntegerForRunningAndRoundCycling() {
+    fun vo2EstimatesUseGarminsIntegerForBothSports() {
         val history = HistoryData(
             primary = mapOf(today to 41.6, today.minusDays(9) to 40.4),
             secondary = mapOf(today to 45.5),
             display = mapOf(today to 41.0, today.minusDays(9) to 40.0),
+            secondaryDisplay = mapOf(today to 45.0),
         )
         val running = MetricDetailMath.vo2Estimates(history, Vo2Sport.Running)
         assertEquals(listOf(today.minusDays(9), today), running.map { it.date })
         assertEquals(listOf(40, 41), running.map { it.rounded })
         val cycling = MetricDetailMath.vo2Estimates(history, Vo2Sport.Cycling).single()
-        assertEquals(46, cycling.rounded)
+        assertEquals(45, cycling.rounded) // Garmin's integer, not round(45.5)
+        val noInteger = MetricDetailMath.vo2Estimates(
+            HistoryData(secondary = mapOf(today to 45.5)),
+            Vo2Sport.Cycling,
+        )
+        assertEquals(46, noInteger.single().rounded)
         assertEquals(Vo2Sport.Cycling, cycling.sport)
     }
 

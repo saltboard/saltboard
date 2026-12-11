@@ -36,7 +36,7 @@
     <string name="fitness_vo2_changed">Am %3$s von %1$s auf %2$s geändert</string>
     <string name="fitness_vo2_no_change_since">Keine Änderung seit %1$s</string>
     <string name="fitness_vo2_stale">Keine neue Schätzung seit %1$s</string>
-    <string name="fitness_vo2_stale_info">Garmin aktualisiert VO2max nach Läufen oder Gehen im Freien mit Herzfrequenz. Wassersport aktualisiert es nicht.</string>
+    <string name="fitness_vo2_info">Garmin aktualisiert VO2max nach Läufen oder Gehen im Freien mit Herzfrequenz. Wassersport aktualisiert es nicht.</string>
     <string name="fitness_vo2_stale_why">Warum sich VO2max nicht aktualisiert</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (Laufen)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (Radfahren)</string>
