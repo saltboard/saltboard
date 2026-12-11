@@ -47,13 +47,14 @@ class FloatingBarLabelsRenderTest {
     private class Fitted(
         val label: String,
         val fontScale: Float,
+        val natural: Float,
         val inset: Float,
         val minInset: Float,
         val room: Float,
         val layout: TextLayoutResult,
     ) {
-        override fun toString() = "\"$label\" at ${fontScale}x: inset $inset, room $room, " +
-            "${layout.size}"
+        override fun toString() = "\"$label\" at ${fontScale}x: $natural wide, inset $inset, " +
+            "room $room, laid out ${layout.size}"
     }
 
     private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
@@ -94,6 +95,7 @@ class FloatingBarLabelsRenderTest {
                         fitted += Fitted(
                             label,
                             fontScale,
+                            natural.width.toFloat(),
                             inset.value,
                             minInset.value,
                             room.value,
@@ -131,7 +133,8 @@ class FloatingBarLabelsRenderTest {
         val clipped = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
             val layout = it.layout
             it.room <= 0f ||
-                layout.hasVisualOverflow ||
+                layout.lineCount != 1 ||
+                layout.didOverflowHeight ||
                 layout.size.width > it.room ||
                 it.inset < it.minInset ||
                 ICON_DP + layout.size.height > FloatingTabBarDefaults.LensHeight.value
