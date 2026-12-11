@@ -166,7 +166,7 @@ class TrendsSkeletonRenderTest {
                         onOpenDay = {},
                     )
                 }
-                Box(Modifier.fillMaxWidth().testTag(SKELETON)) {
+                Box(Modifier.fillMaxWidth().testTag(BASELINE_PENDING)) {
                     TrendsCardSlot(
                         TrendsCardKind.RestingHr,
                         pending,
@@ -176,7 +176,7 @@ class TrendsSkeletonRenderTest {
                 }
             }
         }
-        assertEquals(height(REAL), height(SKELETON), 1f)
+        assertEquals(height(REAL), height(BASELINE_PENDING), 1f)
     }
 
     /** Every card in [cases] against its skeleton in a column [widthDp] wide. */
@@ -226,6 +226,7 @@ class TrendsSkeletonRenderTest {
     private companion object {
         const val REAL = "real"
         const val SKELETON = "skeleton"
+        const val BASELINE_PENDING = "baseline-pending"
 
         /** The words of the change placeholder's sample ("+10% · Higher than last week"). */
         const val HIGHER = "Higher than"
