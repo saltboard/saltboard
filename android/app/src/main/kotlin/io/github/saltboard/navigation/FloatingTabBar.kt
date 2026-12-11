@@ -253,6 +253,7 @@ internal fun FloatingTabBar(
                         if (minimized) return@pointerInput
                         var dragTab = -1
                         val velocity = VelocityTracker()
+
                         // Pointer x along the bar's start axis (mirrored in RTL).
                         fun startX(x: Float) =
                             SelectionLens.toStartAxis(x, size.width.toFloat(), rtl)
@@ -433,6 +434,7 @@ private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
         end.snapTo(span.end)
     }
 }
+
 /** The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide. */
 private fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
     if (width <= 0f) return
