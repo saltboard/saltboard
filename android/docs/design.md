@@ -191,6 +191,15 @@ never for body text.
   back into it (`saltboardSharedContainer`, `sharedBounds` on `defaultSpatialSpec`, the content scaled, not re-measured);
   list and detail only cross-fade meanwhile. A predictive back gesture uses the card instead.
 - Press feedback on activity rows: the glyph morphs `Cookie9Sided → Circle` (`fastSpatialSpec`).
+- **Paging** (Today, Week, Month, Share's designs): only through `SaltboardHorizontalPager`
+  (`core/ui/components/SaltboardHorizontalPager.kt`; `ArchitectureRulesTest` forbids a raw `HorizontalPager` or a
+  hand-written swipe gesture elsewhere). A release settles on `defaultSpatialSpec` (a page is a full-screen move) with
+  the release velocity; the target page is foundation's (the nearest page, or the next one in the fling's direction
+  above 400 dp/s). Foundation's snap fling stops a spring at the target, so the pager settles with its own fling: the
+  overshoot past the page goes through the soft limit `limit × tanh(excess / limit)`, the limit being 3 % of the
+  page width and at most 12 dp (one visible bounce, no oscillation). Arrows, pickers and `⟲` use the same spring (`springToPage`;
+  more than 3 pages away it jumps). The ends keep the platform's stretch overscroll. "Remove animations": no
+  overshoot. Haptics: §8.
 
 ## 3. Component inventory
 
@@ -202,7 +211,7 @@ never for body text.
 | Top bar (Activities, Settings) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge; small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
-| Period swipe | `HorizontalPager` (reverse, current page = latest) on Today, Week and Month; arrows, picker and `⟲` animate the pager; title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
+| Period swipe | `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week and Month (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
 | Metric tile | `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
 | Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
@@ -419,7 +428,12 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 
 **Haptics** (Android 16 / M3E): chart scrubbing per step `SegmentTick`; toggles `ToggleOn` / `ToggleOff`; connected button
 group change `SegmentTick`; pull-to-refresh threshold `GestureThresholdActivate`; goal-met badge `Confirm`; login error `Reject`.
-No haptics on scrolling or paging.
+Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `SegmentTick` per user page change, played when the
+page first reaches the new page (before the overshoot), none when a swipe snaps back, never two within 60 ms; one
+`SegmentFrequentTick` per gesture when a drag pulls past the first or last page (today / the oldest day) or the end of
+a scrolling chip row (activity detail, Activities filters). Only user drags play them: arrows, pickers, "Today" jumps
+and TalkBack scroll actions are silent (their buttons have their own feedback), and "Remove animations" keeps the
+ticks. No other haptics on scrolling.
 
 ## 9. Design-review checklist
 
@@ -729,7 +743,9 @@ The release notes and the API dump disagree on two names; the dump wins:
 4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
    and corner size, not elevation; one `primary` accent per screen (§1).
-5. **Haptics:** never on scrolling or paging.
+5. **Haptics:** one `SegmentTick` per user page change and one `SegmentFrequentTick` per gesture at an end (§8),
+   through `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).
+   Never on plain scrolling.
 6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
    back; `navigation/PredictiveBackFrame.kt` only observes the gesture to draw the card. `PredictiveBackHandler` only
    for in-screen overlays. Nothing interactive sits under the gesture bar.

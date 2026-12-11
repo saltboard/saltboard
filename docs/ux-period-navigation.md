@@ -37,7 +37,7 @@ on a stable release) is a `Badge` in the subtitle.
 
 ## 2. Swipe
 
-Week and Month get Today's reversed `HorizontalPager`, with older periods on the left. The arrows, picker and ⟲ call `animateScrollToPage`, so content and title move together. Charts consume their own horizontal drag for scrubbing.
+Week and Month get Today's reversed pager (`SaltboardHorizontalPager`), with older periods on the left. A swipe settles on the motion scheme's spatial spring with a small overshoot; the arrows, picker and ⟲ call `springToPage` on the same spring, so content and title move together and every way of changing period feels the same. Haptics as in `android/docs/design.md` §8. Charts consume their own horizontal drag for scrubbing.
 
 ## 3. Pickers
 
