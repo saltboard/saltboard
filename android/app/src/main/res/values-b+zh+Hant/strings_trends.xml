@@ -72,6 +72,8 @@
     <string name="trends_sleep_legend">睡眠分數越高，柱形顏色越深。橫線表示 7 小時。</string>
     <string name="trends_sleep_usual_times">通常 %1$s · 波動約 %2$s</string>
     <string name="trends_sleep_usual_times_spoken">通常 %1$s 至 %2$s，波動約 %3$s</string>
+    <string name="trends_sleep_usual_times_steady">通常 %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">通常 %1$s 至 %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%2$d 晚中有 %1$d 晚不足 7 小時</item>
     </plurals>

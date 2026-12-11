@@ -82,6 +82,8 @@
     <string name="trends_sleep_legend">Les barres sont plus foncées quand le score de sommeil est plus haut. La ligne marque 7 heures.</string>
     <string name="trends_sleep_usual_times">En général %1$s · varie d\'environ %2$s</string>
     <string name="trends_sleep_usual_times_spoken">En général de %1$s à %2$s, varie d\'environ %3$s</string>
+    <string name="trends_sleep_usual_times_steady">En général %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">En général de %1$s à %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d nuit sur %2$d sous 7 h</item>
         <item quantity="many">%1$d nuits sur %2$d sous 7 h</item>

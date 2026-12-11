@@ -85,6 +85,8 @@
     <string name="trends_sleep_legend">Чем выше оценка сна, тем темнее столбец. Линия отмечает 7 часов.</string>
     <string name="trends_sleep_usual_times">Обычно %1$s · разброс около %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Обычно с %1$s до %2$s, разброс около %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Обычно %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Обычно с %1$s до %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">Ночей короче 7 ч: %1$d из %2$d</item>
         <item quantity="few">Ночей короче 7 ч: %1$d из %2$d</item>

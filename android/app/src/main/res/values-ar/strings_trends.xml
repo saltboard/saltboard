@@ -100,6 +100,8 @@
     <string name="trends_sleep_legend">تكون الأعمدة أغمق كلما ارتفعت نتيجة النوم. يشير الخط إلى سبع ساعات.</string>
     <string name="trends_sleep_usual_times">عادةً %1$s · يتفاوت بنحو %2$s</string>
     <string name="trends_sleep_usual_times_spoken">عادةً من %1$s إلى %2$s، يتفاوت بنحو %3$s</string>
+    <string name="trends_sleep_usual_times_steady">عادةً %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">عادةً من %1$s إلى %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="zero">ليالٍ أقل من سبع ساعات: %1$d من %2$d</item>
         <item quantity="one">ليالٍ أقل من سبع ساعات: %1$d من %2$d</item>

@@ -48,7 +48,8 @@ Notes:
   local start and end times (across midnight) and the standard deviation of the sleep midpoint, rounded to 5 min.
   It needs at least 5 nights with both times in a week or 7-day window and 15 in a month or 30-day window, otherwise
   the line is left out (missing is not zero). No direction, no judgement, no colour (`SleepRegularity`). TalkBack
-  reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes".
+  reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes". When the
+  variation rounds to 0 min, Week/Month show only the times ("Usually 23:20–07:05").
 - Nights of 7 h or more: Week/Month count the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
   7 h"); a night of exactly 7 h is not short. The Snapshot Sleep card counts the same nights from the other side
   ("Nights of 7 h or more: 17 of 30").

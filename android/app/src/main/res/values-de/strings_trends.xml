@@ -79,6 +79,8 @@
     <string name="trends_sleep_legend">Balken sind bei höherem Schlafwert dunkler. Die Linie markiert 7 Stunden.</string>
     <string name="trends_sleep_usual_times">Meist %1$s · schwankt um etwa %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Meist %1$s bis %2$s, schwankt um etwa %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Meist %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Meist %1$s bis %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d von %2$d Nächten unter 7 h</item>
         <item quantity="other">%1$d von %2$d Nächten unter 7 h</item>

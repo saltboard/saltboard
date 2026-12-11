@@ -78,6 +78,8 @@
     <string name="trends_sleep_legend">Batang lebih gelap untuk skor tidur yang lebih tinggi. Garis menandai 7 jam.</string>
     <string name="trends_sleep_usual_times">Biasanya %1$s · bervariasi sekitar %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Biasanya %1$s sampai %2$s, bervariasi sekitar %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Biasanya %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Biasanya %1$s sampai %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%1$d dari %2$d malam kurang dari 7 jam</item>
     </plurals>

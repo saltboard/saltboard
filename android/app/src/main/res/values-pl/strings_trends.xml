@@ -89,6 +89,8 @@
     <string name="trends_sleep_legend">Słupki są ciemniejsze przy wyższej ocenie snu. Linia oznacza 7 godzin.</string>
     <string name="trends_sleep_usual_times">Zwykle %1$s · różnica około %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Zwykle od %1$s do %2$s, różnica około %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Zwykle %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Zwykle od %1$s do %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d z %2$d nocy poniżej 7 h</item>
         <item quantity="few">%1$d z %2$d nocy poniżej 7 h</item>

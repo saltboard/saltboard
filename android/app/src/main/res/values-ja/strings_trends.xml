@@ -72,6 +72,8 @@
     <string name="trends_sleep_legend">睡眠スコアが高いほど棒の色が濃くなります。線は 7 時間を示します。</string>
     <string name="trends_sleep_usual_times">通常 %1$s · ばらつき約 %2$s</string>
     <string name="trends_sleep_usual_times_spoken">通常 %1$sから%2$s、ばらつき約 %3$s</string>
+    <string name="trends_sleep_usual_times_steady">通常 %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">通常 %1$sから%2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="other">%2$d 晩中 %1$d 晩が 7 時間未満</item>
     </plurals>

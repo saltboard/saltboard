@@ -648,26 +648,37 @@ internal fun SleepCard(summary: TrendsSummary) {
 }
 
 /**
- * "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing); nothing
- * without [times] (too few nights).
+ * "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing), or only
+ * "Usually 23:20–07:05" when the variation rounds to 0 min; nothing without [times] (too few
+ * nights).
  */
 @Composable
-private fun UsualTimesLine(times: UsualSleepTimes?) {
+internal fun UsualTimesLine(times: UsualSleepTimes?) {
     if (times == null) return
     val is24Hour = is24HourClock()
-    SummaryLine(
-        stringResource(
-            R.string.trends_sleep_usual_times,
-            Format.timeWindow(times.start, times.end, is24Hour),
-            Format.duration(times.variationMinutes * 60),
-        ),
-        spoken = stringResource(
-            R.string.trends_sleep_usual_times_spoken,
-            Format.timeOfDay(times.start, is24Hour),
-            Format.timeOfDay(times.end, is24Hour),
-            spokenDuration(times.variationMinutes * 60.0),
-        ),
-    )
+    val window = Format.timeWindow(times.start, times.end, is24Hour)
+    val start = Format.timeOfDay(times.start, is24Hour)
+    val end = Format.timeOfDay(times.end, is24Hour)
+    if (times.variationMinutes == 0) {
+        SummaryLine(
+            stringResource(R.string.trends_sleep_usual_times_steady, window),
+            spoken = stringResource(R.string.trends_sleep_usual_times_steady_spoken, start, end),
+        )
+    } else {
+        SummaryLine(
+            stringResource(
+                R.string.trends_sleep_usual_times,
+                window,
+                Format.duration(times.variationMinutes * 60),
+            ),
+            spoken = stringResource(
+                R.string.trends_sleep_usual_times_spoken,
+                start,
+                end,
+                spokenDuration(times.variationMinutes * 60.0),
+            ),
+        )
+    }
 }
 
 // ---------------------------------------------------------------- activities by type
