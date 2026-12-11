@@ -16,7 +16,7 @@ This page describes the Android app as built from this repository. It is checked
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
 | Settings (units, theme, filters) | the app's private storage | no personal data |
-| The app's language, if you choose one | Android's per-app language setting (also in the system's Settings → Apps → Saltboard → Language) | no personal data; reset to Automatic on sign-out |
+| The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
 | Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
 

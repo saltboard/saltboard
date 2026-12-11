@@ -259,13 +259,19 @@ class AppContainer(context: Context) {
             },
             LocalDataWiper { clearMapTileCache(appContext) },
             shareOptions,
-            // Last: resetting the language recreates the activity.
-            languageWiper(appLanguage),
         )
     }
 
     val session: SessionManager by lazy {
-        SessionManager(credentials, tokenManager, appScope, sessionFence, localDataWipers)
+        SessionManager(
+            credentials,
+            tokenManager,
+            appScope,
+            sessionFence,
+            localDataWipers,
+            // After the key: resetting the language recreates the activity, which then shows Login.
+            afterKeyRemoved = listOf(languageWiper(appLanguage)),
+        )
     }
 }
 

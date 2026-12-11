@@ -391,7 +391,8 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`
   on 31–32), which give the formatting region and the default units' region. `MainActivity` loads both into
   `AppLocale` and `FormatSymbols` on every start; a new choice recreates the activity. Sign-out resets it through a
-  `LocalDataWiper`. Tests use `FakeAppLanguage`.
+  `LocalDataWiper` that `SessionManager` runs after the key
+  is removed (`afterKeyRemoved`), so the recreated screen is Login. Tests use `FakeAppLanguage`.
 - **Week and Month** (`feature/trends`): `TrendsViewModel` loads the period, the previous period and 28 baseline days
   in parallel; `TrendsAggregator`/`TrendMath` (pure) build `TrendsSummary` per `docs/health.md`.
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,

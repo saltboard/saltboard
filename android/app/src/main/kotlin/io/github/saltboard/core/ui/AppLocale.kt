@@ -16,9 +16,10 @@ import java.util.Locale
  * phone. So the formatting locale is the matched entry of the list with its region and Unicode
  * extensions (a Polish phone in Germany keeps `pl-DE`; `-u-nu-arab` digits stay), and with no
  * match English with the first entry's region (`de-DE` → `en-DE`: English words, German decimal
- * comma). A chosen language takes the place of the matched entry, with the region and extensions of
- * the phone's first entry ([resolve]). The phone's list is the system list ([AppLanguage.systemLocales]),
- * never the process default: a per-app language replaces that, and it then has no region.
+ * comma). A chosen language takes the place of the matched entry, with the region and extensions
+ * of the phone's first entry ([resolve]). The phone's list is the system list
+ * ([AppLanguage.systemLocales]), never the process default: a per-app language replaces that, and
+ * it then has no region.
  *
  * Chinese ships in two scripts, so a language match is not enough: an entry matches a shipped
  * `zh-Hans`/`zh-Hant` by its script, written (`zh-Hant`) or implied by its region the way Android
@@ -54,8 +55,10 @@ object AppLocale {
 
     /**
      * Reads the phone's language list and the app's choice from [language]. `MainActivity` calls
-     * it on every start: a change of either recreates the activity. Two system calls, so
-     * [current] does not make them on every formatted value.
+     * it on every start, so a new choice (which recreates the activity) is read; a change of the
+     * phone's list is read at the next start, which comes at once unless a per-app language is
+     * set (not verified then). Two system calls, so [current] does not make them on every
+     * formatted value.
      */
     fun load(language: AppLanguage) {
         languages = Languages(language.systemLocales(), language.choice())

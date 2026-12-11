@@ -27,10 +27,11 @@ import org.robolectric.annotation.Config
 
 /**
  * [PlatformAppLanguage] on Robolectric (ADR 0014): the platform per-app language round trip on
- * Android 13+ (Robolectric's `LocaleManager` shadow stores the app's locales; it does not recreate
- * the activity, so the picker tests use [io.github.saltboard.testing.FakeAppLanguage]), no choice on
- * Android 12, and the phone's region from the system list even when a per-app language has
- * replaced the process default (the units and formatting regression of #51).
+ * Android 13+ (Robolectric's `LocaleManager` shadow stores the app's locales; it does not
+ * recreate the activity, so the picker tests use
+ * [io.github.saltboard.testing.FakeAppLanguage]), no choice on Android 12, and the phone's region
+ * from the system list even when a per-app language has replaced the process default (the units
+ * and formatting regression of #51).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 35], qualifiers = "en-rUS", application = android.app.Application::class)

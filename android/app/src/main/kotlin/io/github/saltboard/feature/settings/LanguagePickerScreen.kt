@@ -55,7 +55,8 @@ internal fun LanguagePicker(language: AppLanguage, onBack: () -> Unit) {
     // Null = Automatic, also for a language the app no longer ships.
     var selected by remember(language) { mutableStateOf(language.chosenTag()) }
     val select: (String?) -> Unit = { tag ->
-        if (tag != selected) {
+        // Automatic over a stale per-app language (shown as Automatic) still clears it.
+        if (tag != selected || (tag == null && language.choice() != null)) {
             selected = tag
             language.set(tag)
         }

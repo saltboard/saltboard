@@ -88,7 +88,7 @@ class LanguagePickerTest {
         )
         assertEquals(expected, rows())
         val titles = isHeading() and hasText(string(R.string.settings_app_language))
-        assertTrue(compose.onAllNodes(titles).fetchSemanticsNodes().isNotEmpty())
+        assertEquals(1, compose.onAllNodes(titles).fetchSemanticsNodes().size)
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
             .assertExists()
     }
@@ -119,9 +119,15 @@ class LanguagePickerTest {
     }
 
     @Test
-    fun aStaleChoiceShowsAutomatic() {
-        show(FakeAppLanguage(chosen = "ko"))
-        compose.onNode(radio and hasText("Automatic", substring = true)).assertIsSelected()
+    fun aStaleChoiceShowsAutomaticAndTappingItClearsTheChoice() {
+        val language = FakeAppLanguage(chosen = "ko")
+        show(language)
+        val automatic = compose.onNode(radio and hasText("Automatic", substring = true))
+        automatic.assertIsSelected()
+        automatic.performClick()
+        assertEquals(listOf<String?>(null), language.sets)
+        automatic.performClick()
+        assertEquals(listOf<String?>(null), language.sets)
     }
 
     @Test
