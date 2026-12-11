@@ -42,8 +42,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - No secrets in the repo (keys, tokens, keystores, `local.properties`). Fixtures are synthetic; never commit
   real health data, tracks or activity ids.
 - **No AI session links**: never add a link to an AI agent session (such as `claude.ai/code/session_…` or
-  another agent's equivalent) to commits, commit trailers, PR titles or descriptions, issues, comments or
-  files; such a link points to a private transcript. A generic attribution line without a link to a session
+  another agent's equivalent) to commits, commit trailers, PR titles or descriptions, issues, comments,
+  release notes or files; such a link points to a private transcript. A generic attribution line without a link to a session
   (for example "Generated with Claude Code") is fine.
 
 ## Quality

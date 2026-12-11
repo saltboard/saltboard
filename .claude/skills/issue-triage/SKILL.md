@@ -76,6 +76,7 @@ gh issue close <n> --reason "not planned" --comment "Duplicate of #42."   # plus
 gh issue edit <n> --add-label "resolution: already fixed"
 gh issue close <n> --reason completed --comment "Already fixed in #63 (released in 0.3.1)."
 #   before a release: "Already fixed in #63 (available in nightly 0.4.0-nightly.20261207)."
+#   no comment carries a link to an AI agent session (AGENTS.md, "No AI session links")
 ```
 
 Report what was changed (issue numbers and labels). Never close an issue the owner did not agree to close.
