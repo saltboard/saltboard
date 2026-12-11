@@ -142,4 +142,13 @@
     <string name="act_fit_failed">Le fichier d’activité avec les runs, les circuits et le modèle de montre n’a pas pu être téléchargé depuis Garmin.</string>
     <string name="act_fit_no_file">Garmin n’a aucun fichier de la montre pour cette activité : les runs, les circuits et le modèle de montre ne sont pas affichés.</string>
     <string name="act_fit_unreadable">Saltboard n’a pas pu lire le fichier de la montre pour cette activité : les runs, les circuits et le modèle de montre ne sont pas affichés.</string>
+    <string name="act_loading_map">Chargement de la carte</string>
+    <string name="act_loading_heart_rate_chart">Chargement du graphique de fréquence cardiaque</string>
+    <string name="act_loading_speed_chart">Chargement du graphique de vitesse</string>
+    <string name="act_details_title">Carte et graphiques non chargés</string>
+    <string name="act_details_offline">Vous êtes hors ligne. La carte et les graphiques se chargent dès votre retour en ligne.</string>
+    <string name="act_details_failed">Garmin n’a pas envoyé la carte et les graphiques. Réessayez dans un instant.</string>
+    <string name="act_details_title_charts">Graphiques non chargés</string>
+    <string name="act_details_offline_charts">Vous êtes hors ligne. Les graphiques se chargent dès votre retour en ligne.</string>
+    <string name="act_details_failed_charts">Garmin n’a pas envoyé les graphiques. Réessayez dans un instant.</string>
 </resources>
