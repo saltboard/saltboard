@@ -21,8 +21,8 @@ import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
 import io.github.saltboard.core.ui.chart.TrendRangeBarChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
-import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.HrvStatus
+import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
