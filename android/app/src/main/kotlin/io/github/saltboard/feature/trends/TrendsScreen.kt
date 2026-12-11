@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
@@ -69,12 +68,15 @@ import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
+import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
 import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.rememberPagerMotion
+import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -90,9 +92,6 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.YearMonth
-
-/** How far a reselect/arrow jump animates; further jumps snap (no long carousel). */
-private const val MAX_ANIMATED_PAGES = 3
 
 /**
  * WEEK and MONTH (product.md "Week and Month", docs/ux-period-navigation.md): pinned period top bar
@@ -371,18 +370,15 @@ private fun PeriodPager(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { showPage(it) }
     }
-    // Arrows / picker / ⟲ / reselect -> page.
+    // Arrows / picker / ⟲ / reselect -> page, on the same spring as a swipe.
+    val pagerMotion = rememberPagerMotion()
     LaunchedEffect(state.page) {
         val target = state.page
         if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            if (kotlin.math.abs(pagerState.currentPage - target) <= MAX_ANIMATED_PAGES) {
-                pagerState.animateScrollToPage(target)
-            } else {
-                pagerState.scrollToPage(target)
-            }
+            pagerState.springToPage(target, pagerMotion)
         }
     }
-    HorizontalPager(
+    SaltboardHorizontalPager(
         state = pagerState,
         reverseLayout = true,
         modifier = Modifier.fillMaxSize(),

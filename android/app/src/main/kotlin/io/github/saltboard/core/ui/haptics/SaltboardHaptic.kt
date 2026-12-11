@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.haptics
+
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+
+/**
+ * The app's haptic events, each mapped to one platform [HapticFeedbackType] (android/docs/design.md
+ * §8). Played through Compose's `LocalHapticFeedback`, which uses the view's haptics: they follow
+ * the system's touch-feedback setting and need no `VIBRATE` permission.
+ */
+enum class SaltboardHaptic(
+    /** The platform feedback played for this event. */
+    val type: HapticFeedbackType,
+) {
+    /** A user swipe lands on a new page: one step, as chart scrubbing. */
+    PageChange(HapticFeedbackType.SegmentTick),
+
+    /** A user drag pulls past the first or last page, or the end of a scrolling row: a "wall". */
+    ScrollEdge(HapticFeedbackType.SegmentFrequentTick),
+}
+
+/** Plays [haptic]. */
+fun HapticFeedback.perform(haptic: SaltboardHaptic) = performHapticFeedback(haptic.type)
