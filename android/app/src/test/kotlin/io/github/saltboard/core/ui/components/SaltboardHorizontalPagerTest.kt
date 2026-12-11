@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
  * [SaltboardHorizontalPager] on Robolectric (mdpi: 1 px = 1 dp, a 400 dp page): foundation's snap
  * fling stops at the target page even with a bouncy spring, which is why the pager settles with
  * its own fling; that fling and [springToPage] overshoot a little (at most 3 % / 12 dp) and land on
- * the page; a user swipe ticks once per page change, a pull at an end once per gesture, and
+ * the page; a user swipe clicks once per page change, a pull at an end once per gesture, and
  * programmatic moves are silent (android/docs/design.md §2.4, §8).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -141,12 +141,12 @@ class SaltboardHorizontalPagerTest {
     }
 
     @Test
-    fun aSwipeChangesThePageWithOneTick() {
+    fun aSwipeChangesThePageWithOneClick() {
         setPager()
         compose.onNodeWithTag(TAG).performTouchInput { swipeLeft() }
         compose.waitForIdle()
         assertEquals(1f, position(), 0.001f)
-        assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.played)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     @Test
@@ -155,16 +155,16 @@ class SaltboardHorizontalPagerTest {
         compose.onNodeWithTag(TAG).performTouchInput { swipeRight() }
         compose.waitForIdle()
         assertEquals(1f, position(), 0.001f)
-        assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.played)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     @Test
-    fun pullingPastTheFirstPageTicksOnceAsAWall() {
+    fun pullingPastTheFirstPageRejectsOnceAsAWall() {
         setPager()
         compose.onNodeWithTag(TAG).performTouchInput { swipeRight() }
         compose.waitForIdle()
         assertEquals(0f, position(), 0.001f)
-        assertEquals(listOf(HapticFeedbackType.SegmentFrequentTick), haptics.played)
+        assertEquals(listOf(HapticFeedbackType.Reject), haptics.played)
     }
 
     /** Records the feedback the pager plays. */

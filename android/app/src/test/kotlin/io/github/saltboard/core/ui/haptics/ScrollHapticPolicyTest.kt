@@ -29,7 +29,7 @@ class ScrollHapticPolicyTest {
     }
 
     @Test
-    fun aSwipeToTheNextPageTicksOnceWhenItFirstReachesIt() {
+    fun aSwipeToTheNextPagePlaysOnceWhenItFirstReachesIt() {
         start()
         policy.onDragStart()
         // Drag, release, settle with an overshoot past page 1 and back onto it.
@@ -45,10 +45,10 @@ class ScrollHapticPolicyTest {
     }
 
     @Test
-    fun fastRepeatedSwipesTickPerPageButNotWithin60ms() {
+    fun fastRepeatedSwipesPlayPerPageButNotWithin60ms() {
         start()
         policy.onDragStart()
-        // Two pages in consecutive frames (16 ms apart): the second tick is dropped.
+        // Two pages in consecutive frames (16 ms apart): the second feedback is dropped.
         assertEquals(listOf(SaltboardHaptic.PageChange), scroll(0.6f, 1f, 2f, rest = false))
         now += ScrollHapticPolicy.DEBOUNCE_MILLIS
         assertEquals(listOf(SaltboardHaptic.PageChange), scroll(2.5f, 3f))
@@ -59,7 +59,7 @@ class ScrollHapticPolicyTest {
         start()
         // No drag: arrows, the date picker or a TalkBack scroll action.
         assertEquals(emptyList<SaltboardHaptic>(), scroll(0.5f, 1f, 2f, 3f))
-        // A finished gesture does not make the next programmatic move tick.
+        // A finished gesture does not make the next programmatic move play feedback.
         policy.onDragStart()
         assertEquals(listOf(SaltboardHaptic.PageChange), scroll(3.5f, 4f))
         now += 1_000L
@@ -67,7 +67,7 @@ class ScrollHapticPolicyTest {
     }
 
     @Test
-    fun theEdgeTicksOncePerGesture() {
+    fun theEdgePlaysOncePerGesture() {
         start()
         policy.onDragStart()
         assertEquals(SaltboardHaptic.ScrollEdge, policy.onEdgePull())
@@ -95,8 +95,8 @@ class ScrollHapticPolicyTest {
 
     @Test
     fun eventsMapToTheDesignedFeedback() {
-        assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.PageChange.type)
-        assertEquals(HapticFeedbackType.SegmentFrequentTick, SaltboardHaptic.ScrollEdge.type)
+        assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.PageChange.type)
+        assertEquals(HapticFeedbackType.Reject, SaltboardHaptic.ScrollEdge.type)
     }
 
     private companion object {

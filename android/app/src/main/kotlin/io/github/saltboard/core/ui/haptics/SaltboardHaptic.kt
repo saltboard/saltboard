@@ -15,11 +15,18 @@ enum class SaltboardHaptic(
     /** The platform feedback played for this event. */
     val type: HapticFeedbackType,
 ) {
-    /** A user swipe lands on a new page: one step, as chart scrubbing. */
-    PageChange(HapticFeedbackType.SegmentTick),
+    /**
+     * A user swipe lands on a new page: a full click, clearly felt on every page; lighter than
+     * `LongPress`, which is too heavy for fast swiping.
+     */
+    PageChange(HapticFeedbackType.VirtualKey),
 
-    /** A user drag pulls past the first or last page, or the end of a scrolling row: a "wall". */
-    ScrollEdge(HapticFeedbackType.SegmentFrequentTick),
+    /**
+     * A user drag pulls past the first or last page, or the end of a scrolling row: a "wall". A
+     * double click, a different pattern from [PageChange], so "can't go further" never reads as
+     * another page.
+     */
+    ScrollEdge(HapticFeedbackType.Reject),
 }
 
 /** Plays [haptic]. */
