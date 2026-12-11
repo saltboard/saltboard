@@ -150,7 +150,8 @@ EOF
 ```
 
 Check in Settings → Rules → Rulesets that the check names match the first CI run (they are the job names in
-`ci.yml` and `commits.yml`). Tag protection for releases (only release-please and the owner create `v*` tags):
+`ci.yml` and `commits.yml`). "Android" is a gate job that passes only when the parallel "Android lint" and
+"Android tests" jobs both succeeded, so those two are not listed as required checks. Tag protection for releases (only release-please and the owner create `v*` tags):
 
 ```sh
 gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
