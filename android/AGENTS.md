@@ -52,7 +52,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 ## Build and tests
 
 - **CI builds**: `.github/workflows/ci.yml` (JDK 21, pinned Gradle, no wrapper jar) runs `spotlessCheck`,
-  `detekt`, `lintRelease`, the unit tests with Kover coverage and `assembleDebug`; `nightly.yml`, `canary.yml`
+  `detekt`, `lintRelease` ("Android lint" job) in parallel with the unit tests with Kover coverage and
+  `assembleDebug` ("Android tests" job); the required "Android" check passes only when both jobs succeed; `nightly.yml`, `canary.yml`
   and `release.yml` build the signed release APK; `dev-build.yml` builds a PR's dev APK on a `/build` comment
   (not debuggable; `/build debug` makes a debuggable one) (build channels: `docs/glossary.md`; commands for
   local runs: `CONTRIBUTING.md`).

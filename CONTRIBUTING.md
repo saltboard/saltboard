@@ -196,7 +196,9 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
 
 ## Checks and how to run them locally
 
-CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The Gradle project is
+CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The Gradle checks
+run in two parallel jobs, **Android lint** (style, detekt, Android Lint) and **Android tests** (unit tests, coverage, build,
+runtime dependency allowlist); the required **Android** check passes only when both succeed. The Gradle project is
 `android/`; there is no Gradle wrapper jar, use Gradle 9.6.1 (or Android Studio) and JDK 21.
 
 | Check | Command (from `android/` unless noted) | Fix |
