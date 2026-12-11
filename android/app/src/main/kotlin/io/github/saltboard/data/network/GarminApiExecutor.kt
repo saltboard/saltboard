@@ -233,24 +233,25 @@ class GarminApiExecutor(
     ): R? = try {
         val context = currentCoroutineContext()
         val prefetch = context[PrefetchRequest]
-        if (prefetch != null) {
-            executeOnce(name, call, onSuccess, prefetch::recordNetworkRequest)
-        } else {
-            foregroundRequests.update { it + 1 }
-            try {
-                if (context[QuietRequest] != null) {
-                    executeOnce(name, call, onSuccess) {}
-                } else {
-                    executeWithRetries(name, call, onSuccess)
-                }
-            } finally {
-                foregroundRequests.update { it - 1 }
-            }
+        when {
+            prefetch != null -> executeOnce(name, call, onSuccess, prefetch::recordNetworkRequest)
+            context[QuietRequest] != null -> asForeground { executeOnce(name, call, onSuccess) {} }
+            else -> asForeground { executeWithRetries(name, call, onSuccess) }
         }
     } catch (e: GarminException) {
         // The one place that routes a lost login to the session (no screen does it itself).
         if (e.requiresLogin) onAuthFailure(e)
         throw e
+    }
+
+    /** Runs [block] counted in [foregroundInFlight]. */
+    private suspend fun <R> asForeground(block: suspend () -> R): R {
+        foregroundRequests.update { it + 1 }
+        return try {
+            block()
+        } finally {
+            foregroundRequests.update { it - 1 }
+        }
     }
 
     /**
