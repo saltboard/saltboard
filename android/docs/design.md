@@ -302,6 +302,10 @@ ACTIVITY DETAIL                     SETTINGS
 - The map does not take scroll gestures inside the scroll view. Tap it to open a full-screen map route.
 - With no GPS there is no header image: a plain solid top bar and the title block; a water sport gets the illustrated
   header card instead (`docs/ux-art.md` §6.3).
+- The stats show before the track (the activity details, the largest download). While the details load, or after they
+  failed, the header keeps its 40 % with a `surfaceContainerHigh` placeholder when the summary has a start position
+  (TalkBack: "Loading map"; after a failure a decorative error icon, and the details hint card below says why). The
+  heart-rate and speed cards the summary promises show skeleton cards of their real size, note line included.
 
 **States for all tabs:**
 

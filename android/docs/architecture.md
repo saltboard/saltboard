@@ -171,8 +171,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   on Activities (the loaded list's data age: a range ending today after 5 min, open-ended list after 5 min,
   settled ranges never; new activities are merged at the top), metric detail (each history chunk, fitness-age
   sample and the Day chart keep their age; only stale or failed parts are refetched) and activity detail (a
-  failed first load or FIT download is retried; an activity of a live day is reloaded once its fetch time,
-  `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
+  failed first load, details download or FIT download is retried; an activity of a live day is reloaded once
+  its fetch time, `Fetched.fetchedAtMillis`, is stale by the same day rule). All of them refresh behind the content: the wavy
   bar, never a spinner, and a failure keeps what is shown. `data/sync/FreshDataWorker`
   (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`) refreshes
   today + yesterday and Today's 28-day context so the app opens fresh. Garmin only has new data after the
@@ -198,7 +198,12 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
-  file (404, 204) or it cannot be read.
+  file (404, 204) or it cannot be read. The activity details (track and series) load on their own after the
+  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`ActivityDetailViewModel.kt`). A failure
+  with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
+  didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
+  any details request runs. A failed pull keeps shown details and reports the error in the snackbar; no details on
+  Garmin (404) is final and shows nothing.
 - **Auth and session** (ADR 0013). A lost login is routed once, by the data layer, never by a screen.
   `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
   every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`
