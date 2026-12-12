@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import kotlinx.coroutines.flow.Flow
@@ -108,20 +107,8 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * The Snapshot tab's window (docs/ux-snapshot-tab.md §1.1): the `Weeks · Months`
-     * toggle on the tab is the setting. Months by default.
-     */
-    val snapshotWindow: Flow<SnapshotWindow> = store.data.map {
-        SnapshotWindow.fromName(it[KEY_SNAPSHOT_WINDOW])
-    }
-
-    suspend fun setSnapshotWindow(window: SnapshotWindow) {
-        store.edit { it[KEY_SNAPSHOT_WINDOW] = window.name }
-    }
-
-    /**
-     * "Show weight" (ux-snapshot-tab.md §1.4): off hides every weigh-in in the app (Snapshot,
-     * Today, Week/Month, the Weight detail entry points, shared images). On by default.
+     * "Show weight" (docs/product.md §3 Settings): off hides every weigh-in in the app (Today,
+     * Week/Month, the Weight detail entry points, shared images). On by default.
      */
     val showWeight: Flow<Boolean> = store.data.map { it[KEY_SHOW_WEIGHT] ?: true }
 
@@ -178,7 +165,6 @@ class AppPreferences internal constructor(
         val KEY_CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val KEY_LAST_TAB = stringPreferencesKey("last_tab")
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
-        val KEY_SNAPSHOT_WINDOW = stringPreferencesKey("snapshot_window")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
     }
 }

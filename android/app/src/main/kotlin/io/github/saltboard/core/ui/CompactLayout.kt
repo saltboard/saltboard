@@ -20,16 +20,16 @@ object CompactLayout {
     /** Font scale from which grids drop to two columns (the Today rings' large-font layout). */
     const val LARGE_FONT_SCALE = 1.3f
 
-    /**
-     * Room (dp at 100 % font) a navigation tab needs to show its label without cutting it: 360 dp
-     * shared by five tabs.
-     */
+    /** Room (dp at 100 % font) a navigation tab needs to show its label without cutting it. */
     const val NAV_LABEL_ROOM_DP = 72f
 
     /** Side inset (dp) of the floating tab bar from the screen edges; less on narrow phones. */
     const val FLOATING_BAR_SIDE_INSET_DP = 20f
 
-    /** [FLOATING_BAR_SIDE_INSET_DP] on narrow phones, so five tabs keep 48 dp touch targets. */
+    /**
+     * [FLOATING_BAR_SIDE_INSET_DP] on narrow phones, where every dp of the bar goes to the tabs and
+     * the selected tab's label.
+     */
     const val FLOATING_BAR_SIDE_INSET_NARROW_DP = 12f
 
     /** True below [NARROW_WIDTH_DP]. */
@@ -68,13 +68,6 @@ object CompactLayout {
             else -> wanted
         }
     }
-
-    /**
-     * Whether two half-width tiles stack instead of sharing a row: from [stackFontScale] on any
-     * phone, and already from [LARGE_FONT_SCALE] on a narrow one (a half tile is ~140 dp there).
-     */
-    fun stackTilePair(widthDp: Float, fontScale: Float, stackFontScale: Float): Boolean =
-        fontScale >= stackFontScale || (isNarrow(widthDp) && fontScale >= LARGE_FONT_SCALE)
 }
 
 /**

@@ -13,8 +13,8 @@ data class HrvStatusShare(val status: String, val days: Int, val of: Int)
 
 /**
  * Garmin's HRV status over a period (docs/health.md §2, HRV): Saltboard shows Garmin's own status
- * and how often it held, never an HRV judgement of its own. Shared by the Week/Month HRV card and
- * the Snapshot HRV tile; unit-tested in HrvStatusShareTest.
+ * and how often it held, never an HRV judgement of its own. Used by the Week/Month HRV card;
+ * unit-tested in HrvStatusShareTest.
  */
 object HrvStatusMath {
     /** Garmin's status code, or null without one ("NONE" or blank: no baseline yet). */

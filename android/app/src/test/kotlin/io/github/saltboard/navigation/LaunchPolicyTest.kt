@@ -17,13 +17,17 @@ class LaunchPolicyTest {
     }
 
     @Test
-    fun fiveTabsWithSnapshotBetweenMonthAndActivities() {
+    fun fourTabs() {
         assertEquals(
-            listOf("Today", "Week", "Month", "Snapshot", "Activities"),
+            listOf("Today", "Week", "Month", "Activities"),
             TopLevelDestination.entries.map { it.name },
         )
-        // A relaunch restores Snapshot like any other tab.
-        assertEquals(TopLevelDestination.Snapshot, LaunchPolicy.startTab("Snapshot"))
+    }
+
+    @Test
+    fun aStoredSnapshotTabOpensToday() {
+        // A build with the Snapshot tab may have stored it as the last tab (#108).
+        assertEquals(TopLevelDestination.Today, LaunchPolicy.startTab("Snapshot"))
     }
 
     @Test

@@ -18,10 +18,10 @@ import io.github.saltboard.R
 
 /**
  * Colours of the baseline band, the one way Saltboard draws a person's usual range behind a
- * series (docs/ux-snapshot-tab.md §1.1, android/docs/design.md §5): a `surfaceContainerHighest`
- * [band] behind an `onSurfaceVariant` [line], with a `primary` [dot] on the latest point. The
- * band is only a surface step, so it is never the only cue: a legend and the chart's TalkBack
- * description ([describeUsualRange]) name the range.
+ * series (android/docs/design.md §5, docs/ux-metric-detail.md "Usual band"): a
+ * `surfaceContainerHighest` [band] behind an `onSurfaceVariant` [line], with a `primary` [dot]
+ * on the latest point. The band is only a surface step, so it is never the only cue: a legend
+ * and the chart's TalkBack description ([describeUsualRange]) name the range.
  */
 @Immutable
 internal data class BaselineBandColors(val band: Color, val line: Color, val dot: Color)

@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · 前后各 %2$s 次带体脂称重的平均值</string>
     <string name="composition_recomposition">体重基本不变，脂肪量减少，肌肉增加。</string>
     <string name="composition_about">体脂率和肌肉是体重秤通过生物电阻抗得出的估算值。单次读数可能偏差几个百分点，并会随水分、进食和运动变化。数周的趋势（在相同条件下称重，例如早上进食前）更可靠。</string>
-    <string name="snapshot_fat_mass_lower">脂肪量减少 %1$s</string>
-    <string name="snapshot_fat_mass_higher">脂肪量增加 %1$s</string>
-    <string name="snapshot_fat_mass_same">脂肪量基本不变</string>
-    <string name="snapshot_muscle_lower">肌肉减少 %1$s</string>
-    <string name="snapshot_muscle_higher">肌肉增加 %1$s</string>
-    <string name="snapshot_muscle_same">肌肉基本不变</string>
-    <string name="snapshot_composition_since">自 %2$s 起：%1$s</string>
     <plurals name="weight_none_years">
         <item quantity="other">过去 %1$d 年内没有称重记录</item>
     </plurals>

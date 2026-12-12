@@ -71,6 +71,8 @@
     <string name="settings_dynamic_color">Цвета обоев</string>
     <string name="settings_floating_bar">Плавающая панель (эксперимент)</string>
     <string name="settings_floating_bar_hint">Полупрозрачная размытая панель навигации поверх содержимого. В режиме энергосбережения или при уменьшенной прозрачности — матовая вместо размытой.</string>
+    <string name="settings_show_weight">Показывать вес</string>
+    <string name="settings_show_weight_hint">Скрывает взвешивания во всём Saltboard. Данные остаются в Garmin Connect.</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_version">Saltboard %1$s (сборка %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

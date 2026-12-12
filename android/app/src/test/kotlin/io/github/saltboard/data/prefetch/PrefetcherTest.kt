@@ -51,7 +51,6 @@ class PrefetcherTest {
             val name = when (item) {
                 is PrefetchItem.Day -> "day/${item.date}"
                 is PrefetchItem.Period -> "period/${item.range}"
-                PrefetchItem.Snapshot -> "snapshot"
             }
             return (1..partsPerItem).map { i ->
                 val key = "$name/$i"
@@ -421,11 +420,10 @@ class PrefetcherTest {
         val p = prefetcher(target, rules = PrefetchRules.App)
         p.focus(PrefetchFocus.Day(focusDay))
         settle()
-        // 6 days, 4 warmed periods (current and previous week and month) and the Snapshot first
-        // paint, 40 parts each.
+        // 6 days and 4 warmed periods (current and previous week and month), 40 parts each.
         assertEquals(240, target.fetched.count { it.startsWith("day/") })
-        assertEquals(440, target.fetched.size)
-        assertEquals(440, p.requestsThisSession)
+        assertEquals(400, target.fetched.size)
+        assertEquals(400, p.requestsThisSession)
     }
 
     /** Without budgets a 429 is the only throttle: it stops everything until the cooldown ends and a new focus. */

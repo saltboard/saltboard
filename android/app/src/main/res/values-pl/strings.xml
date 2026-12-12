@@ -83,6 +83,8 @@
     <string name="settings_dynamic_color">Kolory z tapety</string>
     <string name="settings_floating_bar">Pływający pasek (eksperymentalny)</string>
     <string name="settings_floating_bar_hint">Półprzezroczysty, rozmyty pasek nawigacji unoszący się nad treścią. Matowy zamiast rozmytego, gdy włączone jest oszczędzanie baterii lub ograniczona przezroczystość.</string>
+    <string name="settings_show_weight">Pokazuj wagę</string>
+    <string name="settings_show_weight_hint">Ukrywa pomiary wagi w całym Saltboard. Dane zostają w Garmin Connect.</string>
     <string name="settings_section_about">O aplikacji</string>
     <string name="settings_version">Saltboard %1$s (kompilacja %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

@@ -22,13 +22,6 @@
     <string name="composition_change_caption">%1$s · médias das primeiras e últimas %2$s pesagens com gordura corporal</string>
     <string name="composition_recomposition">Peso praticamente igual, com menos massa de gordura e mais músculo.</string>
     <string name="composition_about">A gordura corporal e o músculo são estimativas da bioimpedância da sua balança. Uma única leitura pode errar alguns por cento e varia com a hidratação, as refeições e o exercício. A tendência ao longo de semanas, com pesagens nas mesmas condições (por exemplo, de manhã antes de comer), é mais confiável.</string>
-    <string name="snapshot_fat_mass_lower">Massa de gordura %1$s a menos</string>
-    <string name="snapshot_fat_mass_higher">Massa de gordura %1$s a mais</string>
-    <string name="snapshot_fat_mass_same">Massa de gordura praticamente igual</string>
-    <string name="snapshot_muscle_lower">músculo %1$s a menos</string>
-    <string name="snapshot_muscle_higher">músculo %1$s a mais</string>
-    <string name="snapshot_muscle_same">músculo praticamente igual</string>
-    <string name="snapshot_composition_since">%1$s desde %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">Nenhuma pesagem há %1$d ano</item>
         <item quantity="many">Nenhuma pesagem há %1$d anos</item>

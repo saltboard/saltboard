@@ -9,8 +9,8 @@ import kotlin.math.abs
 
 /**
  * The hot season (docs/health.md R8 and §2, hot-season note): the Personal API has no weather, so
- * heat is told by the month only. Shared by the Week/Month Resting HR and Sleep cards, the
- * Snapshot cards and the activity heat note; unit-tested in HotSeasonTest.
+ * heat is told by the month only. Shared by the Week/Month Resting HR and Sleep cards and the
+ * activity heat note; unit-tested in HotSeasonTest.
  */
 object HotSeason {
     /** May–September, the Gulf summer. */

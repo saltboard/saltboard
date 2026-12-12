@@ -25,7 +25,7 @@ class PrefetchPlannerTest {
 
     /**
      * Opening the app warms, in order, the days, the current and previous week and the
-     * current and previous month, each with its comparison period.
+     * current and previous month, each with its comparison period; nothing after the months.
      */
     @Test
     fun todayWarmsDaysThenWeeksThenMonths() {
@@ -39,13 +39,12 @@ class PrefetchPlannerTest {
                 PrefetchItem.Period(week("2026-11-23"), week("2026-11-16")),
                 PrefetchItem.Period(month("2026-12-01"), month("2026-11-01")),
                 PrefetchItem.Period(month("2026-11-01"), month("2026-10-01")),
-                PrefetchItem.Snapshot,
             ),
             items,
         )
     }
 
-    /** Mobile data: days ±1 and the current week and month only (no Snapshot warm-up). */
+    /** Mobile data: days ±1 and the current week and month only. */
     @Test
     fun meteredWarmsTheNearestDaysAndTheCurrentPeriodsOnly() {
         val d = LocalDate.parse("2026-11-20")

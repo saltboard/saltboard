@@ -63,7 +63,6 @@
     <ID>CyclomaticComplexMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
     <ID>CyclomaticComplexMethod:ShareModel.kt$ShareSport.Companion$fun of(typeKey: String?): ShareSport</ID>
     <ID>CyclomaticComplexMethod:ShareScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ShareBody( content: ShareContent, state: ShareUiState, surfArt: Boolean, surfMode: Boolean, onSurfMode: (Boolean) -&gt; Unit, showBrand: Boolean, onShowBrand: (Boolean) -&gt; Unit, snackbar: SnackbarHostState, onOptions: ((ShareOptions) -&gt; ShareOptions) -&gt; Unit, onSwapMetric: (Int) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:SnapshotCards.kt$@Composable internal fun SnapshotSleepCard(model: SnapshotModel, today: LocalDate, open: OpenMetric)</ID>
     <ID>CyclomaticComplexMethod:SportMotif.kt$SportMotif.Companion$fun fromTypeKey(typeKey: String?): SportMotif?</ID>
     <ID>CyclomaticComplexMethod:StatGlyphs.kt$fun statGlyph(@StringRes label: Int): MetricGlyph?</ID>
     <ID>CyclomaticComplexMethod:SurfScene.kt$@Composable fun SurfScene( variant: SurfSceneVariant, modifier: Modifier = Modifier, horizon: Float = variant.spec.horizon, palmHeight: Dp? = null, entrance: SurfEntrance? = null, )</ID>
@@ -122,7 +121,6 @@
     <ID>LongParameterList:PeriodSubtitleWidths.kt$PeriodSubtitleWidths$( maxWidth: Int, badge: Int, gap: Int, separator: Int, period: Int, freshness: Int?, minPart: Int, )</ID>
     <ID>LongParameterList:PredictiveBackTransform.kt$PredictiveBackTransform$( progress: Float, commit: Float, fade: Float, edge: SwipeEdge, width: Float, height: Float, touchDeltaY: Float, minMargin: Float, maxOffsetY: Float, maxCorner: Float, )</ID>
     <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** The privacy-trimmed track (or the whole one when "Hide start and end" is off). */ val route: List&lt;LatLon&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;ShareMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, )</ID>
-    <ID>LongParameterList:SnapshotAggregation.kt$SnapshotAggregation$( values: Map&lt;LocalDate, Double&gt;, kind: DirectionKind, baselineMean: Double, threshold: Double, from: LocalDate, end: LocalDate, )</ID>
     <ID>LongParameterList:SurfWave.kt$( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
     <ID>LongParameterList:TrendCharts.kt$( frame: Frame, index: Int, text: String, measurer: TextMeasurer, style: TextStyle, background: Color, guide: Color, )</ID>
     <ID>LongParameterList:TrendCharts.kt$( frame: Frame, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, xLabels: List&lt;String?&gt;, highlightIndex: Int?, measurer: TextMeasurer, style: TextStyle, gridColor: Color, highlightColor: Color, futureFrom: Int? = null, )</ID>
@@ -154,11 +152,6 @@
     <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
     <ID>ReturnCount:TrackMap.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
-    <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $ms", *lines.map { it.text }.toTypedArray(), )</ID>
-    <ID>SpreadOperator:SnapshotCards.kt$( "$title, $value $unit", *lines.map { it.text }.toTypedArray(), )</ID>
-    <ID>SpreadOperator:SnapshotCards.kt$( title, hero, *lines.map { it.text }.toTypedArray(), )</ID>
-    <ID>SpreadOperator:SnapshotCards.kt$( title, hero?.let { "$it $bpm" }, *lines.map { it.text }.toTypedArray(), )</ID>
-    <ID>SpreadOperator:SnapshotCards.kt$( title, shown?.let { "${it.number} ${it.unit.symbol}" }, *lines.map { it.text }.toTypedArray(), )</ID>
     <ID>SpreadOperator:SportArt.kt$( *stops.map { (offset, argb) -&gt; offset to Color(argb) }.toTypedArray(), start = Offset(x0, y0), end = Offset(x1, y1), )</ID>
     <ID>SwallowedException:ActivitiesViewModel.kt$ActivitiesViewModel$e: Exception</ID>
     <ID>SwallowedException:Browser.kt$e: ActivityNotFoundException</ID>

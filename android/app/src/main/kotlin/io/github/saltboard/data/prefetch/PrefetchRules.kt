@@ -78,12 +78,6 @@ data class PrefetchRules(
     val newSessionAfterMillis: Long = 30 * 60_000L,
     /** How far back the app goes: no day older than this many years is prefetched. */
     val historyYears: Long = 3L,
-    /**
-     * Warm the Snapshot tab's first paint (remembered window) and its Weight card's backwards
-     * search (only when the first paint has no weigh-in, within [historyYears]) after the months;
-     * never its back-fill, never on a metered network (ux-snapshot-tab.md §1.5).
-     */
-    val snapshot: Boolean = true,
 ) {
     companion object {
         /** The rules the app runs with. */

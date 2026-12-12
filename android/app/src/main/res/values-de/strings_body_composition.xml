@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · Durchschnitte der ersten und letzten %2$s Wägungen mit Körperfett</string>
     <string name="composition_recomposition">Gewicht etwa gleich, mit weniger Fettmasse und mehr Muskeln.</string>
     <string name="composition_about">Körperfett und Muskeln sind Schätzungen aus der Bioimpedanz deiner Waage. Ein einzelner Wert kann um einige Prozent abweichen und schwankt mit Flüssigkeit, Mahlzeiten und Training. Der Trend über Wochen, unter gleichen Bedingungen gemessen (z. B. morgens vor dem Essen), ist verlässlicher.</string>
-    <string name="snapshot_fat_mass_lower">Fettmasse %1$s weniger</string>
-    <string name="snapshot_fat_mass_higher">Fettmasse %1$s mehr</string>
-    <string name="snapshot_fat_mass_same">Fettmasse etwa gleich</string>
-    <string name="snapshot_muscle_lower">Muskeln %1$s weniger</string>
-    <string name="snapshot_muscle_higher">Muskeln %1$s mehr</string>
-    <string name="snapshot_muscle_same">Muskeln etwa gleich</string>
-    <string name="snapshot_composition_since">%1$s seit %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">Keine Wägungen im letzten Jahr</item>
         <item quantity="other">Keine Wägungen in den letzten %1$d Jahren</item>

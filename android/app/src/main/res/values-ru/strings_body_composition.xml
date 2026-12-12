@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · средние первых и последних %2$s взвешиваний с жиром</string>
     <string name="composition_recomposition">Вес примерно тот же, жировой массы меньше, мышц больше.</string>
     <string name="composition_about">Жир и мышцы — оценки по биоимпедансу весов. Отдельное измерение может ошибаться на несколько процентов и зависит от воды в организме, еды и нагрузки. Тренд за несколько недель при одинаковых условиях (например, утром до еды) надёжнее.</string>
-    <string name="snapshot_fat_mass_lower">Жировая масса на %1$s меньше</string>
-    <string name="snapshot_fat_mass_higher">Жировая масса на %1$s больше</string>
-    <string name="snapshot_fat_mass_same">Жировая масса примерно та же</string>
-    <string name="snapshot_muscle_lower">мышцы на %1$s меньше</string>
-    <string name="snapshot_muscle_higher">мышцы на %1$s больше</string>
-    <string name="snapshot_muscle_same">мышцы примерно те же</string>
-    <string name="snapshot_composition_since">%1$s с %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">Нет взвешиваний уже %1$d год</item>
         <item quantity="few">Нет взвешиваний уже %1$d года</item>

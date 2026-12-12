@@ -23,8 +23,7 @@ data class UsualSleepTimes(val start: LocalTime, val end: LocalTime, val variati
 /**
  * Sleep regularity of a set of nights (docs/health.md §2, "Sleep timing"): usual bed and wake
  * times across midnight and how much the sleep midpoint varies. No direction and no judgement.
- * Shared by the Week/Month Sleep card and the Snapshot Sleep card; unit-tested in
- * SleepRegularityTest.
+ * Used by the Week/Month Sleep card; unit-tested in SleepRegularityTest.
  */
 object SleepRegularity {
     /** Nights a week (or 7-day window) needs before its usual times are shown. */

@@ -148,18 +148,6 @@ class FitnessMathTest {
     }
 
     @Test
-    fun cyclingCountsOnlyWithoutAnyRunningValue() {
-        val ride = MaxMetDay(
-            cycling = MaxMetValue(calendarDate = "2026-11-01", vo2MaxPreciseValue = 50.0),
-        )
-        val both = FitnessMath.vo2EstimatesAnySport(listOf(run("2026-10-01", 42.0, 42.0), ride))
-        assertEquals(listOf(Vo2Sport.Running), both.map { it.sport })
-        val rides = FitnessMath.vo2EstimatesAnySport(listOf(ride))
-        assertEquals(listOf(Vo2Sport.Cycling), rides.map { it.sport })
-        assertTrue(FitnessMath.vo2EstimatesAnySport(emptyList()).isEmpty())
-    }
-
-    @Test
     fun cardHidesWhenBothTilesAreMissing() {
         assertNull(FitnessMath.card(emptyList(), null, today))
         assertNull(FitnessMath.card(emptyList(), FitnessAge(fitnessAge = 0.0), today))

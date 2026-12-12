@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · medias de los primeros y últimos %2$s pesajes con grasa corporal</string>
     <string name="composition_recomposition">Peso más o menos igual, con menos masa grasa y más músculo.</string>
     <string name="composition_about">La grasa corporal y el músculo son estimaciones de la bioimpedancia de tu báscula. Una sola lectura puede desviarse unos puntos y cambia con la hidratación, las comidas y el ejercicio. La tendencia de varias semanas, pesándote en las mismas condiciones (por ejemplo, por la mañana antes de comer), es más fiable.</string>
-    <string name="snapshot_fat_mass_lower">Masa grasa %1$s menos</string>
-    <string name="snapshot_fat_mass_higher">Masa grasa %1$s más</string>
-    <string name="snapshot_fat_mass_same">Masa grasa más o menos igual</string>
-    <string name="snapshot_muscle_lower">músculo %1$s menos</string>
-    <string name="snapshot_muscle_higher">músculo %1$s más</string>
-    <string name="snapshot_muscle_same">músculo más o menos igual</string>
-    <string name="snapshot_composition_since">%1$s desde el %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">No hay pesajes en el último año</item>
         <item quantity="many">No hay pesajes en los últimos %1$d años</item>

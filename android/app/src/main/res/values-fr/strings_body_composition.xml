@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · moyennes des %2$s premières et dernières pesées avec masse grasse</string>
     <string name="composition_recomposition">Poids à peu près pareil, avec moins de masse grasse et plus de muscle.</string>
     <string name="composition_about">La masse grasse et le muscle sont des estimations par bio-impédance de votre balance. Une mesure isolée peut s’écarter de quelques points et varie avec l’hydratation, les repas et l’effort. La tendance sur plusieurs semaines, mesurée dans les mêmes conditions (par exemple le matin à jeun), est plus fiable.</string>
-    <string name="snapshot_fat_mass_lower">Masse grasse : %1$s de moins</string>
-    <string name="snapshot_fat_mass_higher">Masse grasse : %1$s de plus</string>
-    <string name="snapshot_fat_mass_same">Masse grasse à peu près pareille</string>
-    <string name="snapshot_muscle_lower">muscle : %1$s de moins</string>
-    <string name="snapshot_muscle_higher">muscle : %1$s de plus</string>
-    <string name="snapshot_muscle_same">muscle à peu près pareil</string>
-    <string name="snapshot_composition_since">%1$s depuis le %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">Aucune pesée depuis %1$d an</item>
         <item quantity="many">Aucune pesée depuis %1$d ans</item>

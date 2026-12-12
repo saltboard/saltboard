@@ -63,6 +63,8 @@
     <string name="settings_dynamic_color">壁紙の色を使用</string>
     <string name="settings_floating_bar">フローティングバー（試験運用）</string>
     <string name="settings_floating_bar_hint">コンテンツの上に浮かぶ、半透明でぼかしのかかったナビゲーションバー。バッテリーセーバーまたは透明度を下げる設定がオンのときは、ぼかしの代わりにすりガラス風になります。</string>
+    <string name="settings_show_weight">体重を表示</string>
+    <string name="settings_show_weight_hint">Saltboard 全体で体重の記録を非表示にします。データは Garmin Connect に残ります。</string>
     <string name="settings_section_about">このアプリについて</string>
     <string name="settings_version">Saltboard %1$s（ビルド %2$d）</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

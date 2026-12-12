@@ -71,6 +71,8 @@
     <string name="settings_dynamic_color">Hintergrundfarben verwenden</string>
     <string name="settings_floating_bar">Schwebende Leiste (experimentell)</string>
     <string name="settings_floating_bar_hint">Eine durchscheinende, weichgezeichnete Navigationsleiste, die über dem Inhalt schwebt. Bei aktivem Energiesparmodus oder reduzierter Transparenz mattiert statt weichgezeichnet.</string>
+    <string name="settings_show_weight">Gewicht anzeigen</string>
+    <string name="settings_show_weight_hint">Blendet Wägungen in ganz Saltboard aus. Deine Daten bleiben in Garmin Connect.</string>
     <string name="settings_section_about">Über</string>
     <string name="settings_version">Saltboard %1$s (Build %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

@@ -92,6 +92,8 @@
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_floating_bar">Floating bar (experimental)</string>
     <string name="settings_floating_bar_hint">A translucent, blurred navigation bar that floats above the content. Frosted instead of blurred while Battery Saver or reduced transparency is on.</string>
+    <string name="settings_show_weight">Show weight</string>
+    <string name="settings_show_weight_hint">Hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Saltboard %1$s (build %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Body composition and the latest weigh-in on the Weight detail (ux-metric-detail.md "Weight"), shared with the Snapshot Weight card. -->
+<!-- Body composition and the latest weigh-in on the Weight detail (ux-metric-detail.md "Weight"). -->
 <resources>
     <string name="composition_body_fat">Body fat</string>
     <string name="composition_muscle">Muscle</string>
@@ -20,13 +20,6 @@
     <string name="composition_change_caption">%1$s · averages of the first and last %2$s weigh-ins with body fat</string>
     <string name="composition_recomposition">Weight about the same, with less fat mass and more muscle.</string>
     <string name="composition_about">Body fat and muscle are estimates from your scale’s bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable.</string>
-    <string name="snapshot_fat_mass_lower">Fat mass %1$s lower</string>
-    <string name="snapshot_fat_mass_higher">Fat mass %1$s higher</string>
-    <string name="snapshot_fat_mass_same">Fat mass about the same</string>
-    <string name="snapshot_muscle_lower">muscle %1$s lower</string>
-    <string name="snapshot_muscle_higher">muscle %1$s higher</string>
-    <string name="snapshot_muscle_same">muscle about the same</string>
-    <string name="snapshot_composition_since">%1$s since %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">No weigh-ins in the last year</item>
         <item quantity="other">No weigh-ins in the last %1$d years</item>

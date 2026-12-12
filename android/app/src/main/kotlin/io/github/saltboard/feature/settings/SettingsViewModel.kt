@@ -71,7 +71,7 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setSurfArt(enabled) }
     }
 
-    /** "Show weight": off hides every weigh-in in the app (ux-snapshot-tab.md §1.4). */
+    /** "Show weight": off hides every weigh-in in the app (docs/product.md §3 Settings). */
     val showWeight: StateFlow<Boolean> =
         preferences.showWeight.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 

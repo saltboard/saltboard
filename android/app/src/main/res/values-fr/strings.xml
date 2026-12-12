@@ -71,6 +71,8 @@
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
     <string name="settings_floating_bar">Barre flottante (expérimental)</string>
     <string name="settings_floating_bar_hint">Une barre de navigation translucide et floutée qui flotte au-dessus du contenu. Givrée au lieu de floutée quand l’économiseur de batterie ou la transparence réduite est activé.</string>
+    <string name="settings_show_weight">Afficher le poids</string>
+    <string name="settings_show_weight_hint">Masque les pesées dans tout Saltboard. Vos données restent dans Garmin Connect.</string>
     <string name="settings_section_about">À propos</string>
     <string name="settings_version">Saltboard %1$s (build %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

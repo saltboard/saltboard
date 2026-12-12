@@ -35,12 +35,6 @@ sealed interface PrefetchItem {
      * baseline and the fitness age of [range] (Week/Month load all of them).
      */
     data class Period(val range: DateRange, val previous: DateRange) : PrefetchItem
-
-    /**
-     * The Snapshot tab's first-paint set for the remembered window (ux-snapshot-tab.md §1.5);
-     * never its back-fill.
-     */
-    data object Snapshot : PrefetchItem
 }
 
 object PrefetchPlanner {
@@ -51,8 +45,7 @@ object PrefetchPlanner {
      * when [metered]): nearest first, the past before the future at equal distance, never after
      * [today] or before the history limit; then the warm-up of [PrefetchRules.warmPeriods] (weeks,
      * then months): the period containing [today], then [PrefetchRules.warmPreviousPeriods] periods
-     * before it (the metered knobs when [metered]), so the Week and Month tabs open from the cache;
-     * last the Snapshot tab's first paint ([PrefetchItem.Snapshot], not when [metered]).
+     * before it (the metered knobs when [metered]), so the Week and Month tabs open from the cache.
      *
      * Week/Month, for the kinds in [PrefetchRules.periodNeighbours]: the previous period (with its
      * own comparison period), then the next one if it has started; on a [metered] network only the
@@ -64,9 +57,7 @@ object PrefetchPlanner {
         metered: Boolean,
         rules: PrefetchRules = PrefetchRules.App,
     ): List<PrefetchItem> = when (focus) {
-        is PrefetchFocus.Day -> days(focus.date, today, metered, rules) +
-            warm(today, metered, rules) +
-            snapshot(metered, rules)
+        is PrefetchFocus.Day -> days(focus.date, today, metered, rules) + warm(today, metered, rules)
 
         is PrefetchFocus.Period -> neighbours(focus, today, metered, rules)
     }
@@ -101,17 +92,6 @@ object PrefetchPlanner {
             }
         }
     }
-
-    /**
-     * The Snapshot tab's first paint, after the warmed months (one low-priority item): only with
-     * [PrefetchRules.snapshot], months among the warmed periods and not on a [metered] network.
-     */
-    private fun snapshot(metered: Boolean, rules: PrefetchRules): List<PrefetchItem> =
-        if (rules.snapshot && !metered && PeriodKind.Month in rules.warmPeriods) {
-            listOf(PrefetchItem.Snapshot)
-        } else {
-            emptyList()
-        }
 
     private fun neighbours(
         focus: PrefetchFocus.Period,
