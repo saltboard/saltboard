@@ -62,7 +62,7 @@ Releases and the changelog are automated by release-please from the merged commi
 
 English is the original text; every other language is translated by AI and may contain mistakes. Each translated
 string file says "Translated with AI" in its header comment, and the app says so in Settings → Language
-([docs/ux-i18n.md](docs/ux-i18n.md) §1). Translations get better through reports and fixes, by anyone:
+([docs/ux-i18n.md](docs/ux-i18n.md) §1). Anyone can report or fix a mistake:
 
 - **Report** a mistake with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
   form (the app's Settings → Language → Report a translation mistake opens it with the language and version filled
