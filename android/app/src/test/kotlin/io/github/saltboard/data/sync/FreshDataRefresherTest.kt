@@ -11,7 +11,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.sync.FreshDataRefresher.Outcome
@@ -191,9 +191,9 @@ class FreshDataRefresherTest {
             return fake.activitiesIn(range, refresh)
         }
 
-        override suspend fun weighIns(range: DateRange, refresh: Boolean): List<WeightEntry> {
+        override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
             record("weight", range, refresh)
-            return fake.weighIns(range, refresh)
+            return fake.weightHistory(range, refresh)
         }
 
         override suspend fun dailySummaries(

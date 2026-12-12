@@ -13,7 +13,6 @@
     <string name="fitness_updated">Aktualisiert %1$s · %2$s</string>
     <string name="fitness_sport_run">Laufen</string>
     <string name="fitness_sport_ride">Rad</string>
-    <string name="fitness_stale">Letzte Schätzung vor %1$d Tagen. Ein Lauf im Freien aktualisiert sie.</string>
     <string name="fitness_actual_age">Tatsächlich %1$d</string>
     <string name="fitness_achievable">Erreichbar %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s Milliliter pro Kilogramm pro Minute. %2$s</string>

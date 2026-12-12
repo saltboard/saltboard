@@ -127,9 +127,10 @@ they are: `docs/adr/0004-body-composition-trend-gates.md`.
 | Composition change card | ranges 30D, 90D, 1Y: mean of the **first 3** vs the **last 3** weigh-ins with body fat in the range, groups' mean dates **≥ 28 days** apart (else "Needs 6 weigh-ins with body fat, 4 weeks apart"). Rows: Fat mass, Muscle (only when all 6 have muscle), Weight — arrow + signed amount + "lower / higher / about the same" (band **±0.5 kg**), and "‹date› – ‹date›". When weight is about the same, fat mass lower and muscle higher: one more line "Weight about the same, with less fat mass and more muscle". No colour. |
 | About | weight text + "Body fat and muscle are estimates from your scale's bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable." |
 
-**The latest weigh-in of any age** is shown only here. Week and Month show only the weigh-ins of their own period,
-and shared images only those of the shared day or period, never the latest of any age (an image of a week must not
-carry a weigh-in from months before).
+**The latest weigh-in of any age** is shown only here. Today's Weight card shows the latest weigh-in that the day's
+own request names (about two months back at most, `ux-home.md` §5.6) with the same "Last weigh-in ‹date›" line and
+out-of-date rule. Week and Month show only the weigh-ins of their own period, and shared images only those of the
+shared day or period, never the latest of any age (an image of a week must not carry a weigh-in from months before).
 
 **Not shown**: water %, bone mass, BMI charts; reference ranges; goals; colour; notifications. Rules also in
 `health.md` §2.2.

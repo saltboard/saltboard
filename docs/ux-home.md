@@ -236,9 +236,17 @@ others share the width.
 2. **Heart rate**: the all-day line chart (as now).
 3. **Body Battery & stress**: charged / drained / high–low numbers, then the stress proportion bar
    (rest/low/medium/high), and a tap to the Body Battery and Stress details (two clickable halves).
-4. **Fitness**: VO2max + fitness age tiles (`ux-fitness-metrics.md` §2). The card hides when both are missing.
+4. **Fitness**: VO2max + fitness age tiles (`ux-fitness-metrics.md` §2.1), **every day**: the latest VO2max
+   estimate on or before the day with its date, and the day's fitness age. The card hides when both are missing; a
+   failure with nothing cached shows the inline Retry card.
 5. **More vitals**: SpO2 average (and lowest). It hides when there is none.
-6. **Weight**: only on days with a weigh-in (as now).
+6. **Weight**: the latest weigh-in on or before the day (`LatestWeighIn`). The day's own weigh-in shows as it is
+   (with its time when the day has two or more). Without one, the latest earlier weigh-in that the day's request
+   names (Garmin's `previousDateWeight`, about 31 days before the day's 28-day bucket; no extra request) shows
+   muted, with **"Last weigh-in 3 Dec"** (`Format.weighInDate`: the year when not this year), so it never reads as
+   that day's; more than 30 days old (`WeighInAge`), the history icon stands before that line, as in the Weight
+   detail. TalkBack reads the date with the month spelled out. The card hides when nothing is found (an older
+   weigh-in is the Weight detail's backwards search) and when "Show weight" is off.
 7. Disclaimer line (as now).
 
 ### 5.7 Steps still syncing after a new activity

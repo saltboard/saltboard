@@ -14,7 +14,6 @@
     <string name="fitness_updated">Zaktualizowano %1$s · %2$s</string>
     <string name="fitness_sport_run">bieg</string>
     <string name="fitness_sport_ride">jazda</string>
-    <string name="fitness_stale">Ostatni szacunek sprzed %1$d dni. Zaktualizuje go bieg na zewnątrz.</string>
     <string name="fitness_actual_age">Wiek rzeczywisty %1$d</string>
     <string name="fitness_achievable">Osiągalny %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s mililitrów na kilogram na minutę. %2$s</string>

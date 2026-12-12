@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
@@ -34,7 +35,7 @@ class TodayCardLoadingTest {
             heartRate = Part.Loaded(null),
             bodyBattery = Part.Loaded(null),
             activities = Part.Loaded(emptyList()),
-            weighIns = Part.Loaded(emptyList()),
+            weighIns = Part.Loaded(WeightHistory(emptyList(), null)),
             context = Part.Loaded(TodayContext(emptyList(), emptyList())),
         )
         return pending.fold(all) { parts, key ->

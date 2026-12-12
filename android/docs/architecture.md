@@ -259,7 +259,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `clearCache()` | — | |
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
-weigh-ins and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataRefresher` load each one
+weigh-ins (as `weightHistory`: the day's weigh-ins and the one before them) and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataRefresher` load each one
 on its own, so they ask for the same cache keys. `PeriodCalls` does the same for a week or month: the period's own
 parts (daily summaries, sleep, HRV, activities, maxmet, weigh-ins with the weigh-in before the period), loaded for
 the shown period and its comparison period, plus the 28-day baseline and the fitness age at the period's end; Week,
@@ -400,6 +400,11 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
+  The Weight card reads its part's `WeightHistory` (the `weight/range` request of the day, `DayCalls.weighIns`), so its
+  fallback to the latest earlier weigh-in costs no request. The Fitness card (`TodayFitness`) loads beside the parts,
+  on its own: from the cache at once (`cachedOnly`), then after the swipe debounce through the normal cache rules (the
+  day's fitness age and the VO2max estimates of the 90 days up to it, the year before only when those hold none); a
+  failure keeps the card already shown, else the card shows Retry.
 - **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
   choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`

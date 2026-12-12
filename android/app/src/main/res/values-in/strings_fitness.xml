@@ -14,7 +14,6 @@
     <string name="fitness_updated">Diperbarui %1$s · %2$s</string>
     <string name="fitness_sport_run">lari</string>
     <string name="fitness_sport_ride">bersepeda</string>
-    <string name="fitness_stale">Perkiraan terakhir %1$d hari lalu. Lari di luar ruangan akan memperbaruinya.</string>
     <string name="fitness_actual_age">Usia sebenarnya %1$d</string>
     <string name="fitness_achievable">Dapat dicapai %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s mililiter per kilogram per menit. %2$s</string>

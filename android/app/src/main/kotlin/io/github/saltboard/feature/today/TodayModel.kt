@@ -6,13 +6,16 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.SleepCoachMath
+import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek
 import java.time.Instant
@@ -191,14 +194,23 @@ internal fun activityRowTime(start: LocalDateTime, showDay: Boolean, is24Hour: B
 private fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)
 
 /**
- * Today's weigh-in: the day's latest. [time] is its local clock time, set only when the day has two
- * or more weigh-ins, so the card says which one it shows.
+ * Today's Weight card (docs/ux-home.md §5.6): the latest weigh-in on or before the shown day
+ * ([LatestWeighIn]), taken on [date]. [time] is its local clock time, set only when it is from the
+ * shown day and that day has two or more weigh-ins, so the card says which one it shows.
  */
 data class WeightModel(
     val kg: Double,
     val bodyFatPercent: Double?,
     val bmi: Double?,
+    val date: LocalDate,
     val time: LocalTime? = null,
+    /**
+     * Taken before the shown day: the card says "Last weigh-in ‹date›" and mutes the value, so it
+     * never reads as that day's weigh-in.
+     */
+    val earlier: Boolean = false,
+    /** Out of date for the shown day ([WeighInAge]): the history icon marks the date line. */
+    val outOfDate: Boolean = false,
 )
 
 /**
@@ -264,8 +276,8 @@ object TodayModelBuilder {
      * watch data also the parts of the hint ([TodayModel.hintReady]: its calories caption and
      * zero sentences follow the day's state); sleep = sleep, context; vitals = summary, HRV,
      * heart rate, context; heart rate = heart rate, summary; Body Battery & stress = summary, Body
-     * Battery, context; more vitals = summary; activities and weight = their own part. Insights
-     * wait for summary, sleep, HRV, heart rate, activities and context.
+     * Battery, context; more vitals = summary; activities and weight = their own part
+     * ([weight]). Insights wait for summary, sleep, HRV, heart rate, activities and context.
      */
     fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel {
         val date = parts.date
@@ -566,29 +578,7 @@ object TodayModelBuilder {
         }
 
         // ---- weight
-        val weight: Section<WeightModel> = when (val part = parts.weighIns) {
-            null -> Section.Loading
-
-            is Part.Failed -> Section.Failed(part.error)
-
-            is Part.Loaded -> {
-                val weighed = part.value.filter { it.weightKg != null }
-                val latest = weighed.lastOrNull()
-                if (latest == null) {
-                    Section.Hidden
-                } else {
-                    val time = latest.localDateTime?.toLocalTime()?.minuteOnly()
-                    Section.Shown(
-                        WeightModel(
-                            kg = latest.weightKg!!,
-                            bodyFatPercent = latest.bodyFat?.takeIf { it > 0 },
-                            bmi = latest.bmi?.takeIf { it > 0 },
-                            time = time?.takeIf { weighed.size >= 2 },
-                        ),
-                    )
-                }
-            }
-        }
+        val weight = weight(parts.weighIns, date)
 
         // ---- insights
         val sleepLast7 =
@@ -664,6 +654,35 @@ object TodayModelBuilder {
     fun activityTotals(items: List<ActivityListItem>): ActivityTotals? = items
         .takeIf { it.size >= ACTIVITY_SUMMARY_MIN }
         ?.let { list -> ActivityTotals.of(list.map { it.toSummaryActivity() }) }
+
+    /**
+     * The Weight card of [date] from its [part]: the latest weigh-in on or before the day, its own
+     * or, without one, the latest earlier one the same request names (Garmin's
+     * `previousDateWeight`, about 31 days before the day's 28-day bucket); hidden when there is
+     * none. No other request: an older weigh-in is the Weight detail's backwards search.
+     */
+    fun weight(part: Part<WeightHistory>?, date: LocalDate): Section<WeightModel> = when (part) {
+        null -> Section.Loading
+        is Part.Failed -> Section.Failed(part.error)
+        is Part.Loaded -> weightModel(part.value, date)?.let { Section.Shown(it) } ?: Section.Hidden
+    }
+
+    /** The card's weigh-in of [date] from [history]; null without one ([LatestWeighIn]). */
+    fun weightModel(history: WeightHistory, date: LocalDate): WeightModel? {
+        val latest = LatestWeighIn.of(history, date) ?: return null
+        val day = checkNotNull(latest.localDate)
+        val onDay = history.entries.count { LatestWeighIn.isReal(it) && it.localDate == day }
+        val time = latest.localDateTime?.toLocalTime()?.minuteOnly()
+        return WeightModel(
+            kg = checkNotNull(latest.weightKg),
+            bodyFatPercent = latest.bodyFat?.takeIf { it > 0 },
+            bmi = latest.bmi?.takeIf { it > 0 },
+            date = day,
+            time = time?.takeIf { day == date && onDay >= 2 },
+            earlier = day.isBefore(date),
+            outOfDate = WeighInAge.isOutOfDate(day, date),
+        )
+    }
 
     /**
      * A day the app knows nothing about: the load failed with [error] and nothing is cached. Every

@@ -14,7 +14,6 @@
     <string name="fitness_updated">التحديث %1$s · %2$s</string>
     <string name="fitness_sport_run">الجري</string>
     <string name="fitness_sport_ride">ركوب الدراجة</string>
-    <string name="fitness_stale">الأيام منذ آخر تقدير: %1$d. يحدّثه الجري في الهواء الطلق.</string>
     <string name="fitness_actual_age">العمر الفعلي %1$d</string>
     <string name="fitness_achievable">القابل للتحقيق %1$d</string>
     <string name="fitness_vo2_a11y">&#x200F;VO2max، %1$s مليلتر لكل كيلوغرام في الدقيقة. %2$s</string>

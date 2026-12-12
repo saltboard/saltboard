@@ -6,8 +6,6 @@ package io.github.saltboard.feature.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.FitnessCardModel
-import io.github.saltboard.core.metric.FitnessMath
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.network.GarminException
@@ -57,8 +55,11 @@ data class TodayUiState(
     val updatedAtMillis: Long? = null,
     /** Garmin could not be reached on the last request: the header says "Offline · updated 14:05". */
     val offline: Boolean = false,
-    /** The below-the-fold Fitness card of [date]; loaded beside the day (null = hidden or not yet). */
-    val fitness: FitnessCardModel? = null,
+    /**
+     * The below-the-fold Fitness card of [date], shown every day with the latest values
+     * ([TodayFitness]); loaded beside the day's parts, on its own.
+     */
+    val fitness: Section<FitnessCardModel> = Section.Loading,
     /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.5). */
     val latestActivity: LatestActivity? = null,
     /**
@@ -123,7 +124,7 @@ data class TodayUiState(
         content = UiState(data = model),
         isUserRefresh = false,
         updatedAtMillis = null,
-        fitness = null,
+        fitness = Section.Loading,
         latestActivity = null,
         neighbours = emptyMap(),
         anyActivityEver = null,
@@ -175,8 +176,9 @@ class TodayViewModel(
      */
     private val recent = LinkedHashMap<LocalDate, TodayModel>()
 
-    /** Fitness cards already built, by date (VO2max changes rarely; fitness age is one call per day). */
-    private val fitnessByDate = HashMap<LocalDate, FitnessCardModel?>()
+    /** The Fitness card's loader and its cards by date, so a swipe back shows one at once. */
+    private val fitness = TodayFitness(repository)
+    private val fitnessByDate = HashMap<LocalDate, Section<FitnessCardModel>>()
     private var fitnessJob: Job? = null
     private var latestActivityJob: Job? = null
     private var neighboursJob: Job? = null
@@ -250,7 +252,7 @@ class TodayViewModel(
                 content = UiState(data = cached, isLoading = cached == null),
                 isUserRefresh = false,
                 updatedAtMillis = parts[clamped]?.updatedAtMillis,
-                fitness = fitnessByDate[clamped],
+                fitness = fitnessByDate[clamped] ?: Section.Loading,
                 latestActivity = null,
                 anyActivityEver = null,
             )
@@ -282,6 +284,7 @@ class TodayViewModel(
                 isUserRefresh = refresh,
             )
         }
+        loadFitness(date, refresh, debounce)
         loadJob = viewModelScope.launch {
             // Show every card the cache has at once, before the debounce (also for a day that is
             // only partly in memory).
@@ -289,7 +292,6 @@ class TodayViewModel(
             val shownBefore = _state.value.content.data != null
             // Debounce fast swipes: a page that is swiped past within 300 ms costs no requests.
             if (debounce) delay(settleMillis)
-            if (refresh || !fitnessByDate.containsKey(date)) loadFitness(date, refresh)
             val failures = loadParts(date, refresh)
             val loaded = partsOf(date)
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
@@ -587,37 +589,27 @@ class TodayViewModel(
     }
 
     /**
-     * The below-the-fold Fitness card of [date] (VO2max of the last 90 days, or the last year
-     * when there is none, plus the day's fitness age), loaded beside the day's parts so it never
-     * waits for them. A failure hides the card silently.
+     * The below-the-fold Fitness card of [date], on its own beside the day's parts: from the cache
+     * at once when it is cached, then (after the swipe debounce) loaded, which goes to Garmin only
+     * for stale or missing data. A failure keeps a card already shown ([TodayFitness.resolve]).
      */
-    private fun loadFitness(date: LocalDate, refresh: Boolean) {
+    private fun loadFitness(date: LocalDate, refresh: Boolean, debounce: Boolean) {
         fitnessJob?.cancel()
         fitnessJob = viewModelScope.launch {
-            val card = fitnessCard(date, refresh)
-            fitnessByDate[date] = card
-            _state.update { if (it.date != date) it else it.copy(fitness = card) }
+            if (!refresh && fitnessByDate[date] !is Section.Shown) {
+                fitness.cached(date)?.let { showFitness(date, it) }
+            }
+            if (debounce) delay(settleMillis)
+            val loaded = fitness.load(date, refresh)
+            // A lost login: SessionManager signs out and Login replaces the screen.
+            if (loaded.error?.requiresLogin == true) return@launch
+            showFitness(date, TodayFitness.resolve(loaded, fitnessByDate[date]))
         }
     }
 
-    private suspend fun fitnessCard(date: LocalDate, refresh: Boolean): FitnessCardModel? {
-        val recentRange = DateRange(date.minusDays(FitnessMath.CHANGE_DAYS.toLong()), date)
-        var days = runCatchingGarmin { repository.maxMetrics(recentRange, refresh) }.orEmpty()
-        if (FitnessMath.latestOnOrBefore(FitnessMath.vo2Estimates(days), date) == null) {
-            // No estimate in 90 days: look back a year for the last one (shown as stale). Settled buckets are
-            // cached forever, so this costs requests once.
-            val older = DateRange(date.minusDays(OLDEST_VO2_DAYS), recentRange.start.minusDays(1))
-            days =
-                runCatchingGarmin { repository.maxMetrics(older, refresh = false) }.orEmpty() + days
-        }
-        val age = runCatchingGarmin { repository.fitnessAge(date, refresh) }
-        val estimates = FitnessMath.vo2Estimates(days)
-        // Only on a day with news (S6): a past day's fitness age is cached forever, so this is cheap.
-        if (estimates.none { it.date == date }) {
-            val dayBefore = runCatchingGarmin { repository.fitnessAge(date.minusDays(1)) }
-            if (!FitnessMath.showOnToday(estimates, age, dayBefore, date)) return null
-        }
-        return FitnessMath.card(estimates, age, date)
+    private fun showFitness(date: LocalDate, card: Section<FitnessCardModel>) {
+        fitnessByDate[date] = card
+        _state.update { if (it.date != date) it else it.copy(fitness = card) }
     }
 
     /** Runs [block]; a Garmin error gives null (below-the-fold extras fail silently). */
@@ -641,8 +633,6 @@ class TodayViewModel(
         /** Days kept in memory: the shown day, its two neighbours and a few seen before. */
         const val MAX_RECENT = 9
 
-        /** How far back the Fitness card looks for a VO2max estimate when the last 90 days have none. */
-        const val OLDEST_VO2_DAYS = 365L
         const val MILLIS_PER_MINUTE = 60_000L
     }
 }

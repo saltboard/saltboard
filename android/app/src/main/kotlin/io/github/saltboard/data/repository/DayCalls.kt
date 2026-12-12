@@ -11,7 +11,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import java.time.LocalDate
 
 /**
@@ -44,8 +44,13 @@ object DayCalls {
     val activities = DayCall<List<ActivityListItem>>("activities") { d, r ->
         activitiesIn(DateRange.day(d), r)
     }
-    val weighIns = DayCall<List<WeightEntry>>("weight") { d, r ->
-        this.weighIns(DateRange.day(d), r)
+
+    /**
+     * The day's weigh-ins and the latest one before it ([WeightHistory.previous]), from the same
+     * request as [GarminRepository.weighIns]: Today's Weight card falls back to that one.
+     */
+    val weighIns = DayCall<WeightHistory>("weight") { d, r ->
+        weightHistory(DateRange.day(d), r)
     }
 
     /** The daily summaries of the day's 28-day context ([ScreenRequests.dayContext]). */

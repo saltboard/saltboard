@@ -9,7 +9,7 @@ import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
@@ -42,7 +42,7 @@ data class TodayParts(
     val heartRate: Part<HeartRateDay?>? = null,
     val bodyBattery: Part<BodyBatteryDay?>? = null,
     val activities: Part<List<ActivityListItem>>? = null,
-    val weighIns: Part<List<WeightEntry>>? = null,
+    val weighIns: Part<WeightHistory>? = null,
     val context: Part<TodayContext>? = null,
     /**
      * When the live data of each part on hand was fetched (epoch millis); a part with final data
@@ -182,7 +182,7 @@ object TodayRequests {
         }
     val activities: DayRequest<List<ActivityListItem>> =
         request(DayPart.Activities, DayCalls.activities, { activities }) { copy(activities = it) }
-    val weighIns: DayRequest<List<WeightEntry>> =
+    val weighIns: DayRequest<WeightHistory> =
         request(DayPart.WeighIns, DayCalls.weighIns, { weighIns }) { copy(weighIns = it) }
 
     /** The 28-day context: its summaries and nights, in parallel. */

@@ -433,23 +433,25 @@ object Format {
         formatter(skeleton, locale).format(date)
 
     /**
-     * The day of a weigh-in, as the Weight detail hero writes it:
+     * The day of a weigh-in, as the Weight detail hero and Today's Weight card write it:
      * `14 Jan` in [today]'s year, `14 Jan 2025` otherwise, so an old weigh-in never reads as this
-     * year's. One isolated run in right-to-left text (Bidi).
+     * year's; [long] spells the month out (`14 January`) for TalkBack. One isolated run in
+     * right-to-left text (Bidi).
      */
-    fun weighInDate(weighIn: LocalDate, today: LocalDate, locale: Locale = locale()): String =
-        Bidi.isolate(
-            date(
-                weighIn,
-                if (weighIn.year == today.year) {
-                    DateSkeleton.DAY_MONTH
-                } else {
-                    DateSkeleton.DAY_MONTH_YEAR
-                },
-                locale,
-            ),
-            locale,
-        )
+    fun weighInDate(
+        weighIn: LocalDate,
+        today: LocalDate,
+        locale: Locale = locale(),
+        long: Boolean = false,
+    ): String {
+        val skeleton = when {
+            weighIn.year == today.year && long -> DateSkeleton.DAY_MONTH_LONG
+            weighIn.year == today.year -> DateSkeleton.DAY_MONTH
+            long -> DateSkeleton.DAY_MONTH_YEAR_LONG
+            else -> DateSkeleton.DAY_MONTH_YEAR
+        }
+        return Bidi.isolate(date(weighIn, skeleton, locale), locale)
+    }
 
     /**
      * A range of dates written the locale's way for a CLDR [skeleton] (docs/ux-i18n.md 3.3), by
@@ -620,6 +622,9 @@ object DateSkeleton {
     /** `6 Dec 2026`. */
     const val DAY_MONTH_YEAR = "yMMMd"
 
+    /** `6 December 2026`. */
+    const val DAY_MONTH_YEAR_LONG = "yMMMMd"
+
     /** `Sun 6 Dec`. */
     const val WEEKDAY_DAY_MONTH = "MMMEd"
 
@@ -657,6 +662,7 @@ object DateSkeleton {
         DAY_MONTH to "d MMM",
         DAY_MONTH_LONG to "d MMMM",
         DAY_MONTH_YEAR to "d MMM yyyy",
+        DAY_MONTH_YEAR_LONG to "d MMMM yyyy",
         WEEKDAY_DAY_MONTH to "EEE d MMM",
         DAY_TITLE to "EEE, d MMM",
         WEEKDAY_DAY_MONTH_YEAR to "EEE d MMM yyyy",

@@ -13,7 +13,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
-import kotlin.math.abs
 import kotlin.math.floor
 
 /*
@@ -58,10 +57,11 @@ data class Vo2Tile(
     /** Change of the precise value over [changeDays]; null when stale or when nothing older exists. */
     val change: Change?,
     val changeDays: Int,
-    /** True when the last estimate is older than [FitnessMath.STALE_DAYS]: no change line, a plain note instead. */
+    /**
+     * True when the last estimate is more than [FitnessMath.STALE_DAYS] days before the shown date:
+     * no change line, "No new estimate since ‹date›" instead.
+     */
     val stale: Boolean,
-    /** Days between the estimate and the shown date. */
-    val ageDays: Int,
 )
 
 /** The fitness-age tile of the Fitness card. Ages are rounded half up (ux-fitness-metrics.md section 5). */
@@ -102,8 +102,8 @@ object FitnessMath {
     const val CHANGE_DAYS = 90
 
     /**
-     * No new VO2max estimate for longer than this: the tile goes quiet (no change line) and the
-     * detail says "No new estimate since".
+     * No new VO2max estimate for longer than this: the card's tile and the detail drop the change
+     * line and say "No new estimate since ‹date›".
      */
     const val STALE_DAYS = 60
 
@@ -179,14 +179,12 @@ object FitnessMath {
         changeDays: Int = CHANGE_DAYS,
     ): Vo2Tile? {
         val latest = latestOnOrBefore(estimates, date) ?: return null
-        val age = ChronoUnit.DAYS.between(latest.date, date).toInt()
         val stale = isStale(latest.date, date)
         return Vo2Tile(
             estimate = latest,
             change = if (stale) null else vo2Change(estimates, date, changeDays),
             changeDays = changeDays,
             stale = stale,
-            ageDays = age,
         )
     }
 
@@ -199,27 +197,6 @@ object FitnessMath {
             achievable = age.achievableFitnessAge?.takeIf { it > 0.0 }?.let(::roundHalfUp),
         )
     }
-
-    /**
-     * Whether Today shows its Fitness card on [date] (ux-fitness-metrics.md §2.1): only on a day
-     * with a new VO2max estimate, or when Garmin's fitness age moved against the day before
-     * ([previousDayAge]): its rounded value differs or it moved by half a year or more. Other days
-     * leave the slow numbers to the VO2max and fitness-age details; Week/Month keep their card.
-     */
-    fun showOnToday(
-        estimates: List<Vo2Estimate>,
-        age: FitnessAge?,
-        previousDayAge: FitnessAge?,
-        date: LocalDate,
-    ): Boolean {
-        if (estimates.any { it.date == date }) return true
-        val now = age?.fitnessAge?.takeIf { it > 0.0 } ?: return false
-        val before = previousDayAge?.fitnessAge?.takeIf { it > 0.0 } ?: return false
-        return roundHalfUp(now) != roundHalfUp(before) || abs(now - before) >= AGE_MOVE_YEARS
-    }
-
-    /** A fitness-age move that counts on Today even when the rounded value stays (years). */
-    const val AGE_MOVE_YEARS = 0.5
 
     /** The Fitness card for [date]; null when both tiles are missing (the card hides). */
     fun card(estimates: List<Vo2Estimate>, age: FitnessAge?, date: LocalDate): FitnessCardModel? =

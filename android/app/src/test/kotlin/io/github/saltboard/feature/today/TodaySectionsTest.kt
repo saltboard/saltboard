@@ -10,14 +10,17 @@ import io.github.saltboard.data.model.HrvBaseline
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,7 +34,7 @@ class TodaySectionsTest {
         summary: Part<DailySummary?> = Part.Loaded(null),
         hrv: Part<HrvDay?> = Part.Loaded(null),
         heartRate: Part<HeartRateDay?> = Part.Loaded(null),
-        weighIns: Part<List<WeightEntry>> = Part.Loaded(emptyList()),
+        weighIns: Part<WeightHistory> = Part.Loaded(WeightHistory(emptyList(), null)),
     ) = TodayParts(
         date = date,
         summary = summary,
@@ -98,27 +101,83 @@ class TodaySectionsTest {
         assertEquals(Section.Failed(error), failed)
     }
 
+    /** A weigh-in of [day] at [hour]:00 local time (Garmin's `date` is local time as epoch ms). */
+    private fun weighIn(
+        day: LocalDate,
+        kg: Double?,
+        hour: Int = 7,
+        bodyFat: Double? = null,
+        bmi: Double? = null,
+    ) = WeightEntry(
+        calendarDate = "$day",
+        date = day.atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+        weight = kg?.times(1_000),
+        bodyFat = bodyFat,
+        bmi = bmi,
+    )
+
+    private fun weightOf(entries: List<WeightEntry>, previous: WeightEntry? = null) =
+        build(snapshot(weighIns = Part.Loaded(WeightHistory(entries, previous)))).weight
+
     @Test
     fun weightCardShowsTheLastWeighInAndDropsZeroes() {
         val weighIns = listOf(
-            WeightEntry(date = 1L, weight = 81_000.0, bodyFat = 20.0, bmi = 24.0),
-            WeightEntry(date = 2L, weight = 80_500.0, bodyFat = 0.0, bmi = 23.8),
-            WeightEntry(date = 3L, weight = null),
+            weighIn(date, 81.0, hour = 6, bodyFat = 20.0, bmi = 24.0),
+            weighIn(date, 80.5, hour = 8, bodyFat = 0.0, bmi = 23.8),
+            weighIn(date, null, hour = 9),
         )
-        val card = build(snapshot(weighIns = Part.Loaded(weighIns))).weight.valueOrNull!!
+        val card = weightOf(weighIns).valueOrNull!!
         assertEquals(80.5, card.kg, 1e-9)
         assertNull(card.bodyFatPercent)
         assertEquals(23.8, card.bmi!!, 1e-9)
+        assertEquals(date, card.date)
+        assertFalse(card.earlier)
         // Two or more weigh-ins that day: the card names the time of the one it shows.
-        assertEquals(java.time.LocalTime.ofSecondOfDay(0), card.time)
-        val one = listOf(WeightEntry(date = 1L, weight = 81_000.0))
-        assertNull(build(snapshot(weighIns = Part.Loaded(one))).weight.valueOrNull!!.time)
+        assertEquals(LocalTime.of(8, 0), card.time)
+        assertNull(weightOf(listOf(weighIn(date, 81.0))).valueOrNull!!.time)
 
         val error = GarminException.Http(500, "/weight")
         assertEquals(
             Section.Failed(error),
             build(snapshot(weighIns = Part.Failed(error))).weight,
         )
+    }
+
+    /** Without a weigh-in that day, the latest earlier one the same request names (#107). */
+    @Test
+    fun weightCardFallsBackToTheLatestEarlierWeighIn() {
+        val earlier = weighIn(date.minusDays(9), 79.6, bodyFat = 21.0)
+        val card = weightOf(emptyList(), previous = earlier).valueOrNull!!
+        assertEquals(79.6, card.kg, 1e-9)
+        assertEquals(21.0, card.bodyFatPercent!!, 1e-9)
+        assertEquals(date.minusDays(9), card.date)
+        assertTrue(card.earlier)
+        assertFalse(card.outOfDate)
+        // Never the clock time of an earlier day's weigh-in.
+        assertNull(card.time)
+        // The day's own weigh-in wins over an earlier one.
+        assertFalse(weightOf(listOf(weighIn(date, 80.0)), earlier).valueOrNull!!.earlier)
+        // Nothing in the request: hidden.
+        assertEquals(Section.Hidden, weightOf(emptyList()))
+        // A placeholder previousDateWeight (no weight) is no weigh-in.
+        assertEquals(Section.Hidden, weightOf(emptyList(), weighIn(date.minusDays(3), null)))
+    }
+
+    /** The out-of-date rule of the Weight detail (WeighInAge): more than 30 days before the day. */
+    @Test
+    fun anEarlierWeighInIsOutOfDateAfter30Days() {
+        val thirty = weightOf(emptyList(), weighIn(date.minusDays(30), 80.0)).valueOrNull!!
+        assertTrue(thirty.earlier)
+        assertFalse(thirty.outOfDate)
+        val thirtyOne = weightOf(emptyList(), weighIn(date.minusDays(31), 80.0)).valueOrNull!!
+        assertTrue(thirtyOne.outOfDate)
+    }
+
+    /** "Latest" means as of the shown day: a later weigh-in never shows on an earlier day. */
+    @Test
+    fun aPastDayNeverShowsALaterWeighIn() {
+        val later = weighIn(date.plusDays(2), 78.0)
+        assertEquals(Section.Hidden, weightOf(listOf(later)))
     }
 
     @Test

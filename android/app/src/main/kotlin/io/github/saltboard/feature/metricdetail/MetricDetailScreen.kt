@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +94,7 @@ import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -475,26 +475,8 @@ private fun Hero(state: MetricDetailUiState) {
             }
         }
         weightLines.forEachIndexed { i, line ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-            ) {
-                // Out of date: the decorative history icon before "Last weigh-in ‹date›", so the
-                // state is never shown by colour alone.
-                if (i == 0 && outOfDate) {
-                    Icon(
-                        Icons.Outlined.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Text(
-                    line,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // The history icon marks an out-of-date weigh-in on its date line only.
+            LastWeighInLine(line, i == 0 && outOfDate, MaterialTheme.typography.labelLarge)
         }
         if (weightLine == WeightHeroLine.Loading) {
             WeighInLinePlaceholder()

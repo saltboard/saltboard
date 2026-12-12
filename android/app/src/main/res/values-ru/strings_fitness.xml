@@ -13,7 +13,6 @@
     <string name="fitness_updated">Обновлено %1$s · %2$s</string>
     <string name="fitness_sport_run">бег</string>
     <string name="fitness_sport_ride">велосипед</string>
-    <string name="fitness_stale">Последняя оценка %1$d дн. назад. Пробежка на улице обновит её.</string>
     <string name="fitness_actual_age">Возраст %1$d</string>
     <string name="fitness_achievable">Достижимый %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s миллилитров на килограмм в минуту. %2$s</string>

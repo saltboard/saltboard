@@ -14,6 +14,7 @@ import io.github.saltboard.data.model.IntensityMinutesV2
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepNeed
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
@@ -33,7 +34,7 @@ class TodayModelTest {
         summary: Part<DailySummary?> = Part.Loaded(null),
         sleep: Part<DailySleep?> = Part.Loaded(null),
         activities: Part<List<ActivityListItem>> = Part.Loaded(emptyList()),
-        weighIns: Part<List<io.github.saltboard.data.model.WeightEntry>> = Part.Loaded(emptyList()),
+        weighIns: Part<WeightHistory> = Part.Loaded(WeightHistory(emptyList(), null)),
     ) = TodayParts(
         date = date,
         summary = summary,
@@ -134,7 +135,12 @@ class TodayModelTest {
         val model = TodayModelBuilder.build(
             snapshot(
                 sleep = failed,
-                weighIns = Part.Loaded(listOf(WeightEntry(weight = 78_400.0))),
+                weighIns = Part.Loaded(
+                    WeightHistory(
+                        listOf(WeightEntry(calendarDate = "$date", weight = 78_400.0)),
+                        null,
+                    ),
+                ),
             ),
             null,
             ZoneOffset.UTC,
