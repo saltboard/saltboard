@@ -333,14 +333,14 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Navigation bar (M3E short bar and floating bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. Five tabs keep ≥ 48 dp targets at 320 dp. |
+| Navigation bar (M3E short bar and floating bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. |
 | Floating bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
-| Half tiles (Snapshot) | Stack from 150 % font, already from 130 % on a narrow phone. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
 
-`CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font.
+`CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font,
+and the navigation rail on a wide window.
 
 ## 5. Charts (Compose Canvas)
 

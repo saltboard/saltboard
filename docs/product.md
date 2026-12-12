@@ -38,14 +38,16 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Week, Month, Snapshot and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Week, Month and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
 ### Navigation
 
 Material 3 `NavigationSuiteScaffold` (short bar on phones, wide rail on large screens) with
-**Today · Week · Month · Snapshot · Activities**. Settings is a gear in the top app bar. Activity detail is pushed
+**Today · Week · Month · Activities**. Slow signals (VO2max, HRV, resting HR, sleep regularity, weight and body
+composition) sit on Week and Month and in the metric details, compared with the person's own usual
+([ADR 0015](adr/0015-four-tabs.md)). Settings is a gear in the top app bar. Activity detail is pushed
 on top with a back arrow. Login is a separate graph, shown when no key is stored.
 
 ### Common behavior
@@ -95,11 +97,6 @@ Battery, heart rate, stress, fitness and weight below. Tapping a metric opens it
 Month additionally shows a **calendar heat-grid**, with each day tinted by steps and a dot for activity days.
 Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 
-### Snapshot
-
-Slow-moving health signals (sleep, HRV, resting HR, VO2max, fitness age, weight and body composition) compared with
-the person's own baseline: `ux-snapshot-tab.md`.
-
 ### Activities
 
 - Newest first, grouped by month, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
@@ -125,6 +122,10 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
   Android: `AboutLinks.translationMistakeUrl`.
 - **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar
   (experimental, `android/docs/floating-bar.md`).
+  - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
+    Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,
+    the entry points of the Weight metric detail, and weight in shared images. Fitness age is unaffected (it is
+    Garmin's number).
 - **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, reset the app language
   to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.

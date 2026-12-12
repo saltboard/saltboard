@@ -10,7 +10,7 @@ deleted but marked **Superseded by NNNN**.
 | [0002](0002-own-key-personal-api.md) | Each user brings their own Personal API key; no server | Accepted |
 | [0003](0003-fit-product-names-at-build-time.md) | Watch model names generated at build time, off in public builds | Accepted |
 | [0004](0004-body-composition-trend-gates.md) | Body composition only as a gated trend in kilograms | Accepted |
-| [0005](0005-snapshot-windows.md) | Snapshot compares fixed Weeks / Months windows with a baseline | Accepted |
+| [0005](0005-snapshot-windows.md) | Snapshot compares fixed Weeks / Months windows with a baseline | Superseded by [0015](0015-four-tabs.md) |
 | [0006](0006-prefetch-rules.md) | Prefetch what the user looks at next; a 429 is the throttle | Accepted |
 | [0007](0007-no-tracking.md) | No tracking of any kind | Accepted |
 | [0008](0008-m3-expressive-floating-bar-opt-in.md) | Material 3 Expressive; the floating bar is opt-in | Accepted |
@@ -20,6 +20,7 @@ deleted but marked **Superseded by NNNN**.
 | [0012](0012-build-channels.md) | Build channels: stable, nightly, canary, on-demand dev builds; matching update channels | Accepted |
 | [0013](0013-auth-failures-routed-once.md) | Auth failures are routed once, by the data layer, to `SessionManager` | Accepted |
 | [0014](0014-in-app-language-picker.md) | In-app language picker on the platform per-app language (Android 13+) | Accepted |
+| [0015](0015-four-tabs.md) | Four tabs; slow signals live on Week, Month and the metric details | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

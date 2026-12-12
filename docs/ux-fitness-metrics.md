@@ -42,7 +42,7 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 - **Today shows it only on a day with news**: a day with a new VO2max
   estimate (`calendarDate` = the day), or a day whose fitness age moved against the day before (the rounded value
   differs, or it moved by 0.5 years or more: 35.4 → 34.6 shows, 35.4 → 35.2 does not). Other days leave the slow
-  numbers to the Snapshot tab. Week/Month always keep the card. `FitnessMath.showOnToday`; one extra fitness-age call
+  numbers to the VO2max and fitness-age details. Week/Month always keep the card. `FitnessMath.showOnToday`; one extra fitness-age call
   for the day before, cached forever.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
@@ -90,8 +90,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   time, until its change is found or the 12 months are covered; switching the toggle searches for the other sport.
   The blocks are settled and come from the cache when they can; the others are quiet reads
   (`GarminRepository.quietly`): a 429 or a running cooldown fails at once, with no retry and no sync-status
-  message, and any failure stops the search. Only the hero waits for it. The rule is `FitnessMath.vo2Status`,
-  shared with the Snapshot VO2max tile.
+  message, and any failure stops the search. Only the hero waits for it. The rule is `FitnessMath.vo2Status`.
 - **Estimate age** (hero, last line): when the latest estimate on or before the shown date is more than 60 days
   old (`FitnessMath.STALE_DAYS`; 60 days is not stale, 61 is), `No new estimate since 26 Sep` replaces
   `Running estimate · last updated …`, with an ⓘ button ("Why VO2max is not updating", ≥ 48 dp, outside the

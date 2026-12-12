@@ -44,7 +44,7 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`
    `build` `ci` `chore` `revert`; scope is the area (`today`, `sleep`, `share`, `i18n`, `auth`, `ci`, …);
-   `!` marks a breaking change. Examples: `feat(snapshot): add weight card`, `fix(auth): keep the key after a
+   `!` marks a breaking change. Examples: `feat(today): add weight card`, `fix(auth): keep the key after a
    429`. Commit messages inside the branch should follow the same format (CI checks both).
    Commit messages, trailers, PR titles and descriptions, issues and comments never contain a link to an AI
    agent session (such as `claude.ai/code/session_…`); a generic attribution line without such a link is fine.
@@ -52,7 +52,7 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
 5. A maintainer reviews every PR with the `pr-review` checklist (`.claude/skills/pr-review/SKILL.md`), which always
    includes the security audit and the licence audit. Only **squash merge** is enabled; the branch is deleted afterwards.
    The squash commit is the PR title only, with GitHub's PR number appended and an empty body, so every
-   commit on `main` is one Conventional Commit such as `feat(snapshot): add weight card (#123)`, linked to its
+   commit on `main` is one Conventional Commit such as `feat(today): add weight card (#123)`, linked to its
    PR (and in the changelog). Merging from the CLI or API must give the same result:
    `gh pr merge <n> --squash --subject "<PR title> (#<n>)" --body ""`.
 

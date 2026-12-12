@@ -1,6 +1,6 @@
 <!--
 Title = squash-commit message, in Conventional Commits form: type(scope)!: description
-e.g. "feat(snapshot): add weight card", "fix(auth): keep the key after a 429".
+e.g. "feat(today): add weight card", "fix(auth): keep the key after a 429".
 Never include keys, tokens, real health data, locations or activity ids (also not in screenshots),
 or a link to an AI agent session (such as claude.ai/code/session_…), here or in commit messages.
 -->

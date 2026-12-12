@@ -35,7 +35,7 @@ Focus on `status: needs triage` first, then everything without a `status:` label
 
   If it is fixed, propose closing it with `resolution: already fixed` and the PR, the release that has it
   (`vX.Y.Z`) or, before a release, the nightly version (`X.Y.Z-nightly.YYYYMMDD`) or the canary.
-- **Clusters** by area: Today, Week/Month, Snapshot, activities/maps, sleep, share, settings/auth, i18n,
+- **Clusters** by area: Today, Week/Month, metric details, activities/maps, sleep, share, settings/auth, i18n,
   accessibility, performance, build/CI, docs.
 - **Product rules** (`AGENTS.md`), for each feature request:
   - privacy: would it collect, send or track anything? new host, permission, SDK? → `resolution: wontfix`

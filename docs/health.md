@@ -41,39 +41,33 @@ Notes:
 
 - Intensity minutes: Garmin counts **moderate + 2 × vigorous**, in bouts of at least 10 continuous minutes on older firmware ([Garmin manual](https://www8.garmin.com/manuals/webhelp/fenix5/EN-US/GUID-63522E07-AD5E-4D2D-B680-3129A2300238.html)). Compute `moderate + 2*vigorous` from the daily summary. Do not add activity intensity minutes again, because they are already included.
 - HRV: no population ranges. If `status` is null, show the nightly value labeled "building baseline" or "not available on this device".
-- HRV status share (Week/Month, Snapshot): "Balanced on 24 of 30 days", the days of the period up to today with the
+- HRV status share (Week/Month): "Balanced on 24 of 30 days", the days of the period up to today with the
   latest Garmin status; Garmin's word, no judgement of ours. Week/Month show it with at least 4 (week) / 15 (month)
   days that have a status, otherwise the line is left out (`HrvStatusMath`).
-- Sleep timing (Week/Month, Snapshot): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
+- Sleep timing (Week/Month): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
   local start and end times (across midnight) and the standard deviation of the sleep midpoint, rounded to 5 min.
-  It needs at least 5 nights with both times in a week or 7-day window and 15 in a month or 30-day window, otherwise
-  the line is left out (missing is not zero). No direction, no judgement, no colour (`SleepRegularity`). TalkBack
+  It needs at least 5 nights with both times in a week and 15 in a month, otherwise the line is left out (missing
+  is not zero). No direction, no judgement, no colour (`SleepRegularity`). TalkBack
   reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes". When the
   variation rounds to 0 min, Week/Month show only the times ("Usually 23:20–07:05").
 - Nights of 7 h or more: Week/Month count the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
-  7 h"); a night of exactly 7 h is not short. The Snapshot Sleep card counts the same nights from the other side
-  ("Nights of 7 h or more: 17 of 30").
-- Hot-season note (Week/Month, Snapshot): "Hot months often raise resting heart rate." on the resting HR card and
+  7 h"); a night of exactly 7 h is not short.
+- Hot-season note (Week/Month): "Hot months often raise resting heart rate." on the resting HR card and
   "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
   50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the previous
-  period (the comparison of the change lines), Snapshot the recent window with its baseline. Dates only, no
-  weather (`HotSeason`).
+  period (the comparison of the change lines). Dates only, no weather (`HotSeason`).
 
-### 2.1 Snapshot tab (`ux-snapshot-tab.md` §1)
+### 2.1 Usual range
 
-Slow signals against the user's own usual, in rolling windows: **Weeks** = last 7 days vs the 28 before, **Months** =
-last 30 days vs the 90 before. Days without a value are left out (missing ≠ zero); resting HR ends yesterday.
+The person's own usual, drawn as the baseline band behind a chart (`UsualBand`; which charts draw it:
+`ux-metric-detail.md` "Usual band"). Days without a value are left out (missing ≠ zero).
 
 | Rule | Value |
 |---|---|
-| Window validity | Weeks: recent ≥ 4 of 7 days, baseline ≥ 14 of 28; Months: ≥ 15 of 30 and ≥ 45 of 90. Recent invalid → no number ("Not enough nights…"); baseline invalid → number + "Building your usual · x of y" and no direction |
-| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, sleep score ±5, VO2max ±1, fitness age ±1 (rounded), **weight ±0.5 kg (neutral, never coloured)** |
-| "Since" | first day of the current run outside the band (baseline mean ± threshold) on the daily 7-day mean; reset when it re-enters; none for weight |
-| Weight direction | only with ≥ 3 weigh-ins in each window (means compared); otherwise vs the previous weigh-in with its date. Body composition: §2.2 (fat mass / muscle over 90 days); no BMI |
-| HRV | Garmin's status only (no ms delta of ours), "since" date of the status run and the share of days with it |
-| Hot-season note | when the shares of May–Sep days in the recent window and the baseline differ by ≥ 50 points: "Hot months often raise resting heart rate." / "Hot months can shorten sleep." (R8 months) |
-| Never | notifications, badges, streaks, goals, scores, summaries, a thresholded "see a doctor" |
+| Band | the usual ± a fixed threshold; HRV uses Garmin's own balanced range, no band of ours |
+| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, VO2max ±1 |
+| Never | population ranges, notifications, badges, streaks, goals, scores, a thresholded "see a doctor" |
 
 ### 2.2 Body composition (`ux-metric-detail.md` "Weight")
 
@@ -85,7 +79,7 @@ group comparisons are shown. Neutral like weight: arrow + number + words, never 
 |---|---|
 | Readings | per day the last weigh-in with a weight; body fat only within 2–75 %, muscle only > 0 and < weight; 0/null (manual entries) = not measured |
 | Chart (Weight detail) | Weight · Body fat (%) · Muscle (kg/lb) switch, one metric at a time; dots = weigh-ins, dashed line = 14-day mean where ≥ 3 weigh-ins fall in those 14 days |
-| Change | mean of the first 3 vs the last 3 weigh-ins with body fat, mean dates ≥ 28 days apart; fat mass, muscle (only when all 6 have it), weight; "about the same" within ±0.5 kg (exactly 0.5 counts); Weight detail: the shown range (30D+); Snapshot: the last 90 days |
+| Change | mean of the first 3 vs the last 3 weigh-ins with body fat, mean dates ≥ 28 days apart; fat mass, muscle (only when all 6 have it), weight; "about the same" within ±0.5 kg (exactly 0.5 counts); Weight detail: the shown range (30D+) |
 | Recomposition line | weight about the same, fat mass lower, muscle higher |
 | Never | water % or bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off |
 | Accuracy note (About) | estimates from bioimpedance; a single reading can be off by a few percent and moves with hydration, meals and exercise; the trend over weeks, weighed under the same conditions, is more reliable |
