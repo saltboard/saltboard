@@ -159,9 +159,6 @@ class MetricDetailViewModel(
      */
     private val searchAnswers = mutableMapOf<Pair<LocalDate, LocalDate>, WeighInSearchState>()
 
-    /** Weight: the end of the last backwards search started, which Retry runs again. */
-    private var weighInSearchEnd: LocalDate? = null
-
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
@@ -229,7 +226,7 @@ class MetricDetailViewModel(
     /** Weight: Retry under the hero after the backwards search failed; runs only that search. */
     fun retryWeighInSearch() {
         if (_state.value.weighInSearch != WeighInSearchState.Failed) return
-        searchOlderWeighIn(weighInSearchEnd, refresh = false)
+        searchOlderWeighIn(WeighInSearch.endBefore(_state.value.date), refresh = false)
     }
 
     /**
@@ -348,8 +345,8 @@ class MetricDetailViewModel(
      * a sync-status message, and the hero shows the failure with its own Retry
      * ([retryWeighInSearch]).
      */
-    private fun searchOlderWeighIn(end: LocalDate?, refresh: Boolean) {
-        if (metric != DetailMetric.Weight || end == null) return
+    private fun searchOlderWeighIn(end: LocalDate, refresh: Boolean) {
+        if (metric != DetailMetric.Weight) return
         cancelWeighInSearch()
         val s = _state.value
         val key = end to WeighInSearch.lookBackStart(s.date)
@@ -362,7 +359,6 @@ class MetricDetailViewModel(
             _state.update { it.copy(weighInSearch = answer) }
             return
         }
-        weighInSearchEnd = end
         _state.update { it.copy(weighInSearch = WeighInSearchState.Searching) }
         searchJob = viewModelScope.launch {
             val found = repository.quietly {
