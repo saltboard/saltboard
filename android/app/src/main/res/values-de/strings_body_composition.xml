@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Translated with AI (rules: docs/ux-i18n.md). Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
 <resources>
     <string name="composition_body_fat">Körperfett</string>
     <string name="composition_muscle">Muskeln</string>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Translated with AI (rules: docs/ux-i18n.md). Snapshot tab (ux-snapshot-tab.md §1). -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). Translated with AI (rules: docs/ux-i18n.md).
+     Snapshot tab (ux-snapshot-tab.md §1). -->
 <resources>
     <string name="nav_snapshot">現況</string>
     <string name="snapshot_window">時段</string>
