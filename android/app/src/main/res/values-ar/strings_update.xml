@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
 <resources>
     <string name="update_required_title">التحديث مطلوب</string>
     <string name="update_required_body">لم يعد هذا الإصدار من Saltboard ‏(%1$s) مدعومًا. ثبّت الإصدار %2$s أو أحدث للمتابعة.</string>

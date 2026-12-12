@@ -203,7 +203,7 @@ with its own cache-only peek, and fails on its own (`android/docs/architecture.m
 - Dates, relative ages ("10 months ago"), durations, plurals ("17 of 30 nights", "%d days") through the shared
   formatter and plural resources (`ux-i18n.md`); clock times and numbers LTR inside RTL; chart time axes mirror in RTL.
 - New strings ≈ 45 (titles, lines, info sheets, setting, hint, TalkBack templates) in every shipped language in the same
-  change, machine-made until reviewed; tab label ≤ 10 characters.
+  change, translated with AI; tab label ≤ 10 characters.
 - 200 % font: half tiles stack; lines wrap, never truncate.
 
 ## 2. Body composition

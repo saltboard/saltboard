@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Chinese Simplified (zh-Hans). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<!-- Chinese Simplified (zh-Hans). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
 <resources>
     <string name="update_required_title">需要更新</string>
     <string name="update_required_body">此版本的 Saltboard（%1$s）已不再受支持。请安装 %2$s 或更高版本以继续使用。</string>

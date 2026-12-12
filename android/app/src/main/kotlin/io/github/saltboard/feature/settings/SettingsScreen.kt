@@ -42,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -207,7 +206,6 @@ fun SettingsScreen(
                     current = currentLanguageLabel(language),
                     canChoose = language.canChoose,
                     translated = translationTag != null,
-                    machineMade = booleanResource(R.bool.translation_machine_made),
                     onOpenLanguage = onOpenLanguage,
                     onReport = {
                         translationTag?.let { tag ->

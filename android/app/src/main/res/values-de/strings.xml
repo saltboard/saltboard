@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- German (de). MACHINE-MADE translation pending native review (issue tracker; rules:
-     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
-         "Translated with AI". A full native review removes the header and sets false in the same PR
-         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
-    <bool name="translation_machine_made">true</bool>
-
     <string name="nav_today">Heute</string>
     <string name="nav_week">Woche</string>
     <string name="nav_month">Monat</string>
@@ -98,12 +93,11 @@
     <string name="hint_open_garmin_connect">Garmin Connect öffnen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect öffnen, öffnet eine andere App</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
-         only while a translation is machine-made and describes this translation itself; write "AI" in
-         the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
+         describes this translation itself; write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">Sprache</string>
     <string name="settings_translation_note">Mit KI übersetzt</string>
-    <string name="settings_translation_note_hint">Noch nicht von Muttersprachlern geprüft, daher können einzelne Wörter falsch sein.</string>
+    <string name="settings_translation_note_hint">KI kann Fehler machen, daher können einzelne Wörter falsch sein.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Übersetzungsfehler melden</string>
     <string name="settings_translation_report_hint">Öffnet GitHub; erfordert ein kostenloses Konto.</string>

@@ -26,9 +26,8 @@ import org.w3c.dom.Element
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
  *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
  *   (`values-b+zh+Hans` is `zh-Hans`);
- * - every folder defines `translation_machine_made` once, `true` exactly when its string files
- *   carry the MACHINE-MADE header (English: `false`), so Settings → Language says "Translated with
- *   AI" only for a translation that is still machine-made.
+ * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
+ *   translation is made by AI), and no English file does.
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -216,36 +215,19 @@ class StringResourcesTest {
     }
 
     @Test
-    fun machineMadeFlagMatchesTheHeader() {
+    fun translatedFilesSayTheyAreTranslatedWithAi() {
         val problems = mutableListOf<String>()
         for (folder in listOf("values") + translationFolders.keys) {
             val files = File(res, folder)
                 .listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }
-                .orEmpty()
-            val marked = files.filter { file ->
-                MACHINE_MADE in file.readText().substringBefore("<resources")
-            }
-            val flags = files.flatMap { file ->
-                val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                    .parse(file).documentElement
-                val bools = root.getElementsByTagName("bool")
-                (0 until bools.length).map { bools.item(it) as Element }
-                    .filter { it.getAttribute("name") == MACHINE_MADE_FLAG }
-                    .map { it.textContent.trim() }
-            }
-            if (flags.size != 1) {
-                problems += "$folder: define $MACHINE_MADE_FLAG once (found ${flags.size})"
-                continue
-            }
-            val want = if (folder == "values") {
-                if (marked.isNotEmpty()) problems += "values: English is never MACHINE-MADE"
-                false
-            } else {
-                marked.isNotEmpty()
-            }
-            if (flags.single() != want.toString()) {
-                problems += "$folder: $MACHINE_MADE_FLAG is ${flags.single()}, the header says " +
-                    "$want (${marked.size} of ${files.size} files marked $MACHINE_MADE)"
+                .orEmpty().sortedBy { it.name }
+            for (file in files) {
+                val marked = AI_TRANSLATED in file.readText().substringBefore("<resources")
+                if (folder == "values" && marked) {
+                    problems += "values/${file.name}: English is the source, not $AI_TRANSLATED"
+                } else if (folder != "values" && !marked) {
+                    problems += "$folder/${file.name}: the header comment must say $AI_TRANSLATED"
+                }
             }
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -280,11 +262,8 @@ class StringResourcesTest {
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
 
-        /** The header of a string file whose translation is pending native-speaker review. */
-        const val MACHINE_MADE = "MACHINE-MADE"
-
-        /** The `bool` resource Settings → Language reads (docs/ux-i18n.md 5). */
-        const val MACHINE_MADE_FLAG = "translation_machine_made"
+        /** What the header comment of every translated string file says (docs/ux-i18n.md 5). */
+        const val AI_TRANSLATED = "Translated with AI"
 
         /**
          * Plural forms Android picks for whole numbers, per CLDR (docs/ux-i18n.md 4). "other" is

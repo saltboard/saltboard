@@ -120,7 +120,7 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). When the app shows a translation:
-  "Translated with AI" while the translation is machine-made, and **Report a translation mistake**, the
+  "Translated with AI" (every translation is made by AI), and **Report a translation mistake**, the
   repository's translation-mistake issue form with the language and app version prefilled (`ux-i18n.md` §1).
   Android: `AboutLinks.translationMistakeUrl`.
 - **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar

@@ -60,9 +60,9 @@ Releases and the changelog are automated by release-please from the merged commi
 
 ## Correcting a translation
 
-English is the original text; every other language is translated by AI and may contain mistakes. Until a native
-speaker has reviewed a language, each of its string files starts with a MACHINE-MADE comment, and the app says so in
-Settings → Language ([docs/ux-i18n.md](docs/ux-i18n.md) §1).
+English is the original text; every other language is translated by AI and may contain mistakes. Each translated
+string file says "Translated with AI" in its header comment, and the app says so in Settings → Language
+([docs/ux-i18n.md](docs/ux-i18n.md) §1). Anyone can report or fix a mistake:
 
 - **Report** a mistake with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
   form (the app's Settings → Language → Report a translation mistake opens it with the language and version filled
@@ -70,11 +70,8 @@ Settings → Language ([docs/ux-i18n.md](docs/ux-i18n.md) §1).
 - **Fix it yourself** with a pull request (`fix(i18n): …`): find the key in `android/app/src/main/res/values/` (the
   English text) and change the same key in `values-<lang>/` (`values-pl/`, `values-b+zh+Hant/`, …). Keep the
   placeholders (`%1$s`, `%2$d`) and every plural form, keep the RIGHT-TO-LEFT MARK at the start of Arabic strings
-  that have one, and respect the length notes in the translator comments (rings, chips, tab labels). A single fix
-  keeps the MACHINE-MADE comment.
-- **Review a whole language**: a native speaker who has checked every file of a language removes the MACHINE-MADE
-  comment from all of them and sets `translation_machine_made` to `false` in its `strings.xml` in the same pull
-  request (`StringResourcesTest` checks that the two agree); the app then stops saying "Translated with AI".
+  that have one, and respect the length notes in the translator comments (rings, chips, tab labels). The file's
+  "Translated with AI" header comment stays (`StringResourcesTest` checks it).
 
 ## Versioning
 
@@ -163,7 +160,7 @@ Debug builds are signed with your machine's debug key. Release signing: [android
 - **Design**: Android follows Material 3 Expressive ([android/docs/design.md](android/docs/design.md));
   experimental M3E APIs only through `core/ui/components/SaltboardExpressive.kt`.
 - **i18n**: all UI text in `res/values*/strings*.xml`; every new string gets a translation in every shipped
-  language in the same PR (machine translation is fine, it is marked for review); numbers, dates and units
+  language in the same PR (translated by AI, like every translation); numbers, dates and units
   through `core/ui/Format` ([docs/ux-i18n.md](docs/ux-i18n.md)). Right-to-left (Arabic) must work.
 - **Accessibility**: TalkBack labels, 200 % font, contrast, touch targets of at least 48 dp.
 - **Licences**: a new library, font, icon set or data file is added to `NOTICE` and the in-app licence screen

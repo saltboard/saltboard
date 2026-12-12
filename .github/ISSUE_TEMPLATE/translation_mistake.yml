@@ -11,8 +11,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping! Translations other than English are made with AI and may not yet be reviewed by a native
-        speaker, so mistakes are expected. You may write the suggested text in the language itself; the rest in English if you can.
+        Thanks for helping! Translations other than English are made with AI, so mistakes are expected.
+        You may write the suggested text in the language itself; the rest in English if you can.
         **Never paste your Personal API key, access token, real health data, GPS tracks or activity ids.** Redact screenshots.
   - type: input
     id: language

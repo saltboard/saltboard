@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      Units, time format and unit symbols. Symbols are Arabic and unique (MeasureUnit.fromSymbol reads them back);
      spoken units say "one"/"two" as words (كيلومتر واحد، كيلومتران). Keep placeholders exactly as in values/. -->
 <resources>

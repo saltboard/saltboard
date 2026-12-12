@@ -4,10 +4,6 @@
 <!-- All user-facing text of Saltboard, in English (the fallback for every language). Translations live in
      values-<lang>/ with the same file names; rules and checklist: docs/ux-i18n.md. -->
 <resources>
-    <!-- Whether these strings are machine-made: English is the source text, so false here; true in
-         every values-<lang>/ whose files carry the MACHINE-MADE header (docs/ux-i18n.md 5). -->
-    <bool name="translation_machine_made">false</bool>
-
     <!-- Launcher label and the in-app wordmark (Login, share image). -->
     <string name="app_name" translatable="false">Saltboard</string>
     <string name="app_wordmark" translatable="false">Saltboard</string>
@@ -120,11 +116,11 @@
     <string name="hint_open_garmin_connect_a11y">Open Garmin Connect, opens another app</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row show only in translated
-         languages; the note shows only while a translation is machine-made and describes this
-         translation itself; write "AI" in the usual short form of the language. -->
+         languages; the note describes this translation itself; write "AI" in the usual short form of the
+         language. -->
     <string name="settings_section_language">Language</string>
     <string name="settings_translation_note">Translated with AI</string>
-    <string name="settings_translation_note_hint">Not yet checked by a native speaker, so some words may be wrong.</string>
+    <string name="settings_translation_note_hint">AI can make mistakes, so some words may be wrong.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Report a translation mistake</string>
     <string name="settings_translation_report_hint">Opens GitHub; needs a free account.</string>

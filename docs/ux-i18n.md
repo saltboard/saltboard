@@ -20,7 +20,7 @@ Every rule below is written so the next language only needs strings and the §7 
 | Numbers, units, clock times in RTL | Stay **LTR** inside the RTL line: `5:32 /km`, `7h 05m`, `13:05`, `2026`. Unit symbols are translated where the language writes them differently (`كم`, `км`, `公里`). |
 | Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
 | Text from Garmin | Codes are translated by the app from its own strings with English for unknown codes; free text (activity names, places, device models) is shown as Garmin sends it. The Personal API ignores `Accept-Language` (§8). |
-| Translations | Machine-made first, marked at the top of each file "pending review", until a native speaker reviews them. The app says so: Settings → **Language**, when the strings on screen are a translation (`AppLocale.translationTag`; never for English, an unshipped language or a pseudo-locale), has the note "Translated with AI" while the language's `translation_machine_made` flag is on (§5) and **Report a translation mistake** for every translation, which opens the `translation_mistake.yml` issue form with only the shipped tag (`pl`, `zh-Hant`, never the full locale) and the app version filled in. How to report or correct a translation: `CONTRIBUTING.md` "Correcting a translation". |
+| Translations | **Made by AI** from the English strings and shipped as they are; mistakes are corrected when someone reports or fixes them. Every translated string file says so in its header comment (§5), and so does the app: Settings → **Language**, when the strings on screen are a translation (`AppLocale.translationTag`; never for English, an unshipped language or a pseudo-locale), has the note "Translated with AI" and **Report a translation mistake**, which opens the `translation_mistake.yml` issue form with only the shipped tag (`pl`, `zh-Hant`, never the full locale) and the app version filled in. How to report or correct a translation: `CONTRIBUTING.md` "Correcting a translation". |
 
 ### 1.1 Choosing the language in the app
 
@@ -147,8 +147,8 @@ The share image is rendered on the phone in the app's language: title (the activ
 the date (§3.3 skeleton, upper-cased with the locale's rules: `Format.locale()`), metric labels and the
 attribution "Data from Garmin <model>". Rules: labels get the same two-line budget as on screen; the image's
 fixed pixel size means **auto-size down to 85 %, then ellipsize** (never clip); in RTL the text block aligns to
-the right and the route map does not mirror. Every shipped language gets a share preview run (the "Share
-previews" workflow) before its translation is marked reviewed.
+the right and the route map does not mirror. Every new language gets a share preview run (the "Share
+previews" workflow) before it ships (§7).
 
 ### 2.8 Font size 200 %
 
@@ -217,13 +217,10 @@ or a placeholder in a string resource (Android's resource formatting also writes
 
 ## 5. Shipping a language (infrastructure)
 
-- `res/values-<lang>/strings*.xml` — the same file names as `values/`, a comment at the top "MACHINE-MADE
-  translation pending review" until a native speaker reviews it.
-- `<bool name="translation_machine_made">` in `strings.xml`: `false` in `values/`, `true` in every
-  `values-<lang>/` whose files carry the MACHINE-MADE comment. Android's resource resolution picks it with the
-  strings, so the Settings note (§1) follows exactly the translation on screen (both Chinese scripts, the English
-  fallback, the pseudo-locales). A full native review removes the comments and sets the flag to `false` in one
-  pull request; a single fix keeps both (`StringResourcesTest` checks that they agree).
+- `res/values-<lang>/strings*.xml` — the same file names as `values/`. Each starts with a header comment that
+  names the language and says "Translated with AI (rules: docs/ux-i18n.md).", followed by notes for whoever edits
+  the file (terms, placeholders, plural forms). Every translated file says it, no English file does, and a fix
+  keeps it (`StringResourcesTest` checks this).
 - `res/xml/locales_config.xml` (`android:localeConfig`), `AppLocale.SHIPPED`, and
   `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
   `StringResourcesTest`). `localeFilters` also drops other languages' library strings (Compose, Material), so
@@ -239,12 +236,12 @@ or a placeholder in a string resource (Android's resource formatting also writes
   Languages → add "English (XA)" or "Arabic (XB)". Check every screen at 100 % and 200 % font.
 - **`StringResourcesTest`** (CI, JVM): translated keys exist in English and are translatable; placeholders match
   English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
-  no duplicate or unused keys; the three shipped-language lists agree; `translation_machine_made` matches each
-  folder's MACHINE-MADE comment. It does **not** require complete
+  no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
+  says "Translated with AI". It does **not** require complete
   translations (fallback to English is intended).
 - **`TranslationTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which translation Settings →
-  Language reports (none for English, `en-DE`, unshipped languages and pseudo-locales), the flag per language
-  after resource resolution, the App language row and the note and report rows.
+  Language reports (none for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
+  the note and report rows.
 - **`AppLocaleChoiceTest`** (JVM): the formatting locale for a chosen language against the phone's list, stale
   choices, and the language Automatic names. **`AppLanguageTest`** (Robolectric, API 31 and 33+): the platform
   per-app language round trip, no picker on Android 12, and the region from the system list.
@@ -264,12 +261,12 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`RtlPreviewRenderTest`** (Robolectric, on request: the "RTL previews" workflow): renders every chart in
   `ar-XB` next to the same chart forced LTR, saves the sheet (`app/build/share-previews/rtl/`) and fails when a
   chart's time axis does not start at the start edge.
-- **Share previews** workflow per language before review.
+- **Share previews** workflow for every new language (§7).
 
 ## 7. Checklist for a new language
 
 1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
-   machine-made comment at the top and `translation_machine_made` `true` (§5); plural forms per CLDR;
+   "Translated with AI" header comment at the top (§5); plural forms per CLDR;
    placeholders unchanged; no gendered second person.
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
    `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and its place
@@ -281,9 +278,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
 7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Week, Month, metric
    detail, Activities (filters), activity detail (stats, laps, charts, zones), Share (all formats), Settings,
    Login; share previews.
-8. A native speaker reviews the whole language in one pull request that corrects the strings, removes the
-   MACHINE-MADE comments and sets `translation_machine_made` to `false` (§5); the owner checks the language on a
-   phone through that pull request's "Owner check" section.
+8. The pull request that adds the language lists it in its "Owner check" section; the owner checks the language
+   on a phone.
 
 ## 8. Text from Garmin
 

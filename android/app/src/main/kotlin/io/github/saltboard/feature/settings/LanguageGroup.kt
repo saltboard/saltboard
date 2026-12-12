@@ -38,23 +38,21 @@ private const val PER_APP_LANGUAGE_ANDROID_VERSION = 13
  * on Android 12 it is text with the note that choosing needs Android 13.
  *
  * Only when the strings on screen are a translation ([translated],
- * [io.github.saltboard.core.ui.AppLocale.translationTag]): the note "Translated with AI" while the
- * translation is machine-made ([machineMade], the `translation_machine_made` resource of the
- * language's folder), and "Report a translation mistake" ([onReport]). The note and the link are
- * two rows, so TalkBack reads the note as text and only the link as an action. Every row wraps
- * (no `maxLines`) for long languages and 200 % font.
+ * [io.github.saltboard.core.ui.AppLocale.translationTag]): the note "Translated with AI" (every
+ * translation is made by AI) and "Report a translation mistake" ([onReport]). The note and the
+ * link are two rows, so TalkBack reads the note as text and only the link as an action. Every row
+ * wraps (no `maxLines`) for long languages and 200 % font.
  */
 @Composable
 internal fun LanguageGroup(
     current: AnnotatedString,
     canChoose: Boolean,
     translated: Boolean,
-    machineMade: Boolean,
     onOpenLanguage: () -> Unit,
     onReport: () -> Unit,
 ) {
-    val showNote = translated && machineMade
-    val count = 1 + (if (showNote) 1 else 0) + (if (translated) 1 else 0)
+    // App language, then for a translation the note and the report link.
+    val count = if (translated) 3 else 1
     val globe: @Composable () -> Unit = {
         Icon(Icons.Outlined.Language, contentDescription = null)
     }
@@ -91,7 +89,7 @@ internal fun LanguageGroup(
                 },
             ) { Text(stringResource(R.string.settings_app_language)) }
         }
-        if (showNote) {
+        if (translated) {
             SegmentedListItem(
                 shapes = ListItemDefaults.segmentedShapes(1, count),
                 // Headline and supporting text are one statement: read them together.
@@ -100,8 +98,6 @@ internal fun LanguageGroup(
                     Text(stringResource(R.string.settings_translation_note_hint))
                 },
             ) { Text(stringResource(R.string.settings_translation_note)) }
-        }
-        if (translated) {
             SegmentedListItem(
                 onClick = onReport,
                 shapes = ListItemDefaults.segmentedShapes(count - 1, count),
@@ -117,14 +113,13 @@ internal fun LanguageGroup(
 }
 
 /**
- * The group as Settings shows it: a machine-made translation by default; [translated] off shows
- * English (the row alone), [machineMade] off a reviewed translation, [canChoose] off Android 12.
+ * The group as Settings shows it: a translation by default; [translated] off shows English (the
+ * row alone), [canChoose] off Android 12.
  */
 @Composable
 private fun PreviewLanguageGroup(
     dark: Boolean = false,
     translated: Boolean = true,
-    machineMade: Boolean = true,
     canChoose: Boolean = true,
 ) {
     SaltboardTheme(darkTheme = dark, dynamicColor = false) {
@@ -137,7 +132,6 @@ private fun PreviewLanguageGroup(
                 current = languageName("pl"),
                 canChoose = canChoose,
                 translated = translated,
-                machineMade = machineMade,
                 onOpenLanguage = {},
                 onReport = {},
             )
@@ -156,10 +150,6 @@ private fun LanguageGroupPreviewDark() = PreviewLanguageGroup(dark = true)
 @Preview(name = "Language section, English", widthDp = 412)
 @Composable
 private fun LanguageGroupPreviewEnglish() = PreviewLanguageGroup(translated = false)
-
-@Preview(name = "Language section, reviewed translation", widthDp = 412)
-@Composable
-private fun LanguageGroupPreviewReviewed() = PreviewLanguageGroup(machineMade = false)
 
 @Preview(name = "Language section, Android 12", widthDp = 412)
 @Composable

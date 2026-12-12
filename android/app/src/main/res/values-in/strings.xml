@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
-     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders
      (%1$s, %2$d…) exactly as in values/. Register: "Anda", as in Garmin's Indonesian manuals. -->
 <resources>
-    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
-         "Translated with AI". A full native review removes the header and sets false in the same PR
-         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
-    <bool name="translation_machine_made">true</bool>
-
     <string name="nav_today">Hari ini</string>
     <string name="nav_week">Minggu</string>
     <string name="nav_month">Bulan</string>
@@ -97,12 +92,11 @@
     <string name="hint_open_garmin_connect">Buka Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Buka Garmin Connect, membuka aplikasi lain</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
-         only while a translation is machine-made and describes this translation itself; write "AI" in
-         the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
+         describes this translation itself; write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">Bahasa</string>
     <string name="settings_translation_note">Diterjemahkan dengan AI</string>
-    <string name="settings_translation_note_hint">Belum diperiksa oleh penutur asli, jadi beberapa kata mungkin salah.</string>
+    <string name="settings_translation_note_hint">AI bisa membuat kesalahan, jadi beberapa kata mungkin salah.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Laporkan kesalahan terjemahan</string>
     <string name="settings_translation_report_hint">Membuka GitHub; perlu akun gratis.</string>

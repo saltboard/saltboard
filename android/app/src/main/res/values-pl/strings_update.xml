@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Polish (pl). MACHINE-MADE translation pending native-speaker review (docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
 <resources>
     <string name="update_required_title">Wymagana aktualizacja</string>
     <string name="update_required_body">Ta wersja Saltboard (%1$s) nie jest już obsługiwana. Zainstaluj wersję %2$s lub nowszą, aby kontynuować.</string>
