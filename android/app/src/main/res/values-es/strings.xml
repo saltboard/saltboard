@@ -4,11 +4,6 @@
 <!-- Spanish (neutral) (es). MACHINE-MADE translation pending native review (issue tracker; rules:
      docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
-         "Translated with AI". A full native review removes the header and sets false in the same PR
-         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
-    <bool name="translation_machine_made">true</bool>
-
     <string name="nav_today">Hoy</string>
     <string name="nav_week">Semana</string>
     <string name="nav_month">Mes</string>
@@ -98,12 +93,11 @@
     <string name="hint_open_garmin_connect">Abrir Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir Garmin Connect, abre otra app</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
-         only while a translation is machine-made and describes this translation itself; write "AI" in
-         the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
+         describes this translation itself; write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">Idioma</string>
     <string name="settings_translation_note">Traducido con IA</string>
-    <string name="settings_translation_note_hint">Aún no lo ha revisado un hablante nativo, así que algunas palabras pueden estar mal.</string>
+    <string name="settings_translation_note_hint">La IA puede cometer errores, así que algunas palabras pueden estar mal.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">Informar de un error de traducción</string>
     <string name="settings_translation_report_hint">Abre GitHub; necesitas una cuenta gratuita.</string>

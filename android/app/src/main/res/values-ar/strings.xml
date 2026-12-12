@@ -5,11 +5,6 @@
      (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
      exactly as in values/; plurals need zero/one/two/few/many/other. -->
 <resources>
-    <!-- true while this translation carries the MACHINE-MADE header: Settings → Language then shows
-         "Translated with AI". A full native review removes the header and sets false in the same PR
-         (docs/ux-i18n.md 5; checked by StringResourcesTest). -->
-    <bool name="translation_machine_made">true</bool>
-
     <!-- Navigation -->
     <string name="nav_today">اليوم</string>
     <string name="nav_week">الأسبوع</string>
@@ -112,12 +107,11 @@
     <string name="hint_open_garmin_connect">فتح Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">فتح Garmin Connect، يفتح تطبيقًا آخر</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note shows
-         only while a translation is machine-made and describes this translation itself; write "AI" in
-         the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
+         describes this translation itself; write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">اللغة</string>
     <string name="settings_translation_note">تُرجم بالذكاء الاصطناعي</string>
-    <string name="settings_translation_note_hint">لم يراجعه متحدث أصلي بعد، لذا قد تكون بعض الكلمات خاطئة.</string>
+    <string name="settings_translation_note_hint">قد يخطئ الذكاء الاصطناعي، لذا قد تكون بعض الكلمات خاطئة.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
     <string name="settings_translation_report">الإبلاغ عن خطأ في الترجمة</string>
     <string name="settings_translation_report_hint">يفتح GitHub ويتطلب حسابًا مجانيًا.</string>

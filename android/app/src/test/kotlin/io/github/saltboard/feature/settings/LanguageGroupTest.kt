@@ -14,8 +14,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import io.github.saltboard.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,11 +22,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Settings → Language (docs/ux-i18n.md 1, 1.1) on Robolectric: Android's resource resolution sets
- * `translation_machine_made` (English, also with another region or as the fallback of an unshipped
- * language: off; Polish, both Chinese scripts, Arabic: on); the App language row always shows (an
- * action on Android 13+, text with the Android 13 note on Android 12); for a translation the group
- * shows the note only with the flag, as text, and the report link, as an action.
+ * Settings → Language (docs/ux-i18n.md 1, 1.1) on Robolectric: the App language row always shows
+ * (an action on Android 13+, text with the Android 13 note on Android 12); for a translation the
+ * group shows the AI note, as text, and the report link, as an action; English shows neither.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -36,43 +32,11 @@ class LanguageGroupTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun machineMade(): Boolean =
-        RuntimeEnvironment.getApplication().resources.getBoolean(R.bool.translation_machine_made)
-
     private fun string(id: Int): String = RuntimeEnvironment.getApplication().getString(id)
-
-    @Test
-    @Config(qualifiers = "en")
-    fun englishIsNotMachineMade() = assertFalse(machineMade())
-
-    @Test
-    @Config(qualifiers = "en-rDE")
-    fun englishInGermanyIsNotMachineMade() = assertFalse(machineMade())
-
-    @Test
-    @Config(qualifiers = "ko-rKR")
-    fun anUnshippedLanguageFallsBackToEnglish() = assertFalse(machineMade())
-
-    @Test
-    @Config(qualifiers = "pl")
-    fun polishIsMachineMade() = assertTrue(machineMade())
-
-    @Test
-    @Config(qualifiers = "zh-rTW")
-    fun traditionalChineseIsMachineMade() = assertTrue(machineMade())
-
-    @Test
-    @Config(qualifiers = "zh-rCN")
-    fun simplifiedChineseIsMachineMade() = assertTrue(machineMade())
-
-    @Test
-    @Config(qualifiers = "ar")
-    fun arabicIsMachineMade() = assertTrue(machineMade())
 
     /** The group with the current choice "Automatic (English)". */
     private fun show(
         translated: Boolean = true,
-        machineMade: Boolean = true,
         canChoose: Boolean = true,
         onOpenLanguage: () -> Unit = {},
         onReport: () -> Unit = {},
@@ -82,7 +46,6 @@ class LanguageGroupTest {
                 current = AnnotatedString(AUTOMATIC),
                 canChoose = canChoose,
                 translated = translated,
-                machineMade = machineMade,
                 onOpenLanguage = onOpenLanguage,
                 onReport = onReport,
             )
@@ -92,7 +55,7 @@ class LanguageGroupTest {
     @Test
     fun englishShowsOnlyTheAppLanguageRow() {
         var opened = 0
-        show(translated = false, machineMade = false, onOpenLanguage = { opened++ })
+        show(translated = false, onOpenLanguage = { opened++ })
         compose.onNodeWithText(string(R.string.settings_app_language))
             .assertHasClickAction()
             .performClick()
@@ -104,7 +67,7 @@ class LanguageGroupTest {
 
     @Test
     fun android12ShowsTheChoiceAsTextWithTheNote() {
-        show(translated = false, machineMade = false, canChoose = false)
+        show(translated = false, canChoose = false)
         compose.onNodeWithText(string(R.string.settings_app_language), useUnmergedTree = true)
             .assertExists()
         compose.onNode(hasText(AUTOMATIC, substring = true)).assertHasNoClickAction()
@@ -113,7 +76,7 @@ class LanguageGroupTest {
     }
 
     @Test
-    fun machineMadeShowsTheNoteAsTextAndTheLinkAsAnAction() {
+    fun aTranslationShowsTheNoteAsTextAndTheLinkAsAnAction() {
         var reports = 0
         show(onReport = { reports++ })
         compose.onNodeWithText(string(R.string.settings_translation_note))
@@ -128,18 +91,14 @@ class LanguageGroupTest {
     }
 
     @Test
-    fun aReviewedTranslationShowsOnlyTheLink() {
-        show(machineMade = false)
-        compose.onNodeWithText(string(R.string.settings_translation_note)).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.settings_translation_report)).assertHasClickAction()
-    }
-
-    @Test
     @Config(qualifiers = "pl")
     fun polishShowsPolishRows() {
-        show(machineMade = machineMade())
+        show()
         compose.onNodeWithText("Język aplikacji").assertHasClickAction()
         compose.onNodeWithText("Przetłumaczone przez AI").assertExists()
+        compose.onNodeWithText(
+            "AI może popełniać błędy, więc niektóre słowa mogą być niepoprawne.",
+        ).assertExists()
         compose.onNodeWithText("Zgłoś błąd w tłumaczeniu").assertHasClickAction()
     }
 
