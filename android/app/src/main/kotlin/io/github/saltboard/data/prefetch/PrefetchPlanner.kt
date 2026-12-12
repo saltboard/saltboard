@@ -57,7 +57,8 @@ object PrefetchPlanner {
         metered: Boolean,
         rules: PrefetchRules = PrefetchRules.App,
     ): List<PrefetchItem> = when (focus) {
-        is PrefetchFocus.Day -> days(focus.date, today, metered, rules) + warm(today, metered, rules)
+        is PrefetchFocus.Day -> days(focus.date, today, metered, rules) +
+            warm(today, metered, rules)
 
         is PrefetchFocus.Period -> neighbours(focus, today, metered, rules)
     }

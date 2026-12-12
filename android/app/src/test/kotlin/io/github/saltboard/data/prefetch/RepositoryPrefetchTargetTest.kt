@@ -94,4 +94,5 @@ class RepositoryPrefetchTargetTest {
         val current = DateRange.isoWeek(today)
         assertEquals(today, ScreenRequests.periodFitnessDate(current, today))
         assertEquals(week.endInclusive, ScreenRequests.periodFitnessDate(week, today))
+    }
 }
