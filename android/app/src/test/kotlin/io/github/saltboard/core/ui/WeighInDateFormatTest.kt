@@ -10,7 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [Format.weighInDate]: the Weight detail's and the Snapshot card's weigh-in day. */
+/** [Format.weighInDate]: the Weight detail hero's weigh-in day. */
 class WeighInDateFormatTest {
     private val today = LocalDate.parse("2026-12-06")
 

@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · 体脂肪付き計測の最初と最後の %2$s 回の平均</string>
     <string name="composition_recomposition">体重はほぼ同じで、脂肪量が減り筋肉が増えています。</string>
     <string name="composition_about">体脂肪率と筋肉は体重計の生体インピーダンスによる推定値です。1回の値は数ポイントずれることがあり、水分・食事・運動で変わります。同じ条件（例：朝の食事前）で測った数週間の傾向のほうが信頼できます。</string>
-    <string name="snapshot_fat_mass_lower">脂肪量 %1$s 減</string>
-    <string name="snapshot_fat_mass_higher">脂肪量 %1$s 増</string>
-    <string name="snapshot_fat_mass_same">脂肪量ほぼ同じ</string>
-    <string name="snapshot_muscle_lower">筋肉 %1$s 減</string>
-    <string name="snapshot_muscle_higher">筋肉 %1$s 増</string>
-    <string name="snapshot_muscle_same">筋肉ほぼ同じ</string>
-    <string name="snapshot_composition_since">%2$s から：%1$s</string>
     <plurals name="weight_none_years">
         <item quantity="other">過去 %1$d 年間、体重の記録はありません</item>
     </plurals>

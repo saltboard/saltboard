@@ -40,7 +40,7 @@ Evaluate **Kotlin Multiplatform (KMP)** for the business logic, with native UIs:
 on iOS.
 
 Candidates for a shared module: the Personal API client and models (`data/network`, `data/model`), cache and prefetch
-rules (`data/cache`, `data/prefetch`), aggregation (`feature/*` models such as Trends, Snapshot, Laps), health rules
+rules (`data/cache`, `data/prefetch`), aggregation (`feature/*` models such as Trends, Laps), health rules
 (`core/metric`, `core/stats`), units and formatting rules (`core/units`, the pure parts of `core/ui/Format`).
 
 | | Kotlin Multiplatform (shared logic, native UI) | Two native codebases |

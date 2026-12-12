@@ -3,7 +3,6 @@
 
 package io.github.saltboard.data.repository
 
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.network.GarminApiExecutor
@@ -25,9 +24,9 @@ import org.junit.Test
 /**
  * A day Garmin has no fitness age for answers 404 (architecture.md §3 "No data"): it is cached as
  * no data under the usual data-age rules, so a settled day is never asked again, today's answer is
- * asked again once it is stale, and the Snapshot peek finds both (the Fitness card draws from the
- * cache). Any other error still fails and is not cached. Real repository, executor and OkHttp
- * clients over a fake transport that answers [status] to every request.
+ * asked again once it is stale, and a cache-only peek finds both (a screen draws its fitness age
+ * from the cache). Any other error still fails and is not cached. Real repository, executor and
+ * OkHttp clients over a fake transport that answers [status] to every request.
  */
 class FitnessAgeCacheTest {
     private val today = LocalDate.parse("2026-12-05")
@@ -73,11 +72,11 @@ class FitnessAgeCacheTest {
     @Test
     fun aFitnessAge404IsCachedAsNoData() = runBlocking {
         val repo = repository()
-        val start = today.minusDays(SnapshotWindow.MONTHS.baselineDays.toLong())
+        val start = today.minusDays(SETTLED_DAYS_AGO)
         assertNull(repo.fitnessAge(today))
         assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
-        // The window's start day is settled: never asked again.
+        // The earlier day is settled: never asked again.
         assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
         // Six minutes later today's "no data" is stale: the peek still finds it (no request) ...
@@ -99,7 +98,7 @@ class FitnessAgeCacheTest {
     fun anotherErrorStillFailsAndIsNotCached() = runBlocking {
         val repo = repository()
         status = 500
-        val start = today.minusDays(SnapshotWindow.MONTHS.baselineDays.toLong())
+        val start = today.minusDays(SETTLED_DAYS_AGO)
         assertTrue(runCatching { repo.fitnessAge(start) }.exceptionOrNull() is GarminException.Http)
         assertEquals(1, requests)
         assertNull(repo.cachedOnly { repo.fitnessAge(start) })
@@ -107,5 +106,10 @@ class FitnessAgeCacheTest {
         status = 404
         assertNull(repo.fitnessAge(start))
         assertEquals(2, requests)
+    }
+
+    private companion object {
+        /** A past day whose fitness age is settled. */
+        const val SETTLED_DAYS_AGO = 90L
     }
 }

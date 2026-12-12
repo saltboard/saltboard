@@ -84,6 +84,8 @@
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
     <string name="settings_floating_bar">شريط عائم (تجريبي)</string>
     <string name="settings_floating_bar_hint">شريط تنقّل شفاف وضبابي يطفو فوق المحتوى. يصبح مصنفرًا بدل الضبابية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
+    <string name="settings_show_weight">إظهار الوزن</string>
+    <string name="settings_show_weight_hint">يخفي الأوزان في كل Saltboard. تبقى بياناتك في Garmin Connect.</string>
     <string name="settings_section_about">حول</string>
     <string name="settings_version">&#x200F;Saltboard %1$s (الإصدار %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->

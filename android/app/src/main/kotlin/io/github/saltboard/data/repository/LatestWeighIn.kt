@@ -10,8 +10,8 @@ import java.time.LocalDate
 /**
  * The one rule for "the latest weigh-in" (docs/ux-metric-detail.md "Weight"): the Weight detail
  * hero picks it here, from the weigh-ins of a range plus Garmin's `previousDateWeight`
- * ([WeightHistory.previous]), and so does every other screen that shows it (the Snapshot Weight
- * card), so they never disagree.
+ * ([WeightHistory.previous]), and so does every other place that shows the latest weigh-in, so
+ * they never disagree.
  */
 object LatestWeighIn {
     /**

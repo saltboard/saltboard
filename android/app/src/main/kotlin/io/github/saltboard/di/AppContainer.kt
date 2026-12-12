@@ -6,7 +6,6 @@ package io.github.saltboard.di
 import android.content.Context
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.coroutines.AppDispatchers
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.PlatformAppLanguage
 import io.github.saltboard.core.ui.map.clearMapTileCache
@@ -48,9 +47,6 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 /**
@@ -198,34 +194,19 @@ class AppContainer(context: Context) {
 
             override fun isCoolingDown() = executor.isCoolingDown()
         }
-        // One set of rules for the queue and the parts it plans (historyYears bounds the search).
-        val rules = PrefetchRules.App
         Prefetcher(
-            target = RepositoryPrefetchTarget(
-                repository,
-                snapshotWindow = { snapshotWindow.value },
-                showWeight = { showWeight.value },
-                rules = rules,
-            ),
+            target = RepositoryPrefetchTarget(repository),
             gate = gate,
-            rules = rules,
+            rules = PrefetchRules.App,
             conditions = prefetchConditions,
             scope = appScope,
             dispatcher = dispatchers.io.limitedParallelism(1),
         )
     }
 
-    /** Network, battery and thermal state for prefetch and the Snapshot back-fill. */
-    val prefetchConditions: PrefetchConditions by lazy { AndroidPrefetchConditions(appContext) }
-
-    /** The "Show weight" setting, kept current for prefetch (no weight parts while it is off). */
-    private val showWeight: StateFlow<Boolean> by lazy {
-        preferences.showWeight.stateIn(appScope, SharingStarted.Eagerly, true)
-    }
-
-    /** The Snapshot tab's remembered window, kept current for prefetch (its first-paint set). */
-    private val snapshotWindow: StateFlow<SnapshotWindow> by lazy {
-        preferences.snapshotWindow.stateIn(appScope, SharingStarted.Eagerly, SnapshotWindow.MONTHS)
+    /** Network, battery and thermal state for prefetch. */
+    private val prefetchConditions: PrefetchConditions by lazy {
+        AndroidPrefetchConditions(appContext)
     }
 
     /**

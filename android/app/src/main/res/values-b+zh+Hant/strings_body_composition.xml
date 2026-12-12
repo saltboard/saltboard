@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · 前後各 %2$s 次含體脂量測的平均值</string>
     <string name="composition_recomposition">體重大致不變，脂肪量減少，肌肉增加。</string>
     <string name="composition_about">體脂率和肌肉是體重計以生物電阻抗得出的估計值。單次讀數可能偏差幾個百分點，並會隨水分、進食和運動變化。數週的趨勢（在相同條件下量測，例如早上進食前）較可靠。</string>
-    <string name="snapshot_fat_mass_lower">脂肪量減少 %1$s</string>
-    <string name="snapshot_fat_mass_higher">脂肪量增加 %1$s</string>
-    <string name="snapshot_fat_mass_same">脂肪量大致不變</string>
-    <string name="snapshot_muscle_lower">肌肉減少 %1$s</string>
-    <string name="snapshot_muscle_higher">肌肉增加 %1$s</string>
-    <string name="snapshot_muscle_same">肌肉大致不變</string>
-    <string name="snapshot_composition_since">自 %2$s 起：%1$s</string>
     <plurals name="weight_none_years">
         <item quantity="other">過去 %1$d 年內沒有體重紀錄</item>
     </plurals>

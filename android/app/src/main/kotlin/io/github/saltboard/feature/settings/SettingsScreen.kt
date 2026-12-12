@@ -290,7 +290,7 @@ fun SettingsScreen(
                             },
                         ) { Text(stringResource(R.string.surf_mode)) }
                     }
-                    // "Show weight" (ux-snapshot-tab.md §1.4): off hides every weigh-in in the app.
+                    // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
                     SegmentedListItem(
                         checked = showWeight,
                         onCheckedChange = { checked ->

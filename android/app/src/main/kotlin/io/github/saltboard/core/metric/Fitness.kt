@@ -127,13 +127,6 @@ object FitnessMath {
             Vo2Estimate(date, precise, roundHalfUp(rounded), sport)
         }.distinctBy { it.date }.sortedBy { it.date }
 
-    /**
-     * The estimates of one sport: running ones, and cycling ones only when [days] hold no running
-     * value at all (a person who never runs still has a number).
-     */
-    fun vo2EstimatesAnySport(days: List<MaxMetDay>): List<Vo2Estimate> =
-        vo2Estimates(days, Vo2Sport.Running).ifEmpty { vo2Estimates(days, Vo2Sport.Cycling) }
-
     /** True when the estimate of [estimateDate] is more than [STALE_DAYS] days before [date]. */
     fun isStale(estimateDate: LocalDate, date: LocalDate): Boolean =
         ChronoUnit.DAYS.between(estimateDate, date) > STALE_DAYS
@@ -211,7 +204,7 @@ object FitnessMath {
      * Whether Today shows its Fitness card on [date] (ux-fitness-metrics.md §2.1): only on a day
      * with a new VO2max estimate, or when Garmin's fitness age moved against the day before
      * ([previousDayAge]): its rounded value differs or it moved by half a year or more. Other days
-     * leave the slow numbers to the Snapshot tab; Week/Month keep their card.
+     * leave the slow numbers to the VO2max and fitness-age details; Week/Month keep their card.
      */
     fun showOnToday(
         estimates: List<Vo2Estimate>,

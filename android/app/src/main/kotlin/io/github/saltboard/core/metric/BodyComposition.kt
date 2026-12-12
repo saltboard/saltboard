@@ -10,8 +10,7 @@ import kotlin.math.abs
 /*
  * Body composition from a bioimpedance scale (docs/ux-metric-detail.md "Weight"): the daily
  * readings, the 14-day trend line and the fat-mass / muscle change between two groups of weigh-ins.
- * Shared by the Weight detail screen and the Snapshot Weight card; unit-tested in
- * BodyCompositionTest.
+ * Used by the Weight detail screen; unit-tested in BodyCompositionTest.
  */
 
 /** What the Weight detail chart shows (§E.3 metric switch). */
@@ -152,16 +151,6 @@ object BodyCompositionMath {
             muscle = delta { it.muscleKg },
             weight = delta { it.weightKg }!!,
         )
-    }
-
-    /** [change] of the readings in the [days] days ending on [end]. */
-    fun changeOver(
-        readings: List<CompositionReading>,
-        end: LocalDate,
-        days: Int,
-    ): CompositionChange? {
-        val start = end.minusDays(days - 1L)
-        return change(readings.filter { !it.date.isBefore(start) && !it.date.isAfter(end) })
     }
 
     /** [deltaKg] with its direction; exactly at [threshold] counts as a change. */

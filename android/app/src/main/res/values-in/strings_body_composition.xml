@@ -22,13 +22,6 @@
     <string name="composition_change_caption">%1$s · rata-rata dari %2$s penimbangan pertama dan terakhir dengan lemak tubuh</string>
     <string name="composition_recomposition">Berat badan hampir sama, dengan massa lemak lebih sedikit dan otot lebih banyak.</string>
     <string name="composition_about">Lemak tubuh dan otot adalah perkiraan dari bioimpedansi timbangan Anda. Satu pembacaan bisa meleset beberapa persen dan berubah mengikuti hidrasi, makanan, dan olahraga. Tren selama beberapa minggu, dengan penimbangan dalam kondisi yang sama (misalnya pagi hari sebelum makan), lebih dapat diandalkan.</string>
-    <string name="snapshot_fat_mass_lower">Massa lemak %1$s lebih rendah</string>
-    <string name="snapshot_fat_mass_higher">Massa lemak %1$s lebih tinggi</string>
-    <string name="snapshot_fat_mass_same">Massa lemak hampir sama</string>
-    <string name="snapshot_muscle_lower">otot %1$s lebih rendah</string>
-    <string name="snapshot_muscle_higher">otot %1$s lebih tinggi</string>
-    <string name="snapshot_muscle_same">otot hampir sama</string>
-    <string name="snapshot_composition_since">%1$s sejak %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="other">Tidak ada penimbangan dalam %1$d tahun terakhir</item>
     </plurals>

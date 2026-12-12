@@ -35,10 +35,10 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
   | Sleep | 90D, 1Y | 28-day usual ± 20 min (`health.md` §2.1), behind the duration bars; needs ≥ 14 of 28 nights |
   | VO2max | 90D, 1Y | mean of the estimates in the shown range ± 1; needs ≥ 2 estimates (`ux-fitness-metrics.md` §3). On 1Y this is the 12-month mean; on 90D a 12-month mean would need requests the range does not make, so the band is the range's own average and the legend says so ("average of this range") |
 
-  No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges that the Snapshot
-  tab's weeks and months open; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a 30-day VO2max
-  mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the period
-  ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
+  No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges (90D, 1Y), where a
+  usual range reads over weeks and months; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a
+  30-day VO2max mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the
+  period ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
   skeleton keep the band legend's place whenever the baseline is valid or still loading (`restingHrBandFits`), so
   the card does not grow when the baseline arrives.
 
@@ -127,11 +127,9 @@ they are: `docs/adr/0004-body-composition-trend-gates.md`.
 | Composition change card | ranges 30D, 90D, 1Y: mean of the **first 3** vs the **last 3** weigh-ins with body fat in the range, groups' mean dates **≥ 28 days** apart (else "Needs 6 weigh-ins with body fat, 4 weeks apart"). Rows: Fat mass, Muscle (only when all 6 have muscle), Weight — arrow + signed amount + "lower / higher / about the same" (band **±0.5 kg**), and "‹date› – ‹date›". When weight is about the same, fat mass lower and muscle higher: one more line "Weight about the same, with less fat mass and more muscle". No colour. |
 | About | weight text + "Body fat and muscle are estimates from your scale's bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable." |
 
-**Snapshot Weight card's lines** are covered here: the hero and its date line (with the year when not this year;
-the out-of-date icon marks an old one); body fat in the hero's composition line; the 90-day fat-mass and muscle line
-in the composition change card at 90D (same rule: first 3 vs last 3 weigh-ins with body fat, ±0.5 kg); the
-direction against earlier weigh-ins in the History chart and on the Week and Month Weight cards. Week and Month
-show only the weigh-ins of their own period, never the latest of any age.
+**The latest weigh-in of any age** is shown only here. Week and Month show only the weigh-ins of their own period,
+and shared images only those of the shared day or period, never the latest of any age (an image of a week must not
+carry a weigh-in from months before).
 
 **Not shown**: water %, bone mass, BMI charts; reference ranges; goals; colour; notifications. Rules also in
 `health.md` §2.2.

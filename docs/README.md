@@ -21,10 +21,9 @@ repository root.
 | [ux-home.md](ux-home.md) | Today |
 | [ux-period-navigation.md](ux-period-navigation.md) | Period top bar, swipe, pickers, relaunch (Today, Week, Month) |
 | [ux-empty-states.md](ux-empty-states.md) | Empty, zero and not-synced states |
-| [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen |
+| [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen, including the latest weigh-in and body composition |
 | [ux-fitness-metrics.md](ux-fitness-metrics.md) | VO2max and fitness age |
 | [ux-sleep-coach.md](ux-sleep-coach.md) | Garmin Sleep Coach card |
-| [ux-snapshot-tab.md](ux-snapshot-tab.md) | Snapshot tab and body composition |
 | [ux-activity-summaries.md](ux-activity-summaries.md) | Totals line above activity lists |
 | [ux-activity-extras.md](ux-activity-extras.md) | Activity detail: sweat loss, laps, share image, charts, HR zones, calories, wakesurf runs |
 | [ux-art.md](ux-art.md) | Illustrations: background art, card art, Login, local scenes |

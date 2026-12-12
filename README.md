@@ -15,8 +15,8 @@ friendlier view. It is a hobby project, unofficial and not affiliated with Garmi
 ## Why Saltboard
 
 - **Your day, week and month at a glance**: Today (steps, sleep, HRV, Body Battery, heart rate, stress), Week
-  and Month trends, a Snapshot of slow-moving health signals, and your activities with maps, charts and
-  per-run details.
+  and Month trends with slow-moving signals such as VO2max, HRV and resting heart rate against your own usual,
+  and your activities with maps, charts and per-run details.
 - **Private by design**: no account, no Saltboard server, no analytics, no ads, no crash reporting. Your data
   stays on your phone. See [PRIVACY.md](PRIVACY.md).
 - **Your own key**: Saltboard reads your data directly from Garmin's official

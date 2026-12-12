@@ -50,10 +50,10 @@ class RoutesTest {
     }
 
     @Test
-    fun navigationBarHasTheFiveProductDestinations() {
+    fun navigationBarHasTheFourProductDestinations() {
         val bar = TopLevelDestination.entries
         assertEquals(
-            listOf(TodayRoute, WeekRoute, MonthRoute, SnapshotRoute, ActivitiesRoute),
+            listOf(TodayRoute, WeekRoute, MonthRoute, ActivitiesRoute),
             bar.map {
                 it.route
             },

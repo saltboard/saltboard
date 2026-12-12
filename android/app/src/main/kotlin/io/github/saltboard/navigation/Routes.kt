@@ -13,8 +13,6 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.vibe.SnapshotFilledIcon
-import io.github.saltboard.core.ui.vibe.SnapshotOutlinedIcon
 import io.github.saltboard.core.ui.vibe.SurferFilledIcon
 import io.github.saltboard.core.ui.vibe.SurferOutlinedIcon
 import kotlinx.serialization.Serializable
@@ -35,10 +33,6 @@ data object WeekRoute
 
 @Serializable
 data object MonthRoute
-
-/** The Snapshot tab (docs/ux-snapshot-tab.md): not date-scoped. */
-@Serializable
-data object SnapshotRoute
 
 @Serializable
 data object ActivitiesRoute
@@ -87,7 +81,7 @@ data object LicensesRoute
 data class LicenseTextRoute(val license: String)
 
 /**
- * Destinations of the navigation bar/rail (product.md: Today, Week, Month, Snapshot, Activities).
+ * Destinations of the navigation bar/rail (product.md: Today, Week, Month, Activities).
  * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,
  * [icon] (outlined) otherwise.
  */
@@ -100,7 +94,6 @@ enum class TopLevelDestination(
     Today(TodayRoute, R.string.nav_today, Icons.Outlined.Today, Icons.Filled.Today),
     Week(WeekRoute, R.string.nav_week, Icons.Outlined.DateRange, Icons.Filled.DateRange),
     Month(MonthRoute, R.string.nav_month, Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
-    Snapshot(SnapshotRoute, R.string.nav_snapshot, SnapshotOutlinedIcon, SnapshotFilledIcon),
     Activities(
         ActivitiesRoute,
         R.string.nav_activities,

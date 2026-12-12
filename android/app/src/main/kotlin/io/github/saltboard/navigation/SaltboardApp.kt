@@ -96,7 +96,6 @@ import io.github.saltboard.feature.settings.LicenseTextScreen
 import io.github.saltboard.feature.settings.LicensesScreen
 import io.github.saltboard.feature.settings.SettingsScreen
 import io.github.saltboard.feature.share.ShareScreen
-import io.github.saltboard.feature.snapshot.SnapshotScreen
 import io.github.saltboard.feature.today.TodayScreen
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.feature.trends.TrendsScreen
@@ -319,7 +318,7 @@ private fun NavDestination.topLevel(): TopLevelDestination? =
         hierarchy.any { it.hasRoute(top.route::class) }
     }
 
-/** A tab root (Today, Week, Month, Snapshot, Activities) rather than a screen pushed on a tab's stack. */
+/** A tab root (Today, Week, Month, Activities) rather than a screen pushed on a tab's stack. */
 internal fun NavDestination.isTopLevel(): Boolean =
     topLevel() != null || hasRoute(LoginRoute::class)
 
@@ -488,13 +487,6 @@ private fun SaltboardNavHost(
                         onOpenMetric = openMetric,
                         onOpenActivities = openActivities,
                         reselectSignal = reselects[TopLevelDestination.Month] ?: 0,
-                    )
-                }
-                destination<SnapshotRoute>(controller) {
-                    SnapshotScreen(
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenMetric = openMetric,
-                        reselectSignal = reselects[TopLevelDestination.Snapshot] ?: 0,
                     )
                 }
                 destination<DayRoute>(controller) { entry ->

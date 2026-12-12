@@ -45,10 +45,10 @@ class CompactLayoutTest {
     }
 
     @Test
-    fun fiveFloatingTabsKeepTouchTargetsAt320dp() {
+    fun fourFloatingTabsKeepTouchTargetsAt320dp() {
         val inset = CompactLayout.floatingBarSideInsetDp(320f)
         assertEquals(CompactLayout.FLOATING_BAR_SIDE_INSET_NARROW_DP, inset)
-        // Bar = width − 2 × inset − 2 × 4 dp inner padding, shared by five tabs.
+        // Bar = width − 2 × inset − 2 × 4 dp inner padding, shared by four tabs.
         val perTab = (320f - 2 * inset - 2 * 4f) / TABS
         assertTrue("$perTab dp per tab", perTab >= 48f)
         assertEquals(
@@ -68,16 +68,7 @@ class CompactLayoutTest {
         assertEquals(1, CompactLayout.gridColumns(0, 412f, 1f))
     }
 
-    @Test
-    fun tilePairsStackEarlierOnNarrowPhones() {
-        assertFalse(CompactLayout.stackTilePair(412f, 1.3f, STACK))
-        assertTrue(CompactLayout.stackTilePair(412f, 1.5f, STACK))
-        assertTrue(CompactLayout.stackTilePair(320f, 1.3f, STACK))
-        assertFalse(CompactLayout.stackTilePair(320f, 1f, STACK))
-    }
-
     private companion object {
-        const val TABS = 5
-        const val STACK = 1.5f
+        const val TABS = 4
     }
 }

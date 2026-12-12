@@ -34,7 +34,7 @@ jobs:
           fail=0
           if ! printf '%s' "$TITLE" | grep -qE "$re"; then
             echo "::error::PR title is not a Conventional Commit: '$TITLE'"
-            echo "Expected: type(scope)!: description, e.g. 'feat(snapshot): add weight card'."
+            echo "Expected: type(scope)!: description, e.g. 'feat(today): add weight card'."
             fail=1
           fi
           while IFS= read -r line; do

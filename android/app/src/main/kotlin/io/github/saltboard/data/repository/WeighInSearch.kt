@@ -27,7 +27,7 @@ sealed interface WeighInLookup {
 
 /**
  * The backwards search for the latest weigh-in of any age (docs/ux-metric-detail.md "Weight",
- * #46): the Weight detail hero's, also run by the Snapshot Weight card. Garmin's
+ * #46): the Weight detail hero's. Garmin's
  * `previousDateWeight` looks back only about 31 days, so a weigh-in older than the loaded days
  * plus those 31 days is found here: aligned blocks of [BLOCK_DAYS] days (one request each,
  * [GarminRepository.weighInBlock]), newest first, until they cover [LOOK_BACK_YEARS] full years
@@ -39,19 +39,12 @@ class WeighInSearch(private val repository: GarminRepository) {
     /**
      * The latest weigh-in on or before [end], searched block by block back to [coverFrom]
      * ([lookBackStart]), or why there is none. Any failure ends the search
-     * ([WeighInLookup.Failed]); a 429 is never retried here. Blocks that start before [notBefore]
-     * are left out (prefetch's history limit). Every block is settled (it ends weeks before today),
-     * so it always comes from the cache once fetched, also on a pull-to-refresh: a new weigh-in
-     * shows up in the recent days, never in a settled block.
+     * ([WeighInLookup.Failed]); a 429 is never retried here. Every block is settled (it ends weeks
+     * before today), so it always comes from the cache once fetched, also on a pull-to-refresh: a
+     * new weigh-in shows up in the recent days, never in a settled block.
      */
-    suspend fun latestUpTo(
-        end: LocalDate,
-        coverFrom: LocalDate,
-        notBefore: LocalDate? = null,
-    ): WeighInLookup {
-        val searched = blocks(end, coverFrom)
-            .takeWhile { notBefore == null || !it.start.isBefore(notBefore) }
-        for (block in searched) {
+    suspend fun latestUpTo(end: LocalDate, coverFrom: LocalDate): WeighInLookup {
+        for (block in blocks(end, coverFrom)) {
             val entries = try {
                 repository.weighInBlock(block)
             } catch (e: CancellationException) {
@@ -107,8 +100,7 @@ class WeighInSearch(private val repository: GarminRepository) {
          * bucket, and its `previousDateWeight` the ~31 days before the bucket, so the search only
          * has to look further back. The Weight detail passes the start of its first loaded
          * history chunk; its chunks are epoch-aligned, so each chunk has one fixed search end and
-         * no block key moves. A [firstDay] that moves with today (the Snapshot Weight card's)
-         * moves the end once per bucket: the newest block's key then changes every 28 days.
+         * no block key moves.
          */
         fun endBefore(firstDay: LocalDate): LocalDate {
             val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()

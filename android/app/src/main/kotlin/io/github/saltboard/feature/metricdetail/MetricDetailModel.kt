@@ -325,8 +325,8 @@ object MetricDetailMath {
     }
 
     /**
-     * Ranges on which sleep and VO2max draw their usual band: the trend ranges (90D, 1Y) that
-     * the Snapshot tab's weeks and months open. Resting HR and HRV draw theirs on every range.
+     * Ranges on which sleep and VO2max draw their usual band: the trend ranges (90D, 1Y), where a
+     * usual range reads over weeks and months. Resting HR and HRV draw theirs on every range.
      */
     val TREND_BAND_RANGES = setOf(DetailRange.D90, DetailRange.Y1)
 

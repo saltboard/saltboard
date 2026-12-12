@@ -128,13 +128,4 @@ class BodyCompositionTest {
             BodyCompositionMath.massChange(1.0, threshold = 1.1).direction,
         )
     }
-
-    @Test
-    fun changeOverUsesOnlyTheLastDays() {
-        val old = listOf(0L, 2L, 4L).map { reading(it, 90.0, 30.0) }
-        val recent = listOf(100L, 102L, 104L, 140L, 142L, 144L).map { reading(it, 80.0, 25.0) }
-        val change = BodyCompositionMath.changeOver(old + recent, start.plusDays(144), 90)!!
-        assertEquals(start.plusDays(100), change.from)
-        assertEquals(MassDirection.SAME, change.fatMass.direction)
-    }
 }

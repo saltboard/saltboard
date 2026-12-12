@@ -21,13 +21,6 @@
     <string name="composition_change_caption">&#x200F;%1$s · متوسطات أول وآخر %2$s قياسات مع دهون الجسم</string>
     <string name="composition_recomposition">الوزن تقريبًا كما هو، مع كتلة دهون أقل وعضلات أكثر.</string>
     <string name="composition_about">دهون الجسم والعضلات تقديرات من المعاوقة الحيوية لميزانك. قد تبتعد القراءة الواحدة ببضع نقاط مئوية وتتغير مع الترطيب والوجبات والتمرين. الاتجاه على مدى أسابيع، بالقياس في الظروف نفسها (مثلًا صباحًا قبل الأكل)، أكثر موثوقية.</string>
-    <string name="snapshot_fat_mass_lower">كتلة الدهون أقل بمقدار %1$s</string>
-    <string name="snapshot_fat_mass_higher">كتلة الدهون أعلى بمقدار %1$s</string>
-    <string name="snapshot_fat_mass_same">كتلة الدهون تقريبًا كما هي</string>
-    <string name="snapshot_muscle_lower">العضلات أقل بمقدار %1$s</string>
-    <string name="snapshot_muscle_higher">العضلات أعلى بمقدار %1$s</string>
-    <string name="snapshot_muscle_same">العضلات تقريبًا كما هي</string>
-    <string name="snapshot_composition_since">&#x200F;%1$s منذ %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="zero">لا توجد أوزان في آخر %1$d سنة</item>
         <item quantity="one">لا توجد أوزان في آخر سنة</item>

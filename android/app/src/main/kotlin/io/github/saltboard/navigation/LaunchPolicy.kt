@@ -11,7 +11,10 @@ package io.github.saltboard.navigation
  *   and is never restored), Activities with its stored filter. Pushed screens are not restored.
  * - An explicit request (a future widget, notification or shortcut) wins over the stored tab.
  * - Recreating the activity (rotation, language change, process death while in Recents) is not a
- *   launch: the system restores the back stack as it was, and this policy is not asked.
+ *   launch: the system restores the back stack as it was, and this policy is not asked. That back
+ *   stack always comes from the running build: installing an update force-stops the app and
+ *   finishes its activities, so a route a later build removes is never restored. Only the stored
+ *   tab name outlives an update, and [startTab] decodes it tolerantly.
  * - The tab the app opened on is the root of the session's back stack: Back from another tab
  *   returns to it, Back on it leaves the app.
  */

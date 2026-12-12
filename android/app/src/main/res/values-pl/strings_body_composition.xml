@@ -21,13 +21,6 @@
     <string name="composition_change_caption">%1$s · średnie z pierwszych i ostatnich %2$s ważeń z tkanką tłuszczową</string>
     <string name="composition_recomposition">Waga bez większych zmian, przy mniejszej masie tłuszczu i większej masie mięśni.</string>
     <string name="composition_about">Tkanka tłuszczowa i mięśnie to szacunki z bioimpedancji wagi. Pojedynczy pomiar może się mylić o kilka procent i zmienia się z nawodnieniem, posiłkami i wysiłkiem. Trend z kilku tygodni, mierzony w tych samych warunkach (np. rano przed jedzeniem), jest bardziej wiarygodny.</string>
-    <string name="snapshot_fat_mass_lower">Masa tłuszczu o %1$s mniej</string>
-    <string name="snapshot_fat_mass_higher">Masa tłuszczu o %1$s więcej</string>
-    <string name="snapshot_fat_mass_same">Masa tłuszczu bez większych zmian</string>
-    <string name="snapshot_muscle_lower">mięśnie o %1$s mniej</string>
-    <string name="snapshot_muscle_higher">mięśnie o %1$s więcej</string>
-    <string name="snapshot_muscle_same">mięśnie bez większych zmian</string>
-    <string name="snapshot_composition_since">%1$s od %2$s</string>
     <plurals name="weight_none_years">
         <item quantity="one">Brak pomiarów wagi w ciągu ostatniego roku</item>
         <item quantity="few">Brak pomiarów wagi w ciągu ostatnich %1$d lat</item>

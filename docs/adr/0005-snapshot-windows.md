@@ -1,6 +1,6 @@
 # 0005. Snapshot compares fixed Weeks / Months windows with a baseline
 
-**Status:** Accepted
+**Status:** Superseded by [0015](0015-four-tabs.md)
 
 **Date:** 2026-12-10
 
@@ -23,4 +23,4 @@ add a control most people never use and make every number harder to explain.
 
 - Directions are stable and explainable ("lower than the 90 days before"); the baseline band is drawn in every chart.
 - A cold Months first paint costs about 30 requests in 28-day buckets, so the remembered window is prefetched at low
-  priority and the 12-month back-fill runs only while the tab is visible (ADR 0006, `docs/ux-snapshot-tab.md` §1.5).
+  priority and the 12-month back-fill runs only while the tab is visible (ADR 0006).

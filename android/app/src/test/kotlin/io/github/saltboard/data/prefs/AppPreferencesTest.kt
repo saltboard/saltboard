@@ -4,7 +4,6 @@
 package io.github.saltboard.data.prefs
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import io.github.saltboard.core.time.SnapshotWindow
 import io.github.saltboard.core.units.ClockFormat
 import java.io.File
 import java.nio.file.Files
@@ -49,17 +48,6 @@ class AppPreferencesTest {
     fun tearDown() {
         scopes.forEach { it.cancel() }
         dir.deleteRecursively()
-    }
-
-    @Test
-    fun snapshotWindowIsMonthsByDefaultAndRemembered() = runBlocking {
-        val first = open()
-        assertEquals(SnapshotWindow.MONTHS, first.snapshotWindow.first())
-        first.setSnapshotWindow(SnapshotWindow.WEEKS)
-        assertEquals(SnapshotWindow.WEEKS, first.snapshotWindow.first())
-        closeAll()
-        assertEquals(SnapshotWindow.WEEKS, open().snapshotWindow.first())
-        assertEquals(SnapshotWindow.MONTHS, SnapshotWindow.fromName("unknown"))
     }
 
     @Test
