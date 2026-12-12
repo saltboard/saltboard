@@ -11,8 +11,9 @@ Russian, Arabic, Chinese (Simplified, Traditional), Japanese, Portuguese (Brazil
 
 ## You check
 
-- All text in resources; every shipped language gets the new keys in the same PR (machine-made until
-  reviewed, marked as such); no concatenated sentences, placeholders for values, plurals via plural resources.
+- All text in resources; every shipped language gets the new keys in the same PR (translated by AI, in files
+  whose header says "Translated with AI"); no concatenated sentences, placeholders for values, plurals via plural
+  resources.
 - Numbers, dates, units and ranges through `core/ui/Format` (`docs/ux-i18n.md`): locale digits, no fixed
   date patterns, correct unit system.
 - Right-to-left (Arabic): start/end, mirrored icons, charts through `PlotSpan`, bidi isolation.

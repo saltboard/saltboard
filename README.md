@@ -27,7 +27,7 @@ friendlier view. It is a hobby project, unofficial and not affiliated with Garmi
   Traditional), Japanese, Portuguese (Brazil), Indonesian. English is the original; the other languages are
   translated by AI and may contain mistakes. Report one in the app (Settings → Language → Report a translation
   mistake) or with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
-  form; native speakers can also correct it directly ([CONTRIBUTING.md](CONTRIBUTING.md#correcting-a-translation)).
+  form, or correct it yourself with a pull request ([CONTRIBUTING.md](CONTRIBUTING.md#correcting-a-translation)).
 
 ## Screenshots
 
