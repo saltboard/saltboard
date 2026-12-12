@@ -44,8 +44,8 @@ class WeighInSearch(private val repository: GarminRepository) {
      * The latest weigh-in on or before [end], searched block by block back to [coverFrom]
      * ([lookBackStart]) on [today], or why there is none. Any failure ends the search
      * ([WeighInLookup.Failed]); a 429 is never retried here. Every block ends by [settledEnd],
-     * so once fetched it comes from the cache, also on a pull-to-refresh: a new weigh-in shows up
-     * in the recent days, never in a block.
+     * so once its last day has settled it comes from the cache, also on a pull-to-refresh: a new
+     * weigh-in shows up in the day's own request, which covers the days after the blocks.
      */
     suspend fun latestUpTo(end: LocalDate, coverFrom: LocalDate, today: LocalDate): WeighInLookup {
         val last = minOf(end, settledEnd(today))
@@ -106,7 +106,9 @@ class WeighInSearch(private val repository: GarminRepository) {
 
         /**
          * The last day a block holds on [today]: the day before today's 28-day bucket
-         * ([endBefore]), so a block never reaches the live days and keeps one key for 28 days.
+         * ([endBefore]), so a block keeps one key for 28 days. On the first day of a bucket that
+         * day is yesterday, which is still live: the newest block is then read once more after
+         * yesterday has settled (CachePolicy), like any range that ends yesterday.
          */
         fun settledEnd(today: LocalDate): LocalDate = endBefore(today)
 

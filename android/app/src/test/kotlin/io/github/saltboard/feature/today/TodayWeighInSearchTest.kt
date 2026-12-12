@@ -101,7 +101,7 @@ class TodayWeighInSearchTest {
     private fun Repo.blockRequests(): List<String> =
         fake.network.filter { it.startsWith("weight/block/") }
 
-    /** The owner's case: the last weigh-in is eleven months old, far past the day's request. */
+    /** The last weigh-in is eleven months old, far past what the day's request reaches. */
     @Test
     fun aWeighInElevenMonthsOldShowsOnToday() = runTest(dispatcher) {
         val repo = Repo()

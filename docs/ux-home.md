@@ -252,10 +252,10 @@ others share the width.
    its own job: the day never waits for it; the card shows a cached answer at once, otherwise it appears in its slot
    (the last card, so nothing above moves) when the search answers. Its cost: one request per 364-day block it has
    to read, newest first, stopping at the block with the weigh-in (an 11-month-old weigh-in: 1 or 2 requests), at
-   most 6 when there is none in 5 years; each block is read once (settled; the newest block's key moves once per
-   28 days). The blocks are quiet reads: a 429 fails the search at once and the card shows the inline Retry card
-   (never "no weigh-in"); an answer is kept. The card hides when the search finds none and when "Show weight" is
-   off, which also means no search at all.
+   most 6 when there is none in 5 years; each block is read once its last day has settled (the newest block's key
+   moves once per 28 days). The blocks are quiet reads: a 429 fails the search at once and the card shows the
+   inline Retry card (never "no weigh-in"); an answer is kept. The card hides when the search finds none and when
+   "Show weight" is off, which also means no search at all.
 7. Disclaimer line (as now).
 
 ### 5.7 Steps still syncing after a new activity
