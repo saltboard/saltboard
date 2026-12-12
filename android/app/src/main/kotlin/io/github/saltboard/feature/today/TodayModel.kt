@@ -671,7 +671,9 @@ object TodayModelBuilder {
         date: LocalDate,
     ): Section<WeightModel> = when (part) {
         null -> Section.Loading
+
         is Part.Failed -> Section.Failed(part.error)
+
         is Part.Loaded -> {
             val found = weightModel(part.value, date)
                 ?: search?.valueOrNull?.let { weightModel(WeightHistory(emptyList(), it), date) }

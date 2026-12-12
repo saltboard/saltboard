@@ -119,6 +119,7 @@ class WeighInSearchTest {
         // Every day of two whole blocks, so the cut moves through every bucket of a block.
         val days = (0L until 2L * WeighInSearch.BLOCK_DAYS)
             .map { LocalDate.parse("2026-01-01").plusDays(it) }
+
         // Today's card on the day and on shown days up to 400 days back.
         fun keysUsed(on: LocalDate): Set<String> = (0L..400L step 9).map { on.minusDays(it) }
             .flatMap { shown ->
