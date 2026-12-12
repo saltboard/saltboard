@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Arabic (ar). MACHINE-MADE translation pending native-speaker review (issue tracker; rules: docs/ux-i18n.md).
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      Activity charts and time in heart-rate zones. Keep placeholders exactly as in values/. -->
 <resources>
     <string name="act_chart_pace">الوتيرة</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Spanish (neutral) (es). MACHINE-MADE translation pending native review (issue tracker; rules:
-     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<!-- Spanish (neutral) (es). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="chart_previous_point">Punto anterior</string>
     <string name="chart_next_point">Punto siguiente</string>

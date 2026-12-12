@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- French (fr). MACHINE-MADE translation pending native review (issue tracker; rules:
-     docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<!-- French (fr). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="login_sheet_title">Connectez-vous avec votre clé Garmin Personal API</string>
     <string name="login_clipboard_note">Après la connexion, Saltboard retire la clé collée du presse-papiers. L’historique du presse-papiers de votre clavier peut encore en garder une copie.</string>

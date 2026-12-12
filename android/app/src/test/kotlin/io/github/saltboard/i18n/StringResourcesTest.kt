@@ -25,7 +25,9 @@ import org.w3c.dom.Element
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
  *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
- *   (`values-b+zh+Hans` is `zh-Hans`).
+ *   (`values-b+zh+Hans` is `zh-Hans`);
+ * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
+ *   translation is made by AI), and no English file does.
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -212,6 +214,25 @@ class StringResourcesTest {
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
     }
 
+    @Test
+    fun translatedFilesSayTheyAreTranslatedWithAi() {
+        val problems = mutableListOf<String>()
+        for (folder in listOf("values") + translationFolders.keys) {
+            val files = File(res, folder)
+                .listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }
+                .orEmpty().sortedBy { it.name }
+            for (file in files) {
+                val marked = AI_TRANSLATED in file.readText().substringBefore("<resources")
+                if (folder == "values" && marked) {
+                    problems += "values/${file.name}: English is the source, not $AI_TRANSLATED"
+                } else if (folder != "values" && !marked) {
+                    problems += "$folder/${file.name}: the header comment must say $AI_TRANSLATED"
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     /**
      * The code Android's resource qualifiers use for [language]: the legacy `in` for Indonesian,
      * which the JVM (JDK 17+) reports as `id` even for `Locale.forLanguageTag("in")`.
@@ -240,6 +261,9 @@ class StringResourcesTest {
         val QUOTED = Regex("\"([^\"]+)\"")
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
+
+        /** What the header comment of every translated string file says (docs/ux-i18n.md 5). */
+        const val AI_TRANSLATED = "Translated with AI"
 
         /**
          * Plural forms Android picks for whole numbers, per CLDR (docs/ux-i18n.md 4). "other" is

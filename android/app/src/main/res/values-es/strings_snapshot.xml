@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- MACHINE-MADE translation pending review. Snapshot tab (ux-snapshot-tab.md §1). -->
+<!-- Translated with AI (rules: docs/ux-i18n.md). Snapshot tab (ux-snapshot-tab.md §1). -->
 <resources>
     <string name="nav_snapshot">Estado</string>
     <string name="snapshot_window">Periodo</string>

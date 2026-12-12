@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). MACHINE-MADE translation pending
-     native review (issue tracker; rules: docs/ux-i18n.md). Missing keys fall back to English. Keep placeholders
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders
      (%1$s, %2$d…) exactly as in values/. Ring texts must stay short (RingTextLayout). -->
 <resources>
     <string name="chart_goal">Target</string>

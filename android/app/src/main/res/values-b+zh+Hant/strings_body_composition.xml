@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- MACHINE-MADE translation pending review. Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
+<!-- Translated with AI (rules: docs/ux-i18n.md). Body composition and the latest weigh-in (ux-metric-detail.md "Weight"). -->
 <resources>
     <string name="composition_body_fat">體脂率</string>
     <string name="composition_muscle">肌肉</string>
