@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -37,20 +36,9 @@ internal fun baselineBandColors(): BaselineBandColors = MaterialTheme.colorSchem
 }
 
 /**
- * Draws the band between the canvas y [top] (the band's high value) and [bottom] (its low value),
- * across [left]..[right]; at least 1 px tall, so a band of zero width still shows.
+ * Draws [band] (nothing when null) across [plot], its values placed by [yToPx]; at least 1 px
+ * tall, so a band of zero width still shows.
  */
-internal fun DrawScope.drawBaselineBand(
-    color: Color,
-    top: Float,
-    bottom: Float,
-    left: Float = 0f,
-    right: Float = size.width,
-) {
-    drawRect(color, Offset(left, top), Size(right - left, (bottom - top).coerceAtLeast(1f)))
-}
-
-/** Draws [band] (nothing when null) across [plot], its values placed by [yToPx]. */
 internal fun DrawScope.drawBaselineBand(
     color: Color,
     band: ClosedFloatingPointRange<Double>?,
@@ -58,32 +46,14 @@ internal fun DrawScope.drawBaselineBand(
     yToPx: (Double) -> Float,
 ) {
     if (band == null) return
-    drawBaselineBand(
-        color,
-        top = yToPx(band.endInclusive),
-        bottom = yToPx(band.start),
-        left = plot.left,
-        right = plot.right,
-    )
+    val top = yToPx(band.endInclusive)
+    val bottom = yToPx(band.start)
+    drawRect(color, Offset(plot.left, top), Size(plot.width, (bottom - top).coerceAtLeast(1f)))
 }
 
-/**
- * The `primary` dot on the latest point at [center]. A [hollow] dot (a week or month still
- * running) is a ring filled with [fill], the colour of the surface behind the chart.
- */
-internal fun DrawScope.drawLatestDot(
-    color: Color,
-    center: Offset,
-    hollow: Boolean = false,
-    fill: Color = Color.Unspecified,
-) {
-    val radius = LATEST_DOT_RADIUS.toPx()
-    if (hollow) {
-        drawCircle(fill, radius, center)
-        drawCircle(color, radius, center, style = Stroke(1.5.dp.toPx()))
-    } else {
-        drawCircle(color, radius, center)
-    }
+/** The `primary` dot on the latest point at [center]. */
+internal fun DrawScope.drawLatestDot(color: Color, center: Offset) {
+    drawCircle(color, LATEST_DOT_RADIUS.toPx(), center)
 }
 
 /**

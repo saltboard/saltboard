@@ -64,9 +64,6 @@ class FakeGarminRepository : GarminRepository {
     /** The weigh-in [weightHistory] names before every range (Garmin's `previousDateWeight`). */
     var weightPrevious: WeightEntry? = null
 
-    /** Thrown by the weight calls instead of an answer (a failed request with nothing cached). */
-    var weightError: GarminException? = null
-
     override val syncStatus = MutableStateFlow(SyncStatus())
 
     private suspend fun <T> call(key: String, value: T): T {
@@ -130,7 +127,6 @@ class FakeGarminRepository : GarminRepository {
 
     /** Like the real repository: one key per range; [weights] of the range and [weightPrevious]. */
     override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
-        weightError?.let { throw it }
         val entries = weights.filter { entry -> entry.localDate?.let { it in range } ?: false }
         return call("weight/$range", WeightHistory(entries, weightPrevious))
     }

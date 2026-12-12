@@ -39,19 +39,12 @@ class WeighInSearch(private val repository: GarminRepository) {
     /**
      * The latest weigh-in on or before [end], searched block by block back to [coverFrom]
      * ([lookBackStart]), or why there is none. Any failure ends the search
-     * ([WeighInLookup.Failed]); a 429 is never retried here. Blocks that start before [notBefore]
-     * are left out (prefetch's history limit). Every block is settled (it ends weeks before today),
-     * so it always comes from the cache once fetched, also on a pull-to-refresh: a new weigh-in
-     * shows up in the recent days, never in a settled block.
+     * ([WeighInLookup.Failed]); a 429 is never retried here. Every block is settled (it ends weeks
+     * before today), so it always comes from the cache once fetched, also on a pull-to-refresh: a
+     * new weigh-in shows up in the recent days, never in a settled block.
      */
-    suspend fun latestUpTo(
-        end: LocalDate,
-        coverFrom: LocalDate,
-        notBefore: LocalDate? = null,
-    ): WeighInLookup {
-        val searched = blocks(end, coverFrom)
-            .takeWhile { notBefore == null || !it.start.isBefore(notBefore) }
-        for (block in searched) {
+    suspend fun latestUpTo(end: LocalDate, coverFrom: LocalDate): WeighInLookup {
+        for (block in blocks(end, coverFrom)) {
             val entries = try {
                 repository.weighInBlock(block)
             } catch (e: CancellationException) {
