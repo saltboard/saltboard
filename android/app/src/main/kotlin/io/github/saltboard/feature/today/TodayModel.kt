@@ -13,6 +13,7 @@ import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
@@ -276,8 +277,9 @@ object TodayModelBuilder {
      * watch data also the parts of the hint ([TodayModel.hintReady]: its calories caption and
      * zero sentences follow the day's state); sleep = sleep, context; vitals = summary, HRV,
      * heart rate, context; heart rate = heart rate, summary; Body Battery & stress = summary, Body
-     * Battery, context; more vitals = summary; activities and weight = their own part
-     * ([weight]). Insights wait for summary, sleep, HRV, heart rate, activities and context.
+     * Battery, context; more vitals = summary; activities = its own part; weight = its own part
+     * and, without a weigh-in in it, the backwards search ([weight]). Insights wait for summary,
+     * sleep, HRV, heart rate, activities and context.
      */
     fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel {
         val date = parts.date
@@ -578,7 +580,7 @@ object TodayModelBuilder {
         }
 
         // ---- weight
-        val weight = weight(parts.weighIns, date)
+        val weight = weight(parts.weighIns, parts.weighInSearch, date)
 
         // ---- insights
         val sleepLast7 =
@@ -658,13 +660,27 @@ object TodayModelBuilder {
     /**
      * The Weight card of [date] from its [part]: the latest weigh-in on or before the day, its own
      * or, without one, the latest earlier one the same request names (Garmin's
-     * `previousDateWeight`, about 31 days before the day's 28-day bucket); hidden when there is
-     * none. No other request: an older weigh-in is the Weight detail's backwards search.
+     * `previousDateWeight`, about 31 days before the day's 28-day bucket), else the one the
+     * backwards [search] found ([io.github.saltboard.data.repository.WeighInSearch], up to five
+     * years back). Hidden when the search found none or has not answered (the card appears when
+     * it does); a failed search with nothing found shows Retry.
      */
-    fun weight(part: Part<WeightHistory>?, date: LocalDate): Section<WeightModel> = when (part) {
+    fun weight(
+        part: Part<WeightHistory>?,
+        search: Part<WeightEntry?>?,
+        date: LocalDate,
+    ): Section<WeightModel> = when (part) {
         null -> Section.Loading
         is Part.Failed -> Section.Failed(part.error)
-        is Part.Loaded -> weightModel(part.value, date)?.let { Section.Shown(it) } ?: Section.Hidden
+        is Part.Loaded -> {
+            val found = weightModel(part.value, date)
+                ?: search?.valueOrNull?.let { weightModel(WeightHistory(emptyList(), it), date) }
+            when {
+                found != null -> Section.Shown(found)
+                search is Part.Failed -> Section.Failed(search.error)
+                else -> Section.Hidden
+            }
+        }
     }
 
     /** The card's weigh-in of [date] from [history]; null without one ([LatestWeighIn]). */

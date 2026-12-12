@@ -235,9 +235,9 @@ class TodayViewModelPerCardTest {
         advanceUntilIdle()
         assertEquals(Section.Hidden, vm.shown().weight)
         // Only the missing part went to Garmin; the cached ones were not asked for again.
-        // (The Fitness card's requests aside: prefetch does not make them.)
-        val asked = repo.network.drop(prefetched)
-            .filterNot { it.startsWith("maxmet/") || it.startsWith("fitnessage/") }
+        // (The Fitness card's requests and the Weight card's search aside: prefetch does not
+        // make them.)
+        val asked = repo.network.drop(prefetched).filterNot { notADayPart(it) }
         assertEquals(listOf("weight/${DateRange.day(day)}"), asked)
     }
 
@@ -293,9 +293,9 @@ class TodayViewModelPerCardTest {
         val before = repo.network.size
         viewModel(repo, initial = other)
         advanceUntilIdle()
-        // Only the Fitness card's requests, which prefetch does not make.
-        val asked = repo.network.drop(before)
-            .filterNot { it.startsWith("maxmet/") || it.startsWith("fitnessage/") }
+        // Only the Fitness card's requests and the Weight card's search, which prefetch does not
+        // make.
+        val asked = repo.network.drop(before).filterNot { notADayPart(it) }
         assertTrue("day parts asked again: $asked", asked.isEmpty())
     }
 
@@ -413,6 +413,10 @@ class TodayViewModelPerCardTest {
     }
 
     private companion object {
+        /** The Fitness card's requests and the Weight card's search: not parts of the day. */
+        fun notADayPart(key: String): Boolean =
+            listOf("maxmet/", "fitnessage/", "weight/block/").any { key.startsWith(it) }
+
         /** Page size of the fake's `activitiesIn`. */
         const val ACTIVITY_PAGE = 100
 

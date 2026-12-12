@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchFocus
 import io.github.saltboard.data.prefetch.PrefetchItem
@@ -15,6 +16,7 @@ import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.orShown
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -151,6 +154,11 @@ class TodayViewModel(
      * quickly cost no requests, and the prefetch focus moves only to the page the user stops on.
      */
     private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    /**
+     * The "Show weight" setting (on by default): while it is off, the Weight card's backwards
+     * search never runs.
+     */
+    showWeight: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         TodayUiState(
@@ -180,6 +188,17 @@ class TodayViewModel(
     private val fitness = TodayFitness(repository)
     private val fitnessByDate = HashMap<LocalDate, Section<FitnessCardModel>>()
     private var fitnessJob: Job? = null
+
+    /**
+     * The Weight card's backwards search ([searchWeighIn]), the day it runs for and whether it
+     * may go to Garmin.
+     */
+    private val weighIns = TodayWeighInSearch(repository, clock)
+    private var weighInSearchJob: Job? = null
+    private var weighInSearchRun: Pair<LocalDate, Boolean>? = null
+
+    /** The "Show weight" setting as last read; false until it is known. */
+    private var weightShown = false
     private var latestActivityJob: Job? = null
     private var neighboursJob: Job? = null
 
@@ -210,6 +229,17 @@ class TodayViewModel(
         viewModelScope.launch {
             prefetched.collect { item -> if (item is PrefetchItem.Day) onPrefetched(item.date) }
         }
+        viewModelScope.launch {
+            showWeight.collect { shown ->
+                weightShown = shown
+                if (!shown) {
+                    weighInSearchJob?.cancel()
+                } else {
+                    // While the day loads, its weight part starts the search after the debounce.
+                    searchWeighIn(_state.value.date, network = loadJob?.isActive != true)
+                }
+            }
+        }
     }
 
     fun refresh() = load(refresh = true)
@@ -238,7 +268,9 @@ class TodayViewModel(
      * at once).
      */
     private fun needsRefresh(date: LocalDate, updatedAtMillis: Long?): Boolean =
-        repository.isStale(updatedAtMillis, date) || parts[date]?.errors?.isNotEmpty() == true
+        repository.isStale(updatedAtMillis, date) ||
+            parts[date]?.errors?.isNotEmpty() == true ||
+            (weightShown && parts[date]?.weighInSearch is Part.Failed)
 
     fun showDate(date: LocalDate) {
         val today = clock()
@@ -272,6 +304,7 @@ class TodayViewModel(
         loadJob?.cancel()
         neighboursJob?.cancel()
         fitnessJob?.cancel()
+        weighInSearchJob?.cancel()
         latestActivityJob?.cancel()
         val date = _state.value.date
         _state.update {
@@ -349,6 +382,7 @@ class TodayViewModel(
                         parts[date] = arrival.into(partsOf(date))
                         arrivals.send(Unit)
                         if (arrival.key == DayPart.Activities) onActivities(date, refresh)
+                        if (arrival.key == DayPart.WeighIns) searchWeighIn(date, network = true)
                     }
                 }
             }
@@ -397,7 +431,8 @@ class TodayViewModel(
     /**
      * Fills the parts of [date] that are not in memory from the cache (prefetched or seen
      * before), each read on its own, so a part missing from the cache leaves only its own card
-     * loading (architecture.md section 10.2 rule 9), and shows them. A part already in memory is
+     * loading (architecture.md section 10.2 rule 9), and shows them, with the Weight card's
+     * search when the cache can answer it ([cachedWeighInSearch]). A part already in memory is
      * never replaced. Never goes to Garmin.
      */
     private suspend fun peekInto(date: LocalDate) {
@@ -408,6 +443,7 @@ class TodayViewModel(
         }
         val current = partsOf(date)
         val filled = current.filledFrom(cached)
+            .let { it.copy(weighInSearch = cachedWeighInSearch(it)) }
         if (filled == current) return
         parts[date] = filled
         rebuild(date, fromCache = true)
@@ -605,6 +641,50 @@ class TodayViewModel(
             if (loaded.failure?.error?.requiresLogin == true) return@launch
             showFitness(date, TodayFitness.resolve(loaded, fitnessByDate[date]))
         }
+    }
+
+    /**
+     * The Weight card's backwards search for [date] ([TodayWeighInSearch]), in its own job: the
+     * day's load, its refresh indicator and the other cards never wait for it, and the card
+     * appears in its slot when it answers. Only while "Show weight" is on and the day's weight
+     * part names no weigh-in ([TodayWeighInSearch.needed]); with [network] the blocks the cache
+     * does not hold are fetched, else only the cache answers. A search that answered is not run
+     * again for the day: its blocks are settled.
+     */
+    private fun searchWeighIn(date: LocalDate, network: Boolean) {
+        if (!needsWeighInSearch(partsOf(date))) return
+        val running = weighInSearchRun?.takeIf { weighInSearchJob?.isActive == true }
+        // The same search runs already (a cache-only one gives way to one that may fetch).
+        if (running == (date to true) || running == (date to network)) return
+        weighInSearchJob?.cancel()
+        weighInSearchRun = date to network
+        weighInSearchJob = viewModelScope.launch {
+            val found = weighIns.search(date, network) ?: return@launch
+            // A lost login: SessionManager signs out and Login replaces the screen.
+            if (found.errorOrNull?.requiresLogin == true) return@launch
+            showWeighInSearch(date, found)
+        }
+    }
+
+    private fun needsWeighInSearch(parts: TodayParts): Boolean =
+        weightShown && TodayWeighInSearch.needed(parts)
+
+    /** The search's answer for [parts] from the cache alone, when it needs one and can. */
+    private suspend fun cachedWeighInSearch(parts: TodayParts): Part<WeightEntry?>? =
+        if (needsWeighInSearch(parts)) {
+            weighIns.search(parts.date, network = false) ?: parts.weighInSearch
+        } else {
+            parts.weighInSearch
+        }
+
+    /**
+     * Merges the search's answer [found] into the parts of [date] and rebuilds its model. A
+     * failure never replaces an answer ([orShown]); a day no longer in memory is left alone.
+     */
+    private suspend fun showWeighInSearch(date: LocalDate, found: Part<WeightEntry?>) {
+        val current = parts[date] ?: return
+        parts[date] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
+        rebuild(date)
     }
 
     private fun showFitness(date: LocalDate, card: Section<FitnessCardModel>) {

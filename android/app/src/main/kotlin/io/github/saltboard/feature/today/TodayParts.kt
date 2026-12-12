@@ -9,6 +9,7 @@ import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.DayCall
@@ -44,6 +45,13 @@ data class TodayParts(
     val activities: Part<List<ActivityListItem>>? = null,
     val weighIns: Part<WeightHistory>? = null,
     val context: Part<TodayContext>? = null,
+    /**
+     * The Weight card's backwards search ([io.github.saltboard.data.repository.WeighInSearch]),
+     * run only when [weighIns] names no weigh-in on or before the day: the weigh-in it found, a
+     * loaded null when there is none in its look-back, or its failure; null while it has not
+     * answered. Not a [DayPart]: the day never waits for it.
+     */
+    val weighInSearch: Part<WeightEntry?>? = null,
     /**
      * When the live data of each part on hand was fetched (epoch millis); a part with final data
      * (a settled day) or none yet has no entry.

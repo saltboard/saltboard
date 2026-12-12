@@ -113,6 +113,7 @@ fun TodayScreen(
             initialDate = initialDate,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
+            showWeight = it.preferences.showWeight,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

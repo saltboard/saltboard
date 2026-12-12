@@ -27,24 +27,29 @@ sealed interface WeighInLookup {
 
 /**
  * The backwards search for the latest weigh-in of any age (docs/ux-metric-detail.md "Weight",
- * #46): the Weight detail hero's. Garmin's
+ * #46): the Weight detail hero's and Today's Weight card's (docs/ux-home.md §5.6). Garmin's
  * `previousDateWeight` looks back only about 31 days, so a weigh-in older than the loaded days
- * plus those 31 days is found here: aligned blocks of [BLOCK_DAYS] days (one request each,
+ * plus those 31 days is found here: epoch-aligned blocks of [BLOCK_DAYS] days (one request each,
  * [GarminRepository.weighInBlock]), newest first, until they cover [LOOK_BACK_YEARS] full years
- * (at most [MAX_BLOCKS]), stopping at the first block with a weigh-in. Block starts are
- * epoch-aligned like the 28-day buckets, so a settled block keeps its cache key and is fetched
- * once ever.
+ * (at most [MAX_BLOCKS]), stopping at the first block with a weigh-in up to the search's end.
+ *
+ * A block's request never depends on the search's end: it is the whole aligned block, cut only
+ * at [settledEnd] of today, so every search of a day (Today on any shown day, the Weight detail
+ * on any range) reads the same blocks and one search fills the cache for the others. Only the
+ * newest block's cut moves, once per 28-day bucket; its earlier cuts are cache leftovers
+ * ([leftoverKeys]).
  */
 class WeighInSearch(private val repository: GarminRepository) {
     /**
      * The latest weigh-in on or before [end], searched block by block back to [coverFrom]
-     * ([lookBackStart]), or why there is none. Any failure ends the search
-     * ([WeighInLookup.Failed]); a 429 is never retried here. Every block is settled (it ends weeks
-     * before today), so it always comes from the cache once fetched, also on a pull-to-refresh: a
-     * new weigh-in shows up in the recent days, never in a settled block.
+     * ([lookBackStart]) on [today], or why there is none. Any failure ends the search
+     * ([WeighInLookup.Failed]); a 429 is never retried here. Every block ends by [settledEnd],
+     * so once fetched it comes from the cache, also on a pull-to-refresh: a new weigh-in shows up
+     * in the recent days, never in a block.
      */
-    suspend fun latestUpTo(end: LocalDate, coverFrom: LocalDate): WeighInLookup {
-        for (block in blocks(end, coverFrom)) {
+    suspend fun latestUpTo(end: LocalDate, coverFrom: LocalDate, today: LocalDate): WeighInLookup {
+        val last = minOf(end, settledEnd(today))
+        for (block in blocks(last, coverFrom, today)) {
             val entries = try {
                 repository.weighInBlock(block)
             } catch (e: CancellationException) {
@@ -52,7 +57,8 @@ class WeighInSearch(private val repository: GarminRepository) {
             } catch (e: GarminException) {
                 return WeighInLookup.Failed(e)
             }
-            LatestWeighIn.of(entries, block.endInclusive)?.let { return WeighInLookup.Found(it) }
+            LatestWeighIn.of(entries, minOf(block.endInclusive, last))
+                ?.let { return WeighInLookup.Found(it) }
         }
         return WeighInLookup.None
     }
@@ -68,8 +74,8 @@ class WeighInSearch(private val repository: GarminRepository) {
         const val LOOK_BACK_YEARS = 5
 
         /**
-         * Blocks needed at most to cover [LOOK_BACK_YEARS] years: the newest block is cut at the
-         * search's end and can be a day long, so five years can take six blocks.
+         * Blocks needed at most to cover [LOOK_BACK_YEARS] years: the search's end can be the
+         * first day of its block, so five years can take six blocks.
          */
         const val MAX_BLOCKS = 6
 
@@ -77,34 +83,60 @@ class WeighInSearch(private val repository: GarminRepository) {
         fun lookBackStart(today: LocalDate): LocalDate = today.minusYears(LOOK_BACK_YEARS.toLong())
 
         /**
-         * The blocks up to [end], newest first: epoch-aligned [BLOCK_DAYS]-day blocks, the newest
-         * cut at [end], until the oldest starts on or before [coverFrom] (at most [MAX_BLOCKS]).
+         * The block requests of a search up to [end] on [today], newest first: the epoch-aligned
+         * [BLOCK_DAYS]-day blocks from the one that holds [end] back until the oldest starts on
+         * or before [coverFrom] (at most [MAX_BLOCKS]), each cut at [settledEnd] when it reaches
+         * past it. [end] is on or before [settledEnd].
          */
-        fun blocks(end: LocalDate, coverFrom: LocalDate): List<DateRange> {
-            val blocks = mutableListOf(blockUpTo(end))
+        fun blocks(end: LocalDate, coverFrom: LocalDate, today: LocalDate): List<DateRange> {
+            val cut = settledEnd(today)
+            val blocks = mutableListOf(alignedBlock(end, cut))
             while (blocks.last().start.isAfter(coverFrom) && blocks.size < MAX_BLOCKS) {
-                blocks += blockUpTo(blocks.last().start.minusDays(1))
+                blocks += alignedBlock(blocks.last().start.minusDays(1), cut)
             }
             return blocks
         }
 
-        /** The epoch-aligned block that holds [last], cut at [last]. */
-        fun blockUpTo(last: LocalDate): DateRange {
-            val index = Math.floorDiv(last.toEpochDay(), BLOCK_DAYS.toLong())
-            return DateRange(LocalDate.ofEpochDay(index * BLOCK_DAYS), last)
+        /** The epoch-aligned block that holds [day], cut at [cut] when it reaches past it. */
+        fun alignedBlock(day: LocalDate, cut: LocalDate): DateRange {
+            val index = Math.floorDiv(day.toEpochDay(), BLOCK_DAYS.toLong())
+            val start = LocalDate.ofEpochDay(index * BLOCK_DAYS)
+            return DateRange(start, minOf(start.plusDays(BLOCK_DAYS - 1L), cut))
         }
 
         /**
-         * The last day the search covers for a load whose weight starts on [firstDay]: the day
-         * before the 28-day bucket that holds it. [GarminRepository.weightHistory] reads that whole
-         * bucket, and its `previousDateWeight` the ~31 days before the bucket, so the search only
-         * has to look further back. The Weight detail passes the start of its first loaded
-         * history chunk; its chunks are epoch-aligned, so each chunk has one fixed search end and
-         * no block key moves.
+         * The last day a block holds on [today]: the day before today's 28-day bucket
+         * ([endBefore]), so a block never reaches the live days and keeps one key for 28 days.
          */
-        fun endBefore(firstDay: LocalDate): LocalDate {
+        fun settledEnd(today: LocalDate): LocalDate = endBefore(today)
+
+        /**
+         * The cache keys (`[keyPrefix]/start/end`) of the blocks no search asks for again on
+         * [today]: the earlier cuts ([settledEnd] moves on every 28 days) of the block that holds
+         * today's cut and of the block before it.
+         */
+        fun leftoverKeys(today: LocalDate, keyPrefix: String): List<String> {
+            val cut = settledEnd(today)
+            val current = alignedBlock(cut, cut)
+            val previous = alignedBlock(current.start.minusDays(1), cut)
             val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
-            return LocalDate.ofEpochDay(Math.floorDiv(firstDay.toEpochDay(), bucket) * bucket)
+            return listOf(current, previous).flatMap { block ->
+                (1L until BLOCK_DAYS / bucket)
+                    .map { DateRange(block.start, block.start.plusDays(it * bucket - 1)) }
+                    .filter { it.endInclusive.isBefore(block.endInclusive) }
+            }.map { "$keyPrefix/${it.start}/${it.endInclusive}" }
+        }
+
+        /**
+         * The last day the search covers for [day]: the day before the 28-day bucket that holds
+         * it. The weight request of the day ([GarminRepository.weightHistory]) reads that bucket
+         * up to the day, and its `previousDateWeight` the ~31 days before it, so the search only
+         * has to look further back. Today's Weight card and the Weight detail both search from
+         * here for the shown day, so they ask for the same blocks.
+         */
+        fun endBefore(day: LocalDate): LocalDate {
+            val bucket = DefaultGarminRepository.BUCKET_DAYS.toLong()
+            return LocalDate.ofEpochDay(Math.floorDiv(day.toEpochDay(), bucket) * bucket)
                 .minusDays(1)
         }
     }

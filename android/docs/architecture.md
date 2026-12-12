@@ -160,7 +160,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
-  key today's requests use; the weigh-in search's ends never move, so its blocks are never leftovers); (2) trims
+  key today's requests use; the weigh-in search's newest block is cut at the day before today's bucket, so its
+  earlier cuts are listed too, `WeighInSearch.leftoverKeys`); (2) trims
   `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and `garmin-cache/fit-runs/` (parsed FIT extras) above
   16 MiB down to 12 MiB, oldest stored first, and deletes temp files (`*.tmp`) older than an hour; (3) empties
   `cacheDir/share/`. The policy is pure (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting
@@ -249,7 +250,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
 | `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
 | `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Weight detail hero). `previousDateWeight` reaches only ~31 days before the range |
-| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom)` (364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure): `WeighInLookup.Found` / `None` / `Failed` |
+| `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom, today)` (epoch-aligned 364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure; each block is the whole aligned block cut only at the day before today's 28-day bucket, so every search of a day asks for the same keys whatever its end): `WeighInLookup.Found` / `None` / `Failed` |
 | `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
@@ -400,11 +401,16 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
-  The Weight card reads its part's `WeightHistory` (the `weight/range` request of the day, `DayCalls.weighIns`), so its
-  fallback to the latest earlier weigh-in costs no request. The Fitness card (`TodayFitness`) loads beside the parts,
-  on its own: from the cache at once (`cachedOnly`), then after the swipe debounce through the normal cache rules (the
-  day's fitness age and the VO2max estimates of the 90 days up to it, the year before only when those hold none); a
-  failure keeps the card already shown, else the card shows Retry.
+  The Weight card reads its part's `WeightHistory` (the `weight/range` request of the day, `DayCalls.weighIns`): the
+  day's weigh-in, else the one Garmin names before it (no extra request). With neither, and only while "Show weight"
+  is on, `TodayWeighInSearch` runs the Weight detail's `WeighInSearch` for the day in its own job (the day's load,
+  its refresh indicator and the other cards never wait for it): from the cache alone during the cache peek, then
+  after the swipe debounce as quiet reads (§10.2 rule 5); its answer is kept with the day's parts
+  (`TodayParts.weighInSearch`), is not asked again, and a failure keeps an answer. The Fitness card (`TodayFitness`)
+  loads beside the parts, on its own: from the cache at once (`cachedOnly`), then after the swipe debounce through
+  the normal cache rules (the day's fitness age, else the latest of the 7 days before it, and the VO2max estimates of
+  the 90 days up to it, the year before only when those hold none); a failure keeps the card already shown, else the
+  card shows Retry.
 - **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
   choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`
@@ -514,8 +520,9 @@ Week/Month), because mobile data costs the user money.
    foreground request is running (the executor keeps a foreground in-flight counter). The quiet period runs once
    after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
    a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
-   fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the Weight detail
-   hero's older weigh-in (`ux-metric-detail.md` "Weight"). It reads the cache first like any request; a request
+   fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the older weigh-in
+   of the Weight detail hero and Today's Weight card (`ux-metric-detail.md` "Weight", `ux-home.md` §5.6). It
+   reads the cache first like any request; a request
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
    429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
@@ -560,7 +567,8 @@ Week/Month), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero keeps what it has; the Weight hero says "Couldn't load weigh-ins" with
+   failure shows (the VO2max hero keeps what it has; Today's Weight card shows its inline Retry card; the Weight
+   hero says "Couldn't load weigh-ins" with
    Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone

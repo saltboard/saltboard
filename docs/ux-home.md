@@ -237,16 +237,25 @@ others share the width.
 3. **Body Battery & stress**: charged / drained / high–low numbers, then the stress proportion bar
    (rest/low/medium/high), and a tap to the Body Battery and Stress details (two clickable halves).
 4. **Fitness**: VO2max + fitness age tiles (`ux-fitness-metrics.md` §2.1), **every day**: the latest VO2max
-   estimate on or before the day with its date, and the day's fitness age. The card hides when both are missing; a
-   failure with nothing cached shows the inline Retry card.
+   estimate on or before the day with its date, and the day's fitness age, or, when Garmin has none for the day, the
+   latest of the 7 days before it, muted with "Updated 30 Nov". The card hides when both are missing; a failure with
+   nothing cached shows the inline Retry card.
 5. **More vitals**: SpO2 average (and lowest). It hides when there is none.
-6. **Weight**: the latest weigh-in on or before the day (`LatestWeighIn`). The day's own weigh-in shows as it is
-   (with its time when the day has two or more). Without one, the latest earlier weigh-in that the day's request
-   names (Garmin's `previousDateWeight`, about 31 days before the day's 28-day bucket; no extra request) shows
-   muted, with **"Last weigh-in 3 Dec"** (`Format.weighInDate`: the year when not this year), so it never reads as
-   that day's; more than 30 days old (`WeighInAge`), the history icon stands before that line, as in the Weight
-   detail. TalkBack reads the date with the month spelled out. The card hides when nothing is found (an older
-   weigh-in is the Weight detail's backwards search) and when "Show weight" is off.
+6. **Weight**: the latest weigh-in on or before the day (`LatestWeighIn`), of any age up to 5 years. The day's own
+   weigh-in shows as it is (with its time when the day has two or more). Without one, the latest earlier weigh-in
+   shows muted, with **"Last weigh-in 3 Dec"** (`Format.weighInDate`: the year when not this year), so it never reads
+   as that day's; more than 30 days old (`WeighInAge`), the history icon stands before that line, as in the Weight
+   detail. TalkBack reads the date with the month spelled out. Where it comes from: the weigh-in the day's own
+   request names (Garmin's `previousDateWeight`, about 31 days before the day's 28-day bucket; no extra request),
+   else the Weight detail's backwards search (`WeighInSearch`, `ux-metric-detail.md` "Weight"; same blocks and
+   cache keys, so the detail opened from here, or Today after the detail, asks nothing again). The search runs in
+   its own job: the day never waits for it; the card shows a cached answer at once, otherwise it appears in its slot
+   (the last card, so nothing above moves) when the search answers. Its cost: one request per 364-day block it has
+   to read, newest first, stopping at the block with the weigh-in (an 11-month-old weigh-in: 1 or 2 requests), at
+   most 6 when there is none in 5 years; each block is read once (settled; the newest block's key moves once per
+   28 days). The blocks are quiet reads: a 429 fails the search at once and the card shows the inline Retry card
+   (never "no weigh-in"); an answer is kept. The card hides when the search finds none and when "Show weight" is
+   off, which also means no search at all.
 7. Disclaimer line (as now).
 
 ### 5.7 Steps still syncing after a new activity

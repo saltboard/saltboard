@@ -35,6 +35,7 @@ class TodaySectionsTest {
         hrv: Part<HrvDay?> = Part.Loaded(null),
         heartRate: Part<HeartRateDay?> = Part.Loaded(null),
         weighIns: Part<WeightHistory> = Part.Loaded(WeightHistory(emptyList(), null)),
+        weighInSearch: Part<WeightEntry?>? = null,
     ) = TodayParts(
         date = date,
         summary = summary,
@@ -44,6 +45,7 @@ class TodaySectionsTest {
         bodyBattery = Part.Loaded(null),
         activities = Part.Loaded(emptyList()),
         weighIns = weighIns,
+        weighInSearch = weighInSearch,
     )
 
     private fun build(s: TodayParts) = TodayModelBuilder.build(s, null, ZoneOffset.UTC)
@@ -157,7 +159,7 @@ class TodaySectionsTest {
         assertNull(card.time)
         // The day's own weigh-in wins over an earlier one.
         assertFalse(weightOf(listOf(weighIn(date, 80.0)), earlier).valueOrNull!!.earlier)
-        // Nothing in the request: hidden.
+        // Nothing in the request, and no search answer: hidden.
         assertEquals(Section.Hidden, weightOf(emptyList()))
         // A placeholder previousDateWeight (no weight) is no weigh-in.
         assertEquals(Section.Hidden, weightOf(emptyList(), weighIn(date.minusDays(3), null)))
@@ -171,6 +173,43 @@ class TodaySectionsTest {
         assertFalse(thirty.outOfDate)
         val thirtyOne = weightOf(emptyList(), weighIn(date.minusDays(31), 80.0)).valueOrNull!!
         assertTrue(thirtyOne.outOfDate)
+    }
+
+    /**
+     * Without a weigh-in in the day's request, the backwards search's (#107): the weigh-in it
+     * found, months old, dated and out of date; hidden until it answers and when it found none.
+     */
+    @Test
+    fun weightCardShowsTheWeighInTheSearchFound() {
+        val search = weighIn(date.minusDays(330), 82.4, bodyFat = 22.0)
+        val found = build(snapshot(weighInSearch = Part.Loaded(search))).weight.valueOrNull!!
+        assertEquals(82.4, found.kg, 1e-9)
+        assertEquals(22.0, found.bodyFatPercent!!, 1e-9)
+        assertEquals(date.minusDays(330), found.date)
+        assertTrue(found.earlier)
+        assertTrue(found.outOfDate)
+        assertNull(found.time)
+        // Not answered yet: no card (it appears in its slot); none in five years: hidden.
+        assertEquals(Section.Hidden, build(snapshot()).weight)
+        assertEquals(Section.Hidden, build(snapshot(weighInSearch = Part.Loaded(null))).weight)
+        // The day's request wins over the search.
+        val own = Part.Loaded(WeightHistory(listOf(weighIn(date, 80.0)), null))
+        val shown = build(snapshot(weighIns = own, weighInSearch = Part.Loaded(search))).weight
+        assertEquals(date, shown.valueOrNull!!.date)
+    }
+
+    /** A failed search with nothing found offers Retry; never "no weigh-in". */
+    @Test
+    fun aFailedSearchShowsRetry() {
+        val error = GarminException.RateLimited(60)
+        assertEquals(
+            Section.Failed(error),
+            build(snapshot(weighInSearch = Part.Failed(error))).weight,
+        )
+        // An earlier weigh-in the day's request names needs no search.
+        val previous = Part.Loaded(WeightHistory(emptyList(), weighIn(date.minusDays(9), 80.0)))
+        val shown = build(snapshot(weighIns = previous, weighInSearch = Part.Failed(error)))
+        assertTrue(shown.weight is Section.Shown)
     }
 
     /** "Latest" means as of the shown day: a later weigh-in never shows on an earlier day. */

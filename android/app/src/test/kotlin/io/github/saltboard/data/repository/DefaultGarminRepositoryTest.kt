@@ -381,7 +381,7 @@ class DefaultGarminRepositoryTest {
     fun theWeighInSearchCostsOneRequestPerBlockAndStopsAtTheFirstWeighIn() = runBlocking {
         val end = WeighInSearch.endBefore(today.minusDays(119))
         val cover = WeighInSearch.lookBackStart(today)
-        val blocks = WeighInSearch.blocks(end, cover)
+        val blocks = WeighInSearch.blocks(end, cover, today)
         // The second block holds two weigh-ins; the newest wins.
         val repo = repository { request ->
             val path = request.url.encodedPath
@@ -396,7 +396,7 @@ class DefaultGarminRepositoryTest {
             }
         }
         val search = WeighInSearch(repo)
-        val found = search.latestUpTo(end, cover) as WeighInLookup.Found
+        val found = search.latestUpTo(end, cover, today) as WeighInLookup.Found
         assertEquals(blocks[1].start.plusDays(90), found.weighIn.localDate)
         assertEquals(2, requests.size)
         // One request per block, the whole block (≤ 365 days), aligned with the 28-day buckets.
@@ -407,7 +407,7 @@ class DefaultGarminRepositoryTest {
         assertTrue(blocks.all { it.dayCount <= 365 && it.start.toEpochDay() % 28 == 0L })
         // Settled blocks are cached forever: the second search asks nothing.
         requests.clear()
-        assertTrue(search.latestUpTo(end, cover) is WeighInLookup.Found)
+        assertTrue(search.latestUpTo(end, cover, today) is WeighInLookup.Found)
         assertEquals(0, requests.size)
     }
 
@@ -415,7 +415,7 @@ class DefaultGarminRepositoryTest {
     fun theWeighInSearchEndsAfterFiveEmptyBlocks() = runBlocking {
         val end = WeighInSearch.endBefore(today.minusDays(119))
         val cover = WeighInSearch.lookBackStart(today)
-        val blocks = WeighInSearch.blocks(end, cover)
+        val blocks = WeighInSearch.blocks(end, cover, today)
         // Nothing anywhere (an empty range is 200 with an empty list; 404 counts as empty too).
         val empty = repository { request ->
             if ("/${blocks[2].start}/" in request.url.encodedPath) {
@@ -424,13 +424,13 @@ class DefaultGarminRepositoryTest {
                 Answer(body = """{"dailyWeightSummaries":[],"previousDateWeight":null}""")
             }
         }
-        val none = WeighInSearch(empty).latestUpTo(end, cover)
+        val none = WeighInSearch(empty).latestUpTo(end, cover, today)
         assertEquals(WeighInLookup.None, none)
         assertEquals(blocks.size, requests.size)
         assertTrue(blocks.size <= WeighInSearch.MAX_BLOCKS)
         // Every block is settled, the 404 one too: a second search asks nothing.
         requests.clear()
-        assertEquals(none, WeighInSearch(empty).latestUpTo(end, cover))
+        assertEquals(none, WeighInSearch(empty).latestUpTo(end, cover, today))
         assertEquals(0, requests.size)
     }
 

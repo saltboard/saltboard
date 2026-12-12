@@ -61,7 +61,7 @@ class WeightHeroSearchTest {
         override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
             blockCalls += block
             blockGate?.await()
-            if ("weight/$block" !in fake.cached) blockError?.let { throw it }
+            if ("weight/block/$block" !in fake.cached) blockError?.let { throw it }
             return fake.weighInBlock(block, refresh)
         }
     }
@@ -151,7 +151,7 @@ class WeightHeroSearchTest {
         // Only the search's blocks went out again, never the history chunks.
         val retried = repo.fake.network.drop(before)
         assertTrue(retried.isNotEmpty())
-        assertEquals(repo.blockCalls.drop(1).map { "weight/$it" }, retried)
+        assertEquals(repo.blockCalls.drop(1).map { "weight/block/$it" }, retried)
         assertFalse(vm.state.value.historyLoading)
     }
 
