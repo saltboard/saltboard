@@ -47,7 +47,8 @@ import kotlin.math.abs
 /**
  * The shared "Fitness" card of Today (below the fold), Week and Month (docs/ux-fitness-metrics.md section 2.1):
  * Garmin's VO2max and fitness age as two tiles, each its own clickable that opens its detail. A missing tile
- * leaves the other the full width; callers hide the card when [FitnessCardModel.isEmpty].
+ * leaves the other the full width; callers hide the card when [FitnessCardModel.isEmpty]. A stale
+ * VO2max estimate puts the [Vo2StaleInfoButton] in the card's title row.
  *
  * @param changeText the VO2max change line for a non-stale tile: "↑ 1.7 in 90 days" on Today, or the
  *   period comparison on Week/Month; see [fitnessChangeText].
@@ -66,26 +67,10 @@ fun FitnessCard(
             Modifier.padding(SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
-            Row(
-                Modifier.semantics(mergeDescendants = true) { heading() },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.TrendingUp,
-                    contentDescription = null,
-                    tint = SaltboardTheme.colors.seriesSteps,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    stringResource(R.string.fitness_card_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    stringResource(R.string.fitness_card_subtitle),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CardHeading(Modifier.weight(1f))
+                // Outside the tiles: a button inside a clickable tile would be a nested target.
+                if (model.vo2?.stale == true) Vo2StaleInfoButton()
             }
             Row(
                 Modifier.fillMaxWidth(),
@@ -100,6 +85,32 @@ fun FitnessCard(
     }
 }
 
+/** "↗ Fitness  Garmin estimates", one TalkBack heading; it wraps at large font sizes. */
+@Composable
+private fun CardHeading(modifier: Modifier) {
+    Row(
+        modifier.semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        Icon(
+            Icons.AutoMirrored.Rounded.TrendingUp,
+            contentDescription = null,
+            tint = SaltboardTheme.colors.seriesSteps,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            stringResource(R.string.fitness_card_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            stringResource(R.string.fitness_card_subtitle),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun Vo2TileContent(
     tile: Vo2Tile,
@@ -110,31 +121,14 @@ private fun Vo2TileContent(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val change = tile.change
     val changeLine = change?.let { changeText(it) }
-    val updated = tile.estimate.let { e ->
-        val day = shortDay(e.date)
-        when (e.sport) {
-            Vo2Sport.Running -> stringResource(
-                R.string.fitness_updated,
-                day,
-                stringResource(R.string.fitness_sport_run),
-            )
-
-            Vo2Sport.Cycling -> stringResource(
-                R.string.fitness_updated,
-                day,
-                stringResource(R.string.fitness_sport_ride),
-            )
-        }
-    }
-    val stale = stringResource(R.string.fitness_stale, tile.ageDays)
+    // The estimate's own day: short on screen, the month spelled out for TalkBack.
+    val dateLine = vo2DateLine(tile, DateSkeleton.DAY_MONTH)
     val description = stringResource(
         R.string.fitness_vo2_a11y,
         Format.integer(tile.estimate.rounded),
         listOfNotNull(
-            changeLine.takeIf {
-                !tile.stale
-            },
-            if (tile.stale) stale else updated,
+            changeLine.takeIf { !tile.stale },
+            vo2DateLine(tile, DateSkeleton.DAY_MONTH_LONG),
         ).joinToString(". "),
     )
     FitnessTile(
@@ -157,10 +151,10 @@ private fun Vo2TileContent(
             ),
         )
         if (tile.stale) {
-            TileLine(stale)
+            TileLine(dateLine)
         } else {
             if (change != null && changeLine != null) FitnessChangeLine(change, changeLine)
-            TileLine(updated, small = true)
+            TileLine(dateLine, small = true)
         }
     }
 }
@@ -175,10 +169,18 @@ private fun FitnessAgeTileContent(
         tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
         tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
     )
+    // A value of an earlier day: its day, short on screen and with the month spelled out for
+    // TalkBack, so it never reads as the shown day's.
+    val dateLine = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH) }
+    val spokenDate = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
     FitnessTile(
         label = stringResource(R.string.fitness_age),
         glyph = MetricGlyph.FitnessAge,
-        description = stringResource(R.string.fitness_age_a11y, tile.age, lines.joinToString(". ")),
+        description = stringResource(
+            R.string.fitness_age_a11y,
+            tile.age,
+            (lines + listOfNotNull(spokenDate)).joinToString(". "),
+        ),
         onClick = onClick,
         modifier = modifier,
     ) {
@@ -190,12 +192,22 @@ private fun FitnessAgeTileContent(
                 style,
                 unitStyle = MaterialTheme.typography.labelLarge,
             ),
-            style = style,
+            style = if (dateLine != null) {
+                style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                style
+            },
         )
         // No colour: the comparison with the actual age is a fact, not a grade (ux-fitness-metrics.md 2.1).
         lines.forEachIndexed { i, line -> TileLine(line, small = i > 0) }
+        dateLine?.let { TileLine(it, small = true) }
     }
 }
+
+/** "Updated 26 Nov": the day an earlier fitness age is from, written by [skeleton]. */
+@Composable
+private fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
+    stringResource(R.string.fitness_age_updated, Format.date(day, skeleton))
 
 @Composable
 private fun FitnessTile(
@@ -283,5 +295,17 @@ fun fitnessChangeText(change: Change, range: DetailRange): String {
     }
 }
 
-/** `26 Nov`: the short day of an estimate. */
-private fun shortDay(date: LocalDate): String = Format.date(date, DateSkeleton.DAY_MONTH)
+/**
+ * The VO2max tile's date line with the estimate's day written by [skeleton]: "Updated 26 Nov ·
+ * run", or "No new estimate since 26 Sep" when it is stale (the VO2max detail's wording).
+ */
+@Composable
+private fun vo2DateLine(tile: Vo2Tile, skeleton: String): String {
+    val day = Format.date(tile.estimate.date, skeleton)
+    if (tile.stale) return stringResource(R.string.fitness_vo2_stale, day)
+    val sport = when (tile.estimate.sport) {
+        Vo2Sport.Running -> R.string.fitness_sport_run
+        Vo2Sport.Cycling -> R.string.fitness_sport_ride
+    }
+    return stringResource(R.string.fitness_updated, day, stringResource(sport))
+}

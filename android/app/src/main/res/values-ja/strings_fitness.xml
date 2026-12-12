@@ -12,9 +12,9 @@
     <string name="fitness_unit_years">歳</string>
     <string name="fitness_unit_vo2max_spoken">ミリリットル毎キログラム毎分</string>
     <string name="fitness_updated">%1$s に更新 · %2$s</string>
+    <string name="fitness_age_updated">%1$s に更新</string>
     <string name="fitness_sport_run">ランニング</string>
     <string name="fitness_sport_ride">サイクリング</string>
-    <string name="fitness_stale">最後の推定は %1$d 日前です。屋外ランニングで更新されます。</string>
     <string name="fitness_actual_age">実年齢 %1$d</string>
     <string name="fitness_achievable">達成可能 %1$d</string>
     <string name="fitness_vo2_a11y">VO2 Max、%1$s ミリリットル毎キログラム毎分。%2$s</string>

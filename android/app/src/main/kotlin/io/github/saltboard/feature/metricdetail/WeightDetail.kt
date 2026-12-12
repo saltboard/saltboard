@@ -55,6 +55,7 @@ import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
+import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -84,10 +85,7 @@ internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<Strin
         weighIn.muscle?.let { stringResource(R.string.composition_muscle_value, massText(it)) },
     ).joinToString(" · ")
     return listOfNotNull(
-        stringResource(
-            R.string.composition_last_weigh_in,
-            Format.weighInDate(weighIn.date, today),
-        ),
+        lastWeighInText(weighIn.date, today),
         composition.takeIf { it.isNotEmpty() },
     )
 }

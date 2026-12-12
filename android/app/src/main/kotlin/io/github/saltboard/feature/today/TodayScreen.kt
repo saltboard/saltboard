@@ -113,6 +113,7 @@ fun TodayScreen(
             initialDate = initialDate,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
+            showWeight = it.preferences.showWeight,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -622,16 +623,19 @@ private fun DayCards(
         ) {
             BodyBatteryStressCard(it, onOpen)
         }
-        state.fitness?.let { fitness ->
-            item(key = "fitness") {
-                // Today opens the fitness details at 90D (ux-fitness-metrics.md section 2.1).
-                FitnessCard(
-                    model = fitness,
-                    changeText = { change -> fitnessChangeText(change, DetailRange.D90) },
-                    onOpenVo2Max = { onOpen(DetailMetric.Vo2Max) },
-                    onOpenFitnessAge = { onOpen(DetailMetric.FitnessAge) },
-                )
-            }
+        section(
+            "fitness",
+            state.fitness.shownOnly(unreachable),
+            R.string.fitness_card_title,
+            onRefresh,
+        ) { fitness ->
+            // Today opens the fitness details at 90D (ux-fitness-metrics.md section 2.1).
+            FitnessCard(
+                model = fitness,
+                changeText = { change -> fitnessChangeText(change, DetailRange.D90) },
+                onOpenVo2Max = { onOpen(DetailMetric.Vo2Max) },
+                onOpenFitnessAge = { onOpen(DetailMetric.FitnessAge) },
+            )
         }
         section(
             "more-vitals",
@@ -647,7 +651,7 @@ private fun DayCards(
             R.string.today_weight_title,
             onRefresh,
         ) {
-            WeightCard(it, onOpen)
+            WeightCard(it, state.today, onOpen)
         }
         item(key = "disclaimer") {
             Text(

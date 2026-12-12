@@ -131,6 +131,12 @@ class FakeGarminRepository : GarminRepository {
         return call("weight/$range", WeightHistory(entries, weightPrevious))
     }
 
+    /** Like the real repository: one key per search block; the [weights] of the block. */
+    override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
+        val entries = weights.filter { entry -> entry.localDate?.let { it in block } ?: false }
+        return call("weight/block/$block", entries)
+    }
+
     override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? =
         call("wellness/$range", null)
 

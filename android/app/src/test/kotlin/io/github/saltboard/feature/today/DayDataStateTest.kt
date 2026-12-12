@@ -10,6 +10,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.MovementV2
+import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
@@ -321,7 +322,7 @@ class DayDataStateTest {
         heartRate = Part.Loaded(null),
         bodyBattery = Part.Loaded(null),
         activities = Part.Loaded(emptyList()),
-        weighIns = Part.Loaded(emptyList()),
+        weighIns = Part.Loaded(WeightHistory(emptyList(), null)),
     )
 
     @Test

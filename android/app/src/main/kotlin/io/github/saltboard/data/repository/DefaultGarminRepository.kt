@@ -117,8 +117,9 @@ class DefaultGarminRepository(
          * `steps/range/<2 days ago>/<yesterday>`, ...) are orphaned once today's are written. For
          * the current block and the [lookbackBuckets] - 1 before it, this lists every key such a
          * block can have had (its start to each day, each two-day tail and each single day) minus
-         * the keys [requestRanges] uses for [today]. Keys of the current requests are never
-         * listed, so pruning costs no extra request.
+         * the keys [requestRanges] uses for [today]. The weigh-in search's earlier block cuts
+         * follow ([WeighInSearch.leftoverKeys]). Keys of the current requests are never listed,
+         * so pruning costs no extra request.
          */
         fun leftoverKeys(
             today: LocalDate,
@@ -141,7 +142,7 @@ class DefaultGarminRepository(
             }
             return RANGED_NAMES.flatMap { name ->
                 dead.map { "$name/${it.start}/${it.endInclusive}" }
-            }
+            } + WeighInSearch.leftoverKeys(today, WEIGHT_BLOCK)
         }
 
         /**

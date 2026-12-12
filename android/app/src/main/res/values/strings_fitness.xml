@@ -11,9 +11,9 @@
     <string name="fitness_unit_years">years</string>
     <string name="fitness_unit_vo2max_spoken">millilitres per kilogram per minute</string>
     <string name="fitness_updated">Updated %1$s · %2$s</string>
+    <string name="fitness_age_updated">Updated %1$s</string>
     <string name="fitness_sport_run">run</string>
     <string name="fitness_sport_ride">ride</string>
-    <string name="fitness_stale">Last estimate %1$d days ago. An outdoor run updates it.</string>
     <string name="fitness_actual_age">Actual age %1$d</string>
     <string name="fitness_achievable">Achievable %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s millilitres per kilogram per minute. %2$s</string>

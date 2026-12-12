@@ -12,9 +12,9 @@
     <string name="fitness_unit_years">anos</string>
     <string name="fitness_unit_vo2max_spoken">mililitros por quilograma por minuto</string>
     <string name="fitness_updated">Atualizado em %1$s · %2$s</string>
+    <string name="fitness_age_updated">Atualizado em %1$s</string>
     <string name="fitness_sport_run">corrida</string>
     <string name="fitness_sport_ride">ciclismo</string>
-    <string name="fitness_stale">Última estimativa há %1$d dias. Uma corrida ao ar livre a atualiza.</string>
     <string name="fitness_actual_age">Idade real %1$d</string>
     <string name="fitness_achievable">Possível %1$d</string>
     <string name="fitness_vo2_a11y">VO2 máximo, %1$s mililitros por quilograma por minuto. %2$s</string>

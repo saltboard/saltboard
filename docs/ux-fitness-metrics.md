@@ -20,8 +20,10 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   All = 157), plus the last day of the range. One request at a time, newest first, drawn as they arrive. Past days are cached
   forever, so a range is only ever fetched once. 1Y and All are fetched lazily, and a 429 stops the fill (the chart shows what
   it has + "Some weeks couldn't load · Retry"). This follows the prefetch/budget rules in `AGENTS.md`.
-- Today and Week/Month need only the **latest** values: VO2max from the 28 days the Week/Month screens already fetch (or
-  a 28-day chunk ending today); fitness age from the day's call (`fitnessage/day`, already in the repository).
+- Today and Week/Month need only the **latest** values: VO2max from the days the Week/Month screens already fetch, and
+  on Today from the 90 days up to the shown day (the year before only when those hold no estimate, §2.1); fitness age
+  from the day's call (`fitnessage/day`, already in the repository), and on Today, when Garmin has none for the day,
+  from the days before it (at most 7, §2.1).
 
 ## 2. Cards
 
@@ -39,21 +41,33 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 
 - Title "Fitness" + `Garmin estimates` (`labelMedium`). It replaces the existing VO2max card on Week/Month (same
   position) and is item 4 below the fold on Today (`ux-home.md` §5.6).
-- **Today shows it only on a day with news**: a day with a new VO2max
-  estimate (`calendarDate` = the day), or a day whose fitness age moved against the day before (the rounded value
-  differs, or it moved by 0.5 years or more: 35.4 → 34.6 shows, 35.4 → 35.2 does not). Other days leave the slow
-  numbers to the VO2max and fitness-age details. Week/Month always keep the card. `FitnessMath.showOnToday`; one
-  extra fitness-age call for the day before, cached forever.
+- **Today shows it every day** with the latest values as of the shown day: the latest VO2max estimate on or
+  before it (its own date on the last line, so it never reads as that day's estimate) and the latest fitness age on
+  or before it. On a past day "latest" means the latest as of that day. Requests (`TodayFitness`): the day's fitness
+  age and the VO2max estimates of the 90 days up to the day, and only when those hold none the year before them;
+  when Garmin has no fitness age for the day, the days before it one at a time, newest first, stopping at the first
+  value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers one day per request; a day
+  without a value is cached like one with it, so each day costs a request once). Every request reads the cache
+  first, so days already seen cost nothing, and settled days never again. The card shows its cached value at once;
+  a failure keeps it, and with nothing cached the card shows Retry and the next automatic refresh loads it again.
+  Week/Month always keep the card.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:
   `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). On Week/Month the change is "this period vs the
   previous one", as `TrendsAggregation` does.
-- **Stale VO2max** (no estimate for > 60 days): the number in `onSurfaceVariant`, no change line, and
-  `Last estimate 74 days ago. An outdoor run updates it.` No nagging, no colour.
+- **Stale VO2max** (no estimate for more than 60 days before the shown date, `FitnessMath.STALE_DAYS`; 60 days is
+  not stale, 61 is): the number in `onSurfaceVariant`, no change line, and `No new estimate since 26 Sep`, the
+  VO2max detail's wording. An ⓘ button ("Why VO2max is not updating", ≥ 48 dp) at the end of the card's title row
+  opens the detail's sheet: "Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not
+  update it." It sits in the title row, outside the tappable tile, so it is never a target inside a target. No
+  nagging, no colour.
 - **Fitness age tile:** `fitnessAge` rounded to an integer + `years`. The line `Actual age 35` (`chronologicalAge`) is plain.
   `Achievable 31` (`achievableFitnessAge`, rounded) is plain too. No colour on the tile: the comparison with actual age is a
-  fact, not a grade.
+  fact, not a grade. A value of an earlier day (Today, when Garmin has none for the shown day) has its number in
+  `onSurfaceVariant` and a last line `Updated 30 Nov` (`fitness_age_updated`, the day the value is from), like the
+  VO2max tile's date line, so it never reads as the shown day's; the line wraps at large font sizes. The shown day's
+  own value has no date line. With no value in the look-back the tile is left out.
 - A missing tile is dropped (the other takes the full width), and the card hides when both are missing.
 - Each tile is its own clickable (≥ 48 dp) and opens its detail at **90D** (Today) or at the period's range (Week 30D,
   Month 90D; 7D is not offered for these metrics).
@@ -183,8 +197,11 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 
 ## 6. TalkBack
 
-- Card tiles: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, updated 26 November after a run.
-  Double-tap to view trend." / "Fitness age, 34 years. Actual age 35, achievable 31."
+- Card tiles: "VO2max, 42 millilitres per kilogram per minute. ‹change line›. Updated 26 November · run.
+  Double-tap to view trend."; stale: "VO2max, 42 millilitres per kilogram per minute. No new estimate since
+  26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
+  (an earlier day's value adds "Updated 30 November")
+  The ⓘ button is its own node: "Why VO2max is not updating".
 - VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, Changed from 41 to 42 on
   12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`).

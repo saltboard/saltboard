@@ -111,7 +111,15 @@ class TodayViewModelPerCardTest {
         /** A VO2max estimate on [vo2Date] (none when null), so the Fitness card has something. */
         var vo2Date: LocalDate? = null
 
+        /** Thrown by the VO2max requests (the Fitness card) while set. */
+        var vo2Error: GarminException? = null
+
+        /** Holds the VO2max requests that go to Garmin (a cache read answers at once). */
+        var vo2Gate: CompletableDeferred<Unit>? = null
+
         override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            if (currentCoroutineContext()[CacheOnlyRequest] == null) vo2Gate?.await()
+            vo2Error?.let { throw it }
             fake.maxMetrics(range, refresh)
             val date = vo2Date?.takeIf { it in range.start..range.endInclusive }
                 ?: return emptyList()
@@ -231,9 +239,9 @@ class TodayViewModelPerCardTest {
         advanceUntilIdle()
         assertEquals(Section.Hidden, vm.shown().weight)
         // Only the missing part went to Garmin; the cached ones were not asked for again.
-        // (The Fitness card's requests aside: prefetch does not make them.)
-        val asked = repo.network.drop(prefetched)
-            .filterNot { it.startsWith("maxmet/") || it.startsWith("fitnessage/") }
+        // (The Fitness card's requests and the Weight card's search aside: prefetch does not
+        // make them.)
+        val asked = repo.network.drop(prefetched).filterNot { notADayPart(it) }
         assertEquals(listOf("weight/${DateRange.day(day)}"), asked)
     }
 
@@ -289,9 +297,9 @@ class TodayViewModelPerCardTest {
         val before = repo.network.size
         viewModel(repo, initial = other)
         advanceUntilIdle()
-        // Only the Fitness card's requests, which prefetch does not make.
-        val asked = repo.network.drop(before)
-            .filterNot { it.startsWith("maxmet/") || it.startsWith("fitnessage/") }
+        // Only the Fitness card's requests and the Weight card's search, which prefetch does not
+        // make.
+        val asked = repo.network.drop(before).filterNot { notADayPart(it) }
         assertTrue("day parts asked again: $asked", asked.isEmpty())
     }
 
@@ -315,10 +323,102 @@ class TodayViewModelPerCardTest {
         // Today has no activity: the lookup runs (held here), and the Fitness card is shown
         // meanwhile.
         assertNull(vm.state.value.anyActivityEver)
-        assertNotNull(vm.state.value.fitness)
+        assertTrue(vm.state.value.fitness is Section.Shown)
         repo.latestGate?.complete(Unit)
         advanceUntilIdle()
         assertEquals(false, vm.state.value.anyActivityEver)
+    }
+
+    /** The Fitness card shows every day, also with an estimate from days before (#107). */
+    @Test
+    fun theFitnessCardShowsOnADayWithoutANewEstimate() = runTest(dispatcher) {
+        val repo = ScriptedRepository().apply { vo2Date = day.minusDays(12) }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val card = (vm.state.value.fitness as Section.Shown).value
+        assertEquals(day.minusDays(12), card.vo2!!.estimate.date)
+    }
+
+    @Test
+    fun theFitnessCardComesFromTheCacheBeforeAnyRequest() = runTest(dispatcher) {
+        val repo = ScriptedRepository().apply { vo2Date = day.minusDays(2) }
+        viewModel(repo)
+        advanceUntilIdle()
+        val asked = repo.fake.network.size
+        val again = viewModel(repo)
+        // Before the swipe debounce: read from the cache, nothing asked from Garmin.
+        runCurrent()
+        assertTrue(again.state.value.fitness is Section.Shown)
+        assertEquals(asked, repo.fake.network.size)
+    }
+
+    @Test
+    fun aRateLimitNeverBlanksTheFitnessCard() = runTest(dispatcher) {
+        val repo = ScriptedRepository().apply { vo2Date = today }
+        val vm = viewModel(repo, initial = today)
+        advanceUntilIdle()
+        val shown = vm.state.value.fitness
+        assertTrue(shown is Section.Shown)
+
+        repo.vo2Error = GarminException.RateLimited(60)
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(shown, vm.state.value.fitness)
+    }
+
+    @Test
+    fun aFailedFitnessCardWithNothingCachedOffersRetry() = runTest(dispatcher) {
+        val error = GarminException.Http(500, "/maxmet")
+        val repo = ScriptedRepository().apply { vo2Error = error }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertEquals(Section.Failed(error), vm.state.value.fitness)
+        // Only its own card: the day's cards are there.
+        assertEquals(1_000, vm.shown().hero.steps)
+    }
+
+    @Test
+    fun aFailedFitnessCardIsRetriedByTheNextAutomaticRefresh() = runTest(dispatcher) {
+        // A settled day: nothing else is stale or failed, only the Fitness card.
+        val repo = ScriptedRepository().apply {
+            vo2Date = day.minusDays(5)
+            vo2Error = GarminException.Http(500, "/maxmet")
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.fitness is Section.Failed)
+
+        repo.vo2Error = null
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        val card = (vm.state.value.fitness as Section.Shown).value
+        assertEquals(day.minusDays(5), card.vo2!!.estimate.date)
+        // Nothing failed any more: no further refresh.
+        val asked = repo.fake.network.size
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(asked, repo.fake.network.size)
+    }
+
+    @Test
+    fun aFitnessCardThatNeverLoadsHoldsOnlyItsOwnCard() = runTest(dispatcher) {
+        val repo = ScriptedRepository().apply {
+            vo2Date = day.minusDays(5)
+            vo2Gate = CompletableDeferred()
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        // The day is rendered and its refresh indicator is off; only the Fitness card waits.
+        val content = vm.state.value.content
+        assertFalse(content.isLoading)
+        assertFalse(content.isRefreshing)
+        assertEquals(1_000, vm.shown().hero.steps)
+        assertEquals(40, vm.shown().vitals.hrv?.lastNight)
+        assertEquals(Section.Loading, vm.state.value.fitness)
+
+        repo.vo2Gate?.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.fitness is Section.Shown)
     }
 
     @Test
@@ -361,6 +461,10 @@ class TodayViewModelPerCardTest {
     }
 
     private companion object {
+        /** The Fitness card's requests and the Weight card's search: not parts of the day. */
+        fun notADayPart(key: String): Boolean =
+            listOf("maxmet/", "fitnessage/", "weight/block/").any { key.startsWith(it) }
+
         /** Page size of the fake's `activitiesIn`. */
         const val ACTIVITY_PAGE = 100
 

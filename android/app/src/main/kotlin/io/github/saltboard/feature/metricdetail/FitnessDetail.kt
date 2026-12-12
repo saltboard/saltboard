@@ -10,24 +10,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,9 +50,8 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
-import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -183,7 +173,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
             }
         }
         // Outside the merged hero node: its own TalkBack button.
-        if (vo2?.stale == true) Vo2StaleInfo()
+        if (vo2?.stale == true) Vo2StaleInfoButton()
     }
 }
 
@@ -248,39 +238,6 @@ private fun ageLine(state: MetricDetailUiState, date: LocalDate): HeroLine {
         else -> stringResource(R.string.fitness_age_line_estimate)
     }
     return HeroLine(text, text)
-}
-
-/** ⓘ beside "No new estimate since": a sheet says which activities update VO2max. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun Vo2StaleInfo() {
-    var open by rememberSaveable { mutableStateOf(false) }
-    val title = stringResource(R.string.fitness_vo2_stale_why)
-    IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
-        Icon(Icons.Outlined.Info, contentDescription = title)
-    }
-    if (!open) return
-    ModalBottomSheet(
-        onDismissRequest = { open = false },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
-    ) {
-        Column(
-            Modifier.padding(horizontal = SaltboardSpacing.l).padding(bottom = SaltboardSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.fitness_vo2_info),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-    }
 }
 
 /**
