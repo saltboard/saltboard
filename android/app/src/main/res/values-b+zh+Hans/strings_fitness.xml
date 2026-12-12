@@ -12,6 +12,7 @@
     <string name="fitness_unit_years">岁</string>
     <string name="fitness_unit_vo2max_spoken">毫升每千克每分钟</string>
     <string name="fitness_updated">更新于 %1$s · %2$s</string>
+    <string name="fitness_age_updated">更新于 %1$s</string>
     <string name="fitness_sport_run">跑步</string>
     <string name="fitness_sport_ride">骑行</string>
     <string name="fitness_actual_age">实际年龄 %1$d</string>

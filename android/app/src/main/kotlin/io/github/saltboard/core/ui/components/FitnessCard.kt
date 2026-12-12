@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.vibe.MetricIcon
+import java.time.LocalDate
 import kotlin.math.abs
 
 /**
@@ -168,10 +169,18 @@ private fun FitnessAgeTileContent(
         tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
         tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
     )
+    // A value of an earlier day: its day, short on screen and with the month spelled out for
+    // TalkBack, so it never reads as the shown day's.
+    val dateLine = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH) }
+    val spokenDate = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
     FitnessTile(
         label = stringResource(R.string.fitness_age),
         glyph = MetricGlyph.FitnessAge,
-        description = stringResource(R.string.fitness_age_a11y, tile.age, lines.joinToString(". ")),
+        description = stringResource(
+            R.string.fitness_age_a11y,
+            tile.age,
+            (lines + listOfNotNull(spokenDate)).joinToString(". "),
+        ),
         onClick = onClick,
         modifier = modifier,
     ) {
@@ -183,12 +192,22 @@ private fun FitnessAgeTileContent(
                 style,
                 unitStyle = MaterialTheme.typography.labelLarge,
             ),
-            style = style,
+            style = if (dateLine != null) {
+                style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                style
+            },
         )
         // No colour: the comparison with the actual age is a fact, not a grade (ux-fitness-metrics.md 2.1).
         lines.forEachIndexed { i, line -> TileLine(line, small = i > 0) }
+        dateLine?.let { TileLine(it, small = true) }
     }
 }
+
+/** "Updated 26 Nov": the day an earlier fitness age is from, written by [skeleton]. */
+@Composable
+private fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
+    stringResource(R.string.fitness_age_updated, Format.date(day, skeleton))
 
 @Composable
 private fun FitnessTile(

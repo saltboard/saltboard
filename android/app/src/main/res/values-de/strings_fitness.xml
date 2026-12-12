@@ -11,6 +11,7 @@
     <string name="fitness_unit_years">Jahre</string>
     <string name="fitness_unit_vo2max_spoken">Milliliter pro Kilogramm pro Minute</string>
     <string name="fitness_updated">Aktualisiert %1$s · %2$s</string>
+    <string name="fitness_age_updated">Aktualisiert %1$s</string>
     <string name="fitness_sport_run">Laufen</string>
     <string name="fitness_sport_ride">Rad</string>
     <string name="fitness_actual_age">Tatsächlich %1$d</string>

@@ -261,4 +261,14 @@ class FitnessMathTest {
         // A day before the estimate has none of it.
         assertNull(FitnessMath.card(estimates, null, LocalDate.parse("2026-11-25")))
     }
+
+    /** A fitness age of an earlier day is dated on its tile; the day's own is not (#107). */
+    @Test
+    fun anEarlierFitnessAgeCarriesItsDay() {
+        val age = FitnessAge(fitnessAge = 35.4)
+        val earlier = today.minusDays(2)
+        val dated = FitnessMath.card(emptyList(), age, today, ageDate = earlier)!!
+        assertEquals(earlier, dated.fitnessAge!!.from)
+        assertNull(FitnessMath.card(emptyList(), age, today)!!.fitnessAge!!.from)
+    }
 }

@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
@@ -15,8 +16,9 @@ import kotlinx.coroutines.coroutineScope
 
 /*
  * Today's Fitness card (docs/ux-fitness-metrics.md §2.1, docs/ux-home.md §5.6): shown every day
- * with the latest VO2max estimate on or before the shown day and that day's fitness age. It loads
- * beside the day's parts, on its own (android/docs/architecture.md §3 "Per-card loading").
+ * with the latest VO2max estimate on or before the shown day and the latest fitness age on or
+ * before it (the day's own, else one of the [FitnessMath.AGE_LOOK_BACK_DAYS] days before). It
+ * loads beside the day's parts, on its own (android/docs/architecture.md §3 "Per-card loading").
  * Unit-tested in TodayFitnessTest.
  */
 
@@ -33,13 +35,13 @@ class TodayFitness(private val repository: GarminRepository) {
         repository.cachedOnly { load(date, refresh = false) }?.let { resolve(it, shown = null) }
 
     /**
-     * Loads the card of [date]: the day's fitness age and, in parallel, the VO2max estimates of
-     * the [FitnessMath.CHANGE_DAYS] days up to it (its change line); only when those hold none,
-     * the year before them for the last older estimate. Settled days come from the cache, so a
-     * past day costs requests once; a failure is captured, never thrown.
+     * Loads the card of [date]: the latest fitness age ([latestAge]) and, in parallel, the VO2max
+     * estimates of the [FitnessMath.CHANGE_DAYS] days up to it (its change line); only when those
+     * hold none, the year before them for the last older estimate. Settled days come from the
+     * cache, so a past day costs requests once; a failure is captured, never thrown.
      */
     suspend fun load(date: LocalDate, refresh: Boolean): FitnessLoad = coroutineScope {
-        val age = async { loadPart { repository.fitnessAge(date, refresh) } }
+        val age = async { latestAge(date, refresh) }
         val recentRange = DateRange(date.minusDays(FitnessMath.CHANGE_DAYS.toLong()), date)
         val recent = loadPart { repository.maxMetrics(recentRange, refresh) }
         val recentDays = recent.valueOrNull.orEmpty()
@@ -52,13 +54,33 @@ class TodayFitness(private val repository: GarminRepository) {
         } else {
             null
         }
-        val ageDay = age.await()
+        val (ageDay, ageDate) = age.await()
         val estimates = FitnessMath.vo2Estimates(older?.valueOrNull.orEmpty() + recentDays)
         FitnessLoad(
-            card = FitnessMath.card(estimates, ageDay.valueOrNull, date),
+            card = FitnessMath.card(estimates, ageDay.valueOrNull, date, ageDate),
             failure = listOfNotNull(recent, older, ageDay).filterIsInstance<Part.Failed>()
                 .firstOrNull(),
         )
+    }
+
+    /**
+     * Garmin's fitness age of [date] and the day it is from: the day's own, else the latest of
+     * the [FitnessMath.AGE_LOOK_BACK_DAYS] days before it, read newest first through the cache
+     * (a day already read costs nothing) and stopping at the first value or failure. Only the
+     * day itself is refreshed; the days before are read by the normal cache rules.
+     */
+    private suspend fun latestAge(
+        date: LocalDate,
+        refresh: Boolean,
+    ): Pair<Part<FitnessAge?>, LocalDate> {
+        var day = date
+        var part = loadPart { repository.fitnessAge(date, refresh) }
+        for (back in 1..FitnessMath.AGE_LOOK_BACK_DAYS) {
+            if (part !is Part.Loaded || FitnessMath.fitnessAgeTile(part.value) != null) break
+            day = date.minusDays(back.toLong())
+            part = loadPart { repository.fitnessAge(day, refresh = false) }
+        }
+        return part to day
     }
 
     companion object {

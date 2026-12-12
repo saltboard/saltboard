@@ -12,6 +12,7 @@
     <string name="fitness_unit_years">tahun</string>
     <string name="fitness_unit_vo2max_spoken">mililiter per kilogram per menit</string>
     <string name="fitness_updated">Diperbarui %1$s · %2$s</string>
+    <string name="fitness_age_updated">Diperbarui %1$s</string>
     <string name="fitness_sport_run">lari</string>
     <string name="fitness_sport_ride">bersepeda</string>
     <string name="fitness_actual_age">Usia sebenarnya %1$d</string>

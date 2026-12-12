@@ -11,6 +11,7 @@
     <string name="fitness_unit_years">лет</string>
     <string name="fitness_unit_vo2max_spoken">миллилитров на килограмм в минуту</string>
     <string name="fitness_updated">Обновлено %1$s · %2$s</string>
+    <string name="fitness_age_updated">Обновлено %1$s</string>
     <string name="fitness_sport_run">бег</string>
     <string name="fitness_sport_ride">велосипед</string>
     <string name="fitness_actual_age">Возраст %1$d</string>

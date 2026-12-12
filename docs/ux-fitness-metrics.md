@@ -22,7 +22,8 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   it has + "Some weeks couldn't load · Retry"). This follows the prefetch/budget rules in `AGENTS.md`.
 - Today and Week/Month need only the **latest** values: VO2max from the days the Week/Month screens already fetch, and
   on Today from the 90 days up to the shown day (the year before only when those hold no estimate, §2.1); fitness age
-  from the day's call (`fitnessage/day`, already in the repository).
+  from the day's call (`fitnessage/day`, already in the repository), and on Today, when Garmin has none for the day,
+  from the days before it (at most 7, §2.1).
 
 ## 2. Cards
 
@@ -41,11 +42,14 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 - Title "Fitness" + `Garmin estimates` (`labelMedium`). It replaces the existing VO2max card on Week/Month (same
   position) and is item 4 below the fold on Today (`ux-home.md` §5.6).
 - **Today shows it every day** with the latest values as of the shown day: the latest VO2max estimate on or
-  before it (its own date on the last line, so it never reads as that day's estimate) and Garmin's fitness age of
-  that day. On a past day "latest" means the latest as of that day. Requests (`TodayFitness`): the day's fitness
+  before it (its own date on the last line, so it never reads as that day's estimate) and the latest fitness age on
+  or before it. On a past day "latest" means the latest as of that day. Requests (`TodayFitness`): the day's fitness
   age and the VO2max estimates of the 90 days up to the day, and only when those hold none the year before them;
-  settled days come from the cache. The card shows its cached value at once; a failure keeps it, and with nothing
-  cached the card shows Retry. Week/Month always keep the card.
+  when Garmin has no fitness age for the day, the days before it one at a time, newest first, stopping at the first
+  value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers one day per request; a day
+  without a value is cached like one with it, so each day costs a request once). Every request reads the cache
+  first, so days already seen cost nothing, and settled days never again. The card shows its cached value at once;
+  a failure keeps it, and with nothing cached the card shows Retry. Week/Month always keep the card.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:
@@ -59,7 +63,10 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   nagging, no colour.
 - **Fitness age tile:** `fitnessAge` rounded to an integer + `years`. The line `Actual age 35` (`chronologicalAge`) is plain.
   `Achievable 31` (`achievableFitnessAge`, rounded) is plain too. No colour on the tile: the comparison with actual age is a
-  fact, not a grade.
+  fact, not a grade. A value of an earlier day (Today, when Garmin has none for the shown day) has its number in
+  `onSurfaceVariant` and a last line `Updated 30 Nov` (`fitness_age_updated`, the day the value is from), like the
+  VO2max tile's date line, so it never reads as the shown day's; the line wraps at large font sizes. The shown day's
+  own value has no date line. With no value in the look-back the tile is left out.
 - A missing tile is dropped (the other takes the full width), and the card hides when both are missing.
 - Each tile is its own clickable (≥ 48 dp) and opens its detail at **90D** (Today) or at the period's range (Week 30D,
   Month 90D; 7D is not offered for these metrics).
@@ -192,6 +199,7 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 - Card tiles: "VO2max, 42 millilitres per kilogram per minute. ‹change line›. Updated 26 November · run.
   Double-tap to view trend."; stale: "VO2max, 42 millilitres per kilogram per minute. No new estimate since
   26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
+  (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
 - VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, Changed from 41 to 42 on
   12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate

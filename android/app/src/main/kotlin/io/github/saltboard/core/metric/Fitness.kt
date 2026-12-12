@@ -65,7 +65,17 @@ data class Vo2Tile(
 )
 
 /** The fitness-age tile of the Fitness card. Ages are rounded half up (ux-fitness-metrics.md section 5). */
-data class FitnessAgeTile(val age: Int, val actualAge: Int?, val achievable: Int?)
+data class FitnessAgeTile(
+    val age: Int,
+    val actualAge: Int?,
+    val achievable: Int?,
+    /**
+     * The earlier day the value is from, when Garmin has none for the shown day (Today,
+     * [FitnessMath.AGE_LOOK_BACK_DAYS]): the tile is muted and dated, so it never reads as that
+     * day's. Null for the shown day's own value.
+     */
+    val from: LocalDate? = null,
+)
 
 /** The shared "Fitness" card; at least one tile is present (the card hides otherwise). */
 data class FitnessCardModel(val vo2: Vo2Tile?, val fitnessAge: FitnessAgeTile?) {
@@ -112,6 +122,14 @@ object FitnessMath {
      * so the answer does not depend on how much older history happens to be loaded.
      */
     const val LAST_CHANGE_DAYS = 365
+
+    /**
+     * Days before the shown day that Today looks back for a fitness age when Garmin has none for
+     * the day (`fitnessage` answers one day per request): newest first, stopping at the first
+     * value, so it costs at most this many requests, each once (a settled day is cached for good,
+     * a day without a value too).
+     */
+    const val AGE_LOOK_BACK_DAYS = 7
 
     /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
     fun vo2Estimates(days: List<MaxMetDay>, sport: Vo2Sport = Vo2Sport.Running): List<Vo2Estimate> =
@@ -188,19 +206,33 @@ object FitnessMath {
         )
     }
 
-    /** The fitness-age tile, or null without a positive fitness age. */
-    fun fitnessAgeTile(age: FitnessAge?): FitnessAgeTile? {
+    /**
+     * The fitness-age tile, or null without a positive fitness age. [from] is the earlier day
+     * the value is from ([FitnessAgeTile.from]).
+     */
+    fun fitnessAgeTile(age: FitnessAge?, from: LocalDate? = null): FitnessAgeTile? {
         val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: return null
         return FitnessAgeTile(
             age = roundHalfUp(value),
             actualAge = age.chronologicalAge?.takeIf { it > 0 },
             achievable = age.achievableFitnessAge?.takeIf { it > 0.0 }?.let(::roundHalfUp),
+            from = from,
         )
     }
 
-    /** The Fitness card for [date]; null when both tiles are missing (the card hides). */
-    fun card(estimates: List<Vo2Estimate>, age: FitnessAge?, date: LocalDate): FitnessCardModel? =
-        FitnessCardModel(vo2Tile(estimates, date), fitnessAgeTile(age)).takeUnless { it.isEmpty }
+    /**
+     * The Fitness card for [date]; null when both tiles are missing (the card hides). [age] is
+     * Garmin's fitness age of [ageDate]: the day itself, or an earlier day when it has none.
+     */
+    fun card(
+        estimates: List<Vo2Estimate>,
+        age: FitnessAge?,
+        date: LocalDate,
+        ageDate: LocalDate = date,
+    ): FitnessCardModel? = FitnessCardModel(
+        vo2Tile(estimates, date),
+        fitnessAgeTile(age, from = ageDate.takeIf { it.isBefore(date) }),
+    ).takeUnless { it.isEmpty }
 
     /**
      * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every Sunday back to

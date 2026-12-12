@@ -22,18 +22,23 @@ import org.junit.Test
 
 /**
  * Today's Fitness card every day (#107, docs/ux-fitness-metrics.md §2.1): the latest VO2max
- * estimate on or before the day and its fitness age, from the cache first, and a failure never
- * blanks a card already shown. Synthetic values, fake repository.
+ * estimate on or before the day and its fitness age (an earlier day's, dated, when Garmin has none
+ * for the day), from the cache first, and a failure never blanks a card already shown. Synthetic
+ * values, fake repository.
  */
 class TodayFitnessTest {
     private val day = LocalDate.parse("2026-12-03")
 
-    /** The fake with VO2max estimates on [vo2Dates] and a fitness age on every day. */
+    /**
+     * The fake with VO2max estimates on [vo2Dates] and a fitness age on every day, or only on
+     * [ageDates] when set.
+     */
     private class Repo(val fake: FakeGarminRepository = FakeGarminRepository()) :
         GarminRepository by fake {
         var vo2Dates: List<LocalDate> = emptyList()
         var vo2Error: GarminException? = null
         var ageError: GarminException? = null
+        var ageDates: Set<LocalDate>? = null
 
         override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
             vo2Error?.let { throw it }
@@ -46,6 +51,7 @@ class TodayFitnessTest {
         override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? {
             ageError?.let { throw it }
             fake.fitnessAge(date, refresh)
+            if (ageDates?.contains(date) == false) return null
             return FitnessAge(fitnessAge = 35.4, chronologicalAge = 40)
         }
     }
@@ -118,5 +124,42 @@ class TodayFitnessTest {
         repo.ageError = null
         repo.vo2Error = GarminException.Http(500, "/maxmet")
         assertTrue(TodayFitness.resolve(TodayFitness(repo).load(day, true), null) is Section.Failed)
+    }
+
+    private fun Repo.ageRequests() = fake.network.filter { it.startsWith("fitnessage/") }
+
+    @Test
+    fun withoutTheDaysFitnessAgeTheLatestEarlierOneShowsWithItsDay() = runTest {
+        val repo = Repo().apply { ageDates = setOf(day.minusDays(2), day.minusDays(5)) }
+        val card = TodayFitness.resolve(TodayFitness(repo).load(day, false), null).card
+        assertEquals(35, card.fitnessAge!!.age)
+        assertEquals(day.minusDays(2), card.fitnessAge!!.from)
+        // Newest first, stopping at the first value: nothing older is asked for.
+        assertEquals((0L..2L).map { "fitnessage/${day.minusDays(it)}" }, repo.ageRequests())
+    }
+
+    @Test
+    fun theDaysOwnFitnessAgeHasNoDate() = runTest {
+        val card = TodayFitness.resolve(TodayFitness(Repo()).load(day, false), null).card
+        assertNull(card.fitnessAge!!.from)
+    }
+
+    @Test
+    fun theLookBackReadsCachedDaysAndIsBounded() = runTest {
+        val repo = Repo().apply { ageDates = emptySet() }
+        // The day before is cached already (seen on Today before): it costs no request.
+        repo.fitnessAge(day.minusDays(1), refresh = false)
+        repo.fake.network.clear()
+        val loaded = TodayFitness(repo).load(day, refresh = false)
+        // No fitness age in the look-back: the tile is left out, nothing older is asked for.
+        assertNull(loaded.card)
+        val asked = listOf(day) + (2..FitnessMath.AGE_LOOK_BACK_DAYS).map {
+            day.minusDays(it.toLong())
+        }
+        assertEquals(asked.map { "fitnessage/$it" }, repo.ageRequests())
+        // A second load asks nothing: every day of the look-back is cached.
+        repo.fake.network.clear()
+        TodayFitness(repo).load(day, refresh = false)
+        assertTrue(repo.ageRequests().isEmpty())
     }
 }
