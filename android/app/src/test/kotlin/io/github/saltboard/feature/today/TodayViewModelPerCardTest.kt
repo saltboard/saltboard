@@ -114,7 +114,11 @@ class TodayViewModelPerCardTest {
         /** Thrown by the VO2max requests (the Fitness card) while set. */
         var vo2Error: GarminException? = null
 
+        /** Holds the VO2max requests that go to Garmin (a cache read answers at once). */
+        var vo2Gate: CompletableDeferred<Unit>? = null
+
         override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            if (currentCoroutineContext()[CacheOnlyRequest] == null) vo2Gate?.await()
             vo2Error?.let { throw it }
             fake.maxMetrics(range, refresh)
             val date = vo2Date?.takeIf { it in range.start..range.endInclusive }
@@ -371,6 +375,50 @@ class TodayViewModelPerCardTest {
         assertEquals(Section.Failed(error), vm.state.value.fitness)
         // Only its own card: the day's cards are there.
         assertEquals(1_000, vm.shown().hero.steps)
+    }
+
+    @Test
+    fun aFailedFitnessCardIsRetriedByTheNextAutomaticRefresh() = runTest(dispatcher) {
+        // A settled day: nothing else is stale or failed, only the Fitness card.
+        val repo = ScriptedRepository().apply {
+            vo2Date = day.minusDays(5)
+            vo2Error = GarminException.Http(500, "/maxmet")
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.fitness is Section.Failed)
+
+        repo.vo2Error = null
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        val card = (vm.state.value.fitness as Section.Shown).value
+        assertEquals(day.minusDays(5), card.vo2!!.estimate.date)
+        // Nothing failed any more: no further refresh.
+        val asked = repo.fake.network.size
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(asked, repo.fake.network.size)
+    }
+
+    @Test
+    fun aFitnessCardThatNeverLoadsHoldsOnlyItsOwnCard() = runTest(dispatcher) {
+        val repo = ScriptedRepository().apply {
+            vo2Date = day.minusDays(5)
+            vo2Gate = CompletableDeferred()
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        // The day is rendered and its refresh indicator is off; only the Fitness card waits.
+        val content = vm.state.value.content
+        assertFalse(content.isLoading)
+        assertFalse(content.isRefreshing)
+        assertEquals(1_000, vm.shown().hero.steps)
+        assertEquals(40, vm.shown().vitals.hrv?.lastNight)
+        assertEquals(Section.Loading, vm.state.value.fitness)
+
+        repo.vo2Gate?.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.fitness is Section.Shown)
     }
 
     @Test

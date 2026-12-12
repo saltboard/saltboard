@@ -49,7 +49,8 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers one day per request; a day
   without a value is cached like one with it, so each day costs a request once). Every request reads the cache
   first, so days already seen cost nothing, and settled days never again. The card shows its cached value at once;
-  a failure keeps it, and with nothing cached the card shows Retry. Week/Month always keep the card.
+  a failure keeps it, and with nothing cached the card shows Retry and the next automatic refresh loads it again.
+  Week/Month always keep the card.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:

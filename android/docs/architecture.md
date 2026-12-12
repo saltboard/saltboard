@@ -410,7 +410,7 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   loads beside the parts, on its own: from the cache at once (`cachedOnly`), then after the swipe debounce through
   the normal cache rules (the day's fitness age, else the latest of the 7 days before it, and the VO2max estimates of
   the 90 days up to it, the year before only when those hold none); a failure keeps the card already shown, else the
-  card shows Retry.
+  card shows Retry and the next automatic refresh loads it again.
 - **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
   choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`

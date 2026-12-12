@@ -264,13 +264,14 @@ class TodayViewModel(
 
     /**
      * Whether the shown [date] should be fetched again: its live data is stale, or a card failed
-     * with nothing cached (it is retried quietly; offline or in a 429 cool-down the request fails
-     * at once).
+     * with nothing cached (a day part, the Weight card's search or the Fitness card; it is
+     * retried quietly; offline or in a 429 cool-down the request fails at once).
      */
     private fun needsRefresh(date: LocalDate, updatedAtMillis: Long?): Boolean =
         repository.isStale(updatedAtMillis, date) ||
             parts[date]?.errors?.isNotEmpty() == true ||
-            (weightShown && parts[date]?.weighInSearch is Part.Failed)
+            (weightShown && parts[date]?.weighInSearch is Part.Failed) ||
+            fitnessByDate[date] is Section.Failed
 
     fun showDate(date: LocalDate) {
         val today = clock()
@@ -627,7 +628,9 @@ class TodayViewModel(
     /**
      * The below-the-fold Fitness card of [date], on its own beside the day's parts: from the cache
      * at once when it is cached, then (after the swipe debounce) loaded, which goes to Garmin only
-     * for stale or missing data. A failure keeps a card already shown ([TodayFitness.resolve]).
+     * for stale or missing data. A failure keeps a card already shown ([TodayFitness.resolve]);
+     * with nothing shown the card offers Retry and the next automatic refresh loads it again
+     * ([needsRefresh]).
      */
     private fun loadFitness(date: LocalDate, refresh: Boolean, debounce: Boolean) {
         fitnessJob?.cancel()
