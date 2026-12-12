@@ -602,7 +602,7 @@ class TodayViewModel(
             if (debounce) delay(settleMillis)
             val loaded = fitness.load(date, refresh)
             // A lost login: SessionManager signs out and Login replaces the screen.
-            if (loaded.error?.requiresLogin == true) return@launch
+            if (loaded.failure?.error?.requiresLogin == true) return@launch
             showFitness(date, TodayFitness.resolve(loaded, fitnessByDate[date]))
         }
     }

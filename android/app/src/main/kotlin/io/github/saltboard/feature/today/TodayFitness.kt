@@ -6,7 +6,6 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
@@ -21,8 +20,8 @@ import kotlinx.coroutines.coroutineScope
  * Unit-tested in TodayFitnessTest.
  */
 
-/** One load of the Fitness card: the card (null = nothing to show) and its first failure. */
-data class FitnessLoad(val card: FitnessCardModel?, val error: GarminException?)
+/** One load of the Fitness card: the card (null = nothing to show) and its first failed request. */
+data class FitnessLoad(val card: FitnessCardModel?, val failure: Part.Failed?)
 
 /** Loads Today's Fitness card through [repository]. */
 class TodayFitness(private val repository: GarminRepository) {
@@ -57,7 +56,8 @@ class TodayFitness(private val repository: GarminRepository) {
         val estimates = FitnessMath.vo2Estimates(older?.valueOrNull.orEmpty() + recentDays)
         FitnessLoad(
             card = FitnessMath.card(estimates, ageDay.valueOrNull, date),
-            error = listOfNotNull(recent, older, ageDay).firstNotNullOfOrNull { it.errorOrNull },
+            failure = listOfNotNull(recent, older, ageDay).filterIsInstance<Part.Failed>()
+                .firstOrNull(),
         )
     }
 
@@ -75,9 +75,9 @@ class TodayFitness(private val repository: GarminRepository) {
             load: FitnessLoad,
             shown: Section<FitnessCardModel>?,
         ): Section<FitnessCardModel> = when {
-            load.error == null -> load.card?.let { Section.Shown(it) } ?: Section.Hidden
+            load.failure == null -> load.card?.let { Section.Shown(it) } ?: Section.Hidden
             shown is Section.Shown -> shown
-            else -> Section.Failed(load.error)
+            else -> Section.Failed(load.failure.error)
         }
     }
 }

@@ -30,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Today's Weight card on Robolectric (#107, docs/ux-home.md §5.6): an earlier weigh-in carries
@@ -38,6 +39,7 @@ import org.robolectric.annotation.Config
  * Synthetic values only.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp", application = android.app.Application::class)
 class TodayWeightCardRenderTest {
     @get:Rule
@@ -103,6 +105,10 @@ class TodayWeightCardRenderTest {
             .fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        assertFalse(layouts.first().hasVisualOverflow)
+        val layout = layouts.first()
+        // The whole line is laid out (no line cut off) inside the 360 dp card.
+        assertFalse(layout.multiParagraph.didExceedMaxLines)
+        assertFalse(layout.isLineEllipsized(layout.lineCount - 1))
+        assertTrue(node.boundsInRoot.right <= with(compose.density) { 360.dp.toPx() } + 1f)
     }
 }

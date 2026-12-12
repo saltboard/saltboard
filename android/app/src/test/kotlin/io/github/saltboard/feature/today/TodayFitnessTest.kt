@@ -57,7 +57,7 @@ class TodayFitnessTest {
     fun anOrdinaryDayShowsTheLatestEstimateAndTheDaysFitnessAge() = runTest {
         val repo = Repo().apply { vo2Dates = listOf(day.minusDays(10)) }
         val loaded = TodayFitness(repo).load(day, refresh = false)
-        assertNull(loaded.error)
+        assertNull(loaded.failure)
         val card = TodayFitness.resolve(loaded, shown = null).card
         assertEquals(day.minusDays(10), card.vo2!!.estimate.date)
         assertFalse(card.vo2!!.stale)
@@ -108,7 +108,7 @@ class TodayFitnessTest {
         val rateLimited = GarminException.RateLimited(60)
         repo.ageError = rateLimited
         val failed = TodayFitness(repo).load(day, refresh = true)
-        assertEquals(rateLimited, failed.error)
+        assertEquals(rateLimited, failed.failure?.error)
         // A 429 never blanks the card on screen.
         assertEquals(shown, TodayFitness.resolve(failed, shown))
         // Nothing on screen: the card fails with Retry instead of dropping a tile silently.
