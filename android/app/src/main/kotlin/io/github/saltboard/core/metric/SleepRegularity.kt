@@ -26,10 +26,10 @@ data class UsualSleepTimes(val start: LocalTime, val end: LocalTime, val variati
  * Used by the Week/Month Sleep card; unit-tested in SleepRegularityTest.
  */
 object SleepRegularity {
-    /** Nights a week (or 7-day window) needs before its usual times are shown. */
+    /** Nights a week needs before its usual times are shown. */
     const val WEEK_MIN_NIGHTS = 5
 
-    /** Nights a month (or 30-day window) needs before its usual times are shown. */
+    /** Nights a month needs before its usual times are shown. */
     const val MONTH_MIN_NIGHTS = 15
 
     /** Nights a period of [periodDays] days needs: a week's rule up to 7 days, else a month's. */

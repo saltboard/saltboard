@@ -204,7 +204,7 @@ object FitnessMath {
      * Whether Today shows its Fitness card on [date] (ux-fitness-metrics.md §2.1): only on a day
      * with a new VO2max estimate, or when Garmin's fitness age moved against the day before
      * ([previousDayAge]): its rounded value differs or it moved by half a year or more. Other days
-     * leave the slow numbers to the VO2max detail; Week/Month keep their card.
+     * leave the slow numbers to the VO2max and fitness-age details; Week/Month keep their card.
      */
     fun showOnToday(
         estimates: List<Vo2Estimate>,

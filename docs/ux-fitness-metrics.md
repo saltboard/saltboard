@@ -42,8 +42,8 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 - **Today shows it only on a day with news**: a day with a new VO2max
   estimate (`calendarDate` = the day), or a day whose fitness age moved against the day before (the rounded value
   differs, or it moved by 0.5 years or more: 35.4 → 34.6 shows, 35.4 → 35.2 does not). Other days leave the slow
-  numbers to the VO2max and fitness-age details. Week/Month always keep the card. `FitnessMath.showOnToday`; one extra fitness-age call
-  for the day before, cached forever.
+  numbers to the VO2max and fitness-age details. Week/Month always keep the card. `FitnessMath.showOnToday`; one
+  extra fitness-age call for the day before, cached forever.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:

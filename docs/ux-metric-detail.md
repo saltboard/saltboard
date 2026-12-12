@@ -37,8 +37,8 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 
   No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges (90D, 1Y), where a
   usual range reads over weeks and months; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a
-  30-day VO2max mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the period
-  ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
+  30-day VO2max mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the
+  period ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
   skeleton keep the band legend's place whenever the baseline is valid or still loading (`restingHrBandFits`), so
   the card does not grow when the baseline arrives.
 

@@ -25,8 +25,8 @@ import org.junit.Test
  * A day Garmin has no fitness age for answers 404 (architecture.md §3 "No data"): it is cached as
  * no data under the usual data-age rules, so a settled day is never asked again, today's answer is
  * asked again once it is stale, and a cache-only peek finds both (a screen draws its fitness age
- * from the cache). Any other error still fails and is not cached. Real repository, executor and OkHttp
- * clients over a fake transport that answers [status] to every request.
+ * from the cache). Any other error still fails and is not cached. Real repository, executor and
+ * OkHttp clients over a fake transport that answers [status] to every request.
  */
 class FitnessAgeCacheTest {
     private val today = LocalDate.parse("2026-12-05")

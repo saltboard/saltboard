@@ -160,11 +160,11 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
-  key today's requests use; the weigh-in search's ends never move, so its blocks are never leftovers); (2) trims `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and
-  `garmin-cache/fit-runs/` (parsed FIT extras) above 16 MiB down to 12 MiB, oldest stored first, and deletes
-  temp files (`*.tmp`) older than an hour; (3) empties `cacheDir/share/`. The policy is pure
-  (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting a settled day only costs one
-  request if it is opened again; the activity index is never evicted.
+  key today's requests use; the weigh-in search's ends never move, so its blocks are never leftovers); (2) trims
+  `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and `garmin-cache/fit-runs/` (parsed FIT extras) above
+  16 MiB down to 12 MiB, oldest stored first, and deletes temp files (`*.tmp`) older than an hour; (3) empties
+  `cacheDir/share/`. The policy is pure (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting
+  a settled day only costs one request if it is opened again; the activity index is never evicted.
 - **Smart auto-refresh.** `AutoRefreshEffect` (`core/ui/Freshness.kt`) calls the ViewModel's `refreshIfStale()`
   whenever the screen is RESUMED (foreground, screen on, tab switch) and every 10 min while Today is visible.
   ViewModels load inside `repository.withDataAge { }`, which reports the fetch time of the oldest live (not yet
