@@ -14,7 +14,8 @@ saltboard/
 │   ├── agents/                     review panel (product, health, legal, design, security, …)
 │   └── skills/                     pr-review, security-audit, licence-audit, release, issue-triage
 ├── .github/
-│   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks, issue labels
+│   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks, issue labels,
+│   │                               previews, QA screenshots
 │   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
 ├── audits/                         dated AI audit reports (audits/README.md)
 ├── privacy/                        allowed network hosts, links and dependencies, denied SDKs (privacy check)
@@ -31,7 +32,7 @@ saltboard/
 │   ├── build-logic/                included build: Gradle task classes and plugins of the app build
 │   ├── app/                        the app module; generated art and tables in app/src/generated/kotlin
 │   └── docs/                       Android-only docs: architecture.md, design.md (M3E), floating-bar.md,
-│                                   code-quality-tooling.md, release-signing.md
+│                                   code-quality-tooling.md, qa-screenshots.md, release-signing.md
 ```
 
 Rules files: `AGENTS.md` (root, shared rules), `android/AGENTS.md` (Android).

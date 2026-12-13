@@ -78,3 +78,5 @@ Paparazzi were considered: Roborazzi is built on exactly this Robolectric path a
 previews do not need (they are for people to look at, not a regression gate); Paparazzi needs its own Gradle plugin
 and layoutlib. The test is excluded from the normal `testDebugUnitTest` run and runs with `-PsharePreviews` in the
 **Share previews** workflow.
+The **QA screenshots** workflow uses the same rendering for whole screens of the app with synthetic data
+(`ScreenshotRenderTest`, run with `-PqaScreenshots`): [qa-screenshots.md](qa-screenshots.md).

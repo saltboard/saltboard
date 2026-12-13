@@ -1,0 +1,145 @@
+# QA screenshots
+
+The **QA screenshots** workflow (`.github/workflows/qa-screenshots.yml`) renders one screen of the app with synthetic
+data, in a chosen state, with chosen app settings and phone settings, and uploads the PNGs as a zip artifact. It saves
+the manual work of checking a screen in many languages, font sizes and settings on a phone, and it never needs the
+owner's own data: everything shown is made up.
+
+It never runs on its own: the owner (or an agent through the REST API) starts it when needed.
+
+## Running it
+
+**Actions tab** → **QA screenshots** → **Run workflow**, choose the branch and the inputs, **Run workflow**.
+
+Through the REST API (the workflow file has to be on `main` for GitHub to accept a dispatch):
+
+```sh
+gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/dispatches \
+  -f ref=main -f 'inputs[screen]=week' -f 'inputs[languages]=en, ar' \
+  -f 'inputs[system]=font_scale=1.0,2.0 screen=360x800 theme=light,dark'
+```
+
+### Inputs
+
+| Input | What | Default |
+|---|---|---|
+| `screen` | The screen: `today`, `week`, `month`, `activities`, `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `login` | `today` |
+| `data_set` | A synthetic data set (below) | `typical-day` |
+| `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
+| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_floating_bar=on, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
+| `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
+| `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
+| `publish` | Also push the PNGs to a new branch `qa-screenshots/<name>` | off |
+| `branch_name` | `<name>` of that branch: letters, digits, `.`, `_`, `-`, at most 64 | `run-<run id>` |
+| `mode` | `render`, or `cleanup` (delete `qa-screenshots/` branches) | `render` |
+| `cleanup_older_than_days` | `cleanup` only: delete the `qa-screenshots/` branches whose commit is older than this many days; `0` deletes them all | `14` |
+
+**App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
+current and future setting works, experimental ones such as `use_floating_bar` included): booleans take `on`/`off`
+(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name.
+An unknown key or a wrong value fails the run with a message that lists every key and its type, and suggests the
+closest key (`floating_bar` → `use_floating_bar`). Without `units`, the units follow the language's region (English
+is shown with a US region, so imperial).
+
+**Phone settings** (`system`):
+
+| Key | Values |
+|---|---|
+| `font_scale` | 0.85 to 2.0 (2.0 = 200 %), a list makes one screenshot each |
+| `screen` | window size `WIDTHxHEIGHT` in dp, e.g. `320x640`, `360x800`, `411x914`, `600x960`, `840x1200` (tablet); a list |
+| `density` | `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` (one); the PNG is the window size times the density |
+| `theme` | `light`, `dark`, or both |
+| `battery_saver` | `on`/`off`: Battery Saver, which the floating bar look reads (no blur) |
+| `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the floating bar look |
+
+Every combination of language × font scale × window × theme is one screenshot; a run makes at most 200.
+
+### Data sets
+
+All values are computed from the date, relative to the day of the run, so the screens always show recent data; the
+same day always gives the same numbers. Nothing comes from a real person: no names, no places, no GPS tracks, and
+activity ids are small made-up numbers.
+
+| Data set | What it shows |
+|---|---|
+| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike), today's once the morning is over |
+| `empty-account` | A signed-in account without any data |
+| `partly-loaded-period` | Typical data, but the sleep and HRV requests never answer: those cards keep loading while the others show |
+| `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
+| `resting-hr-insight` | The resting heart rate is 8 bpm above usual for the last three days |
+| `weigh-in-years-back` | One weigh-in only, about two and a half years back |
+| `run-with-laps` | The newest activity is a run whose FIT file has laps |
+| `wakesurf-session` | The newest activity is a wakesurf session |
+
+The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
+
+### States
+
+| State | What Garmin and the cache answer |
+|---|---|
+| `loaded` | Everything is cached and fresh ("Updated 2 min ago") |
+| `loading` | Nothing is cached and no request answers: the skeletons |
+| `failed` | Nothing is cached and every request fails with HTTP 500 |
+| `offline` | No connection: the cached data from three hours ago, marked offline |
+| `429` | Nothing is cached and Garmin answers HTTP 429 (ten minutes' cool-down) |
+| `cold-start` | The app opened again after a night: the cached data from ten hours ago at once, the refresh behind it in flight |
+
+## Output
+
+- The job summary lists the inputs and the number of PNGs, or the input error.
+- The artifact **`qa-screenshots-<run id>`** (a zip, kept 14 days) at the bottom of the run's page holds the PNGs,
+  named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.png`, e.g.
+  `week_typical-day_loaded_ar_fs200_360x800_dark.png`.
+- With **publish**, a second job pushes the same PNGs (and a README naming the run) to the new branch
+  `qa-screenshots/<name>`, one commit by `qa-screenshots[bot]`; the summary links it. An existing branch is never
+  overwritten: the job fails instead.
+- **Clean up** with `mode: cleanup`: it deletes the `qa-screenshots/` branches older than `cleanup_older_than_days`
+  (`0` = all) and lists what it deleted and kept. It never touches any other branch.
+
+## How it works
+
+`ScreenshotRenderTest` (`app/src/test/kotlin/io/github/saltboard/qa/`) is a JVM test with Robolectric's native
+graphics, like the share previews (`code-quality-tooling.md` section 3); it is excluded from the normal unit-test run
+and runs with `-PqaScreenshots`. Gradle passes the workflow inputs from the `QA_SCREENSHOT_*` environment variables
+to the test as system properties. The test:
+
+1. parses and checks the inputs (`QaRequest`, `QaAppSettings`, `QaSystemSettings`); a bad input fails before anything
+   is rendered;
+2. sets the phone's language, layout direction, window, density, theme, font scale, Battery Saver and Reduce
+   transparency before the activity starts;
+3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
+   `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
+   their own with the chosen settings written under their real keys, the update checks by ones without network;
+4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
+   start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`);
+5. lets it load on the test's clock and saves the window as a PNG.
+
+So a screenshot is the real app: the real ViewModels, per-card loading, prefetch, theme and navigation.
+
+The render job has no network access to any service of the app: the synthetic repository answers every Garmin request,
+the update checks fail at once, and no map tiles are loaded. Screenshots show what a public build shows: the job never
+sets `fitProductNames` (the Gradle build refuses `-PqaScreenshots` with it), so the attribution reads "Data from
+Garmin" without a watch model ([ADR 0003](../../docs/adr/0003-fit-product-names-at-build-time.md)). Never crop the
+attribution line out of a screenshot.
+
+## Known limits
+
+- **Map.** MapLibre Native cannot run on the JVM, and the synthetic activities have no GPS track and no details, so
+  the activity detail shows no map (and no charts from the details); no tiles are fetched, so the images carry no map
+  data and need no map credit.
+- **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
+- **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
+  `use_dynamic_color=off` for the app's own colours.
+- **One window**: the screenshot is what fits in the window, without scrolling; choose a taller `screen` to see more.
+- **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
+- The share choices per sport and the update channel live in stores of their own and are not app settings here.
+- Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
+
+## Security
+
+- `workflow_dispatch` only: never on pull requests or pushes; only people with write access can start it.
+- `render` runs the checked-out code with `contents: read`, no secrets and `persist-credentials: false`.
+- `publish` and `cleanup` have `contents: write` and never check out, build or run code. `publish` takes only the
+  PNGs of the run's artifact and pushes them without force to a branch that does not exist yet, under
+  `qa-screenshots/`. `cleanup` deletes only refs under `refs/heads/qa-screenshots/`.
+- Inputs reach the shell only through environment variables; the branch name is checked against a strict pattern.
