@@ -85,6 +85,24 @@ jobs:
           QA_SCREENSHOT_LANGUAGES: ${{ matrix.languages }}
           QA_SCREENSHOT_SYSTEM: ${{ matrix.system }}
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+      - name: Inspect
+        if: always()
+        run: |
+          ls -la app/build/qa-screenshots || true
+          pip install --quiet pillow==13.0.0
+          python3 - <<'PY'
+          import glob
+          from PIL import Image
+          for f in sorted(glob.glob("app/build/qa-screenshots/*.png")):
+              im = Image.open(f).convert("RGB")
+              small = im.resize((im.width // 8, im.height // 8))
+              colors = small.getcolors(1 << 20) or []
+              top = sorted(colors, reverse=True)[:3]
+              print(f, im.size, "colors", len(colors), "top", top)
+          PY
+          for x in app/build/test-results/testDebugUnitTest/*.xml; do
+            python3 -c "import sys,re; t=open(sys.argv[1]).read(); m=re.search(r'<system-out><!\[CDATA\[(.*?)\]\]>', t, re.S); print(m.group(1)[:20000] if m else '')" "$x"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
