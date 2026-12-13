@@ -85,8 +85,15 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   issue as **not planned** with a one-line comment and `resolution: wontfix`; delete the branch.
 - **Closed issues** carry no `status:` label (a workflow removes them on close and sets `status: needs triage` on
   reopen); "done" is the closed state with reason *completed*.
-- **Pull requests only**, never direct pushes to `main`. Draft PR early, PR template filled in
-  (Problem → Solution → Diagram → Tests → Screenshots → Owner check).
+- **Pull requests only**, never direct pushes to `main`. Draft PR early, with the PR template's sections in
+  order (Problem → Solution → Diagram → Tests → Screenshots → Owner check → Checklist). Problem, Solution,
+  Tests and Checklist are required; Diagram, Screenshots and Owner check are optional and left out entirely
+  (heading included, never "None") when they have nothing to show.
+- **PR checklist**: a ticked box means done; never tick an item that was not done. An item that does not
+  apply is not a checkbox (neither ticked nor unticked) but a line with a one-line reason in a collapsed
+  `<details><summary>Not applicable (N)</summary>` list under the checklist (pattern in the PR template), so a
+  merged PR has no unticked checklist box. The Owner check boxes are the owner's checks after merge and stay
+  unticked until then.
 - **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
   commit message. Commit messages, trailers, PR text, issues and comments carry no AI session links (see
   Privacy and security).

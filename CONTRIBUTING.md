@@ -35,9 +35,15 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
 ## Pull requests
 
 1. Fork, create a branch from `main`, keep the change focused (one topic per PR).
-2. Fill in the PR template: **Problem → Solution → Diagram (optional, mermaid) → Tests → Screenshots → Owner
-   check (optional)**, and link the issue with `Closes #<issue>` so it closes when the PR is merged.
+2. Fill in the PR template: **Problem → Solution → Diagram → Tests → Screenshots → Owner check → Checklist**,
+   and link the issue with `Closes #<issue>` so it closes when the PR is merged.
+   Problem, Solution, Tests and Checklist are required. Diagram (mermaid), Screenshots and Owner check are
+   optional: a section with nothing to show is deleted, heading included, instead of filled with "None".
    UI changes need screenshots (light and dark; synthetic data only).
+   In the checklist a ticked box means done. An item that does not apply is not a checkbox (neither ticked
+   nor unticked): it goes into a collapsed `<details><summary>Not applicable (N)</summary>` list under the
+   checklist, one line each with the reason (pattern in the template). A merged PR has no unticked checklist
+   box: every item is either done or listed as not applicable.
    A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section;
    the owner builds and checks it after merge, and a problem found becomes a new issue that links the PR.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
