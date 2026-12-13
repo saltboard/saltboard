@@ -309,20 +309,46 @@ kover {
 // The share-image previews render 85 full-size PNGs, and the RTL previews render every chart in the
 // ar-XB pseudo-locale: only on request (`gradle :app:testDebugUnitTest --tests '*SharePreviewRenderTest*'
 // -PsharePreviews`, the "Share previews" and "RTL previews" workflows), never in the normal unit-test run.
+// The QA screenshots (ScreenshotRenderTest, android/docs/qa-screenshots.md) render a chosen screen with synthetic
+// data only with -PqaScreenshots, from the "QA screenshots" workflow; their choices come from the
+// QA_SCREENSHOT_* environment variables (the workflow inputs) and are passed on as system properties.
+val sharePreviews = project.hasProperty("sharePreviews")
+val qaScreenshots = project.hasProperty("qaScreenshots")
+// Screenshots show exactly what a public build shows: "Data from Garmin" without a watch model
+// (docs/adr/0003-fit-product-names-at-build-time.md), so they never combine with fitProductNames.
+check(!qaScreenshots || providers.gradleProperty("fitProductNames").orNull?.toBoolean() != true) {
+    "-PqaScreenshots never runs with -PfitProductNames=true (ADR 0003): screenshots are public"
+}
+val qaScreenshotInputs =
+    listOf("SCREEN", "DATA_SET", "STATE", "APP_SETTINGS", "LANGUAGES", "SYSTEM")
 tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
-    if (project.hasProperty("sharePreviews")) {
+    if (sharePreviews) {
         systemProperty(
             "sharePreviews.out",
             layout.buildDirectory.dir("share-previews").get().asFile.path,
         )
+    } else {
+        exclude("**/SharePreviewRenderTest*", "**/RtlPreviewRenderTest*")
+    }
+    if (qaScreenshots) {
+        systemProperty(
+            "qaScreenshots.out",
+            layout.buildDirectory.dir("qa-screenshots").get().asFile.path,
+        )
+        qaScreenshotInputs.forEach { name ->
+            val value = providers.environmentVariable("QA_SCREENSHOT_$name").orNull.orEmpty()
+            systemProperty("qaScreenshots.${name.lowercase()}", value)
+        }
+    } else {
+        exclude("**/ScreenshotRenderTest*")
+    }
+    if (sharePreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
         maxHeapSize = "4g"
-    } else {
-        exclude("**/SharePreviewRenderTest*", "**/RtlPreviewRenderTest*")
     }
 }

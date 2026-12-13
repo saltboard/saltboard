@@ -1,0 +1,229 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import android.graphics.Bitmap
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.navigation.ActivityDetailRoute
+import io.github.saltboard.navigation.LanguageRoute
+import io.github.saltboard.navigation.LicensesRoute
+import io.github.saltboard.navigation.MetricDetailRoute
+import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.navigation.SettingsRoute
+import io.github.saltboard.navigation.TopLevelDestination
+import java.io.File
+import java.nio.file.Files
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+
+/**
+ * Renders the screen the "QA screenshots" workflow asked for (android/docs/qa-screenshots.md):
+ * the whole app as the phone shows it ([SaltboardRoot]) with a [SyntheticAccount], in every
+ * combination of language, font scale, window and theme ([QaRequest.cases]), one PNG each in
+ * `app/build/qa-screenshots/`. On the JVM with Robolectric's native graphics, like the share
+ * previews. Run on request only, with the inputs in `QA_SCREENSHOT_*` environment variables:
+ * `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
+ *
+ * The parameter is the case's index (the request is read again inside the test), so nothing
+ * crosses from the runner's class loader into Robolectric's.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class)
+class ScreenshotRenderTest(private val index: Int, private val name: String) {
+    private val out: String? = System.getProperty(OUT)
+    private val case: QaCase? by lazy { out?.let { request().cases()[index] } }
+
+    private val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The phone's settings are set before the activity starts. */
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(PhoneSettingsRule()).around(compose)
+
+    @Test
+    fun render() {
+        assumeTrue("run with -PqaScreenshots", out != null)
+        val case = checkNotNull(case)
+        val request = case.request
+        val locale = QaRequest.systemLocale(case.language)
+        val account = SyntheticAccount(request.dataSet, LocalDateTime.now(), ZoneId.systemDefault())
+        val container = QaContainer(
+            compose.activity,
+            SyntheticGarminRepository(account, request.state),
+            locale,
+            signedIn = request.screen.kind != QaScreen.Kind.Login,
+            dir = Files.createTempDirectory("qa-prefs").toFile(),
+        )
+        runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
+        AppLocale.load(container.appLanguage)
+        FormatSymbols.load(compose.activity.resources)
+        val route = launchRoute(request.screen, account)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { SaltboardRoot(container, route) }
+        settle()
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File(checkNotNull(out)).apply { mkdirs() }
+        File(dir, case.fileName).outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+        }
+    }
+
+    /**
+     * Lets the screen load: background work (DataStore, the ViewModels' models) runs on real
+     * threads, the UI on the test's clock, which only moves here, so endless animations
+     * (skeletons, the refresh bar) never keep the test busy. Delayed work on the main thread
+     * (prefetch settling) runs as the looper's clock moves on.
+     */
+    private fun settle() {
+        repeat(SETTLE_STEPS) {
+            Thread.sleep(STEP_MILLIS)
+            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
+            compose.mainClock.advanceTimeBy(STEP_MILLIS)
+            compose.waitForIdle()
+        }
+    }
+
+    /**
+     * Sets the phone's language, window, density, theme, font size, Battery Saver and Reduce
+     * transparency of [case] before the activity starts; restores the JVM's default locale
+     * after.
+     */
+    private inner class PhoneSettingsRule : TestRule {
+        override fun apply(base: Statement, description: Description): Statement =
+            object : Statement() {
+                override fun evaluate() {
+                    val default = Locale.getDefault()
+                    case?.let(::applyPhoneSettings)
+                    try {
+                        base.evaluate()
+                    } finally {
+                        Locale.setDefault(default)
+                    }
+                }
+            }
+    }
+
+    private fun applyPhoneSettings(case: QaCase) {
+        val system = case.request.system
+        RuntimeEnvironment.setQualifiers(qualifiers(case))
+        RuntimeEnvironment.setFontScale(case.fontScale)
+        Locale.setDefault(QaRequest.systemLocale(case.language))
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.getSystemService(PowerManager::class.java))
+            .setIsPowerSaveMode(system.batterySaver)
+        Settings.Secure.putInt(
+            app.contentResolver,
+            REDUCE_TRANSPARENCY,
+            if (system.reduceTransparency) 1 else 0,
+        )
+    }
+
+    companion object {
+        private const val OUT = "qaScreenshots.out"
+        private const val PNG_QUALITY = 100
+        private const val SETTLE_STEPS = 60
+        private const val STEP_MILLIS = 50L
+
+        /** The Samsung "Reduce transparency and blur" flag the floating bar reads. */
+        private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
+
+        /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */
+        private val INPUTS =
+            listOf("screen", "data_set", "state", "app_settings", "languages", "system")
+
+        fun request(): QaRequest = QaRequest.parse(
+            INPUTS.associateWith {
+                System.getProperty("qaScreenshots.$it").orEmpty()
+            },
+        )
+
+        /**
+         * One parameter per screenshot, named by its file. A bad input fails here, before any
+         * rendering, and its message is also written to `error.txt` for the job summary.
+         */
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{1}")
+        fun cases(): List<Array<Any>> {
+            val out = System.getProperty(OUT) ?: return listOf(arrayOf(0, "skipped"))
+            val cases = try {
+                request().cases()
+            } catch (e: QaInputException) {
+                File(out).apply { mkdirs() }.resolve("error.txt").writeText(e.message.orEmpty())
+                throw e
+            }
+            return cases.mapIndexed { i, case -> arrayOf(i, case.fileName) }
+        }
+
+        /** Robolectric's resource qualifiers for [case]: locale, direction, window, theme. */
+        fun qualifiers(case: QaCase): String {
+            val locale = when (case.language) {
+                "zh-Hans" -> "b+zh+Hans+CN"
+
+                "zh-Hant" -> "b+zh+Hant+TW"
+
+                else -> QaRequest.systemLocale(case.language).let {
+                    if (it.country.isEmpty()) it.language else "${it.language}-r${it.country}"
+                }
+            }
+            val direction = if (case.language.startsWith("ar")) "ldrtl" else "ldltr"
+            val window = "w${case.window.width}dp-h${case.window.height}dp"
+            val theme = if (case.dark) "night" else "notnight"
+            return "$locale-$direction-$window-$theme-${case.request.system.density}"
+        }
+
+        /** The tab a cold start opens on: the screen's own tab, or the one it is pushed on. */
+        fun startTab(screen: QaScreen): String = when (screen.kind) {
+            QaScreen.Kind.Week -> TopLevelDestination.Week
+            QaScreen.Kind.Month -> TopLevelDestination.Month
+            QaScreen.Kind.Activities, QaScreen.Kind.ActivityDetail -> TopLevelDestination.Activities
+            else -> TopLevelDestination.Today
+        }.name
+
+        /** The screen pushed on top of [startTab], if the screen is not a tab itself. */
+        fun launchRoute(screen: QaScreen, account: SyntheticAccount): Any? = when (screen.kind) {
+            QaScreen.Kind.ActivityDetail -> ActivityDetailRoute(
+                account.activities.firstOrNull()?.id ?: throw QaInputException(
+                    "The data set ${account.dataSet.key} has no activity to open.",
+                ),
+            )
+
+            QaScreen.Kind.Metric -> checkNotNull(screen.metric).let {
+                MetricDetailRoute(it.name, "${account.today}", it.defaultRange.name)
+            }
+
+            QaScreen.Kind.Settings -> SettingsRoute
+
+            QaScreen.Kind.Language -> LanguageRoute
+
+            QaScreen.Kind.Licences -> LicensesRoute
+
+            else -> null
+        }
+    }
+}

@@ -4,14 +4,13 @@
 package io.github.saltboard.data.update
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.saltboard.testing.FakeUpdateStore
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
@@ -28,21 +27,6 @@ import org.junit.Test
  * cached, and that every failure leaves the app unblocked.
  */
 class UpdateCheckerTest {
-    private class FakeStore(record: UpdateRecord = UpdateRecord()) : UpdateStore {
-        val records = MutableStateFlow(record)
-        val modes = MutableStateFlow(UpdateCheckMode.Off)
-        override val record: Flow<UpdateRecord> = records
-        override val mode: Flow<UpdateCheckMode> = modes
-
-        override suspend fun update(transform: (UpdateRecord) -> UpdateRecord) {
-            records.value = transform(records.value)
-        }
-
-        override suspend fun setMode(mode: UpdateCheckMode) {
-            modes.value = mode
-        }
-    }
-
     /** Answers by URL; records every request. A missing answer is a failure (null). */
     private class FakeHttp(val answers: MutableMap<String, String?> = mutableMapOf()) : UpdateHttp {
         val requests = mutableListOf<String>()
@@ -77,7 +61,7 @@ class UpdateCheckerTest {
 
     @Test
     fun aMinimumAboveTheAppBlocksAndIsCached() = runTest {
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp(mutableMapOf(UpdateChecker.VERSIONS_URL to versions("0.3.0")))
         val checker = backgroundScope.checker(store, http)
         checker.checkIfDue()
@@ -94,7 +78,7 @@ class UpdateCheckerTest {
 
     @Test
     fun atMostOneRequestPerDay() = runTest {
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp(mutableMapOf(UpdateChecker.VERSIONS_URL to versions("0.1.0")))
         val checker = backgroundScope.checker(store, http)
         checker.checkIfDue()
@@ -108,7 +92,7 @@ class UpdateCheckerTest {
 
     @Test
     fun aFailureIsRetriedAfterAnHourAndNeverBlocks() = runTest {
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp()
         val checker = backgroundScope.checker(store, http)
         checker.checkIfDue()
@@ -126,7 +110,7 @@ class UpdateCheckerTest {
 
     @Test
     fun aMalformedFileKeepsTheLastGoodOne() = runTest {
-        val store = FakeStore(UpdateRecord(versionsJson = versions("0.1.0", "0.5.0")))
+        val store = FakeUpdateStore(UpdateRecord(versionsJson = versions("0.1.0", "0.5.0")))
         val http = FakeHttp(mutableMapOf(UpdateChecker.VERSIONS_URL to """{ "android": 1 }"""))
         val checker = backgroundScope.checker(store, http)
         checker.checkIfDue()
@@ -139,13 +123,13 @@ class UpdateCheckerTest {
     @Test
     fun theUpdateCheckIsOffByDefault() = runTest {
         val http = FakeHttp()
-        backgroundScope.checker(FakeStore(), http).checkIfDue()
+        backgroundScope.checker(FakeUpdateStore(), http).checkIfDue()
         assertEquals(listOf(UpdateChecker.VERSIONS_URL), http.requests)
     }
 
     @Test
     fun stableAsksForTheLatestReleaseAndNightlyForTheList() = runTest {
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp(
             mutableMapOf(
                 UpdateChecker.LATEST_RELEASE_URL to releases("v0.3.0" to false),
@@ -177,7 +161,7 @@ class UpdateCheckerTest {
 
     @Test
     fun canaryAsksForTheCanaryAndTheLatestRelease() = runTest {
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp(
             mutableMapOf(
                 UpdateChecker.CANARY_RELEASE_URL to canary("0.3.0-canary.57"),
@@ -200,7 +184,7 @@ class UpdateCheckerTest {
     @Test
     fun canaryWorksBeforeTheFirstRelease() = runTest {
         // No stable release yet: /releases/latest answers 404 (null here).
-        val store = FakeStore()
+        val store = FakeUpdateStore()
         val http = FakeHttp(
             mutableMapOf(UpdateChecker.CANARY_RELEASE_URL to canary("0.1.0-canary.3")),
         )
@@ -216,7 +200,7 @@ class UpdateCheckerTest {
     fun devBuildsNeverAskAndAreNeverBlocked() = runTest {
         // Even with a stored minimum above the app and the update check on.
         val record = UpdateRecord(versionsJson = versions("9.0.0"))
-        val store = FakeStore(record).apply { modes.value = UpdateCheckMode.Canary }
+        val store = FakeUpdateStore(record).apply { modes.value = UpdateCheckMode.Canary }
         val http = FakeHttp()
         val checker =
             backgroundScope.checker(store, http, installed = "0.2.0-dev.pr12.3", devBuild = true)
@@ -237,7 +221,7 @@ class UpdateCheckerTest {
             availableVersion = "0.3.0",
             availableUrl = "$PAGE/tag/v0.3.0",
         )
-        val store = FakeStore(record).apply { modes.value = UpdateCheckMode.Stable }
+        val store = FakeUpdateStore(record).apply { modes.value = UpdateCheckMode.Stable }
         val http = FakeHttp(mutableMapOf(UpdateChecker.LATEST_RELEASE_URL to "<html>"))
         val checker = backgroundScope.checker(store, http)
         checker.checkIfDue()
@@ -248,7 +232,7 @@ class UpdateCheckerTest {
 
     @Test
     fun storeBuildsNeverAskForReleases() = runTest {
-        val store = FakeStore().apply { modes.value = UpdateCheckMode.Nightly }
+        val store = FakeUpdateStore().apply { modes.value = UpdateCheckMode.Nightly }
         val http = FakeHttp()
         val checker = backgroundScope.checker(store, http, channel = "play")
         checker.checkIfDue()

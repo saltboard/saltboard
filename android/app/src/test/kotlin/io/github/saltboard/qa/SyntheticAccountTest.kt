@@ -1,0 +1,157 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import io.github.saltboard.core.time.DateRange
+import java.time.LocalDateTime
+import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The synthetic data sets of the QA screenshots: each one loads and has its defining trait. */
+class SyntheticAccountTest {
+    private val noon = LocalDateTime.parse("2031-03-11T12:00:00")
+    private val zone = ZoneId.of("Europe/Warsaw")
+
+    private fun account(set: QaDataSet, now: LocalDateTime = noon) =
+        SyntheticAccount(set, now, zone)
+
+    private val year = DateRange(noon.toLocalDate().minusDays(364), noon.toLocalDate())
+
+    @Test
+    fun everyDataSetLoadsEveryKindOfData() {
+        QaDataSet.entries.filter { it != QaDataSet.EmptyAccount }.forEach { set ->
+            val account = account(set)
+            val today = account.today
+            assertNotNull(set.key, account.dailySummary(today))
+            assertNotNull(set.key, account.heartRate(today))
+            assertEquals(set.key, 365, account.dailySummaries(year).size)
+            assertEquals(set.key, 365, account.steps(year).size)
+            assertEquals(set.key, 365, account.bodyBattery(year).size)
+            assertTrue(set.key, account.maxMetrics(year).isNotEmpty())
+            assertTrue(set.key, account.activities.isNotEmpty())
+            account.activities.forEach { assertNotNull(set.key, account.activity(it.id)) }
+        }
+    }
+
+    @Test
+    fun sameDayGivesTheSameNumbers() {
+        val a = account(QaDataSet.TypicalDay).dailySummaries(year)
+        val b = account(QaDataSet.TypicalDay).dailySummaries(year)
+        assertEquals(a, b)
+        assertTrue("values vary", a.map { it.movement?.steps?.value }.toSet().size > 100)
+    }
+
+    @Test
+    fun todayIsPartOfADay() {
+        val morning = account(QaDataSet.TypicalDay, noon.withHour(6))
+        val evening = account(QaDataSet.TypicalDay, noon.withHour(21))
+        val date = noon.toLocalDate()
+        assertTrue(morning.steps(date) < evening.steps(date))
+        assertEquals(6 * 30, morning.heartRate(date)?.heartRateValues?.size)
+        // No activity today before the morning's session is over.
+        assertTrue(morning.activities.first().start.toLocalDate().isBefore(date))
+        assertEquals(date, evening.activities.first().start.toLocalDate())
+    }
+
+    @Test
+    fun emptyAccountHasNothing() {
+        val account = account(QaDataSet.EmptyAccount)
+        assertNull(account.dailySummary(account.today))
+        assertNull(account.sleep(account.today))
+        assertTrue(account.dailySummaries(year).isEmpty())
+        assertTrue(account.weighIns(year).isEmpty())
+        assertTrue(account.activities.isEmpty())
+    }
+
+    @Test
+    fun partlyLoadedPeriodHasNoSleepOrHrv() {
+        val account = account(QaDataSet.PartlyLoadedPeriod)
+        assertNull(account.sleep(account.today))
+        assertNull(account.hrv(account.today))
+        assertTrue(account.sleepSummaries(year).isEmpty())
+        assertTrue(account.hrvSummaries(year).isEmpty())
+        assertNotNull(account(QaDataSet.TypicalDay).sleep(account.today))
+    }
+
+    @Test
+    fun vo2MaxIsOlderThanSixtyDays() {
+        val account = account(QaDataSet.Vo2MaxOlderThan60Days)
+        val latest = account.maxMetrics(year).mapNotNull { it.generic?.calendarDate }.max()
+        assertTrue(latest < "${account.today.minusDays(60)}")
+        val typical = account(QaDataSet.TypicalDay).maxMetrics(year)
+        assertTrue(
+            typical.mapNotNull {
+                it.generic?.calendarDate
+            }.max() >= "${account.today.minusDays(3)}",
+        )
+    }
+
+    @Test
+    fun restingHeartRateRisesForThreeDays() {
+        val account = account(QaDataSet.RestingHrInsight)
+        val typical = account(QaDataSet.TypicalDay)
+        (0L..2L).forEach {
+            val day = account.today.minusDays(it)
+            assertEquals(typical.restingHr(day) + 8, account.restingHr(day))
+        }
+        val before = account.today.minusDays(3)
+        assertEquals(typical.restingHr(before), account.restingHr(before))
+    }
+
+    @Test
+    fun weighInIsYearsBack() {
+        val account = account(QaDataSet.WeighInYearsBack)
+        val all = DateRange(account.firstDay, account.today)
+        val weighIns = account.weighIns(all)
+        assertEquals(1, weighIns.size)
+        assertTrue(weighIns.single().calendarDate!! < "${account.today.minusYears(2)}")
+        assertTrue(account(QaDataSet.TypicalDay).weighIns(year).size > 50)
+    }
+
+    @Test
+    fun newestActivityIsTheDataSetsSport() {
+        assertEquals(
+            SyntheticAccount.ActivityKind.Running,
+            account(QaDataSet.RunWithLaps).activities.first().type,
+        )
+        assertEquals(
+            SyntheticAccount.ActivityKind.Wakesurfing,
+            account(QaDataSet.WakesurfSession).activities.first().type,
+        )
+    }
+
+    @Test
+    fun activitiesAreMadeUp() {
+        val account = account(QaDataSet.TypicalDay)
+        account.activities.forEach {
+            assertTrue(
+                it.id in
+                    SyntheticAccount.FIRST_ACTIVITY_ID..SyntheticAccount.FIRST_ACTIVITY_ID + 2_000,
+            )
+            val model = account.activityModel(it)
+            assertNull("no start position, so no track", model.summaryDTO?.startLatitude)
+            assertNull(model.locationName)
+        }
+        assertEquals(
+            SyntheticAccount.ActivityKind.entries.toSet(),
+            account.activities.map {
+                it.type
+            }.toSet(),
+        )
+    }
+
+    @Test
+    fun everySportHasItsSyntheticFitFixture() {
+        SyntheticAccount.ActivityKind.entries.forEach {
+            assertNotNull(
+                it.fitFixture,
+                javaClass.classLoader?.getResource("fixtures/${it.fitFixture}"),
+            )
+        }
+    }
+}

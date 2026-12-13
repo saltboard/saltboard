@@ -155,6 +155,26 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 Debug builds are signed with your machine's debug key. Release signing: [android/docs/release-signing.md](android/docs/release-signing.md).
 
+## QA screenshots
+
+To see a screen in many languages, font sizes, themes and settings without a phone, run the **QA screenshots**
+workflow: **Actions** → **QA screenshots** → **Run workflow**. Choose the screen, a synthetic data set, the state
+(loaded, loading, failed, offline, 429, cold start), app settings as `key=value` (any real preference key, e.g.
+`use_floating_bar=on, units=imperial`) and phone settings (`font_scale=1.0,2.0 screen=360x800 theme=light,dark`);
+languages default to every shipped one. The run renders the real app on the JVM with made-up data only, never your
+own.
+
+- **The zip**: the artifact `qa-screenshots-<run id>` at the bottom of the run's page (kept 14 days); one PNG per
+  language × font scale × window × theme, named by its choices. The job summary lists the inputs, or says which
+  input was wrong and what is allowed.
+- **A branch** (optional): tick *publish* (and give a name) to also push the PNGs to a new branch
+  `qa-screenshots/<name>`; an existing branch is never overwritten.
+- **Clean up**: run the workflow with `mode: cleanup`; it deletes the `qa-screenshots/` branches older than
+  `cleanup_older_than_days` (`0` = all) and no other branch.
+
+Every input, data set, state and the known limits (no map on the JVM, one window without scrolling):
+[android/docs/qa-screenshots.md](android/docs/qa-screenshots.md).
+
 ## Rules for code
 
 - **Privacy and security are non-negotiable**: no analytics, telemetry, ads, crash reporting or tracking SDKs;

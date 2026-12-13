@@ -53,8 +53,12 @@ import kotlinx.coroutines.withContext
  * Manual dependency injection: one instance per process, created in [io.github.saltboard.SaltboardApplication].
  * ViewModels get their dependencies from here via `saltboardViewModel { container -> ... }`.
  * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
+ *
+ * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
+ * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates])
+ * with synthetic, in-memory versions and keep everything else as the app builds it.
  */
-class AppContainer(context: Context) {
+open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     /**
@@ -70,14 +74,14 @@ class AppContainer(context: Context) {
      * The app's language choice (the platform per-app language) and the phone's own language list
      * (ADR 0014).
      */
-    val appLanguage: AppLanguage by lazy { PlatformAppLanguage(appContext) }
+    open val appLanguage: AppLanguage by lazy { PlatformAppLanguage(appContext) }
 
     /** Default units from the phone's region, which a per-app language does not change. */
-    val preferences: AppPreferences by lazy {
+    open val preferences: AppPreferences by lazy {
         AppPreferences(appContext) { appLanguage.systemRegion() }
     }
 
-    val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
+    open val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
 
     /** The app's User-Agent: name and version only, no device or user detail (PRIVACY.md). */
     private val userAgent = "Saltboard-Android/${BuildConfig.VERSION_NAME}"
@@ -136,7 +140,7 @@ class AppContainer(context: Context) {
         )
     }
 
-    val repository: GarminRepository get() = defaultRepository
+    open val repository: GarminRepository get() = defaultRepository
 
     /** Parsed runs, laps and device of each opened activity's FIT file (inside [cacheDir]). */
     private val fitExtrasDir: File get() = File(cacheDir, "fit-runs")
@@ -214,7 +218,7 @@ class AppContainer(context: Context) {
      * only, its own client without the Garmin interceptors, its own DataStore file (kept on
      * sign-out: no personal data).
      */
-    val updates: UpdateChecker by lazy {
+    open val updates: UpdateChecker by lazy {
         UpdateChecker(
             store = DataStoreUpdateStore(appContext),
             http = OkHttpUpdateHttp(OkHttpUpdateHttp.client(userAgent), dispatchers.io),

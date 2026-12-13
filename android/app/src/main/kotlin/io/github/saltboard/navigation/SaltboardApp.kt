@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -114,9 +115,13 @@ import kotlinx.coroutines.withContext
  *
  * A cold start opens the tab shown last, at its current period, with the stored Activities filter
  * ([LaunchPolicy], docs/ux-period-navigation.md 6).
+ *
+ * [launchRoute], when signed in, is pushed once on top of that tab as if the user had opened
+ * it there: the JVM screenshot renders (android/docs/qa-screenshots.md) open a detail screen
+ * this way. Null in the app.
  */
 @Composable
-fun SaltboardApp(container: AppContainer) {
+fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
     val authState by container.session.authState.collectAsStateWithLifecycle()
     // The launch tab is saved with the activity, so a recreation (rotation, process death) builds
     // the same graph as the back stack it restores; only a cold start reads the stored tab.
@@ -153,15 +158,12 @@ fun SaltboardApp(container: AppContainer) {
         if (authState == AuthState.SignedOut) {
             // The next account starts on Today with no filter (it names this user's sports).
             rootTabName = TopLevelDestination.Today.name
-            ActivityFilterMemory.clear()
-            container.preferences.clearNavigationState()
-            if (navController.currentDestination?.hasRoute(LoginRoute::class) != true) {
-                navController.navigate(LoginRoute) {
-                    popUpTo(navController.graph.id) { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
+            showLoginAfterSignOut(container, navController)
         }
+    }
+
+    LaunchedEffect(Unit) {
+        launchRoute?.takeIf { signedIn }?.let { navController.navigate(it) }
     }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -172,12 +174,7 @@ fun SaltboardApp(container: AppContainer) {
     }
     // M3E navigation from the window size class: the short navigation bar on phones, the wide navigation rail on
     // wider windows; none on detail screens.
-    val adaptiveInfo = currentWindowAdaptiveInfo()
-    val navigationType = if (currentTopLevel == null) {
-        NavigationSuiteType.None
-    } else {
-        NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
-    }
+    val navigationType = navigationTypeFor(currentTopLevel, currentWindowAdaptiveInfo())
 
     // Tapping the selected tab again: each screen jumps to its current period, or scrolls to the top.
     val reselects = remember { mutableStateMapOf<TopLevelDestination, Int>() }
@@ -207,6 +204,31 @@ fun SaltboardApp(container: AppContainer) {
     ) {
         navHost()
     }
+}
+
+/** Clears the signed-out account's navigation state and shows Login (once). */
+private suspend fun showLoginAfterSignOut(
+    container: AppContainer,
+    navController: NavHostController,
+) {
+    ActivityFilterMemory.clear()
+    container.preferences.clearNavigationState()
+    if (navController.currentDestination?.hasRoute(LoginRoute::class) != true) {
+        navController.navigate(LoginRoute) {
+            popUpTo(navController.graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
+
+/** The navigation bar or rail for [topLevel]'s window, or none on a pushed screen. */
+private fun navigationTypeFor(
+    topLevel: TopLevelDestination?,
+    adaptiveInfo: WindowAdaptiveInfo,
+): NavigationSuiteType = if (topLevel == null) {
+    NavigationSuiteType.None
+} else {
+    NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
 }
 
 /**
