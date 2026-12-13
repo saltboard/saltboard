@@ -20,7 +20,8 @@ import org.robolectric.annotation.Config
  * Chinese and Japanese resources and date ranges on Robolectric (the debug variant's resources,
  * after `localeFilters`). Android picks `values-b+zh+Hant` for Taiwan, Hong Kong and Macau and
  * `values-b+zh+Hans` for mainland China, Singapore and plain `zh` by the script it infers from the
- * region; this checks that the folders, that inference and the `zh` locale filter work together.
+ * region; this checks that the folders, that inference and the `b+zh+Hans`/`b+zh+Hant` locale
+ * filters work together.
  *
  * Date ranges on Android's real ICU (Robolectric's framework jar; on the plain JVM `android.icu`
  * is a stub): `Format.dateRange` writes the fields both ends share once, in each language's order
