@@ -142,7 +142,9 @@
     <string name="today_insight_r3">睡眠が 6 時間未満でした。早めに寝ると回復に役立ちます。</string>
     <string name="today_insight_r4">今週は睡眠の短い夜が何度かありました。多くの大人は 7 時間以上眠ると調子が良くなります。</string>
     <string name="today_insight_r5">今週、強度の高い運動時間が 150 分に達しました。お見事 🤙</string>
-    <string name="today_insight_r6">今週の強度の高い運動時間 150 分まで、あと %1$d 分です。</string>
+    <plurals name="today_insight_r6">
+        <item quantity="other">今週の強度の高い運動時間 150 分まで、あと %1$d 分です。</item>
+    </plurals>
     <string name="today_insight_r7">回復の指標は普段と比べて安定しています。</string>
     <string name="today_insight_r8">ドバイの夏の暑さは心拍数と負荷を上げます。早朝や夕方のセッションの方が楽です。しっかり水分をとってください。</string>
     <string name="today_insight_r10">ストレスレベルが普段より高めです。散歩や静かな時間が役立つかもしれません。</string>

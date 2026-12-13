@@ -239,6 +239,10 @@ or a placeholder in a string resource (Android's resource formatting also writes
   no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
   says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`. It does **not** require
   complete translations (fallback to English is intended).
+- **`CountPluralsTest`** and **`IntensityInsightPluralsRenderTest`** (Robolectric): counted days, years,
+  points and minutes read in the form of their number in English and Polish ("1 intensity minute", "0 of 1
+  day at goal", "22 lata"), including plurals that agree with a later argument (§4). Android Lint's
+  `PluralsCandidate` check flags a new English `<string>` that puts `%d` before a word.
 - **`StringsTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which language Settings →
   Language reports (`en` for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
   the note and report rows in English and in a translation.

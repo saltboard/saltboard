@@ -18,7 +18,9 @@
     <string name="fitness_actual_age">Usia sebenarnya %1$d</string>
     <string name="fitness_achievable">Dapat dicapai %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s mililiter per kilogram per menit. %2$s</string>
-    <string name="fitness_age_a11y">Usia kebugaran, %1$d tahun. %2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="other">Usia kebugaran, %1$d tahun. %2$s</item>
+    </plurals>
 
     <string name="fitness_change">%1$s dalam %2$s</string>
     <string name="fitness_change_same">Hampir sama selama %1$s</string>
@@ -47,7 +49,9 @@
     <string name="fitness_lowest">Terendah</string>
     <string name="fitness_highest">Tertinggi</string>
     <string name="fitness_updates">Pembaruan</string>
-    <string name="fitness_vo2_chart_desc">VO2max selama %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="other">VO2max selama %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Perkiraan Garmin tentang jumlah oksigen terbanyak yang dapat digunakan tubuh Anda saat upaya maksimal, per kilogram berat badan per menit. Jam tangan Anda memperkirakannya dari denyut jantung dan pace saat lari dan jalan kaki di luar ruangan (atau bersepeda dengan pengukur daya). Sesi wakesurf dan renang tidak memperbaruinya. Nilai yang lebih tinggi umumnya berarti lebih bugar; bandingkan dengan tren Anda sendiri.</string>
 
     <string name="fitness_age_line">Usia sebenarnya %1$d · dapat dicapai %2$d · perkiraan Garmin</string>
@@ -59,7 +63,9 @@
     <string name="fitness_age_tooltip">%1$s · %2$s tahun</string>
     <string name="fitness_ref_actual">Usia sebenarnya %1$d</string>
     <string name="fitness_ref_achievable">Dapat dicapai %1$d</string>
-    <string name="fitness_age_chart_desc">Usia kebugaran selama %1$s: %2$d sampel mingguan, dari %3$s hingga %4$s tahun.</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="other">Usia kebugaran selama %1$s: %2$d sampel mingguan, dari %3$s hingga %4$s tahun.</item>
+    </plurals>
     <string name="fitness_factors_title">Yang diperhatikan Garmin</string>
     <string name="fitness_factor_vigorous_minutes">Menit intensitas tinggi / minggu</string>
     <string name="fitness_factor_vigorous_days">Hari intensitas tinggi / minggu</string>

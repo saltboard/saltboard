@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -382,8 +383,9 @@ private fun vo2Description(
 ): String? {
     if (values.isEmpty()) return null
     val last = points.last()
-    return stringResource(
-        R.string.fitness_vo2_chart_desc,
+    return pluralStringResource(
+        R.plurals.fitness_vo2_chart_desc,
+        values.size,
         periodText(range),
         values.size,
         Format.decimal(values.min()),
@@ -396,8 +398,9 @@ private fun vo2Description(
 @Composable
 private fun ageDescription(values: List<Double>, range: DetailRange): String? {
     if (values.isEmpty()) return null
-    return stringResource(
-        R.string.fitness_age_chart_desc,
+    return pluralStringResource(
+        R.plurals.fitness_age_chart_desc,
+        values.size,
         periodText(range),
         values.size,
         Format.decimal(values.min()),

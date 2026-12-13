@@ -63,7 +63,12 @@
     <string name="metric_range_1y_long">Ostatni rok, średnie tygodniowe</string>
     <!-- History -->
     <string name="metric_history_title">Historia</string>
-    <string name="metric_history_desc">%1$s, punkty: %2$d. Średnio %3$s, najniżej %4$s, najwyżej %5$s.</string>
+    <plurals name="metric_history_desc">
+        <item quantity="one">%1$s, %2$d punkt. Średnio %3$s, najniżej %4$s, najwyżej %5$s.</item>
+        <item quantity="few">%1$s, %2$d punkty. Średnio %3$s, najniżej %4$s, najwyżej %5$s.</item>
+        <item quantity="many">%1$s, %2$d punktów. Średnio %3$s, najniżej %4$s, najwyżej %5$s.</item>
+        <item quantity="other">%1$s, %2$d punktu. Średnio %3$s, najniżej %4$s, najwyżej %5$s.</item>
+    </plurals>
     <string name="metric_show_day">Pokaż dzień</string>
     <string name="metric_150_week">%1$s / tydzień</string>
     <string name="metric_sleep_need">Potrzeba snu wg Garmina</string>

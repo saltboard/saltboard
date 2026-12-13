@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,9 @@ private fun insightText(insight: Insight): String = when (insight.rule) {
     InsightRule.R3 -> stringResource(R.string.today_insight_r3)
     InsightRule.R4 -> stringResource(R.string.today_insight_r4)
     InsightRule.R5 -> stringResource(R.string.today_insight_r5)
-    InsightRule.R6 -> stringResource(R.string.today_insight_r6, insight.minutesToGo ?: 0)
+    InsightRule.R6 -> (insight.minutesToGo ?: 0).let {
+        pluralStringResource(R.plurals.today_insight_r6, it, it)
+    }
     InsightRule.R7 -> stringResource(R.string.today_insight_r7)
     InsightRule.R8 -> stringResource(R.string.today_insight_r8)
     InsightRule.R10 -> stringResource(R.string.today_insight_r10)

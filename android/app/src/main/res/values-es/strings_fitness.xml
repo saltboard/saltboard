@@ -17,7 +17,11 @@
     <string name="fitness_actual_age">Edad real %1$d</string>
     <string name="fitness_achievable">Alcanzable %1$d</string>
     <string name="fitness_vo2_a11y">VO2 máx., %1$s mililitros por kilogramo por minuto. %2$s</string>
-    <string name="fitness_age_a11y">Edad física, %1$d años. %2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="one">Edad física, %1$d año. %2$s</item>
+        <item quantity="many">Edad física, %1$d de años. %2$s</item>
+        <item quantity="other">Edad física, %1$d años. %2$s</item>
+    </plurals>
 
     <string name="fitness_change">%1$s en %2$s</string>
     <string name="fitness_change_same">Casi igual en %1$s</string>
@@ -46,7 +50,11 @@
     <string name="fitness_lowest">Mínimo</string>
     <string name="fitness_highest">Máximo</string>
     <string name="fitness_updates">Actualizaciones</string>
-    <string name="fitness_vo2_chart_desc">VO2 máx. en %1$s: %2$d estimaciones, de %3$s a %4$s, la última %5$s el %6$s.</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="one">VO2 máx. en %1$s: %2$d estimación, de %3$s a %4$s, la última %5$s el %6$s.</item>
+        <item quantity="many">VO2 máx. en %1$s: %2$d de estimaciones, de %3$s a %4$s, la última %5$s el %6$s.</item>
+        <item quantity="other">VO2 máx. en %1$s: %2$d estimaciones, de %3$s a %4$s, la última %5$s el %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Estimación de Garmin del máximo de oxígeno que tu cuerpo puede usar a pleno esfuerzo, por kilogramo de peso y minuto. Tu reloj la calcula con la frecuencia cardiaca y el ritmo en carreras y caminatas al aire libre (o salidas en bici con potenciómetro). Las sesiones de wakesurf y natación no la actualizan. Más alto suele indicar mejor forma; compárala con tu propia tendencia.</string>
 
     <string name="fitness_age_line">Edad real %1$d · alcanzable %2$d · estimación de Garmin</string>
@@ -58,7 +66,11 @@
     <string name="fitness_age_tooltip">%1$s · %2$s años</string>
     <string name="fitness_ref_actual">Edad real %1$d</string>
     <string name="fitness_ref_achievable">Alcanzable %1$d</string>
-    <string name="fitness_age_chart_desc">Edad física en %1$s: %2$d valores semanales, de %3$s a %4$s años.</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="one">Edad física en %1$s: %2$d valor semanal, de %3$s a %4$s años.</item>
+        <item quantity="many">Edad física en %1$s: %2$d de valores semanales, de %3$s a %4$s años.</item>
+        <item quantity="other">Edad física en %1$s: %2$d valores semanales, de %3$s a %4$s años.</item>
+    </plurals>
     <string name="fitness_factors_title">Qué tiene en cuenta Garmin</string>
     <string name="fitness_factor_vigorous_minutes">Minutos intensos / semana</string>
     <string name="fitness_factor_vigorous_days">Días intensos / semana</string>

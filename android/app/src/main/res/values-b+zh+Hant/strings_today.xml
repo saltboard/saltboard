@@ -142,7 +142,9 @@
     <string name="today_insight_r3">你的睡眠不到 6 小時。早點睡有助於恢復。</string>
     <string name="today_insight_r4">本週有好幾晚睡得較少。大多數成年人睡 7 小時以上狀態最好。</string>
     <string name="today_insight_r5">本週你已達到 150 分鐘熱血時間。做得好 🤙</string>
-    <string name="today_insight_r6">還差 %1$d 分鐘熱血時間即可達到本週 150 分鐘。</string>
+    <plurals name="today_insight_r6">
+        <item quantity="other">還差 %1$d 分鐘熱血時間即可達到本週 150 分鐘。</item>
+    </plurals>
     <string name="today_insight_r7">與平時相比，你的恢復指標保持穩定。</string>
     <string name="today_insight_r8">杜拜夏季的高溫會提高心率和費力程度。清晨或傍晚運動更輕鬆。多喝水。</string>
     <string name="today_insight_r10">你的壓力水平高於平時。散散步或安靜一會兒可能有幫助。</string>

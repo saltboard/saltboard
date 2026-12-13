@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -135,8 +136,9 @@ private fun insightText(insight: TrendInsight): String = when (insight) {
         R.string.trends_insight_intensity_reached,
     )
 
-    is TrendInsight.IntensityToGo -> stringResource(
-        R.string.trends_insight_intensity_to_go,
+    is TrendInsight.IntensityToGo -> pluralStringResource(
+        R.plurals.trends_insight_intensity_to_go,
+        insight.minutesToGo,
         insight.minutesToGo,
     )
 
@@ -399,11 +401,7 @@ internal fun HeatGridCard(
     }
     TrendCard(
         title = stringResource(R.string.trends_calendar_title),
-        trailing = stringResource(
-            R.string.trends_days_at_goal,
-            summary.steps.daysAtGoal,
-            summary.steps.validDays,
-        ),
+        trailing = daysAtGoal(summary.steps.daysAtGoal, summary.steps.validDays),
     ) {
         CalendarHeatGrid(
             days = summary.days,
@@ -413,9 +411,15 @@ internal fun HeatGridCard(
             weekdayLabels = weekdayInitials(),
             description = stringResource(
                 R.string.trends_calendar_desc,
-                summary.steps.daysAtGoal,
-                summary.steps.validDays,
-                summary.activities.activeDays.size,
+                pluralStringResource(
+                    R.plurals.trends_calendar_desc_goal,
+                    summary.steps.validDays,
+                    summary.steps.daysAtGoal,
+                    summary.steps.validDays,
+                ),
+                summary.activities.activeDays.size.let {
+                    pluralStringResource(R.plurals.trends_calendar_desc_activity, it, it)
+                },
             ),
             onDayClick = onOpenDay,
             openDayLabel = stringResource(R.string.period_open_day),
@@ -448,7 +452,7 @@ internal fun StepsCard(summary: TrendsSummary) {
     val metric = stringResource(R.string.metric_steps)
     TrendCard(
         title = metric,
-        trailing = stringResource(R.string.trends_days_at_goal, steps.daysAtGoal, steps.validDays),
+        trailing = daysAtGoal(steps.daysAtGoal, steps.validDays),
         metric = DetailMetric.Steps,
     ) {
         HeroValue(
@@ -468,6 +472,11 @@ internal fun StepsCard(summary: TrendsSummary) {
         )
     }
 }
+
+/** "3 of 7 days at goal": the noun agrees with [validDays], the days with step data. */
+@Composable
+private fun daysAtGoal(daysAtGoal: Int, validDays: Int): String =
+    pluralStringResource(R.plurals.trends_days_at_goal, validDays, daysAtGoal, validDays)
 
 /**
  * The steps bars of a period: 0-step days as baseline ticks, future days with faded labels, and

@@ -63,7 +63,11 @@
     <string name="metric_range_1y_long">Último ano, médias semanais</string>
 
     <string name="metric_history_title">Histórico</string>
-    <string name="metric_history_desc">%1$s, %2$d pontos. Média %3$s, mínimo %4$s, máximo %5$s.</string>
+    <plurals name="metric_history_desc">
+        <item quantity="one">%1$s, %2$d ponto. Média %3$s, mínimo %4$s, máximo %5$s.</item>
+        <item quantity="many">%1$s, %2$d de pontos. Média %3$s, mínimo %4$s, máximo %5$s.</item>
+        <item quantity="other">%1$s, %2$d pontos. Média %3$s, mínimo %4$s, máximo %5$s.</item>
+    </plurals>
     <string name="metric_show_day">Mostrar dia</string>
     <string name="metric_150_week">%1$s / semana</string>
     <string name="metric_sleep_need">Necessidade de sono da Garmin</string>

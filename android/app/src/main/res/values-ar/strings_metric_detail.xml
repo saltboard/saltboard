@@ -70,7 +70,14 @@
 
     <!-- History -->
     <string name="metric_history_title">السجل</string>
-    <string name="metric_history_desc">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</string>
+    <plurals name="metric_history_desc">
+        <item quantity="zero">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+        <item quantity="one">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+        <item quantity="two">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+        <item quantity="few">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+        <item quantity="many">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+        <item quantity="other">&#x200F;%1$s، عدد النقاط %2$d. المتوسط %3$s، الأدنى %4$s، الأعلى %5$s.</item>
+    </plurals>
     <string name="metric_show_day">عرض اليوم</string>
     <string name="metric_150_week">&#x200F;%1$s / أسبوع</string>
     <string name="metric_sleep_need">احتياج النوم من Garmin</string>

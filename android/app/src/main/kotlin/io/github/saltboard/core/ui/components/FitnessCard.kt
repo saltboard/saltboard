@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -176,8 +177,9 @@ private fun FitnessAgeTileContent(
     FitnessTile(
         label = stringResource(R.string.fitness_age),
         glyph = MetricGlyph.FitnessAge,
-        description = stringResource(
-            R.string.fitness_age_a11y,
+        description = pluralStringResource(
+            R.plurals.fitness_age_a11y,
+            tile.age,
             tile.age,
             (lines + listOfNotNull(spokenDate)).joinToString(". "),
         ),

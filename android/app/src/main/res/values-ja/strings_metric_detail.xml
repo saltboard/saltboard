@@ -56,7 +56,9 @@
     <string name="metric_range_90d_long">過去 90 日間</string>
     <string name="metric_range_1y_long">過去 1 年間、週平均</string>
     <string name="metric_history_title">履歴</string>
-    <string name="metric_history_desc">%1$s、%2$d ポイント。平均 %3$s、最低 %4$s、最高 %5$s。</string>
+    <plurals name="metric_history_desc">
+        <item quantity="other">%1$s、%2$d ポイント。平均 %3$s、最低 %4$s、最高 %5$s。</item>
+    </plurals>
     <string name="metric_show_day">この日を表示</string>
     <string name="metric_150_week">%1$s / 週</string>
     <string name="metric_sleep_need">Garmin の必要睡眠時間</string>

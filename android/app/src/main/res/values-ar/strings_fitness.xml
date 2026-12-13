@@ -18,7 +18,14 @@
     <string name="fitness_actual_age">العمر الفعلي %1$d</string>
     <string name="fitness_achievable">القابل للتحقيق %1$d</string>
     <string name="fitness_vo2_a11y">&#x200F;VO2max، %1$s مليلتر لكل كيلوغرام في الدقيقة. %2$s</string>
-    <string name="fitness_age_a11y">العمر اللياقي، %1$d سنة. %2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="zero">العمر اللياقي، %1$d سنة. %2$s</item>
+        <item quantity="one">العمر اللياقي، سنة واحدة. %2$s</item>
+        <item quantity="two">العمر اللياقي، سنتان. %2$s</item>
+        <item quantity="few">العمر اللياقي، %1$d سنوات. %2$s</item>
+        <item quantity="many">العمر اللياقي، %1$d سنة. %2$s</item>
+        <item quantity="other">العمر اللياقي، %1$d سنة. %2$s</item>
+    </plurals>
 
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
     <string name="fitness_change">&#x200F;%1$s خلال %2$s</string>
@@ -49,7 +56,14 @@
     <string name="fitness_lowest">الأدنى</string>
     <string name="fitness_highest">الأعلى</string>
     <string name="fitness_updates">التحديثات</string>
-    <string name="fitness_vo2_chart_desc">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="zero">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="one">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="two">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="few">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="many">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="other">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب والوتيرة أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). لا تحدّثها جلسات الويك سيرف والسباحة. القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
 
     <!-- Fitness age detail -->
@@ -62,7 +76,14 @@
     <string name="fitness_age_tooltip">&#x200F;%1$s · %2$s سنة</string>
     <string name="fitness_ref_actual">العمر الفعلي %1$d</string>
     <string name="fitness_ref_achievable">القابل للتحقيق %1$d</string>
-    <string name="fitness_age_chart_desc">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="zero">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+        <item quantity="one">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+        <item quantity="two">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+        <item quantity="few">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+        <item quantity="many">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+        <item quantity="other">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
+    </plurals>
     <string name="fitness_factors_title">ما تأخذه Garmin في الاعتبار</string>
     <string name="fitness_factor_vigorous_minutes">دقائق النشاط القوي / أسبوع</string>
     <string name="fitness_factor_vigorous_days">أيام النشاط القوي / أسبوع</string>

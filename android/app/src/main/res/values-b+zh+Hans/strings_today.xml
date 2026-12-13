@@ -142,7 +142,9 @@
     <string name="today_insight_r3">你的睡眠不到 6 小时。早点睡有助于恢复。</string>
     <string name="today_insight_r4">本周有好几晚睡得较少。大多数成年人睡 7 小时以上状态最好。</string>
     <string name="today_insight_r5">本周你已达到 150 强度分钟。干得好 🤙</string>
-    <string name="today_insight_r6">还差 %1$d 强度分钟即可达到本周 150 分钟。</string>
+    <plurals name="today_insight_r6">
+        <item quantity="other">还差 %1$d 强度分钟即可达到本周 150 分钟。</item>
+    </plurals>
     <string name="today_insight_r7">与平时相比，你的恢复指标保持稳定。</string>
     <string name="today_insight_r8">迪拜夏季的高温会提高心率和费力程度。清晨或傍晚运动更轻松。多喝水。</string>
     <string name="today_insight_r10">你的压力水平高于平时。散散步或安静一会儿可能有帮助。</string>
