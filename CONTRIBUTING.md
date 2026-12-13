@@ -25,7 +25,7 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 | Priority | `priority: high`, `priority: medium`, `priority: low` | set during triage |
 | Type | `type: bug`, `type: feature`, `type: docs`, `type: chore`, `type: question` | what kind of work |
 | Resolution | `resolution: invalid`, `resolution: duplicate`, `resolution: wontfix`, `resolution: already fixed` | why an issue was closed without a new change |
-| Other | `good first issue`, `help wanted`, `needs owner check`, `idea` | newcomer-friendly; maintainers want help; the owner is asked to check something on a phone that no pull request's "Owner check" section covers; an idea for later (not scheduled) |
+| Other | `good first issue`, `help wanted`, `needs owner check`, `qa`, `idea` | newcomer-friendly; maintainers want help; the owner is asked to check something on a phone that no pull request's "Owner check" section covers; a QA issue that collects the Owner check items of a batch of pull requests (see Pull requests); an idea for later (not scheduled) |
 
 A closed issue carries no `status:` label: the `issue-status-labels.yml` workflow removes them when the issue is
 closed and sets `status: needs triage` when it is reopened. "Done" is the closed state with reason *completed*.
@@ -46,6 +46,11 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    box: every item is either done or listed as not applicable.
    A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section;
    the owner builds and checks it after merge, and a problem found becomes a new issue that links the PR.
+   These items stay in the PR. When the owner asks for a **QA issue** for a batch of issues (label `qa`, title
+   `QA: <batch>`), and only then, the open Owner check items of each PR in the batch move there after its
+   merge: they are copied under a `### #<PR>` heading, ticked in the PR, and a PR comment links the QA issue.
+   The QA issue closes as completed when every item is ticked; an item that cannot be checked by hand is ticked
+   with a short reason. Details: [AGENTS.md](AGENTS.md), Workflow.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`
