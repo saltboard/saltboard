@@ -107,7 +107,7 @@ class SyntheticAccount(
     private fun sleepSeconds(date: LocalDate): Int =
         (BASE_SLEEP + SLEEP_SPREAD * noise(date, 3)).roundToInt()
 
-    private fun hrv(date: LocalDate): Int = HRV_BASE + (HRV_SPREAD * noise(date, 4)).roundToInt()
+    private fun hrvMs(date: LocalDate): Int = HRV_BASE + (HRV_SPREAD * noise(date, 4)).roundToInt()
 
     private fun bodyBatteryHigh(date: LocalDate): Int = 70 + (25 * noise(date, 5)).roundToInt()
 
@@ -207,8 +207,8 @@ class SyntheticAccount(
             HrvSummary(
                 calendarDate = "$date",
                 weeklyAvg = HRV_BASE + HRV_SPREAD / 2,
-                lastNightAvg = hrv(date),
-                lastNight5MinHigh = hrv(date) + 15,
+                lastNightAvg = hrvMs(date),
+                lastNight5MinHigh = hrvMs(date) + 15,
                 status = "BALANCED",
                 baseline = HrvBaseline(lowUpper = 38, balancedLow = 42, balancedUpper = 60),
             )

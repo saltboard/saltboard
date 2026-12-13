@@ -26,6 +26,16 @@ object PreferenceSchema {
         val name: String get() = key.name
     }
 
+    private val TYPES: Map<java.lang.reflect.Type, Type> = mapOf(
+        Boolean::class.javaObjectType to Type.Boolean,
+        String::class.java to Type.String,
+        Int::class.javaObjectType to Type.Int,
+        Long::class.javaObjectType to Type.Long,
+        Float::class.javaObjectType to Type.Float,
+        Double::class.javaObjectType to Type.Double,
+    )
+
+    /** Every preference of [AppPreferences] by its key name. */
     val entries: Map<String, Entry> by lazy {
         AppPreferences::class.java.declaredFields
             .filter {
@@ -36,9 +46,8 @@ object PreferenceSchema {
                 field.isAccessible = true
                 val key = field.get(null) as Preferences.Key<*>
                 val argument = (field.genericType as ParameterizedType).actualTypeArguments.single()
-                val type = Type.entries.firstOrNull {
-                    (argument as Class<*>).simpleName == it.name
-                } ?: error("AppPreferences.${field.name}: unsupported type $argument")
+                val type = TYPES[argument]
+                    ?: error("AppPreferences.${field.name}: unsupported type $argument")
                 Entry(key, type)
             }
             .associateBy { it.name }
