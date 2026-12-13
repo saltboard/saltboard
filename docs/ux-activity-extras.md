@@ -17,7 +17,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 - **Where:** a regular tile **in the stats grid** (`StatsGrid`), right after the Intensity tile so it shares its row,
   or at the end of the grid when there is no Intensity tile (`withSweatLossTile`). Shown in **session scope only**.
   In a run or lap scope it is hidden, because we don't pro-rate Garmin's total. There is no separate sweat-loss card.
-- **Hidden** when the value is missing or 0. Never show a "—" placeholder (`android/docs/design.md` §4).
+- **Hidden** when the value is missing or 0, like every activity detail stat; never a "—" placeholder
+  (`android/docs/design.md` §4 "States for all tabs").
 - **Tile:** value "988 ml" like every other tile; label "Sweat loss" with the coconut icon (18 dp; the full-colour
   coconut with Surf art on, the mono glyph otherwise) and a small ⓘ after the label. No coconut conversion: the
   coconut is only the icon.

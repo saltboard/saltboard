@@ -59,8 +59,9 @@ on top with a back arrow. Login is a separate graph, shown when no key is stored
   when its own data arrives; a slow or failed request never holds back the other cards. A thin progress bar
   under the header marks a running refresh.
 - **Pull-to-refresh** refetches the visible period on every screen.
-- **Empty:** cards without data are hidden; a day or period with nothing synced yet shows zeros plus a hint, never an
-  empty screen (`ux-empty-states.md`).
+- **Empty:** a card without data is hidden, shows `—` with a reason, or shows `0` for a counter, card by card as
+  `ux-empty-states.md` defines; a day or period with nothing synced yet shows zeros plus a hint, never an empty
+  screen.
 - **Error:** a snackbar "Couldn't refresh · Retry" appears and the cache stays on screen.
   A 401 after re-exchange, or a 403 on the token call, routes to Login ("Your key was rejected or expired").
   A 429 stops requests until the wait Garmin asks for has passed. Offline shows a "Offline · showing saved data" banner.

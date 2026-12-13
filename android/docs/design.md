@@ -316,13 +316,27 @@ ACTIVITY DETAIL                     SETTINGS
   (TalkBack: "Loading map"; after a failure a decorative error icon, and the details hint card below says why). The
   heart-rate and speed cards the summary promises show skeleton cards of their real size, note line included.
 
-**States for all tabs:**
+**States for all tabs** (empty, zero, not-synced, offline and failed states are specified in
+`docs/ux-empty-states.md`, which takes precedence):
 
 - *Loading with no cache:* each card shows its own skeleton of its final size (`docs/ux-empty-states.md` §2).
 - *Refreshing:* the surf-wave bar (section 10).
-- *Empty period:* a centered illustration (outline icon, 96 dp), "No data for this period" and a "Go to today" button.
-- *Error:* a snackbar, with cached data kept on screen.
-- *Card without data:* the card is hidden. Never show "—" placeholders.
+- *Empty day or period:* Today, Week and Month never show a full-screen message. The cards keep their frames, and
+  only when the **whole** day or period has no data a hint card at the top says why and offers one action (Open
+  Garmin Connect, "Go to today" / "Go to this week" / "Go to this month", or Retry) (`docs/ux-empty-states.md`
+  §3–5). A partly empty period shows its empty days as gaps, with no hint card. Only an empty list (Activities, or
+  a filter with no match) shows the centred `SaltboardStateView`.
+- *Error:* a snackbar, with cached data kept on screen. Without a cache, a failed value shows `—` with its reason,
+  a failed section an inline Retry card, and a whole day or period that failed the offline, "Couldn't reach
+  Garmin" or rate-limit hint card (`android/docs/architecture.md` §3 "Per-card loading").
+- *Card without data:* it depends on the card (`docs/ux-empty-states.md` §2, §4–6). A **counter** (steps,
+  distance, floors, active kilocalories, intensity minutes, activity count and time, period totals) shows `0` when
+  Garmin answered for the day. An **unknown value** (not synced, no reading, failed, offline with no cache) shows
+  `—` in the number's slot, with no unit and a reason line ("Not synced", "No reading", "Offline", "Not loaded"); the
+  Today rings and vitals tiles, the Week/Month totals, sleep and recovery cards and the metric detail hero keep their
+  frames this way. Cards that have nothing to show at all (Highlights, More vitals, Weight, Fitness, Insights and
+  the like) are hidden. On screens `docs/ux-empty-states.md` does not cover (activity detail), a missing stat or
+  chart is hidden, never a `—`.
 
 ### 4.1 Small screens
 
@@ -450,7 +464,7 @@ too much for fast swiping. No other haptics on scrolling.
 4. Every number uses `tnum`. Units are ≥ 2 type steps smaller and in `onSurfaceVariant`, and they are baseline-aligned.
 5. Type roles match §2.2. There are no ad-hoc `fontSize` values.
 6. Spacing is on the 4 dp grid: 16 dp gutters, 12 dp card gaps, 24 dp sections.
-7. Cards follow one idea each, in the order hero number → context → chart, and cards with no data are hidden rather than placeholdered.
+7. Cards follow one idea each, in the order hero number → context → chart, and a card with no data is hidden, shows `—` with a reason, or shows `0` for a counter, as `docs/ux-empty-states.md` defines.
 8. Charts have ≤ 3 gridlines, highlight today or the selection, and tap reveals the value with a tooltip. Bars and lines follow §5.
 9. Map: the track has a casing, start and end differ by shape, the bounds fit with the specified padding, dark tiles are used in dark mode, and attribution is visible.
 10. Loading, empty, error and offline states exist on every tab and on detail.

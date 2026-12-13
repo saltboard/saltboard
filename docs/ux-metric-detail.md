@@ -97,7 +97,7 @@ Units per health.md §2; colors `primary` only. Fetch newest chunks first within
 
 ## States
 
-Missing days are gaps, excluded from min/avg/max. Partial load: "Some days couldn't load" + "Retry". No intraday data: no Day chart. Empty range: "No data for this range". Offline: cache + banner.
+Missing days are gaps, excluded from min/avg/max. Partial load: "Some days couldn't load" + "Retry". No intraday data: no Day chart. Empty range: grid lines and date labels stay, with a centred "No ‹HRV› readings in these ‹30› days" chip and `—` stats (`ux-empty-states.md` §6). Offline: cache + banner.
 
 ## Weight
 
