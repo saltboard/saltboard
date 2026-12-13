@@ -75,10 +75,13 @@ private fun insightText(insight: Insight): String = when (insight.rule) {
     InsightRule.R3 -> stringResource(R.string.today_insight_r3)
     InsightRule.R4 -> stringResource(R.string.today_insight_r4)
     InsightRule.R5 -> stringResource(R.string.today_insight_r5)
-    InsightRule.R6 -> (insight.minutesToGo ?: 0).let {
-        pluralStringResource(R.plurals.today_insight_r6, it, it)
-    }
+    InsightRule.R6 -> minutesToGoText(insight.minutesToGo ?: 0)
     InsightRule.R7 -> stringResource(R.string.today_insight_r7)
     InsightRule.R8 -> stringResource(R.string.today_insight_r8)
     InsightRule.R10 -> stringResource(R.string.today_insight_r10)
 }
+
+/** "12 intensity minutes to go …", in the plural form of [minutes]. */
+@Composable
+private fun minutesToGoText(minutes: Int): String =
+    pluralStringResource(R.plurals.today_insight_r6, minutes, minutes)
