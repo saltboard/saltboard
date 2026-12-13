@@ -224,10 +224,11 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - `res/xml/locales_config.xml` (`android:localeConfig`), `AppLocale.SHIPPED`, and
   `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
   `StringResourcesTest`). `localeFilters` names each translation by its folder's qualifier (`b+pt+BR`,
-  `b+zh+Hans`, `in`): aapt2 keeps a folder with a region or a script only for a filter that names them, so
-  `pt` alone drops `values-b+pt+BR` and the language shows English (`PackagedLanguagesTest` checks every
-  shipped language on the packaged resources). `localeFilters` also drops other languages' library strings
-  (Compose, Material), so an English screen never shows a German "Abbrechen".
+  `b+zh+Hans`, `in`): aapt2 keeps a folder with a region only for a filter with that region, and a folder
+  with a script only for a filter of that script (`zh` implies Hans), so `pt` alone drops `values-b+pt+BR`
+  and the language shows English (`PackagedLanguagesTest` checks every shipped language on the packaged
+  resources). `localeFilters` also drops other languages' library strings (Compose, Material), so an English
+  screen never shows a German "Abbrechen".
 - `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit, the
   language names `language_name_*` of the picker, §1.1).
 

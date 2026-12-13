@@ -198,9 +198,10 @@ class StringResourcesTest {
             ?.groupValues?.get(1)
             ?.let { list -> QUOTED.findAll(list).map { it.groupValues[1] }.toSet() }
             .orEmpty()
-        // aapt2 keeps a folder with a region or script only for a filter that names them, so each
-        // translation is listed by its folder's qualifier: "b+pt+BR", not "pt"
-        // (PackagedLanguagesTest checks the packaged resources).
+        // aapt2 keeps a folder with a region only for a filter with that region, and a folder
+        // with a script only for a filter of that script ("zh" implies Hans), so each translation
+        // is listed by its folder's qualifier: "b+pt+BR", not "pt" (PackagedLanguagesTest checks
+        // the packaged resources).
         val expected = setOf("en") + translationFolders.keys.map { it.removePrefix("values-") }
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
     }
