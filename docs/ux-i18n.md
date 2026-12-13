@@ -267,7 +267,9 @@ or a placeholder in a string resource (Android's resource formatting also writes
 
 1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
    "Translated with AI" header comment at the top (§5); plural forms per CLDR;
-   placeholders unchanged; no gendered second person.
+   placeholders unchanged; no gendered second person. The AI note and the report row (§1) say "Translated with AI"
+   and "Report a translation mistake" in the language, not the English source's "Written with AI" and "Report a
+   text mistake".
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
    `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and its place
    in the picker order (`LanguageNames`, §1.1).
