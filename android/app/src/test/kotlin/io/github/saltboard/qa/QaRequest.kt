@@ -1,0 +1,225 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import io.github.saltboard.core.ui.AppLocale
+import java.util.Locale
+
+/**
+ * The phone settings of the `system` input: whitespace- or `;`-separated `key=value` items whose
+ * values may be comma lists, such as `font_scale=1.0,2.0 screen=360x800 theme=light,dark`.
+ * Lists multiply into one screenshot per combination ([QaRequest.cases]).
+ *
+ * @property fontScales the system font size, 0.85 to 2.0 (2.0 = 200 %).
+ * @property screens window sizes in dp.
+ * @property density the screen density bucket (`xxhdpi`: 3 px per dp).
+ * @property darkThemes false = light, true = dark.
+ * @property batterySaver Battery Saver on (the floating bar look then drops its blur).
+ * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
+ */
+data class QaSystemSettings(
+    val fontScales: List<Float> = listOf(1f),
+    val screens: List<QaWindow> = listOf(QaWindow(411, 914)),
+    val density: String = "xxhdpi",
+    val darkThemes: List<Boolean> = listOf(false),
+    val batterySaver: Boolean = false,
+    val reduceTransparency: Boolean = false,
+) {
+    companion object {
+        val DENSITIES = mapOf(
+            "mdpi" to 1f,
+            "hdpi" to 1.5f,
+            "xhdpi" to 2f,
+            "xxhdpi" to 3f,
+            "xxxhdpi" to 4f,
+        )
+        private const val MIN_FONT = 0.85f
+        private const val MAX_FONT = 2f
+        private val SWITCH = mapOf("on" to true, "off" to false)
+        private val THEMES = mapOf("light" to false, "dark" to true)
+        private const val KEYS =
+            "font_scale, screen (WIDTHxHEIGHT in dp), density, theme, battery_saver, " +
+                "reduce_transparency"
+
+        fun parse(text: String): QaSystemSettings {
+            var settings = QaSystemSettings()
+            text.split(';', ' ', '\n', '\t').map { it.trim() }.filter { it.isNotEmpty() }.forEach {
+                val key = it.substringBefore('=', "").trim()
+                val values = it.substringAfter('=', "").split(',').map(String::trim)
+                    .filter(String::isNotEmpty)
+                if (key.isEmpty() || values.isEmpty()) {
+                    throw QaInputException("System setting '$it' is not key=value. Keys: $KEYS")
+                }
+                settings = settings.withSetting(key, values)
+            }
+            return settings
+        }
+
+        private fun QaSystemSettings.withSetting(key: String, values: List<String>) = when (key) {
+            "font_scale" -> copy(fontScales = values.map(::fontScale))
+
+            "screen" -> copy(screens = values.map(QaWindow::parse))
+
+            "density" -> copy(
+                density =
+                    values.single().takeIf { it in DENSITIES } ?: bad(key, values),
+            )
+
+            "theme" -> copy(darkThemes = values.map { THEMES[it] ?: bad(key, values) })
+
+            "battery_saver" -> copy(batterySaver = SWITCH[values.single()] ?: bad(key, values))
+
+            "reduce_transparency" ->
+                copy(reduceTransparency = SWITCH[values.single()] ?: bad(key, values))
+
+            else -> throw QaInputException("Unknown system setting '$key'. Keys: $KEYS")
+        }
+
+        private fun fontScale(value: String): Float =
+            value.toFloatOrNull()?.takeIf { it in MIN_FONT..MAX_FONT }
+                ?: throw QaInputException("font_scale=$value: expected $MIN_FONT to $MAX_FONT.")
+
+        private fun bad(key: String, values: List<String>): Nothing {
+            val allowed = when (key) {
+                "density" -> DENSITIES.keys.joinToString()
+                "theme" -> "light, dark"
+                else -> "on or off (one value)"
+            }
+            throw QaInputException("$key=${values.joinToString(",")}: expected $allowed.")
+        }
+    }
+}
+
+/** A window [width] × [height] dp. */
+data class QaWindow(val width: Int, val height: Int) {
+    override fun toString(): String = "${width}x$height"
+
+    companion object {
+        private val SIZE = 240..2400
+
+        fun parse(text: String): QaWindow {
+            val parts = text.lowercase().removeSuffix("dp").split('x')
+            val width = parts.getOrNull(0)?.toIntOrNull()
+            val height = parts.getOrNull(1)?.toIntOrNull()
+            if (parts.size != 2 || width !in SIZE || height !in SIZE) {
+                throw QaInputException("screen=$text: expected WIDTHxHEIGHT in dp, each in $SIZE.")
+            }
+            return QaWindow(width!!, height!!)
+        }
+    }
+}
+
+/**
+ * One screenshot: the screen, data set and state of the run in one [language] (an
+ * [AppLocale.SHIPPED] tag or a pseudo-locale), [fontScale], [window] and theme.
+ */
+data class QaCase(
+    val request: QaRequest,
+    val language: String,
+    val fontScale: Float,
+    val window: QaWindow,
+    val dark: Boolean,
+) {
+    /** `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order. */
+    val fileName: String
+        get() = listOf(
+            request.screen.key,
+            request.dataSet.key,
+            request.state.key,
+            language,
+            "fs" + Math.round(fontScale * PERCENT),
+            window.toString(),
+            if (dark) "dark" else "light",
+        ).joinToString("_") + ".png"
+
+    override fun toString(): String = fileName
+
+    private companion object {
+        const val PERCENT = 100
+    }
+}
+
+/**
+ * Everything one run of the "QA screenshots" workflow asked for, validated: [parse] throws a
+ * [QaInputException] naming the bad input and the allowed values.
+ */
+data class QaRequest(
+    val screen: QaScreen,
+    val dataSet: QaDataSet,
+    val state: QaState,
+    val appSettings: QaAppSettings,
+    val languages: List<String>,
+    val system: QaSystemSettings,
+) {
+    /** One case per language × font scale × window × theme. */
+    fun cases(): List<QaCase> = languages.flatMap { language ->
+        system.fontScales.flatMap { font ->
+            system.screens.flatMap { window ->
+                system.darkThemes.map { dark -> QaCase(this, language, font, window, dark) }
+            }
+        }
+    }
+
+    companion object {
+        /** Debug builds' pseudo-locales (docs/ux-i18n.md 6): long accented text, right to left. */
+        val PSEUDO_LOCALES = listOf("en-XA", "ar-XB")
+
+        /** At most this many screenshots per run (about a minute of rendering each at worst). */
+        const val MAX_CASES = 200
+
+        /**
+         * Reads the inputs by name (`screen`, `data_set`, `state`, `app_settings`, `languages`,
+         * `system`); a missing or blank one takes the workflow's default.
+         */
+        fun parse(inputs: Map<String, String>): QaRequest {
+            fun input(name: String, default: String) =
+                inputs[name]?.trim()?.takeIf { it.isNotEmpty() } ?: default
+            val request = QaRequest(
+                screen = QaScreen.parse(input("screen", "today")),
+                dataSet = QaDataSet.parse(input("data_set", QaDataSet.TypicalDay.key)),
+                state = QaState.parse(input("state", QaState.Loaded.key)),
+                appSettings = QaAppSettings.parse(input("app_settings", "")),
+                languages = languages(input("languages", "all")),
+                system = QaSystemSettings.parse(input("system", "")),
+            )
+            val count = request.cases().size
+            if (count > MAX_CASES) {
+                throw QaInputException(
+                    "$count screenshots asked for; at most $MAX_CASES per run. Choose fewer " +
+                        "languages, font scales, screens or themes.",
+                )
+            }
+            return request
+        }
+
+        private fun languages(text: String): List<String> {
+            if (text.lowercase() == "all") return AppLocale.SHIPPED
+            val allowed = AppLocale.SHIPPED + PSEUDO_LOCALES
+            return text.split(',', ' ').map(String::trim).filter(String::isNotEmpty).map { tag ->
+                allowed.firstOrNull { it.equals(tag, ignoreCase = true) }
+                    ?: throw QaInputException(
+                        "Unknown language '$tag'. Languages: all, ${allowed.joinToString()}",
+                    )
+            }.distinct()
+        }
+
+        /** The phone's locale for a language: its usual region, so formats and units match. */
+        fun systemLocale(language: String): Locale = Locale.forLanguageTag(
+            when (language) {
+                "en" -> "en-US"
+                "pl" -> "pl-PL"
+                "ar" -> "ar-EG"
+                "ru" -> "ru-RU"
+                "de" -> "de-DE"
+                "es" -> "es-ES"
+                "fr" -> "fr-FR"
+                "zh-Hans" -> "zh-Hans-CN"
+                "zh-Hant" -> "zh-Hant-TW"
+                "ja" -> "ja-JP"
+                "in" -> "id-ID"
+                else -> language
+            },
+        )
+    }
+}

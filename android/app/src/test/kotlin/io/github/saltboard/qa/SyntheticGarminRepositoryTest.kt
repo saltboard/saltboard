@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.network.GarminException
+import java.io.File
+import java.nio.file.Files
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Each [QaState] answers, fails or holds the requests the way the screens expect. */
+class SyntheticGarminRepositoryTest {
+    private val now = LocalDateTime.parse("2031-03-11T12:00:00")
+    private val nowMillis = 1_900_000_000_000L
+
+    private fun repository(state: QaState, set: QaDataSet = QaDataSet.TypicalDay) =
+        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state) { nowMillis }
+
+    private val today = now.toLocalDate()
+
+    @Test
+    fun loadedAnswersFromTheCache() = runTest {
+        val repo = repository(QaState.Loaded)
+        assertNotNull(repo.dailySummary(today))
+        assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
+        val fetched = repo.withDataAge { repo.steps(DateRange(today.minusDays(6), today)) }
+        assertEquals(7, fetched.value.size)
+        assertEquals(nowMillis - 120_000, fetched.updatedAtMillis)
+        assertFalse(repo.isStale(fetched.updatedAtMillis, today))
+        assertFalse(repo.syncStatus.value.offline)
+    }
+
+    @Test
+    fun loadingNeverAnswers() = runTest {
+        val repo = repository(QaState.Loading)
+        assertNull(repo.cachedOnly { repo.dailySummary(today) })
+        assertNull(withTimeoutOrNull(60_000) { repo.dailySummary(today) ?: "no data" })
+    }
+
+    @Test
+    fun failedThrowsAServerError() = runTest {
+        val repo = repository(QaState.Failed)
+        assertNull(repo.cachedOnly { repo.sleep(today) })
+        val error = runCatching { repo.sleep(today) }.exceptionOrNull()
+        assertEquals(500, (error as GarminException.Http).code)
+    }
+
+    @Test
+    fun rateLimitedThrows429AndCoolsDown() = runTest {
+        val repo = repository(QaState.RateLimited)
+        val error = runCatching { repo.hrv(today) }.exceptionOrNull()
+        assertTrue(error is GarminException.RateLimited)
+        assertTrue(repo.syncStatus.value.isRateLimited(nowMillis))
+    }
+
+    @Test
+    fun offlineShowsOldDataMarkedOffline() = runTest {
+        val repo = repository(QaState.Offline)
+        assertTrue(repo.syncStatus.value.offline)
+        val fetched = repo.withDataAge { repo.dailySummary(today) }
+        assertNotNull(fetched.value)
+        assertTrue(repo.isStale(fetched.updatedAtMillis, today))
+    }
+
+    @Test
+    fun coldStartShowsTheCacheWhileTheRefreshHangs() = runTest {
+        val repo = repository(QaState.ColdStart)
+        assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
+        assertNotNull(repo.dailySummary(today))
+        assertNull(withTimeoutOrNull(60_000) { repo.dailySummary(today, refresh = true) })
+    }
+
+    @Test
+    fun partlyLoadedPeriodHoldsOnlySleepAndHrv() = runTest {
+        val repo = repository(QaState.Loaded, QaDataSet.PartlyLoadedPeriod)
+        assertNotNull(repo.dailySummary(today))
+        assertNull(withTimeoutOrNull(60_000) { repo.sleep(today) ?: "no data" })
+        assertNull(withTimeoutOrNull(60_000) { repo.hrvSummaries(DateRange(today, today)) })
+        assertNull(repo.cachedOnly { repo.sleep(today) })
+    }
+
+    @Test
+    fun activitiesPageAndFilter() = runTest {
+        val repo = repository(QaState.Loaded)
+        val first = repo.activities(0, 5)
+        val second = repo.activities(5, 5)
+        assertEquals(5, first.size)
+        assertTrue(first.last().activityId > second.first().activityId)
+        assertTrue(
+            repo.activities(0, 50, activityType = "running").all {
+                it.activityType?.typeKey ==
+                    "running"
+            },
+        )
+        val week = DateRange(today.minusDays(6), today)
+        assertEquals(4, repo.activitiesIn(week).size)
+    }
+
+    @Test
+    fun fitFileIsTheSyntheticFixture() = runTest {
+        val repo = repository(QaState.Loaded, QaDataSet.RunWithLaps)
+        val id = repo.activities(0, 1).single().activityId
+        val target = File(Files.createTempDirectory("qa-fit").toFile(), "run.zip")
+        assertTrue(repo.downloadActivityFile(id, target))
+        val fixture = javaClass.classLoader!!.getResource("fixtures/fit_run_laps_synthetic.zip")!!
+        assertTrue(target.readBytes().contentEquals(fixture.readBytes()))
+        assertFalse(repo.downloadActivityFile(1L, target))
+        assertNull(repo.activityDetails(id))
+    }
+}

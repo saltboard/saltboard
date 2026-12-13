@@ -1,0 +1,78 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The `app_settings` input against the app's real preference keys ([PreferenceSchema]): every key
+ * of `AppPreferences` is accepted with its type, anything else fails with the list of keys.
+ */
+class QaAppSettingsTest {
+    private fun failure(text: String): String =
+        assertThrows(QaInputException::class.java) { QaAppSettings.parse(text) }.message.orEmpty()
+
+    @Test
+    fun schemaIsReadFromAppPreferences() {
+        val types = PreferenceSchema.entries.mapValues { it.value.type }
+        assertEquals(PreferenceSchema.Type.Boolean, types["use_floating_bar"])
+        assertEquals(PreferenceSchema.Type.Boolean, types["use_dynamic_color"])
+        assertEquals(PreferenceSchema.Type.Boolean, types["surf_mode"])
+        assertEquals(PreferenceSchema.Type.Boolean, types["show_weight"])
+        assertEquals(PreferenceSchema.Type.String, types["units"])
+        assertEquals(PreferenceSchema.Type.String, types["clock_format"])
+        assertEquals(PreferenceSchema.Type.String, types["last_tab"])
+    }
+
+    @Test
+    fun knownValuesNameRealStringSettings() {
+        QaAppSettings.KNOWN_VALUES.keys.forEach {
+            assertEquals(it, PreferenceSchema.Type.String, PreferenceSchema.entries[it]?.type)
+        }
+    }
+
+    @Test
+    fun settingsAreParsedAndWritten() {
+        val settings = QaAppSettings.parse(
+            "use_floating_bar=on, units=imperial clock_format=24h,show_weight=OFF",
+        )
+        assertEquals(true, settings["use_floating_bar"])
+        assertEquals("imperial", settings["units"])
+        assertEquals(false, settings["show_weight"])
+        val preferences = mutablePreferencesOf()
+        settings.applyTo(preferences)
+        assertEquals(true, preferences[booleanPreferencesKey("use_floating_bar")])
+        assertEquals("24h", preferences[stringPreferencesKey("clock_format")])
+        assertEquals(false, preferences[booleanPreferencesKey("show_weight")])
+    }
+
+    @Test
+    fun emptyInputSetsNothing() {
+        assertTrue(QaAppSettings.parse(" , ").values.isEmpty())
+    }
+
+    @Test
+    fun unknownKeyFailsWithAHintAndTheKeys() {
+        val message = failure("floating_bar=on")
+        assertTrue(message, message.contains("Unknown app setting 'floating_bar'"))
+        assertTrue(message, message.contains("Did you mean 'use_floating_bar'?"))
+        assertTrue(message, message.contains("surf_mode (boolean)"))
+    }
+
+    @Test
+    fun badValuesFailWithWhatIsExpected() {
+        assertTrue(failure("surf_mode=maybe").contains("expected on or off"))
+        assertTrue(failure("units=furlongs").contains("expected metric or imperial"))
+        assertTrue(failure("clock_format=13h").contains("24h"))
+        assertTrue(failure("last_tab=Home").contains("Week"))
+        assertTrue(failure("units").contains("not key=value"))
+        assertTrue(failure("=on").contains("not key=value"))
+    }
+}
