@@ -33,9 +33,10 @@ no schema to migrate. Revisit if queries over many days become slow.
 
 ```text
 io.github.saltboard
-├── SaltboardApplication, MainActivity          app entry; edge-to-edge; provides AppContainer + theme
+├── SaltboardApplication, MainActivity          app entry; edge-to-edge; draws navigation/SaltboardRoot
 ├── di/AppContainer                      manual DI: one instance of everything per process
-├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
+├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
+│                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today))
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
@@ -81,7 +82,7 @@ io.github.saltboard
     ├── share/        share image of an activity
     ├── settings/     settings, licences, the app language picker (+ Updates: UpdateCheckGroup)
     └── update/       UpdateGate (updateGateContent, pure) + "Update required" screen (wraps the app in
-                      MainActivity), Today's update card
+                      SaltboardRoot), Today's update card
 ```
 
 Rules:
