@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
-     What each surf-vibe metric icon shows, for TalkBack. -->
+     What each surf-art metric icon shows, for TalkBack. -->
 <resources>
     <string name="metric_icon_steps">آثار أقدام على الرمل</string>
     <string name="metric_icon_distance">مسار إلى دبوس على الخريطة</string>

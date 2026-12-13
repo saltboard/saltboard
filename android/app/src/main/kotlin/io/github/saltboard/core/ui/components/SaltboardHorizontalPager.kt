@@ -20,10 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.motion.softOvershoot
-import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor

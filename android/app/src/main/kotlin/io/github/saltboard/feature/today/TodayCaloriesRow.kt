@@ -34,6 +34,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.numberWithUnit
@@ -44,7 +45,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.MetricGlyph
 
 /**
  * The hero's calories row (docs/ux-home.md section 5.2): flame + total + "Calories so far",

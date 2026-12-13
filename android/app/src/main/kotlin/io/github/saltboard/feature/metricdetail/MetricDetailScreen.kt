@@ -83,6 +83,8 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.RelativeDay
+import io.github.saltboard.core.ui.art.MetricIcon
+import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
@@ -122,8 +124,6 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unitWord
-import io.github.saltboard.core.ui.vibe.MetricIcon
-import io.github.saltboard.core.ui.vibe.glyph
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.format.TextStyle

@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.vibe.MetricGlyph
+import io.github.saltboard.core.ui.art.MetricGlyph
 
 /**
  * The metric icon of a share-image metric (design.md 10.1), the same glyph as the activity's stat

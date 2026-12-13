@@ -26,16 +26,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.art.Comparison
+import io.github.saltboard.core.ui.art.ComparisonIcons
+import io.github.saltboard.core.ui.art.ComparisonUnit
+import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.art.MetricIcon
+import io.github.saltboard.core.ui.art.MetricIcons
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
 import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.vibe.Comparison
-import io.github.saltboard.core.ui.vibe.ComparisonIcons
-import io.github.saltboard.core.ui.vibe.ComparisonUnit
-import io.github.saltboard.core.ui.vibe.MetricGlyph
-import io.github.saltboard.core.ui.vibe.MetricIcon
-import io.github.saltboard.core.ui.vibe.MetricIcons
 
 /*
  * The parts of a stat tile that are more than a number (docs/ux-activity-extras.md 1): its icon

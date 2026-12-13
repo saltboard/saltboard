@@ -75,13 +75,13 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.SurfPostcard
 import io.github.saltboard.core.ui.glass.GlassTopBarContainer
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.SurfPostcard
 import io.github.saltboard.data.network.GarminException
 import kotlin.math.roundToInt
 

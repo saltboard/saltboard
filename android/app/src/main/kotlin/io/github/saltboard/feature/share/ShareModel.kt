@@ -3,10 +3,10 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.vibe.SceneBox
-import io.github.saltboard.core.ui.vibe.SceneSetting
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.sceneChanges
+import io.github.saltboard.core.ui.art.SceneBox
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sceneChanges
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.PI

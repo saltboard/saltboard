@@ -5,7 +5,7 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.annotation.StringRes
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.vibe.MetricGlyph
+import io.github.saltboard.core.ui.art.MetricGlyph
 
 /**
  * The metric icon of a stat tile, by its label (design.md 10.1): every `act_stat_*` label and the

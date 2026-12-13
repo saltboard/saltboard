@@ -53,6 +53,10 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.SurfScene
+import io.github.saltboard.core.ui.art.SurfSceneVariant
+import io.github.saltboard.core.ui.art.bleedHorizontally
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.UnitSystemToggle
@@ -66,10 +70,6 @@ import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.SurfScene
-import io.github.saltboard.core.ui.vibe.SurfSceneVariant
-import io.github.saltboard.core.ui.vibe.bleedHorizontally
 import io.github.saltboard.data.network.GarminEndpoints
 import java.time.Instant
 import java.time.ZoneId

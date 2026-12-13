@@ -76,13 +76,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.glass.GlassBackground
 import io.github.saltboard.core.ui.glass.GlassMaterial
 import io.github.saltboard.core.ui.glass.GlassStyle
 import io.github.saltboard.core.ui.glass.LensSpan
 import io.github.saltboard.core.ui.glass.SelectionLens
-import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.abs
 import kotlin.math.sqrt

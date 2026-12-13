@@ -121,6 +121,12 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.Measure
+import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.art.CardDecorationStrategy
+import io.github.saltboard.core.ui.art.SportHeaderCard
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.cardDecoration
+import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ChannelBadge
@@ -155,12 +161,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.CardDecoration
-import io.github.saltboard.core.ui.vibe.CardDecorationStrategy
-import io.github.saltboard.core.ui.vibe.SportHeaderCard
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.cardDecoration
-import io.github.saltboard.core.ui.vibe.effectiveSceneSetting
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.min

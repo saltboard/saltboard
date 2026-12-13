@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Surf vibe (docs/ux-art.md): the island motif of the background scenes.
+"""Surf art (docs/ux-art.md): the island motif of the background scenes.
 
-The scenes are drawn by `core/ui/vibe/SurfScene.kt`. The sky, sun, waves, foam and glint are parametric there (they
+The scenes are drawn by `core/ui/art/SurfScene.kt`. The sky, sun, waves, foam and glint are parametric there (they
 stretch with the box); this generator writes only the fixed-shape island motif (sand bar, palm, coconuts, two boards)
 and the full palette into `SurfSceneData.kt`, and renders previews that mirror the Kotlin layout. Original art, no
 third-party data: every shape is drawn by this script.
@@ -34,7 +34,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SurfSceneData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SurfSceneData.kt')
 WORK = os.environ.get('SURF_WORK', '/tmp/surf-scene')
 
 # ------------------------------------------------------------------ palette (full mode)
@@ -188,7 +188,7 @@ def write_kotlin():
         '// the origin is the island centre on the horizon, y grows downwards.',
         '@file:Suppress("ktlint", "MaxLineLength")',
         '',
-        'package io.github.saltboard.core.ui.vibe',
+        'package io.github.saltboard.core.ui.art',
         '',
         '/** How far the motif reaches above the horizon, as a multiple of the palm height (leaf tips included). */',
         'internal const val SURF_MOTIF_TOP = %.3ff' % top,

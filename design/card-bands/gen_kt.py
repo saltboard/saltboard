@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(HERE, '../sport-art'))
 import bands  # noqa: E402
 from out import path_d, _f  # noqa: E402
 
-KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/CardBandData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/CardBandData.kt')
 KIND = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'kite': 'Kite', 'surf': 'Surf'}
 
 
@@ -54,7 +54,7 @@ def main():
 // Sport bands (android/docs/design.md section 10): shapes in a `width` x 100 viewport, painted by role.
 @file:Suppress("ktlint", "MaxLineLength")
 
-package io.github.saltboard.core.ui.vibe
+package io.github.saltboard.core.ui.art
 
 /** The scene of [kind]'s band, built fresh: use the cached [cardBandArt]. */
 internal fun generatedCardBandArt(kind: SportBandKind): CardBandArt = when (kind) {

@@ -25,7 +25,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SportArtFamilyData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SportArtFamilyData.kt')
 SETTING = {'tropical': 'Tropical', 'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter',
            'mountains': 'Mountains', 'desert': 'Desert'}
 
@@ -87,7 +87,7 @@ def main():
 // Family scenes (docs/ux-art.md §8): winter, board, racket, running and cycling sports in every scene setting.
 @file:Suppress("ktlint", "FunctionName", "MaxLineLength", "LargeClass", "CyclomaticComplexMethod")
 
-package io.github.saltboard.core.ui.vibe
+package io.github.saltboard.core.ui.art
 
 private fun L(d: String, light: ArtPaint, dark: ArtPaint) = ArtLayer(d, light, dark)
 

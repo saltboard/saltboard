@@ -29,6 +29,10 @@ import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.activityTypeLabel
+import io.github.saltboard.core.ui.art.CardDecorationStrategy
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -39,10 +43,6 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.CardDecorationStrategy
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.cardDecoration
 
 /**
  * The day's activities (docs/ux-home.md section 5.5), newest first, as M3E segmented list items with the shared

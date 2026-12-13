@@ -28,7 +28,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SportArtLocalData.kt')
+KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SportArtLocalData.kt')
 
 MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kitesurf': 'Kitesurf',
          'windsurf': 'Windsurf', 'wingfoil': 'Wingfoil', 'foil': 'Foil', 'sup': 'Sup', 'waterski': 'Waterski', 'run': 'Run',
@@ -104,7 +104,7 @@ def main():
 // Local scenes (docs/ux-art.md §7): the land sports in each scene setting, and the water palettes.
 @file:Suppress("ktlint", "FunctionName", "MaxLineLength", "LargeClass", "CyclomaticComplexMethod")
 
-package io.github.saltboard.core.ui.vibe
+package io.github.saltboard.core.ui.art
 
 private fun L(d: String, light: ArtPaint, dark: ArtPaint) = ArtLayer(d, light, dark)
 

@@ -1,6 +1,6 @@
 ---
 name: visual-designer
-description: Visual designer viewpoint. Use for layouts, colour, typography, iconography, illustrations (surf vibe, sport art), share images and the app icon.
+description: Visual designer viewpoint. Use for layouts, colour, typography, iconography, illustrations (surf art, sport art), share images and the app icon.
 tools: Read, Grep, Glob
 ---
 

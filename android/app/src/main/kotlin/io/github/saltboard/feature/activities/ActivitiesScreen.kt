@@ -63,6 +63,13 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.activityTypeLabel
+import io.github.saltboard.core.ui.art.CardDecorationStrategy
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.SurfScene
+import io.github.saltboard.core.ui.art.SurfSceneVariant
+import io.github.saltboard.core.ui.art.SurferOutlinedIcon
+import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.ListSkeleton
@@ -85,13 +92,6 @@ import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.CardDecorationStrategy
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.SurfScene
-import io.github.saltboard.core.ui.vibe.SurfSceneVariant
-import io.github.saltboard.core.ui.vibe.SurferOutlinedIcon
-import io.github.saltboard.core.ui.vibe.cardDecoration
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.LocalDate
 import java.time.YearMonth

@@ -37,11 +37,11 @@ import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.vibe.MetricGlyph
-import io.github.saltboard.core.ui.vibe.MetricIcon
 import java.time.LocalDate
 import kotlin.math.abs
 

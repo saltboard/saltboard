@@ -68,14 +68,14 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportArtBackdrop
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sportSubject
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors
-import io.github.saltboard.core.ui.vibe.MetricGlyph
-import io.github.saltboard.core.ui.vibe.SceneSetting
-import io.github.saltboard.core.ui.vibe.SportArtBackdrop
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.sportSubject
 
 /*
  * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with a density of 1,

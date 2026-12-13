@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.vibe.SceneSetting
-import io.github.saltboard.core.ui.vibe.SportMotif
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType

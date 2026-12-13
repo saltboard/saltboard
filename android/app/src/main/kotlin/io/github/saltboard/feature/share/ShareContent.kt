@@ -4,9 +4,9 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.vibe.SceneClassifier
-import io.github.saltboard.core.ui.vibe.SceneSetting
-import io.github.saltboard.core.ui.vibe.SportMotif
+import io.github.saltboard.core.ui.art.SceneClassifier
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.ActivityRuns

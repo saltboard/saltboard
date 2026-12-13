@@ -13,8 +13,8 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.vibe.SurferFilledIcon
-import io.github.saltboard.core.ui.vibe.SurferOutlinedIcon
+import io.github.saltboard.core.ui.art.SurferFilledIcon
+import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import kotlinx.serialization.Serializable
 
 /*

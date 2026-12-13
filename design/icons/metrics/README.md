@@ -1,4 +1,4 @@
-# Metric icons (surf vibe)
+# Metric icons (surf art)
 
 The metric icon family of `android/docs/design.md` §10.1: one glyph per metric, in the style of the app's other surf
 glyphs (the surfer tab icon, the crossed boards, the coconut). Original art, drawn from scratch: no third-party icon
@@ -27,7 +27,7 @@ The source of the 24 × 24 glyphs is the generator (shapely geometry), not the S
 python3 tools/generate_metric_icons.py --preview
 ```
 
-It writes `android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt` (`MetricGlyph` with `mono` and
+It writes `android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/MetricIcons.kt` (`MetricGlyph` with `mono` and
 `duo` ImageVectors, plus `MetricIcons.CoconutLight` / `CoconutDark`), the SVGs and the contact sheet. Edit the
 script, never the Kotlin. Which metric gets which glyph is hand-written in `MetricGlyphs.kt`, `StatGlyphs.kt` and
 `ShareMetricGlyphs.kt` (unit-tested: no metric without a glyph, no glyph without a metric).

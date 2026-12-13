@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generate the surf-vibe metric icon family (android/docs/design.md section 10.1 "Metric icons").
+"""Generate the surf-art metric icon family (android/docs/design.md section 10.1 "Metric icons").
 
 Writes:
-- android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt: `MetricGlyph` (one entry per glyph,
+- android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/MetricIcons.kt: `MetricGlyph` (one entry per glyph,
   with a `mono` and a `duo` ImageVector) and the full-colour coconut (`MetricIcons.CoconutLight` / `CoconutDark`).
 - design/icons/metrics/<glyph>-mono.svg and <glyph>-duo.svg: the exported glyphs (24 x 24).
 - design/icons/metrics/contact-sheet.png with --preview: every glyph at 48 px and at real size (18 and 24 dp at
@@ -49,7 +49,7 @@ SPDX_HEADER = (
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "design/icons/metrics"
-OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/MetricIcons.kt"
+OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/MetricIcons.kt"
 NS = "{http://www.w3.org/2000/svg}"
 
 STROKE = 2.0  # Material Symbols stroke at weight 400
@@ -509,7 +509,7 @@ def generate(data) -> str:
         "// data); the metric icon family of android/docs/design.md section 10.1.",
         '@file:Suppress("ktlint", "MaxLineLength")',
         "",
-        "package io.github.saltboard.core.ui.vibe",
+        "package io.github.saltboard.core.ui.art",
         "",
         "import androidx.compose.ui.geometry.Offset",
         "import androidx.compose.ui.graphics.Brush",
@@ -523,7 +523,7 @@ def generate(data) -> str:
         "import androidx.compose.ui.unit.dp",
         "",
         "/**",
-        " * The surf-vibe metric icons (24 x 24). [mono] is one colour for M3E icon slots; [duo] draws the surf",
+        " * The surf-art metric icons (24 x 24). [mono] is one colour for M3E icon slots; [duo] draws the surf",
         f" * detail at {ACCENT_ALPHA:g} alpha for places that already use colour (rings, card headers). Both are",
         " * tinted by `Icon`. Mapping from metrics: `MetricGlyphs.kt`.",
         " */",

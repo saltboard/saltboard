@@ -4,8 +4,8 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.vibe.Comparison
-import io.github.saltboard.core.ui.vibe.ComparisonUnit
+import io.github.saltboard.core.ui.art.Comparison
+import io.github.saltboard.core.ui.art.ComparisonUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivitySummary

@@ -35,6 +35,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChangeDirection
 import io.github.saltboard.core.ui.components.ChangeIndicator
@@ -47,7 +48,6 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.abs
 
