@@ -165,7 +165,10 @@ data class QaRequest(
         /** Debug builds' pseudo-locales (docs/ux-i18n.md 6): long accented text, right to left. */
         val PSEUDO_LOCALES = listOf("en-XA", "ar-XB")
 
-        /** At most this many screenshots per run (about a minute of rendering each at worst). */
+        /**
+         * At most this many screenshots per run: a few seconds of rendering each, so a full run
+         * stays inside the render job's 60-minute timeout.
+         */
         const val MAX_CASES = 200
 
         /**

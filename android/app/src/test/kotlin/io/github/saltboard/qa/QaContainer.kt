@@ -13,21 +13,17 @@ import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.update.UpdateCheckMode
 import io.github.saltboard.data.update.UpdateChecker
 import io.github.saltboard.data.update.UpdateHttp
-import io.github.saltboard.data.update.UpdateRecord
-import io.github.saltboard.data.update.UpdateStore
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.FakeUpdateStore
 import io.github.saltboard.testing.InMemoryCredentialStore
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The app's [AppContainer] with everything that reaches outside the app replaced: Garmin by a
@@ -57,7 +53,7 @@ class QaContainer(
     override val credentials: CredentialStore = InMemoryCredentialStore(signedIn)
 
     override val updates: UpdateChecker = UpdateChecker(
-        store = MemoryUpdateStore(),
+        store = FakeUpdateStore(),
         http = OfflineHttp,
         installedVersion = BuildConfig.VERSION_NAME,
         channel = BuildConfig.UPDATE_CHANNEL,
@@ -77,22 +73,6 @@ class QaContainer(
     /** Never reaches the network: every update request fails, so nothing blocks the app. */
     private object OfflineHttp : UpdateHttp {
         override suspend fun get(url: String, accept: String, maxBytes: Long): String? = null
-    }
-
-    /** Update state in memory: checks Off, nothing found. */
-    private class MemoryUpdateStore : UpdateStore {
-        private val records = MutableStateFlow(UpdateRecord())
-        private val modes = MutableStateFlow(UpdateCheckMode.Off)
-        override val record: Flow<UpdateRecord> = records
-        override val mode: Flow<UpdateCheckMode> = modes
-
-        override suspend fun update(transform: (UpdateRecord) -> UpdateRecord) {
-            records.value = transform(records.value)
-        }
-
-        override suspend fun setMode(mode: UpdateCheckMode) {
-            modes.value = mode
-        }
     }
 
     private companion object {
