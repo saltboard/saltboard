@@ -65,7 +65,9 @@
     <string name="metric_range_1y_long">Setahun terakhir, rata-rata mingguan</string>
 
     <string name="metric_history_title">Riwayat</string>
-    <string name="metric_history_desc">%1$s, %2$d titik. Rata-rata %3$s, terendah %4$s, tertinggi %5$s.</string>
+    <plurals name="metric_history_desc">
+        <item quantity="other">%1$s, %2$d titik. Rata-rata %3$s, terendah %4$s, tertinggi %5$s.</item>
+    </plurals>
     <string name="metric_show_day">Tampilkan hari</string>
     <string name="metric_150_week">%1$s / minggu</string>
     <string name="metric_sleep_need">Kebutuhan tidur Garmin</string>

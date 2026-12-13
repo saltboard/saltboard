@@ -18,7 +18,9 @@
     <string name="fitness_actual_age">实际年龄 %1$d</string>
     <string name="fitness_achievable">可达到 %1$d</string>
     <string name="fitness_vo2_a11y">最大摄氧量，%1$s 毫升每千克每分钟。%2$s</string>
-    <string name="fitness_age_a11y">体能年龄，%1$d 岁。%2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="other">体能年龄，%1$d 岁。%2$s</item>
+    </plurals>
     <string name="fitness_change">%2$s内 %1$s</string>
     <string name="fitness_change_same">%1$s内基本不变</string>
     <string name="fitness_change_same_short">基本不变</string>
@@ -45,7 +47,9 @@
     <string name="fitness_lowest">最低</string>
     <string name="fitness_highest">最高</string>
     <string name="fitness_updates">更新次数</string>
-    <string name="fitness_vo2_chart_desc">%1$s的最大摄氧量：%2$d 次估算，从 %3$s 到 %4$s，最新为 %6$s 的 %5$s。</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="other">%1$s的最大摄氧量：%2$d 次估算，从 %3$s 到 %4$s，最新为 %6$s 的 %5$s。</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmin 对你全力运动时身体每分钟每千克体重所能利用的最大氧气量的估算。手表会在户外跑步和步行（或使用功率计骑行）时根据心率和配速进行估算。尾波冲浪和游泳不会更新它。数值越高通常代表体能越好；请与你自己的趋势比较。</string>
     <string name="fitness_age_line">实际年龄 %1$d · 可达到 %2$d · Garmin 的估算</string>
     <string name="fitness_age_line_no_achievable">实际年龄 %1$d · Garmin 的估算</string>
@@ -56,7 +60,9 @@
     <string name="fitness_age_tooltip">%1$s · %2$s 岁</string>
     <string name="fitness_ref_actual">实际年龄 %1$d</string>
     <string name="fitness_ref_achievable">可达到 %1$d</string>
-    <string name="fitness_age_chart_desc">%1$s的体能年龄：%2$d 个每周样本，从 %3$s 岁到 %4$s 岁。</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="other">%1$s的体能年龄：%2$d 个每周样本，从 %3$s 岁到 %4$s 岁。</item>
+    </plurals>
     <string name="fitness_factors_title">Garmin 参考的因素</string>
     <string name="fitness_factor_vigorous_minutes">高强度分钟数 / 周</string>
     <string name="fitness_factor_vigorous_days">高强度天数 / 周</string>

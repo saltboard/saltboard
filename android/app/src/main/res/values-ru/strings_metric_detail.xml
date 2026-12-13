@@ -62,7 +62,12 @@
     <string name="metric_range_1y_long">Последний год, средние за неделю</string>
 
     <string name="metric_history_title">История</string>
-    <string name="metric_history_desc">%1$s, точек: %2$d. Среднее %3$s, минимум %4$s, максимум %5$s.</string>
+    <plurals name="metric_history_desc">
+        <item quantity="one">%1$s, %2$d точка. Среднее %3$s, минимум %4$s, максимум %5$s.</item>
+        <item quantity="few">%1$s, %2$d точки. Среднее %3$s, минимум %4$s, максимум %5$s.</item>
+        <item quantity="many">%1$s, %2$d точек. Среднее %3$s, минимум %4$s, максимум %5$s.</item>
+        <item quantity="other">%1$s, %2$d точки. Среднее %3$s, минимум %4$s, максимум %5$s.</item>
+    </plurals>
     <string name="metric_show_day">Показать день</string>
     <string name="metric_150_week">%1$s / нед.</string>
     <string name="metric_sleep_need">Потребность во сне по Garmin</string>

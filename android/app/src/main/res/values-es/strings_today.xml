@@ -154,7 +154,11 @@
     <string name="today_insight_r3">Dormiste menos de 6 horas. Acostarte antes te ayudaría a recuperarte.</string>
     <string name="today_insight_r4">Varias noches cortas esta semana. La mayoría de los adultos rinde mejor con 7 horas o más.</string>
     <string name="today_insight_r5">Has alcanzado 150 minutos de intensidad esta semana. ¡Buen trabajo! 🤙</string>
-    <string name="today_insight_r6">Te faltan %1$d minutos de intensidad para llegar a 150 esta semana.</string>
+    <plurals name="today_insight_r6">
+        <item quantity="one">Te falta %1$d minuto de intensidad para llegar a 150 esta semana.</item>
+        <item quantity="many">Te faltan %1$d de minutos de intensidad para llegar a 150 esta semana.</item>
+        <item quantity="other">Te faltan %1$d minutos de intensidad para llegar a 150 esta semana.</item>
+    </plurals>
     <string name="today_insight_r7">Tus señales de recuperación se ven estables respecto a lo habitual.</string>
     <string name="today_insight_r8">El calor del verano en Dubái eleva la frecuencia cardiaca y el esfuerzo. Las sesiones a primera hora o al atardecer son más llevaderas. Hidrátate bien.</string>
     <string name="today_insight_r10">Tu nivel de estrés ha estado más alto de lo habitual. Un paseo o un rato de calma pueden ayudar.</string>

@@ -17,7 +17,10 @@
     <string name="fitness_actual_age">Tatsächlich %1$d</string>
     <string name="fitness_achievable">Erreichbar %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s Milliliter pro Kilogramm pro Minute. %2$s</string>
-    <string name="fitness_age_a11y">Fitnessalter, %1$d Jahre. %2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="one">Fitnessalter, %1$d Jahr. %2$s</item>
+        <item quantity="other">Fitnessalter, %1$d Jahre. %2$s</item>
+    </plurals>
 
     <string name="fitness_change">%1$s in %2$s</string>
     <string name="fitness_change_same">Etwa gleich in %1$s</string>
@@ -46,7 +49,10 @@
     <string name="fitness_lowest">Niedrigster</string>
     <string name="fitness_highest">Höchster</string>
     <string name="fitness_updates">Aktualisierungen</string>
-    <string name="fitness_vo2_chart_desc">VO2max in %1$s: %2$d Schätzungen, von %3$s bis %4$s, zuletzt %5$s am %6$s.</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="one">VO2max in %1$s: %2$d Schätzung, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
+        <item quantity="other">VO2max in %1$s: %2$d Schätzungen, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmins Schätzung, wie viel Sauerstoff dein Körper bei voller Anstrengung maximal nutzen kann, pro Kilogramm Körpergewicht und Minute. Deine Uhr schätzt sie aus Herzfrequenz und Pace bei Läufen und Spaziergängen im Freien (oder Radfahrten mit Leistungsmesser). Wakesurf- und Schwimmeinheiten aktualisieren sie nicht. Höher bedeutet meist fitter; vergleiche mit deinem eigenen Trend.</string>
 
     <string name="fitness_age_line">Tatsächliches Alter %1$d · erreichbar %2$d · Garmin-Schätzung</string>
@@ -58,7 +64,10 @@
     <string name="fitness_age_tooltip">%1$s · %2$s Jahre</string>
     <string name="fitness_ref_actual">Tatsächlich %1$d</string>
     <string name="fitness_ref_achievable">Erreichbar %1$d</string>
-    <string name="fitness_age_chart_desc">Fitnessalter in %1$s: %2$d Wochenwerte, von %3$s bis %4$s Jahren.</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="one">Fitnessalter in %1$s: %2$d Wochenwert, von %3$s bis %4$s Jahren.</item>
+        <item quantity="other">Fitnessalter in %1$s: %2$d Wochenwerte, von %3$s bis %4$s Jahren.</item>
+    </plurals>
     <string name="fitness_factors_title">Was Garmin berücksichtigt</string>
     <string name="fitness_factor_vigorous_minutes">Intensive Minuten / Woche</string>
     <string name="fitness_factor_vigorous_days">Intensive Tage / Woche</string>

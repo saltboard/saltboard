@@ -305,8 +305,9 @@ internal fun WeightHistoryCard(
                     compositionValueText(metric, values.getValue(d))
             }
             val stats = MetricDetailMath.stats(values.values.toList())!!
-            val description = stringResource(
-                R.string.metric_history_desc,
+            val description = pluralStringResource(
+                R.plurals.metric_history_desc,
+                values.size,
                 label,
                 values.size,
                 compositionValueText(metric, stats.avg),

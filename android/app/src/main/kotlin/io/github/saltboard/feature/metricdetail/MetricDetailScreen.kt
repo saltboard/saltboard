@@ -55,6 +55,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -1322,8 +1323,9 @@ private fun historyDescription(
     if (stats == null) return stringResource(R.string.trends_chart_desc_empty, name)
     val spokenUnit = unitSpoken(metric) ?: unit
     fun v(x: Double) = "${formatValue(metric, x)} $spokenUnit".trim()
-    val summary = stringResource(
-        R.string.metric_history_desc,
+    val summary = pluralStringResource(
+        R.plurals.metric_history_desc,
+        points.size,
         name,
         points.size,
         v(stats.avg),

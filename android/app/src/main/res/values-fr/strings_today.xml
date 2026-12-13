@@ -154,7 +154,11 @@
     <string name="today_insight_r3">Vous avez dormi moins de 6 heures. Vous coucher plus tôt pourrait aider à récupérer.</string>
     <string name="today_insight_r4">Plusieurs nuits courtes cette semaine. La plupart des adultes se portent mieux avec 7 heures ou plus.</string>
     <string name="today_insight_r5">150 minutes intensives atteintes cette semaine. Bravo 🤙</string>
-    <string name="today_insight_r6">Encore %1$d minutes intensives pour atteindre 150 cette semaine.</string>
+    <plurals name="today_insight_r6">
+        <item quantity="one">Encore %1$d minute intensive pour atteindre 150 cette semaine.</item>
+        <item quantity="many">Encore %1$d de minutes intensives pour atteindre 150 cette semaine.</item>
+        <item quantity="other">Encore %1$d minutes intensives pour atteindre 150 cette semaine.</item>
+    </plurals>
     <string name="today_insight_r7">Vos signaux de récupération sont stables par rapport à d’habitude.</string>
     <string name="today_insight_r8">La chaleur de l’été à Dubaï augmente la fréquence cardiaque et l’effort. Les séances tôt le matin ou le soir sont plus faciles. Hydratez-vous bien.</string>
     <string name="today_insight_r10">Votre niveau de stress a été plus élevé que d’habitude. Une marche ou un moment au calme peut aider.</string>

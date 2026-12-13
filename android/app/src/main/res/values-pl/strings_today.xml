@@ -157,7 +157,12 @@
     <string name="today_insight_r3">Sen trwał krócej niż 6 godzin. Wcześniejsze pójście spać pomoże w regeneracji.</string>
     <string name="today_insight_r4">Kilka krótkich nocy w tym tygodniu. Większości dorosłych najlepiej służy 7+ godzin snu.</string>
     <string name="today_insight_r5">150 minut intensywności w tym tygodniu zaliczone. Dobra robota 🤙</string>
-    <string name="today_insight_r6">Jeszcze %1$d min intensywności do 150 w tym tygodniu.</string>
+    <plurals name="today_insight_r6">
+        <item quantity="one">Jeszcze %1$d minuta intensywności do 150 w tym tygodniu.</item>
+        <item quantity="few">Jeszcze %1$d minuty intensywności do 150 w tym tygodniu.</item>
+        <item quantity="many">Jeszcze %1$d minut intensywności do 150 w tym tygodniu.</item>
+        <item quantity="other">Jeszcze %1$d minuty intensywności do 150 w tym tygodniu.</item>
+    </plurals>
     <string name="today_insight_r7">Sygnały regeneracji wyglądają stabilnie w porównaniu z normą.</string>
     <string name="today_insight_r8">Letni upał w Dubaju podnosi tętno i wysiłek. Treningi wcześnie rano lub wieczorem są łatwiejsze. Dużo pij.</string>
     <string name="today_insight_r10">Poziom stresu jest wyższy niż zwykle. Spacer albo chwila spokoju mogą pomóc.</string>

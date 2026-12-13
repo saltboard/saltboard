@@ -18,7 +18,9 @@
     <string name="fitness_actual_age">実年齢 %1$d</string>
     <string name="fitness_achievable">達成可能 %1$d</string>
     <string name="fitness_vo2_a11y">VO2 Max、%1$s ミリリットル毎キログラム毎分。%2$s</string>
-    <string name="fitness_age_a11y">フィットネス年齢、%1$d 歳。%2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="other">フィットネス年齢、%1$d 歳。%2$s</item>
+    </plurals>
     <string name="fitness_change">%2$sで %1$s</string>
     <string name="fitness_change_same">%1$sでほぼ横ばい</string>
     <string name="fitness_change_same_short">ほぼ横ばい</string>
@@ -45,7 +47,9 @@
     <string name="fitness_lowest">最低</string>
     <string name="fitness_highest">最高</string>
     <string name="fitness_updates">更新回数</string>
-    <string name="fitness_vo2_chart_desc">%1$sの VO2 Max：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="other">%1$sの VO2 Max：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</item>
+    </plurals>
     <string name="fitness_about_vo2">全力運動時に体重 1 kg あたり 1 分間に体が使える酸素の最大量を Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
     <string name="fitness_age_line">実年齢 %1$d · 達成可能 %2$d · Garmin の推定値</string>
     <string name="fitness_age_line_no_achievable">実年齢 %1$d · Garmin の推定値</string>
@@ -56,7 +60,9 @@
     <string name="fitness_age_tooltip">%1$s · %2$s 歳</string>
     <string name="fitness_ref_actual">実年齢 %1$d</string>
     <string name="fitness_ref_achievable">達成可能 %1$d</string>
-    <string name="fitness_age_chart_desc">%1$sのフィットネス年齢：週ごとのデータ %2$d 件、%3$s 歳から %4$s 歳。</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="other">%1$sのフィットネス年齢：週ごとのデータ %2$d 件、%3$s 歳から %4$s 歳。</item>
+    </plurals>
     <string name="fitness_factors_title">Garmin が考慮する要素</string>
     <string name="fitness_factor_vigorous_minutes">高強度の運動時間 / 週</string>
     <string name="fitness_factor_vigorous_days">高強度の運動日数 / 週</string>

@@ -56,7 +56,9 @@
     <string name="metric_range_90d_long">最近 90 天</string>
     <string name="metric_range_1y_long">近一年，每週平均</string>
     <string name="metric_history_title">歷史</string>
-    <string name="metric_history_desc">%1$s，%2$d 個資料點。平均 %3$s，最低 %4$s，最高 %5$s。</string>
+    <plurals name="metric_history_desc">
+        <item quantity="other">%1$s，%2$d 個資料點。平均 %3$s，最低 %4$s，最高 %5$s。</item>
+    </plurals>
     <string name="metric_show_day">查看當天</string>
     <string name="metric_150_week">%1$s / 週</string>
     <string name="metric_sleep_need">Garmin 睡眠需求</string>

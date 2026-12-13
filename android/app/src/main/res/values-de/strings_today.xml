@@ -154,7 +154,10 @@
     <string name="today_insight_r3">Du hast weniger als 6 Stunden geschlafen. Früher ins Bett zu gehen kann bei der Erholung helfen.</string>
     <string name="today_insight_r4">Mehrere kurze Nächte diese Woche. Die meisten Erwachsenen brauchen 7+ Stunden.</string>
     <string name="today_insight_r5">150 Intensitätsminuten diese Woche geschafft. Stark 🤙</string>
-    <string name="today_insight_r6">Noch %1$d Intensitätsminuten bis 150 diese Woche.</string>
+    <plurals name="today_insight_r6">
+        <item quantity="one">Noch %1$d Intensitätsminute bis 150 diese Woche.</item>
+        <item quantity="other">Noch %1$d Intensitätsminuten bis 150 diese Woche.</item>
+    </plurals>
     <string name="today_insight_r7">Deine Erholungswerte sind im Vergleich zu üblich stabil.</string>
     <string name="today_insight_r8">Die Sommerhitze in Dubai erhöht Herzfrequenz und Anstrengung. Früh morgens oder abends trainiert es sich leichter. Trink genug.</string>
     <string name="today_insight_r10">Dein Stresslevel war höher als üblich. Ein Spaziergang oder etwas Ruhe kann helfen.</string>

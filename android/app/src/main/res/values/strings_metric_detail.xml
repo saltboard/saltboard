@@ -69,7 +69,11 @@
 
     <!-- History -->
     <string name="metric_history_title">History</string>
-    <string name="metric_history_desc">%1$s, %2$d points. Average %3$s, lowest %4$s, highest %5$s.</string>
+    <!-- The plural agrees with the number of points (%2$d). -->
+    <plurals name="metric_history_desc">
+        <item quantity="one">%1$s, %2$d point. Average %3$s, lowest %4$s, highest %5$s.</item>
+        <item quantity="other">%1$s, %2$d points. Average %3$s, lowest %4$s, highest %5$s.</item>
+    </plurals>
     <string name="metric_show_day">Show day</string>
     <string name="metric_150_week">%1$s / week</string>
     <string name="metric_sleep_need">Garmin sleep need</string>

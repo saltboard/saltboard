@@ -17,7 +17,10 @@
     <string name="fitness_actual_age">Actual age %1$d</string>
     <string name="fitness_achievable">Achievable %1$d</string>
     <string name="fitness_vo2_a11y">VO2max, %1$s millilitres per kilogram per minute. %2$s</string>
-    <string name="fitness_age_a11y">Fitness age, %1$d years. %2$s</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="one">Fitness age, %1$d year. %2$s</item>
+        <item quantity="other">Fitness age, %1$d years. %2$s</item>
+    </plurals>
 
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
     <string name="fitness_change">%1$s in %2$s</string>
@@ -48,7 +51,11 @@
     <string name="fitness_lowest">Lowest</string>
     <string name="fitness_highest">Highest</string>
     <string name="fitness_updates">Updates</string>
-    <string name="fitness_vo2_chart_desc">VO2max over %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</string>
+    <!-- The plural agrees with the number of estimates (%2$d). -->
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="one">VO2max over %1$s: %2$d estimate, from %3$s to %4$s, latest %5$s on %6$s.</item>
+        <item quantity="other">VO2max over %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a power meter). Wakesurf and swim sessions do not update it. Higher generally means fitter; compare it with your own trend.</string>
 
     <!-- Fitness age detail -->
@@ -61,7 +68,11 @@
     <string name="fitness_age_tooltip">%1$s · %2$s years</string>
     <string name="fitness_ref_actual">Actual age %1$d</string>
     <string name="fitness_ref_achievable">Achievable %1$d</string>
-    <string name="fitness_age_chart_desc">Fitness age over %1$s: %2$d weekly samples, from %3$s to %4$s years.</string>
+    <!-- The plural agrees with the number of weekly samples (%2$d). -->
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="one">Fitness age over %1$s: %2$d weekly sample, from %3$s to %4$s years.</item>
+        <item quantity="other">Fitness age over %1$s: %2$d weekly samples, from %3$s to %4$s years.</item>
+    </plurals>
     <string name="fitness_factors_title">What Garmin looks at</string>
     <string name="fitness_factor_vigorous_minutes">Vigorous minutes / week</string>
     <string name="fitness_factor_vigorous_days">Vigorous days / week</string>
