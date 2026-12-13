@@ -92,8 +92,7 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **PR checklist**: a ticked box means done; never tick an item that was not done. An item that does not
   apply is not a checkbox (neither ticked nor unticked) but a line with a one-line reason in a collapsed
   `<details><summary>Not applicable (N)</summary>` list under the checklist (pattern in the PR template), so a
-  merged PR has no unticked checklist box. The Owner check boxes are the owner's checks after merge and stay
-  unticked until then.
+  merged PR has no unticked checklist box.
 - **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
   commit message. Commit messages, trailers, PR text, issues and comments carry no AI session links (see
   Privacy and security).

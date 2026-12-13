@@ -48,9 +48,8 @@ Mark each line OK / finding / n.a. in the **Checked** part of the full review (s
   wrongly ticked or unticked n/a item into the collapsed `<details><summary>Not applicable (N)</summary>`
   list under the checklist with a one-line reason and corrects the count (pattern in
   `.github/PULL_REQUEST_TEMPLATE.md`). An unticked box for an item that applies is Blocking until it is done.
-  The Owner check boxes are the owner's checks after merge and stay unticked. No link to an AI agent session (such as
-  `claude.ai/code/session_…`) in the title, description, commit messages or trailers (`AGENTS.md`); a
-  generic attribution line without such a link is fine.
+  No link to an AI agent session (such as `claude.ai/code/session_…`) in the title, description, commit
+  messages or trailers (`AGENTS.md`); a generic attribution line without such a link is fine.
 - **Product rules**: read-only Garmin companion, attribution "Data from Garmin …" on new data screens/images,
   no coaching/social/device management, no medical claims (ask the panel in `.claude/agents/` when unsure).
 - **Comments and docs**: explain what and why in the present tense; no history (who asked, dates, "was … before",
@@ -204,7 +203,7 @@ footer goes after `</details>`, with a blank line before its `---`.
 ### Merge
 
 - Only after an approve / "Reviewed: approve" on the current head, green CI, resolved conversations, no
-  unticked box in the description's checklist and with the PR out of draft: **squash merge** with
+  unticked box in the description's Checklist section and with the PR out of draft: **squash merge** with
   the PR title as the whole commit message, so `main` gets exactly one Conventional Commit
   `type(scope)!: description (#<n>)` (the PR number links the commit to the PR and the changelog):
   `gh pr merge <n> --squash --delete-branch --subject "<PR title> (#<n>)" --body ""` (the repository allows only

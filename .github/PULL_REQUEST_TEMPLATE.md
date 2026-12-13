@@ -33,9 +33,8 @@ not change the UI. -->
 ## Owner check
 
 <!-- Optional. What the owner looks at on a phone after merge, one checkbox per check (screen, language, font size,
-light/dark), e.g. "- [ ] Week: the sleep card in Arabic at 200 % font". These boxes are the owner's checks after
-merge and stay unticked until then. Problems found become new issues that link this PR. Delete this section if
-nothing needs a look on a phone. -->
+light/dark), e.g. "- [ ] Week: the sleep card in Arabic at 200 % font". Problems found become new issues that
+link this PR. Delete this section if nothing needs a look on a phone. -->
 
 ## Checklist
 
