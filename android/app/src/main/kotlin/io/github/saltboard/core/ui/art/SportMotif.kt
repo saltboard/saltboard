@@ -4,8 +4,9 @@
 package io.github.saltboard.core.ui.art
 
 /**
- * Sport motif of the "Surf art" art (design.md "Surf art"): which header scene and list accent an activity type gets.
- * Water sports first (the app's focus), then the other sports in the same style.
+ * Sport motif of the surf art (design.md "Surf art"): which header scene and list accent an
+ * activity type gets. Water sports first (the app's focus), then the other sports in the same
+ * style.
  */
 enum class SportMotif(val accent: GlyphAccent) {
     Wakesurf(GlyphAccent.Water),

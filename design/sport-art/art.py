@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Surf-art sport art for Saltboard (android/docs/design.md "Surf art").
+"""Sport art for Saltboard (android/docs/design.md "Surf art").
 
 Scenes are lists of filled shapes in a 600 x 216 viewport (header) or 600 x 48 (band). The same data is written
 as SVG (previews) and as Kotlin (`SportArtData.kt`), so the previews show exactly what the app draws.

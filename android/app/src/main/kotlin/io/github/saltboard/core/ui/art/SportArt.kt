@@ -26,9 +26,10 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /*
- * "Surf art" sport art (design.md "Surf art"): flat vector scenes in the "Barrel Shaka" palette of the app icon
- * (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif], in a light and a dark variant.
- * The geometry is generated (SportArtData.kt); this file only draws it. Purely decorative: no semantics, no text on it.
+ * Sport art (design.md "Surf art"): flat vector scenes in the "Barrel Shaka" palette of the app
+ * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif], in a
+ * light and a dark variant. The geometry is generated (SportArtData.kt); this file only draws it.
+ * Purely decorative: no semantics, no text on it.
  */
 
 @Immutable

@@ -243,8 +243,9 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
  * back on release; with "Remove animations" it snaps.
  *
  * @param contentDescription null when the row already reads the activity type.
- * @param motif adds the sport's small "Surf art" accent at the bottom (water, lane rope, hills or road), below the icon,
- *   and for a board or boat water sport its own type icon ([typeIcon], design.md 10.2) instead of the group's.
+ * @param motif adds the sport's small surf-art accent at the bottom (water, lane rope, hills or
+ *   road), below the icon, and for a board or boat water sport its own type icon ([typeIcon],
+ *   design.md 10.2) instead of the group's.
  */
 @Composable
 fun ActivityGlyph(
