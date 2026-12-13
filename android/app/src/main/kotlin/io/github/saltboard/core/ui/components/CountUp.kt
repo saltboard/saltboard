@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
+import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import kotlin.math.roundToInt
 
 /**

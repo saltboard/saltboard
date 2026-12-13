@@ -47,11 +47,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.SurfScene
+import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.SurfScene
-import io.github.saltboard.core.ui.vibe.SurfSceneVariant
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay

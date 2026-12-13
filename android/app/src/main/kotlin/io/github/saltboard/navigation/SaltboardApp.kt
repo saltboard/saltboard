@@ -66,6 +66,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEnabled
 import io.github.saltboard.core.ui.components.activityContainerKey
@@ -80,7 +81,6 @@ import io.github.saltboard.core.ui.glass.rememberGlassQuality
 import io.github.saltboard.core.ui.glass.rememberTouchExplorationEnabled
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
-import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.di.AppContainer

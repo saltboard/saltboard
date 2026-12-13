@@ -4,7 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.vibe.ComparisonUnit
+import io.github.saltboard.core.ui.art.ComparisonUnit
 import io.github.saltboard.data.fit.ActivityLap
 import io.github.saltboard.data.fit.ActivityRun
 import io.github.saltboard.data.fit.ActivityRuns

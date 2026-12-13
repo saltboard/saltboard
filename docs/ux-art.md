@@ -133,11 +133,11 @@ height on `defaultSpatialSpec()`, tagline fade on `defaultEffectsSpec()`.
 
 `design/surf-scene/surf_scene.py` writes the fixed-shape island motif and the palette (`SurfSceneData.kt`); sky, sun,
 waves, foam and glint stay parametric in `SurfSceneLayout.kt` (unit-tested), so they stretch with any width.
-`SurfScene(variant)` (`core/ui/vibe/SurfScene.kt`) draws every background scene with `drawWithCache`, no bitmaps.
+`SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background scene with `drawWithCache`, no bitmaps.
 
 ## 6. Card art
 
-Cards get their decoration through a strategy (`core/ui/vibe/CardDecoration.kt`): `sealed interface CardDecoration`
+Cards get their decoration through a strategy (`core/ui/art/CardDecoration.kt`): `sealed interface CardDecoration`
 with `Wave(size)`, `SportBand(kind)`, `SnowRidge` and `None`. Each variant owns its bottom inset, so the card padding
 and the skeleton's follow it. `CardDecorationStrategy.forActivityStats(motif, surfArt, showsHeaderCard)` picks the
 stats card's decoration; the Today hero passes `Wave(Hero)` directly (there the wave is the app's mark, not a sport).
@@ -274,7 +274,7 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 
 - Art: `design/sport-art/` (`settings.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
   setting)` picks the land scene or applies the water paints; `SportArt` and `SportArtBackdrop` take a `setting`.
-- Logic: `core/ui/vibe/SceneSetting.kt` (`SceneSetting`, `SceneWater`, `SceneRegions`, `SceneClassifier`,
+- Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneWater`, `SceneRegions`, `SceneClassifier`,
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
 - Tests: `SceneClassifierTest`, `LocalSceneArtTest`, `ShareLocalSceneTest`, `AppPreferencesTest`.
 

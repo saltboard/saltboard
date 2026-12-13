@@ -14,6 +14,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.lastWeighInText
@@ -22,7 +23,6 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.MetricGlyph
 import java.time.LocalDate
 
 /**

@@ -14,11 +14,11 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.MetricGlyph
 
 /** Below the fold: SpO2 average and lowest of the day; opens the SpO2 detail. */
 @Composable

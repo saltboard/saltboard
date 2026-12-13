@@ -36,7 +36,7 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KT_OUT = os.path.join(HERE, '../android/app/src/generated/kotlin/io/github/saltboard/core/ui/vibe/SceneRegionData.kt')
+KT_OUT = os.path.join(HERE, '../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SceneRegionData.kt')
 
 CELLS_PER_DEGREE = 4
 W, H = 360 * CELLS_PER_DEGREE, 180 * CELLS_PER_DEGREE
@@ -164,7 +164,7 @@ def write_kotlin(grid):
         % (1 / CELLS_PER_DEGREE, *counts),
         '@file:Suppress("ktlint", "MaxLineLength")',
         '',
-        'package io.github.saltboard.core.ui.vibe',
+        'package io.github.saltboard.core.ui.art',
         '',
         '/** Grid cells per degree of latitude and longitude. */',
         'internal const val SCENE_REGION_CELLS_PER_DEGREE = %d' % CELLS_PER_DEGREE,

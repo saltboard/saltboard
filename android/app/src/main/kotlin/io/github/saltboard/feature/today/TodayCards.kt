@@ -31,6 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.cardDecorationInset
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonBlock
 import io.github.saltboard.core.ui.components.SkeletonLine
@@ -39,8 +41,6 @@ import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.cardDecorationInset
 import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalTime
 

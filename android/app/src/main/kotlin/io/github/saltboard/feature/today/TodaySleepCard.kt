@@ -36,6 +36,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AutoSizeNumber
@@ -51,7 +52,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.MetricGlyph
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.roundToInt
 

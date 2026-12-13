@@ -135,7 +135,7 @@ Nothing truncates (§9).
   wide as the inner circle at its edge furthest from the centre, less 3 dp (`RingTextLayout`); the number and the
   unit auto-size to that, so nothing touches the ring ("11,422", "day end"). Sub-lines stay on one line and shrink
   (down to 8 sp) instead of wrapping.
-- **No background motifs inside the rings:** a watermark behind a number costs legibility. The surf vibe lives at the
+- **No background motifs inside the rings:** a watermark behind a number costs legibility. The surf art lives at the
   card level (the card wave sits at the hero's bottom edge, under no text: `ux-art.md` §6.1).
 
 ### 5.2 Hero: calories bar (and distance)

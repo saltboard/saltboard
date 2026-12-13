@@ -70,15 +70,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.SurfWave
+import io.github.saltboard.core.ui.art.SurfWaveStyle
+import io.github.saltboard.core.ui.art.drawGlyphAccent
+import io.github.saltboard.core.ui.art.typeIcon
 import io.github.saltboard.core.ui.glass.LocalGlassChrome
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.SurfWave
-import io.github.saltboard.core.ui.vibe.SurfWaveStyle
-import io.github.saltboard.core.ui.vibe.drawGlyphAccent
-import io.github.saltboard.core.ui.vibe.typeIcon
 
 /*
  * M3 Expressive wrappers (design.md §12).
@@ -88,7 +88,7 @@ import io.github.saltboard.core.ui.vibe.typeIcon
  * here too so a menu API change also touches one file). Screens call these wrappers instead, so an API
  * change in material3 touches one file (design.md checklist 16).
  *
- * Loading is the app's own "board riding a wave" animation (SurfWave, design.md "Surf vibe") in the M3E loading
+ * Loading is the app's own "board riding a wave" animation (SurfWave, design.md "Surf art") in the M3E loading
  * indicator slots: same sizes, containers and colors as LoadingIndicator / ContainedLoadingIndicator / the pull-to-refresh
  * LoadingIndicator / LinearWavyProgressIndicator, motion from MaterialTheme.motionScheme, indeterminate progress
  * semantics, a still frame with "Remove animations".
@@ -243,8 +243,9 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
  * back on release; with "Remove animations" it snaps.
  *
  * @param contentDescription null when the row already reads the activity type.
- * @param motif adds the sport's small "Surf vibe" accent at the bottom (water, lane rope, hills or road), below the icon,
- *   and for a board or boat water sport its own type icon ([typeIcon], design.md 10.2) instead of the group's.
+ * @param motif adds the sport's small surf-art accent at the bottom (water, lane rope, hills or
+ *   road), below the icon, and for a board or boat water sport its own type icon ([typeIcon],
+ *   design.md 10.2) instead of the group's.
  */
 @Composable
 fun ActivityGlyph(

@@ -17,10 +17,10 @@ import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.rememberSystemIs24Hour
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.feature.update.UpdateGate
 import io.github.saltboard.navigation.SaltboardApp

@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.sportSubject
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sportSubject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

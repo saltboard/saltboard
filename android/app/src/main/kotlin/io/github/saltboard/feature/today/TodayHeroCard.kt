@@ -50,6 +50,13 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.art.CardWaveSize
+import io.github.saltboard.core.ui.art.CrossedBoardsIcon
+import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.art.cardDecoration
+import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.SaltboardShapeBadge
@@ -60,13 +67,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.vibe.CardDecoration
-import io.github.saltboard.core.ui.vibe.CardWaveSize
-import io.github.saltboard.core.ui.vibe.CrossedBoardsIcon
-import io.github.saltboard.core.ui.vibe.LocalSurfArt
-import io.github.saltboard.core.ui.vibe.MetricGlyph
-import io.github.saltboard.core.ui.vibe.cardDecoration
-import io.github.saltboard.core.ui.vibe.rememberAnimatorDurationScale
 import kotlin.math.min
 
 /** Ring diameter (docs/ux-home.md section 5.1); on narrow screens the ring shrinks with its column, square. */
@@ -551,7 +551,7 @@ internal val HeroPadding = PaddingValues(
 
 /**
  * The hero card's decoration: always the surf wave while "Surf art" is on. An explicit choice, not
- * [io.github.saltboard.core.ui.vibe.CardDecorationStrategy]: the wave is the app's surf identity
+ * [io.github.saltboard.core.ui.art.CardDecorationStrategy]: the wave is the app's surf identity
  * here, not an activity's sport (docs/ux-art.md §6.1).
  */
 internal fun heroDecoration(surfArt: Boolean): CardDecoration =

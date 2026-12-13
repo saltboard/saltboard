@@ -2,7 +2,7 @@
 
 Everything below the stats on an activity: sweat loss and playful comparisons (§1), laps and splits (§2), the share
 image (§3), charts and time in heart-rate zones (§5), the calories breakdown (§6) and wakesurf runs (§7). Read it with
-`android/docs/design.md` (tokens, §10 Surf vibe) and `ux-art.md`.
+`android/docs/design.md` (tokens, §10 Surf art) and `ux-art.md`.
 
 ## 1. Sweat loss and playful comparisons
 
@@ -82,7 +82,7 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 ### 1.5 Icons
 
 Original art on a 48×48 artboard, plain paths. Palm and pool are generated into
-`core/ui/vibe/ComparisonIcons.kt` by `tools/generate_comparison_icons.py` from `design/comparisons/`; the coconut lives
+`core/ui/art/ComparisonIcons.kt` by `tools/generate_comparison_icons.py` from `design/comparisons/`; the coconut lives
 in `design/icons/metrics/` and is generated into `MetricIcons.kt` with the metric icon family
 (`tools/generate_metric_icons.py`, `android/docs/design.md` §10.1). Change the generators rather than the Kotlin.
 

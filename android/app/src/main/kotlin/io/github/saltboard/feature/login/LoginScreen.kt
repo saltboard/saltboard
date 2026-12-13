@@ -103,6 +103,13 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.art.SurfEntrance
+import io.github.saltboard.core.ui.art.SurfScene
+import io.github.saltboard.core.ui.art.SurfSceneVariant
+import io.github.saltboard.core.ui.art.fitPalm
+import io.github.saltboard.core.ui.art.loginPalmHeight
+import io.github.saltboard.core.ui.art.rememberSurfEntrance
+import io.github.saltboard.core.ui.art.sheetOffsetDp
 import io.github.saltboard.core.ui.components.ChannelBadge
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
@@ -112,13 +119,6 @@ import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.vibe.SurfEntrance
-import io.github.saltboard.core.ui.vibe.SurfScene
-import io.github.saltboard.core.ui.vibe.SurfSceneVariant
-import io.github.saltboard.core.ui.vibe.fitPalm
-import io.github.saltboard.core.ui.vibe.loginPalmHeight
-import io.github.saltboard.core.ui.vibe.rememberSurfEntrance
-import io.github.saltboard.core.ui.vibe.sheetOffsetDp
 import io.github.saltboard.data.network.GarminEndpoints
 import kotlinx.coroutines.launch
 

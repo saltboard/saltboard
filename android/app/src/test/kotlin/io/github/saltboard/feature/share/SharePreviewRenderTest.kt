@@ -13,9 +13,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import io.github.saltboard.core.ui.vibe.SceneClassifier
-import io.github.saltboard.core.ui.vibe.SportMotif
-import io.github.saltboard.core.ui.vibe.effectiveSceneSetting
+import io.github.saltboard.core.ui.art.SceneClassifier
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import java.io.File
 import java.time.LocalDate
 import kotlin.math.cos

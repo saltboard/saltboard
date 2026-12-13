@@ -1,6 +1,6 @@
 # Sport art generator
 
-Flat vector sport scenes of the surf vibe (`android/docs/design.md` §10) and the local scenes
+Flat vector sport scenes of the surf art (`android/docs/design.md` §10) and the local scenes
 (`docs/ux-art.md` §7). Original art, no third-party data: every figure and scene is drawn by these scripts.
 Requirements: Python 3 with shapely, cairosvg and Pillow.
 

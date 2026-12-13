@@ -49,7 +49,7 @@ io.github.saltboard
 │       ├── glass/                       experimental floating bar look: backdrop blur, SaltboardScreenContent, policies (floating-bar.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── map/TrackMap                 MapLibre track map (the only file that imports MapLibre), map tile cache
-│       ├── vibe/                        illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
+│       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
 │       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
 │       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
 ├── data/
