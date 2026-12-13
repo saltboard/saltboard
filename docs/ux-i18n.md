@@ -110,8 +110,8 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
 - zh-Hans vs zh-Hant: separate `values-b+zh+Hans` / `values-b+zh+Hant` folders. Android picks the folder by the
   script it infers from the region (`zh-TW`, `zh-HK`, `zh-MO` → Hant; `zh`, `zh-CN`, `zh-SG` → Hans), and
   `AppLocale` matches shipped tags the same way (`AppLocale.scriptOf`), so strings and formats always agree.
-  `localeFilters` lists `zh` and `b+zh+Hant`: aapt2 compares scripts, so `zh` alone (implied Hans) keeps only
-  the Simplified folders and silently drops `values-b+zh+Hant` (Taiwan then sees English);
+  `localeFilters` lists `b+zh+Hans` and `b+zh+Hant`: aapt2 compares scripts, so `zh` alone (implied Hans) keeps
+  only the Simplified folders and silently drops `values-b+zh+Hant` (Taiwan then sees English);
   `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region.
 - Digits: Chinese and Japanese use Latin digits (CLDR default numbering), so numbers written inside their
   strings (`7 小時`, `150 分`) cannot clash with formatted values; the `%1$s` digit placeholders that Arabic
@@ -223,8 +223,12 @@ or a placeholder in a string resource (Android's resource formatting also writes
   keeps it (`StringResourcesTest` checks this).
 - `res/xml/locales_config.xml` (`android:localeConfig`), `AppLocale.SHIPPED`, and
   `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
-  `StringResourcesTest`). `localeFilters` also drops other languages' library strings (Compose, Material), so
-  an English screen never shows a German "Abbrechen".
+  `StringResourcesTest`). `localeFilters` names each translation by its folder's qualifier (`b+pt+BR`,
+  `b+zh+Hans`, `in`): aapt2 keeps a folder with a region only for a filter with that region, and a folder
+  with a script only for a filter of that script (`zh` implies Hans), so `pt` alone drops `values-b+pt+BR`
+  and the language shows English (`PackagedLanguagesTest` checks every shipped language on the packaged
+  resources). `localeFilters` also drops other languages' library strings (Compose, Material), so an English
+  screen never shows a German "Abbrechen".
 - `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit, the
   language names `language_name_*` of the picker, §1.1).
 
@@ -256,6 +260,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
   strict line breaks, phrase breaks in Japanese), locale digits in the swim pace unit.
 - **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
   `localeFilters`, and ICU date ranges in en, pl, ja and zh.
+- **`PackagedLanguagesTest`** (Robolectric, in the normal run): every tag of `AppLocale.SHIPPED` shows its own
+  folder's strings after `localeFilters`.
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.
@@ -275,9 +281,9 @@ or a placeholder in a string resource (Android's resource formatting also writes
    placeholders unchanged; no gendered second person. The AI note and the report row (§1) say "Translated with AI"
    and "Report a translation mistake" in the language, not the English source's "Written with AI" and "Report a
    text mistake".
-2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
-   `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and its place
-   in the picker order (`LanguageNames`, §1.1).
+2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters` (the folder's qualifier), and the plural
+   forms in `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and
+   its place in the picker order (`LanguageNames`, §1.1).
 3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
 4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK use `FontFamily.Default` for text (§2.2, §2.3).
 5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).

@@ -151,15 +151,17 @@ android {
         // Languages (docs/ux-i18n.md 5): only the shipped translations, so library strings in other
         // languages (Compose, Material) never mix into an English screen. Keep in sync with
         // AppLocale.SHIPPED and res/xml/locales_config.xml (StringResourcesTest checks all three).
-        // en-rXA (long accented text) and ar-rXB (right-to-left) are the debug pseudo-locales. aapt2
-        // compares scripts: "zh" (implied Hans) keeps values-b+zh+Hans and zh-rCN; "b+zh+Hant" keeps
-        // values-b+zh+Hant and the libraries' zh-rTW/zh-rHK strings (CjkResourcesTest checks both).
-        // "pt" keeps values-b+pt+BR (Portugal falls back to it) and the libraries' pt-rPT strings.
-        // "in" is Android's legacy resource code for Indonesian (id): values-in, in the app and in
-        // the libraries.
+        // Each translation is listed by its folder's qualifier ("b+pt+BR" for values-b+pt+BR):
+        // aapt2 keeps a folder with a region only for a filter with that region, so "pt" alone
+        // drops values-b+pt+BR, and a filter with a script keeps only that script. A language-only
+        // folder of the same language and script stays too (the libraries' values-pt for
+        // "b+pt+BR").
+        // PackagedLanguagesTest checks every shipped language on the filtered resources.
+        // "in" is Android's legacy resource code for Indonesian (id). en-rXA (long accented text)
+        // and ar-rXB (right-to-left) are the debug pseudo-locales.
         localeFilters += listOf(
-            "en", "pl", "ar", "ru", "de", "es", "fr", "zh", "b+zh+Hant", "ja", "pt", "in",
-            "en-rXA", "ar-rXB",
+            "en", "pl", "ar", "ru", "de", "es", "fr", "b+zh+Hans", "b+zh+Hant", "ja", "b+pt+BR",
+            "in", "en-rXA", "ar-rXB",
         )
     }
 

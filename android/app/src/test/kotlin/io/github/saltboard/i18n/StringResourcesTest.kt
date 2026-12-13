@@ -5,7 +5,6 @@ package io.github.saltboard.i18n
 
 import io.github.saltboard.core.ui.AppLocale
 import java.io.File
-import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,8 +23,8 @@ import org.w3c.dom.Element
  * - plurals give every form the language needs (Polish: one, few, many, other);
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
- *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
- *   (`values-b+zh+Hans` is `zh-Hans`);
+ *   the `values-*` folders (`values-b+zh+Hans` is `zh-Hans`) and `localeFilters`, which lists each
+ *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it;
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
  * - French text uses the typographic apostrophe ’, never the straight `'`.
@@ -199,19 +198,11 @@ class StringResourcesTest {
             ?.groupValues?.get(1)
             ?.let { list -> QUOTED.findAll(list).map { it.groupValues[1] }.toSet() }
             .orEmpty()
-        // aapt2 compares scripts: "zh" (implied Hans) keeps only Simplified folders, so a shipped
-        // script that is not the language's default needs its own filter, "b+zh+Hant" (checked
-        // on resources by CjkResourcesTest).
-        val expected = shipped.map { tag ->
-            val locale = Locale.forLanguageTag(tag)
-            val defaultScript = AppLocale.scriptOf(Locale.forLanguageTag(locale.language))
-            val language = resourceLanguage(locale.language)
-            if (locale.script.isEmpty() || locale.script == defaultScript) {
-                language
-            } else {
-                "b+$language+${locale.script}"
-            }
-        }.toSet()
+        // aapt2 keeps a folder with a region only for a filter with that region, and a folder
+        // with a script only for a filter of that script ("zh" implies Hans), so each translation
+        // is listed by its folder's qualifier: "b+pt+BR", not "pt" (PackagedLanguagesTest checks
+        // the packaged resources).
+        val expected = setOf("en") + translationFolders.keys.map { it.removePrefix("values-") }
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
     }
 
@@ -241,13 +232,6 @@ class StringResourcesTest {
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
-
-    /**
-     * The code Android's resource qualifiers use for [language]: the legacy `in` for Indonesian,
-     * which the JVM (JDK 17+) reports as `id` even for `Locale.forLanguageTag("in")`.
-     */
-    private fun resourceLanguage(language: String): String =
-        if (language == "id") "in" else language
 
     /** A `%…` placeholder: its 1-based [index] (null when not numbered) and conversion [type]. */
     private data class Placeholder(val index: Int?, val type: Char) {
