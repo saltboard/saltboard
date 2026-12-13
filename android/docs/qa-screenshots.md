@@ -30,7 +30,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `publish` | Also push the PNGs to a new branch `qa-screenshots/<name>` | off |
-| `branch_name` | `<name>` of that branch: letters, digits, `.`, `_`, `-`, at most 64 | `run-<run id>` |
+| `branch_name` | `<name>` of that branch: letters, digits, `.`, `_`, `-`, at most 64 (no `.` first or last, no `..`, not ending in `.lock`) | `run-<run id>` |
 | `mode` | `render`, or `cleanup` (delete `qa-screenshots/` branches) | `render` |
 | `cleanup_older_than_days` | `cleanup` only: delete the `qa-screenshots/` branches whose commit is older than this many days; `0` deletes them all | `14` |
 
@@ -118,8 +118,8 @@ So a screenshot is the real app: the real ViewModels, per-card loading, prefetch
 
 The render job has no network access to any service of the app: the synthetic repository answers every Garmin request,
 the update checks fail at once, and no map tiles are loaded. Screenshots show what a public build shows: the job never
-sets `fitProductNames` (the Gradle build refuses `-PqaScreenshots` with it), so the attribution reads "Data from
-Garmin" without a watch model ([ADR 0003](../../docs/adr/0003-fit-product-names-at-build-time.md)). Never crop the
+builds with Garmin model names (`app/build.gradle.kts` refuses `-PqaScreenshots` together with
+`-PfitProductNames=true`), so the attribution reads "Data from Garmin" without a watch model ([ADR 0003](../../docs/adr/0003-fit-product-names-at-build-time.md)). Never crop the
 attribution line out of a screenshot.
 
 ## Known limits

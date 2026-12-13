@@ -11,7 +11,8 @@ name: QA screenshots
 # secrets. Only `publish` (opt-in) and `cleanup` can write, and neither checks out, builds or runs any code: `publish`
 # pushes the PNGs of this run to a NEW branch qa-screenshots/<name> (never main, never an existing branch: no force
 # push), `cleanup` deletes branches under qa-screenshots/ only. Inputs reach the shell only through environment
-# variables. Screenshots show what a public build shows: never with fitProductNames (ADR 0003).
+# variables. Screenshots show what a public build shows, without Garmin model names (ADR 0003): app/build.gradle.kts
+# refuses -PqaScreenshots in a build with them.
 
 on:
   workflow_dispatch:
@@ -102,6 +103,12 @@ on:
 permissions:
   contents: read
 
+# Renders run side by side (each run has its own artifact and branch name); cleanups run one at a time, so two of
+# them never delete the same branch.
+concurrency:
+  group: qa-screenshots-${{ inputs.mode == 'cleanup' && 'cleanup' || github.run_id }}
+  cancel-in-progress: false
+
 env:
   GRADLE_VERSION: "9.6.1"
 
@@ -128,15 +135,6 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-read-only: true
-
-      # ADR 0003: workflow artifacts of a public repository are public, so the screenshots never name a watch model.
-      # The Gradle build also refuses -PqaScreenshots together with fitProductNames.
-      - name: Public build only (no fitProductNames)
-        run: |
-          if [ -n "${ORG_GRADLE_PROJECT_fitProductNames:-}" ]; then
-            echo "::error::QA screenshots never run with fitProductNames (ADR 0003)."
-            exit 1
-          fi
 
       - name: Render screenshots
         env:
@@ -220,8 +218,8 @@ jobs:
           set -eu
           name="${NAME:-run-$GITHUB_RUN_ID}"
           case "$name" in
-            *[!A-Za-z0-9._-]* | .* | *..* | *.lock)
-              echo "::error::Branch name '$name': use letters, digits, '.', '_' and '-' only."
+            *[!A-Za-z0-9._-]* | .* | *. | *..* | *.lock)
+              echo "::error::Branch name '$name': letters, digits, '.', '_', '-' (no '.' first or last, no '..', no '.lock' end)."
               exit 1 ;;
           esac
           if [ "${#name}" -gt 64 ]; then
