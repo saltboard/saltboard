@@ -215,8 +215,8 @@ Three equal tiles (`Card`, `surfaceContainerLow`, `shapes.large`, padding 12 dp,
 
 The label row is `labelMedium` with a 14 dp chevron. Labels wrap whole words on up to two lines ("Resting HR", never
 "Restin…"); when one tile needs two lines, all three take two, so the values stay aligned. The value is `headlineSmall.metricNumber()` and the unit `labelMedium`.
-SpO2 sits below the fold (§5.6). A missing tile leaves its slot out, and the
-others share the width.
+SpO2 sits below the fold (§5.6). The row always keeps its three tiles: a missing value shows `—` with its reason
+and still opens its metric (`ux-empty-states.md` §4).
 
 ### 5.5 Activities
 
@@ -304,8 +304,8 @@ later, so Today briefly shows a new run with the steps from before it.
 |---|---|---|
 | First load, no cache | Each card shows its own skeleton **in its final layout** until its own data arrives, then fills in on its own (`ux-empty-states.md` §2): three ring *tracks* in their hues with no progress dot (a 0-length arc draws nothing), grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity row. No layout shift when a card arrives. | `home-loading-light.png` |
 | Refreshing cached data | The surf-wave bar under the top bar (as now). Numbers do not count up again. | — |
-| Today, sleep not synced yet (morning) | The sleep slot shows an **outlined** card: "Last night isn't in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh." plus an `OutlinedButton` **Open Garmin Connect ↗** (launches `com.garmin.android.apps.connectmobile`, or its Play Store page when it is not installed). Shown only for **today** before noon, when `dailySleep` has no data. Later in the day, or on past days, the card hides. | `home-morning-dark.png` |
-| A ring value missing | The ring keeps its track; the centre shows the icon and "No data" (`labelSmall`). The row keeps three columns so that the composition does not jump. | — |
+| Today, sleep not synced yet (morning) | The sleep slot shows an **outlined** card: "Last night isn't in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh." plus an `OutlinedButton` **Open Garmin Connect ↗** (launches `com.garmin.android.apps.connectmobile`, or its Play Store page when it is not installed). Shown only for **today** before noon, when `dailySleep` has no data. Later in the day, or on a past day with other data, the compact "No sleep recorded" card takes the slot (`ux-empty-states.md` §4). | `home-morning-dark.png` |
+| A ring value missing | The ring keeps its track with no arc; a counter shows `0` once the day loaded, an unknown value `—` with no unit and its reason on the unit line (`ux-empty-states.md` §2, §4). The row keeps three columns so that the composition does not jump. | — |
 | A section failed | An inline `FailedCard` with the section title + Retry in the same slot; the other cards stay. | — |
 
 ## 8. Colour, light and dark

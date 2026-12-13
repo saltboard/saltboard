@@ -2,9 +2,9 @@
 
 Platform-neutral: the same states, rules and copy everywhere. Rule in one line: never an empty screen.
 
-It **takes precedence over** `ux-home.md` §7 (the "A ring value missing" row and the morning card's "later in the
-day it hides" rule), `product.md` "Empty: cards without data are hidden. A fully
-empty period shows 'No data for this period'", and the "Empty range" lines of `ux-metric-detail.md` (§ States).
+It **takes precedence over** every other document that describes these states; `ux-home.md` §7, `product.md`
+"Empty", `ux-metric-detail.md` § States and `android/docs/design.md` §4 "States for all tabs" summarize it and
+point here.
 `health.md` §1 "Missing is not zero" still holds for **averages, baselines, trends and charts**; this spec only
 adds when a counter may be *displayed* as 0 (§2).
 
@@ -124,7 +124,7 @@ missing). `TodaySleepMissing` uses the sleep card's own morning variant in the s
 | Top-bar subtitle | "Updated 3 min ago" | "Updated just now" (Saltboard's fetch time, not the watch's) | "Day" | "Offline" |
 
 A tile or ring with `—` stays tappable and opens its metric detail (history may exist even when today has none).
-The vitals row always keeps its three tiles (this replaces "a missing tile leaves its slot out").
+The vitals row always keeps its three tiles.
 
 ### 4.1 Hint card
 
