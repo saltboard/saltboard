@@ -27,7 +27,8 @@ import org.w3c.dom.Element
  *   `localeFilters` (by language, plus `b+zh+Hant` for the non-default script) and the `values-*` folders
  *   (`values-b+zh+Hans` is `zh-Hans`);
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
- *   translation is made by AI), and no English file does.
+ *   translation is made by AI), and no English file does;
+ * - French text uses the typographic apostrophe ’, never the straight `'`.
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -212,6 +213,14 @@ class StringResourcesTest {
             }
         }.toSet()
         assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
+    }
+
+    @Test
+    fun frenchUsesTypographicApostrophes() {
+        val straight = entries("values-fr")
+            .filter { e -> e.items.values.any { '\'' in it } }
+            .map { "${it.file}: ${it.name}" }
+        assertTrue("Write ’ instead of ' (or \\') in French: $straight", straight.isEmpty())
     }
 
     @Test

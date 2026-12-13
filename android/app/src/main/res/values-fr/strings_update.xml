@@ -4,7 +4,7 @@
 <!-- French (fr). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
 <resources>
     <string name="update_required_title">Mise à jour requise</string>
-    <string name="update_required_body">Cette version de Saltboard (%1$s) n\'est plus prise en charge. Installez la version %2$s ou plus récente pour continuer.</string>
+    <string name="update_required_body">Cette version de Saltboard (%1$s) n’est plus prise en charge. Installez la version %2$s ou plus récente pour continuer.</string>
     <string name="update_required_why">Pourquoi ?</string>
     <string name="update_message_label">Note des développeurs (en anglais)</string>
     <string name="update_action_update">Mettre à jour</string>
@@ -23,5 +23,5 @@
     <string name="settings_updates_canary">Canary</string>
     <string name="settings_updates_canary_hint">Une fois par jour, les versions stables plus récentes et la version canary : créée après chaque modification, la plus susceptible d’être instable.</string>
     <string name="settings_updates_privacy_title">Ce que voit GitHub</string>
-    <string name="settings_updates_privacy">La vérification des mises à jour interroge GitHub au plus une fois par jour et n\'envoie aucun identifiant de compte ni d\'appareil ; GitHub voit votre adresse IP, l\'heure et la version de l\'app. La vérification des mises à jour requises (une fois par jour) est toujours active.</string>
+    <string name="settings_updates_privacy">La vérification des mises à jour interroge GitHub au plus une fois par jour et n’envoie aucun identifiant de compte ni d’appareil ; GitHub voit votre adresse IP, l’heure et la version de l’app. La vérification des mises à jour requises (une fois par jour) est toujours active.</string>
 </resources>

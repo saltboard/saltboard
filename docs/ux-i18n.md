@@ -237,8 +237,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`StringResourcesTest`** (CI, JVM): translated keys exist in English and are translatable; placeholders match
   English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
   no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
-  says "Translated with AI". It does **not** require complete
-  translations (fallback to English is intended).
+  says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`. It does **not** require
+  complete translations (fallback to English is intended).
 - **`TranslationTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which translation Settings →
   Language reports (none for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
   the note and report rows.
