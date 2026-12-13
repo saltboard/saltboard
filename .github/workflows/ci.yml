@@ -229,9 +229,16 @@ jobs:
           yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
 
       - name: ADR dates
-        # Every ADR has a **Date:** line (template: docs/adr/README.md).
+        # Every ADR has a **Date:** line (template: docs/adr/README.md). No ADR file found fails the step, so a
+        # moved or renamed folder cannot switch the check off.
         run: |
-          missing=$(grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md || true)
+          shopt -s nullglob
+          adrs=(docs/adr/[0-9]*.md)
+          if [ ${#adrs[@]} -eq 0 ]; then
+            echo "::error::No ADR files match docs/adr/[0-9]*.md; update the ADR dates step if the folder moved."
+            exit 1
+          fi
+          missing=$(grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' "${adrs[@]}" || true)
           if [ -n "$missing" ]; then
             echo "::error::ADRs without a '**Date:** YYYY-MM-DD' line (template: docs/adr/README.md):"
             echo "$missing"
