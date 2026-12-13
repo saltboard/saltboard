@@ -79,6 +79,13 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   "Owner check" section; the owner builds and checks it after merge, and every problem found becomes a new
   issue that links the PR (no separate issue per change). A check that no PR covers → an issue labelled
   `needs owner check`.
+- **QA issue** (opt-in): by default Owner check items stay in their PR. Only when the owner hands an agent a
+  batch of issues and asks for a QA issue, the agent opens one at the start: title `QA: <batch>`, label `qa`
+  plus a `type:`, a `priority:` and `status: accepted`, and a short list of the batch's issues. After each
+  merge in the batch (`pr-review` skill) the PR's open Owner check items move to the QA issue under a
+  `### #<PR>` heading, are ticked in the PR, and a PR comment links the QA issue. Problems found still become
+  new issues that link the PR. The QA issue closes as completed when every item is ticked; an item that
+  cannot be checked by hand is ticked with a short reason. The `release` skill lists open `qa` issues.
 - **Lifecycle**: issue → branch `<type>/<issue>-<slug>` → draft PR with `Closes #<issue>` in the description
   (GitHub closes the issue on merge) → review → the owner is happy → squash merge (the branch is deleted
   automatically) → issue closed. If the owner changes their mind, close the PR without merging and close the

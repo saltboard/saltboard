@@ -211,3 +211,16 @@ footer goes after `</details>`, with a blank line before its `---`.
   (`!` for breaking changes); fix it with `gh pr edit <n> --title …` before merging.
   Never merge with a Blocking finding or a red check. Open Nits do not hold the merge: the author
   fixes them first or answers on the PR why not.
+
+### After the merge: QA issue
+
+By default the Owner check items stay in the PR and nothing more happens. Only when the PR belongs to a batch
+for which the owner asked for a QA issue (an open issue labelled `qa` that lists the PR's issue; `AGENTS.md`,
+Workflow), and its "Owner check" section has open items:
+
+1. Copy the open items into the QA issue body under a `### #<PR>` heading, as unticked boxes.
+2. Tick those items in the PR description's "Owner check" section (the Checklist section is not touched).
+3. Comment on the PR: `Owner check items moved to #<QA issue>; they are checked there.`
+
+The QA issue closes as completed when every item is ticked; an item that cannot be checked by hand is ticked
+with a short reason. A problem the owner finds becomes a new issue that links the PR.
