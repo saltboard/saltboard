@@ -124,7 +124,7 @@ missing). `TodaySleepMissing` uses the sleep card's own morning variant in the s
 | Top-bar subtitle | "Updated 3 min ago" | "Updated just now" (Saltboard's fetch time, not the watch's) | "Day" | "Offline" |
 
 A tile or ring with `—` stays tappable and opens its metric detail (history may exist even when today has none).
-The vitals row always keeps its three tiles (this replaces "a missing tile leaves its slot out").
+The vitals row always keeps its three tiles.
 
 ### 4.1 Hint card
 

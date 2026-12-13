@@ -322,10 +322,12 @@ ACTIVITY DETAIL                     SETTINGS
 - *Loading with no cache:* each card shows its own skeleton of its final size (`docs/ux-empty-states.md` §2).
 - *Refreshing:* the surf-wave bar (section 10).
 - *Empty day or period:* Today, Week and Month never show a full-screen message. The cards keep their frames, and
-  only when the **whole** day or period has no data a hint card at the top says why and offers one action (Open
-  Garmin Connect, "Go to today" / "Go to this week" / "Go to this month", or Retry) (`docs/ux-empty-states.md`
-  §3–5). A partly empty period shows its empty days as gaps, with no hint card. Only an empty list (Activities, or
-  a filter with no match) shows the centred `SaltboardStateView`.
+  only when the **whole** day or period has no data a hint card says why and offers one action (Open Garmin
+  Connect, "Go to today" / "Go to this week" / "Go to this month", or Retry) (`docs/ux-empty-states.md` §3–5). On
+  Today it stands in for the sleep card under the hero; on Week and Month it sits at the top, under the
+  attribution. A partly empty period shows its empty days as gaps, with no hint card. The centred
+  `SaltboardStateView` is only for the Activities list (empty, a filter with no match, or failed with nothing
+  cached) and for an activity detail that failed with nothing cached.
 - *Error:* a snackbar, with cached data kept on screen. Without a cache, a failed value shows `—` with its reason,
   a failed section an inline Retry card, and a whole day or period that failed the offline, "Couldn't reach
   Garmin" or rate-limit hint card (`android/docs/architecture.md` §3 "Per-card loading").

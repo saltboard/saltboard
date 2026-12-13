@@ -67,7 +67,8 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
   Only the ranges valid for the metric are shown (VO2max and fitness age: 30D/90D/1Y/All, `ux-fitness-metrics.md`).
 - **Stats tiles move into the card** (`surfaceContainer` on the card's `surfaceContainerLow`) because they are per range.
 - **While a range loads:** the card keeps its size; the chart area shows the skeleton, and the date label already shows the
-  new range. Empty: "No data for this range" in the chart area, buttons still active.
+  new range. Empty: grid lines, date labels and the "No ‹HRV› readings in these ‹30› days" chip in the chart area,
+  buttons still active (§ States).
 - **Day card** keeps no range control. Its header says `Day · Wed, 3 Dec`.
 - **TalkBack:** the header is a heading ("History, 4 November to 3 December"); buttons "Last 30 days, selected"; after a
   change, the chart summary is announced (polite live region).
