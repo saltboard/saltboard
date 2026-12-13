@@ -46,11 +46,11 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    box: every item is either done or listed as not applicable.
    A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section;
    the owner builds and checks it after merge, and a problem found becomes a new issue that links the PR.
-   These items stay in the PR. Only when the owner asks for a **QA issue** for a batch of issues (label `qa`,
-   title `QA: <batch>`), the Owner check items of each PR in the batch move there after its merge: they are
-   copied under a `### #<PR>` heading, ticked in the PR, and a PR comment links the QA issue. The QA issue
-   closes as completed when every item is ticked; an item that cannot be checked by hand is ticked with a
-   short reason. Details: [AGENTS.md](AGENTS.md), Workflow.
+   These items stay in the PR. When the owner asks for a **QA issue** for a batch of issues (label `qa`, title
+   `QA: <batch>`), and only then, the open Owner check items of each PR in the batch move there after its
+   merge: they are copied under a `### #<PR>` heading, ticked in the PR, and a PR comment links the QA issue.
+   The QA issue closes as completed when every item is ticked; an item that cannot be checked by hand is ticked
+   with a short reason. Details: [AGENTS.md](AGENTS.md), Workflow.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`
