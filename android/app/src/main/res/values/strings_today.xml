@@ -170,7 +170,7 @@
 
     <!-- Insights (health.md section 4) -->
     <string name="today_insight_r1">Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day.</string>
-    <string name="today_insight_r2">Your resting heart rate has been higher than usual for a few days. Rest, heat or a busy week can all play a part.</string>
+    <string name="today_insight_r2">Your resting heart rate has been higher than usual for a few days. Too little rest, heat or a busy week can all play a part.</string>
     <string name="today_insight_r3">You slept under 6 hours. An earlier night could help you recover.</string>
     <string name="today_insight_r4">Several short nights this week. Most adults do best with 7+ hours.</string>
     <string name="today_insight_r5">You\'ve hit 150 intensity minutes this week. Nice work 🤙</string>

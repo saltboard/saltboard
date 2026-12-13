@@ -152,7 +152,7 @@
     <string name="today_weight_latest_at">Última pesagem às %1$s</string>
 
     <string name="today_insight_r1">Sua frequência cardíaca em repouso subiu e a VFC está abaixo do normal. Seu corpo pode estar sob esforço, então considere um dia leve.</string>
-    <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do normal há alguns dias. Descanso, calor ou uma semana corrida podem influenciar.</string>
+    <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do normal há alguns dias. Pouco descanso, calor ou uma semana corrida podem influenciar.</string>
     <string name="today_insight_r3">Você dormiu menos de 6 horas. Dormir mais cedo pode ajudar na recuperação.</string>
     <string name="today_insight_r4">Várias noites curtas nesta semana. A maioria dos adultos fica melhor com 7 horas ou mais.</string>
     <string name="today_insight_r5">Você chegou a 150 minutos de intensidade nesta semana. Mandou bem 🤙</string>

@@ -153,7 +153,7 @@
     <string name="today_weight_latest_at">Ostatni pomiar o %1$s</string>
     <!-- Insights -->
     <string name="today_insight_r1">Tętno spoczynkowe jest podwyższone, a HRV niższe niż zwykle. Organizm może być obciążony, więc rozważ lżejszy dzień.</string>
-    <string name="today_insight_r2">Od kilku dni tętno spoczynkowe jest wyższe niż zwykle. Może to wynikać z odpoczynku, upału albo intensywnego tygodnia.</string>
+    <string name="today_insight_r2">Od kilku dni tętno spoczynkowe jest wyższe niż zwykle. Może to wynikać z braku odpoczynku, upału albo intensywnego tygodnia.</string>
     <string name="today_insight_r3">Sen trwał krócej niż 6 godzin. Wcześniejsze pójście spać pomoże w regeneracji.</string>
     <string name="today_insight_r4">Kilka krótkich nocy w tym tygodniu. Większości dorosłych najlepiej służy 7+ godzin snu.</string>
     <string name="today_insight_r5">150 minut intensywności w tym tygodniu zaliczone. Dobra robota 🤙</string>

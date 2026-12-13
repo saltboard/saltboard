@@ -102,7 +102,7 @@ Evaluate daily after sync. Show **at most 2**, highest severity first, 3-day coo
 | # | Condition | Message | Severity |
 |---|---|---|---|
 | R1 | RHR ≥ baseline + 5 bpm **and** (HRV status ∈ {UNBALANCED, LOW, POOR} **or** last-night HRV < `balancedLow`) | "Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day." | attention |
-| R2 | RHR ≥ baseline + 5 bpm for 3 days in a row (HRV not low) | "Your resting heart rate has been higher than usual for a few days. Rest, heat or a busy week can all play a part." | info |
+| R2 | RHR ≥ baseline + 5 bpm for 3 days in a row (HRV not low) | "Your resting heart rate has been higher than usual for a few days. Too little rest, heat or a busy week can all play a part." | info |
 | R3 | Sleep < 6 h last night | "You slept under 6 hours. An earlier night could help you recover." | attention |
 | R4 | ≥ 3 of the last 7 nights < 7 h | "Several short nights this week. Most adults do best with 7+ hours." | info |
 | R5 | Weekly intensity minutes ≥ 150 | "You've hit 150 intensity minutes this week. Nice work!" | positive |
