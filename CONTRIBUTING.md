@@ -60,18 +60,20 @@ Releases and the changelog are automated by release-please from the merged commi
 
 ## Correcting a translation
 
-English is the original text; every other language is translated by AI and may contain mistakes. Each translated
-string file says "Translated with AI" in its header comment, and the app says so in Settings → Language
-([docs/ux-i18n.md](docs/ux-i18n.md) §1). Anyone can report or fix a mistake:
+All text is made by AI and may contain mistakes: English, the original text, is written with AI, and every other
+language is translated by AI from it. Each translated string file says "Translated with AI" in its header comment,
+and the app says so in Settings → Language in every language ("Written with AI" in English;
+[docs/ux-i18n.md](docs/ux-i18n.md) §1). Anyone can report or fix a mistake, in English or a translation:
 
 - **Report** a mistake with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
-  form (the app's Settings → Language → Report a translation mistake opens it with the language and version filled
-  in). Write the suggested text in the language itself. Small fixes need nothing more.
+  form (the app's Settings → Language → Report a text mistake, or Report a translation mistake in a translation,
+  opens it with the language and version filled in). Write the suggested text in the language itself. Small fixes
+  need nothing more.
 - **Fix it yourself** with a pull request (`fix(i18n): …`): find the key in `android/app/src/main/res/values/` (the
-  English text) and change the same key in `values-<lang>/` (`values-pl/`, `values-b+zh+Hant/`, …). Keep the
-  placeholders (`%1$s`, `%2$d`) and every plural form, keep the RIGHT-TO-LEFT MARK at the start of Arabic strings
-  that have one, and respect the length notes in the translator comments (rings, chips, tab labels). The file's
-  "Translated with AI" header comment stays (`StringResourcesTest` checks it).
+  English text, where an English mistake is fixed) and change the same key in `values-<lang>/` (`values-pl/`,
+  `values-b+zh+Hant/`, …). Keep the placeholders (`%1$s`, `%2$d`) and every plural form, keep the RIGHT-TO-LEFT
+  MARK at the start of Arabic strings that have one, and respect the length notes in the translator comments (rings,
+  chips, tab labels). The file's "Translated with AI" header comment stays (`StringResourcesTest` checks it).
 
 ## Versioning
 

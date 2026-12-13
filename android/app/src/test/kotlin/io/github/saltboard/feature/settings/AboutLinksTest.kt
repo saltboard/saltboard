@@ -14,8 +14,8 @@ import org.junit.Test
 
 /**
  * Settings > About: the creator credit, the "Contact & feedback" link and the maintainer email;
- * Settings > Language: the "Report a translation mistake" link; Settings > Data and privacy: the
- * "Full privacy policy" link.
+ * Settings > Language: the report link to the translation-mistake form (English included);
+ * Settings > Data and privacy: the "Full privacy policy" link.
  */
 class AboutLinksTest {
     @Test
@@ -70,6 +70,15 @@ class AboutLinksTest {
             "https://github.com/saltboard/saltboard/issues/new" +
                 "?template=translation_mistake.yml&language=pl&version=0.1.0-beta.1%20%2857%29",
             AboutLinks.translationMistakeUrl("pl", "0.1.0-beta.1", 57),
+        )
+    }
+
+    @Test
+    fun englishOpensTheIssueFormWithEnglish() {
+        assertEquals(
+            "https://github.com/saltboard/saltboard/issues/new" +
+                "?template=translation_mistake.yml&language=en&version=0.1.0-beta.1%20%2857%29",
+            AboutLinks.translationMistakeUrl("en", "0.1.0-beta.1", 57),
         )
     }
 

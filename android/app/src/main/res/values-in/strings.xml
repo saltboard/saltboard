@@ -94,14 +94,15 @@
     <string name="hint_open_garmin_connect">Buka Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Buka Garmin Connect, membuka aplikasi lain</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
-         describes this translation itself; write "AI" in the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
+         translation itself (translated with AI, a translation mistake); write "AI" in the usual
+         short form of the language. -->
     <string name="settings_section_language">Bahasa</string>
-    <string name="settings_translation_note">Diterjemahkan dengan AI</string>
-    <string name="settings_translation_note_hint">AI bisa membuat kesalahan, jadi beberapa kata mungkin salah.</string>
+    <string name="settings_ai_note">Diterjemahkan dengan AI</string>
+    <string name="settings_ai_note_hint">AI bisa membuat kesalahan, jadi beberapa kata mungkin salah.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
-    <string name="settings_translation_report">Laporkan kesalahan terjemahan</string>
-    <string name="settings_translation_report_hint">Membuka GitHub; perlu akun gratis.</string>
+    <string name="settings_report_mistake">Laporkan kesalahan terjemahan</string>
+    <string name="settings_report_mistake_hint">Membuka GitHub; perlu akun gratis.</string>
     <string name="settings_app_language">Bahasa aplikasi</string>
     <string name="settings_language_automatic">Otomatis (%1$s)</string>
     <string name="settings_language_automatic_hint">Memakai bahasa ponsel, atau bahasa Inggris jika Saltboard tidak tersedia dalam bahasa itu.</string>

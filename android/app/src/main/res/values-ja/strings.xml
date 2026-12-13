@@ -86,14 +86,15 @@
     <string name="hint_open_garmin_connect">Garmin Connect を開く</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect を開く、別のアプリが開きます</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
-         describes this translation itself; write "AI" in the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
+         translation itself (translated with AI, a translation mistake); write "AI" in the usual
+         short form of the language. -->
     <string name="settings_section_language">言語</string>
-    <string name="settings_translation_note">AI による翻訳</string>
-    <string name="settings_translation_note_hint">AI は間違えることがあるため、一部の表現が誤っている可能性があります。</string>
+    <string name="settings_ai_note">AI による翻訳</string>
+    <string name="settings_ai_note_hint">AI は間違えることがあるため、一部の表現が誤っている可能性があります。</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
-    <string name="settings_translation_report">翻訳の誤りを報告</string>
-    <string name="settings_translation_report_hint">GitHub が開きます。無料のアカウントが必要です。</string>
+    <string name="settings_report_mistake">翻訳の誤りを報告</string>
+    <string name="settings_report_mistake_hint">GitHub が開きます。無料のアカウントが必要です。</string>
     <string name="settings_app_language">アプリの言語</string>
     <string name="settings_language_automatic">自動（%1$s）</string>
     <string name="settings_language_automatic_hint">スマートフォンの言語を使います。Saltboard がその言語に対応していない場合は英語になります。</string>

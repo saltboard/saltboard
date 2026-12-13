@@ -35,16 +35,20 @@ object AboutLinks {
     /** The new-issue page; [translationMistakeUrl] adds the issue form and its fields. */
     const val NEW_ISSUE_URL = "https://github.com/saltboard/saltboard/issues/new"
 
-    /** Issue form for a wrong translation (`.github/ISSUE_TEMPLATE/translation_mistake.yml`). */
+    /**
+     * Issue form for a wrong text, English or a translation
+     * (`.github/ISSUE_TEMPLATE/translation_mistake.yml`).
+     */
     const val TRANSLATION_MISTAKE_TEMPLATE = "translation_mistake.yml"
 
     /**
-     * Target of Settings → Language → "Report a translation mistake": the translation-mistake
-     * issue form with its `language` and `version` fields prefilled.
+     * Target of the report row of Settings → Language ("Report a text mistake" in English,
+     * "Report a translation mistake" in a translation): the translation-mistake issue form with
+     * its `language` and `version` fields prefilled.
      *
-     * Only the shipped [languageTag] (`pl`, `zh-Hant`, one of [AppLocale.SHIPPED]) goes into the
-     * URL, never the phone's full locale, whose region and extensions would tell GitHub the
-     * user's country. No labels either: GitHub applies URL labels only for users who may set
+     * Only the shipped [languageTag] (`en`, `pl`, `zh-Hant`, one of [AppLocale.SHIPPED]) goes
+     * into the URL, never the phone's full locale, whose region and extensions would tell GitHub
+     * the user's country. No labels either: GitHub applies URL labels only for users who may set
      * them, and the form sets its own. The version is "name (code)", as in Settings → About.
      *
      * @throws IllegalArgumentException if [languageTag] is not a shipped language.

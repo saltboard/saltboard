@@ -196,28 +196,25 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_clock_format_item)) }
                 }
 
-                // The app language (docs/ux-i18n.md 1.1); only when the strings are a translation
-                // (1): the AI note and the link to report a mistake, which names only the shipped
-                // language and the version.
+                // The app language (docs/ux-i18n.md 1.1), the AI note and the link to report a
+                // mistake (1), which names only the shipped language of the strings and the
+                // version.
                 val language = LocalAppContainer.current.appLanguage
-                val translationTag = remember { AppLocale.translationTag() }
+                val stringsTag = remember { AppLocale.stringsTag() }
                 SectionTitle(stringResource(R.string.settings_section_language))
                 LanguageGroup(
                     current = currentLanguageLabel(language),
                     canChoose = language.canChoose,
-                    translated = translationTag != null,
                     onOpenLanguage = onOpenLanguage,
                     onReport = {
-                        translationTag?.let { tag ->
-                            openInBrowser(
-                                context,
-                                AboutLinks.translationMistakeUrl(
-                                    tag,
-                                    BuildConfig.VERSION_NAME,
-                                    BuildConfig.VERSION_CODE,
-                                ),
-                            )
-                        }
+                        openInBrowser(
+                            context,
+                            AboutLinks.translationMistakeUrl(
+                                stringsTag,
+                                BuildConfig.VERSION_NAME,
+                                BuildConfig.VERSION_CODE,
+                            ),
+                        )
                     },
                 )
 
