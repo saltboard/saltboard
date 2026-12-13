@@ -1,24 +1,26 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-# Opened from Settings → Language → "Report a translation mistake" with `language` and `version`
-# prefilled (AboutLinks.translationMistakeUrl); the field ids must stay in step with that URL.
+# Opened from the report row of Settings → Language ("Report a text mistake" in English, "Report a
+# translation mistake" in a translation) with `language` and `version` prefilled
+# (AboutLinks.translationMistakeUrl); the field ids must stay in step with that URL.
 name: Translation mistake
-description: A word or sentence in a translated language is wrong, unclear or reads badly.
+description: A word or sentence in the app, in English or a translation, is wrong, unclear or reads badly.
 title: "i18n: "
 labels: ["type: bug", "status: needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping! Translations other than English are made with AI, so mistakes are expected.
+        Thanks for helping! All text in the app is made with AI: English is written with AI and every
+        other language is translated with AI, so mistakes are expected.
         You may write the suggested text in the language itself; the rest in English if you can.
         **Never paste your Personal API key, access token, real health data, GPS tracks or activity ids.** Redact screenshots.
   - type: input
     id: language
     attributes:
       label: Language
-      description: The app language, e.g. pl, de, zh-Hant (filled in when you come from the app).
+      description: The app language, e.g. en, pl, de, zh-Hant (filled in when you come from the app).
     validations:
       required: true
   - type: input

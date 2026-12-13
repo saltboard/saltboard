@@ -5,38 +5,37 @@ package io.github.saltboard.core.ui
 
 import java.util.Locale
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * [AppLocale.translationTag]: which translation Settings → Language talks about, and that English
- * (also with another region), unshipped languages and the pseudo-locales show no Language section
- * (docs/ux-i18n.md 1).
+ * [AppLocale.stringsTag]: the shipped language whose strings are on screen, which Settings →
+ * Language reports with a mistake; English (also with another region), unshipped languages and
+ * the pseudo-locales report `en`, the source (docs/ux-i18n.md 1).
  */
-class TranslationTagTest {
-    private fun tag(vararg tags: String): String? =
-        AppLocale.translationTag(tags.map { Locale.forLanguageTag(it) })
+class StringsTagTest {
+    private fun tag(vararg tags: String): String =
+        AppLocale.stringsTag(tags.map { Locale.forLanguageTag(it) })
 
     @Test
     fun englishIsTheSourceText() {
-        assertNull(tag("en"))
-        assertNull(tag("en-US"))
-        assertNull(tag("en-DE"))
-        assertNull(tag("en-GB", "pl-PL"))
+        assertEquals("en", tag("en"))
+        assertEquals("en", tag("en-US"))
+        assertEquals("en", tag("en-DE"))
+        assertEquals("en", tag("en-GB", "pl-PL"))
     }
 
     @Test
     fun anUnshippedLanguageFallsBackToEnglish() {
-        assertNull(tag("ko-KR"))
-        assertNull(tag("nl-NL", "fi-FI"))
-        assertNull(tag())
+        assertEquals("en", tag("ko-KR"))
+        assertEquals("en", tag("nl-NL", "fi-FI"))
+        assertEquals("en", tag())
     }
 
     @Test
     fun pseudoLocalesShowEnglishStrings() {
-        assertNull(tag("en-XA"))
-        assertNull(tag("ar-XB"))
-        assertNull(tag("ar-XB", "pl-PL"))
+        assertEquals("en", tag("en-XA"))
+        assertEquals("en", tag("ar-XB"))
+        assertEquals("en", tag("ar-XB", "pl-PL"))
     }
 
     @Test
@@ -52,7 +51,7 @@ class TranslationTagTest {
     @Test
     fun theFirstShippedLanguageInTheListWins() {
         assertEquals("pl", tag("nl-NL", "pl-PL", "de-DE"))
-        assertNull(tag("nl-NL", "en-US", "pl-PL"))
+        assertEquals("en", tag("nl-NL", "en-US", "pl-PL"))
     }
 
     @Test

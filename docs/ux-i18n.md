@@ -20,13 +20,13 @@ Every rule below is written so the next language only needs strings and the §7 
 | Numbers, units, clock times in RTL | Stay **LTR** inside the RTL line: `5:32 /km`, `7h 05m`, `13:05`, `2026`. Unit symbols are translated where the language writes them differently (`كم`, `км`, `公里`). |
 | Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
 | Text from Garmin | Codes are translated by the app from its own strings with English for unknown codes; free text (activity names, places, device models) is shown as Garmin sends it. The Personal API ignores `Accept-Language` (§8). |
-| Translations | **Made by AI** from the English strings and shipped as they are; mistakes are corrected when someone reports or fixes them. Every translated string file says so in its header comment (§5), and so does the app: Settings → **Language**, when the strings on screen are a translation (`AppLocale.translationTag`; never for English, an unshipped language or a pseudo-locale), has the note "Translated with AI" and **Report a translation mistake**, which opens the `translation_mistake.yml` issue form with only the shipped tag (`pl`, `zh-Hant`, never the full locale) and the app version filled in. How to report or correct a translation: `CONTRIBUTING.md` "Correcting a translation". |
+| Translations | **All text is made by AI**: the English strings are written with AI, and every translation is made by AI from them; both ship as they are, and mistakes are corrected when someone reports or fixes them. Every translated string file says so in its header comment (§5), and so does the app in every language: Settings → **Language** has the AI note and the report row, worded for the strings on screen: "Written with AI" and **Report a text mistake** in English, "Translated with AI" and **Report a translation mistake** in a translation, each with the hint "AI can make mistakes, so some words may be wrong." in its language. The report row opens the `translation_mistake.yml` issue form with only the shipped tag of the strings on screen (`AppLocale.stringsTag`: `pl`, `zh-Hant`, never the full locale; `en` for English, an unshipped language or a pseudo-locale) and the app version filled in. How to report or correct a mistake: `CONTRIBUTING.md` "Correcting a translation". |
 
 ### 1.1 Choosing the language in the app
 
 Settings → **Language** always shows. Its first row, **App language** (globe icon, trailing arrow), has the current
 choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the chosen language's own name
-("Polski"). The translation note and the report row (§1) follow it only for a translation.
+("Polski"). The AI note and the report row (§1) follow it in every language.
 
 - **Picker**: a full-screen pushed screen titled "App language". First **Automatic (X)**, X being the language
   Automatic gives from the phone's own language list (`[ko-KR]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
@@ -239,9 +239,9 @@ or a placeholder in a string resource (Android's resource formatting also writes
   no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
   says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`. It does **not** require
   complete translations (fallback to English is intended).
-- **`TranslationTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which translation Settings →
-  Language reports (none for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
-  the note and report rows.
+- **`StringsTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which language Settings →
+  Language reports (`en` for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
+  the note and report rows in English and in a translation.
 - **`AppLocaleChoiceTest`** (JVM): the formatting locale for a chosen language against the phone's list, stale
   choices, and the language Automatic names. **`AppLanguageTest`** (Robolectric, API 31 and 33+): the platform
   per-app language round trip, no picker on Android 12, and the region from the system list.
@@ -267,7 +267,9 @@ or a placeholder in a string resource (Android's resource formatting also writes
 
 1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
    "Translated with AI" header comment at the top (§5); plural forms per CLDR;
-   placeholders unchanged; no gendered second person.
+   placeholders unchanged; no gendered second person. The AI note and the report row (§1) say "Translated with AI"
+   and "Report a translation mistake" in the language, not the English source's "Written with AI" and "Report a
+   text mistake".
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters`, and the plural forms in
    `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and its place
    in the picker order (`LanguageNames`, §1.1).

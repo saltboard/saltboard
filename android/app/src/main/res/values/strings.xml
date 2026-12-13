@@ -117,15 +117,16 @@
     <string name="hint_open_garmin_connect">Open Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Open Garmin Connect, opens another app</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row show only in translated
-         languages; the note describes this translation itself; write "AI" in the usual short form of the
-         language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1), in every language. The note and the report row
+         describe the text of this language itself: English is the source, written with AI, so it
+         says "Written with AI" and "text mistake"; a translation says "Translated with AI" and
+         "translation mistake". Write "AI" in the usual short form of the language. -->
     <string name="settings_section_language">Language</string>
-    <string name="settings_translation_note">Translated with AI</string>
-    <string name="settings_translation_note_hint">AI can make mistakes, so some words may be wrong.</string>
-    <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
-    <string name="settings_translation_report">Report a translation mistake</string>
-    <string name="settings_translation_report_hint">Opens GitHub; needs a free account.</string>
+    <string name="settings_ai_note">Written with AI</string>
+    <string name="settings_ai_note_hint">AI can make mistakes, so some words may be wrong.</string>
+    <!-- Opens a GitHub issue form for a wrong text, prefilled with the language and app version. -->
+    <string name="settings_report_mistake">Report a text mistake</string>
+    <string name="settings_report_mistake_hint">Opens GitHub; needs a free account.</string>
     <!-- Settings → Language → App language (docs/ux-i18n.md 1.1): the row and the picker's title. -->
     <string name="settings_app_language">App language</string>
     <!-- %1$s: the language Automatic gives, in its own language ("English", "Deutsch"). -->

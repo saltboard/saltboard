@@ -95,14 +95,15 @@
     <string name="hint_open_garmin_connect">Garmin Connect öffnen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect öffnen, öffnet eine andere App</string>
 
-    <!-- Settings → Language (docs/ux-i18n.md 1), shown only in translated languages. The note
-         describes this translation itself; write "AI" in the usual short form of the language. -->
+    <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
+         translation itself (translated with AI, a translation mistake); write "AI" in the usual
+         short form of the language. -->
     <string name="settings_section_language">Sprache</string>
-    <string name="settings_translation_note">Mit KI übersetzt</string>
-    <string name="settings_translation_note_hint">KI kann Fehler machen, daher können einzelne Wörter falsch sein.</string>
+    <string name="settings_ai_note">Mit KI übersetzt</string>
+    <string name="settings_ai_note_hint">KI kann Fehler machen, daher können einzelne Wörter falsch sein.</string>
     <!-- Opens a GitHub issue form for a wrong translation, prefilled with the language and app version. -->
-    <string name="settings_translation_report">Übersetzungsfehler melden</string>
-    <string name="settings_translation_report_hint">Öffnet GitHub; erfordert ein kostenloses Konto.</string>
+    <string name="settings_report_mistake">Übersetzungsfehler melden</string>
+    <string name="settings_report_mistake_hint">Öffnet GitHub; erfordert ein kostenloses Konto.</string>
     <string name="settings_app_language">App-Sprache</string>
     <string name="settings_language_automatic">Automatisch (%1$s)</string>
     <string name="settings_language_automatic_hint">Verwendet die Sprache deines Telefons oder Englisch, wenn Saltboard darin nicht verfügbar ist.</string>

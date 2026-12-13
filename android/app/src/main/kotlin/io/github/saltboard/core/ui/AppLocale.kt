@@ -132,19 +132,18 @@ object AppLocale {
         system.firstNotNullOfOrNull { shippedTag(it) } ?: SHIPPED.first()
 
     /**
-     * The shipped tag (`pl`, `zh-Hant`, one of [SHIPPED]) of the translation whose strings are on
-     * screen, or null when they are the English source: English itself, no shipped language in
+     * The shipped tag (`en`, `pl`, `zh-Hant`, one of [SHIPPED]) of the strings on screen: the
+     * first shipped language in [preferred], else English, the source: no shipped language in
      * [preferred], or a pseudo-locale first (`en-XA`, `ar-XB`, whose strings Android generates
-     * from English). Settings → Language shows only for a translation and reports this tag with a
-     * translation mistake (docs/ux-i18n.md 1).
+     * from English). Settings → Language reports this tag with a text or translation mistake
+     * (docs/ux-i18n.md 1).
      */
-    fun translationTag(preferred: List<Locale> = preferredLocales()): String? {
+    fun stringsTag(preferred: List<Locale> = preferredLocales()): String {
         for (locale in preferred) {
-            if (locale.country in PSEUDO_REGIONS) return null
-            val tag = SHIPPED.firstOrNull { matches(locale, it) } ?: continue
-            return tag.takeUnless { it == SHIPPED.first() }
+            if (locale.country in PSEUDO_REGIONS) return SHIPPED.first()
+            SHIPPED.firstOrNull { matches(locale, it) }?.let { return it }
         }
-        return null
+        return SHIPPED.first()
     }
 
     /**

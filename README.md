@@ -24,9 +24,10 @@ friendlier view. It is a hobby project, unofficial and not affiliated with Garmi
   have.
 - **A companion to Garmin Connect**: read-only, it never writes to your Garmin account.
 - **Twelve languages**: English, Polish, German, Spanish, French, Russian, Arabic, Chinese (Simplified and
-  Traditional), Japanese, Portuguese (Brazil), Indonesian. English is the original; the other languages are
-  translated by AI and may contain mistakes. Report one in the app (Settings → Language → Report a translation
-  mistake) or with the [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
+  Traditional), Japanese, Portuguese (Brazil), Indonesian. All text is made by AI: English, the original, is written
+  with AI and the other languages are translated by AI, so they may contain mistakes. Report one in the app
+  (Settings → Language → Report a text mistake, or Report a translation mistake in a translation) or with the
+  [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)
   form, or correct it yourself with a pull request ([CONTRIBUTING.md](CONTRIBUTING.md#correcting-a-translation)).
 
 ## Screenshots

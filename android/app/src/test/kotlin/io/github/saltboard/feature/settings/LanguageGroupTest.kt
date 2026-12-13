@@ -22,9 +22,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Settings → Language (docs/ux-i18n.md 1, 1.1) on Robolectric: the App language row always shows
- * (an action on Android 13+, text with the Android 13 note on Android 12); for a translation the
- * group shows the AI note, as text, and the report link, as an action; English shows neither.
+ * Settings → Language (docs/ux-i18n.md 1, 1.1) on Robolectric: the App language row (an action on
+ * Android 13+, text with the Android 13 note on Android 12), then in every language the AI note,
+ * as text, and the report link, as an action: "Written with AI" in English, "Translated with AI"
+ * in a translation.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -36,7 +37,6 @@ class LanguageGroupTest {
 
     /** The group with the current choice "Automatic (English)". */
     private fun show(
-        translated: Boolean = true,
         canChoose: Boolean = true,
         onOpenLanguage: () -> Unit = {},
         onReport: () -> Unit = {},
@@ -45,7 +45,6 @@ class LanguageGroupTest {
             LanguageGroup(
                 current = AnnotatedString(AUTOMATIC),
                 canChoose = canChoose,
-                translated = translated,
                 onOpenLanguage = onOpenLanguage,
                 onReport = onReport,
             )
@@ -53,21 +52,19 @@ class LanguageGroupTest {
     }
 
     @Test
-    fun englishShowsOnlyTheAppLanguageRow() {
+    fun theAppLanguageRowOpensThePicker() {
         var opened = 0
-        show(translated = false, onOpenLanguage = { opened++ })
+        show(onOpenLanguage = { opened++ })
         compose.onNodeWithText(string(R.string.settings_app_language))
             .assertHasClickAction()
             .performClick()
         compose.onNodeWithText(AUTOMATIC).assertExists()
-        compose.onNodeWithText(string(R.string.settings_translation_note)).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.settings_translation_report)).assertDoesNotExist()
         assertEquals(1, opened)
     }
 
     @Test
     fun android12ShowsTheChoiceAsTextWithTheNote() {
-        show(translated = false, canChoose = false)
+        show(canChoose = false)
         compose.onNodeWithText(string(R.string.settings_app_language), useUnmergedTree = true)
             .assertExists()
         compose.onNode(hasText(AUTOMATIC, substring = true)).assertHasNoClickAction()
@@ -76,18 +73,34 @@ class LanguageGroupTest {
     }
 
     @Test
-    fun aTranslationShowsTheNoteAsTextAndTheLinkAsAnAction() {
+    fun theNoteIsTextAndTheLinkAnAction() {
         var reports = 0
         show(onReport = { reports++ })
-        compose.onNodeWithText(string(R.string.settings_translation_note))
+        compose.onNodeWithText(string(R.string.settings_ai_note))
             .assertExists()
             .assertHasNoClickAction()
-        compose.onNodeWithText(string(R.string.settings_translation_note_hint)).assertExists()
-        compose.onNodeWithText(string(R.string.settings_translation_report))
+        compose.onNodeWithText(string(R.string.settings_ai_note_hint)).assertExists()
+        compose.onNodeWithText(string(R.string.settings_report_mistake))
             .assertHasClickAction()
             .performClick()
-        compose.onNodeWithText(string(R.string.settings_translation_report_hint)).assertExists()
+        compose.onNodeWithText(string(R.string.settings_report_mistake_hint)).assertExists()
         assertEquals(1, reports)
+    }
+
+    @Test
+    fun englishShowsTheNoteWithoutClaimingATranslation() {
+        show()
+        compose.onNodeWithText("Written with AI").assertHasNoClickAction()
+        compose.onNodeWithText("AI can make mistakes, so some words may be wrong.").assertExists()
+        compose.onNodeWithText("Report a text mistake").assertHasClickAction()
+        compose.onNodeWithText("Translated with AI").assertDoesNotExist()
+    }
+
+    @Test
+    fun android12ShowsTheNoteAndTheLinkToo() {
+        show(canChoose = false)
+        compose.onNodeWithText("Written with AI").assertExists()
+        compose.onNodeWithText("Report a text mistake").assertHasClickAction()
     }
 
     @Test
