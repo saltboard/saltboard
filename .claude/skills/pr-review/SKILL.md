@@ -39,11 +39,17 @@ summary's audit line and its report into the full review (section 5).
 Mark each line OK / finding / n.a. in the **Checked** part of the full review (section 5).
 
 - **Title and description**: Conventional Commits title (`type(scope)!: description`, imperative, the right
-  type; `!` for breaking changes); template sections filled (Problem → Solution → Diagram → Tests →
-  Screenshots → Owner check). A UI change, or anything else that needs a look on a phone, lists those checks
-  in the "Owner check" section (no separate issue per change). No link to an AI agent session (such as
-  `claude.ai/code/session_…`) in the title, description, commit messages or trailers (`AGENTS.md`); a
-  generic attribution line without such a link is fine.
+  type; `!` for breaking changes); the required template sections present (Problem, Solution, Tests,
+  Checklist). The optional ones (Diagram, Screenshots, Owner check) appear only with content: their absence
+  is not a finding, an empty one is deleted, and the reviewer never adds one with "None". A UI change, or
+  anything else that needs a look on a phone, lists those checks in the "Owner check" section (no separate
+  issue per change); a UI change has screenshots. Checklist: a ticked box means done, so the reviewer never
+  ticks an item that was not done. An item that does not apply is not a checkbox: the reviewer moves a
+  wrongly ticked or unticked n/a item into the collapsed `<details><summary>Not applicable (N)</summary>`
+  list under the checklist with a one-line reason and corrects the count (pattern in
+  `.github/PULL_REQUEST_TEMPLATE.md`). An unticked box for an item that applies is Blocking until it is done.
+  No link to an AI agent session (such as `claude.ai/code/session_…`) in the title, description, commit
+  messages or trailers (`AGENTS.md`); a generic attribution line without such a link is fine.
 - **Product rules**: read-only Garmin companion, attribution "Data from Garmin …" on new data screens/images,
   no coaching/social/device management, no medical claims (ask the panel in `.claude/agents/` when unsure).
 - **Comments and docs**: explain what and why in the present tense; no history (who asked, dates, "was … before",
@@ -196,8 +202,8 @@ footer goes after `</details>`, with a blank line before its `---`.
 
 ### Merge
 
-- Only after an approve / "Reviewed: approve" on the current head, green CI, resolved conversations and with
-  the PR out of draft: **squash merge** with
+- Only after an approve / "Reviewed: approve" on the current head, green CI, resolved conversations, no
+  unticked box in the description's Checklist section and with the PR out of draft: **squash merge** with
   the PR title as the whole commit message, so `main` gets exactly one Conventional Commit
   `type(scope)!: description (#<n>)` (the PR number links the commit to the PR and the changelog):
   `gh pr merge <n> --squash --delete-branch --subject "<PR title> (#<n>)" --body ""` (the repository allows only
