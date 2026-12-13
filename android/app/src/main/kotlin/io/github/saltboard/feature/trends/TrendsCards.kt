@@ -409,17 +409,10 @@ internal fun HeatGridCard(
             dotDays = summary.activities.activeDays,
             today = summary.today,
             weekdayLabels = weekdayInitials(),
-            description = stringResource(
-                R.string.trends_calendar_desc,
-                pluralStringResource(
-                    R.plurals.trends_calendar_desc_goal,
-                    summary.steps.validDays,
-                    summary.steps.daysAtGoal,
-                    summary.steps.validDays,
-                ),
-                summary.activities.activeDays.size.let {
-                    pluralStringResource(R.plurals.trends_calendar_desc_activity, it, it)
-                },
+            description = calendarDescription(
+                summary.steps.daysAtGoal,
+                summary.steps.validDays,
+                summary.activities.activeDays.size,
             ),
             onDayClick = onOpenDay,
             openDayLabel = stringResource(R.string.period_open_day),
@@ -475,8 +468,21 @@ internal fun StepsCard(summary: TrendsSummary) {
 
 /** "3 of 7 days at goal": the noun agrees with [validDays], the days with step data. */
 @Composable
-private fun daysAtGoal(daysAtGoal: Int, validDays: Int): String =
+internal fun daysAtGoal(daysAtGoal: Int, validDays: Int): String =
     pluralStringResource(R.plurals.trends_days_at_goal, validDays, daysAtGoal, validDays)
+
+/**
+ * TalkBack text of the month calendar: "Calendar of the month. 12 of 30 days reached the step
+ * goal, 1 day with an activity." Each count is its own plural, because the two nouns agree with
+ * different numbers: the goal part with [validDays], the activity part with [activeDays].
+ */
+@Composable
+internal fun calendarDescription(daysAtGoal: Int, validDays: Int, activeDays: Int): String =
+    stringResource(
+        R.string.trends_calendar_desc,
+        pluralStringResource(R.plurals.trends_calendar_desc_goal, validDays, daysAtGoal, validDays),
+        pluralStringResource(R.plurals.trends_calendar_desc_activity, activeDays, activeDays),
+    )
 
 /**
  * The steps bars of a period: 0-step days as baseline ticks, future days with faded labels, and
