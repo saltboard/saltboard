@@ -35,8 +35,9 @@ object AppLocale {
      * code of Android's resource folders (`values-in`); [matches] still accepts `id`, because
      * `Locale` reports one code for both (`in` on Android, `id` on the JVM). Must match
      * `res/xml/locales_config.xml`, the `values-*` folders (`values-b+zh+Hans`, `values-b+pt+BR`)
-     * and `localeFilters` in `app/build.gradle.kts`, which lists each folder's qualifier (checked by
-     * `StringResourcesTest`; `PackagedLanguagesTest` checks that every tag reaches the app).
+     * and `localeFilters` in `app/build.gradle.kts`, which lists each folder's qualifier
+     * (checked by `StringResourcesTest`; `PackagedLanguagesTest` checks that every tag reaches
+     * the app).
      */
     val SHIPPED: List<String> =
         listOf("en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "in")
