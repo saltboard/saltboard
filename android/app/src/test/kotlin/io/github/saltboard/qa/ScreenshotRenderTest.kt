@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.printToString
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.ActivityDetailRoute
@@ -88,7 +87,6 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
         settle()
-        println("TRIAL-TREE ${case.fileName}\n" + compose.onRoot().printToString(maxDepth = 60))
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {

@@ -278,13 +278,14 @@ jobs:
               exit 1 ;;
           esac
           cutoff=$(date -u -d "-$DAYS days" +%s)
-          gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/qa-screenshots/" \
+          # Refs that start with heads/qa-screenshots; only those under qa-screenshots/ are candidates below.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/qa-screenshots" \
             --jq '.[] | [.ref, .object.sha] | @tsv' > refs.tsv
           deleted=0
           while IFS="$(printf '\t')" read -r ref sha; do
             case "$ref" in
               refs/heads/qa-screenshots/?*) ;;
-              *) echo "::warning::Not under qa-screenshots/, kept: $ref"; continue ;;
+              *) echo "Not under qa-screenshots/, kept: $ref"; continue ;;
             esac
             branch="${ref#refs/heads/}"
             committed=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq .committer.date)

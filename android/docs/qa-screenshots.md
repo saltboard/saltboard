@@ -130,6 +130,7 @@ attribution line out of a screenshot.
 - **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.
+- **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window, without scrolling; choose a taller `screen` to see more.
 - **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
 - The share choices per sport and the update channel live in stores of their own and are not app settings here.
