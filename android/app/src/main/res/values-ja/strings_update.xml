@@ -23,5 +23,5 @@
     <string name="settings_updates_canary">カナリア</string>
     <string name="settings_updates_canary_hint">一日一回、新しい安定版とカナリアビルドを確認します。カナリアは変更ごとに作成され、最も不具合が起きやすい版です。</string>
     <string name="settings_updates_privacy_title">GitHub に送られる情報</string>
-    <string name="settings_updates_privacy">アップデートの確認で GitHub に問い合わせるのは 一日一回までで、アカウントや端末の ID は送信しません。GitHub には IP アドレス、時刻、アプリのバージョンが見えます。必須アップデートの確認（一日一回）は常にオンです。</string>
+    <string name="settings_updates_privacy">アップデートの確認で GitHub に問い合わせるのは一日一回までで、アカウントや端末の ID は送信しません。GitHub には IP アドレス、時刻、アプリのバージョンが見えます。必須アップデートの確認（一日一回）は常にオンです。</string>
 </resources>
