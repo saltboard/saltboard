@@ -50,14 +50,23 @@ class PackagedLanguagesTest {
         return RuntimeEnvironment.getApplication().getString(R.string.login_paste)
     }
 
+    /** The `values-*` folder of a shipped [tag]; English, the first tag, is `values`. */
+    private fun folder(tag: String): String =
+        if (tag == AppLocale.SHIPPED.first()) "values" else "values-${resourceQualifier(tag)}"
+
     @Test
     fun everyShippedLanguageShowsItsOwnStrings() {
+        val english = sourceText("values")
+        val likeEnglish = AppLocale.SHIPPED.drop(1).filter { sourceText(folder(it)) == english }
+        assertTrue(
+            "$KEY_NAME is the English text in $likeEnglish, so a missing folder would pass",
+            likeEnglish.isEmpty(),
+        )
         val wrong = AppLocale.SHIPPED.mapNotNull { tag ->
             val qualifier = resourceQualifier(tag)
-            val folder = if (tag == AppLocale.SHIPPED.first()) "values" else "values-$qualifier"
-            val want = sourceText(folder)
+            val want = sourceText(folder(tag))
             val got = packagedText(qualifier)
-            if (got == want) null else "$tag ($qualifier): \"$got\", $folder has \"$want\""
+            if (got == want) null else "$tag ($qualifier): \"$got\", ${folder(tag)} has \"$want\""
         }
         val message = "Languages missing from the packaged app:\n" + wrong.joinToString("\n")
         assertTrue(message, wrong.isEmpty())
@@ -71,7 +80,10 @@ class PackagedLanguagesTest {
     )
 
     private companion object {
-        /** A string every translation has; its text differs from English in every language. */
+        /**
+         * A string every translation has, with a text that differs from English in every language
+         * (checked), so a folder that no filter keeps shows up as English.
+         */
         const val KEY_NAME = "login_paste"
 
         /**
