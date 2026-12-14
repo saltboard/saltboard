@@ -26,8 +26,9 @@ if ! grep -q 'git clone' "$work/step.sh"; then
 fi
 
 # The source repository: main (A, B and 3000 more), a branch (C), a commit only a tag reaches (T), pull request heads (F open,
-# G closed, H open but moved on in the API), and a commit in the object store under no branch, tag or pull ref (U),
-# as a fork's commit is.
+# G closed, H open but moved on in the API, N not answered by the API, O whose API answer names another base
+# repository), a commit only a pull request's merge ref reaches (M), and a commit in the object store under no branch,
+# tag or pull ref (U), as a fork's commit is.
 server="$work/server/saltboard/saltboard.git"
 git init -q --bare "$server"
 git -C "$server" config uploadpack.allowFilter true
@@ -51,6 +52,9 @@ f=$(commit "feat: f")
 g=$(commit "feat: g")
 h=$(commit "feat: h")
 u=$(commit "feat: u")
+n=$(commit "feat: n")
+o=$(commit "feat: o")
+m=$(commit "feat: m")
 # A long history on main (newest first in `git rev-list`), so a check that stops reading early is caught.
 {
   for i in $(seq 1 3000); do
@@ -62,7 +66,8 @@ u=$(commit "feat: u")
 } | git fast-import --quiet
 b=$(git rev-parse refs/heads/long)
 git -c push.negotiate=false push -q "$server" "$b:refs/heads/main" "$c:refs/heads/feature" refs/tags/v1 \
-  "$f:refs/pull/7/head" "$g:refs/pull/8/head" "$h:refs/pull/9/head" "$u:refs/forks/u"
+  "$f:refs/pull/7/head" "$g:refs/pull/8/head" "$h:refs/pull/9/head" "$u:refs/forks/u" \
+  "$n:refs/pull/10/head" "$o:refs/pull/11/head" "$m:refs/pull/12/merge"
 
 # `gh api repos/<repository>/pulls/<n> --jq …`: the answer from pulls/<n>, or a failure.
 mkdir -p "$work/bin" "$work/pulls"
@@ -74,6 +79,8 @@ chmod +x "$work/bin/gh"
 echo "open $f saltboard/saltboard" > "$work/pulls/7"
 echo "closed $g saltboard/saltboard" > "$work/pulls/8"
 echo "open $a saltboard/saltboard" > "$work/pulls/9"
+echo "open $o someone/saltboard" > "$work/pulls/11"
+echo "open $m saltboard/saltboard" > "$work/pulls/12"
 
 # expect <ok|refused> <name> <sha>
 expect() {
@@ -103,6 +110,9 @@ expect ok "head of an open pull request" "$f"
 expect refused "head of a closed pull request" "$g"
 expect refused "old head of an open pull request" "$h"
 expect refused "commit only in the object store (a fork's)" "$u"
+expect refused "head of a pull request the API does not answer" "$n"
+expect refused "head of a pull request into another repository" "$o"
+expect refused "commit only a merge ref reaches" "$m"
 expect refused "unknown commit" 0123456789abcdef0123456789abcdef01234567
 
 if [ "$failures" -ne 0 ]; then
