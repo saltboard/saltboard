@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.ui.Bidi
+import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
@@ -24,7 +27,10 @@ class ActivityListModelTest {
     }
 
     @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    fun tearDown() {
+        Locale.setDefault(savedLocale)
+        UnitSymbols.use(emptyMap())
+    }
 
     private fun item(
         id: Long,
@@ -97,5 +103,57 @@ class ActivityListModelTest {
             rowDistance(item(7, "lap_swimming", null).copy(distance = 1200.0), imperial),
         )
         assertEquals("8.0 km", rowDistance(item(6, "running", null).copy(distance = 8046.72)))
+    }
+
+    /**
+     * Distances of a walk (1,700 m) and a pool swim (1,500 m) in the locale's decimal and grouping
+     * separators and digits, with the unit symbol of the app's language (#159): `1,7 km` in
+     * German, never `1.7 km`.
+     */
+    @Test
+    fun rowDistancesFollowTheLocale() {
+        val walk = item(8, "walking", null).copy(distance = 1_700.0)
+        val swim = item(9, "lap_swimming", null).copy(distance = 1_500.0)
+        val nbsp = '\u00A0'
+        val narrowNbsp = '\u202F'
+        val expected = mapOf(
+            "de-DE" to ("1,7 km" to "1.500 m"),
+            "pl-PL" to ("1,7 km" to "1${nbsp}500 m"),
+            "fr-FR" to ("1,7 km" to "1${narrowNbsp}500 m"),
+            "en-US" to ("1.7 km" to "1,500 m"),
+        )
+        for ((tag, distances) in expected) {
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            assertEquals(tag, distances.first, rowDistance(walk))
+            assertEquals(tag, distances.second, rowDistance(swim))
+        }
+    }
+
+    /**
+     * Arabic (Egypt): Arabic-Indic digits, the Arabic decimal and grouping separators, the
+     * translated unit symbols and one bidi isolate per value, also for the swim's meters.
+     */
+    @Test
+    fun rowDistancesInArabicUseItsDigitsAndUnitSymbols() {
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        UnitSymbols.use(
+            mapOf(MeasureUnit.Kilometer to "\u0643\u0645", MeasureUnit.Meter to "\u0645"),
+        )
+        val walk = item(8, "walking", null).copy(distance = 1_700.0)
+        val swim = item(9, "lap_swimming", null).copy(distance = 1_500.0)
+        val fsi = Bidi.FSI
+        val pdi = Bidi.PDI
+        assertEquals("$fsi\u0661\u066B\u0667 \u0643\u0645$pdi", rowDistance(walk))
+        assertEquals("$fsi\u0661\u066C\u0665\u0660\u0660 \u0645$pdi", rowDistance(swim))
+    }
+
+    /** The trailing metric in German and Arabic: decimal comma, Arabic-Indic digits. */
+    @Test
+    fun keyMetricFollowsTheLocale() {
+        val board = item(2, "wakesurfing", null, maxSpeed = 5.957)
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("21,4 km/h", keyMetric(board))
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        assertEquals("\u0662\u0661\u066B\u0664 km/h", Bidi.strip(keyMetric(board).orEmpty()))
     }
 }

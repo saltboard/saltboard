@@ -408,7 +408,7 @@ object ActivityFormat {
 
     /** Meters, always in m (swims). */
     fun meters(meters: Double?): StatValue? =
-        meters?.takeIf { it > 0.0 }?.let { StatValue(Format.integer(it), MeasureUnit.Meter.symbol) }
+        meters?.takeIf { it > 0.0 }?.let { Format.metersMeasure(it).stat() }
 
     fun duration(seconds: Double?): StatValue? = seconds?.takeIf {
         it > 0.0
@@ -732,7 +732,7 @@ fun lapStats(
                 StatItem(R.string.act_stat_elevation_gain, f.elevation(it.toDouble(), units))
             },
         seg.power?.let { StatItem(R.string.act_stat_power, StatValue(Format.integer(it), "W")) },
-        seg.swolf?.let { StatItem(R.string.act_stat_swolf, StatValue(it.toString())) },
+        seg.swolf?.let { StatItem(R.string.act_stat_swolf, StatValue(Format.integer(it))) },
         seg.calories?.let {
             StatItem(
                 R.string.act_stat_lap_calories,

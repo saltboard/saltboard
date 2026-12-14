@@ -35,7 +35,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import kotlin.math.roundToInt
 
 /**
  * Below the fold (docs/ux-home.md section 5.6): Body Battery charged / drained / high–low, then the stress
@@ -129,10 +128,10 @@ private fun StressSplit(stress: StressTile, onClick: () -> Unit) {
     val warn = SaltboardTheme.colors.seriesIntensity
     val line = stringResource(
         R.string.today_stress_line,
-        rest.roundToInt().toString(),
-        low.roundToInt().toString(),
-        medium.roundToInt().toString(),
-        high.roundToInt().toString(),
+        Format.integer(rest),
+        Format.integer(low),
+        Format.integer(medium),
+        Format.integer(high),
     )
     Column(
         Modifier

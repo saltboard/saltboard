@@ -164,7 +164,6 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -1223,8 +1222,8 @@ private fun HeartRateCard(
     val description = withRunBands(
         stringResource(
             R.string.act_hr_chart_description,
-            series.average.roundToInt().toString(),
-            series.max.roundToInt().toString(),
+            Format.integer(series.average),
+            Format.integer(series.max),
         ),
         runBands,
     )
@@ -1496,7 +1495,7 @@ private fun ScopeBar(
                     onClick = { onSelect(entry.number) },
                     label = {
                         Text(
-                            entry.number.toString(),
+                            Format.integer(entry.number),
                             style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                         )
                     },
@@ -1702,7 +1701,7 @@ private fun RunRowItem(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                row.number.toString(),
+                Format.integer(row.number),
                 style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                 color = if (markerColor.luminance() > 0.45f) Color.Black else Color.White,
             )

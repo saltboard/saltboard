@@ -361,6 +361,12 @@ object Format {
     fun elevationMeasure(meters: Double, units: UnitSystem): Measure =
         Measure(integer(units.short(meters)), units.shortUnit)
 
+    /**
+     * Meters as whole `m` in both unit systems (`1,500 m`): swims, whose distance is in the pool's
+     * unit.
+     */
+    fun metersMeasure(meters: Double): Measure = Measure(integer(meters), MeasureUnit.Meter)
+
     /** A short length (stride) in `m` / `ft` with [digits] decimals: 1.12 m is 3.67 ft. */
     fun shortLengthMeasure(meters: Double, units: UnitSystem, digits: Int = 2): Measure =
         Measure(decimal(units.short(meters), digits), units.shortUnit)
