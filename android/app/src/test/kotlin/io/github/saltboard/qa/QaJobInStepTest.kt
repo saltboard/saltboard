@@ -23,10 +23,16 @@ class QaJobInStepTest {
     /** The main sources, from the module folder (Gradle's working folder for tests). */
     private val main = File("src/main/kotlin/io/github/saltboard")
 
-    /** The route classes declared in `navigation/Routes.kt`, by simple name. */
+    /**
+     * The route classes of the navigation package, by simple name: the compiled top-level classes
+     * whose name ends in `Route`, so how or in which file a route is written does not matter.
+     */
     private val routes: Set<String> =
-        ROUTE.findAll(main.resolve("navigation/Routes.kt").readText())
-            .map { it.groupValues[1] }
+        javaClass.classLoader.getResources(NAVIGATION).toList()
+            .filter { it.protocol == "file" }
+            .flatMap { File(it.toURI()).listFiles().orEmpty().toList() }
+            .map { it.name.removeSuffix(".class") }
+            .filter { it.endsWith("Route") && '$' !in it }
             .toSet()
 
     /** The routes the job's screens show, as the render test opens them. */
@@ -45,7 +51,7 @@ class QaJobInStepTest {
 
     @Test
     fun everyRouteHasAScreenInTheJob() {
-        assertTrue("no routes found in Routes.kt", routes.size > NOT_RENDERED.size)
+        assertTrue("no routes found in $NAVIGATION", LoginRoute::class.simpleName in routes)
         val missing = routes - rendered - NOT_RENDERED.keys
         assertTrue(
             "Routes without a screen in the QA screenshots job: $missing. Add a QaScreen, its " +
@@ -53,7 +59,11 @@ class QaJobInStepTest {
                 "(android/docs/qa-screenshots.md).",
             missing.isEmpty(),
         )
-        assertEquals("rendered routes missing in Routes.kt", emptySet<String>(), rendered - routes)
+        assertEquals(
+            "rendered routes not found in $NAVIGATION",
+            emptySet<String>(),
+            rendered - routes,
+        )
     }
 
     @Test
@@ -104,13 +114,16 @@ class QaJobInStepTest {
 
         const val APP_PREFERENCES = "data/prefs/AppPreferences.kt"
 
-        val ROUTE = Regex("""^data (?:object|class) (\w+Route)\b""", RegexOption.MULTILINE)
+        /** The package of the routes, as a class-path folder. */
+        const val NAVIGATION = "io/github/saltboard/navigation"
+
         val KEY = Regex("""\w+PreferencesKey\("([a-z0-9_]+)"\)""")
         val KEY_CALL = Regex("""\w+PreferencesKey\(""")
 
         /**
          * Routes the job does not render, each with the reason. A route listed here is a known
-         * gap; once the job renders it, it leaves this list (`routesNotRenderedAreStillGaps`).
+         * gap (#189; the share image #184); once the job renders it, it leaves this list
+         * (`routesNotRenderedAreStillGaps`).
          */
         val NOT_RENDERED = mapOf(
             "ShareRoute" to "the Share previews workflow renders the share image",

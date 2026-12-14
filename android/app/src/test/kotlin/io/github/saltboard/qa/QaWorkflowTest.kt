@@ -25,11 +25,16 @@ class QaWorkflowTest {
     /** The callable render workflow. */
     private val render: List<String> = File("../../.github/workflows/qa-render.yml").readLines()
 
-    /** `qaScreenshotInputs` of app/build.gradle.kts, in lower case: the inputs Gradle passes on. */
+    /**
+     * `qaScreenshotInputs` of app/build.gradle.kts, in lower case: the inputs Gradle passes on.
+     * Read the way `qa-render.yml` reads it from the commit it renders (a line starting with
+     * `val qaScreenshotInputs`, up to the first `)`), so a declaration that the workflow would not
+     * find fails here first.
+     */
     private val gradleInputs: List<String> = File("build.gradle.kts").readText().let { script ->
-        val start = script.indexOf("val qaScreenshotInputs")
-        assertTrue("qaScreenshotInputs in app/build.gradle.kts", start >= 0)
-        val list = script.substring(start, script.indexOf(')', start))
+        val list = checkNotNull(INPUTS_DECLARATION.find(script)) {
+            "a line starting with `val qaScreenshotInputs` in app/build.gradle.kts"
+        }.value
         QUOTED.findAll(list).map { it.groupValues[1].lowercase() }.toList()
     }
 
@@ -102,10 +107,11 @@ class QaWorkflowTest {
         val OPTION = Regex("^ {10}- (.+)$")
         val DEFAULT = Regex("^ {8}default: (.+)$")
         val QUOTED = Regex("\"([A-Z_]+)\"")
+        val INPUTS_DECLARATION = Regex("^val qaScreenshotInputs\\b[^)]*", RegexOption.MULTILINE)
         val SETTINGS_KEYS = Regex("^  SETTINGS_KEYS: (.+)$")
 
         /** `"key":{n}` of the settings format string; argument `n` is `toJSON(inputs.key …)`. */
-        val SETTING = Regex("\"([a-z_]+)\":\\{(\\d)}")
+        val SETTING = Regex("\"([a-z_]+)\":\\{(\\d+)}")
         val ARGUMENT = Regex("""toJSON\(inputs\.([a-z_]+)\b""")
     }
 }

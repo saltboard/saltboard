@@ -196,10 +196,11 @@ A new or changed screen, app setting or data state works in this job in the same
 screen option (`QaScreen` and the workflow's `screen` list), an accepted setting key (every key of `AppPreferences` is
 accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set or a state). Tests enforce it:
 
-- `QaJobInStepTest` fails when a route of `navigation/Routes.kt` has no screen in the job, or when a preference key
+- `QaJobInStepTest` fails when a route of the navigation package has no screen in the job, or when a preference key
   is declared outside `AppPreferences` in a store it does not list with a reason. Routes the job does not render
-  yet are listed there with their reason (the share image, a past day, the filtered activities list, one licence's
-  text); rendering one removes it from that list.
+  are listed there with their reason (the share image, see Known limits; a past day, the filtered activities list
+  and one licence's text, [#189](https://github.com/saltboard/saltboard/issues/189)); rendering one removes it from
+  that list.
 - `QaWorkflowTest` fails when the workflow's screens, data sets or states differ from the render test's, or a
   settings key is missing on the way to the render.
 
