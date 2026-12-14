@@ -31,10 +31,12 @@ internal fun HeartRateCard(hr: HeartRateModel, onOpen: (DetailMetric) -> Unit = 
         icon = MetricGlyph.HeartRate.duo,
         iconTint = SaltboardTheme.colors.seriesSteps,
         trailing = {
+            val minLabel = stringResource(R.string.today_hr_min).lowercase()
+            val maxLabel = stringResource(R.string.today_hr_max).lowercase()
             Text(
                 listOfNotNull(
-                    hr.min?.let { "${stringResource(R.string.today_hr_min).lowercase()} $it" },
-                    hr.max?.let { "${stringResource(R.string.today_hr_max).lowercase()} $it" },
+                    hr.min?.let { "$minLabel ${Format.integer(it)}" },
+                    hr.max?.let { "$maxLabel ${Format.integer(it)}" },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

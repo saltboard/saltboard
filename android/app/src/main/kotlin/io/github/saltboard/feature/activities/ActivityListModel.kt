@@ -72,7 +72,7 @@ fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): St
 fun rowDistance(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String? {
     val meters = item.distance?.takeIf { it > 0.0 } ?: return null
     return if ("swim" in item.typeKey.lowercase()) {
-        "${Format.integer(meters)} m"
+        Format.metersMeasure(meters).text
     } else {
         Format.distance(meters, units)
     }

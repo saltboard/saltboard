@@ -189,7 +189,7 @@ private fun FitnessAgeTileContent(
         val style = MaterialTheme.typography.headlineMedium.metricNumber()
         AutoSizeNumber(
             numberWithUnit(
-                tile.age.toString(),
+                Format.integer(tile.age),
                 stringResource(R.string.fitness_unit_years),
                 style,
                 unitStyle = MaterialTheme.typography.labelLarge,

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.ui.Format
 import kotlin.math.roundToInt
 
 /**
@@ -32,11 +33,18 @@ data class Comparison(val unit: ComparisonUnit, val quarters: Int) {
     /** The fraction in quarters, 0..3 (1 for 3¼). */
     val fractionQuarters: Int get() = quarters % 4
 
-    /** "3¼", "½", "12": the number with a vulgar-fraction character, without the unit word. */
+    /**
+     * "3¼", "½", "12": the number with a vulgar-fraction character, without the unit word; the
+     * whole part in the locale's digits ([Format.integer]: `٣¼` with Arabic-Indic digits).
+     */
     val numberText: String
         get() {
             val fraction = FRACTIONS[fractionQuarters]
-            return if (whole == 0 && fraction.isNotEmpty()) fraction else "$whole$fraction"
+            return if (whole == 0 && fraction.isNotEmpty()) {
+                fraction
+            } else {
+                "${Format.integer(whole)}$fraction"
+            }
         }
 
     /** Whether the unit word takes its singular form (exactly 1 unit). */

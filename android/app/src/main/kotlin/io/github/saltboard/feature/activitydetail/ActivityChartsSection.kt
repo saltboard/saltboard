@@ -326,7 +326,7 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
 
         HrZoneSource.MaxHrDefault -> stringResource(
             R.string.act_zones_source_default,
-            zones.maxBpm?.toString().orEmpty(),
+            zones.maxBpm?.let(Format::integer).orEmpty(),
         )
     }
     val notes = listOfNotNull(

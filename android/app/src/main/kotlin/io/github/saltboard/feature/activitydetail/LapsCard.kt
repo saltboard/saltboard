@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.ChartBackdrop
@@ -174,7 +175,7 @@ private fun LapsTitle(model: LapsModel) {
             distanceText(repeat, model.lengthUnits),
         )
 
-        else -> model.selectable.size.toString()
+        else -> Format.integer(model.selectable.size)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -194,9 +195,9 @@ private fun distanceText(meters: Double, units: UnitSystem): String =
     ActivityFormat.distance(meters, units)?.let {
         val whole = units.distance(meters)
         if (it.unit == units.distanceUnit.symbol && abs(whole - whole.roundToInt()) < 1e-6) {
-            "${whole.roundToInt()} ${it.unit}"
+            Bidi.isolate("${Format.integer(whole)} ${it.unit}")
         } else {
-            "${it.number} ${it.unit}"
+            Bidi.isolate("${it.number} ${it.unit}")
         }
     } ?: ""
 
@@ -279,7 +280,7 @@ private fun LapChart(
             weight = bar.weight,
             value = bar.delta,
             style = style,
-            number = bar.number?.toString(),
+            number = bar.number?.let(Format::integer),
             directLabel = if (labelled &&
                 value != null
             ) {
@@ -288,7 +289,8 @@ private fun LapChart(
                 null
             },
             tooltip = value?.let {
-                listOfNotNull(bar.number?.let { n -> "$n" }, axisText(axis, it)).joinToString(" · ")
+                listOfNotNull(bar.number?.let(Format::integer), axisText(axis, it))
+                    .joinToString(" · ")
             },
         )
     }
@@ -493,7 +495,7 @@ private fun valueCells(model: LapsModel, seg: LapSegment): List<String> {
     val pace = axis.of(seg.speed, model.units)?.let { axisText(axis, it) } ?: MISSING
     val time = seg.seconds?.let(Format::clock) ?: MISSING
     val dist = seg.distanceMeters?.let { distanceText(it, model.lengthUnits) } ?: MISSING
-    val hr = seg.avgHr?.toString() ?: MISSING
+    val hr = seg.avgHr?.let(Format::integer) ?: MISSING
     val vs = seg.vsAverage?.let { signedText(axis, it) } ?: MISSING
     return when (model.columns) {
         LapColumns.UniformPace -> listOf(pace, vs, hr)
@@ -505,8 +507,7 @@ private fun valueCells(model: LapsModel, seg: LapSegment): List<String> {
             time,
             pace,
             if (model.hasPower) {
-                seg.power?.toString()
-                    ?: MISSING
+                seg.power?.let(Format::integer) ?: MISSING
             } else {
                 null
             },
@@ -514,7 +515,7 @@ private fun valueCells(model: LapsModel, seg: LapSegment): List<String> {
 
         LapColumns.WalkHike -> listOf(time, climbText(seg, model.units), hr)
 
-        LapColumns.Pool -> listOf(time, vs, seg.swolf?.toString() ?: MISSING)
+        LapColumns.Pool -> listOf(time, vs, seg.swolf?.let(Format::integer) ?: MISSING)
 
         LapColumns.Workout -> listOf(dist, time, if (seg.role.isWork) pace else "")
     }
@@ -746,7 +747,7 @@ private fun LeadingCell(
         Text(text, style = style, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
-    val label = seg.number?.toString() ?: (seg.index + 1).toString()
+    val label = Format.integer(seg.number ?: (seg.index + 1))
     val disc = if (seg.isFastest) accent else color
     Box(
         Modifier.size(28.dp).clip(CircleShape).background(disc),
@@ -805,7 +806,7 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val name = if (model.columns == LapColumns.Workout) {
         seg.stepName ?: stepRoleName(seg.role)
     } else {
-        "$noun ${seg.number ?: (seg.index + 1)}"
+        "$noun ${Format.integer(seg.number ?: (seg.index + 1))}"
     }
     val pace = axis.of(seg.speed, model.units)?.let { v ->
         when (axis) {
@@ -871,7 +872,7 @@ private fun LengthRowItem(length: LengthRow, head: List<Cell>) {
         )
         Box(Modifier.weight(head[2].weight))
         Text(
-            length.swolf?.toString() ?: MISSING,
+            length.swolf?.let(Format::integer) ?: MISSING,
             style = style,
             color = c,
             textAlign = TextAlign.End,

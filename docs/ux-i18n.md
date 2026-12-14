@@ -265,6 +265,13 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.
+- **`NumberFormatRulesTest`** (CI, JVM): the UI code (`core/ui`, `feature`, `navigation`) formats numbers only
+  through `Format`: no `String.format`, no number pattern `.format(...)` without `Format.locale()`, no
+  `DecimalFormat` or `NumberFormat` without a locale, no `toString()` on rounded or counted numbers and no `abs(…)`
+  in a string template (§3.4).
+- **`ActivityRowLocaleTest`** (Robolectric): an Activities row's distances in German, Polish, French, English and
+  Arabic (`1,7 km`, `1.500 m`; Arabic-Indic digits and unit symbols in Arabic), with the formatting locale and unit
+  symbols loaded as `MainActivity` loads them.
 - **`PlotSpanTest`**, **`ReferenceLabelsTest`**: chart x mapping, axis/label sides and tap mapping in LTR and RTL.
 - **`RtlRulesTest`** (CI, JVM): directional Material icons only from `Icons.AutoMirrored`, no absolute
   left/right layout APIs, custom vector art not auto-mirrored, every chart file maps x through the layout

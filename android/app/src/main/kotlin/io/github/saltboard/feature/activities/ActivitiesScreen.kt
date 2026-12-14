@@ -476,8 +476,13 @@ private fun MonthHeader(month: YearMonth?) {
     )
 }
 
+/**
+ * One row of the list: [item]'s glyph, name, start, duration, distance ([rowDistance]) and key
+ * metric ([keyMetric]), every number through [Format] in the app's locale. [index] and [count]
+ * place the row in its month's segmented group.
+ */
 @Composable
-private fun ActivityRow(
+internal fun ActivityRow(
     item: ActivityListItem,
     index: Int,
     count: Int,

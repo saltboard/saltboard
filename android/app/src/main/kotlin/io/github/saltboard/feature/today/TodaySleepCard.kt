@@ -124,7 +124,9 @@ internal fun SleepCard(
     }
     val description = listOfNotNull(
         stringResource(R.string.today_sleep_card_a11y, Format.duration(sleep.sleepSeconds)),
-        sleep.score?.let { "${stringResource(R.string.today_sleep_score)} $it" },
+        sleep.score?.let {
+            "${stringResource(R.string.today_sleep_score)} ${Format.integer(it)}"
+        },
         qualifier,
         needLine,
         stages.joinToString(", ") {

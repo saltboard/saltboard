@@ -39,6 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 import org.maplibre.android.MapLibre
@@ -702,7 +703,7 @@ private fun numberMarkerBitmap(context: Context, number: Int, argb: Int): Bitmap
     canvas.drawCircle(radius, radius, radius, paint)
     paint.color = argb or (0xFF shl 24)
     canvas.drawCircle(radius, radius, radius - 2 * metrics.density, paint)
-    val text = number.toString()
+    val text = Format.integer(number)
     val fill = argb or (0xFF shl 24)
     // Light run colors (dark theme) get dark digits so the number keeps its contrast.
     paint.color =

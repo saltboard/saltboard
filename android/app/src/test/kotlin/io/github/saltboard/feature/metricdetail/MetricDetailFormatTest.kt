@@ -51,6 +51,20 @@ class MetricDetailFormatTest {
         assertEquals("52", formatValue(DetailMetric.HeartRate, 51.6))
     }
 
+    /**
+     * Body Battery events: a signed whole number with a true minus sign, in the locale's digits
+     * (#159).
+     */
+    @Test
+    fun eventImpactIsSignedInTheLocaleDigits() {
+        assertEquals("+12", eventImpactText(12))
+        assertEquals("\u22125", eventImpactText(-5))
+        assertEquals("0", eventImpactText(0))
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        assertEquals("+\u0661\u0662", eventImpactText(12))
+        assertEquals("\u2212\u0665", eventImpactText(-5))
+    }
+
     @Test
     fun everyMetricHasItsOwnTitle() {
         val titles = DetailMetric.entries.map { it.titleRes() }
