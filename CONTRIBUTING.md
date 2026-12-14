@@ -252,6 +252,7 @@ runtime dependency allowlist); the required **Android** check passes only when b
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
+| QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | Network hosts and dependencies | repo root: `tools/check-allowlist.sh` | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
