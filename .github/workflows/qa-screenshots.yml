@@ -119,11 +119,12 @@ jobs:
     uses: ./.github/workflows/qa-render.yml
     with:
       sha: ${{ github.sha }}
-      # One JSON object; toJSON quotes and escapes each value. QaWorkflowTest checks that every settings key is here.
+      # One JSON object of strings; toJSON quotes and escapes each value, and an input left out of a REST dispatch
+      # (null) becomes "". QaWorkflowTest checks that every settings key is here.
       settings: >-
         ${{ format('{{"screen":{0},"data_set":{1},"state":{2},"app_settings":{3},"languages":{4},"system":{5}}}',
-        toJSON(inputs.screen), toJSON(inputs.data_set), toJSON(inputs.state), toJSON(inputs.app_settings),
-        toJSON(inputs.languages), toJSON(inputs.system)) }}
+        toJSON(inputs.screen || ''), toJSON(inputs.data_set || ''), toJSON(inputs.state || ''),
+        toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
 
   publish:

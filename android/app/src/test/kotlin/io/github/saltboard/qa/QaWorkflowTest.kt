@@ -104,8 +104,8 @@ class QaWorkflowTest {
         val QUOTED = Regex("\"([A-Z_]+)\"")
         val SETTINGS_KEYS = Regex("^  SETTINGS_KEYS: (.+)$")
 
-        /** `"key":{n}` of the settings format string; argument `n` is `toJSON(inputs.key)`. */
+        /** `"key":{n}` of the settings format string; argument `n` is `toJSON(inputs.key …)`. */
         val SETTING = Regex("\"([a-z_]+)\":\\{(\\d)}")
-        val ARGUMENT = Regex("""toJSON\(inputs\.([a-z_]+)\)""")
+        val ARGUMENT = Regex("""toJSON\(inputs\.([a-z_]+)\b""")
     }
 }
