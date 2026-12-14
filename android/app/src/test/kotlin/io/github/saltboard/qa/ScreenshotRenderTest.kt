@@ -154,7 +154,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
 
         /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */
-        private val INPUTS =
+        internal val INPUTS =
             listOf("screen", "data_set", "state", "app_settings", "languages", "system")
 
         fun request(): QaRequest = QaRequest.parse(

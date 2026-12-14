@@ -171,9 +171,16 @@ own.
   `qa-screenshots/<name>`; an existing branch is never overwritten.
 - **Clean up**: run the workflow with `mode: cleanup`; it deletes the `qa-screenshots/` branches older than
   `cleanup_older_than_days` (`0` = all) and no other branch.
+- **QA evidence for a PR or an issue** goes to the QA media repository instead, through an evidence PR that is
+  reviewed and squash merged there; comments link to its `main`. That run is started in the media repository, which
+  calls the render of this repository (`.github/workflows/qa-render.yml`); which repository it is and how its review
+  flow works: [android/docs/qa-screenshots.md, "Destinations"](android/docs/qa-screenshots.md#destinations).
 
-Every input, data set, state and the known limits (no map on the JVM, one window without scrolling):
-[android/docs/qa-screenshots.md](android/docs/qa-screenshots.md).
+A new or changed screen, app setting or data state must work in this job in the same PR; `QaJobInStepTest` and
+`QaWorkflowTest` check it.
+
+Every input, data set, state, the callable render's inputs and the known limits (no map on the JVM, one window without
+scrolling): [android/docs/qa-screenshots.md](android/docs/qa-screenshots.md).
 
 ## Rules for code
 
@@ -245,6 +252,7 @@ runtime dependency allowlist); the required **Android** check passes only when b
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
+| QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | Network hosts and dependencies | repo root: `tools/check-allowlist.sh` | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do

@@ -197,6 +197,9 @@ jobs:
       - name: Release-notes changes script (tests)
         run: tools/test-build-changes.sh
 
+      - name: QA render commit check (tests)
+        run: tools/test-qa-render-commit-check.sh
+
       # privacy/README.md: a PR that changes PRIVACY.md also moves its "Last updated:" date.
       - name: PRIVACY.md date (Last updated)
         if: github.event_name == 'pull_request'

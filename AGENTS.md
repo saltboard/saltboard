@@ -49,6 +49,10 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 ## Quality
 
 - Tests for every feature and bug fix (regression test for a fix); KDoc for non-obvious declarations.
+- **QA screenshots stay in step with the app**: a new or changed screen, app setting or data state works in the QA
+  screenshots job in the same PR: a screen option, an accepted setting key, synthetic data
+  (`android/docs/qa-screenshots.md`). `QaJobInStepTest` and `QaWorkflowTest` fail when a route has no screen in the
+  job or a setting is not accepted.
 - **One version of everything**: no duplicate or alternative copies of the same asset, icon, screen or code path
   kept "for later" — git history keeps old versions; when something is replaced, delete the old one in the same
   PR. The only exception is a deliberate user-facing option (a setting/toggle offering two variants).

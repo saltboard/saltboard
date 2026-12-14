@@ -6,7 +6,8 @@ name: QA screenshots
 # Renders one screen of the app with synthetic data, in a chosen state, with chosen app and phone settings, on the
 # JVM (Robolectric native graphics, ScreenshotRenderTest), one PNG per language x font scale x window x theme, and
 # uploads them as a zip artifact (android/docs/qa-screenshots.md). Manual only: the owner, or an agent through the REST API,
-# starts it from the Actions tab. Never runs on pull requests or pushes.
+# starts it from the Actions tab; it renders the branch or tag chosen under "Use workflow from". Never runs on pull
+# requests or pushes. The rendering itself is the callable qa-render.yml, which the QA media repository calls too.
 # Security (the split of share-previews.yml): `render` runs the checked-out code (Gradle) with a read-only token and no
 # secrets. Only `publish` (opt-in) and `cleanup` can write, and neither checks out, builds or runs any code: `publish`
 # pushes the PNGs of this run to a NEW branch qa-screenshots/<name> (never main, never an existing branch: no force
@@ -109,89 +110,22 @@ concurrency:
   group: qa-screenshots-${{ inputs.mode == 'cleanup' && 'cleanup' || github.run_id }}
   cancel-in-progress: false
 
-env:
-  GRADLE_VERSION: "9.6.1"
-
 jobs:
   render:
     name: Render
     if: inputs.mode == 'render'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: android
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-read-only: true
-
-      - name: Render screenshots
-        env:
-          QA_SCREENSHOT_SCREEN: ${{ inputs.screen }}
-          QA_SCREENSHOT_DATA_SET: ${{ inputs.data_set }}
-          QA_SCREENSHOT_STATE: ${{ inputs.state }}
-          QA_SCREENSHOT_APP_SETTINGS: ${{ inputs.app_settings }}
-          QA_SCREENSHOT_LANGUAGES: ${{ inputs.languages }}
-          QA_SCREENSHOT_SYSTEM: ${{ inputs.system }}
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
-
-      - name: Summary
-        if: always()
-        env:
-          SCREEN: ${{ inputs.screen }}
-          DATA_SET: ${{ inputs.data_set }}
-          STATE: ${{ inputs.state }}
-          APP_SETTINGS: ${{ inputs.app_settings }}
-          LANGUAGES: ${{ inputs.languages }}
-          SYSTEM: ${{ inputs.system }}
-        run: |
-          out=app/build/qa-screenshots
-          row() { echo "| $1 | \`$2\` |"; }
-          {
-            echo "## QA screenshots"
-            echo
-            echo "| Input | Value |"
-            echo "|---|---|"
-            row screen "$SCREEN"
-            row "data set" "$DATA_SET"
-            row state "$STATE"
-            row "app settings" "$APP_SETTINGS"
-            row languages "$LANGUAGES"
-            row system "$SYSTEM"
-            echo
-            if [ -f "$out/error.txt" ]; then
-              echo "**Input error:** $(cat "$out/error.txt")"
-            else
-              pngs=$(find "$out" -maxdepth 1 -name '*.png' 2>/dev/null | wc -l)
-              echo "$pngs PNGs in the artifact \`qa-screenshots-$GITHUB_RUN_ID\`."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: qa-screenshots-${{ github.run_id }}
-          path: android/app/build/qa-screenshots/*.png
-          if-no-files-found: error
-          retention-days: 14
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: qa-screenshots-reports-${{ github.run_id }}
-          path: android/app/build/reports/tests
-          if-no-files-found: ignore
-          retention-days: 14
+    permissions:
+      contents: read
+    uses: ./.github/workflows/qa-render.yml
+    with:
+      sha: ${{ github.sha }}
+      # One JSON object of strings; toJSON quotes and escapes each value, and an input left out of a REST dispatch
+      # (null) becomes "". QaWorkflowTest checks that every settings key is here.
+      settings: >-
+        ${{ format('{{"screen":{0},"data_set":{1},"state":{2},"app_settings":{3},"languages":{4},"system":{5}}}',
+        toJSON(inputs.screen || ''), toJSON(inputs.data_set || ''), toJSON(inputs.state || ''),
+        toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || '')) }}
+      artifact_name: qa-screenshots-${{ github.run_id }}
 
   publish:
     name: Publish to a new branch
