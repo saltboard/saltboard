@@ -82,8 +82,8 @@ class ActivityRowLocaleTest(
     )
 
     companion object {
-        private const val NBSP = ' '
-        private const val NARROW_NBSP = ' '
+        private const val NBSP = '\u00A0'
+        private const val NARROW_NBSP = '\u202F'
         private val FSI = Bidi.FSI
         private val PDI = Bidi.PDI
 
@@ -98,8 +98,8 @@ class ActivityRowLocaleTest(
             // one bidi isolate per value.
             arrayOf(
                 "ar-EG",
-                "$FSI١٫٧ كم$PDI",
-                "$FSI١٬٥٠٠ م$PDI",
+                "${FSI}\u0661\u066B\u0667 \u0643\u0645$PDI",
+                "${FSI}\u0661\u066C\u0665\u0660\u0660 \u0645$PDI",
             ),
         )
     }

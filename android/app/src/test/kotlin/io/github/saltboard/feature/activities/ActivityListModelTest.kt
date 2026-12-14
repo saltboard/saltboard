@@ -143,8 +143,8 @@ class ActivityListModelTest {
         val swim = item(9, "lap_swimming", null).copy(distance = 1_500.0)
         val fsi = Bidi.FSI
         val pdi = Bidi.PDI
-        assertEquals("$fsi\u0661\u066B\u0667 \u0643\u0645$pdi", rowDistance(walk))
-        assertEquals("$fsi\u0661\u066C\u0665\u0660\u0660 \u0645$pdi", rowDistance(swim))
+        assertEquals("${fsi}\u0661\u066B\u0667 \u0643\u0645$pdi", rowDistance(walk))
+        assertEquals("${fsi}\u0661\u066C\u0665\u0660\u0660 \u0645$pdi", rowDistance(swim))
     }
 
     /** The trailing metric in German and Arabic: decimal comma, Arabic-Indic digits. */
