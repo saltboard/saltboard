@@ -147,7 +147,9 @@ jobs:
 
 - **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
   it) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
-  so it relies on no event. Inputs reach the shell only through environment variables.
+  so it relies on no event. Inputs reach the shell only through environment variables. The rendered code runs in the
+  caller's branch context and could write to that branch's Actions cache, so a repository that renders code it does
+  not trust (a fork PR) uses no Actions cache in any of its workflows.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
   `QaWorkflowTest` keeps the keys of `qa-render.yml`, `qaScreenshotInputs`, the render test and the dispatch
