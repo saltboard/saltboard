@@ -8,6 +8,7 @@ import io.github.saltboard.navigation.TopLevelDestination
 import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,17 +24,17 @@ class QaJobInStepTest {
     /** The main sources, from the module folder (Gradle's working folder for tests). */
     private val main = File("src/main/kotlin/io/github/saltboard")
 
+    /** The class folder or jar the app's classes are loaded from. */
+    private val classes: File
+        get() = File(LoginRoute::class.java.protectionDomain.codeSource.location.toURI())
+
     /**
      * The route classes of the navigation package, by simple name: the compiled top-level classes
-     * whose name ends in `Route`, so how or in which file a route is written does not matter.
+     * whose name ends in `Route`, so how or in which file a route is written does not matter. They
+     * are read from where [LoginRoute] was loaded, a class folder or a jar.
      */
     private val routes: Set<String> =
-        javaClass.classLoader.getResources(NAVIGATION).toList()
-            .filter { it.protocol == "file" }
-            .flatMap { File(it.toURI()).listFiles().orEmpty().toList() }
-            .map { it.name.removeSuffix(".class") }
-            .filter { it.endsWith("Route") && '$' !in it }
-            .toSet()
+        compiledClasses(classes).filter { it.endsWith("Route") && '$' !in it }.toSet()
 
     /** The routes the job's screens show, as the render test opens them. */
     private val rendered: Set<String> by lazy {
@@ -51,7 +52,10 @@ class QaJobInStepTest {
 
     @Test
     fun everyRouteHasAScreenInTheJob() {
-        assertTrue("no routes found in $NAVIGATION", LoginRoute::class.simpleName in routes)
+        assertTrue(
+            "no routes found in $NAVIGATION of $classes",
+            LoginRoute::class.simpleName in routes,
+        )
         val missing = routes - rendered - NOT_RENDERED.keys
         assertTrue(
             "Routes without a screen in the QA screenshots job: $missing. Add a QaScreen, its " +
@@ -101,6 +105,19 @@ class QaJobInStepTest {
         )
     }
 
+    /** The simple names of the classes directly in [NAVIGATION] under [root]. */
+    private fun compiledClasses(root: File): List<String> {
+        val paths = if (root.isDirectory) {
+            root.resolve(NAVIGATION).list().orEmpty().map { "$NAVIGATION/$it" }
+        } else {
+            ZipFile(root).use { jar -> jar.entries().toList().map { it.name } }
+        }
+        return paths
+            .filter { it.startsWith("$NAVIGATION/") && it.endsWith(".class") }
+            .map { it.removePrefix("$NAVIGATION/").removeSuffix(".class") }
+            .filter { '/' !in it }
+    }
+
     /** A value [QaAppSettings] accepts for [entry]. */
     private fun sample(entry: PreferenceSchema.Entry): String =
         QaAppSettings.KNOWN_VALUES[entry.name]?.first() ?: when (entry.type) {
@@ -114,7 +131,7 @@ class QaJobInStepTest {
 
         const val APP_PREFERENCES = "data/prefs/AppPreferences.kt"
 
-        /** The package of the routes, as a class-path folder. */
+        /** The package of the routes, as a folder of compiled classes. */
         const val NAVIGATION = "io/github/saltboard/navigation"
 
         val KEY = Regex("""\w+PreferencesKey\("([a-z0-9_]+)"\)""")
