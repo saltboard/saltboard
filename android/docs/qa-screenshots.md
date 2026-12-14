@@ -153,7 +153,9 @@ jobs:
     (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
   - a repository that renders code it does not trust (a fork PR) uses no Actions cache in any of its workflows.
 - **Malformed images.** The metadata filter checks the chunk structure (signature, `IHDR` first, chunk names,
-  lengths, CRCs, `IEND`); a broken file fails the run. Decoding the pixels is left to the caller's own checks.
+  lengths, CRCs, `IEND`); a broken file fails the run. It runs in the job that ran the rendered code, which can
+  change the steps after it, so it is a convenience and not a check a caller can rely on: a caller that publishes the
+  artifact validates every file itself.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
   `QaWorkflowTest` keeps the keys of `qa-render.yml`, `qaScreenshotInputs`, the render test and the dispatch
