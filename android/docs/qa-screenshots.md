@@ -126,7 +126,7 @@ It has no publish or cleanup job and no outputs: the caller knows the artifact n
 
 | Input | What | Default |
 |---|---|---|
-| `sha` | The full 40-character commit to render; after checkout `git rev-parse HEAD` must equal it | required |
+| `sha` | The full 40-character commit to render (called from this repository: the calling run's own commit); after checkout `git rev-parse HEAD` must equal it | required |
 | `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
@@ -148,8 +148,12 @@ jobs:
 - **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
   it) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
   so it relies on no event. Inputs reach the shell only through environment variables. The rendered code runs in the
-  caller's branch context and could write to that branch's Actions cache, so a repository that renders code it does
-  not trust (a fork PR) uses no Actions cache in any of its workflows.
+  caller's branch context and could write to that branch's Actions cache whatever the job's permissions. So:
+  - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
+    (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
+  - a repository that renders code it does not trust (a fork PR) uses no Actions cache in any of its workflows.
+- **Malformed images.** The metadata filter checks the chunk structure (signature, `IHDR` first, chunk names,
+  lengths, CRCs, `IEND`); a broken file fails the run. Decoding the pixels is left to the caller's own checks.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
   `QaWorkflowTest` keeps the keys of `qa-render.yml`, `qaScreenshotInputs`, the render test and the dispatch
