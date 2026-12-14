@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,6 +40,21 @@ class ComparisonsTest {
     fun wholeNumbersAboveTen() {
         assertEquals("13", palms(320.0)!!.numberText) // 12.8 palms
         assertEquals("24", Comparison.of(1200.0, ComparisonUnit.PoolLength)!!.numberText)
+    }
+
+    /** The whole part in the locale's digits; the fraction character stays (#159). */
+    @Test
+    fun numberTextUsesTheLocaleDigits() {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("\u0661\u00BC", palms(30.0)!!.numberText) // 1¼
+            val lengths = Comparison.of(1200.0, ComparisonUnit.PoolLength)!!
+            assertEquals("\u0662\u0664", lengths.numberText) // 24
+            assertEquals("½", palms(12.5)!!.numberText)
+        } finally {
+            Locale.setDefault(saved)
+        }
     }
 
     @Test

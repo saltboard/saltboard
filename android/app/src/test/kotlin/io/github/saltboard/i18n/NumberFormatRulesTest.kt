@@ -10,12 +10,14 @@ import org.junit.Test
 /**
  * Numbers on screen go through `core/ui/Format` in the app's locale (docs/ux-i18n.md 3.4), so the
  * decimal separator, grouping and digits always match the language (#159: `1,7 km` in German).
- * Code review would otherwise have to catch these in the UI code (`core/ui`, `feature`):
+ * Code review would otherwise have to catch these in the UI code (`core/ui`, `feature`,
+ * `navigation`):
  *
  * - `String.format`, a format string's `.format(...)` without `Format.locale()`, and
  *   `DecimalFormat`/`NumberFormat` without a locale use the process default, which a per-app
  *   language replaces and which has no region;
- * - `toString()` on a rounded or counted number prints Latin digits and no grouping.
+ * - `toString()` on a rounded or counted number, or `abs(…)` printed in a string template, writes
+ *   Latin digits and no grouping.
  *
  * `Format.kt` itself is the one place that builds number formats.
  */
@@ -24,7 +26,7 @@ class NumberFormatRulesTest {
         .first { it.isDirectory }
         .resolve("io/github/saltboard")
     private val uiCode: List<File> by lazy {
-        listOf("core/ui", "feature").flatMap { dir ->
+        listOf("core/ui", "feature", "navigation").flatMap { dir ->
             File(sources, dir).walkTopDown().filter { it.extension == "kt" }.toList()
         }.filterNot { it.name == "Format.kt" }
     }
@@ -49,7 +51,7 @@ class NumberFormatRulesTest {
 
     @Test
     fun noToStringOnShownNumbers() {
-        val bad = violations(NUMBER_TO_STRING)
+        val bad = violations(NUMBER_TO_STRING) + violations(ABS_IN_TEMPLATE)
         assertTrue("Use Format.integer:\n${bad.joinToString("\n")}", bad.isEmpty())
     }
 
@@ -72,5 +74,8 @@ class NumberFormatRulesTest {
                 """\.(number|swolf|avgHr|power|age|maxBpm|size|count|score|bpm|min|max)\??)""" +
                 """\.toString\(\)""",
         )
+
+        /** `"−${abs(delta)}"`: a magnitude printed by its own `toString()`. */
+        val ABS_IN_TEMPLATE = Regex("""\$\{(kotlin\.math\.)?abs\(""")
     }
 }

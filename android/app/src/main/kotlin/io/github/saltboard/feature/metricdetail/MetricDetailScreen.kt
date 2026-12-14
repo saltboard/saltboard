@@ -696,11 +696,10 @@ private fun DayCard(metric: DetailMetric, chart: DayChart) {
                         ),
                     )
                     chart.events.forEach { e ->
-                        val sign = if (e.impact > 0) "+" else "−"
                         Text(
                             "${e.time?.let {
                                 Format.timeOfDay(it, is24Hour)
-                            } ?: ""}  ${eventName(e.type)} $sign${abs(e.impact)}".trim(),
+                            } ?: ""}  ${eventName(e.type)} ${eventImpactText(e.impact)}".trim(),
                             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                         )
                     }
@@ -1476,6 +1475,13 @@ private fun signed(delta: Double, magnitude: String): String = when {
     delta < 0 -> "−$magnitude"
     else -> magnitude
 }
+
+/**
+ * A Body Battery event's [impact] as a signed whole number in the locale's digits: `+12`, `−5`
+ * (a true minus sign), `0`.
+ */
+internal fun eventImpactText(impact: Int): String =
+    signed(impact.toDouble(), Format.integer(abs(impact)))
 
 private fun formatDelta(metric: DetailMetric, delta: Double): String =
     signed(delta, formatValue(metric, abs(delta)))
