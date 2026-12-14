@@ -5,27 +5,10 @@ name: Conventional Commits
 
 # The PR title becomes the squash-commit message, so it must follow Conventional Commits; the commits inside
 # the PR are checked too (CONTRIBUTING.md). Merge, revert and fixup commits are allowed inside a PR.
-# Callable too, so the QA media repository runs the same check: a caller on `pull_request` passes nothing, a caller
-# without a pull_request event (a run dispatched for a PR opened by a workflow) passes the PR's title, base and head.
-# Called, the check is named "<caller job> / PR title and commits" and checks out the caller's repository.
 
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-  workflow_call:
-    inputs:
-      title:
-        description: The PR title; empty = the title of the pull_request event
-        type: string
-        default: ""
-      base_sha:
-        description: The PR's base commit (40 hex); empty = the base of the pull_request event
-        type: string
-        default: ""
-      head_sha:
-        description: The PR's head commit (40 hex); empty = the head of the pull_request event
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -43,16 +26,10 @@ jobs:
 
       - name: Check
         env:
-          TITLE: ${{ inputs.title || github.event.pull_request.title }}
-          BASE: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
-          HEAD: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          for sha in "$BASE" "$HEAD"; do
-            if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error::No pull request to check: the base and head commits must be full 40-character hashes."
-              exit 1
-            fi
-          done
           re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].{0,99}$'
           fail=0
           if ! printf '%s' "$TITLE" | grep -qE "$re"; then
