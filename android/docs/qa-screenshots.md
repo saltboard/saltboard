@@ -126,7 +126,7 @@ It has no publish or cleanup job and no outputs: the caller knows the artifact n
 
 | Input | What | Default |
 |---|---|---|
-| `sha` | The full 40-character commit to render (called from this repository: the calling run's own commit); after checkout `git rev-parse HEAD` must equal it | required |
+| `sha` | The full 40-character commit to render: reachable from a branch or tag of `saltboard/saltboard`, or the current head of one of its open pull requests (below); called from this repository, the calling run's own commit. After checkout `git rev-parse HEAD` must equal it | required |
 | `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
@@ -152,6 +152,16 @@ jobs:
   - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
     (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
   - a repository that renders code it does not trust (a fork PR) uses no Actions cache in any of its workflows.
+- **Which commits.** Before anything of the commit is checked out, the render checks that it belongs to
+  `saltboard/saltboard`, so every caller is protected. Forks share its object store, so a commit that GitHub serves
+  under its name proves nothing; the render accepts only:
+  - a commit reachable from one of its branches or tags (a partial clone of every branch and tag, commits only, is
+    searched for it);
+  - the current head of one of its open pull requests, fork pull requests included (`refs/pull/<n>/head` is the
+    commit, and the REST API says the pull request is open with that head).
+
+  Anything else is refused: a commit that exists only in a fork, an old head of a pull request, the head of a closed
+  one. `tools/test-qa-render-commit-check.sh` (run by CI) tests these cases against a throwaway repository.
 - **Malformed images.** The metadata filter checks the chunk structure (signature, `IHDR` first, chunk names,
   lengths, CRCs, `IEND`); a broken file fails the run. It runs in the job that ran the rendered code, which can
   change the steps after it, so it is a convenience and not a check a caller can rely on: a caller that publishes the

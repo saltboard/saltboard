@@ -10,13 +10,15 @@ name: QA render
 # their own, which never run the rendered code.
 #
 # Security: read-only (`contents: read`), no secrets, no Gradle cache (a fork's code could poison it), checkout by a
-# full commit SHA of the source repository only, verified after checkout. Inside a called workflow `github.*` is the
-# caller's context, so nothing here relies on the event. Inputs reach the shell only through environment variables.
-# The rendered code runs in the caller's branch context and could write to that branch's Actions cache (the runner's
-# token allows it whatever the permissions). So in the source repository, whose CI and release jobs restore Gradle
-# caches, the commit must be the one the calling run is on: no code of another branch or of a fork reaches a cache
-# there. Another caller that renders code it does not trust (a fork PR) uses no Actions cache in any workflow of its
-# repository.
+# full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be
+# reachable from a branch or tag of the source repository, or be the current head of one of its open pull requests
+# (fork pull requests included); anything else, such as a commit that exists only in a fork, is refused. Inside a
+# called workflow `github.*` is the caller's context, so nothing here relies on the event. Inputs reach the shell only
+# through environment variables. The rendered code runs in the caller's branch context and could write to that
+# branch's Actions cache (the runner's token allows it whatever the permissions). So in the source repository, whose
+# CI and release jobs restore Gradle caches, the commit must be the one the calling run is on: no code of another
+# branch or of a fork reaches a cache there. Another caller that renders code it does not trust (a fork PR) uses no
+# Actions cache in any workflow of its repository.
 #
 # The inputs are an API that only grows: new inputs and settings keys are optional, nothing is renamed or removed.
 # The same holds for what it needs from the rendered commit (the QA_SCREENSHOT_* variables, -PqaScreenshots, the
@@ -28,8 +30,9 @@ on:
     inputs:
       sha:
         description: >-
-          The full 40-character commit of the source repository to render; when called from the source repository,
-          the calling run's own commit
+          The full 40-character commit of the source repository to render: reachable from one of its branches or
+          tags, or the current head of one of its open pull requests; when called from the source repository, the
+          calling run's own commit
         type: string
         required: true
       settings:
@@ -114,6 +117,44 @@ jobs:
             fail=1
           fi
           exit "$fail"
+
+      - name: Check that the commit belongs to the source repository
+        # Before any of its code is fetched or run. Forks share the source repository's object store, so a commit
+        # that GitHub serves under the source repository's name proves nothing; only its branches, tags and open pull
+        # requests do. tools/test-qa-render-commit-check.sh tests this step.
+        env:
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+          # Never fetch a missing object on demand from the partial clone below.
+          GIT_NO_LAZY_FETCH: "1"
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_SERVER_URL/$SOURCE_REPOSITORY.git"
+          refs="$RUNNER_TEMP/source-refs.git"
+          # (a) A commit reachable from a branch or tag: every commit of every branch and tag, without trees or files.
+          rm -rf "$refs" "$refs.commits"
+          git clone -q --bare --filter=tree:0 "$repo" "$refs"
+          # Listed to a file first: `grep -q` stops reading early, which fails the pipeline under pipefail.
+          git -C "$refs" rev-list --branches --tags > "$refs.commits"
+          if grep -Fqx "$SHA" "$refs.commits"; then
+            echo "$SHA is on a branch or tag of $SOURCE_REPOSITORY."
+            exit 0
+          fi
+          # (b) The current head of an open pull request (fork pull requests included): its refs/pull/<n>/head is the
+          # commit, and the pull request is open with that head.
+          numbers=$(git ls-remote "$repo" 'refs/pull/*/head' \
+            | awk -v sha="$SHA" '$1 == sha { print $2 }' | sed -nE 's#^refs/pull/([0-9]+)/head$#\1#p')
+          for number in $numbers; do
+            pull=$(gh api "repos/$SOURCE_REPOSITORY/pulls/$number" \
+              --jq '[.state, .head.sha, .base.repo.full_name] | join(" ")') || pull=""
+            if [ "$pull" = "open $SHA $SOURCE_REPOSITORY" ]; then
+              echo "$SHA is the head of the open pull request #$number of $SOURCE_REPOSITORY."
+              exit 0
+            fi
+          done
+          echo "::error::$SHA is neither on a branch or tag of $SOURCE_REPOSITORY nor the head of one of its open pull" \
+            "requests. A commit that exists only in a fork, or an old head of a pull request, is not rendered."
+          exit 1
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
