@@ -11,13 +11,27 @@ import org.junit.Test
 /**
  * The choices of `.github/workflows/qa-screenshots.yml` match what the render test knows: every
  * screen, data set and state offered exists, every one that exists is offered, and the defaults
- * parse. A new metric, data set or state therefore fails here until the workflow lists it.
+ * parse. A new metric, data set or state therefore fails here until the workflow lists it. Every
+ * input Gradle passes to the render (`qaScreenshotInputs` of app/build.gradle.kts) is a settings
+ * key of the callable `.github/workflows/qa-render.yml` and is filled in by the dispatch workflow,
+ * so a new input cannot be dropped on the way.
  */
 class QaWorkflowTest {
     /** The workflow file, from the module folder (Gradle's working folder for tests). */
     private val workflow: List<String> = File(
         "../../.github/workflows/qa-screenshots.yml",
     ).readLines()
+
+    /** The callable render workflow. */
+    private val render: List<String> = File("../../.github/workflows/qa-render.yml").readLines()
+
+    /** `qaScreenshotInputs` of app/build.gradle.kts, in lower case: the inputs Gradle passes on. */
+    private val gradleInputs: List<String> = File("build.gradle.kts").readText().let { script ->
+        val start = script.indexOf("val qaScreenshotInputs")
+        assertTrue("qaScreenshotInputs in app/build.gradle.kts", start >= 0)
+        val list = script.substring(start, script.indexOf(')', start))
+        QUOTED.findAll(list).map { it.groupValues[1].lowercase() }.toList()
+    }
 
     /** The values of a choice input's `options:` list, and its `default:`. */
     private fun choice(input: String): Pair<List<String>, String> {
@@ -53,6 +67,26 @@ class QaWorkflowTest {
     }
 
     @Test
+    fun everyGradleInputIsASettingsKeyOfTheCallableRender() {
+        assertEquals(ScreenshotRenderTest.INPUTS, gradleInputs)
+        val keys = render.firstNotNullOf { SETTINGS_KEYS.matchEntire(it)?.groupValues?.get(1) }
+        assertEquals(gradleInputs, keys.split(' '))
+    }
+
+    @Test
+    fun theDispatchWorkflowFillsEverySettingsKey() {
+        val settings = workflow.dropWhile { !it.trimStart().startsWith("settings:") }
+            .drop(1)
+            .takeWhile { it.startsWith("        ") }
+            .joinToString(" ")
+        val keys = SETTING.findAll(settings).map { it.groupValues[1] to it.groupValues[2].toInt() }
+        val arguments = ARGUMENT.findAll(settings).map { it.groupValues[1] }.toList()
+        assertEquals(gradleInputs, keys.map { it.first }.toList())
+        keys.forEach { (key, index) -> assertEquals(key, key, arguments.getOrNull(index)) }
+        assertEquals(gradleInputs.size, arguments.size)
+    }
+
+    @Test
     fun defaultsParse() {
         val system = choice("system").second
         val request = QaRequest.parse(
@@ -67,5 +101,11 @@ class QaWorkflowTest {
     private companion object {
         val OPTION = Regex("^ {10}- (.+)$")
         val DEFAULT = Regex("^ {8}default: (.+)$")
+        val QUOTED = Regex("\"([A-Z_]+)\"")
+        val SETTINGS_KEYS = Regex("^  SETTINGS_KEYS: (.+)$")
+
+        /** `"key":{n}` of the settings format string; argument `n` is `toJSON(inputs.key)`. */
+        val SETTING = Regex("\"([a-z_]+)\":\\{(\\d)}")
+        val ARGUMENT = Regex("""toJSON\(inputs\.([a-z_]+)\)""")
     }
 }
