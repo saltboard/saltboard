@@ -26,7 +26,9 @@ class QaJobInStepTest {
 
     /** The class folder or jar the app's classes are loaded from. */
     private val classes: File
-        get() = File(LoginRoute::class.java.protectionDomain.codeSource.location.toURI())
+        get() = File(
+            checkNotNull(LoginRoute::class.java.protectionDomain?.codeSource?.location).toURI(),
+        )
 
     /**
      * The route classes of the navigation package, by simple name: the compiled top-level classes
