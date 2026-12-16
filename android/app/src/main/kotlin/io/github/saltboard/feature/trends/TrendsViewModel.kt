@@ -114,10 +114,13 @@ data class TrendsUiState(
     /** docs/product.md: "Prev/next works for 3 years back". */
     val canGoBack: Boolean get() = page < maxPage
 
-    /** The state of the neighbouring page of [other], drawn with its [summary] while the user swipes to it. */
-    fun neighbourPage(other: DateRange, summary: TrendsSummary): TrendsUiState = copy(
+    /**
+     * The state of the neighbouring page of [other], drawn with its [summary] while the user swipes
+     * to it; without one (nothing of it built yet) the page shows its cards' skeletons.
+     */
+    fun neighbourPage(other: DateRange, summary: TrendsSummary?): TrendsUiState = copy(
         range = other,
-        content = UiState(data = summary),
+        content = if (summary == null) UiState(isLoading = true) else UiState(data = summary),
         updatedAtMillis = null,
         neighbours = emptyMap(),
     )

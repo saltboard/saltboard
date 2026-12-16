@@ -36,9 +36,13 @@ class TrendsHotSeasonNoteRenderTest {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 CompositionLocalProvider(LocalOpenMetric provides {}) {
                     Column {
-                        TrendsCardSlot(TrendsCardKind.RestingHr, summary, false) {}
-                        TrendsCardSlot(TrendsCardKind.Sleep, summary, false) {}
-                        TrendsCardSlot(TrendsCardKind.Stress, summary, false) {}
+                        for (kind in listOf(
+                            TrendsCardKind.RestingHr,
+                            TrendsCardKind.Sleep,
+                            TrendsCardKind.Stress,
+                        )) {
+                            TrendsCardSlot(kind, summary, isCurrent = false, onOpenDay = {})
+                        }
                     }
                 }
             }

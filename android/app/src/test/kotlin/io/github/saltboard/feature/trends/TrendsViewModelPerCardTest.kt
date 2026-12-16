@@ -312,7 +312,7 @@ class TrendsViewModelPerCardTest {
         val repo = ScriptedRepository().apply { hrvError = GarminException.Http(500, "/hrv") }
         val vm = viewModel(repo)
         advanceUntilIdle()
-        assertEquals(listOf(TrendPart.Hrv), vm.shown().failed.names)
+        assertEquals(listOf(TrendsInput.Hrv), vm.shown().failed.inputs)
         assertNull(vm.shown().hrv.mean)
 
         repo.hrvError = null

@@ -15,6 +15,7 @@
     <string name="trends_go_to_this_week">Go to this week</string>
     <string name="trends_go_to_this_month">Go to this month</string>
     <string name="trends_no_days_yet">no days yet</string>
+    <string name="trends_tile_failed">couldn\'t load</string>
     <string name="trends_activities_count_title">Activities</string>
     <string name="trends_this_week_lower">this week</string>
     <string name="trends_this_month_lower">this month</string>
@@ -80,6 +81,9 @@
     <!-- Calendar heat-grid (Month) -->
     <string name="trends_calendar_title">Calendar</string>
     <string name="trends_calendar_legend">Darker days have more steps. A dot marks a day with an activity.</string>
+    <string name="trends_calendar_activities_failed">Darker days have more steps. Activities couldn\'t be loaded, so no day has a dot.</string>
+    <!-- %1$s = trends_calendar_desc_goal -->
+    <string name="trends_calendar_desc_activities_failed">Calendar of the month. %1$s. Activities couldn\'t be loaded.</string>
     <!-- %1$s = trends_calendar_desc_goal (agrees with the number of days, %2$d), %2$s = trends_calendar_desc_activity -->
     <string name="trends_calendar_desc">Calendar of the month. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
@@ -178,10 +182,6 @@
     <string name="trends_chart_desc_empty">%1$s: no data for this period.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Loading this week</string>
-    <string name="trends_loading_month">Loading this month</string>
-    <string name="trends_loading_a_week">Loading the week</string>
-    <string name="trends_loading_a_month">Loading the month</string>
     <string name="trends_loading_insights">Loading insights</string>
     <string name="trends_loading_totals">Loading totals</string>
     <string name="trends_loading_calendar">Loading calendar</string>

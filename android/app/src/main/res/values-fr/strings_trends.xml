@@ -14,6 +14,7 @@
     <string name="trends_go_to_this_week">Aller à cette semaine</string>
     <string name="trends_go_to_this_month">Aller à ce mois-ci</string>
     <string name="trends_no_days_yet">aucun jour pour l’instant</string>
+    <string name="trends_tile_failed">chargement impossible</string>
     <string name="trends_activities_count_title">Activités</string>
     <string name="trends_this_week_lower">cette semaine</string>
     <string name="trends_this_month_lower">ce mois-ci</string>
@@ -77,6 +78,8 @@
 
     <string name="trends_calendar_title">Calendrier</string>
     <string name="trends_calendar_legend">Plus un jour est foncé, plus il compte de pas. Un point marque un jour avec activité.</string>
+    <string name="trends_calendar_activities_failed">Plus un jour est foncé, plus il compte de pas. Les activités n’ont pas pu être chargées : aucun jour n’a de point.</string>
+    <string name="trends_calendar_desc_activities_failed">Calendrier du mois. %1$s. Les activités n’ont pas pu être chargées.</string>
     <string name="trends_calendar_desc">Calendrier du mois. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="one">Objectif de pas atteint %1$d sur %2$d jour</item>
@@ -172,10 +175,6 @@
     <string name="trends_chart_desc_empty">%1$s : aucune donnée sur cette période.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Chargement de cette semaine</string>
-    <string name="trends_loading_month">Chargement de ce mois</string>
-    <string name="trends_loading_a_week">Chargement de la semaine</string>
-    <string name="trends_loading_a_month">Chargement du mois</string>
     <string name="trends_loading_insights">Chargement des observations</string>
     <string name="trends_loading_totals">Chargement des totaux</string>
     <string name="trends_loading_calendar">Chargement du calendrier</string>

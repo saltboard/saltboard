@@ -517,7 +517,7 @@ class TrendsAggregationTest {
         val failed = snapshot(week).copy(days = Part.Failed(offline))
         val s = summarize(TrendsPeriod.Week, failed, null, null, afterWeek)
         assertTrue(s.isEmpty)
-        assertEquals(listOf(TrendPart.Days), s.failed.names)
+        assertEquals(listOf(TrendsInput.Days), s.failed.inputs)
         assertEquals(offline, s.failed.error)
         assertNotNull(s.steps)
     }

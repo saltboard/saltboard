@@ -161,12 +161,18 @@ internal fun PeriodHintCard(
 }
 
 /**
- * Totals of a period without data: steps per day "—" (no days yet), intensity 0 with the goal and
- * 0 activities. Counters are 0, the average is unknown (docs/ux-empty-states.md section 5).
+ * The totals frame: steps per day, intensity and activities in one row, for a period without
+ * day values (docs/ux-empty-states.md section 5) or whose daily summaries or activities failed.
+ * Counters of a loaded but empty part are 0 and the average is unknown ("—", "no days yet"); a
+ * tile whose part failed shows "—" with "Couldn't load", never 0 (#144).
  */
 @Composable
-internal fun EmptyTotalsCard(summary: TrendsSummary) {
+internal fun TotalsFrameCard(summary: TrendsSummary) {
     val isWeek = summary.period == TrendsPeriod.Week
+    val daysFailed = summary.failed.any(TrendsInput.Days)
+    val activitiesFailed = summary.failed.any(TrendsInput.Activities)
+    val missing = stringResource(R.string.today_value_missing)
+    val failed = stringResource(R.string.trends_tile_failed)
     SaltboardCard {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
@@ -190,8 +196,8 @@ internal fun EmptyTotalsCard(summary: TrendsSummary) {
                     .semantics(mergeDescendants = true) {}
                 EmptyTotal(
                     label = stringResource(R.string.trends_steps_per_day),
-                    value = stringResource(R.string.today_value_missing),
-                    note = stringResource(R.string.trends_no_days_yet),
+                    value = missing,
+                    note = if (daysFailed) failed else stringResource(R.string.trends_no_days_yet),
                     modifier = tile,
                 )
                 EmptyTotal(
@@ -202,23 +208,35 @@ internal fun EmptyTotalsCard(summary: TrendsSummary) {
                             R.string.trends_intensity_per_week
                         },
                     ),
-                    value = Format.integer(0),
-                    note = stringResource(
-                        R.string.trends_of_goal,
-                        Format.integer(summary.intensity.weeklyGoal),
-                    ),
+                    value = if (daysFailed) missing else Format.integer(0),
+                    note = if (daysFailed) {
+                        failed
+                    } else {
+                        stringResource(
+                            R.string.trends_of_goal,
+                            Format.integer(summary.intensity.weeklyGoal),
+                        )
+                    },
                     modifier = tile,
                 )
                 EmptyTotal(
                     label = stringResource(R.string.trends_activities_count_title),
-                    value = Format.integer(0),
-                    note = stringResource(
-                        if (isWeek) {
-                            R.string.trends_this_week_lower
-                        } else {
-                            R.string.trends_this_month_lower
-                        },
-                    ),
+                    value = if (activitiesFailed) {
+                        missing
+                    } else {
+                        Format.integer(summary.activities.count)
+                    },
+                    note = if (activitiesFailed) {
+                        failed
+                    } else {
+                        stringResource(
+                            if (isWeek) {
+                                R.string.trends_this_week_lower
+                            } else {
+                                R.string.trends_this_month_lower
+                            },
+                        )
+                    },
                     modifier = tile,
                 )
             }

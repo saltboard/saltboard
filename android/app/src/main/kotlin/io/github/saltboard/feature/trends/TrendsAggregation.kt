@@ -25,7 +25,6 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.abs
@@ -37,6 +36,8 @@ import kotlin.math.abs
  * Rules:
  * - Missing is not zero: null values (and 0 steps, which means the watch was not worn) are left out
  *   of averages and charts.
+ * - Unknown is not empty: a part that failed ([FailedParts]) makes its cards show their failure,
+ *   and no change line, insight or total is built from it.
  * - Baselines ("your usual") are the 28 days before the period and need at least 14 valid days.
  * - Changes compare the period with the previous one (previous week / previous month).
  */
@@ -221,14 +222,16 @@ sealed interface TrendInsight {
 }
 
 /**
- * Which of the shown period's parts failed without a cached value (for the "partial data" note),
- * and the [error] of the first one (the hint card of an empty period names it).
+ * The shown period's own parts that failed without a cached value ([TrendsParts.failed]): the
+ * cards that read them show their own failure, never zeros or "no readings" (#144), and the
+ * "partial data" note. [error] is the first one's (the hint card of an empty period names it).
  */
-data class FailedParts(val names: List<TrendPart>, val error: GarminException? = null) {
-    val any: Boolean get() = names.isNotEmpty()
-}
+data class FailedParts(val inputs: List<TrendsInput>, val error: GarminException? = null) {
+    val any: Boolean get() = inputs.isNotEmpty()
 
-enum class TrendPart { Days, Sleep, Hrv, Activities, Vo2Max, Weight }
+    /** True when one of [inputs] failed: the value built from it is unknown, not empty. */
+    fun any(vararg of: TrendsInput): Boolean = of.any { it in inputs }
+}
 
 data class TrendsSummary(
     val period: TrendsPeriod,
@@ -362,6 +365,8 @@ object TrendsAggregator {
         val baselinePending = TrendsInput.Baseline in pending
 
         val cur = current.days?.valueOrNull.orEmpty().byDate()
+        // A comparison part that failed or is pending gives no values, so every change against it
+        // is null (never a comparison with zeros, #144); a pending one keeps its line's place.
         val prev = previous.days?.valueOrNull.orEmpty().byDate()
         val prevValues = prev.values.toList()
         val base = baselineDays.orEmpty()
@@ -494,7 +499,7 @@ object TrendsAggregator {
             )
                 .pendingOn(TrendsInput.PreviousHrv in pending)
         val activities = activityStats(
-            current.activities?.valueOrNull.orEmpty(),
+            current.activities?.valueOrNull,
             previous.activities?.valueOrNull,
             isComplete,
         ).pendingOn(TrendsInput.PreviousActivities in pending, isComplete)
@@ -502,7 +507,7 @@ object TrendsAggregator {
             vo2MaxStats(
                 days,
                 current.maxMetrics?.valueOrNull.orEmpty(),
-                previous.maxMetrics?.valueOrNull.orEmpty(),
+                previous.maxMetrics?.valueOrNull,
             )
         val weight = if (parts.settled(TrendsInput.Weight, TrendsInput.PreviousWeight)) {
             weightStats(
@@ -547,7 +552,15 @@ object TrendsAggregator {
             weight = weight,
             insightsPending = !insightsReady,
             insights = if (insightsReady) {
-                insights(period, range, today, intensity, sleep, vo2)
+                // A failed part is unknown, not empty: no insight is read from it.
+                insights(
+                    period,
+                    range,
+                    today,
+                    intensity.takeIf { !failed.any(TrendsInput.Days) },
+                    sleep.takeIf { !failed.any(TrendsInput.Sleep) },
+                    vo2,
+                )
             } else {
                 emptyList()
             },
@@ -562,6 +575,14 @@ object TrendsAggregator {
             hintReady = HINT_INPUTS.none { it in pending },
         )
     }
+
+    /**
+     * The summary of the [period] page of [range] before any of its parts has arrived: every
+     * card shows its own skeleton (calendar rows, totals grid), so an uncached page looks like
+     * the page it turns into (#144).
+     */
+    fun loading(period: TrendsPeriod, range: DateRange, today: LocalDate): TrendsSummary =
+        summarize(period, TrendsParts.of(period, range), today)
 
     /**
      * The Fitness card of a week or month (ux-fitness-metrics.md section 2.1): the latest VO2max estimate up to
@@ -633,21 +654,11 @@ object TrendsAggregator {
     private fun MeanSeries.pendingOn(previous: Boolean, baseline: Boolean) =
         copy(changePending = previous && hasData, baselinePending = baseline && hasData)
 
-    /** The shown period's parts that failed, for the "partial data" note and the hint card. */
-    private fun failedParts(parts: TrendsParts): FailedParts {
-        val current = parts.current
-        return FailedParts(
-            buildList {
-                if (current.days is Part.Failed) add(TrendPart.Days)
-                if (current.sleep is Part.Failed) add(TrendPart.Sleep)
-                if (current.hrv is Part.Failed) add(TrendPart.Hrv)
-                if (current.activities is Part.Failed) add(TrendPart.Activities)
-                if (current.maxMetrics is Part.Failed) add(TrendPart.Vo2Max)
-                if (current.weight is Part.Failed) add(TrendPart.Weight)
-            },
-            error = TrendsInput.own.firstNotNullOfOrNull { parts.part(it)?.errorOrNull },
-        )
-    }
+    /** The shown period's parts that failed: their cards, the "partial data" note, the hint. */
+    private fun failedParts(parts: TrendsParts): FailedParts = FailedParts(
+        parts.failed,
+        error = TrendsInput.own.firstNotNullOfOrNull { parts.part(it)?.errorOrNull },
+    )
 
     /** Total divided by the number of (elapsed) weeks; null without data or days. */
     fun perWeekAverage(total: Double?, dayCount: Int): Double? =
@@ -815,11 +826,17 @@ object TrendsAggregator {
         )
     }
 
+    /**
+     * Activities of the period ([shown]) and the change of their time against the [previous]
+     * period's. Either list is null when it did not load (pending or failed): it is unknown, so
+     * there is no change against or from it (#144).
+     */
     fun activityStats(
-        current: List<ActivityListItem>,
+        shown: List<ActivityListItem>?,
         previous: List<ActivityListItem>?,
         isComplete: Boolean,
     ): ActivityStats {
+        val current = shown.orEmpty()
         val total = current.sumOf { it.duration ?: 0.0 }
         val byType = current
             .groupBy { ActivityGroup.fromTypeKey(it.typeKey) }
@@ -848,7 +865,7 @@ object TrendsAggregator {
                     ?: TrendMath.parseDate(it.startTimeLocal)
             }.toSet(),
             // Totals of a running period are not comparable with a full one.
-            timeChange = if (isComplete && previous != null) {
+            timeChange = if (isComplete && shown != null && previous != null) {
                 TrendMath.change(total, previousTotal, 10.0, Polarity.Neutral, percent = true)
             } else {
                 null
@@ -857,11 +874,15 @@ object TrendsAggregator {
         )
     }
 
-    /** VO2max: latest value of the period and its change vs the last value before it (or the first of the period). */
+    /**
+     * VO2max: latest value of the period and its change vs the last value of the [previous]
+     * period, or the first of the period when the previous one has none. [previous] is null when
+     * it did not load (pending or failed): it is unknown, so there is no change (#144).
+     */
     fun vo2MaxStats(
         days: List<LocalDate>,
         current: List<MaxMetDay>,
-        previous: List<MaxMetDay>,
+        previous: List<MaxMetDay>?,
     ): Vo2MaxStats? {
         fun List<MaxMetDay>.points() = mapNotNull { m ->
             val v = m.generic ?: return@mapNotNull null
@@ -872,9 +893,9 @@ object TrendsAggregator {
 
         val points = current.points()
         val latest = points.lastOrNull() ?: return null
-        val reference =
-            previous.points().lastOrNull()?.second
-                ?: points.first().second.takeIf { points.size > 1 }
+        val reference = previous?.let {
+            it.points().lastOrNull()?.second ?: points.first().second.takeIf { points.size > 1 }
+        }
         val byDate = points.toMap()
         return Vo2MaxStats(
             latest = latest.second,
@@ -913,14 +934,37 @@ object TrendsAggregator {
         )
     }
 
-    /** Weekly/monthly insights (health.md section 4), at most 2, highest severity first. */
+    /**
+     * Weekly/monthly insights (health.md section 4), at most 2, highest severity first. A null
+     * [intensity] or [sleep] is unknown (its part failed): no insight is read from it.
+     */
     fun insights(
         period: TrendsPeriod,
         range: DateRange,
         today: LocalDate,
-        intensity: IntensityStats,
-        sleep: SleepStats,
+        intensity: IntensityStats?,
+        sleep: SleepStats?,
         vo2: Vo2MaxStats?,
+    ): List<TrendInsight> {
+        val out = mutableListOf<TrendInsight>()
+        if (intensity != null) out += intensityInsights(period, range, today, intensity)
+        if (sleep != null && shortNights(period, sleep)) {
+            out += TrendInsight.ShortNights(sleep.shortNights, sleep.nights)
+        }
+        val vo2Change = vo2?.change
+        if (vo2Change != null &&
+            vo2Change.delta >= 1.0
+        ) {
+            out += TrendInsight.Vo2MaxUp(vo2Change.delta)
+        }
+        return out.sortedBy { it.severity.ordinal }.take(2)
+    }
+
+    private fun intensityInsights(
+        period: TrendsPeriod,
+        range: DateRange,
+        today: LocalDate,
+        intensity: IntensityStats,
     ): List<TrendInsight> {
         val out = mutableListOf<TrendInsight>()
         val total = intensity.total?.toInt() ?: 0
@@ -949,19 +993,12 @@ object TrendsAggregator {
                 }
             }
         }
-        val shortNightsTrigger = when (period) {
-            TrendsPeriod.Week -> sleep.shortNights >= 3
+        return out
+    }
 
-            // Same ratio as health.md R4 (3 of 7 nights), applied to the month.
-            TrendsPeriod.Month -> sleep.nights >= 7 && sleep.shortNights * 7 >= sleep.nights * 3
-        }
-        if (shortNightsTrigger) out += TrendInsight.ShortNights(sleep.shortNights, sleep.nights)
-        val vo2Change = vo2?.change
-        if (vo2Change != null &&
-            vo2Change.delta >= 1.0
-        ) {
-            out += TrendInsight.Vo2MaxUp(vo2Change.delta)
-        }
-        return out.sortedBy { it.severity.ordinal }.take(2)
+    /** R4: at least 3 short nights of a week; the same ratio (3 of 7 nights) for a month. */
+    private fun shortNights(period: TrendsPeriod, sleep: SleepStats): Boolean = when (period) {
+        TrendsPeriod.Week -> sleep.shortNights >= 3
+        TrendsPeriod.Month -> sleep.nights >= 7 && sleep.shortNights * 7 >= sleep.nights * 3
     }
 }

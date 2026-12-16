@@ -16,6 +16,7 @@
     <string name="trends_go_to_this_week">Przejdź do tego tygodnia</string>
     <string name="trends_go_to_this_month">Przejdź do tego miesiąca</string>
     <string name="trends_no_days_yet">jeszcze brak dni</string>
+    <string name="trends_tile_failed">nie udało się wczytać</string>
     <string name="trends_activities_count_title">Aktywności</string>
     <string name="trends_this_week_lower">w tym tygodniu</string>
     <string name="trends_this_month_lower">w tym miesiącu</string>
@@ -85,6 +86,8 @@
     <!-- Calendar heat-grid (Month) -->
     <string name="trends_calendar_title">Kalendarz</string>
     <string name="trends_calendar_legend">Ciemniejsze dni mają więcej kroków. Kropka oznacza dzień z aktywnością.</string>
+    <string name="trends_calendar_activities_failed">Ciemniejsze dni mają więcej kroków. Nie udało się wczytać aktywności, więc żaden dzień nie ma kropki.</string>
+    <string name="trends_calendar_desc_activities_failed">Kalendarz miesiąca. %1$s. Nie udało się wczytać aktywności.</string>
     <string name="trends_calendar_desc">Kalendarz miesiąca. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="one">Cel kroków osiągnięty w %1$d z %2$d dnia</item>
@@ -187,10 +190,6 @@
     <string name="trends_chart_desc_empty">%1$s: brak danych w tym okresie.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Wczytywanie tego tygodnia</string>
-    <string name="trends_loading_month">Wczytywanie tego miesiąca</string>
-    <string name="trends_loading_a_week">Wczytywanie tygodnia</string>
-    <string name="trends_loading_a_month">Wczytywanie miesiąca</string>
     <string name="trends_loading_insights">Wczytywanie wskazówek</string>
     <string name="trends_loading_totals">Wczytywanie podsumowania</string>
     <string name="trends_loading_calendar">Wczytywanie kalendarza</string>

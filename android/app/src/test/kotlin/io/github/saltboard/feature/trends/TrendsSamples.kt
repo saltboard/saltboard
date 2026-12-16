@@ -24,8 +24,10 @@ import io.github.saltboard.data.model.SleepScores
 import io.github.saltboard.data.model.StressV2
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.ScreenRequests
+import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -84,6 +86,34 @@ object TrendsSamples {
             } else {
                 p.copy(current = p.current.without(own))
             }
+        }
+
+    /** No connection, as a phone in airplane mode answers a request it has not cached. */
+    val offline: GarminException = GarminException.Network(IOException("offline"))
+
+    /** These parts with the inputs in [failed] failed with [error] and nothing cached. */
+    fun TrendsParts.failing(
+        vararg failed: TrendsInput,
+        error: GarminException = offline,
+    ): TrendsParts = failed.fold(this) { p, k ->
+        val part = Part.Failed(error)
+        val own = k.periodPart
+        when {
+            own == null && k == TrendsInput.Baseline -> p.copy(baseline = part)
+            own == null -> p.copy(fitnessAge = part)
+            k.ofPrevious -> p.copy(previous = p.previous.failing(own, part))
+            else -> p.copy(current = p.current.failing(own, part))
+        }
+    }
+
+    private fun PeriodParts.failing(part: PeriodPart, failed: Part.Failed): PeriodParts =
+        when (part) {
+            PeriodPart.Days -> copy(days = failed)
+            PeriodPart.Sleep -> copy(sleep = failed)
+            PeriodPart.Hrv -> copy(hrv = failed)
+            PeriodPart.Activities -> copy(activities = failed)
+            PeriodPart.MaxMetrics -> copy(maxMetrics = failed)
+            PeriodPart.Weight -> copy(weight = failed)
         }
 
     private fun PeriodParts.without(part: PeriodPart): PeriodParts = when (part) {

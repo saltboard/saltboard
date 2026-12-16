@@ -33,7 +33,9 @@ class TrendInsightKindsTest {
     @Test
     fun failedPartsAreReportedOnlyWhenThereAreSome() {
         assertFalse(FailedParts(emptyList()).any)
-        assertTrue(FailedParts(listOf(TrendPart.entries.first())).any)
+        assertTrue(FailedParts(listOf(TrendsInput.Days)).any)
+        assertTrue(FailedParts(listOf(TrendsInput.Days)).any(TrendsInput.Sleep, TrendsInput.Days))
+        assertFalse(FailedParts(listOf(TrendsInput.Days)).any(TrendsInput.Sleep))
     }
 
     @Test
