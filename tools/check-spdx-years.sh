@@ -8,10 +8,11 @@
 #     year, or a year before 2026 (the year the project started) or after the current year (UTC);
 #  2. (with a base) a file added since <base> has a year before <first year for new files>, which defaults
 #     to the current year. CI passes the year the pull request was opened, so a pull request that crosses
-#     1 January keeps the year its files were written in. A moved file is a rename, not a new file, and keeps
-#     its year.
-# A line without a digit in the year position is a placeholder (Spotless's `$YEAR`, `<year>` in docs) and is
-# skipped. Existing years are never rewritten: an old file keeps its year.
+#     1 January keeps the year its files were written in. A moved or copied file is not a new file (git's
+#     rename and copy detection) and keeps the year of the file it comes from.
+# The placeholders `$YEAR` (Spotless, also as `\$YEAR` in a Kotlin string) and `<year>` (docs) are skipped;
+# any other year field, an empty one included, must be a year. Existing years are never rewritten: an old file
+# keeps its year.
 # Usage: tools/check-spdx-years.sh [<base commit> [<first year for new files>]]
 # SPDX_YEAR_TODAY overrides the current year (tests).
 set -eu
@@ -26,14 +27,18 @@ fail=0
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Own copyright lines, as "file:line:text".
+# Own copyright lines, as "file:line:text": SPDX copyright tags, and in REUSE.toml also the quoted lines of
+# an annotation that lists several copyright holders as an array.
 git ls-files -z | xargs -0 grep -nIHF -- "$owner" 2>/dev/null \
-  | grep -E 'SPDX-FileCopyrightText *[:=]' > "$work/hits" || true
+  | grep -E 'SPDX-FileCopyrightText *[:=]|^REUSE\.toml:[0-9]+: *"' > "$work/hits" || true
 
-# Files added since the base (renames are detected, so a moved file is not new).
+# Files added since the base. Renames and copies are detected (a copy also from an unchanged file), so a
+# moved or copied file is not new. A copy needs 75 % similarity (git compares bytes), so a new file that
+# shares only its licence header with an existing one counts as new unless it is little more than the header.
 : > "$work/new"
 if [ -n "$base" ]; then
-  git diff --name-only -M --diff-filter=A "$base" HEAD > "$work/new"
+  git -c core.quotePath=false diff --name-only -M -C75% --find-copies-harder --diff-filter=A "$base" HEAD \
+    > "$work/new"
 fi
 
 while IFS= read -r hit; do
@@ -41,10 +46,10 @@ while IFS= read -r hit; do
   rest=${hit#*:}
   line=${rest%%:*}
   year=$(printf '%s\n' "${rest#*:}" \
-    | sed -E 's/.*SPDX-FileCopyrightText *[:=] *"?//; s/ *Bartłomiej Krukowski and the Saltboard contributors.*//')
+    | sed -E 's/.*SPDX-FileCopyrightText *[:=] *"?//; s/^ *"//; s/ *Bartłomiej Krukowski and the Saltboard contributors.*//')
+  # shellcheck disable=SC2016 # literal placeholders, not expansions
   case "$year" in
-    *[0-9]*) ;;
-    *) continue ;;
+    '$YEAR' | '\$YEAR' | '<year>') continue ;;
   esac
   if ! printf '%s\n' "$year" | grep -qxE '[0-9]{4}'; then
     echo "::error file=$file,line=$line::'$year' is not a single year: use the year the file was created, no ranges (CONTRIBUTING.md \"Licence headers\")."

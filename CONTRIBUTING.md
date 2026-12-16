@@ -219,16 +219,17 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
 ```
 <!-- REUSE-IgnoreEnd -->
 
-- `<year>` is the **year the file was created**, a single year: a file you add today gets the current year,
-  and the year never changes when the file is edited or moved. No ranges and no yearly updates; existing
-  headers are never mass-edited, so files from 2026 keep 2026. This is the convention of Chromium and Go and
-  the stricter reading of [Google's copyright notice guidance](https://opensource.google/docs/copyright/)
-  (adding the current year as a range is optional there; Saltboard never does). A copy of a file is a new
-  file and gets the current year. Contributors are covered by "the Saltboard contributors"; git history
-  records who wrote what.
-- CI checks it ("SPDX years", `tools/check-spdx-years.sh`): every own copyright line has a single year from
-  2026 (the project's start) to the current year, and a file a pull request adds has a year from the year the
-  pull request was opened. Spotless puts the current year into a new Kotlin file and keeps an existing year.
+- `<year>` is the **year the file was created**, a single year: a file you add today gets the current year, and the
+  year never changes when the file is edited, moved or copied (a copy keeps the year of the file it copies). No
+  ranges and no yearly updates; existing headers are never mass-edited, so files from 2026 keep 2026. This is the
+  convention of Chromium and Go and the stricter reading of [Google's copyright notice
+  guidance](https://opensource.google/docs/copyright/) (adding the current year as a range is optional there;
+  Saltboard never does). Contributors are covered by "the Saltboard contributors"; git history records who wrote
+  what.
+- CI checks it ("SPDX years", `tools/check-spdx-years.sh`): every own copyright line has a single year from 2026
+  (the project's start) to the current year, and a file a pull request adds has a year from the year the pull
+  request was opened; a file git sees as moved or copied keeps its year. Spotless puts the current year into a new
+  Kotlin file and keeps an existing year.
 - Files that cannot hold a comment (Markdown, JSON, SVG, PNG, the FIT fixture zips, `privacy/*.txt`) are
   covered by [REUSE.toml](REUSE.toml). Third-party files (the Roboto Flex font, the bundled licence texts) are
   annotated there with their own copyright and licence; licence texts are in `LICENSES/` (`LICENSE` stays for
