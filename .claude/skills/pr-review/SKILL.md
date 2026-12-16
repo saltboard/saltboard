@@ -54,8 +54,8 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
 
 | Lines | Apply when a changed file is under | Otherwise |
 |---|---|---|
-| i18n, Accessibility, Material 3 Expressive (screens, components, resources) | `android/app/src/main/res/`, `…/feature/`, `…/navigation/`, `…/core/ui/`, or is `…/MainActivity.kt` | n.a. |
-| Performance & caching (data, repositories, screens) | `…/data/`, `…/feature/`, `…/navigation/` | n.a. |
+| i18n, Accessibility, Material 3 Expressive (screens, components, resources, formatting) | `android/app/src/<any source set>/res/`, `…/feature/`, `…/navigation/`, `…/core/ui/`, `…/core/units/`, `…/core/time/`, or is `…/MainActivity.kt` | n.a. |
+| Performance & caching (data, repositories, wiring, screens and their cards) | `…/data/`, `…/di/`, `…/feature/`, `…/navigation/`, `…/core/ui/` | n.a. |
 | All other lines | always | — |
 
 - **Title and description**: Conventional Commits title (`type(scope)!: description`, imperative, the right
@@ -73,14 +73,15 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
   **Closing keywords**: GitHub closes an issue on merge when a closing keyword (`close`, `closes`, `closed`,
   `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`, any case, optionally with a colon) stands right
   before an issue reference (`#N`, `owner/repo#N` or an issue URL) anywhere in the description, also inside a
-  sentence ("this also fixes #N" closes #N). Only the issues the PR closes follow such a verb
-  (`Closes #<issue>`); every other reference uses "Part of #N", "See #N" or "Related to #N", and the sentence
-  around it avoids those verbs right before it. An issue closed by the description that the PR does not close
-  is Blocking. Check:
+  sentence ("this also fixes #N" closes #N), and in the title too, because the title becomes the squash commit
+  on `main`. Only the issues the PR closes follow such a verb (`Closes #<issue>`); every other reference uses
+  "Part of #N", "See #N" or "Related to #N", and the sentence around it avoids those verbs right before it. An
+  issue closed by the title or description that the PR does not close is Blocking. Check (the grep errs on the
+  side of a hit, also through Markdown emphasis; read each hit):
 
   ```sh
-  gh pr view <n> --json body --jq .body | grep -noiE \
-    '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+|https://github\.com/[^[:space:]]+/issues/[0-9]+)'
+  gh pr view <n> --json title,body --jq '.title + "\n" + .body' | grep -noiE \
+    '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[*_]*(:[[:space:]]*|[[:space:]]+)[*_]*(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+|https://github\.com/[^[:space:]]+/issues/[0-9]+)'
   gh pr view <n> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'
   ```
 

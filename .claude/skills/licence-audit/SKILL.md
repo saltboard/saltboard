@@ -1,6 +1,6 @@
 ---
 name: licence-audit
-description: Licence audit of the Saltboard app - the whole app or one pull request. The pr-review skill runs it in pull request mode on every PR: the full PR audit when the PR touches a trigger path (section 1), otherwise a quick check; run the whole-app mode, always full, before every public release. Checks that NOTICE and the in-app "Open-source licences" screen list exactly what the app ships (libraries incl. transitive ones, fonts, map tiles/styles/glyphs, generated tables), with correct licence names, links and bundled licence texts, and flags licences incompatible with distributing the app under Apache-2.0.
+description: Licence audit of the Saltboard app - the whole app or one pull request. The pr-review skill runs it in pull request mode on every PR: the full PR audit when a changed file or added line matches a trigger (section 1), otherwise a quick check; run the whole-app mode, always full, before every public release. Checks that NOTICE and the in-app "Open-source licences" screen list exactly what the app ships (libraries incl. transitive ones, fonts, map tiles/styles/glyphs, generated tables), with correct licence names, links and bundled licence texts, and flags licences incompatible with distributing the app under Apache-2.0.
 ---
 
 # Licence audit (Saltboard)
@@ -24,35 +24,56 @@ Run by the `pr-review` skill on every PR. The level follows from the changed fil
 from judgement: the **full** PR audit when a trigger below matches, otherwise the **quick check**. The
 triggers are listed only here; `pr-review` and `AGENTS.md` refer to this section.
 
-**Trigger paths.** The full PR audit runs when a changed file (added, modified, renamed or deleted) matches:
+**Changed files and added lines.** The file list holds both names of a renamed or moved file:
 
 ```sh
-gh pr diff <n> --name-only | grep -E \
-  -e '(^|/)(build|settings)\.gradle\.kts$' -e '^android/gradle/libs\.versions\.toml$' -e '^android/build-logic/' \
-  -e '^android/app/src/main/(assets|res/(font|raw|drawable[^/]*|mipmap[^/]*))/' \
-  -e '\.(ttf|otf|woff2?|png|jpe?g|webp|gif|svg)$' \
+gh pr diff <n> > /tmp/pr.diff
+sed -nE 's#^diff --git a/(.*) b/(.*)$#\1\n\2#p' /tmp/pr.diff | sort -u > /tmp/files.txt
+```
+
+**Trigger paths.** The full PR audit runs when a changed file (added, modified, renamed, moved or deleted)
+matches:
+
+```sh
+grep -E \
+  -e '(^|/)(build|settings)\.gradle(\.kts)?$' -e '\.gradle(\.kts)?$' -e '^android/gradle/' -e '^android/build-logic/' \
+  -e '^android/.*/src/[^/]+/(assets|res/(font|raw|drawable[^/]*|mipmap[^/]*))/' \
+  -e '\.(ttf|ttc|otf|woff2?|pbf|png|jpe?g|webp|gif|svg|avif|mp3|ogg|wav|mp4|webm|lottie)$' \
+  -e '/jniLibs/' -e '\.(so|jar|aar|dex|wasm)$' -e '(^|/)CMakeLists\.txt$' -e '\.(c|cc|cpp|h|hpp)$' \
+  -e '(^|/)(third[_-]?party|vendor(ed)?|external|libs)/' \
   -e '^android/app/src/main/kotlin/io/github/saltboard/core/ui/map/' \
   -e '^android/app/src/generated/' -e '^tools/generate_' -e '^design/' \
   -e '^NOTICE$' -e '^android/app/src/main/kotlin/io/github/saltboard/core/legal/' \
   -e '^android/app/src/main/kotlin/io/github/saltboard/feature/settings/LicensesScreen\.kt$' \
-  -e '^REUSE\.toml$' -e '^LICENSES/'
+  -e '^REUSE\.toml$' -e '^LICENSES/' -e '^\.claude/skills/(licence-audit|pr-review|release)/' \
+  /tmp/files.txt
+grep -E '^android/[^/]+/src/[^/]+/' /tmp/files.txt \
+  | grep -vE '^android/(app|build-logic)/src/(main|test|androidTest|testFixtures|generated)/'
 ```
 
-They cover, in that order: dependencies and the build logic that generates tables; fonts, images, icons and
-other bundled assets; map data and styles; generated tables and their generators and sources; `NOTICE`, the
-in-app licence list and screen; `REUSE.toml` and the licence texts.
+They cover, in that order: dependencies and the build logic that generates tables; fonts, images, icons,
+sounds and other bundled assets in any source set, and fonts or images in any folder; native, prebuilt and
+vendored code; map data and styles; generated tables and their generators and sources; `NOTICE`, the in-app
+licence list and screen; `REUSE.toml`, the licence texts and the rules of this audit. The second command
+matches any file of a new module or a new source set, which ships with the app.
 
 **Trigger lines.** The full PR audit also runs when an added line of a file other than `*.md` names the FIT SDK
-flag or a generator header, or an added line of the app's code (`android/app/src/main/`) names a URL a
-component could be loaded from:
+flag, a Gradle property set from CI or a generator header; when an added line of an app or module source file
+(under `android/`, except the test source sets) names a URL a component could be loaded from; or when an added
+line of any file other than `*.md` carries a third-party copyright or licence notice, a licence other than the
+project's own, or says that code was taken from elsewhere (a copy of third-party code):
 
 ```sh
-gh pr diff <n> | awk '/^diff --git /{md=($NF ~ /\.md$/)} !md && /^\+[^+]/' | grep -nE 'fitProductNames|FIT_PRODUCT|GENERATED by'
-gh pr diff <n> | awk '/^diff --git /{app=($NF ~ /^b\/android\/app\/src\/main\//)} app && /^\+[^+]/' | grep -nE 'https?://'
+awk '/^diff --git /{md=($NF ~ /\.md$/)} !md && /^\+[^+]/' /tmp/pr.diff > /tmp/added.txt
+grep -nE 'fitProductNames|FIT_PRODUCT|ORG_GRADLE_PROJECT_|GENERATED by' /tmp/added.txt
+awk '/^diff --git /{f=$NF; src=(f ~ /^b\/android\// && f !~ /\/src\/(test|androidTest|testFixtures)[^\/]*\// && f !~ /\.md$/)} src && /^\+[^+]/' /tmp/pr.diff \
+  | grep -nE 'https?://'
+grep -nE 'SPDX-(FileCopyrightText|License-Identifier)|[Cc]opyright|\(c\) [0-9]{4}|©|Licensed under|Permission is hereby granted|All rights reserved|(Ported|Adapted|Derived|Copied|Taken|Vendored) from' /tmp/added.txt \
+  | grep -vE 'SPDX-FileCopyrightText: (\$YEAR|<year>|[0-9]{4}) Bartłomiej Krukowski and the Saltboard contributors|SPDX-License-Identifier: Apache-2\.0'
 ```
 
 **Quick check** (no trigger matched): the report states "no dependency or asset changes", backed by the list
-of changed files (`gh pr diff <n> --name-only`, in a collapsed list when it is long), and that new files carry
+of changed files (`/tmp/files.txt`, in a collapsed list when it is long), and that new files carry
 the SPDX header with their creation year (CI steps "Licence headers (REUSE)" and "SPDX years" green; a changed
 year in an existing file is a finding, section 3). Its verdict is **OK** unless that finds something.
 
