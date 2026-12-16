@@ -152,16 +152,35 @@ private fun insightText(insight: TrendInsight): String = when (insight) {
 
 // ---------------------------------------------------------------- totals row
 
+/**
+ * The totals tiles of [this] summary: one per known value, and the activity time's tile with
+ * "Couldn't load" when the activities failed (an unknown time is never left out silently).
+ */
+private val TrendsSummary.totalsTiles: List<TotalKind>
+    get() = buildList {
+        if (steps.dailyAverage != null) add(TotalKind.Steps)
+        if (distance.total != null) add(TotalKind.Distance)
+        if (activeKcal.total != null) add(TotalKind.ActiveKcal)
+        if (intensity.total != null) add(TotalKind.Intensity)
+        if (failed.any(TrendsInput.Activities)) {
+            add(TotalKind.ActivitiesFailed)
+        } else if (activities.count > 0) {
+            add(TotalKind.ActivityTime)
+        }
+    }
+
+/**
+ * True when the period has a day value for a totals tile: else the totals keep their slot with
+ * the frame ([TotalsFrameCard]).
+ */
+internal val TrendsSummary.hasTotalsTiles: Boolean
+    get() = steps.dailyAverage != null || distance.total != null || activeKcal.total != null ||
+        intensity.total != null || activities.count > 0
+
 @Composable
 internal fun TotalsCard(summary: TrendsSummary) {
     val reference = summary.period.previousReference()
-    val tiles = buildList {
-        if (summary.steps.dailyAverage != null) add(TotalKind.Steps)
-        if (summary.distance.total != null) add(TotalKind.Distance)
-        if (summary.activeKcal.total != null) add(TotalKind.ActiveKcal)
-        if (summary.intensity.total != null) add(TotalKind.Intensity)
-        if (summary.activities.count > 0) add(TotalKind.ActivityTime)
-    }
+    val tiles = summary.totalsTiles
     if (tiles.isEmpty()) return
     SaltboardCard {
         Column(
@@ -224,7 +243,16 @@ private fun TileLabel(text: String, tappable: Boolean) {
     }
 }
 
-private enum class TotalKind { Steps, Distance, ActiveKcal, Intensity, ActivityTime }
+private enum class TotalKind {
+    Steps,
+    Distance,
+    ActiveKcal,
+    Intensity,
+    ActivityTime,
+
+    /** The activities failed: the activity time is unknown ("—", "couldn't load"). */
+    ActivitiesFailed,
+}
 
 @Composable
 private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Reference) {
@@ -288,6 +316,15 @@ private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Ref
             ),
             change = summary.activities.timeChange,
             changePending = summary.activities.changePending,
+            reference = reference,
+        )
+
+        TotalKind.ActivitiesFailed -> TotalTile(
+            label = stringResource(R.string.trends_activity_time),
+            value = stringResource(R.string.today_value_missing),
+            unit = null,
+            secondary = stringResource(R.string.trends_tile_failed),
+            change = null,
             reference = reference,
         )
     }
@@ -369,12 +406,18 @@ private fun IntensityTile(summary: TrendsSummary) {
 
 // ---------------------------------------------------------------- Month heat-grid
 
+/**
+ * The Month calendar: a cell per day tinted by steps, a dot per day with an activity. [showEmpty]
+ * draws every cell even without data (an empty month, or activities that failed); when the
+ * activities failed, the legend and TalkBack say so instead of implying days without activity.
+ */
 @Composable
 internal fun HeatGridCard(
     summary: TrendsSummary,
     onOpenDay: (LocalDate) -> Unit,
     showEmpty: Boolean = false,
 ) {
+    val activitiesFailed = summary.failed.any(TrendsInput.Activities)
     // An empty month still draws every cell, plain (docs/ux-empty-states.md section 5).
     if (!showEmpty && summary.steps.validDays == 0 &&
         summary.activities.activeDays.isEmpty()
@@ -409,29 +452,50 @@ internal fun HeatGridCard(
             dotDays = summary.activities.activeDays,
             today = summary.today,
             weekdayLabels = weekdayInitials(),
-            description = calendarDescription(
-                summary.steps.daysAtGoal,
-                summary.steps.validDays,
-                summary.activities.activeDays.size,
-            ),
+            description = if (activitiesFailed) {
+                stringResource(
+                    R.string.trends_calendar_desc_activities_failed,
+                    pluralStringResource(
+                        R.plurals.trends_calendar_desc_goal,
+                        summary.steps.validDays,
+                        summary.steps.daysAtGoal,
+                        summary.steps.validDays,
+                    ),
+                )
+            } else {
+                calendarDescription(
+                    summary.steps.daysAtGoal,
+                    summary.steps.validDays,
+                    summary.activities.activeDays.size,
+                )
+            },
             onDayClick = onOpenDay,
             openDayLabel = stringResource(R.string.period_open_day),
             cellDescription = { i -> cellTexts[i] },
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            Box(
-                Modifier.size(
-                    6.dp,
-                ).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface),
-            )
+        if (activitiesFailed) {
+            // No dots is unknown here, not "no activity": the legend says so instead.
             Text(
-                stringResource(R.string.trends_calendar_legend),
+                stringResource(R.string.trends_calendar_activities_failed),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                Box(
+                    Modifier.size(
+                        6.dp,
+                    ).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface),
+                )
+                Text(
+                    stringResource(R.string.trends_calendar_legend),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

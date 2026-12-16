@@ -17,6 +17,7 @@
     <string name="trends_go_to_this_week">الانتقال إلى هذا الأسبوع</string>
     <string name="trends_go_to_this_month">الانتقال إلى هذا الشهر</string>
     <string name="trends_no_days_yet">لا أيام بعد</string>
+    <string name="trends_tile_failed">تعذّر التحميل</string>
     <string name="trends_activities_count_title">الأنشطة</string>
     <string name="trends_this_week_lower">هذا الأسبوع</string>
     <string name="trends_this_month_lower">هذا الشهر</string>
@@ -97,6 +98,8 @@
     <!-- Calendar heat-grid (Month) -->
     <string name="trends_calendar_title">التقويم</string>
     <string name="trends_calendar_legend">الأيام الأغمق فيها خطوات أكثر. تشير النقطة إلى يوم فيه نشاط.</string>
+    <string name="trends_calendar_activities_failed">الأيام الأغمق فيها خطوات أكثر. تعذّر تحميل الأنشطة، لذا لا توجد نقطة على أي يوم.</string>
+    <string name="trends_calendar_desc_activities_failed">تقويم الشهر. %1$s. تعذّر تحميل الأنشطة.</string>
     <string name="trends_calendar_desc">تقويم الشهر. %1$s. %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="zero">أيام بلغت هدف الخطوات: %1$d من %2$d</item>
@@ -222,10 +225,6 @@
     <string name="trends_chart_desc_empty">&#x200F;%1$s: لا توجد بيانات لهذه الفترة.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">جارٍ تحميل هذا الأسبوع</string>
-    <string name="trends_loading_month">جارٍ تحميل هذا الشهر</string>
-    <string name="trends_loading_a_week">جارٍ تحميل الأسبوع</string>
-    <string name="trends_loading_a_month">جارٍ تحميل الشهر</string>
     <string name="trends_loading_insights">جارٍ تحميل الملاحظات</string>
     <string name="trends_loading_totals">جارٍ تحميل المجاميع</string>
     <string name="trends_loading_calendar">جارٍ تحميل التقويم</string>

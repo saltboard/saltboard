@@ -14,6 +14,7 @@
     <string name="trends_go_to_this_week">Zu dieser Woche</string>
     <string name="trends_go_to_this_month">Zu diesem Monat</string>
     <string name="trends_no_days_yet">noch keine Tage</string>
+    <string name="trends_tile_failed">nicht geladen</string>
     <string name="trends_activities_count_title">Aktivitäten</string>
     <string name="trends_this_week_lower">diese Woche</string>
     <string name="trends_this_month_lower">diesen Monat</string>
@@ -73,6 +74,8 @@
 
     <string name="trends_calendar_title">Kalender</string>
     <string name="trends_calendar_legend">Dunklere Tage haben mehr Schritte. Ein Punkt markiert einen Tag mit Aktivität.</string>
+    <string name="trends_calendar_activities_failed">Dunklere Tage haben mehr Schritte. Die Aktivitäten konnten nicht geladen werden, daher hat kein Tag einen Punkt.</string>
+    <string name="trends_calendar_desc_activities_failed">Kalender des Monats. %1$s. Die Aktivitäten konnten nicht geladen werden.</string>
     <string name="trends_calendar_desc">Kalender des Monats. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="one">An %1$d von %2$d Tag Schrittziel erreicht</item>
@@ -161,10 +164,6 @@
     <string name="trends_chart_desc_empty">%1$s: keine Daten für diesen Zeitraum.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Diese Woche wird geladen</string>
-    <string name="trends_loading_month">Dieser Monat wird geladen</string>
-    <string name="trends_loading_a_week">Woche wird geladen</string>
-    <string name="trends_loading_a_month">Monat wird geladen</string>
     <string name="trends_loading_insights">Hinweise werden geladen</string>
     <string name="trends_loading_totals">Summen werden geladen</string>
     <string name="trends_loading_calendar">Kalender wird geladen</string>

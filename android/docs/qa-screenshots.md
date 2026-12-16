@@ -67,7 +67,7 @@ activity ids are small made-up numbers.
 |---|---|
 | `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike), today's once the morning is over |
 | `empty-account` | A signed-in account without any data |
-| `partly-loaded-period` | Typical data, but the sleep and HRV requests never answer: those cards keep loading while the others show |
+| `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
 | `resting-hr-insight` | The resting heart rate is 8 bpm above usual for the last three days |
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |

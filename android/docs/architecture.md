@@ -430,7 +430,12 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
   `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
   parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
-  (`hintReady`). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`).
+  (`hintReady`). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`); a page of which
+  nothing has arrived is built from `TrendsAggregator.loading` (every part pending), so it shows the same
+  per-card skeletons. A part that failed with nothing cached is unknown, not empty (`FailedParts`): its cards
+  show their own failure with Retry (`TrendsCardSlot`, `FailedCard`), no change line is built against a failed
+  comparison part and no insight from a failed part; under an offline / failed / rate-limited hint card the failed
+  cards are left out (docs/ux-empty-states.md §5).
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
   dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
   with tooltip and haptics; frames measured from the label sizes.

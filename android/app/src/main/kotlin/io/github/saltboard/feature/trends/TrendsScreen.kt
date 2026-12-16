@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,7 @@ import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
+import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
@@ -73,7 +75,6 @@ import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
-import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.rememberPagerMotion
 import io.github.saltboard.core.ui.components.springToPage
@@ -184,7 +185,7 @@ fun TrendsScreen(
             ) {
                 PeriodPager(state = state, onShowPage = viewModel::showPage) { index ->
                     // A neighbouring period already built (prefetched or seen before) is drawn during the
-                    // swipe; only a period with nothing cached shows the skeleton.
+                    // swipe; a period with nothing cached shows its cards' skeletons.
                     val pageRange = period.rangeForPage(index, state.today)
                     val neighbour = state.neighbours[pageRange]
                     // Every page, the previews included, opens at the reader's place.
@@ -238,7 +239,7 @@ fun TrendsScreen(
                                 scrollMemory = scrollMemory,
                             )
                         }
-                    } else if (neighbour != null) {
+                    } else {
                         TrendsPage(
                             state.neighbourPage(pageRange, neighbour),
                             pageListState,
@@ -246,15 +247,6 @@ fun TrendsScreen(
                             viewModel::showToday,
                             onOpenDay,
                         )
-                    } else {
-                        LazyColumn(
-                            Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                SaltboardSpacing.gutter,
-                            ).withGlassChrome(),
-                        ) {
-                            item { PageSkeleton(period, isCurrent = index == 0) }
-                        }
                     }
                 }
                 SaltboardRefreshBar(
@@ -421,6 +413,10 @@ private fun TrendsPage(
     val shownState = if (summary == null) rememberLazyListState() else listState
     val showWeight = LocalShowWeight.current
     if (summary != null) scrollMemory?.TrackPosition(listState)
+    // Nothing of the period has arrived: every card shows its own skeleton (no generic page).
+    val loading = remember(state.period, state.range, state.today) {
+        TrendsAggregator.loading(state.period, state.range, state.today)
+    }
     LazyColumn(
         state = shownState,
         modifier = Modifier.fillMaxSize(),
@@ -433,16 +429,16 @@ private fun TrendsPage(
                 item(key = "hint") { hintCard() }
             }
 
-            summary == null -> item(key = "skeletons") {
-                PageSkeleton(state.period, state.isCurrent)
-            }
-
             else -> trendsContent(
-                summary,
-                offline = error is GarminException.Network,
-                isCurrent = state.isCurrent,
-                hintCard = hintCard,
-                onOpenDay = onOpenDay,
+                summary ?: loading,
+                TrendsPageContext(
+                    offline = error is GarminException.Network,
+                    isCurrent = state.isCurrent,
+                    hintCard = hintCard,
+                    unreachable = hint?.isError == true,
+                    onOpenDay = onOpenDay,
+                    onRetry = onRefresh,
+                ),
                 showWeight = showWeight,
             )
         }
@@ -450,20 +446,39 @@ private fun TrendsPage(
 }
 
 /**
- * The period's cards. With [hintCard] (the whole period has no data) the hint sits under the
+ * What a Week/Month page shows around its cards and what its cards do.
+ *
+ * @property offline Garmin could not be reached: the offline banner (unless [hintCard] explains).
+ * @property isCurrent the current period: "Today so far" under an empty steps chart.
+ * @property hintCard the hint card when the whole period has no data, else null.
+ * @property unreachable the hint card says the period could not be loaded (offline, failed or
+ *   rate limited): the cards whose parts failed are left out under it (#144).
+ * @property onOpenDay opens a day of the Month calendar.
+ * @property onRetry asks for the page again from a card that failed.
+ */
+private class TrendsPageContext(
+    val offline: Boolean,
+    val isCurrent: Boolean,
+    val hintCard: (@Composable () -> Unit)?,
+    val unreachable: Boolean,
+    val onOpenDay: (LocalDate) -> Unit,
+    val onRetry: () -> Unit,
+)
+
+/**
+ * The period's cards. With a hint card (the whole period has no data) the hint sits under the
  * attribution and the totals, steps, sleep and recovery cards keep their frames with 0 and "—"
- * (docs/ux-empty-states.md section 5); [isCurrent] adds "Today so far" under the steps chart.
+ * (docs/ux-empty-states.md section 5). A card whose part failed shows "Couldn't load" with Retry,
+ * or is left out under a hint card that says the period could not be loaded ([TrendsPageContext]).
  */
 private fun LazyListScope.trendsContent(
     summary: TrendsSummary,
-    offline: Boolean,
-    isCurrent: Boolean,
-    hintCard: (@Composable () -> Unit)?,
-    onOpenDay: (LocalDate) -> Unit,
+    page: TrendsPageContext,
     showWeight: Boolean = true,
 ) {
+    val hintCard = page.hintCard
     // The hint card already explains an empty period; the banner and the note would repeat it.
-    if (offline && hintCard == null) item(key = "offline") { OfflineBanner() }
+    if (page.offline && hintCard == null) item(key = "offline") { OfflineBanner() }
     // The note waits until the parts that can fail have settled: it never flashes mid-load.
     if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
     // Data-source attribution above the fold (Garmin API Brand Guidelines).
@@ -471,27 +486,20 @@ private fun LazyListScope.trendsContent(
     if (hintCard != null) item(key = "hint") { hintCard() }
     // Each card shows its own skeleton until its own parts arrive (architecture.md section 3).
     // The insights keep their slot with a skeleton until their parts settle and leave it with a
-    // size animation when there is none, so the cards below never jump; the activity types,
-    // Fitness and Weight cards (below the fold) appear once loaded.
+    // size animation when there is none, so the cards below never jump.
     insightsItem(summary)
-    item(key = "totals") { TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent, onOpenDay) }
-    if (summary.period == TrendsPeriod.Month) {
-        item(key = "heat") {
-            TrendsCardSlot(TrendsCardKind.Calendar, summary, isCurrent, onOpenDay)
+    cardSlotItems(summary, page)
+    // The activity types, Fitness and Weight cards (below the fold) appear once loaded or failed.
+    for (card in BelowTheFold.entries) {
+        if (card == BelowTheFold.Weight && !showWeight) continue
+        when {
+            !summary.failed.any(card.input) -> item(key = card.key) { card.Content(summary) }
+
+            !page.unreachable -> item(key = card.key) {
+                FailedCard(stringResource(card.title), page.onRetry)
+            }
         }
     }
-    item(key = "steps") { TrendsCardSlot(TrendsCardKind.Steps, summary, isCurrent, onOpenDay) }
-    item(key = "sleep") { TrendsCardSlot(TrendsCardKind.Sleep, summary, isCurrent, onOpenDay) }
-    // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
-    item(key = "recovery-title") {
-        SectionTitle(stringResource(R.string.trends_recovery_title))
-    }
-    for (kind in RECOVERY_CARDS) {
-        item(key = kind.name) { TrendsCardSlot(kind, summary, isCurrent, onOpenDay) }
-    }
-    item(key = "types") { ActivityTypesCard(summary) }
-    summary.fitness?.let { item(key = "fitness") { TrendsFitnessCard(it) } }
-    if (showWeight) item(key = "weight") { WeightCard(summary) }
     item(key = "footer") {
         Text(
             stringResource(R.string.trends_footer),
@@ -500,6 +508,53 @@ private fun LazyListScope.trendsContent(
             modifier = Modifier.fillMaxWidth().padding(vertical = SaltboardSpacing.s),
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/**
+ * The cards that keep their frame ([TrendsCardKind]), each in its slot, but for the ones left out
+ * under a hint card that says the period could not be loaded ([TrendsSummary.leftOut]).
+ */
+private fun LazyListScope.cardSlotItems(summary: TrendsSummary, page: TrendsPageContext) {
+    val shown = TrendsCardKind.entries.filter {
+        (it != TrendsCardKind.Calendar || summary.period == TrendsPeriod.Month) &&
+            !summary.leftOut(it, page.unreachable)
+    }
+    for (kind in shown) {
+        // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
+        if (kind == shown.firstOrNull { it in RECOVERY_CARDS }) {
+            item(key = "recovery-title") {
+                SectionTitle(stringResource(R.string.trends_recovery_title))
+            }
+        }
+        item(key = kind.name) {
+            TrendsCardSlot(kind, summary, page.isCurrent, page.onOpenDay, page.onRetry)
+        }
+    }
+}
+
+/**
+ * The cards below the fold, each reading one [input]: drawn once it has data, "Couldn't load
+ * ‹[title]›" when it failed.
+ */
+private enum class BelowTheFold(
+    val key: String,
+    val input: TrendsInput,
+    @StringRes val title: Int,
+) {
+    Types("types", TrendsInput.Activities, R.string.trends_activities_title),
+    Fitness("fitness", TrendsInput.MaxMetrics, R.string.fitness_card_title),
+    Weight("weight", TrendsInput.Weight, R.string.trends_weight_title),
+    ;
+
+    /** The card of [summary]; nothing until it has data. */
+    @Composable
+    fun Content(summary: TrendsSummary) {
+        when (this) {
+            Types -> ActivityTypesCard(summary)
+            Fitness -> summary.fitness?.let { TrendsFitnessCard(it) }
+            Weight -> WeightCard(summary)
+        }
     }
 }
 
@@ -560,23 +615,6 @@ private fun InsightsSlot(summary: TrendsSummary, modifier: Modifier) {
             InsightsCard(summary.insights)
         }
     }
-}
-
-/**
- * The page while nothing of its period has arrived: the card skeletons behind one TalkBack node,
- * "Loading this week" for the current period ([isCurrent]) and "Loading the week" for another,
- * as on Today (docs/ux-empty-states.md section 2).
- */
-@Composable
-private fun PageSkeleton(period: TrendsPeriod, isCurrent: Boolean) {
-    val label = when (period) {
-        TrendsPeriod.Week ->
-            if (isCurrent) R.string.trends_loading_week else R.string.trends_loading_a_week
-
-        TrendsPeriod.Month ->
-            if (isCurrent) R.string.trends_loading_month else R.string.trends_loading_a_month
-    }
-    SkeletonCards(Modifier.loadingCard(stringResource(label)))
 }
 
 @Composable

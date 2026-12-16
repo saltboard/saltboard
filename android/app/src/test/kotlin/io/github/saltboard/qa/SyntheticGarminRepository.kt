@@ -44,8 +44,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Cached states ([QaState.Loaded], [QaState.Offline], [QaState.ColdStart]) answer cache-only
  * reads; the others miss them, like a fresh install. Requests then answer, fail or never return
- * as the state says. [QaDataSet.PartlyLoadedPeriod] keeps the sleep and HRV requests in flight in
- * every state.
+ * as the state says. [QaDataSet.PartlyLoadedPeriod] leaves the sleep and HRV requests out of the
+ * cache and keeps them in flight; [QaState.Offline] fails them with no connection instead, as a
+ * phone without a connection does for what it never cached.
  */
 class SyntheticGarminRepository(
     private val account: SyntheticAccount,
@@ -75,7 +76,7 @@ class SyntheticGarminRepository(
         else -> null
     }
 
-    /** One request: answered, failed or held as [state] says; [slow] never answers. */
+    /** One request: answered, failed or held as [state] says; [slow] is never cached. */
     private suspend fun <T> answer(
         path: String,
         refresh: Boolean,
@@ -86,7 +87,7 @@ class SyntheticGarminRepository(
             if (cached && !slow) return value()
             cacheOnly.onMiss()
         }
-        failure(path, cacheOnly = currentCoroutineContext()[CacheOnlyRequest] != null)
+        failure(path, cacheOnly = currentCoroutineContext()[CacheOnlyRequest] != null, slow)
             ?.let { throw it }
         val answers = !slow && (
             state == QaState.Loaded || state == QaState.Offline ||
@@ -95,11 +96,15 @@ class SyntheticGarminRepository(
         return if (answers) value() else awaitCancellation()
     }
 
-    /** The error [state] answers [path] with: a cache miss, HTTP 500 or 429; null otherwise. */
-    private fun failure(path: String, cacheOnly: Boolean): GarminException? = when {
+    /**
+     * The error [state] answers [path] with: a cache miss, HTTP 500, 429, or no connection for a
+     * request offline that the cache does not hold ([slow]); null otherwise.
+     */
+    private fun failure(path: String, cacheOnly: Boolean, slow: Boolean): GarminException? = when {
         cacheOnly -> GarminException.Network(IOException("not cached"))
         state == QaState.Failed -> GarminException.Http(SERVER_ERROR, path)
         state == QaState.RateLimited -> GarminException.RateLimited(COOL_DOWN_SECONDS)
+        state == QaState.Offline && slow -> GarminException.Network(IOException("offline"))
         else -> null
     }
 

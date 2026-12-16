@@ -15,6 +15,7 @@
     <string name="trends_go_to_this_week">转到本周</string>
     <string name="trends_go_to_this_month">转到本月</string>
     <string name="trends_no_days_yet">还没有数据</string>
+    <string name="trends_tile_failed">无法加载</string>
     <string name="trends_activities_count_title">活动</string>
     <string name="trends_this_week_lower">本周</string>
     <string name="trends_this_month_lower">本月</string>
@@ -66,6 +67,8 @@
     </plurals>
     <string name="trends_calendar_title">日历</string>
     <string name="trends_calendar_legend">颜色越深的日期步数越多。圆点表示当天有活动。</string>
+    <string name="trends_calendar_activities_failed">颜色越深的日期步数越多。活动无法加载，因此没有日期显示圆点。</string>
+    <string name="trends_calendar_desc_activities_failed">本月日历。%1$s。活动无法加载。</string>
     <string name="trends_calendar_desc">本月日历。%1$s，%2$s。</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="other">%2$d 天中有 %1$d 天达到步数目标</item>
@@ -139,10 +142,6 @@
     <string name="trends_chart_desc_empty">%1$s：此时段没有数据。</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">正在加载本周</string>
-    <string name="trends_loading_month">正在加载本月</string>
-    <string name="trends_loading_a_week">正在加载该周</string>
-    <string name="trends_loading_a_month">正在加载该月</string>
     <string name="trends_loading_insights">正在加载提示</string>
     <string name="trends_loading_totals">正在加载合计</string>
     <string name="trends_loading_calendar">正在加载日历</string>

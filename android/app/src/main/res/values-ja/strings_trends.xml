@@ -15,6 +15,7 @@
     <string name="trends_go_to_this_week">今週に移動</string>
     <string name="trends_go_to_this_month">今月に移動</string>
     <string name="trends_no_days_yet">まだデータがありません</string>
+    <string name="trends_tile_failed">読み込めませんでした</string>
     <string name="trends_activities_count_title">アクティビティ</string>
     <string name="trends_this_week_lower">今週</string>
     <string name="trends_this_month_lower">今月</string>
@@ -66,6 +67,8 @@
     </plurals>
     <string name="trends_calendar_title">カレンダー</string>
     <string name="trends_calendar_legend">色が濃い日ほど歩数が多いことを示します。点はアクティビティがあった日です。</string>
+    <string name="trends_calendar_activities_failed">色が濃い日ほど歩数が多いことを示します。アクティビティを読み込めなかったため、点は表示されません。</string>
+    <string name="trends_calendar_desc_activities_failed">月のカレンダー。%1$s。アクティビティを読み込めませんでした。</string>
     <string name="trends_calendar_desc">月のカレンダー。%1$s、%2$s。</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="other">%2$d 日中 %1$d 日が歩数目標を達成</item>
@@ -139,10 +142,6 @@
     <string name="trends_chart_desc_empty">%1$s：この期間のデータはありません。</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">今週のデータを読み込み中</string>
-    <string name="trends_loading_month">今月のデータを読み込み中</string>
-    <string name="trends_loading_a_week">この週のデータを読み込み中</string>
-    <string name="trends_loading_a_month">この月のデータを読み込み中</string>
     <string name="trends_loading_insights">ヒントを読み込み中</string>
     <string name="trends_loading_totals">合計を読み込み中</string>
     <string name="trends_loading_calendar">カレンダーを読み込み中</string>

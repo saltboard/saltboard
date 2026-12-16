@@ -16,6 +16,7 @@
     <string name="trends_go_to_this_week">Ir para esta semana</string>
     <string name="trends_go_to_this_month">Ir para este mês</string>
     <string name="trends_no_days_yet">nenhum dia ainda</string>
+    <string name="trends_tile_failed">não carregou</string>
     <string name="trends_activities_count_title">Atividades</string>
     <string name="trends_this_week_lower">esta semana</string>
     <string name="trends_this_month_lower">este mês</string>
@@ -79,6 +80,8 @@
 
     <string name="trends_calendar_title">Calendário</string>
     <string name="trends_calendar_legend">Dias mais escuros têm mais passos. Um ponto marca um dia com atividade.</string>
+    <string name="trends_calendar_activities_failed">Dias mais escuros têm mais passos. Não foi possível carregar as atividades, então nenhum dia tem ponto.</string>
+    <string name="trends_calendar_desc_activities_failed">Calendário do mês. %1$s. Não foi possível carregar as atividades.</string>
     <string name="trends_calendar_desc">Calendário do mês. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="one">Meta de passos atingida em %1$d de %2$d dia</item>
@@ -174,10 +177,6 @@
     <string name="trends_chart_desc_empty">%1$s: sem dados neste período.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Carregando esta semana</string>
-    <string name="trends_loading_month">Carregando este mês</string>
-    <string name="trends_loading_a_week">Carregando a semana</string>
-    <string name="trends_loading_a_month">Carregando o mês</string>
     <string name="trends_loading_insights">Carregando observações</string>
     <string name="trends_loading_totals">Carregando totais</string>
     <string name="trends_loading_calendar">Carregando calendário</string>

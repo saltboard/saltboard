@@ -14,6 +14,7 @@
     <string name="trends_go_to_this_week">К этой неделе</string>
     <string name="trends_go_to_this_month">К этому месяцу</string>
     <string name="trends_no_days_yet">дней пока нет</string>
+    <string name="trends_tile_failed">не загрузилось</string>
     <string name="trends_activities_count_title">Занятия</string>
     <string name="trends_this_week_lower">на этой неделе</string>
     <string name="trends_this_month_lower">в этом месяце</string>
@@ -81,6 +82,8 @@
 
     <string name="trends_calendar_title">Календарь</string>
     <string name="trends_calendar_legend">Чем темнее день, тем больше шагов. Точка отмечает день с занятием.</string>
+    <string name="trends_calendar_activities_failed">Чем темнее день, тем больше шагов. Занятия не загрузились, поэтому точек нет.</string>
+    <string name="trends_calendar_desc_activities_failed">Календарь месяца. %1$s. Занятия не загрузились.</string>
     <string name="trends_calendar_desc">Календарь месяца. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="one">Цель по шагам достигнута в %1$d из %2$d дня</item>
@@ -183,10 +186,6 @@
     <string name="trends_chart_desc_empty">%1$s: нет данных за этот период.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Загрузка этой недели</string>
-    <string name="trends_loading_month">Загрузка этого месяца</string>
-    <string name="trends_loading_a_week">Загрузка недели</string>
-    <string name="trends_loading_a_month">Загрузка месяца</string>
     <string name="trends_loading_insights">Загрузка подсказок</string>
     <string name="trends_loading_totals">Загрузка итогов</string>
     <string name="trends_loading_calendar">Загрузка календаря</string>

@@ -90,6 +90,17 @@ class SyntheticGarminRepositoryTest {
     }
 
     @Test
+    fun partlyLoadedPeriodOfflineFailsSleepAndHrvWithNoConnection() = runTest {
+        val repo = repository(QaState.Offline, QaDataSet.PartlyLoadedPeriod)
+        assertNotNull(repo.dailySummary(today))
+        assertNull(repo.cachedOnly { repo.sleep(today) })
+        val sleep = runCatching { repo.sleep(today) }.exceptionOrNull()
+        assertTrue(sleep is GarminException.Network)
+        val hrv = runCatching { repo.hrvSummaries(DateRange(today, today)) }.exceptionOrNull()
+        assertTrue(hrv is GarminException.Network)
+    }
+
+    @Test
     fun activitiesPageAndFilter() = runTest {
         val repo = repository(QaState.Loaded)
         val first = repo.activities(0, 5)

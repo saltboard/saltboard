@@ -182,8 +182,8 @@ No full-screen "No data for this period". The period's cards keep their frames:
 - **Month calendar:** all cells drawn; days without data are plain (no tint); future cells not clickable (as now).
 - Fitness, Weight and Insights cards stay hidden when they have nothing.
 - **Loading** (§2): each card shows its own skeleton, with the lines of the loaded card, until its own parts arrive
-  (TalkBack "Loading sleep"; while nothing of the period has arrived, one page node: "Loading this week" /
-  "…this month" for the current period, "Loading the week" / "…the month" for another). A change line ("vs last
+  (TalkBack "Loading sleep"), also on a page of which nothing has arrived yet (the calendar skeleton with the
+  month's week rows, the totals grid, the insights slot), so the page never changes layout. A change line ("vs last
   week") or "usual" line still waiting for the previous period or the 28-day baseline keeps its height with a grey
   placeholder and fills in later; a card without a value has no such line, so it gets no placeholder. The insights
   keep their slot at the top with a skeleton ("Loading insights") until their parts arrive; with no insight the slot
@@ -192,6 +192,17 @@ No full-screen "No data for this period". The period's cards keep their frames:
   only after the period's parts, the baseline and the previous period's weigh-ins have arrived, so they never
   flash.
 - A **partly** empty period shows no hint card; empty days simply show as gaps, and averages say "‹3› of 7 days".
+- **Unknown is not empty** (#144): a part that failed with nothing cached is unknown, never 0 or "no readings".
+  - A card that reads it shows "Couldn't load ‹card›" with Retry (`FailedCard`, as on Today) in its slot; the
+    totals, whose daily summaries failed while the activities loaded, keep their frame with `—` and
+    "couldn't load" in the steps and intensity tiles; failed activities alone turn the activity time tile into
+    `—` + "couldn't load", and the calendar's legend says the activities couldn't be loaded (no dot is not "no
+    activity"). Activity types, Fitness and Weight show "Couldn't load" when their own part failed.
+  - No change line compares with a comparison period whose part failed or is still pending (never with 0), and no
+    insight is read from a failed part.
+  - When the whole period has nothing to show and the hint card says offline / failed / rate limited, the cards
+    whose parts failed are left out under it (its Retry covers them); before the parts have settled they show their
+    skeleton, so no "Couldn't load" flashes.
 
 ## 6. Metric detail
 

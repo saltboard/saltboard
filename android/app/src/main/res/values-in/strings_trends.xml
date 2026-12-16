@@ -16,6 +16,7 @@
     <string name="trends_go_to_this_week">Ke minggu ini</string>
     <string name="trends_go_to_this_month">Ke bulan ini</string>
     <string name="trends_no_days_yet">belum ada hari</string>
+    <string name="trends_tile_failed">tidak dapat dimuat</string>
     <string name="trends_activities_count_title">Aktivitas</string>
     <string name="trends_this_week_lower">minggu ini</string>
     <string name="trends_this_month_lower">bulan ini</string>
@@ -71,6 +72,8 @@
 
     <string name="trends_calendar_title">Kalender</string>
     <string name="trends_calendar_legend">Hari yang lebih gelap memiliki lebih banyak langkah. Titik menandai hari dengan aktivitas.</string>
+    <string name="trends_calendar_activities_failed">Hari yang lebih gelap memiliki lebih banyak langkah. Aktivitas tidak dapat dimuat, jadi tidak ada hari yang bertitik.</string>
+    <string name="trends_calendar_desc_activities_failed">Kalender bulan ini. %1$s. Aktivitas tidak dapat dimuat.</string>
     <string name="trends_calendar_desc">Kalender bulan ini. %1$s, %2$s.</string>
     <plurals name="trends_calendar_desc_goal">
         <item quantity="other">%1$d dari %2$d hari mencapai target langkah</item>
@@ -152,10 +155,6 @@
     <string name="trends_chart_desc_empty">%1$s: tidak ada data untuk periode ini.</string>
 
     <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_week">Memuat minggu ini</string>
-    <string name="trends_loading_month">Memuat bulan ini</string>
-    <string name="trends_loading_a_week">Memuat minggu</string>
-    <string name="trends_loading_a_month">Memuat bulan</string>
     <string name="trends_loading_insights">Memuat catatan</string>
     <string name="trends_loading_totals">Memuat total</string>
     <string name="trends_loading_calendar">Memuat kalender</string>

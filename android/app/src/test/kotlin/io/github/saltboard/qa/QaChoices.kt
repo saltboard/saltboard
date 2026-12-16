@@ -55,7 +55,10 @@ enum class QaDataSet(val key: String) {
     /** A signed-in account without any data. */
     EmptyAccount("empty-account"),
 
-    /** Typical data, but the sleep and HRV requests never answer: their cards keep loading. */
+    /**
+     * Typical data, but the sleep and HRV requests are not cached and never answer: their cards
+     * keep loading; offline they fail, so their cards show their own failure.
+     */
     PartlyLoadedPeriod("partly-loaded-period"),
 
     /** Typical data with the last VO2max estimate 75 days back. */

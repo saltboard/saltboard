@@ -33,6 +33,12 @@ enum class PeriodHint {
 
     ;
 
+    /**
+     * The period could not be loaded at all (offline, failed or rate limited with nothing to
+     * show): the card says so, so the cards whose parts failed are left out under it.
+     */
+    val isError: Boolean get() = this == Offline || this == Failed || this == RateLimited
+
     companion object {
         /**
          * The hint of a period page, or null for none. [hasSummary] is false while nothing was
