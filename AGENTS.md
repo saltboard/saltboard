@@ -110,7 +110,12 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   commit message. Commit messages, trailers, PR text, issues and comments carry no AI session links (see
   Privacy and security).
 - **Before every merge**: the `pr-review` skill (which always runs `security-audit` and `licence-audit` in PR
-  mode) and green CI.
+  mode) and green CI. Both audits scale to what the PR touches: the full audit when a changed file or line
+  matches a trigger (the lists are kept only in the skills: `security-audit` section 1 Mode A, `licence-audit`
+  section 1), otherwise a quick check that is never skipped; the review comment names each audit's level and
+  the trigger, or "none matched". The `pr-review` checklist applies its UI and performance lines by the changed
+  paths in the same way, reads the diff with the context it needs and leaves lint to CI. Releases and
+  whole-project audits always run the full audits.
   No pull request is merged without actually running the skill, whatever its size; a "Reviewed" comment
   only reports the skill's result.
   GitHub does not let anyone approve their own PR: on the owner's PRs (including PRs Claude opens for the
@@ -127,10 +132,12 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 Skills are step-by-step procedures in `.claude/skills/<name>/SKILL.md`; agents other than Claude Code read them
 as plain instructions.
 
-- `pr-review`: required before every merge; always runs `security-audit` and `licence-audit` in PR mode.
-- `security-audit`: whole repository or a single PR; blocks tracking, new hosts, permissions, unreviewed
-  dependencies.
-- `licence-audit`: on every pull request (through `pr-review`) and before every release.
+- `pr-review`: required before every merge; always runs `security-audit` and `licence-audit` in PR mode, each
+  full or as a quick check by its trigger list; scales its checklist to the changed paths.
+- `security-audit`: whole repository (always full) or a single PR (full when a trigger matches, otherwise a quick
+  check); blocks tracking, new hosts, permissions, unreviewed dependencies.
+- `licence-audit`: on every pull request through `pr-review` (full when a trigger matches, otherwise a quick
+  check) and, always full, before every release.
 - `release`: review the release-please PR, write the human summary, verify the signed APK, publish.
 - `issue-triage`: review open issues and propose labels; the owner decides.
 
