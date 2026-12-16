@@ -11,7 +11,8 @@ import scenes
 import settings
 from out import kt_scene, path_d
 from art import PAL
-# SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers").
+# SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
+# file was first generated: it stays on every regeneration, never the current year or a range.
 # REUSE-IgnoreStart
 SPDX_HEADER = (
     "// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors\n"
