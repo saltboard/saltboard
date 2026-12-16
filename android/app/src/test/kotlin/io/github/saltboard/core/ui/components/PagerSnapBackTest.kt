@@ -122,24 +122,24 @@ class PagerSnapBackTest {
         setPager()
         // 4 px every 16 ms: 250 px/s towards page 1, below the 400 px/s fling threshold.
         shortDrag(stepPx = -4f, steps = 15)
-        assertOnThePage("released moving on", 0)
         assertScrollsVertically("released moving on")
+        assertOnThePage("released moving on", 0)
     }
 
     @Test
     fun aSnapBackReleasedAtRestLeavesVerticalScrolling() {
         setPager()
         shortDrag(stepPx = -4f, steps = 15, hold = true)
-        assertOnThePage("released at rest", 0)
         assertScrollsVertically("released at rest")
+        assertOnThePage("released at rest", 0)
     }
 
     @Test
     fun aSnapBackOnAMiddlePageLeavesVerticalScrolling() {
         setPager(initialPage = 2)
         shortDrag(stepPx = 4f, steps = 15)
-        assertOnThePage("middle page", 2)
         assertScrollsVertically("middle page")
+        assertOnThePage("middle page", 2)
     }
 
     @Test
@@ -147,16 +147,16 @@ class PagerSnapBackTest {
         // Today, Week and Month: page 0 on the right, older pages to the left.
         setPager(reverseLayout = true)
         shortDrag(stepPx = 4f, steps = 15)
-        assertOnThePage("reversed", 0)
         assertScrollsVertically("reversed")
+        assertOnThePage("reversed", 0)
     }
 
     @Test
     fun aPullPastTheFirstPageLeavesVerticalScrolling() {
         setPager()
         shortDrag(stepPx = 4f, steps = 15)
-        assertOnThePage("edge pull", 0)
         assertScrollsVertically("edge pull")
+        assertOnThePage("edge pull", 0)
     }
 
     /** A pager left a pixel off its page: shows whether foundation then takes vertical drags. */
@@ -166,6 +166,15 @@ class PagerSnapBackTest {
         scope.launch { state.scroll { scrollBy(1f) } }
         compose.waitForIdle()
         assertScrollsVertically("one pixel off")
+    }
+
+    /** As [aPagerOffItsPageByAPixel], on the first page. */
+    @Test
+    fun aPagerOffItsFirstPageByAPixel() {
+        setPager()
+        scope.launch { state.scroll { scrollBy(1f) } }
+        compose.waitForIdle()
+        assertScrollsVertically("one pixel off the first page")
     }
 
     /**
