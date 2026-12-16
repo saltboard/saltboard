@@ -57,6 +57,10 @@ class PagerSnapBackProbeTest {
                     object : androidx.compose.foundation.OverscrollFactory {
                         override fun createOverscrollEffect() =
                             base!!.createOverscrollEffect().also { effects += it }
+
+                        override fun equals(other: Any?) = other === this
+
+                        override fun hashCode() = System.identityHashCode(this)
                     }
                 }
                 androidx.compose.runtime.CompositionLocalProvider(
