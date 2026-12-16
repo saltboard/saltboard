@@ -46,11 +46,31 @@ class PagerSnapBackProbeTest {
     private lateinit var state: PagerState
     private val lists = mutableMapOf<Int, LazyListState>()
     private val log = StringBuilder()
+    private val effects = mutableListOf<androidx.compose.foundation.OverscrollEffect>()
 
     @OptIn(ExperimentalMaterial3Api::class)
     private fun setPager(today: Boolean, reverseLayout: Boolean) {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                val base = androidx.compose.foundation.LocalOverscrollFactory.current
+                val factory = androidx.compose.runtime.remember(base) {
+                    object : androidx.compose.foundation.OverscrollFactory {
+                        override fun createOverscrollEffect() =
+                            base!!.createOverscrollEffect().also { effects += it }
+                    }
+                }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.LocalOverscrollFactory provides factory,
+                ) { content(today, reverseLayout) }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @androidx.compose.runtime.Composable
+    private fun content(today: Boolean, reverseLayout: Boolean) {
+            run {
                 state = rememberPagerState { 5 }
                 val pager = @androidx.compose.runtime.Composable {
                     SaltboardHorizontalPager(
@@ -81,8 +101,6 @@ class PagerSnapBackProbeTest {
                     pager()
                 }
             }
-        }
-        compose.waitForIdle()
     }
 
     private fun record(step: String) {
@@ -90,52 +108,79 @@ class PagerSnapBackProbeTest {
         log.append(
             "  $step: page ${state.currentPage} offset ${state.currentPageOffsetFraction} " +
                 "scrolling ${state.isScrollInProgress} list ${list?.firstVisibleItemIndex}/" +
-                "${list?.firstVisibleItemScrollOffset} listScrolling ${list?.isScrollInProgress}\n",
+                "${list?.firstVisibleItemScrollOffset} listScrolling ${list?.isScrollInProgress} " +
+                "overscroll ${effects.map { it.isInProgress }}\n",
         )
     }
 
-    private fun scenario(name: String, today: Boolean, reverse: Boolean, idle: Boolean) {
-        log.append("$name\n")
-        setPager(today, reverse)
-        val sign = if (reverse) 1f else -1f
-        compose.onNodeWithTag("pager").performTouchInput {
-            down(center)
-            repeat(15) { moveBy(Offset(sign * width * 0.01f, 0f)) }
-            up()
-        }
-        if (idle) compose.waitForIdle()
-        record("after snap-back")
-        compose.mainClock.advanceTimeBy(1000)
-        record("1 s later")
+    private fun verticalDrag(label: String) {
         compose.onNodeWithTag("pager").performTouchInput { down(center) }
-        record("down")
-        repeat(12) { i ->
-            compose.onNodeWithTag("pager").performTouchInput { moveBy(Offset(0f, -10f)) }
-            record("move ${i + 1}")
+        repeat(8) {
+            compose.onNodeWithTag("pager").performTouchInput { moveBy(Offset(0f, -15f)) }
         }
+        record("$label moved")
         compose.onNodeWithTag("pager").performTouchInput { up() }
         compose.waitForIdle()
-        record("up")
+        record("$label up")
+    }
+
+    private fun drag(vararg stepsX: Float) {
+        compose.onNodeWithTag("pager").performTouchInput {
+            down(center)
+            stepsX.forEach { moveBy(Offset(it, 0f)) }
+            up()
+        }
     }
 
     @Test
     @Config(qualifiers = "w400dp-h800dp-mdpi")
-    fun mdpi() {
-        scenario("mdpi bare", today = false, reverse = false, idle = true)
+    fun verticalDuringTheSettle() {
+        log.append("vertical during the settle\n")
+        setPager(today = true, reverseLayout = true)
+        drag(*FloatArray(15) { 4f })
+        record("released")
+        verticalDrag("during settle")
+        verticalDrag("second")
         fail(log.toString())
     }
 
     @Test
     @Config(qualifiers = "w400dp-h800dp-mdpi")
-    fun mdpiToday() {
-        scenario("mdpi today", today = true, reverse = true, idle = true)
+    fun stretchThenBack() {
+        log.append("stretch then back\n")
+        setPager(today = true, reverseLayout = true)
+        // Reversed: page 1 is to the left, a drag to the right moves towards it; left is the end.
+        drag(*(FloatArray(8) { -4f } + FloatArray(20) { 4f }))
+        compose.waitForIdle()
+        record("released")
+        verticalDrag("first")
+        verticalDrag("second")
+        fail(log.toString())
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-mdpi")
+    fun stretchOnly() {
+        log.append("stretch only\n")
+        setPager(today = true, reverseLayout = true)
+        drag(*FloatArray(15) { -4f })
+        compose.waitForIdle()
+        record("released")
+        verticalDrag("first")
+        verticalDrag("second")
         fail(log.toString())
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun xxhdpiToday() {
-        scenario("xxhdpi today", today = true, reverse = true, idle = true)
+    fun stretchThenBackXxhdpi() {
+        log.append("stretch then back xxhdpi\n")
+        setPager(today = true, reverseLayout = true)
+        drag(*(FloatArray(8) { -10f } + FloatArray(20) { 10f }))
+        compose.waitForIdle()
+        record("released")
+        verticalDrag("first")
+        verticalDrag("second")
         fail(log.toString())
     }
 }
