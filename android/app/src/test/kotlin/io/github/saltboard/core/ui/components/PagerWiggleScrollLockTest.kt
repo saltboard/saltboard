@@ -30,6 +30,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
@@ -215,6 +217,44 @@ class PagerWiggleScrollLockTest {
         compose.waitForIdle()
         out += "horizontal: ${describe()}"
         out += "vertical other page: ${scrolls()}"
+        fail("\n" + out.joinToString("\n"))
+    }
+
+    @Test
+    fun diagnoseEnvironment() {
+        val out = mutableListOf<String>()
+        val loader = javaClass.classLoader!!
+        for (name in listOf(
+            "androidx.compose.foundation_foundation",
+            "androidx.compose.material3_material3",
+            "androidx.compose.ui_ui",
+        )) {
+            val text = loader.getResource("META-INF/$name.version")?.readText()?.trim()
+            out += "$name $text"
+        }
+        out += "animators ${android.animation.ValueAnimator.areAnimatorsEnabled()}"
+        var canvasHw: Boolean? = null
+        compose.setContent {
+            Box(
+                Modifier.size(100.dp).drawBehind {
+                    canvasHw = drawContext.canvas.nativeCanvas.isHardwareAccelerated
+                },
+            )
+        }
+        compose.waitForIdle()
+        out += "draw canvas hardware $canvasHw"
+        val context = compose.activity
+        val edge = android.widget.EdgeEffect(context)
+        edge.setSize(400, 400)
+        val type = runCatching {
+            android.widget.EdgeEffect::class.java.getDeclaredField("mEdgeEffectType")
+                .apply { isAccessible = true }.get(edge)
+        }.getOrElse { it.toString() }
+        out += "edge type $type getType ${runCatching { edge.javaClass.getMethod("getType").invoke(edge) }.getOrNull()}"
+        val consumed = edge.onPullDistance(0.1f, 0.5f)
+        out += "pull consumed $consumed distance ${edge.distance} finished ${edge.isFinished}"
+        edge.onRelease()
+        out += "released distance ${edge.distance} finished ${edge.isFinished}"
         fail("\n" + out.joinToString("\n"))
     }
 
