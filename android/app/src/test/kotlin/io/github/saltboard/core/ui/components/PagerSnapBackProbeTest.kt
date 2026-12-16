@@ -105,16 +105,17 @@ class PagerSnapBackProbeTest {
         }
         if (idle) compose.waitForIdle()
         record("after snap-back")
-        compose.onNodeWithTag("pager").performTouchInput { swipeUp() }
-        compose.waitForIdle()
-        record("after swipe up")
-        compose.onNodeWithTag("pager").performTouchInput {
-            down(center)
-            repeat(10) { moveBy(Offset(1f, -30f)) }
-            up()
+        compose.mainClock.advanceTimeBy(1000)
+        record("1 s later")
+        compose.onNodeWithTag("pager").performTouchInput { down(center) }
+        record("down")
+        repeat(12) { i ->
+            compose.onNodeWithTag("pager").performTouchInput { moveBy(Offset(0f, -10f)) }
+            record("move ${i + 1}")
         }
+        compose.onNodeWithTag("pager").performTouchInput { up() }
         compose.waitForIdle()
-        record("after finger drag up")
+        record("up")
     }
 
     @Test
@@ -125,9 +126,9 @@ class PagerSnapBackProbeTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun xxhdpiBare() {
-        scenario("xxhdpi bare", today = false, reverse = false, idle = true)
+    @Config(qualifiers = "w400dp-h800dp-mdpi")
+    fun mdpiToday() {
+        scenario("mdpi today", today = true, reverse = true, idle = true)
         fail(log.toString())
     }
 
@@ -135,20 +136,6 @@ class PagerSnapBackProbeTest {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun xxhdpiToday() {
         scenario("xxhdpi today", today = true, reverse = true, idle = true)
-        fail(log.toString())
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun xxhdpiTodayNoIdle() {
-        scenario("xxhdpi today no idle", today = true, reverse = true, idle = false)
-        fail(log.toString())
-    }
-
-    @Test
-    @Config(qualifiers = "w400dp-h800dp-mdpi")
-    fun mdpiTodayNoIdle() {
-        scenario("mdpi today no idle", today = true, reverse = true, idle = false)
         fail(log.toString())
     }
 }
