@@ -214,20 +214,29 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
 
 <!-- REUSE-IgnoreStart -->
 ```kotlin
-// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-FileCopyrightText: <year> Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 ```
 <!-- REUSE-IgnoreEnd -->
 
-- The year is always **2026**, the year the project started: no ranges, nothing to update each year, and the
-  same line in a file you add today. Contributors are covered by "the Saltboard contributors"; git history
+- `<year>` is the **year the file was created**, a single year: a file you add today gets the current year,
+  and the year never changes when the file is edited or moved. No ranges and no yearly updates; existing
+  headers are never mass-edited, so files from 2026 keep 2026. This is the convention of Chromium and Go and
+  the stricter reading of [Google's copyright notice guidance](https://opensource.google/docs/copyright/)
+  (adding the current year as a range is optional there; Saltboard never does). A copy of a file is a new
+  file and gets the current year. Contributors are covered by "the Saltboard contributors"; git history
   records who wrote what.
+- CI checks it ("SPDX years", `tools/check-spdx-years.sh`): every own copyright line has a single year from
+  2026 (the project's start) to the current year, and a file a pull request adds has a year from the year the
+  pull request was opened. Spotless puts the current year into a new Kotlin file and keeps an existing year.
 - Files that cannot hold a comment (Markdown, JSON, SVG, PNG, the FIT fixture zips, `privacy/*.txt`) are
   covered by [REUSE.toml](REUSE.toml). Third-party files (the Roboto Flex font, the bundled licence texts) are
   annotated there with their own copyright and licence; licence texts are in `LICENSES/` (`LICENSE` stays for
-  GitHub). A new third-party file gets an annotation there as well as an entry in `NOTICE`.
+  GitHub). A new third-party file gets an annotation there as well as an entry in `NOTICE`. An own annotation
+  carries the year it was added; a file matched by an existing pattern shares that annotation's year.
 - Generated files get the header from their generator (`tools/`, `design/`): edit the generator, not the
-  output. Generated Kotlin lives in `android/app/src/generated/kotlin`.
+  output. A generator writes the year its output was first generated, so regenerating never changes it.
+  Generated Kotlin lives in `android/app/src/generated/kotlin`.
 - Kotlin and Gradle scripts: `gradle spotlessApply` adds a missing header, `gradle spotlessCheck` fails
   without it. Everything else: `reuse lint` (CI, "Repository checks").
 
@@ -246,6 +255,7 @@ runtime dependency allowlist); the required **Android** check passes only when b
 | detekt (static analysis) | `gradle detekt` (config `config/detekt/detekt.yml`, baseline `config/detekt/baseline.xml`) | fix the finding; regenerate the baseline only for a reviewed reason: `gradle detektBaseline` |
 | Build | `gradle assembleDebug` | |
 | Licence headers (REUSE) | repo root: `reuse lint` (`pip install reuse`) | add the SPDX header, or an annotation in `REUSE.toml` ([Licence headers](#licence-headers)) |
+| SPDX years | repo root: `tools/check-spdx-years.sh [<base> [<first year for new files>]]` (tests: `tools/test-check-spdx-years.sh`) | a single year: the file's creation year ([Licence headers](#licence-headers)) |
 | Workflows (actionlint) | repo root: `actionlint` | |
 | YAML (yamllint) | repo root: `yamllint .github` (config `.yamllint.yml`) | |
 | ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |

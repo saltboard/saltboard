@@ -43,7 +43,8 @@ def convert(src, comment):
             raise SystemExit(f'{src}: gradients are not allowed, the icon is flat')
         lines = [f'        android:pathData="{d}"', f'        android:fillColor="{col(a.get("fill", "#000"))}"']
         out.append('    <path\n' + '\n'.join(lines) + ' />\n')
-    # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers").
+    # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
+    # file was first generated: it stays on every regeneration, never the current year or a range.
     # REUSE-IgnoreStart
     return (f'<?xml version="1.0" encoding="utf-8"?>\n'
             '<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->\n'

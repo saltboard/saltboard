@@ -98,6 +98,10 @@ licence texts: `android/app/src/main/assets/licenses/`; sync test:
       `META-INF/` or the repo), its content goes into our `NOTICE` (Apache-2.0 §4(d)). Check the artifacts
       as in section 2, step 1; no release runtime module has one today.
 - [ ] The sync test passes in CI (`OpenSourceNoticesTest`).
+- [ ] Own SPDX headers (CONTRIBUTING.md "Licence headers"): a new file, a new `REUSE.toml` annotation and a
+      generator's new output carry the year they were created in; an existing file's year is unchanged (no
+      year updates, no ranges, no mass edits of headers). CI's "SPDX years" step checks ranges and new files;
+      a changed year in an existing file is a review finding.
 
 ## 4. Compatibility with Apache-2.0 distribution
 

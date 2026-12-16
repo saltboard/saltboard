@@ -69,8 +69,10 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   through the formatter (`docs/ux-i18n.md`), RTL works. **Accessibility**: TalkBack, 200 % font,
   contrast.
 - New third-party components go into `NOTICE` and the in-app licence screen (licence-audit skill).
-- Every new file gets the SPDX licence header (year 2026, no ranges) or, if it cannot hold a comment, an
-  annotation in `REUSE.toml`; generated files get it from their generator. Rules: CONTRIBUTING.md "Licence headers".
+- Every new file gets the SPDX licence header or, if it cannot hold a comment, an annotation in `REUSE.toml`;
+  generated files get it from their generator. The year is the year the file is created (the current year for
+  a new file) and never changes when the file is edited or moved: no ranges, no year updates, existing
+  headers are never mass-edited. Rules: CONTRIBUTING.md "Licence headers".
 
 ## Workflow
 
