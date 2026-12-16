@@ -144,7 +144,8 @@ internal fun pagerFlingBehavior(state: PagerState, motion: PagerMotion): Targete
 
 /**
  * Scrolls [state] to [page] on [motion]'s spring from [velocity] (px/s), drawing the overshoot past
- * the page through [softOvershoot] with [PagerSettle.overshootLimit] (none with reduced motion).
+ * the page through [softOvershoot] with [PagerSettle.overshootLimit] (none with reduced motion),
+ * and ends exactly on [page] unless a new gesture cancels it.
  */
 private suspend fun ScrollScope.settle(
     state: PagerState,
@@ -167,6 +168,12 @@ private suspend fun ScrollScope.settle(
         val drawn = softOvershoot(value, distance, direction, cap)
         applied += scrollBy(drawn - applied)
         onRemainingDistanceUpdated(distance - applied)
+    }
+    // At the first or last page the overshoot asks to scroll past the end: the pager refuses it
+    // but keeps its sub-pixel remainder, so the spring comes back a pixel off the page, between
+    // two pages for foundation (#147). Land exactly on the page.
+    if (state.currentPage != page || state.currentPageOffsetFraction != 0f) {
+        with(state) { updateCurrentPage(page) }
     }
 }
 
