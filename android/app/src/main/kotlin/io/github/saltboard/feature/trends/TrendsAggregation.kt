@@ -499,7 +499,7 @@ object TrendsAggregator {
             )
                 .pendingOn(TrendsInput.PreviousHrv in pending)
         val activities = activityStats(
-            current.activities?.valueOrNull.orEmpty(),
+            current.activities?.valueOrNull,
             previous.activities?.valueOrNull,
             isComplete,
         ).pendingOn(TrendsInput.PreviousActivities in pending, isComplete)
@@ -826,11 +826,17 @@ object TrendsAggregator {
         )
     }
 
+    /**
+     * Activities of the period ([shown]) and the change of their time against the [previous]
+     * period's. Either list is null when it did not load (pending or failed): it is unknown, so
+     * there is no change against or from it (#144).
+     */
     fun activityStats(
-        current: List<ActivityListItem>,
+        shown: List<ActivityListItem>?,
         previous: List<ActivityListItem>?,
         isComplete: Boolean,
     ): ActivityStats {
+        val current = shown.orEmpty()
         val total = current.sumOf { it.duration ?: 0.0 }
         val byType = current
             .groupBy { ActivityGroup.fromTypeKey(it.typeKey) }
@@ -859,7 +865,7 @@ object TrendsAggregator {
                     ?: TrendMath.parseDate(it.startTimeLocal)
             }.toSet(),
             // Totals of a running period are not comparable with a full one.
-            timeChange = if (isComplete && previous != null) {
+            timeChange = if (isComplete && shown != null && previous != null) {
                 TrendMath.change(total, previousTotal, 10.0, Polarity.Neutral, percent = true)
             } else {
                 null
