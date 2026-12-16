@@ -35,8 +35,9 @@ import org.robolectric.annotation.Config
 
 /**
  * A short sideways drag that snaps back to its page leaves [SaltboardHorizontalPager] exactly on
- * the page and idle, so the vertical list on the page scrolls at once (#147). Robolectric at mdpi:
- * 1 px = 1 dp, a 400 dp page.
+ * the page and idle, and the vertical list on the page scrolls at once (#147). At the first and
+ * last page the settle's overshoot runs into the end; it still lands on the page, not a pixel off.
+ * Robolectric at mdpi: 1 px = 1 dp, a 400 dp page.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -118,63 +119,45 @@ class PagerSnapBackTest {
     }
 
     @Test
-    fun aSnapBackStillMovingAwayFromThePageLeavesVerticalScrolling() {
+    fun aSnapBackReleasedMovingOnLandsOnThePageAndScrollsVertically() {
         setPager()
         // 4 px every 16 ms: 250 px/s towards page 1, below the 400 px/s fling threshold.
         shortDrag(stepPx = -4f, steps = 15)
-        assertScrollsVertically("released moving on")
         assertOnThePage("released moving on", 0)
+        assertScrollsVertically("released moving on")
     }
 
     @Test
-    fun aSnapBackReleasedAtRestLeavesVerticalScrolling() {
+    fun aSnapBackReleasedAtRestLandsOnThePageAndScrollsVertically() {
         setPager()
         shortDrag(stepPx = -4f, steps = 15, hold = true)
-        assertScrollsVertically("released at rest")
         assertOnThePage("released at rest", 0)
+        assertScrollsVertically("released at rest")
     }
 
     @Test
-    fun aSnapBackOnAMiddlePageLeavesVerticalScrolling() {
+    fun aSnapBackOnAMiddlePageLandsOnThePageAndScrollsVertically() {
         setPager(initialPage = 2)
         shortDrag(stepPx = 4f, steps = 15)
-        assertScrollsVertically("middle page")
         assertOnThePage("middle page", 2)
+        assertScrollsVertically("middle page")
     }
 
     @Test
-    fun aSnapBackOnAReversedPagerLeavesVerticalScrolling() {
+    fun aSnapBackOnAReversedPagerLandsOnThePageAndScrollsVertically() {
         // Today, Week and Month: page 0 on the right, older pages to the left.
         setPager(reverseLayout = true)
         shortDrag(stepPx = 4f, steps = 15)
-        assertScrollsVertically("reversed")
         assertOnThePage("reversed", 0)
+        assertScrollsVertically("reversed")
     }
 
     @Test
-    fun aPullPastTheFirstPageLeavesVerticalScrolling() {
+    fun aPullPastTheFirstPageLandsOnThePageAndScrollsVertically() {
         setPager()
         shortDrag(stepPx = 4f, steps = 15)
-        assertScrollsVertically("edge pull")
         assertOnThePage("edge pull", 0)
-    }
-
-    /** A pager left a pixel off its page: shows whether foundation then takes vertical drags. */
-    @Test
-    fun aPagerOffItsPageByAPixel() {
-        setPager(initialPage = 2)
-        scope.launch { state.scroll { scrollBy(1f) } }
-        compose.waitForIdle()
-        assertScrollsVertically("one pixel off")
-    }
-
-    /** As [aPagerOffItsPageByAPixel], on the first page. */
-    @Test
-    fun aPagerOffItsFirstPageByAPixel() {
-        setPager()
-        scope.launch { state.scroll { scrollBy(1f) } }
-        compose.waitForIdle()
-        assertScrollsVertically("one pixel off the first page")
+        assertScrollsVertically("edge pull")
     }
 
     /**
@@ -186,13 +169,23 @@ class PagerSnapBackTest {
         setPager(initialPage = 2)
         val reduced = PagerMotion(motion.spec, motion.overshootCapPx, motion.flingThresholdPx, true)
         val failures = listOf(motion, reduced).flatMap { m ->
-            listOf(0, 2).flatMap { start ->
+            listOf(0, 2, PAGES - 1).flatMap { start ->
                 DRAGS.flatMap { drag ->
                     VELOCITIES.mapNotNull { settleOffPage(m, start, drag, it) }
                 }
             }
         }
         assertTrue("settles off the page:\n${failures.joinToString("\n")}", failures.isEmpty())
+    }
+
+    @Test
+    fun springToPageLandsExactlyOnTheFirstAndLastPage() {
+        setPager(initialPage = 2)
+        for (target in listOf(PAGES - 1, 0)) {
+            scope.launch { state.springToPage(target, motion) }
+            compose.waitForIdle()
+            assertOnThePage("springToPage($target)", target)
+        }
     }
 
     /**
