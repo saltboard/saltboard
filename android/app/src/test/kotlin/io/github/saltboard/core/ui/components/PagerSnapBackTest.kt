@@ -8,24 +8,30 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +43,7 @@ import org.robolectric.annotation.Config
  * A short sideways drag that snaps back to its page leaves [SaltboardHorizontalPager] exactly on
  * the page and idle, and the vertical list on the page scrolls at once (#147). At the first and
  * last page the settle's overshoot runs into the end; it still lands on the page, not a pixel off.
+ * A settle caught by a new drag stays where the drag caught it.
  * Robolectric at mdpi: 1 px = 1 dp, a 400 dp page.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -54,27 +61,35 @@ class PagerSnapBackTest {
     private lateinit var motion: PagerMotion
     private val lists = mutableMapOf<Int, LazyListState>()
 
-    private fun setPager(initialPage: Int = 0, reverseLayout: Boolean = false) {
+    private fun setPager(
+        initialPage: Int = 0,
+        reverseLayout: Boolean = false,
+        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+    ) {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                state = rememberPagerState(initialPage) { PAGES }
-                scope = rememberCoroutineScope()
-                motion = rememberPagerMotion()
-                SaltboardHorizontalPager(
-                    state = state,
-                    modifier = Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp).testTag(TAG),
-                    reverseLayout = reverseLayout,
-                ) { page ->
-                    val list = rememberLazyListState()
-                    lists[page] = list
-                    LazyColumn(Modifier.fillMaxSize(), state = list) {
-                        items(ROWS) { Box(Modifier.fillMaxWidth().height(ROW_DP.dp)) }
+                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                    state = rememberPagerState(initialPage) { PAGES }
+                    scope = rememberCoroutineScope()
+                    motion = rememberPagerMotion()
+                    SaltboardHorizontalPager(
+                        state = state,
+                        modifier = Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp).testTag(TAG),
+                        reverseLayout = reverseLayout,
+                    ) { page ->
+                        val list = rememberLazyListState()
+                        lists[page] = list
+                        LazyColumn(Modifier.fillMaxSize(), state = list) {
+                            items(ROWS) { Box(Modifier.fillMaxWidth().height(ROW_DP.dp)) }
+                        }
                     }
                 }
             }
         }
         compose.waitForIdle()
     }
+
+    private fun position() = state.currentPage + state.currentPageOffsetFraction
 
     private fun describe(): String {
         val fraction = state.currentPageOffsetFraction
@@ -153,6 +168,15 @@ class PagerSnapBackTest {
     }
 
     @Test
+    fun aSnapBackRightToLeftLandsOnThePageAndScrollsVertically() {
+        // Today, Week and Month in Arabic: page 0 on the left, older pages to the right.
+        setPager(reverseLayout = true, layoutDirection = LayoutDirection.Rtl)
+        shortDrag(stepPx = -4f, steps = 15)
+        assertOnThePage("right to left", 0)
+        assertScrollsVertically("right to left")
+    }
+
+    @Test
     fun aPullPastTheFirstPageLandsOnThePageAndScrollsVertically() {
         setPager()
         shortDrag(stepPx = 4f, steps = 15)
@@ -178,6 +202,24 @@ class PagerSnapBackTest {
         assertTrue("settles off the page:\n${failures.joinToString("\n")}", failures.isEmpty())
     }
 
+    /**
+     * A fling that moves on to the first or last page overshoots into the end and still ends
+     * exactly on that page, with and without reduced motion.
+     */
+    @Test
+    fun aFlingOntoTheFirstOrLastPageEndsExactlyOnIt() {
+        setPager(initialPage = 2)
+        val reduced = PagerMotion(motion.spec, motion.overshootCapPx, motion.flingThresholdPx, true)
+        val failures = listOf(motion, reduced).flatMap { m ->
+            val end = PAGES - 1
+            listOfNotNull(
+                settleOffPage(m, start = 1, dragPx = -60.37f, velocity = -FLING, target = 0),
+                settleOffPage(m, start = end - 1, dragPx = 60.37f, velocity = FLING, target = end),
+            )
+        }
+        assertTrue("settles off the page:\n${failures.joinToString("\n")}", failures.isEmpty())
+    }
+
     @Test
     fun springToPageLandsExactlyOnTheFirstAndLastPage() {
         setPager(initialPage = 2)
@@ -189,10 +231,40 @@ class PagerSnapBackTest {
     }
 
     /**
-     * Drags [dragPx] from [start] and releases at [velocity] (px/s) on [m]; describes the result
-     * when the settle ends anywhere but exactly on [start].
+     * A new drag during a settle (here a user-priority scroll, as a touch starts one) cancels it
+     * where the pager is: no jump onto the settle's page under the finger.
      */
-    private fun settleOffPage(m: PagerMotion, start: Int, dragPx: Float, velocity: Float): String? {
+    @Test
+    fun aSettleCaughtByANewDragStaysWhereItWasCaught() {
+        setPager(initialPage = 2)
+        compose.mainClock.autoAdvance = false
+        val settle = scope.launch { state.springToPage(PAGES - 1, motion) }
+        repeat(CATCH_AFTER_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        assertTrue("the settle ended before the catch (${describe()})", settle.isActive)
+        var caught = Float.NaN
+        scope.launch { state.scroll(MutatePriority.UserInput) { caught = position() } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertTrue("the settle was not cancelled", settle.isCancelled)
+        assertTrue(
+            "caught on a page, not between pages 2 and ${PAGES - 1}: $caught",
+            caught > 2f + PAGE_EPSILON && caught < PAGES - 1 - PAGE_EPSILON,
+        )
+        assertEquals("moved after the catch", caught, position(), 0f)
+    }
+
+    /**
+     * Drags [dragPx] from [start] and releases at [velocity] (px/s) on [m]; describes the result
+     * when the settle ends anywhere but exactly on [target].
+     */
+    private fun settleOffPage(
+        m: PagerMotion,
+        start: Int,
+        dragPx: Float,
+        velocity: Float,
+        target: Int = start,
+    ): String? {
         scope.launch { state.scrollToPage(start) }
         compose.waitForIdle()
         val fling = pagerFlingBehavior(state, m)
@@ -203,8 +275,9 @@ class PagerSnapBackTest {
             }
         }
         compose.waitForIdle()
-        if (state.currentPage == start && state.currentPageOffsetFraction == 0f) return null
-        val case = "reduced ${m.reduceMotion}, page $start, drag $dragPx px, $velocity px/s"
+        if (state.currentPage == target && state.currentPageOffsetFraction == 0f) return null
+        val case = "reduced ${m.reduceMotion}, page $start to $target, drag $dragPx px, " +
+            "$velocity px/s"
         return "$case: ${describe()}"
     }
 
@@ -216,6 +289,10 @@ class PagerSnapBackTest {
         const val ROW_DP = 80f
         const val ROWS = 50
         const val HOLD_FRAMES = 13
+        const val CATCH_AFTER_FRAMES = 5
+
+        /** Release speed (px/s) well above the 400 px/s fling threshold at mdpi. */
+        const val FLING = 1500f
         val DRAGS = listOf(20f, 52f, 60.37f, 119.6f, 150f, -20f, -60.37f, -150f)
         val VELOCITIES = listOf(300f, 0f, -300f, 150f, -150f)
     }
