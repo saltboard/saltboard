@@ -3,6 +3,8 @@
 
 # REUSE (https://reuse.software) annotations for files that cannot carry a comment header. Every other
 # file has an SPDX header (CONTRIBUTING.md "Licence headers"); `reuse lint` checks both in CI.
+# An own annotation carries the year it was added and keeps it; a new one uses the current year, never a range
+# (tools/check-spdx-years.sh). Third-party annotations keep their upstream copyright lines as they are.
 version = 1
 SPDX-PackageName = "Saltboard"
 SPDX-PackageSupplier = "Bartłomiej Krukowski and the Saltboard contributors"

@@ -39,7 +39,8 @@ from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_comparison_icons import Gen  # noqa: E402  (same folder; reuses the SVG -> ImageVector reader)
 
-# SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers").
+# SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
+# file was first generated: it stays on every regeneration, never the current year or a range.
 # REUSE-IgnoreStart
 SPDX_HEADER = (
     "// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors\n"

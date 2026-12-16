@@ -221,6 +221,23 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint" -color
 
+      - name: SPDX years (tests)
+        run: tools/test-check-spdx-years.sh
+
+      # CONTRIBUTING.md "Licence headers": a single year, the file's creation year; a new file of a pull request
+      # gets a year from the year the pull request was opened up to the current one.
+      - name: SPDX years
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          OPENED_AT: ${{ github.event.pull_request.created_at }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
+            tools/check-spdx-years.sh "$BASE_SHA" "${OPENED_AT%%-*}"
+          else
+            tools/check-spdx-years.sh
+          fi
+
       - name: Licence headers (REUSE)
         run: |
           pip install --quiet reuse==6.3.0
