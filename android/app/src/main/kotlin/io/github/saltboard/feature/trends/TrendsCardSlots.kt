@@ -97,6 +97,15 @@ internal fun TrendsSummary.leftOut(kind: TrendsCardKind, unreachable: Boolean): 
     unreachable && kind.inputs.any { failed.any(it) }
 
 /**
+ * True when a card below the fold that reads [input] (activity types, Fitness, Weight) shows its
+ * failure: [input] failed, the hint card does not already say the period could not be loaded
+ * ([unreachable]), and an empty period has settled ([TrendsSummary.hintReady]), so no "Couldn't
+ * load" flashes before a hint card that leaves it out, as [showsSkeleton] does for the slots.
+ */
+internal fun TrendsSummary.showsFailure(input: TrendsInput, unreachable: Boolean): Boolean =
+    failed.any(input) && !unreachable && (hintReady || !isEmpty)
+
+/**
  * True while [kind] shows its skeleton: its own parts are loading, or it would draw the empty
  * frame of an empty period ([TrendsSummary.isEmpty]) or its own failure before the parts that
  * decide emptiness have settled ([TrendsSummary.hintReady]): a part still loading may bring data,

@@ -50,6 +50,9 @@ class TrendsFailedPartsTest {
             assertFalse(kind.name, s.showsSkeleton(kind))
             assertTrue(kind.name, s.leftOut(kind, unreachable = true))
         }
+        for (input in listOf(TrendsInput.Activities, TrendsInput.MaxMetrics, TrendsInput.Weight)) {
+            assertFalse(input.name, s.showsFailure(input, unreachable = true))
+        }
         assertFalse(s.insightsPending)
         assertTrue(s.insights.isEmpty())
         assertNull(s.steps.change)
@@ -63,11 +66,15 @@ class TrendsFailedPartsTest {
     @Test
     fun aFailedCardShowsItsSkeletonUntilThePageIsKnownToBeReachable() {
         // Offline: the daily summaries have failed, the other parts are still on their way.
-        val s = summary(TrendsParts.of(TrendsPeriod.Week, week).failing(TrendsInput.Days))
+        val s = summary(
+            TrendsParts.of(TrendsPeriod.Week, week).failing(TrendsInput.Days, TrendsInput.Weight),
+        )
         assertTrue(s.isEmpty)
         assertFalse(s.hintReady)
         assertNull(hint(s))
         for (kind in TrendsCardKind.entries) assertTrue(kind.name, s.showsSkeleton(kind))
+        // Below the fold, the failed Weight card waits for the hint too.
+        assertFalse(s.showsFailure(TrendsInput.Weight, unreachable = false))
     }
 
     @Test
@@ -79,6 +86,7 @@ class TrendsFailedPartsTest {
         assertTrue(s.cardFailed(TrendsCardKind.Sleep))
         assertFalse(s.showsSkeleton(TrendsCardKind.Sleep))
         assertFalse(s.leftOut(TrendsCardKind.Sleep, unreachable = false))
+        assertFalse(s.showsFailure(TrendsInput.Weight, unreachable = false))
         for (kind in TrendsCardKind.entries - TrendsCardKind.Sleep) {
             assertFalse(kind.name, s.cardFailed(kind))
             assertFalse(kind.name, s.leftOut(kind, unreachable = false))
@@ -121,6 +129,14 @@ class TrendsFailedPartsTest {
         assertNull(s.activities.timeChange)
         // Under an offline hint card even these cards have only a failure to add.
         assertTrue(s.leftOut(TrendsCardKind.Totals, unreachable = true))
+    }
+
+    @Test
+    fun aFailedCardBelowTheFoldSaysSoOnAPartlyLoadedPeriod() {
+        val s = summary(full.failing(TrendsInput.Weight))
+        assertFalse(s.isEmpty)
+        assertTrue(s.showsFailure(TrendsInput.Weight, unreachable = false))
+        assertFalse(s.showsFailure(TrendsInput.MaxMetrics, unreachable = false))
     }
 
     @Test

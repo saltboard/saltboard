@@ -408,8 +408,8 @@ private fun TrendsPage(
             )
         }
     }
-    // Skeletons and the hint alone are one or two items: they get their own list state, so the
-    // page's state keeps the reader's place until the cards arrive.
+    // Until the period's summary exists (the cards' skeletons, or the hint alone) the page has its
+    // own list state, so the page's state keeps the reader's place until the cards arrive.
     val shownState = if (summary == null) rememberLazyListState() else listState
     val showWeight = LocalShowWeight.current
     if (summary != null) scrollMemory?.TrackPosition(listState)
@@ -495,7 +495,7 @@ private fun LazyListScope.trendsContent(
         when {
             !summary.failed.any(card.input) -> item(key = card.key) { card.Content(summary) }
 
-            !page.unreachable -> item(key = card.key) {
+            summary.showsFailure(card.input, page.unreachable) -> item(key = card.key) {
                 FailedCard(stringResource(card.title), page.onRetry)
             }
         }
