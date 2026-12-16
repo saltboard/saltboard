@@ -200,7 +200,9 @@ never for body text.
   page width and at most 12 dp (one visible bounce, no oscillation). Every settle ends exactly on the page, also
   at the first and last page, where the overshoot runs into the end (#147). Arrows, pickers and `⟲` use the same
   spring (`springToPage`; more than 3 pages away it jumps). The ends keep the platform's stretch overscroll, which
-  follows the system animation setting. "Remove animations": no overshoot and no stretch. Haptics: §8.
+  follows the system animation setting; it never takes a touch on its own, so a stretch that is still showing never
+  stops the page's list from scrolling up and down (#147). "Remove animations": no overshoot and no stretch.
+  Haptics: §8.
 
 ## 3. Component inventory
 
