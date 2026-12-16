@@ -61,7 +61,8 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    agent session (such as `claude.ai/code/session_…`); a generic attribution line without such a link is fine.
 4. CI must be green. Workflows from forks run only after a maintainer approves them.
 5. A maintainer reviews every PR with the `pr-review` checklist (`.claude/skills/pr-review/SKILL.md`), which always
-   includes the security audit and the licence audit. Only **squash merge** is enabled; the branch is deleted afterwards.
+   includes the security audit and the licence audit, each full or as a quick check by what the PR touches.
+   Only **squash merge** is enabled; the branch is deleted afterwards.
    The squash commit is the PR title only, with GitHub's PR number appended and an empty body, so every
    commit on `main` is one Conventional Commit such as `feat(today): add weight card (#123)`, linked to its
    PR (and in the changelog). Merging from the CLI or API must give the same result:

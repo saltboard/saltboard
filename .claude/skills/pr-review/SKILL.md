@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Code review of a Saltboard pull request, required before every merge. Checks product rules, architecture, tests, i18n, accessibility, Material 3 Expressive, docs and licences, and ALWAYS runs the security-audit and licence-audit skills in PR mode. Ends with an approval (others' PRs) or a "Reviewed" comment (the owner's own PRs), then squash merge with a Conventional Commit title.
+description: Code review of a Saltboard pull request, required before every merge. Checks product rules, architecture, tests, i18n, accessibility, Material 3 Expressive, docs and licences, and ALWAYS runs the security-audit and licence-audit skills in PR mode, full or as a quick check by what the PR touches. Ends with an approval (others' PRs) or a "Reviewed" comment (the owner's own PRs), then squash merge with a Conventional Commit title.
 ---
 
 # Review a pull request (Saltboard)
@@ -18,25 +18,45 @@ gh pr checks <n>
 
 - Read the linked issue: it must be `status: accepted` (or the PR is a chore/fix with an obvious reason).
 - Read the specs the PR touches (`docs/`, `android/docs/`) and the rules (`AGENTS.md`, `android/AGENTS.md`).
+- **Context**: read the diff, and only the surrounding code needed to judge it (the callers and callees of a
+  changed function, the rest of a changed class when it matters). Read whole files or modules only for an
+  architecture change (new layers, modules, global state or data flow).
+- **Lint is CI's**: Spotless, detekt, Android Lint, actionlint, yamllint, markdownlint, REUSE and the other
+  checks run in CI; read their results with `gh pr checks <n>`. Run a linter locally only when its check fails
+  and the log does not explain why, or when it cannot run in CI.
 
-## 2. Security audit (always)
+## 2. Security audit (always, scaled)
 
 Run `.claude/skills/security-audit/SKILL.md` in **PR mode** (`security-audit pr <n>`) on every PR, every
-time. Its anti-tracking section runs in full. Its verdict (**Approve**, **Approve with notes** or **Block**)
-goes on the summary's audit line and its report into the full review (section 5); a **Block** (any
-Critical/High) is a Blocking finding.
+time. Its Mode A decides the level from the changed files and lines: the **full** audit (anti-tracking section
+in full) when a trigger path or line matches, otherwise the **quick check**, which is never skipped. The
+trigger lists live only in that skill. Its verdict (**Approve**, **Approve with notes** or **Block**) and level
+go on the summary's audit line and its report, starting with the level and the trigger (or "none matched"),
+into the full review (section 5); a **Block** (any Critical/High) is a Blocking finding.
 
-## 3. Licence audit (always)
+## 3. Licence audit (always, scaled)
 
-Run `.claude/skills/licence-audit/SKILL.md` in **pull request mode** on every PR, every time, whatever it
-touches (a PR without new third-party code, data, fonts or assets is a quick check, not a skipped one).
-A missing `NOTICE` or in-app entry for something the PR ships or shows, or a licence incompatible with
-Apache-2.0, makes its verdict **Block**, a Blocking finding; otherwise it is **OK**. The verdict goes on the
-summary's audit line and its report into the full review (section 5).
+Run `.claude/skills/licence-audit/SKILL.md` in **pull request mode** on every PR, every time. Its section 1
+decides the level from the changed files and lines: the **full** PR audit when a trigger path or line matches,
+otherwise the **quick check**, which states "no dependency or asset changes" with the list of changed files. The
+trigger lists live only in that skill. A missing `NOTICE` or in-app entry for something the PR ships or shows,
+or a licence incompatible with Apache-2.0, makes its verdict **Block**, a Blocking finding; otherwise it is
+**OK**. The verdict and level go on the summary's audit line and its report, starting with the level and the
+trigger, into the full review (section 5).
 
 ## 4. Checklist
 
-Mark each line OK / finding / n.a. in the **Checked** part of the full review (section 5).
+Mark each line OK / finding / n.a. in the **Checked** part of the full review (section 5). Which lines apply
+follows from the changed files alone (`gh pr diff <n> --name-only`); a line that does not apply is marked
+"n.a." with one phrase ("n.a.: no screens or resources changed"), without investigating further.
+
+Paths below starting with `…/` are under `android/app/src/main/kotlin/io/github/saltboard/`.
+
+| Lines | Apply when a changed file is under | Otherwise |
+|---|---|---|
+| i18n, Accessibility, Material 3 Expressive (screens, components, resources) | `android/app/src/main/res/`, `…/feature/`, `…/navigation/`, `…/core/ui/`, or is `…/MainActivity.kt` | n.a. |
+| Performance & caching (data, repositories, screens) | `…/data/`, `…/feature/`, `…/navigation/` | n.a. |
+| All other lines | always | — |
 
 - **Title and description**: Conventional Commits title (`type(scope)!: description`, imperative, the right
   type; `!` for breaking changes); the required template sections present (Problem, Solution, Tests,
@@ -50,6 +70,20 @@ Mark each line OK / finding / n.a. in the **Checked** part of the full review (s
   `.github/PULL_REQUEST_TEMPLATE.md`). An unticked box for an item that applies is Blocking until it is done.
   No link to an AI agent session (such as `claude.ai/code/session_…`) in the title, description, commit
   messages or trailers (`AGENTS.md`); a generic attribution line without such a link is fine.
+  **Closing keywords**: GitHub closes an issue on merge when a closing keyword (`close`, `closes`, `closed`,
+  `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`, any case, optionally with a colon) stands right
+  before an issue reference (`#N`, `owner/repo#N` or an issue URL) anywhere in the description, also inside a
+  sentence ("this also fixes #N" closes #N). Only the issues the PR closes follow such a verb
+  (`Closes #<issue>`); every other reference uses "Part of #N", "See #N" or "Related to #N", and the sentence
+  around it avoids those verbs right before it. An issue closed by the description that the PR does not close
+  is Blocking. Check:
+
+  ```sh
+  gh pr view <n> --json body --jq .body | grep -noiE \
+    '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+|https://github\.com/[^[:space:]]+/issues/[0-9]+)'
+  gh pr view <n> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'
+  ```
+
 - **Product rules**: read-only Garmin companion, attribution "Data from Garmin …" on new data screens/images,
   no coaching/social/device management, no medical claims (ask the panel in `.claude/agents/` when unsure).
 - **Comments and docs**: explain what and why in the present tense; no history (who asked, dates, "was … before",
@@ -71,8 +105,9 @@ Mark each line OK / finding / n.a. in the **Checked** part of the full review (s
   returns leaves the other cards rendered.
 - **Tests**: new logic has unit tests; a fix has a regression test; fixtures synthetic; tests deterministic
   (no real clock, time zone or locale assumptions); CI green.
-- **Style and lint**: Spotless, Android Lint, detekt, actionlint, yamllint, markdownlint green; no new
-  baseline entries without a written reason; KDoc on non-obvious declarations.
+- **Style and lint**: the CI checks for Spotless, Android Lint, detekt, actionlint, yamllint, markdownlint
+  green (read from CI, section 1); no new baseline entries without a written reason; KDoc on non-obvious
+  declarations.
 - **i18n**: no hard-coded UI text; every shipped language has the new keys; numbers/dates/units through
   `Format`; plurals; RTL (start/end, mirrored icons, charts via `PlotSpan`).
 - **Accessibility**: content descriptions, chart semantics, 48 dp targets, 200 % font, contrast, colour not
@@ -83,8 +118,8 @@ Mark each line OK / finding / n.a. in the **Checked** part of the full review (s
   `privacy/README.md`; reviewers check what that file lists; nothing is removed from the denylist.
 - **Docs**: specs and `PRIVACY.md` updated in the same PR when behaviour, data or hosts change, with its
   `Last updated:` date set to the merge day (UTC); `CHANGELOG.md` untouched (release-please owns it).
-- **Licences**: the result of the licence audit (section 3); new third-party components in `NOTICE` and
-  `OpenSourceNotices.kt`.
+- **Licences**: the result of the licence audit (section 3) and its level; new third-party components in
+  `NOTICE` and `OpenSourceNotices.kt`.
 
 ## 5. Outcome
 
@@ -123,7 +158,7 @@ Changes requested: 2 blocking, 1 nit.
 
 For you: decide whether the Retry button belongs on every card (finding 4).
 
-Security audit: Approve. Licence audit: OK. CI: green.
+Security audit: Approve (full, networking changed). Licence audit: OK (quick, no dependency or asset changes). CI: green.
 
 <details>
 <summary>Full review of 3d8e0ab</summary>
@@ -165,9 +200,11 @@ SHA only to name an earlier review: they do not wrap or read well on a phone):
    "And 2 more blocking in the full review."
 4. `For you:` only when the owner has to act: a decision only they can make, a draft to mark ready, a
    follow-up issue to agree on, a check to add to the Owner check section. Leave it out otherwise.
-5. The audit line, with the verdict words of the audits:
-   `Security audit: <Approve | Approve with notes | Block>. Licence audit: <OK | Block>. CI: <green | red |
-   running>.`
+5. The audit line, with the verdict words of the audits and, in brackets, each audit's level and its reason
+   in a few plain words (the trigger's area, not its path):
+   `Security audit: <Approve | Approve with notes | Block> (<full, reason | quick, no trigger>). Licence
+   audit: <OK | Block> (<full, reason | quick, no dependency or asset changes>). CI: <green | red | running>.`
+   The exact trigger path or line is in the audit's report in the full review.
 
 The full review sits in one `<details>` block (never nested) whose `<summary>` is plain text with the short
 head SHA (`Full review of 3d8e0ab`; backticks and bold do not render there). Inside, `###` headings in this
@@ -190,7 +227,8 @@ footer goes after `</details>`, with a blank line before its `---`.
   (GitHub links that to issue 2).
 - When the earlier review approved and the new commits only fix its Nits, the follow-up is the summary alone,
   without `<details>`: `Reviewed: approve`, then `Approved. Nits 1 and 2 of the review of 3d8e0ab are fixed.`
-  and the audit line. The audits still run on the new head; their verdicts go on the audit line. The same
+  and the audit line. The audits still run on the new head, at the level its changes decide; their verdicts and levels go on the
+  audit line. The same
   short form fits an approved branch updated from `main` without conflicts: `Approved. Updated from main, no
   conflicts.`
 

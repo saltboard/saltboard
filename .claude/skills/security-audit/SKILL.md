@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Security and privacy audit of the Saltboard app in two modes - whole repository, or a single pull request. The pr-review skill runs it in PR mode on every PR. Use before merging any change to auth, key/token handling, storage, networking, dependencies, permissions, manifests/entitlements, intents/deep links, sharing or WebViews, and before every public release. Checks key/token leaks (logs, crash reports, analytics, URLs, backups, clipboard, screenshots), Keystore/Keychain storage, network hosts and TLS, tracking/analytics/ads SDKs, permissions, exported components, WebViews and deep links, and reports findings by severity. Includes explicit anti-tracking checks (analytics/ads/crash/telemetry SDKs, new hosts, permissions, dependency allowlist).
+description: Security and privacy audit of the Saltboard app in two modes - whole repository, or a single pull request. The pr-review skill runs it in PR mode on every PR: the full audit when the PR touches a trigger path (section 1), otherwise a quick check; the whole-repository mode is always full. Use before merging any change to auth, key/token handling, storage, networking, dependencies, permissions, manifests/entitlements, intents/deep links, sharing or WebViews, and before every public release. Checks key/token leaks (logs, crash reports, analytics, URLs, backups, clipboard, screenshots), Keystore/Keychain storage, network hosts and TLS, tracking/analytics/ads SDKs, permissions, exported components, WebViews and deep links, and reports findings by severity. Includes explicit anti-tracking checks (analytics/ads/crash/telemetry SDKs, new hosts, permissions, dependency allowlist).
 ---
 
 # Security audit (Saltboard)
@@ -17,8 +17,61 @@ and `docs/…`, which are relative to the repository root. Source root:
 
 ### Mode A: single pull request (`security-audit pr <n>`)
 
-Run by the `pr-review` skill on **every** PR, every time, whatever it touches (a docs-only PR is quick, not
-skipped).
+Run by the `pr-review` skill on **every** PR, every time. The level follows from the changed files and lines
+alone, never from judgement: the **full** audit when a trigger below matches, otherwise the **quick check**.
+The triggers are listed only here; `pr-review` and `AGENTS.md` refer to this section.
+
+**Trigger paths.** The full audit runs when a changed file (added, modified, renamed or deleted) matches:
+
+```sh
+gh pr diff <n> --name-only | grep -E \
+  -e '(^|/)AndroidManifest\.xml$' \
+  -e '^android/app/src/main/res/xml/' \
+  -e '^android/app/src/main/kotlin/io/github/saltboard/(MainActivity|SaltboardApplication)\.kt$' \
+  -e '^android/app/src/main/kotlin/io/github/saltboard/data/(auth|network|cache|prefs|sync|prefetch|update)/' \
+  -e '^android/app/src/main/kotlin/io/github/saltboard/(feature/(login|share|update)|core/ui/map|di)/' \
+  -e '^android/app/src/main/kotlin/io/github/saltboard/core/ui/Browser\.kt$' \
+  -e 'Store\.kt$' \
+  -e '(^|/)(build|settings)\.gradle\.kts$' -e '^android/gradle/' -e '^android/gradle\.properties$' \
+  -e '^android/build-logic/' \
+  -e '^\.github/(workflows|actions)/' -e '^\.github/dependabot\.yml$' -e '^tools/' -e '\.(sh|py)$' \
+  -e '^privacy/' -e '^PRIVACY\.md$' \
+  -e '\.(jks|keystore|p12|pem|key)$'
+```
+
+They cover, in that order: the manifest, permissions, backup, network and sharing configuration; app and
+activity start-up; the key and token, networking, storage, caches, preferences, background work, prefetch and
+the update check; login, sharing, the map (tile and style hosts) and wiring; links opened in the browser; every
+file that persists data; dependencies, repositories and build settings; CI workflows, scripts and tools;
+hosts and the privacy lists; signing keys.
+
+**Trigger lines.** The full audit also runs when a line added to the app's code
+(`android/app/src/main/`) matches:
+
+```sh
+gh pr diff <n> | awk '/^diff --git /{app=($NF ~ /^b\/android\/app\/src\/main\//)} app && /^\+[^+]/' | grep -nE \
+  'https?://|Log\.[vdiwe]\(|println|printStackTrace|Timber|System\.(out|err)|Intent\(|PendingIntent|Uri\.parse|startActivity|ClipData|setPrimaryClip|LocalClipboard|WebView|FileProvider|ACTION_SEND|FLAG_SECURE|SharedPreferences|DataStore|openFileOutput|getExternal|MediaStore|uses-permission|<queries|signingConfig|ANDROID_ID|AdvertisingId|UUID\.randomUUID|rememberSaveable|SavedStateHandle'
+```
+
+These are hosts, logging, intents and deep links, the clipboard, WebViews, sharing, screenshots, storage,
+permissions, signing, identifiers and saved state.
+
+**Quick check** (no trigger matched). Always run, on the added lines of every changed file except `*.md`:
+
+```sh
+gh pr diff <n> | awk '/^diff --git /{md=($NF ~ /\.md$/)} !md && /^\+[^+]/' > /tmp/added.txt
+grep -niE 'firebase|play-services-(ads|analytics|measurement|ads-identifier|appset)|gms\.(ads|measurement)|google\.ads|crashlytics|io\.fabric|io\.sentry|bugsnag|instabug|newrelic|datadoghq|appcenter|ch\.acra|com\.facebook|appsflyer|adjust\.sdk|io\.branch|mixpanel|amplitude|segment\.analytics|heapanalytics|posthog|smartlook|uxcam|fullstory|flurry|appmetrica|yandex\.metrica|hianalytics|onesignal|braze|appboy|clevertap|leanplum|airship|applovin|unity3d\.ads|ironsource|matomo|countly|ly\.count|telemetry' /tmp/added.txt
+grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|BEGIN (RSA|EC|PRIVATE)' /tmp/added.txt
+```
+
+It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI
+check "Network hosts and tracking SDKs (allowlist)" is green); no tracking, analytics or crash-reporting SDK
+(first grep, the main prefixes of section 2.4); no logging of data (no trigger line matched); no secret or real
+personal data (second grep, and changed fixtures are synthetic). Read every hit in context: a hit that is a
+real SDK, secret or personal data, or that cannot be ruled out, turns the run into the full audit with the hit
+as its trigger; a hit that is only a word in a comment or a test name is noted and the quick check stands.
+
+**Full audit** (a trigger matched):
 
 1. Get the diff: `gh pr diff <n>` (or `git diff --merge-base origin/main`), the file list
    (`gh pr diff <n> --name-only`) and the PR description.
@@ -30,15 +83,17 @@ skipped).
    `privacy/`, it must answer the questions in `privacy/README.md` and update `PRIVACY.md` in the same PR. A PR
    that changes the content of `PRIVACY.md` sets its `Last updated:` date to the merge day (UTC); CI checks the
    line.
-5. Hand the report (section 4) to `pr-review`: its verdict goes on the audit line of the review comment and
-   the report into the comment's collapsed full review (`pr-review` section 5). Verdict **Block** stops the
-   merge. A Critical/High that already exists on `main` without this PR does not count toward the verdict: it
-   goes through a private security advisory (`SECURITY.md`), as in Mode B, and stays out of the comment. One
-   that the PR reaches through new code (step 2) is this PR's finding.
+
+**Both levels**: hand the report (section 4) to `pr-review`: its verdict and level go on the audit line of the
+review comment and the report into the comment's collapsed full review (`pr-review` section 5). Verdict
+**Block** stops the merge. A Critical/High that already exists on `main` without this PR does not count toward
+the verdict: it goes through a private security advisory (`SECURITY.md`), as in Mode B, and stays out of the
+comment. One that the PR reaches through new code is this PR's finding.
 
 ### Mode B: whole repository (`security-audit repo`)
 
-Before every stable release, after big refactors, or when asked.
+Before every stable release, after big refactors, or when asked. Always the full audit: the triggers and
+the quick check of Mode A apply only to pull requests.
 
 1. Every section of 2 over the whole tree at a named commit, plus the CI workflows (`.github/workflows/`).
 2. Needs CI artefacts for the merged manifest and the resolved runtime dependency list (the `reports`
@@ -174,7 +229,7 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
   per job; no secrets echoed; signing secrets only in jobs that use the `release` environment.
 - `pull_request_target` workflows never check out or run PR code; fork PR workflows need approval.
 
-### 2.9 Anti-tracking (always, in both modes)
+### 2.9 Anti-tracking (every full audit, in both modes)
 
 The promise in `PRIVACY.md` is "nothing is collected". Any of these is at least **High**; a tracking SDK
 or data sent to a third party is **Critical**.
@@ -213,9 +268,11 @@ or data sent to a third party is **Critical**.
 ## 4. Output format
 
 Start with one line: mode and scope (repo at `<commit>` / PR #n `<base>..<head>`), date, verdict
-(**Block** if any Critical/High, else **Approve with notes** if any Medium/Low, else **Approve**).
+(**Block** if any Critical/High, else **Approve with notes** if any Medium/Low, else **Approve**). In PR mode
+the second line names the level and the reason: `Level: full. Trigger: <path or line that matched> (<area>).`
+or `Level: quick. Trigger: none matched.`, followed for a quick check by its four results.
 
-Then a summary table, most severe first:
+Then a summary table, most severe first (left out when there are no findings):
 
 | ID | Severity | Area | Finding | Location |
 |---|---|---|---|---|
@@ -231,9 +288,9 @@ Impact: <who can do what, under which conditions>
 Fix: <the smallest change that removes the risk; who/when>
 ```
 
-End with "Anti-tracking: OK" or the 2.9 findings (always present, also when nothing was found), "Checked
-and OK" (one line per area from section 2 with nothing found) and "Not checked" (with the reason, e.g.
-"needs CI"). Whole-app runs become `audits/security/YYYY-MM-DD.md` and a comment on their audit issue
+A quick check ends there. A full audit ends with "Anti-tracking: OK" or the 2.9 findings (always present, also
+when nothing was found), "Checked and OK" (one line per area from section 2 with nothing found) and "Not
+checked" (with the reason, e.g. "needs CI"). Whole-app runs become `audits/security/YYYY-MM-DD.md` and a comment on their audit issue
 (section 1, Mode B); PR runs go into the full review of the `pr-review` comment, under its
 `### Security audit` heading, so the finding blocks there use `####`. Do not fix large issues inside the
 audit. Each Medium/Low finding becomes its own issue; in PR mode, only one the PR does not fix (`pr-review`
