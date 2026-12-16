@@ -1,0 +1,186 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.navigation
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.components.LingeringStretchFactory
+import io.github.saltboard.qa.QaAppSettings
+import io.github.saltboard.qa.QaContainer
+import io.github.saltboard.qa.QaDataSet
+import io.github.saltboard.qa.QaState
+import io.github.saltboard.qa.SyntheticAccount
+import io.github.saltboard.qa.SyntheticGarminRepository
+import java.nio.file.Files
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+
+/**
+ * The whole app on Today, Week and Month with a synthetic account (as the QA screenshots job
+ * renders it): after a sideways wiggle on the screen's first page, which pulls past its end, the
+ * page's cards still scroll up and down, and so do those of an older page (#147).
+ *
+ * [LingeringStretchFactory] stands in for a phone's stretch that does not settle, which
+ * Robolectric cannot show (`PagerWiggleScrollLockTest` has the details).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    application = android.app.Application::class,
+    qualifiers = "en-rUS-ldltr-w411dp-h891dp-notnight-xxhdpi",
+)
+class SwipeScreensScrollLockTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private lateinit var stretch: LingeringStretchFactory
+
+    private fun open(tab: TopLevelDestination) {
+        val account =
+            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
+        val container = QaContainer(
+            compose.activity,
+            SyntheticGarminRepository(account, QaState.Loaded),
+            Locale.US,
+            signedIn = true,
+            dir = Files.createTempDirectory("wiggle-prefs").toFile(),
+        )
+        runBlocking { container.applySettings(QaAppSettings.parse(""), tab.name) }
+        AppLocale.load(container.appLanguage)
+        FormatSymbols.load(compose.activity.resources)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val platform = checkNotNull(LocalOverscrollFactory.current)
+            CompositionLocalProvider(
+                LocalOverscrollFactory provides
+                    LingeringStretchFactory(platform).also { stretch = it },
+            ) {
+                SaltboardRoot(container)
+            }
+        }
+        settle(LOAD_STEPS)
+    }
+
+    /**
+     * Lets the app work for [steps] steps of [STEP_MILLIS]: background work (DataStore, the
+     * ViewModels) on real threads, the UI on the test's clock, which only moves here, so the
+     * endless animations (skeletons, the refresh bar) never keep the test busy.
+     */
+    private fun settle(steps: Int) {
+        repeat(steps) {
+            Thread.sleep(STEP_MILLIS)
+            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
+            compose.mainClock.advanceTimeBy(STEP_MILLIS)
+            compose.waitForIdle()
+        }
+    }
+
+    private fun touch(gesture: TouchInjectionScope.() -> Unit) {
+        compose.onRoot().performTouchInput(gesture)
+        settle(GESTURE_STEPS)
+    }
+
+    /** How far each vertical list in the window is scrolled (px). */
+    private fun listOffsets(): List<Float> = compose
+        .onAllNodes(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
+            useUnmergedTree = true,
+        )
+        .fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.VerticalScrollAxisRange].value() }
+
+    /** Drags the cards up by a third of the window and fails with [case] unless a list moved. */
+    private fun assertScrollsVertically(case: String) {
+        val before = listOffsets()
+        touch {
+            val start = Offset(centerX, height * 0.7f)
+            down(start)
+            repeat(DRAG_FRAMES) { moveBy(Offset(0f, -height / 3f / DRAG_FRAMES)) }
+            repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+            up()
+        }
+        val after = listOffsets()
+        assertTrue(
+            "$case: no list scrolled up (before $before, after $after, " +
+                "stretch ${stretch.stretched})",
+            (after.maxOrNull() ?: 0f) > (before.maxOrNull() ?: 0f),
+        )
+    }
+
+    /**
+     * Moves the finger at a third of the window's height 6 dp per frame towards the newer side
+     * (past the first page) and back, six direction changes, and lifts it while it moves.
+     */
+    private fun wiggle() {
+        touch {
+            val step = WIGGLE_STEP_DP * density
+            down(Offset(centerX, height / 3f))
+            repeat(WIGGLE_FRAMES / 2) { moveBy(Offset(-step, 0f)) }
+            repeat(CHANGES) { change ->
+                val sign = if (change % 2 == 0) 1f else -1f
+                repeat(WIGGLE_FRAMES) { moveBy(Offset(sign * step, 0f)) }
+            }
+            up()
+        }
+    }
+
+    /** Swipes to the next older page: older pages are on the left. */
+    private fun swipeToOlderPage() = touch {
+        down(Offset(width * 0.2f, height / 3f))
+        repeat(SWIPE_FRAMES) { moveBy(Offset(width * 0.6f / SWIPE_FRAMES, 0f)) }
+        up()
+    }
+
+    private fun checkScreen(tab: TopLevelDestination) {
+        open(tab)
+        wiggle()
+        assertTrue("${tab.name}: the wiggle did not pull past the first page", stretch.stretched)
+        assertScrollsVertically("${tab.name}, the first page")
+        swipeToOlderPage()
+        assertScrollsVertically("${tab.name}, an older page")
+    }
+
+    @Test
+    fun todayScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Today)
+
+    @Test
+    fun weekScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Week)
+
+    @Test
+    fun monthScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Month)
+
+    private companion object {
+        const val STEP_MILLIS = 50L
+        const val LOAD_STEPS = 60
+        const val GESTURE_STEPS = 30
+        const val WIGGLE_STEP_DP = 6f
+        const val WIGGLE_FRAMES = 10
+        const val CHANGES = 6
+        const val DRAG_FRAMES = 20
+        const val HOLD_FRAMES = 3
+        const val SWIPE_FRAMES = 10
+    }
+}
