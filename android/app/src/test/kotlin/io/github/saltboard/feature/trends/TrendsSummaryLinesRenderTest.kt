@@ -38,8 +38,8 @@ class TrendsSummaryLinesRenderTest {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 CompositionLocalProvider(LocalOpenMetric provides {}) {
                     Column {
-                        TrendsCardSlot(TrendsCardKind.Hrv, summary, false) {}
-                        TrendsCardSlot(TrendsCardKind.Sleep, summary, false) {}
+                        TrendsCardSlot(TrendsCardKind.Hrv, summary, isCurrent = false, onOpenDay = {})
+                        TrendsCardSlot(TrendsCardKind.Sleep, summary, isCurrent = false, onOpenDay = {})
                     }
                 }
             }
