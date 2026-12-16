@@ -86,7 +86,7 @@ awk '/^diff --git /{md=($NF ~ /\.md$/)} !md && /^\+[^+]/' /tmp/pr.diff > /tmp/ad
 awk '/^\+[^+]/' /tmp/pr.diff > /tmp/added-all.txt
 grep -v -e '^#' -e '^$' privacy/denylist.txt | grep -nFif - /tmp/added.txt
 grep -niE 'telemetry|analytics|crash[ -]?report' /tmp/added.txt
-grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|keyPassword|BEGIN (RSA |EC |OPENSSH |)PRIVATE' /tmp/added-all.txt
+grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|keyPassword|BEGIN ([A-Z]+ )?PRIVATE' /tmp/added-all.txt
 ```
 
 It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI
