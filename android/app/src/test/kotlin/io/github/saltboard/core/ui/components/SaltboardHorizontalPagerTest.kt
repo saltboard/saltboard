@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -42,8 +43,8 @@ import org.robolectric.annotation.Config
  * [SaltboardHorizontalPager] on Robolectric (mdpi: 1 px = 1 dp, a 400 dp page): foundation's snap
  * fling stops at the target page even with a bouncy spring, which is why the pager settles with
  * its own fling; that fling and [springToPage] overshoot a little (at most 3 % / 12 dp) and land on
- * the page; a user swipe clicks once per page change, a pull at an end once per gesture, and
- * programmatic moves are silent (android/docs/design.md §2.4, §8).
+ * the page; a user swipe clicks once per page change, a pull at an end once per gesture, a
+ * snap-back not at all, and programmatic moves are silent (android/docs/design.md §2.4, §8).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -165,6 +166,26 @@ class SaltboardHorizontalPagerTest {
         compose.waitForIdle()
         assertEquals(0f, position(), 0.001f)
         assertEquals(listOf(HapticFeedbackType.Reject), haptics.played)
+    }
+
+    /**
+     * A short drag on the first page that springs back plays nothing and ends the gesture: the
+     * settle lands exactly on the page, so a later arrow or picker move stays silent.
+     */
+    @Test
+    fun aSnapBackAtTheFirstPageIsSilentAndEndsTheGesture() {
+        setPager()
+        compose.onNodeWithTag(TAG).performTouchInput {
+            down(center)
+            repeat(15) { moveBy(Offset(-4f, 0f)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals("snap-back", 0f, position(), 0f)
+        scope.launch { state.springToPage(2, motion) }
+        compose.waitForIdle()
+        assertEquals(2f, position(), 0.001f)
+        assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
     }
 
     /** Records the feedback the pager plays. */

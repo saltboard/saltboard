@@ -197,9 +197,10 @@ never for body text.
   the release velocity; the target page is foundation's (the nearest page, or the next one in the fling's direction
   above 400 dp/s). Foundation's snap fling stops a spring at the target, so the pager settles with its own fling: the
   overshoot past the page goes through the soft limit `limit × tanh(excess / limit)`, the limit being 3 % of the
-  page width and at most 12 dp (one visible bounce, no oscillation). Arrows, pickers and `⟲` use the same spring
-  (`springToPage`; more than 3 pages away it jumps). The ends keep the platform's stretch overscroll, which follows
-  the system animation setting. "Remove animations": no overshoot and no stretch. Haptics: §8.
+  page width and at most 12 dp (one visible bounce, no oscillation). Every settle ends exactly on the page, also
+  at the first and last page, where the overshoot runs into the end (#147). Arrows, pickers and `⟲` use the same
+  spring (`springToPage`; more than 3 pages away it jumps). The ends keep the platform's stretch overscroll, which
+  follows the system animation setting. "Remove animations": no overshoot and no stretch. Haptics: §8.
 
 ## 3. Component inventory
 
