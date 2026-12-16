@@ -7,7 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -104,13 +106,17 @@ class SwipeScreensScrollLockTest {
     }
 
     /** How far each vertical list in the window is scrolled (px). */
-    private fun listOffsets(): List<Float> = compose
-        .onAllNodes(
-            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
-            useUnmergedTree = true,
-        )
+    private fun listOffsets(): List<Float> =
+        scrollOffsets(SemanticsProperties.VerticalScrollAxisRange)
+
+    /** How far each horizontal scrollable in the window, the pager included, is scrolled (px). */
+    private fun pagerOffsets(): List<Float> =
+        scrollOffsets(SemanticsProperties.HorizontalScrollAxisRange)
+
+    private fun scrollOffsets(axis: SemanticsPropertyKey<ScrollAxisRange>): List<Float> = compose
+        .onAllNodes(SemanticsMatcher.keyIsDefined(axis), useUnmergedTree = true)
         .fetchSemanticsNodes()
-        .map { it.config[SemanticsProperties.VerticalScrollAxisRange].value() }
+        .map { it.config[axis].value() }
 
     /** Drags the cards up by a third of the window and fails with [case] unless a list moved. */
     private fun assertScrollsVertically(case: String) {
@@ -147,11 +153,20 @@ class SwipeScreensScrollLockTest {
         }
     }
 
-    /** Swipes to the next older page: older pages are on the left. */
-    private fun swipeToOlderPage() = touch {
-        down(Offset(width * 0.2f, height / 3f))
-        repeat(SWIPE_FRAMES) { moveBy(Offset(width * 0.6f / SWIPE_FRAMES, 0f)) }
-        up()
+    /** Swipes to the next older page (older pages are on the left) and fails unless it moved. */
+    private fun swipeToOlderPage(tab: TopLevelDestination) {
+        val before = pagerOffsets()
+        touch {
+            down(Offset(width * 0.2f, height / 3f))
+            repeat(SWIPE_FRAMES) { moveBy(Offset(width * 0.6f / SWIPE_FRAMES, 0f)) }
+            up()
+        }
+        val after = pagerOffsets()
+        assertTrue(
+            "${tab.name}: the swipe to an older page did not move the pager " +
+                "(before $before, after $after)",
+            after != before,
+        )
     }
 
     private fun checkScreen(tab: TopLevelDestination) {
@@ -159,7 +174,7 @@ class SwipeScreensScrollLockTest {
         wiggle()
         assertTrue("${tab.name}: the wiggle did not pull past the first page", stretch.stretched)
         assertScrollsVertically("${tab.name}, the first page")
-        swipeToOlderPage()
+        swipeToOlderPage(tab)
         assertScrollsVertically("${tab.name}, an older page")
     }
 
