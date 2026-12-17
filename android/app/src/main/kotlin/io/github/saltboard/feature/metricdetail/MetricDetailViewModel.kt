@@ -5,20 +5,14 @@ package io.github.saltboard.feature.metricdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HistorySource
 import io.github.saltboard.core.metric.SleepCoach
-import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.model.DailySleep
-import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
-import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchFocus
@@ -32,12 +26,9 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.data.repository.loadPart
-import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -249,6 +240,9 @@ class MetricDetailViewModel(
     /** Quiet (automatic) history / Day loads running ([MetricDetailUiState.revalidating]). */
     private var quietHistory = false
     private var quietDay = false
+
+    /** Reads the Day card of a day (the screen's and prefetch's request). */
+    private val dayCards = DayCardLoader(metric, repository, zone, clock)
 
     /** The Day cards of days seen or read from the cache, newest last ([MAX_RECENT] at most). */
     private val recentDays = LinkedHashMap<LocalDate, Fetched<DayCardData>>()
@@ -707,20 +701,32 @@ class MetricDetailViewModel(
     private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): Chunk =
         when (metric.source) {
             HistorySource.DailySummaries -> Chunk(
-                fromDailySummaries(metric, repository.dailySummaries(chunk, refresh)),
+                HistoryMappers.fromDailySummaries(
+                    metric,
+                    repository.dailySummaries(chunk, refresh),
+                ),
             )
 
-            HistorySource.Hrv -> Chunk(fromHrv(repository.hrvSummaries(chunk, refresh)))
+            HistorySource.Hrv -> Chunk(
+                HistoryMappers.fromHrv(repository.hrvSummaries(chunk, refresh)),
+            )
 
-            HistorySource.Sleep -> Chunk(fromSleep(repository.sleepSummaries(chunk, refresh)))
+            HistorySource.Sleep -> Chunk(
+                HistoryMappers.fromSleep(repository.sleepSummaries(chunk, refresh)),
+            )
 
             // weightHistory, not weighIns: the weigh-in before the chunk is the hero's when the
             // loaded days have none (LatestWeighIn's sources).
             HistorySource.Weight -> repository.weightHistory(chunk, refresh).let {
-                Chunk(fromWeighIns(it.entries), it.entries + listOfNotNull(it.previous))
+                Chunk(
+                    HistoryMappers.fromWeighIns(it.entries),
+                    it.entries + listOfNotNull(it.previous),
+                )
             }
 
-            HistorySource.MaxMet -> Chunk(fromMaxMet(repository.maxMetrics(chunk, refresh)))
+            HistorySource.MaxMet -> Chunk(
+                HistoryMappers.fromMaxMet(repository.maxMetrics(chunk, refresh)),
+            )
 
             // Loaded per sample, see loadFitnessAgeSamples.
             HistorySource.FitnessAgeWeekly -> Chunk(HistoryData())
@@ -751,16 +757,30 @@ class MetricDetailViewModel(
         dayJob = viewModelScope.launch {
             val cached = if (settle) settleOn(date, known) else null
             // Stale data from memory or the cache refreshes behind the wavy bar.
-            val stale = cached?.let { repository.isStale(it.updatedAtMillis, date) } == true
-            val behind = quiet || stale
-            if (behind) setQuiet(day = true)
-            try {
-                val day = fetchDayOrKeep(date, refresh, keep || cached != null, report = keepShown)
-                if (day != null) showDay(date, Fetched(day, dayAge))
-                if (_state.value.date == date) onDayLoaded(date)
-            } finally {
-                if (behind) setQuiet(day = false)
-            }
+            val stale = cached != null && repository.isStale(cached.updatedAtMillis, date)
+            loadDayCard(date, refresh, keep || cached != null, report = keepShown, quiet || stale)
+        }
+    }
+
+    /**
+     * Fetches the Day card of [date] and shows it, then reads its neighbours and moves the
+     * prefetch focus there; [keep] and [report] as in [fetchDayOrKeep]. [behind]: the load runs
+     * behind the shown content (the wavy bar).
+     */
+    private suspend fun loadDayCard(
+        date: LocalDate,
+        refresh: Boolean,
+        keep: Boolean,
+        report: Boolean,
+        behind: Boolean,
+    ) {
+        if (behind) setQuiet(day = true)
+        try {
+            val day = fetchDayOrKeep(date, refresh, keep, report)
+            if (day != null) showDay(date, Fetched(day, dayAge))
+            if (_state.value.date == date) onDayLoaded(date)
+        } finally {
+            if (behind) setQuiet(day = false)
         }
     }
 
@@ -814,7 +834,7 @@ class MetricDetailViewModel(
      */
     private suspend fun peekDay(date: LocalDate): Fetched<DayCardData>? {
         val fetched = repository.withDataAge {
-            repository.cachedOnly { fetchDay(date, refresh = false) }
+            repository.cachedOnly { dayCards.load(date, refresh = false) }
         }
         return fetched.value?.let { Fetched(it, fetched.updatedAtMillis) }
     }
@@ -922,7 +942,7 @@ class MetricDetailViewModel(
         keep: Boolean,
         report: Boolean,
     ): DayCardData? = try {
-        val fetched = repository.withDataAge { fetchDay(date, refresh) }
+        val fetched = repository.withDataAge { dayCards.load(date, refresh) }
         dayAge = fetched.updatedAtMillis
         fetched.value
     } catch (e: GarminException) {
@@ -939,139 +959,6 @@ class MetricDetailViewModel(
             }
         }
         null
-    }
-
-    /**
-     * The Day card of [date], read through the metric's [dayCall] (the same request and cache key
-     * as prefetch's).
-     */
-    private suspend fun fetchDay(date: LocalDate, refresh: Boolean): DayCardData {
-        if (metric == DetailMetric.Sleep) return fetchSleepDay(date, refresh)
-        return DayCardData(fetchDayChart(date, refresh))
-    }
-
-    /**
-     * Sleep: the night's stage bar (only when the night has data) and the Sleep coach, which can
-     * exist without a night (e.g. today's `nextSleepNeed` before the watch synced the night).
-     */
-    private suspend fun fetchSleepDay(date: LocalDate, refresh: Boolean): DayCardData {
-        val night = DayCalls.sleep.load(repository, date, refresh)
-        val coach = SleepCoachMath.of(night, isToday = date == clock())
-        val data = night?.takeIf { it.hasData } ?: return DayCardData(null, coach)
-
-        // The "Local" timestamps are already shifted to local time: read them as UTC wall-clock.
-        fun wallClock(ms: Long?) =
-            ms?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalTime() }
-        val chart = DayChart.SleepNight(
-            deep = data.deepSleepSeconds ?: 0,
-            light = data.lightSleepSeconds ?: 0,
-            rem = data.remSleepSeconds ?: 0,
-            awake = data.awakeSleepSeconds ?: 0,
-            bedtime = wallClock(data.sleepStartTimestampLocal),
-            wake = wallClock(data.sleepEndTimestampLocal),
-            needMinutes = data.sleepNeed?.actual?.takeIf { it > 0 },
-        )
-        return DayCardData(chart, coach)
-    }
-
-    private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart? {
-        val midnight = date.atStartOfDay(zone).toInstant().toEpochMilli()
-        fun hoursOf(ms: Long) = (ms - midnight) / 3_600_000.0
-        return when (metric) {
-            DetailMetric.HeartRate -> {
-                val points = DayCalls.heartRate.load(repository, date, refresh)
-                    ?.samples().orEmpty()
-                    .filter { it.value > 0 }
-                    .map { hoursOf(it.timestampMs) to it.value }
-                    .filter { it.first in 0.0..24.0 }
-                    .sortedBy { it.first }
-                if (points.size <
-                    2
-                ) {
-                    null
-                } else {
-                    DayChart.Line(
-                        points.map {
-                            it.first
-                        },
-                        points.map { it.second },
-                        areaFill = true,
-                    )
-                }
-            }
-
-            DetailMetric.Hrv -> {
-                val localMidnight = date.atStartOfDay()
-                val readings = DayCalls.hrv.load(repository, date, refresh)?.hrvReadings
-                val points = readings.orEmpty().mapNotNull { r ->
-                    val time = parseLocal(r.readingTimeLocal) ?: return@mapNotNull null
-                    val value = r.hrvValue?.takeIf { it > 0 } ?: return@mapNotNull null
-                    java.time.Duration.between(localMidnight, time).toMinutes() / 60.0 to
-                        value.toDouble()
-                }.sortedBy { it.first }
-                if (points.size <
-                    2
-                ) {
-                    null
-                } else {
-                    DayChart.Line(
-                        points.map {
-                            it.first
-                        },
-                        points.map { it.second },
-                        fullDay = false,
-                    )
-                }
-            }
-
-            DetailMetric.BodyBattery -> {
-                val day = DayCalls.bodyBattery.load(repository, date, refresh) ?: return null
-                val points = day.samples().map { hoursOf(it.timestampMs) to it.value }.filter {
-                    it.first in
-                        0.0..24.0
-                }.sortedBy { it.first }
-                if (points.isEmpty()) return null
-                val events = day.bodyBatteryActivityEvent.orEmpty().mapNotNull { e ->
-                    val impact = e.bodyBatteryImpact ?: return@mapNotNull null
-                    val time = parseLocal(
-                        e.eventStartTimeGmt,
-                    )?.atOffset(ZoneOffset.UTC)?.atZoneSameInstant(zone)?.toLocalTime()
-                    DayEvent(e.eventType ?: "", time, impact)
-                }
-                DayChart.Line(
-                    points.map {
-                        it.first
-                    },
-                    points.map { it.second },
-                    stepped = true,
-                    points = true,
-                    events = events,
-                )
-            }
-
-            DetailMetric.Stress -> {
-                val s = DayCalls.summary.load(repository, date, refresh) ?: return null
-                val parts =
-                    listOf(
-                        s.restStressPercentage,
-                        s.lowStressPercentage,
-                        s.mediumStressPercentage,
-                        s.highStressPercentage,
-                    )
-                if (parts.all { it == null || it <= 0.0 }) {
-                    null
-                } else {
-                    DayChart.StressSplit(
-                        parts[0] ?: 0.0,
-                        parts[1] ?: 0.0,
-                        parts[2] ?: 0.0,
-                        parts[3] ?: 0.0,
-                    )
-                }
-            }
-
-            else -> null
-        }
     }
 
     companion object {
@@ -1099,149 +986,5 @@ class MetricDetailViewModel(
          */
         fun hasDayChart(metric: DetailMetric): Boolean =
             metric != DetailMetric.FitnessAge && dayCall(metric) != null
-
-        private fun parseLocal(text: String?): LocalDateTime? =
-            text?.let { runCatching { LocalDateTime.parse(it.replace(' ', 'T')) }.getOrNull() }
-
-        private fun date(text: String?): LocalDate? = text?.take(10)?.let {
-            runCatching { LocalDate.parse(it) }.getOrNull()
-        }
-
-        fun fromDailySummaries(metric: DetailMetric, days: List<DailySummaryV2>): HistoryData {
-            val primary = mutableMapOf<LocalDate, Double>()
-            val secondary = mutableMapOf<LocalDate, Double>()
-            val goal = mutableMapOf<LocalDate, Double>()
-            days.forEach { d ->
-                val day = date(d.calendarDate) ?: return@forEach
-                val value: Double? = when (metric) {
-                    DetailMetric.HeartRate -> d.heartRate?.restingValue?.takeIf {
-                        it > 0
-                    }?.toDouble()
-
-                    DetailMetric.BodyBattery -> d.bodyBattery?.maxValue?.toDouble()
-
-                    DetailMetric.Stress -> d.stress?.avgLevel?.takeIf { it >= 0 }?.toDouble()
-
-                    DetailMetric.Spo2 -> d.pulseOx?.avgValue?.takeIf { it > 0 }
-
-                    DetailMetric.Steps -> d.movement?.steps?.value?.takeIf { it > 0 }
-
-                    DetailMetric.Intensity -> d.intensityMinutes?.total?.toDouble()
-
-                    DetailMetric.ActiveKcal -> d.calories?.burnedActive
-
-                    DetailMetric.Distance -> d.movement?.steps?.distanceInMeters?.takeIf {
-                        it > 0
-                    }?.div(1000.0)
-
-                    else -> null
-                }
-                if (value != null) primary[day] = value
-                val second: Double? = when (metric) {
-                    DetailMetric.BodyBattery -> d.bodyBattery?.minValue?.toDouble()
-                    DetailMetric.Spo2 -> d.pulseOx?.minValue?.takeIf { it > 0 }
-                    else -> null
-                }
-                if (second != null) secondary[day] = second
-                if (metric ==
-                    DetailMetric.Steps
-                ) {
-                    d.movement?.steps?.goal?.takeIf { it > 0 }?.let {
-                        goal[day] =
-                            it
-                    }
-                }
-            }
-            return HistoryData(primary = primary, secondary = secondary, goal = goal)
-        }
-
-        fun fromHrv(summaries: List<HrvSummary>): HistoryData {
-            val data = HistoryData()
-            val primary = mutableMapOf<LocalDate, Double>()
-            val secondary = mutableMapOf<LocalDate, Double>()
-            val labels = mutableMapOf<LocalDate, String>()
-            val low = mutableMapOf<LocalDate, Double>()
-            val high = mutableMapOf<LocalDate, Double>()
-            summaries.forEach { s ->
-                val day = date(s.calendarDate) ?: return@forEach
-                s.lastNightAvg?.takeIf { it > 0 }?.let { primary[day] = it.toDouble() }
-                s.weeklyAvg?.takeIf { it > 0 }?.let { secondary[day] = it.toDouble() }
-                s.status?.takeIf { it.isNotBlank() && it != "NONE" }?.let { labels[day] = it }
-                s.baseline?.balancedLow?.let { low[day] = it.toDouble() }
-                s.baseline?.balancedUpper?.let { high[day] = it.toDouble() }
-            }
-            return data.copy(
-                primary = primary,
-                secondary = secondary,
-                labels = labels,
-                bandLow = low,
-                bandHigh = high,
-            )
-        }
-
-        /** Sleep: primary = hours asleep, secondary = score, labels = Garmin qualifier, goal = sleep need (hours). */
-        fun fromSleep(nights: List<DailySleep>): HistoryData {
-            val primary = mutableMapOf<LocalDate, Double>()
-            val secondary = mutableMapOf<LocalDate, Double>()
-            val labels = mutableMapOf<LocalDate, String>()
-            val goal = mutableMapOf<LocalDate, Double>()
-            nights.filter { it.hasData }.forEach { n ->
-                val day = date(n.calendarDate) ?: return@forEach
-                primary[day] = (n.sleepTimeSeconds ?: 0) / 3600.0
-                n.score?.let { secondary[day] = it.toDouble() }
-                n.scoreQualifier?.let { labels[day] = it }
-                n.sleepNeed?.actual?.takeIf { it > 0 }?.let { goal[day] = it / 60.0 }
-            }
-            return HistoryData(
-                primary = primary,
-                secondary = secondary,
-                labels = labels,
-                goal = goal,
-            )
-        }
-
-        /**
-         * VO2max: primary = running (`generic`) precise value, secondary = cycling precise value,
-         * display / secondaryDisplay = Garmin's running / cycling integer, labels = the sport.
-         */
-        fun fromMaxMet(days: List<MaxMetDay>): HistoryData {
-            val running = FitnessMath.vo2Estimates(days, Vo2Sport.Running)
-            val cycling = FitnessMath.vo2Estimates(days, Vo2Sport.Cycling)
-            val sports = days.mapNotNull { d ->
-                val g = d.generic ?: return@mapNotNull null
-                val day = date(g.calendarDate) ?: return@mapNotNull null
-                g.sport?.let { day to it }
-            }.toMap()
-            return HistoryData(
-                primary = running.associate { it.date to it.precise },
-                secondary = cycling.associate { it.date to it.precise },
-                labels = sports,
-                display = running.associate { it.date to it.rounded.toDouble() },
-                secondaryDisplay = cycling.associate { it.date to it.rounded.toDouble() },
-            )
-        }
-
-        /**
-         * Weight in kg, the last weigh-in of each day, with that weigh-in's body fat (%) and
-         * muscle mass (kg) when the scale measured them (ux-metric-detail.md "Weight").
-         */
-        fun fromWeighIns(entries: List<WeightEntry>): HistoryData {
-            val primary = mutableMapOf<LocalDate, Double>()
-            entries.sortedBy { it.date ?: it.timestampGMT ?: 0L }.forEach { e ->
-                val kg = e.weightKg?.takeIf { it > 0 } ?: return@forEach
-                val day = date(e.calendarDate)
-                    ?: (e.date ?: e.timestampGMT)?.let {
-                        Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate()
-                    }
-                    ?: return@forEach
-                primary[day] = kg
-            }
-            val readings = BodyCompositionMath.readings(entries)
-            return HistoryData(
-                primary = primary,
-                bodyFat = readings.mapNotNull { r -> r.fatPercent?.let { r.date to it } }.toMap(),
-                muscle = readings.mapNotNull { r -> r.muscleKg?.let { r.date to it } }.toMap(),
-            )
-        }
     }
 }

@@ -188,9 +188,9 @@ class MetricDetailModelTest {
                 movement = MovementV2(steps = GoalValueV2(value = 8000.0, goal = 9000.0)),
             ),
         )
-        val hr = MetricDetailViewModel.fromDailySummaries(DetailMetric.HeartRate, days)
+        val hr = HistoryMappers.fromDailySummaries(DetailMetric.HeartRate, days)
         assertEquals(mapOf(LocalDate.parse("2026-12-01") to 52.0), hr.primary)
-        val steps = MetricDetailViewModel.fromDailySummaries(DetailMetric.Steps, days)
+        val steps = HistoryMappers.fromDailySummaries(DetailMetric.Steps, days)
         assertEquals(mapOf(LocalDate.parse("2026-12-02") to 8000.0), steps.primary) // 0 steps = not worn
         assertEquals(9000.0, steps.goal[LocalDate.parse("2026-12-02")]!!, eps)
     }

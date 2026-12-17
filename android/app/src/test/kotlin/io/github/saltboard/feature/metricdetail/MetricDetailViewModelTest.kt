@@ -574,7 +574,7 @@ class MetricDetailViewModelTest {
 
     @Test
     fun hrvHistoryKeepsGarminsBandAndStatus() {
-        val data = MetricDetailViewModel.fromHrv(
+        val data = HistoryMappers.fromHrv(
             listOf(
                 HrvSummary(
                     calendarDate = "2026-12-01",
@@ -605,7 +605,7 @@ class MetricDetailViewModelTest {
                 "sleepScores":{"overall":{"value":82,"qualifierKey":"GOOD"}}}""",
             """{"calendarDate":"2026-12-02","sleepTimeSeconds":0}""",
         ).map { decode(DailySleep.serializer(), it) }
-        val data = MetricDetailViewModel.fromSleep(nights)
+        val data = HistoryMappers.fromSleep(nights)
         val day = LocalDate.parse("2026-12-01")
         assertEquals(mapOf(day to 7.5), data.primary)
         assertEquals(mapOf(day to 82.0), data.secondary)
@@ -696,7 +696,7 @@ class MetricDetailViewModelTest {
 
     @Test
     fun weightHistoryKeepsTheLastWeighInOfEachLocalDay() {
-        val data = MetricDetailViewModel.fromWeighIns(
+        val data = HistoryMappers.fromWeighIns(
             listOf(
                 WeightEntry(
                     calendarDate = "2026-12-01",
@@ -733,7 +733,7 @@ class MetricDetailViewModelTest {
                     "cycling":{"calendarDate":"2026-12-01","vo2MaxPreciseValue":48.6}}""",
             ),
         )
-        val data = MetricDetailViewModel.fromMaxMet(days)
+        val data = HistoryMappers.fromMaxMet(days)
         val day = LocalDate.parse("2026-12-01")
         assertEquals(mapOf(day to 52.4), data.primary)
         assertEquals(mapOf(day to 48.6), data.secondary)
