@@ -4,6 +4,7 @@
 package io.github.saltboard
 
 import android.app.Application
+import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.data.sync.FreshDataWorker
 import io.github.saltboard.di.AppContainer
@@ -17,6 +18,8 @@ class SaltboardApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Maps reach only OpenFreeMap, with the app's User-Agent (HttpClients.map).
+        MapLibreSetup.httpClient = { container.mapHttpClient }
         // Bounded cache: leftovers, size budgets, abandoned temp files and old share images. A few
         // seconds after launch, so it never competes with the first screen's requests.
         container.appScope.launch {

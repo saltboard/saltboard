@@ -21,16 +21,17 @@ class FitRunsTest {
             "missing fixture"
         }.readBytes()
 
-    private fun runs(): ActivityRuns = FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download())))
+    private fun runs(): ActivityRuns =
+        FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download().inputStream())))
 
     @Test
     fun unzipsTheFitEntry() {
-        val fit = FitRuns.fitBytes(download())
+        val fit = FitRuns.fitBytes(download().inputStream())
         assertNotNull(fit)
         assertEquals(".FIT", String(fit!!, 8, 4, Charsets.US_ASCII))
         // A bare FIT file passes through unchanged; anything else is rejected.
-        assertArrayEquals(fit, FitRuns.fitBytes(fit))
-        assertNull(FitRuns.fitBytes("not a fit".toByteArray()))
+        assertArrayEquals(fit, FitRuns.fitBytes(fit.inputStream()))
+        assertNull(FitRuns.fitBytes("not a fit".byteInputStream()))
     }
 
     @Test

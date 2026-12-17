@@ -5,6 +5,7 @@ package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,7 +23,10 @@ sealed interface FitFileResult {
     /** Garmin answered without a file (204 / empty body). */
     data object NoFile : FitFileResult
 
-    /** The download is not a FIT file (or a zip without one) that the parser can read. */
+    /**
+     * The download is not a FIT file (or a zip without one) that the parser can read, or it is
+     * larger than the limits of [FitLimits].
+     */
     data object Unreadable : FitFileResult
 }
 
@@ -66,12 +70,14 @@ class ActivityRunsStore(
         }
         val download = File(dir, "$activityId.download.tmp")
         try {
-            if (!repository.downloadActivityFile(activityId, download)) {
-                return@withLock FitFileResult.NoFile
+            when (repository.downloadActivityFile(activityId, download)) {
+                ActivityFileDownload.Saved -> Unit
+                ActivityFileDownload.NoFile -> return@withLock FitFileResult.NoFile
+                ActivityFileDownload.TooLarge -> return@withLock FitFileResult.Unreadable
             }
             withContext(compute) {
-                val bytes = download.readBytes()
-                val fit = FitRuns.fitBytes(bytes) ?: return@withContext FitFileResult.Unreadable
+                val fit = download.inputStream().use { FitRuns.fitBytes(it) }
+                    ?: return@withContext FitFileResult.Unreadable
                 val runs = runCatching { FitRuns.fromFit(fit) }.getOrNull()
                     ?: return@withContext FitFileResult.Unreadable
                 fence.write(session) { withContext(io) { write(cached, runs) } }

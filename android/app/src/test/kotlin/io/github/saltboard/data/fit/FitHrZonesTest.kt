@@ -18,7 +18,7 @@ class FitHrZonesTest {
         val download = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {
             "missing fixture $name"
         }.readBytes()
-        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download)))
+        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download.inputStream())))
     }
 
     /** One record per second from [from] to [to] (inclusive) at [bpm]. */
@@ -43,7 +43,7 @@ class FitHrZonesTest {
             javaClass.classLoader?.getResource("fixtures/fit_run_charts_synthetic.zip"),
         )
             .readBytes()
-        val bytes = requireNotNull(FitRuns.fitBytes(download))
+        val bytes = requireNotNull(FitRuns.fitBytes(download.inputStream()))
         val wanted = setOf(FitHrZones.MESG_TIME_IN_ZONE)
         val full = FitParser(wanted, FitHrZones.ARRAYS).parse(bytes).single()
         assertEquals(listOf(100L, 120L, 140L, 160L, 175L, 190L), full.array(6))

@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.maplibre.android.MapLibre
 import org.maplibre.android.offline.OfflineManager
 
 /** Longest wait for MapLibre to clear its cache on sign-out; sign-out goes on either way. */
@@ -27,7 +26,7 @@ suspend fun clearMapTileCache(context: Context) {
             suspendCancellableCoroutine { cont ->
                 val done = { if (cont.isActive) cont.resume(Unit) }
                 try {
-                    MapLibre.getInstance(appContext)
+                    MapLibreSetup.ensure(appContext)
                     OfflineManager.getInstance(appContext).clearAmbientCache(
                         object : OfflineManager.FileSourceCallback {
                             override fun onSuccess() = done()

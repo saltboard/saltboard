@@ -24,7 +24,7 @@ class LapsModelTest {
         val download = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {
             "missing $name"
         }.readBytes()
-        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download)))
+        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download.inputStream())))
     }
 
     private fun lap(n: Int, meters: Double?, seconds: Double, power: Int? = null) =

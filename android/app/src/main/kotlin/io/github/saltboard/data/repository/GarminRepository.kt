@@ -96,8 +96,12 @@ interface GarminRepository {
     suspend fun activity(id: Long, refresh: Boolean = false): Activity?
     suspend fun activityDetails(id: Long, refresh: Boolean = false): ActivityDetails?
 
-    /** Downloads the original FIT file (zip) to [target]. Returns false if Garmin has no file. */
-    suspend fun downloadActivityFile(id: Long, target: File): Boolean
+    /**
+     * Downloads the original FIT file (zip) to [target], at most
+     * [io.github.saltboard.data.fit.FitLimits.MAX_DOWNLOAD_BYTES]; a larger file is stopped there
+     * and deleted ([ActivityFileDownload.TooLarge]).
+     */
+    suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload
 
     // ---------------------------------------------------------------- profile
     suspend fun heartRateZones(refresh: Boolean = false): List<HeartRateZones>
@@ -139,4 +143,19 @@ interface GarminRepository {
      * (today after 5 min, yesterday after 30 min until noon, never for settled days). Null = final data.
      */
     fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean
+}
+
+/** What [GarminRepository.downloadActivityFile] did. */
+enum class ActivityFileDownload {
+    /** The whole file is in the target. */
+    Saved,
+
+    /** Garmin has no file (204 / empty body); nothing written. */
+    NoFile,
+
+    /**
+     * Larger than [io.github.saltboard.data.fit.FitLimits.MAX_DOWNLOAD_BYTES]: the download
+     * stopped at the cap and nothing is kept.
+     */
+    TooLarge,
 }

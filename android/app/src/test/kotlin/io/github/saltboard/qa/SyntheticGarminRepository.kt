@@ -25,6 +25,7 @@ import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
@@ -186,14 +187,14 @@ class SyntheticGarminRepository(
         answer("/activity/{id}/details", refresh) { null }
 
     /** The activity's synthetic FIT file from the test fixtures (`fixtures/fit/`). */
-    override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+    override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
         val activity = answer("/download/{id}", refresh = false) { account.activity(id) }
-            ?: return false
+            ?: return ActivityFileDownload.NoFile
         val fixture = javaClass.classLoader?.getResource("fixtures/${activity.type.fitFixture}")
-            ?: return false
+            ?: return ActivityFileDownload.NoFile
         target.parentFile?.mkdirs()
         target.writeBytes(fixture.readBytes())
-        return true
+        return ActivityFileDownload.Saved
     }
 
     override suspend fun heartRateZones(refresh: Boolean): List<HeartRateZones> =

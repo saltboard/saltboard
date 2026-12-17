@@ -13,6 +13,7 @@ import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.InMemoryCredentialStore
@@ -142,12 +143,15 @@ class LateWritesAfterSignOutTest {
             javaClass.classLoader?.getResource("fixtures/fit_wakesurf_synthetic.zip"),
         ) { "missing fixture" }.readBytes()
         val repo = object : GarminRepository by FakeGarminRepository() {
-            override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+            override suspend fun downloadActivityFile(
+                id: Long,
+                target: File,
+            ): ActivityFileDownload {
                 called.complete(Unit)
                 respond.await()
                 target.parentFile?.mkdirs()
                 target.writeBytes(fit)
-                return true
+                return ActivityFileDownload.Saved
             }
         }
         val dispatcher = StandardTestDispatcher(testScheduler)

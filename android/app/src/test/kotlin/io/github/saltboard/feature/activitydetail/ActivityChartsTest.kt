@@ -26,7 +26,7 @@ class ActivityChartsTest {
             javaClass.classLoader?.getResource("fixtures/fit_run_charts_synthetic.zip"),
         )
             .readBytes()
-        FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download)))
+        FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download.inputStream())))
     }
 
     private val laps: List<LapWindow>

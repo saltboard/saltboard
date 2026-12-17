@@ -5,6 +5,7 @@ package io.github.saltboard.qa
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.ActivityFileDownload
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDateTime
@@ -122,10 +123,10 @@ class SyntheticGarminRepositoryTest {
         val repo = repository(QaState.Loaded, QaDataSet.RunWithLaps)
         val id = repo.activities(0, 1).single().activityId
         val target = File(Files.createTempDirectory("qa-fit").toFile(), "run.zip")
-        assertTrue(repo.downloadActivityFile(id, target))
+        assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(id, target))
         val fixture = javaClass.classLoader!!.getResource("fixtures/fit_run_laps_synthetic.zip")!!
         assertTrue(target.readBytes().contentEquals(fixture.readBytes()))
-        assertFalse(repo.downloadActivityFile(1L, target))
+        assertEquals(ActivityFileDownload.NoFile, repo.downloadActivityFile(1L, target))
         assertNull(repo.activityDetails(id))
     }
 }

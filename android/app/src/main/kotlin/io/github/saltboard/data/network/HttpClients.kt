@@ -4,15 +4,26 @@
 package io.github.saltboard.data.network
 
 import android.util.Log
+import io.github.saltboard.BuildConfig
 import io.github.saltboard.data.auth.TokenManager
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import retrofit2.Retrofit
 
 object HttpClients {
+    /** The app's User-Agent: name and version only, no device or user detail (PRIVACY.md). */
+    const val USER_AGENT = "Saltboard-Android/" + BuildConfig.VERSION_NAME
+
+    /** The one map host (`privacy/hosts.txt`): style, sprites, glyphs and tiles of OpenFreeMap. */
+    const val MAP_HOST = "tiles.openfreemap.org"
+
+    /** Parallel map requests: the limit MapLibre's own HTTP client sets for its tile host. */
+    const val MAP_REQUESTS_PER_HOST = 20
+
     /**
      * Plain Garmin client: timeouts, an `Accept` header for any type (application/json gives
      * HTTP 406), User-Agent, safe logging. It talks only to [host] (normally
@@ -53,6 +64,28 @@ object HttpClients {
         host: String = GarminEndpoints.HOST,
     ): OkHttpClient = base.newBuilder()
         .addInterceptor(BearerTokenInterceptor(host, tokens::currentToken))
+        .build()
+
+    /**
+     * The map client: MapLibre sends every request through it (`core/ui/map/MapLibreSetup`).
+     * The OpenFreeMap styles load their sprites, glyphs, relief and vector tiles from [MAP_HOST]
+     * only, so [HostGuardInterceptor] refuses any other host a style could name before a
+     * connection is opened, and redirects are not followed. [userAgent] replaces MapLibre's own
+     * User-Agent, which names the app's package, version code, Android version and CPU type.
+     * No cookies, no cache of its own: MapLibre keeps its tile cache, which sign-out clears.
+     * Up to [MAP_REQUESTS_PER_HOST] requests run at once, as with MapLibre's own client: every
+     * tile comes from the one host, and OkHttp's default of 5 would make a map load in more rounds.
+     */
+    fun map(userAgent: String, host: String = MAP_HOST): OkHttpClient = OkHttpClient.Builder()
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = MAP_REQUESTS_PER_HOST })
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .addInterceptor(HostGuardInterceptor(host))
+        .addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent).build())
+        }
         .build()
 
     fun retrofit(client: OkHttpClient): GarminApi = Retrofit.Builder()

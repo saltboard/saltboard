@@ -4,7 +4,10 @@
 package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.json.GarminJson
-import java.io.ByteArrayInputStream
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -255,30 +258,102 @@ object FitRuns {
     }
 
     /**
-     * The FIT bytes of a download: Garmin serves a zip with one `.fit` entry; a bare FIT file is accepted too.
-     * Null when no FIT content is found.
+     * The FIT bytes of a [download]: Garmin serves a zip with one `.fit` entry; a bare FIT file is
+     * accepted too. Null when no FIT content is found or the download breaks a limit of
+     * [FitLimits]: FIT content over [FitLimits.MAX_FIT_BYTES] (decompressed, so a ZIP bomb stops
+     * there), more than [FitLimits.MAX_ZIP_ENTRIES] entries, more than [FitLimits.MAX_FIT_BYTES]
+     * decompressed in the entries before the `.fit` one, an entry name that leaves its folder
+     * (`../`, an absolute path), or a damaged zip. Nothing is ever written to disk from the zip.
      */
-    fun fitBytes(download: ByteArray): ByteArray? {
-        if (download.size >= 12 &&
-            String(download, 8, 4, Charsets.US_ASCII) == ".FIT"
-        ) {
-            return download
+    fun fitBytes(download: InputStream): ByteArray? = try {
+        val input = BufferedInputStream(download)
+        input.mark(FIT_HEADER_BYTES)
+        val header = input.readNBytesCompat(FIT_HEADER_BYTES)
+        input.reset()
+        when {
+            header.size == FIT_HEADER_BYTES &&
+                String(header, 8, 4, Charsets.US_ASCII) == ".FIT" ->
+                readAtMost(input, FitLimits.MAX_FIT_BYTES)
+
+            header.size >= 2 && header[0] == 'P'.code.toByte() &&
+                header[1] == 'K'.code.toByte() -> fitEntry(ZipInputStream(input))
+
+            else -> null
         }
-        if (download.size < 4 || download[0] != 'P'.code.toByte() ||
-            download[1] != 'K'.code.toByte()
-        ) {
-            return null
-        }
-        ZipInputStream(ByteArrayInputStream(download)).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                if (!entry.isDirectory &&
-                    entry.name.lowercase().endsWith(".fit")
-                ) {
-                    return zip.readBytes()
+    } catch (ignored: IOException) {
+        // Damaged zip, or a name Android's zip path check refuses: not a file the app can read.
+        null
+    }
+
+    /**
+     * The first `.fit` entry of [zip] within the limits of [fitBytes]. [zip] is left open: it
+     * wraps the caller's stream, which the caller closes.
+     */
+    private fun fitEntry(zip: ZipInputStream): ByteArray? {
+        var entries = 0
+        var skipped = 0L
+        while (true) {
+            val entry = zip.nextEntry ?: return null
+            if (++entries > FitLimits.MAX_ZIP_ENTRIES || !isSafeEntryName(entry.name)) return null
+            if (!entry.isDirectory && entry.name.lowercase().endsWith(".fit")) {
+                return if (entry.size > FitLimits.MAX_FIT_BYTES) {
+                    null
+                } else {
+                    readAtMost(zip, FitLimits.MAX_FIT_BYTES)
                 }
             }
+            // Read through the other entries counted, so they cannot inflate without limit.
+            skipped += drain(zip, FitLimits.MAX_FIT_BYTES - skipped + 1)
+            if (skipped > FitLimits.MAX_FIT_BYTES) return null
         }
-        return null
     }
+
+    /**
+     * False for a zip entry name that would leave the folder it is unpacked into: a `..` part, a
+     * leading `/` or `\`, a drive letter, or a NUL character.
+     */
+    internal fun isSafeEntryName(name: String): Boolean {
+        if (name.isEmpty() || name.startsWith('/') || name.startsWith('\\')) return false
+        if ('\u0000' in name || (name.length >= 2 && name[1] == ':')) return false
+        return name.split('/', '\\').none { it == ".." }
+    }
+
+    /** All of [input] if it is at most [limit] bytes long, else null (the rest is not read). */
+    private fun readAtMost(input: InputStream, limit: Long): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return out.toByteArray()
+            if (out.size() + read.toLong() > limit) return null
+            out.write(buffer, 0, read)
+        }
+    }
+
+    /** Reads and drops at most [limit] bytes of [input]; the number of bytes read. */
+    private fun drain(input: InputStream, limit: Long): Long {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (total < limit) {
+            val read = input.read(buffer, 0, minOf(buffer.size.toLong(), limit - total).toInt())
+            if (read < 0) break
+            total += read
+        }
+        return total
+    }
+
+    /** Up to [n] bytes, fewer only at the end of the stream (readNBytes needs API 33). */
+    private fun InputStream.readNBytesCompat(n: Int): ByteArray {
+        val bytes = ByteArray(n)
+        var filled = 0
+        while (filled < n) {
+            val read = read(bytes, filled, n - filled)
+            if (read < 0) break
+            filled += read
+        }
+        return bytes.copyOf(filled)
+    }
+
+    /** A FIT file header: its bytes 8 to 11 are `.FIT`. */
+    private const val FIT_HEADER_BYTES = 12
 }

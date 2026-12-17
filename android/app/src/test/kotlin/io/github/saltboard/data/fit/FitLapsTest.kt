@@ -18,7 +18,7 @@ class FitLapsTest {
         val download = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {
             "missing fixture $name"
         }.readBytes()
-        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download)))
+        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download.inputStream())))
     }
 
     @Test
@@ -121,7 +121,7 @@ class FitLapsTest {
         ).readBytes()
         val steps = FitParser(
             setOf(FitLaps.MESG_WORKOUT_STEP),
-        ).parse(requireNotNull(FitRuns.fitBytes(download)))
+        ).parse(requireNotNull(FitRuns.fitBytes(download.inputStream())))
         assertEquals(listOf("Warm up", "Run", "Recover", "Cool down"), steps.map { it.string(0) })
         assertNull(steps.first().string(1))
     }

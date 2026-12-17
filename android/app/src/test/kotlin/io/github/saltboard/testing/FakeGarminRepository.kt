@@ -27,6 +27,7 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
@@ -157,7 +158,7 @@ class FakeGarminRepository : GarminRepository {
     override suspend fun activityDetails(id: Long, refresh: Boolean): ActivityDetails? =
         call("details/$id", null)
 
-    override suspend fun downloadActivityFile(id: Long, target: File): Boolean = false
+    override suspend fun downloadActivityFile(id: Long, target: File) = ActivityFileDownload.NoFile
 
     override suspend fun heartRateZones(refresh: Boolean): List<HeartRateZones> =
         call("hrzones", emptyList())
