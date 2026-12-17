@@ -20,8 +20,8 @@
     <plurals name="cmp_pool_lengths">
         <item quantity="other">≈ %1$s panjang kolam</item>
     </plurals>
-    <string name="cmp_palm_info">Sebagai gambaran: pohon kelapa yang tinggi sekitar 25 m (82 ft).</string>
-    <string name="cmp_pool_info">Sebagai gambaran: satu panjang kolam olimpiade adalah 50 m.</string>
+    <string name="cmp_palm_info">Sebagai gambaran: pohon kelapa yang tinggi sekitar %1$s.</string>
+    <string name="cmp_pool_info">Sebagai gambaran: satu panjang kolam olimpiade adalah %1$s.</string>
     <string name="act_stat_info_action">Tampilkan detail</string>
 
     <string name="act_laps_title">Lap</string>

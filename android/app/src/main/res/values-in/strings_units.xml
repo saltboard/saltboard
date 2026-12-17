@@ -111,4 +111,6 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d menit</item>
     </plurals>
+    <string name="unit_spoken_no_time">tidak ada waktu</string>
+    <string name="unit_spoken_under_a_minute">kurang dari satu menit</string>
 </resources>

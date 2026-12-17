@@ -51,9 +51,9 @@
     <string name="fitness_highest">Maximum</string>
     <string name="fitness_updates">Mises à jour</string>
     <plurals name="fitness_vo2_chart_desc">
-        <item quantity="one">VO2 max. sur %1$s : %2$d estimation, de %3$s à %4$s, dernière %5$s le %6$s.</item>
-        <item quantity="many">VO2 max. sur %1$s : %2$d d’estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
-        <item quantity="other">VO2 max. sur %1$s : %2$d estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+        <item quantity="one">VO2 max. sur %1$s : %2$d estimation, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+        <item quantity="many">VO2 max. sur %1$s : %2$d d’estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+        <item quantity="other">VO2 max. sur %1$s : %2$d estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
     </plurals>
     <string name="fitness_about_vo2">Estimation par Garmin de la quantité maximale d’oxygène que votre corps peut utiliser à plein effort, par kilogramme de poids et par minute. Votre montre l’estime à partir de la fréquence cardiaque et de l’allure pendant les courses et marches en extérieur (ou les sorties vélo avec capteur de puissance). Les séances de wakesurf et de natation ne la mettent pas à jour. Plus elle est haute, meilleure est généralement la forme ; comparez-la à votre propre tendance.</string>
 
@@ -67,9 +67,9 @@
     <string name="fitness_ref_actual">Âge réel %1$d</string>
     <string name="fitness_ref_achievable">Atteignable %1$d</string>
     <plurals name="fitness_age_chart_desc">
-        <item quantity="one">Âge physique sur %1$s : %2$d valeur hebdomadaire, de %3$s à %4$s ans.</item>
-        <item quantity="many">Âge physique sur %1$s : %2$d de valeurs hebdomadaires, de %3$s à %4$s ans.</item>
-        <item quantity="other">Âge physique sur %1$s : %2$d valeurs hebdomadaires, de %3$s à %4$s ans.</item>
+        <item quantity="one">Âge physique sur %1$s : %2$d valeur hebdomadaire, de %3$s à %4$s ans.</item>
+        <item quantity="many">Âge physique sur %1$s : %2$d de valeurs hebdomadaires, de %3$s à %4$s ans.</item>
+        <item quantity="other">Âge physique sur %1$s : %2$d valeurs hebdomadaires, de %3$s à %4$s ans.</item>
     </plurals>
     <string name="fitness_factors_title">Ce que Garmin prend en compte</string>
     <string name="fitness_factor_vigorous_minutes">Minutes intenses / semaine</string>

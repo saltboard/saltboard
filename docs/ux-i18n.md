@@ -211,6 +211,10 @@ or a placeholder in a string resource (Android's resource formatting also writes
   `_fraction` string, because many languages have a fraction form that no whole number reaches (Polish
   `6,4 kilometra`); `Format.pluralQuantity` decides (null = has decimals).
 - Never build a plural in code (`if (n == 1)`), never pass a fixed quantity.
+- Zero: in Portuguese and French CLDR "one" covers 0, so a plural reads 0 in the singular ("0 minuto"). Code
+  handles 0 where it is spoken: a time that rounds to 0 minutes reads "under a minute" or "no time"
+  (`spokenNoMinutes`), and spoken units read 0 with their `_fraction` text where `unit_spoken_zero_plural` is
+  true (Portuguese "0 metros"; French keeps "0 mètre").
 - Gendered agreement (Polish `następne okrążenie` / `następny przejazd`): strings that combine a noun from
   another string with an adjective use a colon form (`Dalej: %1$s`), and second-person text avoids gendered
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
@@ -241,8 +245,12 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`StringResourcesTest`** (CI, JVM): translated keys exist in English and are translatable; placeholders match
   English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
   no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
-  says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`. It does **not** require
+  says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`, and a narrow no-break
+  space (U+202F, written as the character) before `; : ? !` and inside « » (`Pourquoi ?`, `« Plage »`), so the
+  mark never wraps alone onto the next line; times (`12:30`) and URLs keep their colon. It does **not** require
   complete translations (fallback to English is intended).
+- **`ZeroSpokenCountsRenderTest`** (Robolectric): spoken counts of zero in English, Portuguese and French (§4):
+  "under a minute" and "no time" for heart-rate zones, "0 metros" in Portuguese, "0 mètre" in French.
 - **`CountPluralsTest`**, **`IntensityInsightPluralsRenderTest`** and **`DaysAtGoalPluralsRenderTest`**
   (Robolectric): counted days, years, points and minutes read in the form of their number in English and
   Polish ("1 intensity minute", "0 of 1 day at goal", "22 lata"), including plurals that agree with a later

@@ -19,8 +19,8 @@
         <item quantity="one">≈ %1$s Beckenlänge</item>
         <item quantity="other">≈ %1$s Beckenlängen</item>
     </plurals>
-    <string name="cmp_palm_info">Zum Vergleich: Eine hohe Kokospalme ist etwa 25 m hoch.</string>
-    <string name="cmp_pool_info">Zum Vergleich: Eine olympische Beckenlänge ist 50 m.</string>
+    <string name="cmp_palm_info">Zum Vergleich: Eine hohe Kokospalme ist etwa %1$s hoch.</string>
+    <string name="cmp_pool_info">Zum Vergleich: Eine olympische Beckenlänge ist %1$s.</string>
     <string name="act_stat_info_action">Details zeigen</string>
 
     <string name="act_laps_title">Runden</string>

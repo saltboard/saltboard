@@ -26,8 +26,8 @@
         <item quantity="many">≈ %1$s długości basenu</item>
         <item quantity="other">≈ %1$s długości basenu</item>
     </plurals>
-    <string name="cmp_palm_info">Dla skali: wysoka palma kokosowa ma około 25 m (82 ft).</string>
-    <string name="cmp_pool_info">Dla skali: jedna długość basenu olimpijskiego to 50 m.</string>
+    <string name="cmp_palm_info">Dla skali: wysoka palma kokosowa ma około %1$s.</string>
+    <string name="cmp_pool_info">Dla skali: jedna długość basenu olimpijskiego to %1$s.</string>
     <string name="act_stat_info_action">Pokaż szczegóły</string>
     <!-- Laps card -->
     <string name="act_laps_title">Okrążenia</string>

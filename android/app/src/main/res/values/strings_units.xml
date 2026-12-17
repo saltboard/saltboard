@@ -136,4 +136,9 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <string name="unit_spoken_no_time">no time</string>
+    <string name="unit_spoken_under_a_minute">under a minute</string>
+    <!-- True where CLDR "one" covers 0 but the language says 0 in the plural: spoken units then read
+         0 with their _fraction text ("0 metros", not "0 metro"; docs/ux-i18n.md 4). -->
+    <bool name="unit_spoken_zero_plural">false</bool>
 </resources>

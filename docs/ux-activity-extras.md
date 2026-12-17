@@ -74,8 +74,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 | Value | Comparison | Where | Why |
 |---|---|---|---|
 | Sweat loss (ml) | **none** | — | A coconut count (1 = 330 ml) added nothing; the coconut stays as the metric icon |
-| Elevation gain (m) | **Palm trees tall**, 1 = 25 m (a tall coconut palm) | info sheet of the "Elev. gain" stat tile: a 24 dp mono palm + "≈ 1½ palms" + "For scale: a tall coconut palm is about 25 m (82 ft)." | Height ↔ height is honest. Only for walk, hike, trail run, run and ride, only when gain is at least 12.5 m, and never when the elevation is unreliable (§2.1) |
-| Open-water swim distance (m) | **Olympic pool lengths**, 1 = 50 m | info sheet of the distance tile of open-water swims | A swimmer's own unit. Pool swims already show lengths, so they get no comparison |
+| Elevation gain (m) | **Palm trees tall**, 1 = 25 m (a tall coconut palm) | info sheet of the "Elev. gain" stat tile: a 24 dp mono palm + "≈ 1½ palms" + "For scale: a tall coconut palm is about 25 m." (82 ft in imperial; the size is formatted like the elevation gain) | Height ↔ height is honest. Only for walk, hike, trail run, run and ride, only when gain is at least 12.5 m, and never when the elevation is unreliable (§2.1) |
+| Open-water swim distance (m) | **Olympic pool lengths**, 1 = 50 m | info sheet of the distance tile of open-water swims: "For scale: one Olympic pool length is 50 m." (always meters, like the swim distance) | A swimmer's own unit. Pool swims already show lengths, so they get no comparison |
 | Calories | **none** | — | Food comparisons ("= 2 donuts") push diet culture and can hurt people with eating disorders. Calories already have the active/resting bar (`ux-activity-extras.md` §6) |
 | Duration, speed, distance on land, steps, HR | **none** | — | No honest, familiar unit at these scales ("1.3 marathons", "faster than a turtle" add noise, not meaning) |
 

@@ -196,4 +196,6 @@
         <item quantity="many">&#x200F;%d دقيقة</item>
         <item quantity="other">&#x200F;%d دقيقة</item>
     </plurals>
+    <string name="unit_spoken_no_time">لا وقت</string>
+    <string name="unit_spoken_under_a_minute">أقل من دقيقة</string>
 </resources>

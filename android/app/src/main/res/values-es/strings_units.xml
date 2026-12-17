@@ -139,4 +139,6 @@
         <item quantity="many">%d de minutos</item>
         <item quantity="other">%d minutos</item>
     </plurals>
+    <string name="unit_spoken_no_time">ningún minuto</string>
+    <string name="unit_spoken_under_a_minute">menos de un minuto</string>
 </resources>

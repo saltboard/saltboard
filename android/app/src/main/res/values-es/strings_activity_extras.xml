@@ -21,8 +21,8 @@
         <item quantity="many">≈ %1$s de largos de piscina</item>
         <item quantity="other">≈ %1$s largos de piscina</item>
     </plurals>
-    <string name="cmp_palm_info">Como referencia: una palmera cocotera alta mide unos 25 m.</string>
-    <string name="cmp_pool_info">Como referencia: un largo de piscina olímpica mide 50 m.</string>
+    <string name="cmp_palm_info">Como referencia: una palmera cocotera alta mide unos %1$s.</string>
+    <string name="cmp_pool_info">Como referencia: un largo de piscina olímpica mide %1$s.</string>
     <string name="act_stat_info_action">Mostrar detalles</string>
 
     <string name="act_laps_title">Vueltas</string>

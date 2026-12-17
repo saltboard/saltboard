@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
@@ -25,11 +26,14 @@ val LocalUnitSystem = compositionLocalOf { UnitSystem.Metric }
  * Whole numbers pick their plural form from the number itself (Polish "2 kilometry", "5
  * kilometrów"); numbers with decimals use the `_fraction` text, because Android plurals only take
  * whole counts and many languages have a separate form for fractions (Polish "6,4 kilometra").
+ * Zero uses the `_fraction` text too in languages whose CLDR "one" covers 0 but that say 0 in the
+ * plural (`unit_spoken_zero_plural`: Portuguese "0 metros", not "0 metro"; docs/ux-i18n.md 4).
  */
 @Composable
 fun spokenMeasure(measure: Measure): String {
     val n = measure.number
-    val q = Format.pluralQuantity(n)
+    val zeroPlural = booleanResource(R.bool.unit_spoken_zero_plural)
+    val q = Format.pluralQuantity(n)?.takeUnless { it == 0 && zeroPlural }
     return when (measure.unit) {
         MeasureUnit.Kilometer -> spokenCount(
             q,
@@ -122,13 +126,15 @@ fun spokenValue(number: String, symbol: String): String =
 
 /**
  * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
- * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine).
+ * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine); a time that
+ * rounds to 0 minutes reads as [spokenNoMinutes].
  */
 @Composable
 fun spokenDuration(seconds: Double): String {
     val (hours, minutes) = Format.hoursMinutes(seconds)
     val h = hours.toInt()
     val m = minutes.toInt()
+    if (h == 0 && m == 0) return spokenNoMinutes(seconds)
     val hoursText = pluralStringResource(R.plurals.unit_spoken_hours, h, h)
     val minutesText = pluralStringResource(R.plurals.unit_spoken_minutes, m, m)
     return when {
@@ -137,6 +143,16 @@ fun spokenDuration(seconds: Double): String {
         else -> "$hoursText $minutesText"
     }
 }
+
+/**
+ * A time of [seconds] that rounds to 0 whole minutes, for screen readers: "no time" when it is 0,
+ * otherwise "under a minute". Never "0 minutes": in Portuguese and French CLDR "one" covers 0, so
+ * the plural would read "0 minuto" (#67, docs/ux-i18n.md 4).
+ */
+@Composable
+fun spokenNoMinutes(seconds: Double): String = stringResource(
+    if (seconds > 0.0) R.string.unit_spoken_under_a_minute else R.string.unit_spoken_no_time,
+)
 
 /** The unit as a plain word for chart and metric descriptions ("kilometers", "pounds"). */
 @Composable

@@ -139,4 +139,8 @@
         <item quantity="many">%d de minutes</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <string name="unit_spoken_no_time">aucune minute</string>
+    <string name="unit_spoken_under_a_minute">moins d’une minute</string>
+    <!-- French keeps 0 in the singular ("0 mètre"), as CLDR "one" does. -->
+    <bool name="unit_spoken_zero_plural">false</bool>
 </resources>

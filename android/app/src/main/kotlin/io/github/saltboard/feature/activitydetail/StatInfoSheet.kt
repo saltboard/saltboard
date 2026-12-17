@@ -21,11 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.Comparison
 import io.github.saltboard.core.ui.art.ComparisonIcons
 import io.github.saltboard.core.ui.art.ComparisonUnit
@@ -34,6 +37,7 @@ import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.MetricIcons
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
 import io.github.saltboard.core.ui.glass.saltboardSheetShape
+import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 
@@ -142,10 +146,17 @@ private fun StatValueText(item: StatItem, estimate: Boolean) {
     )
 }
 
-/** The comparison in the sheet: a 24 dp mono glyph, "≈ 1½ palms" and what one unit is. */
+/**
+ * The comparison in the sheet: a 24 dp mono glyph, "≈ 1½ palms" and what one unit is ("For
+ * scale: a tall coconut palm is about 82 ft.", [ComparisonUnit.size]); TalkBack hears the unit
+ * as a word.
+ */
 @Composable
 private fun ComparisonBlock(c: Comparison) {
     val pool = c.unit == ComparisonUnit.PoolLength
+    val size = c.unit.size(LocalUnitSystem.current)
+    val scale = if (pool) R.string.cmp_pool_info else R.string.cmp_palm_info
+    val spokenScale = stringResource(scale, spokenMeasure(size))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
@@ -159,8 +170,9 @@ private fun ComparisonBlock(c: Comparison) {
         Text(comparisonText(c), style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        stringResource(if (pool) R.string.cmp_pool_info else R.string.cmp_palm_info),
+        stringResource(scale, size.text),
         style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.semantics { contentDescription = spokenScale },
     )
 }
 
