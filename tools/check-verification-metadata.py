@@ -11,7 +11,8 @@ Fails when
  4. a component has no artifacts, or an artifact has no SHA-256 checksum (a SHA-1 or MD5 alone is too weak);
  5. android/gradle.properties, a workflow or an action turns verification off or lenient, or a workflow or
     an action writes the file (--write-verification-metadata, which skips verification; only
-    tools/write-verification-metadata.sh does that).
+    tools/write-verification-metadata.sh does that);
+ 6. a build script or build-logic source sets the verification mode itself (DependencyVerificationMode).
 Usage: tools/check-verification-metadata.py [<repository root>]
 """
 
@@ -33,6 +34,8 @@ WEAKENING = re.compile(
     r"|--write-verification-metadata",
     re.IGNORECASE,
 )
+# The build setting the mode in code (startParameter.dependencyVerificationMode); no build script needs it.
+BUILD_WEAKENING = re.compile(r"[Dd]ependencyVerificationMode")
 
 errors = []
 
@@ -91,6 +94,14 @@ def check_switches(root):
                 continue
             if WEAKENING.search(line):
                 error(f"{rel},line={number}", "dependency verification must stay strict here")
+    android = root / "android"
+    scripts = [*android.rglob("*.gradle.kts"), *android.glob("build-logic/src/**/*.kt")]
+    # Generated files under build/ and .gradle/ are skipped (build-logic is a source folder, not build/).
+    for path in sorted(p for p in scripts if not {"build", ".gradle"} & set(p.relative_to(android).parts[:-1])):
+        rel = path.relative_to(root).as_posix()
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if BUILD_WEAKENING.search(line):
+                error(f"{rel},line={number}", "the build must not set the dependency verification mode")
 
 
 def main():

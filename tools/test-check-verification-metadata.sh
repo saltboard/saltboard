@@ -126,6 +126,22 @@ case_dir comment-only
 printf '  # gradle --dependency-verification off is never used here\n' >> "$work/comment-only/.github/workflows/build.yml"
 expect ok comment-only
 
+case_dir mode-in-settings
+printf 'gradle.startParameter.dependencyVerificationMode = DependencyVerificationMode.LENIENT\n' \
+  > "$work/mode-in-settings/android/settings.gradle.kts"
+expect fail mode-in-settings
+
+case_dir mode-in-build-logic
+mkdir -p "$work/mode-in-build-logic/android/build-logic/src/main/kotlin"
+printf 'val mode = org.gradle.api.artifacts.verification.DependencyVerificationMode.OFF\n' \
+  > "$work/mode-in-build-logic/android/build-logic/src/main/kotlin/Plugin.kt"
+expect fail mode-in-build-logic
+
+case_dir mode-in-build-output
+mkdir -p "$work/mode-in-build-output/android/app/build/tmp"
+printf 'DependencyVerificationMode.OFF\n' > "$work/mode-in-build-output/android/app/build/tmp/x.gradle.kts"
+expect ok mode-in-build-output
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures test(s) failed"
   exit 1
