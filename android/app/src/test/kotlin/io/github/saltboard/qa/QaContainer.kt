@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.ui.AppLanguage
+import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
@@ -29,9 +30,10 @@ import kotlinx.coroutines.SupervisorJob
  * The app's [AppContainer] with everything that reaches outside the app replaced: Garmin by a
  * [SyntheticGarminRepository], the key by an in-memory one (signed in unless [signedIn] is
  * false), the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
- * phone's language list by [systemLocale] (Automatic app language), and the update checks by
- * ones that never reach the network. Everything else (caches, prefetch, FIT extras, session) is
- * the app's own.
+ * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
+ * that never reach the network, and the map by its stand-in ([MapEngine.StandIn]: MapLibre's
+ * native library does not run on the JVM, and no tiles are loaded). Everything else (caches,
+ * prefetch, FIT extras, session) is the app's own.
  */
 class QaContainer(
     context: Context,
@@ -51,6 +53,8 @@ class QaContainer(
     override val preferences: AppPreferences = AppPreferences(store) { systemLocale.country }
 
     override val credentials: CredentialStore = InMemoryCredentialStore(signedIn)
+
+    override val mapEngine: MapEngine get() = MapEngine.StandIn
 
     override val updates: UpdateChecker = UpdateChecker(
         store = FakeUpdateStore(),

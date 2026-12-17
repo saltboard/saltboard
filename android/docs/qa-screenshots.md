@@ -62,8 +62,8 @@ Every combination of language × font scale × window × theme is one screenshot
 ### Data sets
 
 All values are computed from the date, relative to the day of the run, so the screens always show recent data; the
-same day always gives the same numbers. Nothing comes from a real person: no names, no places, no GPS tracks, and
-activity ids are small made-up numbers.
+same day always gives the same numbers. Nothing comes from a real person: no names, no places, no real GPS tracks (the
+synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
 | Data set | What it shows |
 |---|---|
@@ -191,7 +191,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    transparency before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
-   their own with the chosen settings written under their real keys, the update checks by ones without network;
+   their own with the chosen settings written under their real keys, the update checks by ones without network, the
+   map by its stand-in (Known limits);
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
    start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`);
 5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
@@ -220,9 +221,10 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 
 ## Known limits
 
-- **Map.** MapLibre Native cannot run on the JVM, and the synthetic activities have no GPS track and no details, so
-  the activity detail shows no map (and no charts from the details); no tiles are fetched, so the images carry no map
-  data and need no map credit.
+- **Map.** MapLibre Native cannot run on the JVM, so `QaContainer` sets the map engine to its stand-in
+  (`architecture.md` §9 "Map"): where an activity's FIT file has a track, the activity detail's map header shows a
+  tonal surface of the map's size with the track drawn on it, without a basemap. No tiles are fetched, so the images
+  carry no map data and need no map credit. `ActivityDetailMapRenderTest` renders it in every CI run.
 - **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.

@@ -391,7 +391,10 @@ class SyntheticAccount(
 
     // ------------------------------------------------------------------ activities
 
-    /** One made-up activity. Never a track: no start position, no details with GPS. */
+    /**
+     * One made-up activity. No start position and no details with GPS: the map draws the made-up
+     * track of its synthetic FIT file ([ActivityKind.fitFixture]), where that file has one.
+     */
     data class SyntheticActivity(
         val id: Long,
         val type: ActivityKind,
