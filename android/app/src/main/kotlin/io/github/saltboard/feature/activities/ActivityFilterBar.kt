@@ -49,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +66,8 @@ import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
 import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
+import io.github.saltboard.core.ui.motion.edgeSpring
+import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
@@ -100,14 +101,16 @@ internal fun ActivityFilterBar(
     modifier: Modifier = Modifier,
 ) {
     val chipScroll = rememberScrollState()
-    // A drag against either end of the row: one "wall" double click (design.md §8).
+    // A drag against either end of the row: one "wall" double click (design.md §8) and the
+    // pager's stretch and spring-back (§2.4).
     val edgeHaptics = rememberScrollHaptics(chipScroll.interactionSource)
+    val edge = rememberEdgeSpring(chipScroll.interactionSource)
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .nestedScroll(edgeHaptics)
-                .horizontalScroll(chipScroll)
+                .edgeSpring(edge, edgeHaptics)
+                .horizontalScroll(chipScroll, overscrollEffect = null)
                 .padding(horizontal = SaltboardSpacing.gutter),
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,

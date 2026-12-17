@@ -5,13 +5,11 @@ package io.github.saltboard.core.ui.components
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
-import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -19,12 +17,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.PAGE_EPSILON
+import io.github.saltboard.core.ui.motion.edgeSpring
+import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.motion.softOvershoot
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -35,13 +34,14 @@ import kotlin.math.sign
 
 /**
  * The app's only horizontal pager (Today, Week, Month, Share; android/docs/design.md §2.4): a
- * foundation [HorizontalPager] that settles on the motion scheme's `defaultSpatialSpec` with a
- * small overshoot past the page and one bounce back ([pagerFlingBehavior]), keeps the platform's
- * stretch overscroll at the ends, and plays one `VirtualKey` click per user page change and one
- * `Reject` double click per gesture at an end ([rememberScrollHaptics]). Programmatic page changes
- * go through [springToPage], on the same spring and silent. The stretch never takes a touch from
- * the pages' lists ([PagerOverscroll]). `ArchitectureRulesTest` forbids a raw `HorizontalPager`
- * anywhere else.
+ * foundation [HorizontalPager] that settles on the motion scheme's `fastSpatialSpec` with a small
+ * overshoot past the page and one bounce back ([pagerFlingBehavior]), stretches at the ends and
+ * springs back at once on release ([edgeSpring], shared with the scrolling chip rows), and plays
+ * one `VirtualKey` click per user page change and one `Reject` double click per gesture at an end
+ * ([rememberScrollHaptics]). Programmatic page changes go through [springToPage], on the same
+ * spring and silent. The pager has no foundation overscroll effect, so nothing makes it take a
+ * touch before the touch slop decides its direction and the pages' lists always get their
+ * vertical swipes (#147). `ArchitectureRulesTest` forbids a raw `HorizontalPager` anywhere else.
  *
  * @param reverseLayout page 0 at the end (Today, Week, Month: the newest page on the right in LTR).
  */
@@ -55,8 +55,7 @@ fun SaltboardHorizontalPager(
     val motion = rememberPagerMotion()
     val fling = remember(state, motion) { pagerFlingBehavior(state, motion) }
     val haptics = rememberScrollHaptics(state.interactionSource)
-    val stretch = rememberOverscrollEffect()
-    val overscroll = remember(stretch, state) { stretch?.let { PagerOverscroll(it, state) } }
+    val edge = rememberEdgeSpring(state.interactionSource)
     LaunchedEffect(state, haptics) {
         snapshotFlow {
             state.currentPage + state.currentPageOffsetFraction to state.isScrollInProgress
@@ -64,39 +63,22 @@ fun SaltboardHorizontalPager(
     }
     HorizontalPager(
         state = state,
-        modifier = modifier.nestedScroll(haptics),
+        modifier = modifier.edgeSpring(edge, haptics),
         reverseLayout = reverseLayout,
         flingBehavior = fling,
-        overscrollEffect = overscroll,
+        overscrollEffect = null,
         pageContent = pageContent,
     )
-}
-
-/**
- * The platform's stretch at the ends of a Saltboard pager, which reports [isInProgress] only while
- * the pager scrolls (#147).
- *
- * While the overscroll of a scrollable is in progress, foundation starts its drag at the touch
- * down, before the touch slop decides the direction, so that a finger catches the stretch. For
- * the pager that drag takes every touch on the page, also an up-or-down one, and the page's list
- * does not scroll. A stretch that does not settle after a sideways wiggle at an end would keep
- * that up, on every page, until the screen is left. While the pager settles, foundation starts
- * the drag at once anyway, to catch the settle; at rest a touch waits for the touch slop, and a
- * sideways one still moves the stretch.
- */
-private class PagerOverscroll(
-    private val platform: OverscrollEffect,
-    private val state: PagerState,
-) : OverscrollEffect by platform {
-    override val isInProgress: Boolean
-        get() = platform.isInProgress && state.isScrollInProgress
 }
 
 /**
  * How Saltboard pagers move: the [spec] every page change uses (swipe, arrows, date picker), the
  * overshoot limit and the fling speed that moves to the next page.
  *
- * @property spec `MaterialTheme.motionScheme.defaultSpatialSpec()`: a page is a full-screen move.
+ * @property spec `MaterialTheme.motionScheme.fastSpatialSpec()`: the stiffest, least damped
+ *   spatial spring of the scheme, so a page lands quickly and visibly bounces once (the overshoot
+ *   stays within [overshootCapPx]); the default spatial spring settles slowly and barely
+ *   overshoots on a full-screen move.
  * @property overshootCapPx most the settle goes past a page, in px ([PagerSettle.OvershootCap]),
  *   further limited to [PagerSettle.OVERSHOOT_FRACTION] of the page width.
  * @property flingThresholdPx release speed (px/s) above which the pager moves to the next page.
@@ -113,7 +95,7 @@ class PagerMotion(
 /** The [PagerMotion] of the current theme, density and animation setting. */
 @Composable
 fun rememberPagerMotion(): PagerMotion {
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val density = LocalDensity.current
     val reduceMotion = rememberAnimatorDurationScale() == 0f
     return remember(spec, density, reduceMotion) {

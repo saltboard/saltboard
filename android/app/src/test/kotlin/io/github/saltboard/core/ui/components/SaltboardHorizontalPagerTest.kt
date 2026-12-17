@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.components
 
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -21,8 +23,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -37,14 +42,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
  * [SaltboardHorizontalPager] on Robolectric (mdpi: 1 px = 1 dp, a 400 dp page): foundation's snap
  * fling stops at the target page even with a bouncy spring, which is why the pager settles with
- * its own fling; that fling and [springToPage] overshoot a little (at most 3 % / 12 dp) and land on
- * the page; a user swipe clicks once per page change, a pull at an end once per gesture, a
- * snap-back not at all, and programmatic moves are silent (android/docs/design.md §2.4, §8).
+ * its own fling; that fling and [springToPage] run on the scheme's fast spatial spring, overshoot
+ * clearly but at most 3 % / 12 dp and land on the page; a user swipe clicks once per page change,
+ * also with TalkBack on (its two-finger swipe reaches the app as a drag), a pull at an end once per
+ * gesture, a snap-back not at all, and programmatic moves and accessibility scroll actions are
+ * silent (android/docs/design.md §2.4, §8, #160).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -123,11 +131,18 @@ class SaltboardHorizontalPagerTest {
     }
 
     @Test
-    fun theFlingOvershootsALittleAndLandsOnThePage() {
+    fun theSettleSpringIsTheSchemesFastSpatialSpring() {
+        setPager()
+        assertEquals(MotionScheme.expressive().fastSpatialSpec<Float>(), motion.spec)
+    }
+
+    @Test
+    fun theFlingOvershootsClearlyWithinTheLimitAndLandsOnThePage() {
         setPager()
         val peak = dragAndFling(pagerFlingBehavior(state, motion))
         assertEquals(1f, position(), 0.001f)
-        assertTrue("no overshoot: $peak", peak > 1.002f)
+        // More than 8 dp: a lively bounce (the default spatial spring gives about 4 dp here).
+        assertTrue("overshoot too small: $peak", peak > 1.02f)
         assertTrue("overshoot past 3 %: $peak", peak <= 1.03f + 0.001f)
     }
 
@@ -148,6 +163,40 @@ class SaltboardHorizontalPagerTest {
         compose.waitForIdle()
         assertEquals(1f, position(), 0.001f)
         assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
+    }
+
+    /**
+     * With TalkBack on, its two-finger swipe reaches the app as a one-finger drag: the same one
+     * click per page change as without TalkBack (#160).
+     */
+    @Test
+    fun aSwipeWithTalkBackOnClicksOnceAsWithout() {
+        val accessibility = compose.activity.getSystemService(AccessibilityManager::class.java)
+        shadowOf(accessibility).setEnabled(true)
+        shadowOf(accessibility).setTouchExplorationEnabled(true)
+        setPager()
+        compose.onNodeWithTag(TAG).performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(1f, position(), 0.001f)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
+    }
+
+    /**
+     * Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) move
+     * the pager without a finger on it: silent, as arrows and pickers (#160).
+     */
+    @Test
+    fun accessibilityScrollActionsAreSilent() {
+        setPager()
+        compose.onNodeWithTag(TAG).performScrollToIndex(2)
+        compose.waitForIdle()
+        assertEquals(2f, position(), 0.001f)
+        compose.onNodeWithTag(TAG).performSemanticsAction(SemanticsActions.ScrollBy) {
+            it(-WIDTH_DP, 0f)
+        }
+        compose.waitForIdle()
+        assertEquals(1, state.currentPage)
+        assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
     }
 
     @Test

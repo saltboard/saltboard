@@ -23,7 +23,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.TouchInjectionScope
@@ -50,12 +53,14 @@ import org.robolectric.annotation.Config
  * nesting of Today, Week and Month: a Scaffold with a pinned top bar, pull-to-refresh around a
  * reversed pager, a list on every page.
  *
- * At the first page the wiggle pulls past the end. On a phone that starts the platform stretch,
- * and foundation's pager takes every touch at once, before the touch slop decides its direction,
- * while its overscroll reports that it is in progress. [LingeringStretchFactory] stands in for a
- * stretch that does not settle, which Robolectric cannot show: with it the lists no longer
- * scroll up and down on any page, while sideways swipes still work, as on the phone.
- * Robolectric at mdpi: 1 px = 1 dp.
+ * At the first page the wiggle pulls past the end (the edge double click says so) and stretches
+ * the pager. On a phone a foundation overscroll effect that stayed in progress made the pager take
+ * every touch at once, before the touch slop decided its direction, so the lists no longer
+ * scrolled up and down on any page. The pager's stretch is its edge spring, a nested scroll
+ * connection that never does that, and the pager takes no foundation overscroll effect:
+ * [LingeringStretchFactory] stands in for a platform stretch that does not settle, which would
+ * lock the lists again if the pager used one. The lists scroll after the wiggle and sideways
+ * swipes still work. Robolectric at mdpi: 1 px = 1 dp.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -68,7 +73,7 @@ class PagerWiggleScrollLockTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var state: PagerState
-    private lateinit var stretch: LingeringStretchFactory
+    private val haptics = RecordingHaptics()
     private val lists = mutableMapOf<Int, LazyListState>()
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -82,8 +87,8 @@ class PagerWiggleScrollLockTest {
                 val platform = checkNotNull(LocalOverscrollFactory.current)
                 CompositionLocalProvider(
                     LocalLayoutDirection provides layoutDirection,
-                    LocalOverscrollFactory provides
-                        LingeringStretchFactory(platform).also { stretch = it },
+                    LocalHapticFeedback provides haptics,
+                    LocalOverscrollFactory provides LingeringStretchFactory(platform),
                 ) {
                     val topBar = TopAppBarDefaults.pinnedScrollBehavior()
                     Scaffold(
@@ -138,6 +143,10 @@ class PagerWiggleScrollLockTest {
         compose.waitForIdle()
     }
 
+    /** True once a user drag pulled past an end (the edge double click played). */
+    private val pulledPastTheEnd: Boolean
+        get() = HapticFeedbackType.Reject in haptics.played
+
     private fun swipe(gesture: TouchInjectionScope.() -> Unit) {
         compose.onNodeWithTag(TAG).performTouchInput(gesture)
         compose.waitForIdle()
@@ -152,7 +161,8 @@ class PagerWiggleScrollLockTest {
         compose.waitForIdle()
         val after = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
         assertTrue(
-            "$case: the list of page $page did not scroll up (stretch ${stretch.stretched}, " +
+            "$case: the list of page $page did not scroll up (pulled past the end " +
+                "$pulledPastTheEnd, "
                 "pager scrolling ${state.isScrollInProgress})",
             after != before,
         )
@@ -163,7 +173,7 @@ class PagerWiggleScrollLockTest {
         // Today, Week and Month open on their first page (the newest), on the right in LTR.
         setScreen()
         wiggle(towardsEndPx = -WIGGLE_STEP_PX)
-        assertTrue("the wiggle did not pull past the first page", stretch.stretched)
+        assertTrue("the wiggle did not pull past the first page", pulledPastTheEnd)
         assertEquals("the wiggle moved the pager on", 0, state.currentPage)
         assertScrollsVertically("the same page")
         // Older pages are on the left in LTR.
@@ -180,7 +190,7 @@ class PagerWiggleScrollLockTest {
         // In Arabic the first page is on the left: pulling past it moves the finger right.
         setScreen(layoutDirection = LayoutDirection.Rtl)
         wiggle(towardsEndPx = WIGGLE_STEP_PX)
-        assertTrue("the wiggle did not pull past the first page", stretch.stretched)
+        assertTrue("the wiggle did not pull past the first page", pulledPastTheEnd)
         assertScrollsVertically("right to left, the same page")
         swipe { swipeLeft() }
         assertEquals("the swipe to an older page did not move the pager", 1, state.currentPage)
@@ -201,11 +211,20 @@ class PagerWiggleScrollLockTest {
         // Share's designs: page 0 on the left; past the last page the finger moves left.
         setScreen(initialPage = PAGES - 1, reverseLayout = false)
         wiggle(towardsEndPx = -WIGGLE_STEP_PX)
-        assertTrue("the wiggle did not pull past the last page", stretch.stretched)
+        assertTrue("the wiggle did not pull past the last page", pulledPastTheEnd)
         assertScrollsVertically("the last page")
         swipe { swipeRight() }
         assertEquals("the swipe back did not move the pager", PAGES - 2, state.currentPage)
         assertScrollsVertically("the page before")
+    }
+
+    /** Records the feedback the pager plays. */
+    private class RecordingHaptics : HapticFeedback {
+        val played = mutableListOf<HapticFeedbackType>()
+
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            played += hapticFeedbackType
+        }
     }
 
     private companion object {

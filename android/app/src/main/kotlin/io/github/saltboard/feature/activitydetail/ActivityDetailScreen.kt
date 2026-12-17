@@ -151,6 +151,8 @@ import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapDefaults
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.ui.messageRes
+import io.github.saltboard.core.ui.motion.edgeSpring
+import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.openActivityInGarminConnect
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.spokenMeasure
@@ -1447,8 +1449,10 @@ private fun ScopeBar(
     modifier: Modifier = Modifier,
 ) {
     val chipState = rememberLazyListState()
-    // A drag against either end of the row: one "wall" double click (design.md §8).
+    // A drag against either end of the row: one "wall" double click (design.md §8) and the
+    // pager's stretch and spring-back (§2.4).
     val edgeHaptics = rememberScrollHaptics(chipState.interactionSource)
+    val edge = rememberEdgeSpring(chipState.interactionSource)
     val words = scopeWords(scopes)
     val selectedIndex =
         selected?.let { n -> scopes.entries.indexOfFirst { it.number == n } + 1 } ?: 0
@@ -1467,10 +1471,11 @@ private fun ScopeBar(
             .padding(vertical = SaltboardSpacing.xs),
     ) {
         LazyRow(
-            modifier = Modifier.nestedScroll(edgeHaptics),
+            modifier = Modifier.edgeSpring(edge, edgeHaptics),
             state = chipState,
             contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            overscrollEffect = null,
         ) {
             item(key = "whole") {
                 FilterChip(
