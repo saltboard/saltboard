@@ -24,13 +24,13 @@ object CompactLayout {
     const val NAV_LABEL_ROOM_DP = 72f
 
     /** Side inset (dp) of the floating tab bar from the screen edges; less on narrow phones. */
-    const val FLOATING_BAR_SIDE_INSET_DP = 20f
+    const val FLOATING_TAB_BAR_SIDE_INSET_DP = 20f
 
     /**
-     * [FLOATING_BAR_SIDE_INSET_DP] on narrow phones, where every dp of the bar goes to the tabs and
-     * the selected tab's label.
+     * [FLOATING_TAB_BAR_SIDE_INSET_DP] on narrow phones, where every dp of the bar goes to the tabs
+     * and the selected tab's label.
      */
-    const val FLOATING_BAR_SIDE_INSET_NARROW_DP = 12f
+    const val FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP = 12f
 
     /** True below [NARROW_WIDTH_DP]. */
     fun isNarrow(widthDp: Float): Boolean = widthDp < NARROW_WIDTH_DP
@@ -52,8 +52,11 @@ object CompactLayout {
         selected || showAllNavLabels(widthDp, fontScale, tabCount)
 
     /** Floating tab bar side inset (dp) for a window [widthDp] wide. */
-    fun floatingBarSideInsetDp(widthDp: Float): Float =
-        if (isNarrow(widthDp)) FLOATING_BAR_SIDE_INSET_NARROW_DP else FLOATING_BAR_SIDE_INSET_DP
+    fun floatingTabBarSideInsetDp(widthDp: Float): Float = if (isNarrow(widthDp)) {
+        FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP
+    } else {
+        FLOATING_TAB_BAR_SIDE_INSET_DP
+    }
 
     /**
      * Columns of an equal-width tile grid that wants [preferred] columns: two at a large font

@@ -9,7 +9,7 @@
 The Snapshot tab ([0005](0005-snapshot-windows.md)) compares slow-moving signals (VO2max, fitness age, sleep,
 resting HR, HRV, weight) over rolling Weeks / Months windows. Week and Month already compare each period with the
 ones before, so it is unclear when to open Snapshot rather than Week or Month: a fifth tab adds a choice without
-adding much substance, and five tabs crowd the floating bar's labels (#98). Everything that only Snapshot shows has
+adding much substance, and five tabs crowd the floating tab bar's labels (#98). Everything that only Snapshot shows has
 a place on another screen (#102–#106).
 
 ## Decision

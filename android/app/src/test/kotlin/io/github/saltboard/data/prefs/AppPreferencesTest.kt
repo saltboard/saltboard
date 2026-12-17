@@ -23,7 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * "Surf mode", "Show Saltboard", "Time format" and "Floating bar" are remembered
+ * "Surf mode", "Show Saltboard", "Time format" and "Translucent bars" are remembered
  * (ux-art.md §4, share 3.2, ux-units.md 6).
  * The last tab and the Activities filter survive a restart and are forgotten on sign-out
  * (ux-period-navigation.md 6).
@@ -115,11 +115,11 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun floatingBarIsOffByDefaultAndRemembered() = runBlocking {
+    fun translucentBarsAreOffByDefaultAndRemembered() = runBlocking {
         val first = open()
-        assertFalse(first.useFloatingBar.first())
-        first.setUseFloatingBar(true)
+        assertFalse(first.useTranslucentBars.first())
+        first.setUseTranslucentBars(true)
         closeAll()
-        assertTrue(open().useFloatingBar.first())
+        assertTrue(open().useTranslucentBars.first())
     }
 }

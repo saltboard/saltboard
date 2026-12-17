@@ -77,11 +77,11 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfPostcard
-import io.github.saltboard.core.ui.glass.GlassTopBarContainer
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.data.network.GarminException
 import kotlin.math.roundToInt
 
@@ -199,9 +199,10 @@ fun SaltboardTopAppBar(
             ChannelBadge()
         }
     }
-    if (LocalSaltboardLook.current.isGlass) {
-        // Floating bar: the same bar, transparent, on a glass band that content scrolls under.
-        GlassTopBarContainer {
+    if (LocalSaltboardLook.current.isTranslucentBars) {
+        // Translucent bars: the same bar, transparent, on a translucent band that content scrolls
+        // under.
+        TranslucentTopBarContainer {
             if (scrollBehavior != null) {
                 MediumFlexibleTopAppBar(
                     title = titleText,
@@ -209,7 +210,7 @@ fun SaltboardTopAppBar(
                     navigationIcon = navigationIcon,
                     actions = actions,
                     scrollBehavior = scrollBehavior,
-                    colors = glassTopAppBarColors(),
+                    colors = translucentTopAppBarColors(),
                 )
             } else {
                 TopAppBar(
@@ -217,7 +218,7 @@ fun SaltboardTopAppBar(
                     subtitle = subtitleLine,
                     navigationIcon = navigationIcon,
                     actions = actions,
-                    colors = glassTopAppBarColors(),
+                    colors = translucentTopAppBarColors(),
                 )
             }
         }
@@ -241,10 +242,13 @@ fun SaltboardTopAppBar(
     }
 }
 
-/** Top app bar colors for the floating bar: no container in either scroll state; the glass band behind is the surface. */
+/**
+ * Top app bar colors for translucent bars: no container in either scroll state; the translucent
+ * band behind is the surface.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun glassTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
+fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent,
     scrolledContainerColor = Color.Transparent,
 )

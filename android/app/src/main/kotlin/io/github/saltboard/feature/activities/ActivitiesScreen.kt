@@ -82,10 +82,6 @@ import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
-import io.github.saltboard.core.ui.glass.LocalGlassChrome
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.saltboardViewModel
@@ -93,6 +89,10 @@ import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.LocalDate
 import java.time.YearMonth
@@ -170,10 +170,11 @@ fun ActivitiesScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         SaltboardScreenContent(padding) {
-            // Floating bar: the filter row stays below the top bar; only the list runs under the tab bar.
-            val chrome = LocalGlassChrome.current
+            // Translucent bars: the filter row stays below the top bar; only the list runs under
+            // the tab bar.
+            val chrome = LocalTranslucentChrome.current
             Column(Modifier.fillMaxSize().padding(top = chrome.top)) {
-                CompositionLocalProvider(LocalGlassChrome provides chrome.copy(top = 0.dp)) {
+                CompositionLocalProvider(LocalTranslucentChrome provides chrome.copy(top = 0.dp)) {
                     ActivityFilterBar(
                         filter = state.filter,
                         facets = state.facets,
@@ -196,7 +197,7 @@ fun ActivitiesScreen(
                         },
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     ) {
-                        val listPadding = PaddingValues(0.dp).withGlassChrome()
+                        val listPadding = PaddingValues(0.dp).withTranslucentChrome()
                         val bottomPadding = listPadding.calculateBottomPadding()
                         // Short list: the end item grows to the bottom of the viewport, so the beach
                         // reaches the bottom edge instead of stopping mid-screen.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.core.ui.glass
+package io.github.saltboard.core.ui.translucent
 
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.concentricRadius
@@ -9,24 +9,40 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class GlassPolicyTest {
+class TranslucentPolicyTest {
     @Test
     fun blurOnlyWhenNothingAsksForLessTransparency() {
         assertEquals(
-            GlassQuality.Blur,
-            glassQuality(powerSave = false, reduceTransparency = false, highContrastText = false),
+            TranslucentQuality.Blur,
+            translucentQuality(
+                powerSave = false,
+                reduceTransparency = false,
+                highContrastText = false,
+            ),
         )
         assertEquals(
-            GlassQuality.Frosted,
-            glassQuality(powerSave = true, reduceTransparency = false, highContrastText = false),
+            TranslucentQuality.Frosted,
+            translucentQuality(
+                powerSave = true,
+                reduceTransparency = false,
+                highContrastText = false,
+            ),
         )
         assertEquals(
-            GlassQuality.Frosted,
-            glassQuality(powerSave = false, reduceTransparency = true, highContrastText = false),
+            TranslucentQuality.Frosted,
+            translucentQuality(
+                powerSave = false,
+                reduceTransparency = true,
+                highContrastText = false,
+            ),
         )
         assertEquals(
-            GlassQuality.Frosted,
-            glassQuality(powerSave = false, reduceTransparency = false, highContrastText = true),
+            TranslucentQuality.Frosted,
+            translucentQuality(
+                powerSave = false,
+                reduceTransparency = false,
+                highContrastText = true,
+            ),
         )
     }
 

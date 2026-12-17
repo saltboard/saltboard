@@ -1,7 +1,7 @@
 # Saltboard — Design spec (Material 3 Expressive)
 
 Read with `docs/product.md` (IA and data are defined there). Target: Compose Material 3 **1.5.0**, Material 3
-Expressive. Why M3E, and why the floating bar is opt-in: `docs/adr/0008-m3-expressive-floating-bar-opt-in.md`.
+Expressive. Why M3E, and why the translucent bars look is opt-in: `docs/adr/0008-m3-expressive-translucent-bars-opt-in.md`.
 
 ## 0. Platform facts this spec relies on
 
@@ -368,8 +368,8 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Navigation bar (M3E short bar and floating bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. |
-| Floating bar | Side inset 12 dp instead of 20 dp below 360 dp. |
+| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. |
+| Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
@@ -565,12 +565,12 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   opaque blends so overlaps never add up; alpha ≤ 0.16 and, with dynamic colour, scaled down at runtime when the
   strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the empty-state postcard
   (`SaltboardStateView(postcard = true)`: no data, filtered list, first sync; errors keep the icon), the Settings footer
-  ("Made for wakesurf days", 130 dp to the bottom edge; with the floating bar it also runs behind the bars) and the end of
+  ("Made for wakesurf days", 130 dp to the bottom edge; with translucent bars it also runs behind the bars) and the end of
   the Activities list (170 dp under "That's every activity since …"; on a short list the item grows to the bottom
   of the viewport with the beach anchored to its bottom, and the water also runs behind the floating tab bar, so it
   never stops mid-screen; `listEndMinHeightPx`). Every placement reads `LocalSurfArt` ("Surf art"
   in Settings, provided by `MainActivity`); the art is cleared from semantics and never sits under a control. With
-  the floating bar the art is content, so it scrolls under the glass chrome like everything else.
+  translucent bars the art is content, so it scrolls under the translucent chrome like everything else.
 - **Card wave (`docs/ux-art.md` §6.1):** cards get their decoration through
   `CardDecoration` (`core/ui/art/CardDecoration.kt`, a sealed interface: `Wave(size)`, `SportBand(kind)`, `None`);
   each variant owns its bottom inset, so padding and skeletons follow the variant. To add a variant, implement it
@@ -730,18 +730,18 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
   solid figure and board; outlined (unselected): the same figure, the board as an outline; the water line is identical
   in both. Its weight matches the calendar tab icons and Material's runner at 24 dp.
 
-## 11. Floating bar (experimental)
+## 11. Translucent bars (experimental)
 
-An opt-in look (Settings → Appearance → "Floating bar (experimental)", stored in DataStore, applied at once): a
-translucent, blurred navigation bar that floats above the content. M3E stays the default and nothing here applies
-with the switch off. Mapping, values and contrast numbers: `floating-bar.md`.
+An opt-in look (Settings → Appearance → "Translucent bars (experimental)", stored in DataStore, applied at once): a
+translucent, blurred bottom navigation bar that floats above the content and shrinks while scrolling, and translucent
+top bars that content scrolls under. M3E stays the default and nothing here applies with the switch off. Mapping, values and contrast numbers: `translucent-bars.md`.
 
-- **Navigation layer only.** The tab bar becomes a floating, translucent milky glass capsule (inset 20 dp, 8 dp above
-  the gesture bar; no rim or bevel, only a very soft shadow; the selection is a very light concentric
+- **Navigation layer only.** The tab bar becomes a floating, translucent milky capsule (inset 20 dp, 8 dp above
+  the gesture bar; no rim or bevel, only a soft shadow all around it; the selection is a very light concentric
   `secondaryContainer` pill, as the M3 navigation indicator, with a filled icon and an emphasized label) that minimises to the selected tab while reading on and expands on scrolling back or
-  a tap (never with TalkBack on). Top bars keep their M3E content on a full-width glass band. Cards, charts, data and
-  activity colours, sport art and the surf wave stay as in sections 2–10 (no glass in the content layer).
-- **Content under chrome.** Screens use `SaltboardScreenContent` + `withGlassChrome()` so lists scroll under both bars and
+  a tap (never with TalkBack on). Top bars keep their M3E content on a full-width translucent band. Cards, charts, data and
+  activity colours, sport art and the surf wave stay as in sections 2–10 (nothing translucent in the content layer).
+- **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under both bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
 - **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 55 %
   (65 % dark) on the tab bar, flat (no rim or sheen). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
@@ -753,9 +753,22 @@ with the switch off. Mapping, values and contrast numbers: `floating-bar.md`.
   font, at least 4 dp) and 4 dp past the first or last tab. Minimise/expand: both edges on `defaultSpatialSpec`, no
   stretch. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
   least 400 dp/s towards the tab, so the settle always shows a bounce. "Remove animations" snaps.
+- **Shadow.** The floating capsule casts a soft drop shadow all around it, as M3's floating elements (floating
+  toolbar, FAB: elevation level 3) pair a wide ambient and a tight key shadow: ambient blur 24 dp, 4 dp down, black at
+  18 % (light) / 40 % (dark); key blur 4 dp, 1 dp down, black at 10 % / 24 %. Clearly visible over light content; over
+  dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback and
+  when minimised. Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
+  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The default M3E bar stays flush, tonal,
+  without a shadow.
+- **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top bar its own
+  screen, the tab bar the destination on top of the back stack (`LocalTranslucentScope`, provided per NavHost entry
+  by `SaltboardDestinationFrame`). The NavHost keeps the outgoing screen composed during its exit animation, so
+  chrome that sampled every recorded layer would show the previous screen for a moment (#117). Any state that
+  draws one screen's content into shared chrome (backdrops, samples, snapshots) is keyed to the destination it
+  belongs to, never kept in the shell across navigation.
 - **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
-- **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; glass parts live in `core/ui/glass/` and
-  `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withGlassChrome()` and `saltboardScaffoldInsets()`.
+- **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; translucent-bars parts live in `core/ui/translucent/` and
+  `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
 
 ## 12. Material 3 Expressive: verified APIs and rules
 

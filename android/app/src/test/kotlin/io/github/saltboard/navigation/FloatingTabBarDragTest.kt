@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A drag along the floating tab bar (docs/floating-bar.md 2, #115): one `VirtualKey` click for
+ * A drag along the floating tab bar (docs/translucent-bars.md 2, #115): one `VirtualKey` click for
  * each tab the finger crosses, however slowly it moves, and one `SegmentTick` when it lifts and
  * selects the tab under it. Robolectric at mdpi: 1 px = 1 dp, a 400 dp window.
  */
@@ -72,7 +72,7 @@ class FloatingTabBarDragTest {
 
     /** The centre of tab [index] in a root [rootHeight] px high (px). */
     private fun tabCenter(index: Int, rootHeight: Float): Offset {
-        val side = CompactLayout.floatingBarSideInsetDp(WIDTH_DP)
+        val side = CompactLayout.floatingTabBarSideInsetDp(WIDTH_DP)
         val bar = WIDTH_DP - 2 * side
         val item = FloatingTabBarDefaults.itemWidth(bar.dp, TopLevelDestination.entries.size).value
         val x = side + FloatingTabBarDefaults.InnerPadding.value + (index + 0.5f) * item

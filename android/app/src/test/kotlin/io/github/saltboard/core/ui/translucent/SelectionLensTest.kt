@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.core.ui.glass
+package io.github.saltboard.core.ui.translucent
 
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Geometry of the tab bar's springy selection lens (docs/floating-bar.md 2). */
+/** Geometry of the tab bar's springy selection lens (docs/translucent-bars.md 2). */
 class SelectionLensTest {
     private val item = 100f
     private val bar = 500f
@@ -83,7 +83,7 @@ class SelectionLensTest {
         // The px caps win when they are smaller.
         assertEquals(20f, SelectionLens.maxStretch(item, 1, 20f, 10f), 0.001f)
         assertEquals(10f, SelectionLens.maxStretch(item, 3, 20f, 10f), 0.001f)
-        // The limits docs/floating-bar.md names.
+        // The limits docs/translucent-bars.md names.
         assertEquals(0.24f, SelectionLens.SHORT_STRETCH_FRACTION, 0f)
         assertEquals(0.16f, SelectionLens.LONG_STRETCH_FRACTION, 0f)
         assertEquals(1, SelectionLens.jumpTabs(tab(1), tab(2), item))

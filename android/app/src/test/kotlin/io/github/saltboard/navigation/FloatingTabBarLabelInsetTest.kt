@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Room between a floating-bar label and the curved ends of its pill (docs/floating-bar.md 2). */
+/** Room between a tab label and the curved ends of its pill (docs/translucent-bars.md 2). */
 class FloatingTabBarLabelInsetTest {
     private val radius = 28.dp
 

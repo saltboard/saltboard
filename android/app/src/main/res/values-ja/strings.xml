@@ -61,8 +61,8 @@
     <string name="settings_replace_key_hint">現在のキーを削除してサインイン画面を開きます</string>
     <string name="settings_section_appearance">外観</string>
     <string name="settings_dynamic_color">壁紙の色を使用</string>
-    <string name="settings_floating_bar">フローティングバー（試験運用）</string>
-    <string name="settings_floating_bar_hint">コンテンツの上に浮かぶ、半透明でぼかしのかかったナビゲーションバー。バッテリーセーバーまたは透明度を下げる設定がオンのときは、ぼかしの代わりにすりガラス風になります。</string>
+    <string name="settings_translucent_bars">半透明バー（試験運用版）</string>
+    <string name="settings_translucent_bars_hint">ナビゲーション バーと上部のバーが、半透明でぼかされた状態でコンテンツの上に浮かびます。スクロール中は下部のバーが小さくなります。バッテリーセーバーまたは透明度を下げる設定がオンのときは、透けにくくなります。</string>
     <string name="settings_show_weight">体重を表示</string>
     <string name="settings_show_weight_hint">Saltboard 全体で体重の記録を非表示にします。データは Garmin Connect に残ります。</string>
     <string name="settings_section_about">このアプリについて</string>

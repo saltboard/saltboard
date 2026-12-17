@@ -69,8 +69,8 @@
     <string name="settings_replace_key_hint">Menghapus kunci saat ini dan membuka halaman masuk</string>
     <string name="settings_section_appearance">Tampilan</string>
     <string name="settings_dynamic_color">Gunakan warna wallpaper</string>
-    <string name="settings_floating_bar">Bilah mengambang (eksperimental)</string>
-    <string name="settings_floating_bar_hint">Bilah navigasi tembus pandang dengan efek blur yang mengambang di atas konten. Saat Penghemat Baterai atau pengurangan transparansi aktif, efek blur diganti tampilan kaca buram.</string>
+    <string name="settings_translucent_bars">Bilah semi-transparan (eksperimental)</string>
+    <string name="settings_translucent_bars_hint">Bilah navigasi dan bilah atas mengambang di atas konten, semi-transparan dan buram; bilah bawah mengecil saat Anda menggulir. Kurang tembus pandang saat Penghemat Baterai atau pengurangan transparansi aktif.</string>
     <string name="settings_show_weight">Tampilkan berat badan</string>
     <string name="settings_show_weight_hint">Menyembunyikan penimbangan di seluruh Saltboard. Data Anda tetap ada di Garmin Connect.</string>
     <string name="settings_section_about">Tentang</string>

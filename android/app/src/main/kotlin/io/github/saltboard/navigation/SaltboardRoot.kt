@@ -32,7 +32,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
     val dynamicColor by container.preferences.useDynamicColor.collectAsStateWithLifecycle(
         initialValue = true,
     )
-    val floatingBar by container.preferences.useFloatingBar.collectAsStateWithLifecycle(
+    val translucentBars by container.preferences.useTranslucentBars.collectAsStateWithLifecycle(
         initialValue = false,
     )
     val surfArt by container.preferences.surfArt.collectAsStateWithLifecycle(
@@ -60,7 +60,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
     ) {
         SaltboardTheme(
             dynamicColor = dynamicColor,
-            look = if (floatingBar) SaltboardLook.FloatingBar else SaltboardLook.Expressive,
+            look = if (translucentBars) SaltboardLook.TranslucentBars else SaltboardLook.Expressive,
         ) {
             // Force update (ADR 0011): blocks the app below the published minimum version.
             UpdateGate(container.updates) { SaltboardApp(container, launchRoute) }

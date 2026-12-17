@@ -37,8 +37,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   `android/docs/design.md` §12.
 - Colours from `MaterialTheme.colorScheme` / `SaltboardTheme.colors`, spacing from `SaltboardSpacing`, charts only through
   `core/ui/chart`, maps only through `core/ui/map`. Light and dark, dynamic colour on and off.
-- The "Floating bar" look is an opt-in experimental theme on top of M3E; M3E stays the default
-  (`docs/floating-bar.md`).
+- The "Translucent bars" look is an opt-in experimental theme on top of M3E; M3E stays the default
+  (`docs/translucent-bars.md`). Visual state that draws a screen's content into shared chrome is keyed to its
+  NavHost destination (`LocalTranslucentScope`), never kept across navigation (`docs/design.md` §11).
 
 ## Security on Android
 

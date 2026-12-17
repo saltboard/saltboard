@@ -29,7 +29,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `screen` | The screen: `today`, `week`, `month`, `activities`, `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `login` | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
-| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_floating_bar=on, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
+| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `publish` | Also push the PNGs to a new branch `qa-screenshots/<name>` | off |
@@ -38,10 +38,10 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `cleanup_older_than_days` | `cleanup` only: delete the `qa-screenshots/` branches whose commit is older than this many days; `0` deletes them all | `14` |
 
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
-current and future setting works, experimental ones such as `use_floating_bar` included): booleans take `on`/`off`
+current and future setting works, experimental ones such as `use_translucent_bars` included): booleans take `on`/`off`
 (or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name.
 An unknown key or a wrong value fails the run with a message that lists every key and its type, and suggests the
-closest key (`floating_bar` → `use_floating_bar`). Without `units`, the units follow the language's region (English
+closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, the units follow the language's region (English
 is shown with a US region, so imperial).
 
 **Phone settings** (`system`):
@@ -52,8 +52,8 @@ is shown with a US region, so imperial).
 | `screen` | window size `WIDTHxHEIGHT` in dp, e.g. `320x640`, `360x800`, `411x914`, `600x960`, `840x1200` (tablet); a list |
 | `density` | `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` (one); the PNG is the window size times the density |
 | `theme` | `light`, `dark`, or both |
-| `battery_saver` | `on`/`off`: Battery Saver, which the floating bar look reads (no blur) |
-| `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the floating bar look |
+| `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (no blur) |
+| `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 
 Every combination of language × font scale × window × theme is one screenshot; a run makes at most 200.
 

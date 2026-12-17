@@ -48,13 +48,13 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
-import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
+import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import java.time.LocalDate
 
 /**

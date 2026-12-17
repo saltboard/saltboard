@@ -55,12 +55,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
@@ -76,25 +78,26 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.glass.GlassBackground
-import io.github.saltboard.core.ui.glass.GlassMaterial
-import io.github.saltboard.core.ui.glass.GlassStyle
-import io.github.saltboard.core.ui.glass.LensSpan
-import io.github.saltboard.core.ui.glass.SelectionLens
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.translucent.LensSpan
+import io.github.saltboard.core.ui.translucent.SelectionLens
+import io.github.saltboard.core.ui.translucent.TranslucentBackground
+import io.github.saltboard.core.ui.translucent.TranslucentMaterial
+import io.github.saltboard.core.ui.translucent.TranslucentStyle
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-/** Sizes of the floating glass tab bar (docs/floating-bar.md). */
+/** Sizes of the floating tab bar (docs/translucent-bars.md). */
 internal object FloatingTabBarDefaults {
     /** Bar height when expanded: icon + label. */
     val Height = 64.dp
@@ -149,6 +152,62 @@ internal object FloatingTabBarDefaults {
         return curve.dp.coerceIn(LabelMinInset, LabelMaxInset)
     }
 
+    /**
+     * The wide, soft part of the capsule's shadow (#43): visible all around the capsule (its blur
+     * reaches past the top and the sides), slightly lower than the capsule, as M3's floating
+     * elements (floating toolbar, FAB: elevation level 3) cast it. Light theme: clearly visible
+     * over light content; dark theme: stronger black, which over dark content stays subtle (the
+     * capsule's tonal contrast does most of the separation there).
+     *
+     * A drop shadow with fixed colours, not an elevation shadow: the platform multiplies an
+     * elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about
+     * 4 % and 19 %) and casts it mostly below the element, so a soft elevation shadow over a light
+     * screen disappears. With blur the capsule's backdrop copy is opaque, so the shadow never shows
+     * through the capsule; under the 94 % frosted fallback it darkens the capsule by under 2 %,
+     * which only raises the labels' contrast.
+     */
+    fun ambientShadow(dark: Boolean): Shadow = Shadow(
+        radius = AmbientShadowRadius,
+        color = Color.Black,
+        offset = DpOffset(0.dp, AmbientShadowOffsetY),
+        alpha = if (dark) AMBIENT_SHADOW_ALPHA_DARK else AMBIENT_SHADOW_ALPHA_LIGHT,
+    )
+
+    /**
+     * The tight part of the capsule's shadow: a short contact shadow just under its edge that
+     * gives the capsule a crisp outline over light content without a rim ([ambientShadow]).
+     */
+    fun keyShadow(dark: Boolean): Shadow = Shadow(
+        radius = KeyShadowRadius,
+        color = Color.Black,
+        offset = DpOffset(0.dp, KeyShadowOffsetY),
+        alpha = if (dark) KEY_SHADOW_ALPHA_DARK else KEY_SHADOW_ALPHA_LIGHT,
+    )
+
+    /** Blur radius of [ambientShadow]: wide, so the shadow fades softly. */
+    val AmbientShadowRadius = 24.dp
+
+    /** Downward offset of [ambientShadow]: small, so the shadow still shows above the capsule. */
+    val AmbientShadowOffsetY = 4.dp
+
+    /** Opacity of [ambientShadow] (black) in the light theme. */
+    const val AMBIENT_SHADOW_ALPHA_LIGHT = 0.18f
+
+    /** Opacity of [ambientShadow] (black) in the dark theme. */
+    const val AMBIENT_SHADOW_ALPHA_DARK = 0.40f
+
+    /** Blur radius of [keyShadow]. */
+    val KeyShadowRadius = 4.dp
+
+    /** Downward offset of [keyShadow]. */
+    val KeyShadowOffsetY = 1.dp
+
+    /** Opacity of [keyShadow] (black) in the light theme. */
+    const val KEY_SHADOW_ALPHA_LIGHT = 0.10f
+
+    /** Opacity of [keyShadow] (black) in the dark theme. */
+    const val KEY_SHADOW_ALPHA_DARK = 0.24f
+
     /** The bar never gets wider than this on large screens (it is centred there). */
     val MaxWidth = 560.dp
 
@@ -161,24 +220,24 @@ internal object FloatingTabBarDefaults {
 }
 
 /**
- * Floating tab bar: a capsule that floats above the content, inset from the screen edges, on
- * the glass material. Scrolling on minimises it to the selected tab ([minimized]); tapping that tab
- * or scrolling back expands it.
+ * Floating tab bar: a capsule that floats above the content, inset from the screen edges, on the
+ * translucent material. Scrolling on minimises it to the selected tab ([minimized]); tapping that
+ * tab or scrolling back expands it.
  *
- * The selected tab sits under a *lens*: a soft translucent tonal pill ([GlassMaterial.lensColor],
- * `secondaryContainer` as the M3 navigation indicator; a capsule [FloatingTabBarDefaults.InnerPadding]
- * inside the bar, concentric) behind the whole button; its icon is filled and its icon and label
- * are `onSecondaryContainer`, the label emphasized. The bar and the lens are flat (no rim, sheen
- * or bevel); the bar has only a very soft ambient shadow. On a tab change the lens springs to the
- * new tab: its leading edge leaves first, so the pill stretches, overshoots up to the room before
- * the next label and settles ([SelectionLens], [LensMotion]); tabs switch to their selected look
- * (filled icon, colours) when the lens's centre crosses into a tab, so exactly one tab ever looks
- * selected. A horizontal drag across the bar moves the lens with the finger, with one click at
- * each tab it crosses ([SaltboardHaptic.TabCrossing]); releasing ticks
+ * The selected tab sits under a *lens*: a soft translucent tonal pill
+ * ([TranslucentMaterial.lensColor], `secondaryContainer` as the M3 navigation indicator; a capsule
+ * [FloatingTabBarDefaults.InnerPadding] inside the bar, concentric) behind the whole button; its
+ * icon is filled and its icon and label are `onSecondaryContainer`, the label emphasized. The bar
+ * and the lens are flat (no rim, sheen or bevel); the bar has only a soft shadow all around. On a
+ * tab change the lens springs to the new tab: its leading edge leaves first, so the pill stretches,
+ * overshoots up to the room before the next label and settles ([SelectionLens], [LensMotion]); tabs
+ * switch to their selected look (filled icon, colours) when the lens's centre crosses into a tab,
+ * so exactly one tab ever looks selected. A horizontal drag across the bar moves the lens with the
+ * finger, with one click at each tab it crosses ([SaltboardHaptic.TabCrossing]); releasing ticks
  * ([SaltboardHaptic.TabRelease]), selects the nearest tab and the lens springs there with the
- * finger's velocity, at least [SelectionLens.ReleaseMinSpeed]. Minimising and
- * expanding move both edges with the bar, without stretch. With animations removed (reduced
- * motion) the lens jumps. In RTL the lens is mirrored both when drawn and when dragged.
+ * finger's velocity, at least [SelectionLens.ReleaseMinSpeed]. Minimising and expanding move both
+ * edges with the bar, without stretch. With animations removed (reduced motion) the lens jumps. In
+ * RTL the lens is mirrored both when drawn and when dragged.
  *
  * Accessibility matches the M3E bar: a selectable group of `Role.Tab` items with their labels (the
  * lens and the drag are decorative); the caller keeps it expanded while TalkBack is on.
@@ -201,13 +260,15 @@ internal fun FloatingTabBar(
     val shape = RoundedCornerShape(percent = 50)
     val entries = TopLevelDestination.entries
     val selectedIndex = entries.indexOf(current)
-    // Drawn over the bar, as GlassMaterial.lensColor models it (whose contrast the tests check).
-    val lensFill = colors.secondaryContainer.copy(alpha = GlassMaterial.LENS_ALPHA)
+    // Drawn over the bar, as TranslucentMaterial.lensColor models it (whose contrast the tests
+    // check).
+    val lensFill = colors.secondaryContainer.copy(alpha = TranslucentMaterial.LENS_ALPHA)
+    val dark = colors.surface.luminance() < 0.5f
     // Narrow phones and large fonts (android/docs/design.md §4.1): a slimmer side inset, and only
     // the selected tab keeps its label.
     val windowWidth = windowWidthDp()
     val fontScale = currentFontScale()
-    val sideInset = CompactLayout.floatingBarSideInsetDp(windowWidth).dp
+    val sideInset = CompactLayout.floatingTabBarSideInsetDp(windowWidth).dp
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -290,21 +351,16 @@ internal fun FloatingTabBar(
             Modifier
                 .align(if (wide) Alignment.BottomCenter else Alignment.BottomStart)
                 .height(height)
-                // A very soft ambient shadow; no rim or bevel (M3E).
-                .shadow(
-                    elevation = 12.dp,
-                    shape = shape,
-                    clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.12f),
-                    spotColor = Color.Black.copy(alpha = 0.14f),
-                )
+                // A soft shadow all around the capsule; no rim or bevel (M3E).
+                .dropShadow(shape, FloatingTabBarDefaults.ambientShadow(dark))
+                .dropShadow(shape, FloatingTabBarDefaults.keyShadow(dark))
                 // The lens never shows outside the bar.
                 .clip(shape),
         ) {
-            GlassBackground(
+            TranslucentBackground(
                 shape = shape,
                 modifier = Modifier.matchParentSize(),
-                style = GlassStyle.Floating,
+                style = TranslucentStyle.Floating,
             )
             Row(
                 Modifier
@@ -383,7 +439,7 @@ internal fun FloatingTabBar(
                         label = "tabWidth",
                     )
                     if (width > 0.dp) {
-                        GlassTab(
+                        TranslucentTab(
                             destination = destination,
                             selected = selected,
                             // Minimised, only the selected tab is left, under the lens.
@@ -562,12 +618,13 @@ private fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
  * One tab. [selected] is the navigation state (semantics); [underLens] is the look (filled icon,
  * `onSecondaryContainer` on the lens with the emphasized label style), switched at once with the
  * lens, never crossfaded, so only one tab looks selected. Other tabs use full-strength `onSurface`
- * (vibrancy). GlassMaterialTest checks both against the glass and the lens. Only the press ripple
- * is clipped to the pill's capsule; the icon and label are not, so at large fonts a label may sit
- * slightly over the curve ([FloatingTabBarDefaults.LabelMaxInset]) but its glyphs are never cut.
+ * (vibrancy). TranslucentMaterialTest checks both against the glass and the lens. Only the press
+ * ripple is clipped to the pill's capsule; the icon and label are not, so at large fonts a label
+ * may sit slightly over the curve ([FloatingTabBarDefaults.LabelMaxInset]) but its glyphs are never
+ * cut.
  */
 @Composable
-private fun GlassTab(
+private fun TranslucentTab(
     destination: TopLevelDestination,
     selected: Boolean,
     underLens: Boolean,
