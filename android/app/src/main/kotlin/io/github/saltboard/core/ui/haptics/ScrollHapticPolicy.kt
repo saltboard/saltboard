@@ -18,8 +18,10 @@ import kotlin.math.roundToInt
  *   during a user gesture, and never within [debounceMillis] of the previous page-change feedback;
  * - nothing when a swipe snaps back to the page it started on;
  * - one [SaltboardHaptic.ScrollEdge] per user gesture when it first pulls past an end;
- * - nothing for programmatic scrolling (arrows, date picker, TalkBack scroll actions): a gesture
- *   starts only with a user drag ([onDragStart]) and ends when the scroll comes to rest on a page.
+ * - nothing for programmatic scrolling (arrows, date picker) and accessibility scroll actions
+ *   (TalkBack's scroll actions, Switch Access, Voice Access): a gesture starts only with a user
+ *   drag ([onDragStart]) and ends when the scroll comes to rest on a page. A TalkBack two-finger
+ *   swipe is a drag for the app and plays like a one-finger swipe.
  *
  * Positions are in pages (`currentPage + currentPageOffsetFraction`).
  */

@@ -198,16 +198,24 @@ never for body text.
 - Press feedback on activity rows: the glyph morphs `Cookie9Sided → Circle` (`fastSpatialSpec`).
 - **Paging** (Today, Week, Month, Share's designs): only through `SaltboardHorizontalPager`
   (`core/ui/components/SaltboardHorizontalPager.kt`; `ArchitectureRulesTest` forbids a raw `HorizontalPager` or a
-  hand-written swipe gesture elsewhere). A release settles on `defaultSpatialSpec` (a page is a full-screen move) with
-  the release velocity; the target page is foundation's (the nearest page, or the next one in the fling's direction
+  hand-written swipe gesture elsewhere). A release settles on `fastSpatialSpec` with the release velocity: the
+  scheme's stiffest, least damped spatial spring, so the page lands quickly with a lively bounce (`defaultSpatialSpec`
+  barely overshoots on a full-screen move and settles slowly); the target page is foundation's (the nearest page, or the next one in the fling's direction
   above 400 dp/s). Foundation's snap fling stops a spring at the target, so the pager settles with its own fling: the
   overshoot past the page goes through the soft limit `limit × tanh(excess / limit)`, the limit being 3 % of the
-  page width and at most 12 dp (one visible bounce, no oscillation). Every settle ends exactly on the page, also
-  at the first and last page, where the overshoot runs into the end (#147). Arrows, pickers and `⟲` use the same
-  spring (`springToPage`; more than 3 pages away it jumps). The ends keep the platform's stretch overscroll, which
-  follows the system animation setting; it never takes a touch on its own, so a stretch that is still showing never
-  stops the page's list from scrolling up and down (#147). "Remove animations": no overshoot and no stretch.
-  Haptics: §8.
+  page width and at most 12 dp (one clear bounce, close to the limit on a swipe; the swing back is under 1 % of the
+  page). Every settle ends exactly on the page, also at the first and last page, where the overshoot runs into the
+  end (#147). Arrows, pickers and `⟲` use the same spring (`springToPage`; more than 3 pages away it jumps).
+- **Edge spring** (`EdgeSpring`, `core/ui/motion/EdgeSpring.kt`; the pager and the scrolling chip rows of
+  Activity detail and the Activities filters): a user drag past either end stretches the surface from the end the
+  content ran out at, about 20 % of the pull at first and at most 6 % of its width (`tanh` soft limit, close to
+  the platform's stretch). On release it springs back at once on `fastSpatialSpec`, without waiting for the pager's
+  settle, and stops at rest (never shrinks). Dragging back takes the stretch back first; a fling back only relaxes
+  it. It is drawn only (`graphicsLayer`, no layout change), mirrors correctly in RTL and also works on a row whose
+  chips fit. It is a nested scroll connection, not a foundation overscroll effect: an overscroll effect in progress
+  makes foundation take a touch before the touch slop, which stopped the pages' lists from scrolling up and down
+  (#147), so the pager and the rows take none (`overscrollEffect = null`). "Remove animations": no overshoot and no
+  stretch. Haptics: §8.
 
 ## 3. Component inventory
 
@@ -462,9 +470,14 @@ Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `VirtualKey` (a f
 when the position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within
 60 ms; one `Reject` (a double click, a different pattern, so the end never reads as another page) per gesture when a
 drag pulls past the first or last page (today / the oldest day) or the end of a scrolling chip row (activity detail,
-Activities filters). Only user drags play them: arrows, pickers, "Today" jumps and TalkBack scroll actions are silent
-(their buttons have their own feedback), and "Remove animations" keeps both. `LongPress` is not used: a heavy click is
-too much for fast swiping. No other haptics on scrolling.
+Activities filters). Only drags play them. A TalkBack two-finger swipe reaches the app as a drag, so it gives the same
+one click per page change as a one-finger swipe: the same feedback with and without TalkBack, one tick per page (not
+per scroll step), on the vibration channel next to TalkBack's spoken announcement of the new period (#160).
+Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) and arrows, pickers and "Today"
+jumps are silent: nothing is under a finger, and TalkBack or the button gives its own feedback. "Remove animations"
+keeps both. `LongPress` is not used: a heavy click is too much for fast swiping. No other haptics on scrolling.
+Floating tab bar drag: one `VirtualKey` per tab the finger crosses (a step above `SegmentTick`, as a page change) and a
+`SegmentTick` on release (§11).
 
 ## 9. Design-review checklist
 
@@ -715,9 +728,12 @@ with the switch off. Mapping, values and contrast numbers: `floating-bar.md`.
   (65 % dark) on the tab bar, flat (no rim or sheen). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
   "Reduce transparency and blur" or "High contrast text". Sheets: frosted container, larger radius.
 - **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
-  edge on `defaultSpatialSpec` (no delay), so it stretches by at most +12 % of its width (≤ 12 dp, never below 90 %,
-  no height change) and overshoots through a soft limit of `4 dp × tanh(excess / 4 dp)`. Minimise/expand: both edges on
-  `defaultSpatialSpec`, no stretch. Drag: 1:1, release springs with the finger's velocity. "Remove animations" snaps.
+  edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
+  next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft
+  limit of `cap × tanh(excess / cap)`, the cap being the room between a tab's end and its label (about 8 dp at 100 %
+  font, at least 4 dp) and 4 dp past the first or last tab. Minimise/expand: both edges on `defaultSpatialSpec`, no
+  stretch. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
+  least 400 dp/s towards the tab, so the settle always shows a bounce. "Remove animations" snaps.
 - **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
 - **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; glass parts live in `core/ui/glass/` and
   `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withGlassChrome()` and `saltboardScaffoldInsets()`.
@@ -780,7 +796,8 @@ The release notes and the API dump disagree on two names; the dump wins:
 4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
    and corner size, not elevation; one `primary` accent per screen (§1).
-5. **Haptics:** one `VirtualKey` per user page change and one `Reject` per gesture at an end (§8),
+5. **Haptics:** one `VirtualKey` per user page change (also from a TalkBack two-finger swipe) and one `Reject` per
+   gesture at an end (§8),
    through `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).
    Never on plain scrolling.
 6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
