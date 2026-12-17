@@ -63,6 +63,18 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setUseTranslucentBars(enabled) }
     }
 
+    /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
+    val useSmoothCorners: StateFlow<Boolean> =
+        preferences.useSmoothCorners.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            false,
+        )
+
+    fun setUseSmoothCorners(enabled: Boolean) {
+        viewModelScope.launch { preferences.setUseSmoothCorners(enabled) }
+    }
+
     /** "Surf art": background scenes and playful comparisons (docs/ux-art.md §4). */
     val surfArt: StateFlow<Boolean> =
         preferences.surfArt.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)

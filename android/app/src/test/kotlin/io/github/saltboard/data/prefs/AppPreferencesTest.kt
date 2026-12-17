@@ -122,4 +122,13 @@ class AppPreferencesTest {
         closeAll()
         assertTrue(open().useTranslucentBars.first())
     }
+
+    @Test
+    fun smoothCornersAreOffByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertFalse(first.useSmoothCorners.first())
+        first.setUseSmoothCorners(true)
+        closeAll()
+        assertTrue(open().useSmoothCorners.first())
+    }
 }

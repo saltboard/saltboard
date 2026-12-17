@@ -107,6 +107,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
@@ -348,7 +349,11 @@ private fun LazyListScope.partialRow(state: MetricDetailUiState, onRetry: () -> 
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onRetry,
+                shapes = saltboardButtonShapes(),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Text(stringResource(R.string.action_retry))
             }
         }
@@ -1330,7 +1335,11 @@ internal fun SelectedPointRow(
             modifier = Modifier.weight(1f),
         )
         if (day != shownDate) {
-            TextButton(onClick = { onShowDay(day) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = { onShowDay(day) },
+                shapes = saltboardButtonShapes(),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Text(stringResource(R.string.metric_show_day))
             }
         }

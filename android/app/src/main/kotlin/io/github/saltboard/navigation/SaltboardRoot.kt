@@ -14,6 +14,7 @@ import io.github.saltboard.core.ui.LocalSystemIs24Hour
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.rememberSystemIs24Hour
+import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.ClockFormat
@@ -33,6 +34,9 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
         initialValue = true,
     )
     val translucentBars by container.preferences.useTranslucentBars.collectAsStateWithLifecycle(
+        initialValue = false,
+    )
+    val smoothCorners by container.preferences.useSmoothCorners.collectAsStateWithLifecycle(
         initialValue = false,
     )
     val surfArt by container.preferences.surfArt.collectAsStateWithLifecycle(
@@ -61,6 +65,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
         SaltboardTheme(
             dynamicColor = dynamicColor,
             look = if (translucentBars) SaltboardLook.TranslucentBars else SaltboardLook.Expressive,
+            corners = if (smoothCorners) CornerStyle.Smooth else CornerStyle.Circular,
         ) {
             // Force update (ADR 0011): blocks the app below the published minimum version.
             UpdateGate(container.updates) { SaltboardApp(container, launchRoute) }

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -60,6 +61,7 @@ import io.github.saltboard.core.ui.art.bleedHorizontally
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.UnitSystemToggle
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openGarminConnectApp
@@ -99,6 +101,7 @@ fun SettingsScreen(
         }
     val dynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
     val translucentBars by viewModel.useTranslucentBars.collectAsStateWithLifecycle()
+    val smoothCorners by viewModel.useSmoothCorners.collectAsStateWithLifecycle()
     val surfArt by viewModel.surfArt.collectAsStateWithLifecycle()
     val showWeight by viewModel.showWeight.collectAsStateWithLifecycle()
     val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
@@ -219,7 +222,7 @@ fun SettingsScreen(
                 )
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))
-                val appearanceItems = if (surfArt) 5 else 4
+                val appearanceItems = if (surfArt) 6 else 5
                 SegmentedGroup {
                     // The whole row toggles, and TalkBack reads label + state as one switch.
                     SegmentedListItem(
@@ -235,10 +238,20 @@ fun SettingsScreen(
                             Switch(checked = dynamicColor, onCheckedChange = null)
                         },
                     ) { Text(stringResource(R.string.settings_dynamic_color)) }
-                    TranslucentBarsSwitch(
+                    ExperimentalSwitch(
+                        title = R.string.settings_translucent_bars,
+                        hint = R.string.settings_translucent_bars_hint,
                         checked = translucentBars,
                         onCheckedChange = viewModel::setUseTranslucentBars,
                         index = 1,
+                        count = appearanceItems,
+                    )
+                    ExperimentalSwitch(
+                        title = R.string.settings_smooth_corners,
+                        hint = R.string.settings_smooth_corners_hint,
+                        checked = smoothCorners,
+                        onCheckedChange = viewModel::setUseSmoothCorners,
+                        index = 2,
                         count = appearanceItems,
                     )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
@@ -250,7 +263,7 @@ fun SettingsScreen(
                             )
                             viewModel.setSurfArt(checked)
                         },
-                        shapes = ListItemDefaults.segmentedShapes(2, appearanceItems),
+                        shapes = ListItemDefaults.segmentedShapes(3, appearanceItems),
                         supportingContent = {
                             Text(stringResource(R.string.settings_surf_art_hint))
                         },
@@ -269,7 +282,7 @@ fun SettingsScreen(
                                 haptics.performHapticFeedback(feedback)
                                 viewModel.setSurfMode(checked)
                             },
-                            shapes = ListItemDefaults.segmentedShapes(3, appearanceItems),
+                            shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
                             supportingContent = {
                                 Text(stringResource(R.string.settings_surf_mode_hint))
                             },
@@ -372,7 +385,7 @@ fun SettingsScreen(
 
                 OutlinedButton(
                     onClick = { confirmSignOut = true },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
@@ -418,26 +431,33 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.settings_log_out_title)) },
             text = { Text(stringResource(R.string.settings_log_out_text)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmSignOut = false
-                    viewModel.signOut()
-                }) { Text(stringResource(R.string.settings_log_out)) }
+                TextButton(
+                    onClick = {
+                        confirmSignOut = false
+                        viewModel.signOut()
+                    },
+                    shapes = saltboardButtonShapes(),
+                ) { Text(stringResource(R.string.settings_log_out)) }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    confirmSignOut = false
-                }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(
+                    onClick = { confirmSignOut = false },
+                    shapes = saltboardButtonShapes(),
+                ) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
 }
 
 /**
- * The switch for the experimental translucent bars look (docs/translucent-bars.md), item [index] of
- * a segmented group of [count]; the look applies at once, without a restart.
+ * The switch of an experimental appearance option ("Translucent bars", docs/translucent-bars.md;
+ * "Smooth corners", design.md §2.3): the [title] string, the [hint] below it, item [index] of a
+ * segmented group of [count]; the option applies at once, without a restart.
  */
 @Composable
-internal fun TranslucentBarsSwitch(
+internal fun ExperimentalSwitch(
+    @StringRes title: Int,
+    @StringRes hint: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     index: Int,
@@ -453,9 +473,9 @@ internal fun TranslucentBarsSwitch(
             onCheckedChange(on)
         },
         shapes = ListItemDefaults.segmentedShapes(index, count),
-        supportingContent = { Text(stringResource(R.string.settings_translucent_bars_hint)) },
+        supportingContent = { Text(stringResource(hint)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-    ) { Text(stringResource(R.string.settings_translucent_bars)) }
+    ) { Text(stringResource(title)) }
 }
 
 /** One segmented list group: items 2 dp apart (M3 Expressive spacing between segments). */

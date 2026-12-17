@@ -32,6 +32,10 @@ import org.junit.Test
  * only in [SHARED_PAGER], and a hand-written drag gesture (any direction: a gesture cannot be
  * told apart from a swipe by name alone) only where a drag is not paging ([DRAG_ALLOWED]: chart
  * scrubbing and the floating tab bar's lens).
+ *
+ * Rounded corners come only from the corner source (#42, android/docs/design.md §2.3 "Smooth
+ * corners"): no `RoundedCornerShape`, `CircleShape`, `drawRoundRect`, `RoundRect` or
+ * `CornerRadius` outside [CORNER_SOURCE], so every rounded corner follows the corner style.
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -126,6 +130,34 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun roundedCornersComeFromTheCornerSource() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            cornerViolations(file.relativeTo(root).invariantSeparatorsPath, file.readText())
+        }.toList()
+        assertTrue(
+            "Build rounded shapes with SaltboardTheme.corners (SaltboardCorners), so they follow " +
+                "the corner style (android/docs/design.md §2.3):\n" +
+                found.joinToString("\n"),
+            found.isEmpty(),
+        )
+    }
+
+    @Test
+    fun cornerRuleFindsShapesBuiltOutsideTheSource() {
+        assertEquals(
+            listOf(
+                "feature/x/A.kt:2 rounded shape outside the corner source",
+                "feature/x/A.kt:3 rounded shape outside the corner source",
+                "feature/x/A.kt:4 rounded shape outside the corner source",
+                "feature/x/A.kt:5 rounded shape outside the corner source",
+                "feature/x/A.kt:6 rounded shape outside the corner source",
+            ),
+            cornerViolations("feature/x/A.kt", CORNER_SAMPLE),
+        )
+        assertEquals(emptyList<String>(), cornerViolations(CORNER_SOURCE, CORNER_SAMPLE))
+    }
+
+    @Test
     fun scannerFindsImportsAndQualifiedReferences() {
         val deps = dependencies()
         assertTrue("no sources found under $root", deps.isNotEmpty())
@@ -210,6 +242,20 @@ class ArchitectureRulesTest {
         }
     }
 
+    /** Rounded shapes built outside [CORNER_SOURCE] in the file at [path] with [text]. */
+    private fun cornerViolations(path: String, text: String): List<String> {
+        if (path == CORNER_SOURCE) return emptyList()
+        return text.lines().mapIndexedNotNull { index, raw ->
+            val line = raw.trim()
+            val comment = line.startsWith("*") || line.startsWith("/")
+            if (!comment && ROUNDED_SHAPE.containsMatchIn(line)) {
+                "$path:${index + 1} rounded shape outside the corner source"
+            } else {
+                null
+            }
+        }
+    }
+
     private fun violationOf(entry: Entry): String? {
         val pkg = entry.file.substringBeforeLast('/', "").replace('/', '.')
         return violation(pkg, entry.target)
@@ -282,6 +328,27 @@ class ArchitectureRulesTest {
             """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +
                 """anchoredDraggable|swipeable)\b""",
         )
+
+        /** The one file that builds rounded shapes: every other file asks it (#42). */
+        const val CORNER_SOURCE = "core/ui/theme/SaltboardCorners.kt"
+        val ROUNDED_SHAPE = Regex(
+            """\b(?:RoundedCornerShape|AbsoluteRoundedCornerShape|CircleShape|drawRoundRect|""" +
+                """addRoundRect|RoundRect|CornerRadius)\b|Outline\.Rounded\b""",
+        )
+
+        val CORNER_SAMPLE =
+            """
+            /** A [RoundedCornerShape( in a comment is fine. */
+            import androidx.compose.foundation.shape.RoundedCornerShape
+            Modifier.clip(CircleShape)
+            drawRoundRect(color, cornerRadius = CornerRadius(4f))
+            Path().apply { addRoundRect(RoundRect(rect)) }
+            val outline = Outline.Rounded(roundRect)
+            corners.fillRoundRect(this, color, radius = 4f)
+            Modifier.clip(SaltboardTheme.corners.capsule)
+            val radius = rememberDisplayCornerRadius()
+            """.trimIndent()
+
         val PAGING_SAMPLE =
             """
             /** Not a [HorizontalPager( call: comments are skipped. */

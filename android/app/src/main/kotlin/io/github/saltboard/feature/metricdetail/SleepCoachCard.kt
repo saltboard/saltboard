@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import io.github.saltboard.core.metric.SleepTiming
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardShape
+import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -129,7 +129,7 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
                         color = colors.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { showInfo = true }, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = { showInfo = true }, shapes = saltboardIconButtonShapes()) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = stringResource(R.string.sleep_coach_info),

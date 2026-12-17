@@ -13,9 +13,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.math.abs
 import kotlin.math.ceil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,7 +35,9 @@ import org.w3c.dom.Element
  * pseudo-locale length (+40 %), each label laid out in its tab minus the inset of
  * [FloatingTabBarDefaults.labelInset] on both sides stays within that width on one line whose
  * height is not cut. A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten",
- * "Aujourd’hui"). The labels are read from each `values*` folder's `strings*.xml`.
+ * "Aujourd’hui"). The labels are read from each `values*` folder's `strings*.xml`. The same holds
+ * with "Smooth corners" (#42): a pill's short sides leave no room for smoothing, so its ends stay
+ * circular where the label sits and the label keeps the same room (within a quarter dp).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -45,6 +49,7 @@ class FloatingTabBarLabelsRenderTest {
     /** One label (with its font scale in [name]) laid out in its tab. */
     private class Fitted(
         val name: String,
+        val corners: SaltboardCorners,
         val inset: Float,
         val room: Float,
         val layout: TextLayoutResult,
@@ -57,7 +62,7 @@ class FloatingTabBarLabelsRenderTest {
         val shipped = shippedLabels()
         // Pseudo-locale length: about 40 % longer than the real label.
         val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
-        val outside = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
+        val outside = fitAll(shipped + stretched, listOf(1f, 2f), CORNERS).filter {
             val layout = it.layout
             it.room <= 0f ||
                 layout.lineCount != 1 ||
@@ -67,7 +72,22 @@ class FloatingTabBarLabelsRenderTest {
         assertTrue("Outside the inset box: $outside", outside.isEmpty())
     }
 
-    private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
+    @Test
+    fun smoothEndsLeaveTheLabelTheSameRoom() {
+        val labels = shippedLabels()
+        val all = fitAll(labels, listOf(1f, 2f), CORNERS)
+        val circular = all.filter { it.corners == SaltboardCorners.Circular }
+        val smooth = all.filter { it.corners == SaltboardCorners.Smooth }
+        assertEquals(circular.size, smooth.size)
+        val different = circular.zip(smooth).filter { (c, s) -> abs(s.inset - c.inset) > EPSILON }
+        assertTrue("Smooth pill ends change the label's room: $different", different.isEmpty())
+    }
+
+    private fun fitAll(
+        labels: List<String>,
+        fontScales: List<Float>,
+        corners: List<SaltboardCorners>,
+    ): List<Fitted> {
         val tabs = TopLevelDestination.entries.size
         val sideInset = CompactLayout.floatingTabBarSideInsetDp(WIDTH_DP)
         val tab = FloatingTabBarDefaults.itemWidth((WIDTH_DP - 2 * sideInset).dp, tabs)
@@ -79,13 +99,15 @@ class FloatingTabBarLabelsRenderTest {
                 fontScales.forEach { fontScale ->
                     // 1 px = 1 dp, so the sizes below are in dp.
                     val density = Density(1f, fontScale)
-                    labels.forEach { label ->
+                    for ((ends, label) in corners.flatMap { c -> labels.map { c to it } }) {
                         val measured = measurer.measure(label, style, density = density)
                         val height = measured.size.height.dp
                         val inset = FloatingTabBarDefaults.labelInset(
                             radius = FloatingTabBarDefaults.LensHeight / 2,
                             labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
                             labelHeight = height,
+                            corners = ends,
+                            width = tab,
                         )
                         val room = tab - inset * 2
                         val maxWidth = room.value.toInt().coerceAtLeast(0)
@@ -97,8 +119,8 @@ class FloatingTabBarLabelsRenderTest {
                             constraints = Constraints(maxWidth = maxWidth),
                             density = density,
                         )
-                        val name = "\"$label\" at ${fontScale}x"
-                        fitted += Fitted(name, inset.value, room.value, layout)
+                        val name = "\"$label\" at ${fontScale}x, ${ends.style}"
+                        fitted += Fitted(name, ends, inset.value, room.value, layout)
                     }
                 }
             }
@@ -143,6 +165,8 @@ class FloatingTabBarLabelsRenderTest {
     private companion object {
         const val WIDTH_DP = 360f
         const val STRETCH = 0.4
+        const val EPSILON = 0.25f
+        val CORNERS = listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth)
         val SHIPPED_FOLDERS = setOf(
             "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
             "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-b+pt+BR", "values-in",

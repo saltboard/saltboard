@@ -75,6 +75,7 @@ class SettingsViewModelTest {
 
         assertTrue(vm.useDynamicColor.first())
         assertFalse(vm.useTranslucentBars.first())
+        assertFalse(vm.useSmoothCorners.first())
         assertTrue(vm.surfArt.first())
         assertFalse(vm.surfMode.first())
         // The phone's region decides the units until the user picks.
@@ -82,17 +83,20 @@ class SettingsViewModelTest {
 
         vm.setUseDynamicColor(false)
         vm.setUseTranslucentBars(true)
+        vm.setUseSmoothCorners(true)
         vm.setSurfArt(false)
         vm.setSurfMode(true)
         vm.setUnitSystem(UnitSystem.Metric)
 
         assertFalse(vm.useDynamicColor.first { !it })
         assertTrue(vm.useTranslucentBars.first { it })
+        assertTrue(vm.useSmoothCorners.first { it })
         assertFalse(vm.surfArt.first { !it })
         assertTrue(vm.surfMode.first { it })
         assertEquals(UnitSystem.Metric, vm.unitSystem.first { it == UnitSystem.Metric })
         assertFalse(preferences.useDynamicColor.first())
         assertTrue(preferences.useTranslucentBars.first())
+        assertTrue(preferences.useSmoothCorners.first())
     }
 
     @Test

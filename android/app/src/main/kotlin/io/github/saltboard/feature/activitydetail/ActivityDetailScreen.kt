@@ -41,8 +41,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
@@ -67,7 +65,6 @@ import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -143,6 +140,7 @@ import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
@@ -158,6 +156,7 @@ import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -350,7 +349,7 @@ private fun DetailContent(
                     .fillMaxWidth()
                     .height(headerHeight)
                     .graphicsLayer { translationY = -min(scroll.value.toFloat(), headerPx) * 0.5f }
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
+                    .clip(SaltboardTheme.corners.shape(0.dp, 0.dp, 28.dp, 28.dp)),
             ) {
                 if (ui.hasTrack) {
                     TrackMap(
@@ -561,6 +560,7 @@ private fun DetailContent(
                 expanded = true,
                 scrollBehavior = toolbarScroll,
                 colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                shape = SaltboardTheme.corners.follow(FloatingToolbarDefaults.ContainerShape),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
@@ -602,7 +602,7 @@ private fun DetailTopBar(
         navigationIcon = {
             FilledTonalIconButton(
                 onClick = onBack,
-                shapes = IconButtonDefaults.shapes(),
+                shapes = saltboardIconButtonShapes(),
                 modifier = Modifier.padding(start = SaltboardSpacing.xxs),
             ) {
                 Icon(
@@ -617,7 +617,7 @@ private fun DetailTopBar(
             if (onShare != null) {
                 FilledTonalIconButton(
                     onClick = onShare,
-                    shapes = IconButtonDefaults.shapes(),
+                    shapes = saltboardIconButtonShapes(),
                     modifier = Modifier.padding(end = SaltboardSpacing.xxs),
                 ) {
                     Icon(
@@ -629,7 +629,7 @@ private fun DetailTopBar(
             // Companion role: the same activity in Garmin Connect (app if installed, else the website).
             FilledTonalIconButton(
                 onClick = onOpenInConnect,
-                shapes = IconButtonDefaults.shapes(),
+                shapes = saltboardIconButtonShapes(),
                 modifier = Modifier.padding(end = SaltboardSpacing.xxs),
             ) {
                 Icon(
@@ -640,7 +640,7 @@ private fun DetailTopBar(
             if (onOpenMap != null) {
                 FilledTonalIconButton(
                     onClick = onOpenMap,
-                    shapes = IconButtonDefaults.shapes(),
+                    shapes = saltboardIconButtonShapes(),
                     modifier = Modifier.padding(end = SaltboardSpacing.xxs),
                 ) {
                     Icon(
@@ -980,6 +980,7 @@ private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
         Spacer(Modifier.height(SaltboardSpacing.xs))
         BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
             val gap = 2.dp
+            val barShape = SaltboardTheme.corners.shape(4.dp)
             val available = (maxWidth - gap).coerceAtLeast(0.dp)
             val total = (active + resting).toFloat()
             val restingWidth = (available * (resting / total)).coerceAtLeast(
@@ -989,12 +990,12 @@ private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
                 Box(
                     Modifier.width(
                         available - restingWidth,
-                    ).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(activeColor),
+                    ).fillMaxHeight().clip(barShape).background(activeColor),
                 )
                 Box(
                     Modifier.width(
                         restingWidth,
-                    ).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(restingColor),
+                    ).fillMaxHeight().clip(barShape).background(restingColor),
                 )
             }
         }
@@ -1020,7 +1021,7 @@ private fun LegendEntry(value: Long, word: String, swatch: Color, modifier: Modi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
-        Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(swatch))
+        Box(Modifier.size(8.dp).clip(SaltboardTheme.corners.shape(2.dp)).background(swatch))
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = numberColor)) { append(Format.integer(value)) }
@@ -1306,6 +1307,7 @@ private fun FullScreenMap(
     }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val corner = MaterialTheme.shapes.extraLarge.topStart
+    val corners = SaltboardTheme.corners
     Box(
         Modifier
             .fillMaxSize()
@@ -1313,7 +1315,7 @@ private fun FullScreenMap(
                 val scale = 1f - 0.1f * backProgress
                 scaleX = scale
                 scaleY = scale
-                shape = RoundedCornerShape(corner.toPx(size, this) * backProgress)
+                shape = corners.shapePx(corner.toPx(size, this) * backProgress)
                 clip = backProgress > 0f
             }
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -1335,7 +1337,7 @@ private fun FullScreenMap(
         )
         FilledTonalIconButton(
             onClick = onClose,
-            shapes = IconButtonDefaults.shapes(),
+            shapes = saltboardIconButtonShapes(),
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -1535,7 +1537,7 @@ private fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Uni
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(
             onClick = { onSelect(if (position <= 0) null else numbers[position - 1]) },
-            shapes = IconButtonDefaults.shapes(),
+            shapes = saltboardIconButtonShapes(),
             enabled = selected != null,
         ) {
             Icon(
@@ -1598,7 +1600,7 @@ private fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Uni
         }
         IconButton(
             onClick = { onSelect(if (position < 0) numbers.first() else numbers[position + 1]) },
-            shapes = IconButtonDefaults.shapes(),
+            shapes = saltboardIconButtonShapes(),
             enabled = numbers.isNotEmpty() && position < numbers.lastIndex,
         ) {
             Icon(
@@ -1704,7 +1706,7 @@ private fun RunRowItem(
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
         Box(
-            Modifier.size(28.dp).clip(CircleShape).background(markerColor),
+            Modifier.size(28.dp).clip(SaltboardCorners.Circle).background(markerColor),
             contentAlignment = Alignment.Center,
         ) {
             Text(

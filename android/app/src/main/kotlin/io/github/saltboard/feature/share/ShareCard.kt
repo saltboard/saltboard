@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,6 +74,7 @@ import io.github.saltboard.core.ui.art.sportSubject
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
  * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with a density of 1,
@@ -259,7 +258,8 @@ internal fun shareMapCredit(credit: String, licence: String): String = "$credit\
 private fun MapCard(model: ShareCardModel, heightPx: Int) {
     val image = model.mapImage ?: return
     val bitmap = remember(image) { image.bitmap.asImageBitmap() }
-    val shape = RoundedCornerShape(60.dp)
+    val corners = SaltboardTheme.corners
+    val shape = corners.shape(60.dp)
     val color = activityColor(model)
     val measurer = rememberTextMeasurer()
     val credit = shareMapCredit(
@@ -299,11 +299,12 @@ private fun MapCard(model: ShareCardModel, heightPx: Int) {
                 constraints = Constraints(maxWidth = (size.width - 2 * x).toInt().coerceAtLeast(0)),
             )
             val y = size.height - layout.size.height - 30f
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 Color.White.copy(alpha = 0.8f),
                 topLeft = Offset(x - pad, y - pad / 2),
                 size = Size(layout.size.width + 2 * pad, layout.size.height + pad),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f),
+                radius = 8f,
             )
             drawText(layout, topLeft = Offset(x, y))
         }
@@ -380,7 +381,7 @@ private fun TextPanel(model: ShareCardModel, story: Boolean, onSwapMetric: ((Int
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(54.dp))
+            .clip(SaltboardTheme.corners.shape(54.dp))
             .background(p.panel)
             .padding(horizontal = 54.dp, vertical = 40.dp),
         verticalArrangement = Arrangement.spacedBy(if (story) 22.dp else 18.dp),
@@ -568,7 +569,7 @@ private fun AttributionPill(model: ShareCardModel) {
             style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Medium, color = p.ink),
             modifier = Modifier
                 .wrapContentWidth()
-                .clip(CircleShape)
+                .clip(SaltboardTheme.corners.capsule)
                 .background(p.panel)
                 .padding(
                     horizontal = PILL_TEXT_ONLY_HORIZONTAL_PX.dp,
@@ -580,7 +581,7 @@ private fun AttributionPill(model: ShareCardModel) {
     Row(
         Modifier
             .wrapContentWidth()
-            .clip(CircleShape)
+            .clip(SaltboardTheme.corners.capsule)
             .background(p.panel)
             .padding(
                 start = pillIconStartPadding().dp,
@@ -591,7 +592,8 @@ private fun AttributionPill(model: ShareCardModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Box(Modifier.size(PILL_ICON_PX.dp).clip(RoundedCornerShape(PILL_ICON_CORNER_PX.dp))) {
+        val iconShape = SaltboardTheme.corners.shape(PILL_ICON_CORNER_PX.dp)
+        Box(Modifier.size(PILL_ICON_PX.dp).clip(iconShape)) {
             Image(
                 painterResource(R.drawable.ic_launcher_background),
                 contentDescription = null,

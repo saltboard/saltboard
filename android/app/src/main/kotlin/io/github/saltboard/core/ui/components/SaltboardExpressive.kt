@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -33,6 +32,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.contentColorFor
@@ -76,6 +76,7 @@ import io.github.saltboard.core.ui.art.SurfWaveStyle
 import io.github.saltboard.core.ui.art.drawGlyphAccent
 import io.github.saltboard.core.ui.art.typeIcon
 import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
@@ -111,7 +112,7 @@ fun SaltboardContainedLoadingIndicator(modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(48.dp)
-            .clip(CircleShape)
+            .clip(SaltboardCorners.Circle)
             .background(MaterialTheme.colorScheme.primaryContainer),
     ) {
         SurfWave(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -163,7 +164,7 @@ fun SaltboardPullToRefreshBox(
                     // below it.
                     .padding(top = indicatorTopPadding + chromeTop)
                     .size(width = 56.dp, height = 40.dp),
-                shape = CircleShape,
+                shape = SaltboardTheme.corners.capsule,
                 containerColor = PullToRefreshDefaults.loadingIndicatorContainerColor,
                 elevation = PullToRefreshDefaults.LoadingIndicatorElevation,
             ) {
@@ -234,7 +235,7 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
     SaltboardShape.Cookie12 -> MaterialShapes.Cookie12Sided.toShape()
     SaltboardShape.SoftBurst -> MaterialShapes.SoftBurst.toShape()
     SaltboardShape.Sunny -> MaterialShapes.Sunny.toShape()
-    SaltboardShape.Circle -> CircleShape
+    SaltboardShape.Circle -> SaltboardCorners.Circle
 }
 
 /**
@@ -396,7 +397,14 @@ fun SaltboardOverflowMenu(
     items: List<SaltboardMenuItem>,
 ) {
     DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
-        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+        val corners = SaltboardTheme.corners
+        val group = MenuDefaults.groupShape(0, 1)
+        DropdownMenuGroup(
+            shapes = MenuGroupShapes(
+                shape = corners.follow(group.shape),
+                inactiveShape = corners.follow(group.inactiveShape),
+            ),
+        ) {
             items.forEachIndexed { index, item ->
                 DropdownMenuItem(
                     onClick = {
@@ -404,7 +412,7 @@ fun SaltboardOverflowMenu(
                         item.onClick()
                     },
                     text = { Text(item.label) },
-                    shape = MenuDefaults.itemShape(index, items.size).shape,
+                    shape = corners.follow(MenuDefaults.itemShape(index, items.size).shape),
                     leadingIcon = { Icon(item.icon, contentDescription = null) },
                 )
             }

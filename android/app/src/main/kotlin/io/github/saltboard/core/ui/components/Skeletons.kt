@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
  * The pieces of a card skeleton (docs/ux-empty-states.md section 2): grey blocks in the final
@@ -37,7 +37,7 @@ fun SkeletonBlock(color: Color, width: Dp?, height: Dp, modifier: Modifier = Mod
         modifier
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
             .heightIn(min = height)
-            .clip(CircleShape)
+            .clip(SaltboardTheme.corners.capsule)
             .background(color),
     )
 }
@@ -55,7 +55,7 @@ fun SkeletonLine(color: Color, style: TextStyle, width: Dp, modifier: Modifier =
             Modifier
                 .matchParentSize()
                 .padding(vertical = SKELETON_LINE_INSET)
-                .clip(CircleShape)
+                .clip(SaltboardTheme.corners.capsule)
                 .background(color),
         )
     }

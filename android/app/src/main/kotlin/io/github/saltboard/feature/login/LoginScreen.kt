@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -115,6 +114,8 @@ import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.UnitSystemToggle
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
@@ -448,13 +449,19 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
             keyboardActions = KeyboardActions(onDone = { viewModel.signIn() }),
             trailingIcon = {
                 Row {
-                    IconButton(onClick = viewModel::pasteFromClipboard) {
+                    IconButton(
+                        onClick = viewModel::pasteFromClipboard,
+                        shapes = saltboardIconButtonShapes(),
+                    ) {
                         Icon(
                             Icons.Filled.ContentPaste,
                             contentDescription = stringResource(R.string.login_paste),
                         )
                     }
-                    IconButton(onClick = { keyVisible = !keyVisible }) {
+                    IconButton(
+                        onClick = { keyVisible = !keyVisible },
+                        shapes = saltboardIconButtonShapes(),
+                    ) {
                         Icon(
                             if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = stringResource(
@@ -469,7 +476,7 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
 
     Button(
         onClick = viewModel::signIn,
-        shapes = ButtonDefaults.shapes(),
+        shapes = saltboardButtonShapes(),
         enabled = !state.isSigningIn,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -482,7 +489,7 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
     }
     OutlinedButton(
         onClick = { openInBrowser(context, GarminEndpoints.CREATE_KEY_URL) },
-        shapes = ButtonDefaults.shapes(),
+        shapes = saltboardButtonShapes(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)

@@ -32,14 +32,12 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
@@ -163,7 +161,7 @@ fun SaltboardTopAppBar(
 ) {
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+            IconButton(onClick = onBack, shapes = saltboardIconButtonShapes()) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.action_back),
@@ -173,7 +171,7 @@ fun SaltboardTopAppBar(
     }
     val actions: @Composable RowScope.() -> Unit = {
         if (onSettings != null) {
-            IconButton(onClick = onSettings, shapes = IconButtonDefaults.shapes()) {
+            IconButton(onClick = onSettings, shapes = saltboardIconButtonShapes()) {
                 Icon(
                     Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.settings_title),
@@ -342,7 +340,7 @@ fun SaltboardStateView(
         if (postcard && LocalSurfArt.current) SurfPostcard() else SaltboardStateIcon(icon)
         Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {
-            Button(onClick = onAction, shapes = ButtonDefaults.shapes()) { Text(actionLabel) }
+            Button(onClick = onAction, shapes = saltboardButtonShapes()) { Text(actionLabel) }
         }
     }
 }

@@ -27,18 +27,15 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -107,8 +104,12 @@ import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
 import io.github.saltboard.core.ui.components.rememberPagerMotion
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
+import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.saltboardViewModel
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -148,7 +149,7 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.share_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = onClose, shapes = saltboardIconButtonShapes()) {
                         Icon(
                             Icons.Filled.Close,
                             contentDescription = stringResource(R.string.share_close),
@@ -416,7 +417,7 @@ private fun ShareBody(
                             snackbar.showSnackbar(if (ok) savedText else failedText)
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.share_save)) }
                 Button(
@@ -443,7 +444,7 @@ private fun ShareBody(
                             }
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1.4f),
                 ) { Text(stringResource(R.string.share_share)) }
             }
@@ -558,7 +559,7 @@ private fun PreviewStage(
                 Box(
                     Modifier
                         .size(8.dp)
-                        .clip(CircleShape)
+                        .clip(SaltboardCorners.Circle)
                         .background(
                             if (entry ==
                                 f
@@ -642,11 +643,7 @@ private fun ConnectedChoice(labels: List<String>, selected: Int, onSelect: (Int)
                         onSelect(i)
                     }
                 },
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
+                shapes = saltboardConnectedButtonShapes(i, labels.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
                     this.selected = isChecked

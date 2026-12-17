@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -324,7 +324,7 @@ private fun MapCredit(modifier: Modifier = Modifier) {
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-                RoundedCornerShape(8.dp),
+                SaltboardTheme.corners.shape(8.dp),
             )
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )

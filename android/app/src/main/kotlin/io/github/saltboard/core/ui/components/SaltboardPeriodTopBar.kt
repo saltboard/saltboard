@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -100,8 +99,9 @@ data class PeriodBarLabels(
  * with an animated change, subtitle + channel badge, and ⟲ ‹ › ⚙ actions so no scrolling is needed.
  *
  * Uses the material3 1.5.0 `TopAppBar(title, subtitle, …)` overload (M3E subtitle typography and spacing); each
- * slot animates on its own. Action buttons use `IconButtonDefaults.shapes()`, so they morph on press, and ‹ ›
- * sit close together as one control. Use [androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior].
+ * slot animates on its own. Action buttons use `saltboardIconButtonShapes()`, so they morph on
+ * press, and ‹ › sit close together as one control. Use
+ * [androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,7 +142,7 @@ fun SaltboardPeriodTopBar(
             },
             navigationIcon = {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = onBack, shapes = saltboardIconButtonShapes()) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
@@ -152,7 +152,7 @@ fun SaltboardPeriodTopBar(
             },
             actions = {
                 if (!state.isCurrent) {
-                    IconButton(onClick = onGoToCurrent, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = onGoToCurrent, shapes = saltboardIconButtonShapes()) {
                         Icon(Icons.Filled.Today, contentDescription = labels.goToCurrent)
                     }
                 }
@@ -164,7 +164,7 @@ fun SaltboardPeriodTopBar(
                     IconButton(
                         onClick = onPrevious,
                         enabled = state.canGoBack,
-                        shapes = IconButtonDefaults.shapes(),
+                        shapes = saltboardIconButtonShapes(),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -174,7 +174,7 @@ fun SaltboardPeriodTopBar(
                     IconButton(
                         onClick = onNext,
                         enabled = state.canGoForward,
-                        shapes = IconButtonDefaults.shapes(),
+                        shapes = saltboardIconButtonShapes(),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -186,7 +186,7 @@ fun SaltboardPeriodTopBar(
                     if (largeFont) {
                         OverflowMenu(onSettings)
                     } else {
-                        IconButton(onClick = onSettings, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(onClick = onSettings, shapes = saltboardIconButtonShapes()) {
                             Icon(
                                 Icons.Filled.Settings,
                                 contentDescription = stringResource(R.string.settings_title),
@@ -210,7 +210,7 @@ private fun OverflowMenu(onSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     // The popup anchors to this box, i.e. to the button (M3E menu).
     Box {
-        IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
+        IconButton(onClick = { open = true }, shapes = saltboardIconButtonShapes()) {
             Icon(
                 Icons.Filled.MoreVert,
                 contentDescription = stringResource(R.string.period_more_options),

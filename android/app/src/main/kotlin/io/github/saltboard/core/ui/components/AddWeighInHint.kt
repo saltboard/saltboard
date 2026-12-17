@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +39,7 @@ fun AddWeighInHint(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: 
         TextButton(
             onClick = onClick,
             enabled = enabled,
-            shapes = ButtonDefaults.shapes(),
+            shapes = saltboardButtonShapes(),
             modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
         ) {
             Text(stringResource(R.string.weight_add_hint_button))

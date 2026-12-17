@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +55,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -86,6 +84,9 @@ import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.theme.SaltboardCorners
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.SmoothCorners
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import io.github.saltboard.core.ui.translucent.TranslucentBackground
@@ -136,19 +137,31 @@ internal object FloatingTabBarDefaults {
 
     /**
      * Room on each side of a label so that it clears the curved ends of a capsule pill of
-     * [radius]: the curve's depth at whichever of the label's top or bottom edge is farther from
-     * the pill's centre line, `r − sqrt(r² − d²)` (the whole radius when that edge is at or past
-     * the pill's top or bottom), kept between [LabelMinInset] and [LabelMaxInset]. A label that
-     * does not fit in the rest of the tab ellipsizes; it never widens the pill.
+     * [radius] and [width]: the curve's depth at whichever of the label's top or bottom edge is
+     * farther from the pill's centre line — `r − sqrt(r² − d²)` for circular ends, the smooth
+     * outline's depth with [SaltboardCorners.Smooth] (#42), the whole radius when that edge is at
+     * or past the pill's top or bottom — kept between [LabelMinInset] and [LabelMaxInset]. A label
+     * that does not fit in the rest of the tab ellipsizes; it never widens the pill.
      *
      * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
      *   below it).
      * @param labelHeight the label's line height.
+     * @param width the pill's width (one tab); only smooth ends depend on it.
      */
-    fun labelInset(radius: Dp, labelOffset: Dp, labelHeight: Dp): Dp {
-        val r = radius.value
+    fun labelInset(
+        radius: Dp,
+        labelOffset: Dp,
+        labelHeight: Dp,
+        corners: SaltboardCorners = SaltboardCorners.Circular,
+        width: Dp = radius * 2,
+    ): Dp {
         val d = maxOf(abs(labelOffset.value), abs((labelOffset + labelHeight).value))
-        val curve = if (d >= r) r else r - sqrt(r * r - d * d)
+        val curve = SmoothCorners.capsuleDepth(
+            width = width.value,
+            height = radius.value * 2,
+            d = d,
+            smooth = corners.isSmooth,
+        )
         return curve.dp.coerceIn(LabelMinInset, LabelMaxInset)
     }
 
@@ -257,7 +270,8 @@ internal fun FloatingTabBar(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberAnimatorDurationScale() == 0f
-    val shape = RoundedCornerShape(percent = 50)
+    val corners = SaltboardTheme.corners
+    val shape = corners.capsule
     val entries = TopLevelDestination.entries
     val selectedIndex = entries.indexOf(current)
     // Drawn over the bar, as TranslucentMaterial.lensColor models it (whose contrast the tests
@@ -299,8 +313,8 @@ internal fun FloatingTabBar(
         val labels = entries.map { stringResource(it.label) }
         val labelStyle = MaterialTheme.typography.labelMediumEmphasized
         val measurer = rememberTextMeasurer()
-        val labelInset = remember(labels, labelStyle, measurer, density) {
-            labels.minOf { labelInsetOf(it, labelStyle, measurer, density) }
+        val labelInset = remember(labels, labelStyle, measurer, density, corners, itemWidth) {
+            labels.minOf { density.labelInsetOf(it, labelStyle, measurer, corners, itemWidth) }
         }
         val limits = with(density) {
             LensLimits(
@@ -424,7 +438,7 @@ internal fun FloatingTabBar(
                     .drawBehind {
                         if (target == null) return@drawBehind
                         val drawn = SelectionLens.toPhysical(lens.drawn(), size.width, rtl)
-                        drawLensCapsule(start = drawn.start, width = drawn.width, fill = lensFill)
+                        drawLensCapsule(drawn.start, drawn.width, lensFill, corners)
                     },
             ) {
                 entries.forEachIndexed { index, destination ->
@@ -452,6 +466,7 @@ internal fun FloatingTabBar(
                                     entries.size,
                                 ),
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
+                            lensWidth = itemWidth,
                             modifier = Modifier.width(width).fillMaxHeight(),
                         )
                     }
@@ -592,26 +607,37 @@ private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
  * are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2 from the pill's centre
  * line.
  */
-private fun labelInsetOf(
+private fun Density.labelInsetOf(
     label: String,
     style: TextStyle,
     measurer: TextMeasurer,
-    density: Density,
-): Dp = with(density) {
+    corners: SaltboardCorners,
+    lensWidth: Dp,
+): Dp {
     val height = measurer.measure(label, style, maxLines = 1).size.height.toDp()
-    FloatingTabBarDefaults.labelInset(
+    return FloatingTabBarDefaults.labelInset(
         radius = FloatingTabBarDefaults.LensHeight / 2,
         labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
         labelHeight = height,
+        corners = corners,
+        width = lensWidth,
     )
 }
 
-/** The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide. */
-private fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
+/**
+ * The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide, with
+ * the app's [corners].
+ */
+private fun DrawScope.drawLensCapsule(
+    start: Float,
+    width: Float,
+    fill: Color,
+    corners: SaltboardCorners,
+) {
     if (width <= 0f) return
     val lensSize = Size(width, size.height)
-    val radius = CornerRadius(minOf(lensSize.width, lensSize.height) / 2)
-    drawRoundRect(fill, Offset(start, 0f), lensSize, radius)
+    val radius = minOf(lensSize.width, lensSize.height) / 2
+    corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
 }
 
 /**
@@ -630,16 +656,18 @@ private fun TranslucentTab(
     underLens: Boolean,
     showLabel: Boolean,
     onClick: () -> Unit,
+    lensWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
+    val corners = SaltboardTheme.corners
     val label = stringResource(destination.label)
     val emphasized = MaterialTheme.typography.labelMediumEmphasized
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val labelInset = remember(label, emphasized, measurer, density) {
-        labelInsetOf(label, emphasized, measurer, density)
+    val labelInset = remember(label, emphasized, measurer, density, corners, lensWidth) {
+        density.labelInsetOf(label, emphasized, measurer, corners, lensWidth)
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
     val interactions = remember { MutableInteractionSource() }
@@ -698,7 +726,7 @@ private fun TranslucentTab(
         Box(
             Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(percent = 50))
+                .clip(corners.capsule)
                 .indication(interactions, LocalIndication.current),
         )
     }

@@ -32,6 +32,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 
 - Use M3 Expressive everywhere: M3E components, shapes (`MaterialShapes` via `saltboardShape`), motion
   (`MaterialTheme.motionScheme`) and emphasized typography — no plain M3 or custom look-alikes.
+- Rounded corners come only from `MaterialTheme.shapes` or `SaltboardTheme.corners` (`SaltboardCorners`), so they follow
+  the corner style (`android/docs/design.md` §2.3); `ArchitectureRulesTest` enforces it.
 - Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt`; everything else
   calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
   `android/docs/design.md` §12.

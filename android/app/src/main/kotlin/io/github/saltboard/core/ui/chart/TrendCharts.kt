@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -61,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -219,29 +217,36 @@ private fun DrawScope.drawGridAndAxes(
     }
 }
 
+/** How a chart's tooltip looks: its text [style], [background] chip, [guide] line and [corners]. */
+private class TooltipLook(
+    val style: TextStyle,
+    val background: Color,
+    val guide: Color,
+    val corners: SaltboardCorners,
+)
+
 private fun DrawScope.drawTooltip(
     frame: Frame,
     index: Int,
     text: String,
     measurer: TextMeasurer,
-    style: TextStyle,
-    background: Color,
-    guide: Color,
+    look: TooltipLook,
 ) {
     val x = frame.x(index)
-    drawLine(guide, Offset(x, frame.top), Offset(x, frame.bottom), strokeWidth = 1.dp.toPx())
-    val layout = measurer.measure(text, style)
+    drawLine(look.guide, Offset(x, frame.top), Offset(x, frame.bottom), strokeWidth = 1.dp.toPx())
+    val layout = measurer.measure(text, look.style)
     val padH = 8.dp.toPx()
     val padV = 4.dp.toPx()
     val w = layout.size.width + 2 * padH
     val h = layout.size.height + 2 * padV
     val left = (x - w / 2f).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
     val top = (frame.top - h - 2.dp.toPx()).coerceAtLeast(0f)
-    drawRoundRect(
-        background,
+    look.corners.fillRoundRect(
+        this,
+        look.background,
         topLeft = Offset(left, top),
         size = Size(w, h),
-        cornerRadius = CornerRadius(4.dp.toPx()),
+        radius = 4.dp.toPx(),
     )
     drawText(layout, topLeft = Offset(left + padH, top + padV))
 }
@@ -336,8 +341,10 @@ fun TrendBarChart(
         color = MaterialTheme.colorScheme.inverseOnSurface,
     )
     val tooltipBg = MaterialTheme.colorScheme.inverseSurface
+    val corners = SaltboardTheme.corners
     val grid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val goalColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val tooltipLook = TooltipLook(tooltipStyle, tooltipBg, goalColor, corners)
     val maxValue = maxOf(values.filterNotNull().maxOrNull() ?: 0.0, goal ?: 0.0)
     val ticks = niceTicks(0.0, maxValue, fromZero = true)
     val isZero = { i: Int -> values.getOrNull(i) == null && zeroTicks?.getOrNull(i) == true }
@@ -351,7 +358,7 @@ fun TrendBarChart(
         plot.span = frame.span
         drawGridAndAxes(frame, ticks, formatTick, xLabels, highlightIndex, measurer, style, grid, color, futureFrom)
         val barWidth = frame.slot * 0.6f
-        val radius = CornerRadius(minOf(4.dp.toPx(), barWidth / 2f))
+        val radius = minOf(4.dp.toPx(), barWidth / 2f)
         values.forEachIndexed { i, v ->
             val zero = isZero(i) || v == 0.0
             if (!zero && (v == null || v <= 0.0)) return@forEachIndexed
@@ -364,11 +371,12 @@ fun TrendBarChart(
             }
             // A known 0: a 2 dp tick on the baseline, so it reads as "counted, none" and not as a gap.
             val top = if (zero) frame.bottom - ZERO_TICK_HEIGHT.toPx() else frame.y(v!!)
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 color = base.copy(alpha = base.alpha * alpha),
                 topLeft = Offset(frame.x(i) - barWidth / 2f, top),
                 size = Size(barWidth, frame.bottom - top),
-                cornerRadius = radius,
+                radius = radius,
             )
         }
         if (goal != null && goal > 0.0) {
@@ -388,7 +396,7 @@ fun TrendBarChart(
         }
         selected?.let { i ->
             tooltip(i)?.let {
-                drawTooltip(frame, i, it, measurer, tooltipStyle, tooltipBg, goalColor)
+                drawTooltip(frame, i, it, measurer, tooltipLook)
             }
         }
     }
@@ -422,8 +430,10 @@ fun TrendLineChart(
         color = MaterialTheme.colorScheme.inverseOnSurface,
     )
     val tooltipBg = MaterialTheme.colorScheme.inverseSurface
+    val corners = SaltboardTheme.corners
     val grid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val guide = MaterialTheme.colorScheme.onSurfaceVariant
+    val tooltipLook = TooltipLook(tooltipStyle, tooltipBg, guide, corners)
     val bandColors = baselineBandColors()
     val banded = bandLow != null && bandHigh != null
     val lineColor = if (banded) bandColors.line else color
@@ -473,7 +483,7 @@ fun TrendLineChart(
             values.getOrNull(i)?.let {
                 drawCircle(lineColor, 4.dp.toPx(), Offset(frame.x(i), frame.y(it)))
             }
-            tooltip(i)?.let { drawTooltip(frame, i, it, measurer, tooltipStyle, tooltipBg, guide) }
+            tooltip(i)?.let { drawTooltip(frame, i, it, measurer, tooltipLook) }
         }
     }
 }
@@ -575,8 +585,10 @@ fun TrendRangeBarChart(
         color = MaterialTheme.colorScheme.inverseOnSurface,
     )
     val tooltipBg = MaterialTheme.colorScheme.inverseSurface
+    val corners = SaltboardTheme.corners
     val grid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val guide = MaterialTheme.colorScheme.onSurfaceVariant
+    val tooltipLook = TooltipLook(tooltipStyle, tooltipBg, guide, corners)
     val ticks = niceTicks(0.0, maxValue, fromZero = true)
     val count = maxOf(low.size, high.size)
 
@@ -587,7 +599,7 @@ fun TrendRangeBarChart(
         plot.span = frame.span
         drawGridAndAxes(frame, ticks, formatTick, xLabels, highlightIndex, measurer, style, grid, color, futureFrom)
         val barWidth = frame.slot * 0.6f
-        val radius = CornerRadius(minOf(4.dp.toPx(), barWidth / 2f))
+        val radius = minOf(4.dp.toPx(), barWidth / 2f)
         for (i in 0 until count) {
             val h = high.getOrNull(i) ?: continue
             val l = low.getOrNull(i) ?: h
@@ -599,15 +611,16 @@ fun TrendRangeBarChart(
             }
             val top = frame.y(maxOf(h, l))
             val bottom = maxOf(frame.y(minOf(h, l)), top + 2.dp.toPx())
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 color = color.copy(alpha = alpha),
                 topLeft = Offset(frame.x(i) - barWidth / 2f, top),
                 size = Size(barWidth, bottom - top),
-                cornerRadius = radius,
+                radius = radius,
             )
         }
         selected?.let { i ->
-            tooltip(i)?.let { drawTooltip(frame, i, it, measurer, tooltipStyle, tooltipBg, guide) }
+            tooltip(i)?.let { drawTooltip(frame, i, it, measurer, tooltipLook) }
         }
     }
 }
@@ -616,18 +629,20 @@ fun TrendRangeBarChart(
 @Composable
 fun ShareBar(fraction: Float, color: Color, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val corners = SaltboardTheme.corners
     Canvas(modifier.fillMaxWidth().height(8.dp)) {
-        val r = CornerRadius(size.height / 2f)
-        drawRoundRect(track, cornerRadius = r)
+        val r = size.height / 2f
+        corners.fillRoundRect(this, track, radius = r)
         if (fraction <= 0f) return@Canvas
         val w = maxOf(size.width * fraction.coerceAtMost(1f), size.height)
         // Fills from the start edge: the right in RTL.
         val left = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
-        drawRoundRect(
+        corners.fillRoundRect(
+            this,
             color,
             topLeft = Offset(left, 0f),
             size = Size(w, size.height),
-            cornerRadius = r,
+            radius = r,
         )
     }
 }
@@ -761,7 +776,7 @@ fun CalendarHeatGrid(
                                 Modifier
                                     .padding(top = 2.dp)
                                     .size(4.dp)
-                                    .clip(CircleShape)
+                                    .clip(SaltboardCorners.Circle)
                                     .background(
                                         if (date in
                                             dotDays

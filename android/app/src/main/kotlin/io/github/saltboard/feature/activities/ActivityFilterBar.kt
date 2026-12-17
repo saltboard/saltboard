@@ -63,6 +63,8 @@ import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.components.saltboardToggleButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -346,7 +348,10 @@ internal fun TypeFilterSheet(
                     }
                     if (facets.moreTypes.isNotEmpty()) {
                         var showMore by rememberSaveable { mutableStateOf(false) }
-                        TextButton(onClick = { showMore = !showMore }) {
+                        TextButton(
+                            onClick = { showMore = !showMore },
+                            shapes = saltboardButtonShapes(),
+                        ) {
                             Text(
                                 if (showMore) {
                                     stringResource(R.string.act_filter_less)
@@ -383,11 +388,11 @@ internal fun TypeFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs, Alignment.End),
             ) {
                 if (filter.hasTypes) {
-                    TextButton(onClick = onClear) {
+                    TextButton(onClick = onClear, shapes = saltboardButtonShapes()) {
                         Text(stringResource(R.string.act_filter_clear_all))
                     }
                 }
-                Button(onClick = hide, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = hide, shapes = saltboardButtonShapes()) {
                     Text(stringResource(R.string.act_filter_done))
                 }
             }
@@ -471,7 +476,7 @@ internal fun PeriodFilterSheet(
                         }
                     }
                 },
-                shapes = ButtonDefaults.shapes(),
+                shapes = saltboardButtonShapes(),
                 modifier = Modifier.padding(top = SaltboardSpacing.m),
             ) {
                 Icon(
@@ -530,10 +535,13 @@ internal fun CustomRangeDialog(
                     }
                 },
                 enabled = state.selectedStartDateMillis != null,
+                shapes = saltboardButtonShapes(),
             ) { Text(stringResource(R.string.period_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, shapes = saltboardButtonShapes()) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     ) {
         DateRangePicker(
@@ -637,6 +645,7 @@ private fun PeriodToggle(
     ToggleButton(
         checked = checked,
         onCheckedChange = { onClick() },
+        shapes = saltboardToggleButtonShapes(),
         modifier = if (description !=
             null
         ) {

@@ -92,6 +92,8 @@
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_translucent_bars">Translucent bars (experimental)</string>
     <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred; the bottom bar shrinks while you scroll. Less see-through while Battery Saver or reduced transparency is on.</string>
+    <string name="settings_smooth_corners">Smooth corners (experimental)</string>
+    <string name="settings_smooth_corners_hint">Rounded corners curve gradually into the straight edges instead of following a circular arc.</string>
     <string name="settings_show_weight">Show weight</string>
     <string name="settings_show_weight_hint">Hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
     <string name="settings_section_about">About</string>

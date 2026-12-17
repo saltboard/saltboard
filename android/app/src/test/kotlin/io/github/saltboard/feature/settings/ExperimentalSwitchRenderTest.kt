@@ -4,7 +4,9 @@
 package io.github.saltboard.feature.settings
 
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,59 +35,108 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The Settings row of the experimental look ([TranslucentBarsSwitch], #167) on a 360 dp phone at
- * 200 % font (linear, larger than Android 14's non-linear scale) in English, German (long words)
- * and Arabic (right to left): the title "Translucent bars (experimental)" and the hint are laid
- * out whole (no ellipsis, nothing cut at the bottom), inside the row and clear of the switch.
+ * The Settings rows of the experimental appearance options ([ExperimentalSwitch]: "Translucent
+ * bars", #167; "Smooth corners", #42) on a 360 dp phone at 200 % font (linear, larger than
+ * Android 14's non-linear scale) in English, German (long words) and Arabic (right to left): each
+ * title and hint is laid out whole (no ellipsis, nothing cut at the bottom), inside its row and
+ * clear of the switch.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
-class TranslucentBarsSwitchRenderTest {
+class ExperimentalSwitchRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     @Config(qualifiers = "en-w360dp-h2000dp-mdpi")
-    fun englishRowIsWholeAt200PercentFont() =
-        assertRowWhole(title = "Translucent bars (experimental)", rtl = false)
+    fun englishRowsAreWholeAt200PercentFont() = assertRowsWhole(
+        translucentBars = "Translucent bars (experimental)",
+        smoothCorners = "Smooth corners (experimental)",
+        rtl = false,
+    )
 
     @Test
     @Config(qualifiers = "de-w360dp-h2000dp-mdpi")
-    fun germanRowIsWholeAt200PercentFont() =
-        assertRowWhole(title = "Durchscheinende Leisten (experimentell)", rtl = false)
+    fun germanRowsAreWholeAt200PercentFont() = assertRowsWhole(
+        translucentBars = "Durchscheinende Leisten (experimentell)",
+        smoothCorners = "Weiche Ecken (experimentell)",
+        rtl = false,
+    )
 
     @Test
     @Config(qualifiers = "ar-ldrtl-w360dp-h2000dp-mdpi")
-    fun arabicRowIsWholeAt200PercentFont() =
-        assertRowWhole(title = "أشرطة شبه شفافة (تجريبي)", rtl = true)
+    fun arabicRowsAreWholeAt200PercentFont() = assertRowsWhole(
+        translucentBars = "أشرطة شبه شفافة (تجريبي)",
+        smoothCorners = "زوايا ناعمة (تجريبي)",
+        rtl = true,
+    )
 
-    private fun assertRowWhole(title: String, rtl: Boolean) {
+    private fun assertRowsWhole(translucentBars: String, smoothCorners: String, rtl: Boolean) {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, FONT_SCALE)) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     Box(
                         Modifier.width(SCREEN_DP.dp).padding(horizontal = SaltboardSpacing.gutter),
                     ) {
-                        TranslucentBarsSwitch(
-                            checked = true,
-                            onCheckedChange = {},
-                            index = 1,
-                            count = 3,
-                        )
+                        Column {
+                            ExperimentalSwitch(
+                                title = R.string.settings_translucent_bars,
+                                hint = R.string.settings_translucent_bars_hint,
+                                checked = true,
+                                onCheckedChange = {},
+                                index = 0,
+                                count = 2,
+                            )
+                            ExperimentalSwitch(
+                                title = R.string.settings_smooth_corners,
+                                hint = R.string.settings_smooth_corners_hint,
+                                checked = false,
+                                onCheckedChange = {},
+                                index = 1,
+                                count = 2,
+                            )
+                        }
                     }
                 }
             }
         }
         compose.waitForIdle()
-        assertEquals(title, compose.activity.getString(R.string.settings_translucent_bars))
-        val hint = compose.activity.getString(R.string.settings_translucent_bars_hint)
-        assertFalse("the hint says what is visible, not 'frosted'", hint.contains("rosted"))
-
-        val row = compose.onAllNodes(
+        val rows = compose.onAllNodes(
             SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState),
         )
-            .fetchSemanticsNodes().single().boundsInRoot
+            .fetchSemanticsNodes().map { it.boundsInRoot }.sortedBy { it.top }
+        assertEquals(2, rows.size)
+        assertRowWhole(
+            translucentBars,
+            R.string.settings_translucent_bars,
+            R.string.settings_translucent_bars_hint,
+            rows[0],
+            rtl,
+        )
+        assertRowWhole(
+            smoothCorners,
+            R.string.settings_smooth_corners,
+            R.string.settings_smooth_corners_hint,
+            rows[1],
+            rtl,
+        )
+    }
+
+    /**
+     * The row at [row] shows [title] (the string [titleRes]) and its hint [hintRes], each laid out
+     * whole, inside the row and clear of its switch.
+     */
+    private fun assertRowWhole(
+        title: String,
+        @StringRes titleRes: Int,
+        @StringRes hintRes: Int,
+        row: Rect,
+        rtl: Boolean,
+    ) {
+        assertEquals(title, compose.activity.getString(titleRes))
+        val hint = compose.activity.getString(hintRes)
+        assertFalse("the hint says what is visible, not 'frosted'", hint.contains("rosted"))
         val switchSide = if (rtl) row.left else row.right
         listOf(title, hint).forEach { text ->
             val node = compose.onAllNodes(hasText(text), useUnmergedTree = true)

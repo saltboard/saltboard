@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,6 +49,7 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.lastWeighInText
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -126,7 +126,7 @@ internal fun WeighInLinePlaceholder() {
 internal fun WeighInRetryButton(onRetry: () -> Unit) {
     TextButton(
         onClick = onRetry,
-        shapes = ButtonDefaults.shapes(),
+        shapes = saltboardButtonShapes(),
         modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
     ) {
         Text(stringResource(R.string.action_retry))

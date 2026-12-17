@@ -18,7 +18,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -69,16 +68,20 @@ fun SaltboardMonthPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onCurrent) { Text(stringResource(R.string.period_this_month)) }
+            TextButton(onClick = onCurrent, shapes = saltboardButtonShapes()) {
+                Text(stringResource(R.string.period_this_month))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, shapes = saltboardButtonShapes()) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
         title = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {
                     year--
-                }, enabled = year > min.year, shapes = IconButtonDefaults.shapes()) {
+                }, enabled = year > min.year, shapes = saltboardIconButtonShapes()) {
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                         contentDescription = stringResource(R.string.period_previous_year),
@@ -92,7 +95,7 @@ fun SaltboardMonthPicker(
                 )
                 IconButton(onClick = {
                     year++
-                }, enabled = year < max.year, shapes = IconButtonDefaults.shapes()) {
+                }, enabled = year < max.year, shapes = saltboardIconButtonShapes()) {
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = stringResource(R.string.period_next_year),
@@ -139,6 +142,7 @@ fun SaltboardMonthPicker(
                                     checked = isSelected,
                                     onCheckedChange = { onPick(month) },
                                     enabled = enabled,
+                                    shapes = saltboardToggleButtonShapes(),
                                     modifier = buttonModifier,
                                 ) {
                                     Text(shortName, maxLines = 1)
@@ -190,12 +194,16 @@ fun SaltboardDatePickerDialog(
                 } else {
                     onPick(Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate())
                 }
-            }) { Text(stringResource(R.string.period_ok)) }
+            }, shapes = saltboardButtonShapes()) { Text(stringResource(R.string.period_ok)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onCurrent) { Text(currentLabel) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onCurrent, shapes = saltboardButtonShapes()) {
+                    Text(currentLabel)
+                }
+                TextButton(onClick = onDismiss, shapes = saltboardButtonShapes()) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         },
     ) {

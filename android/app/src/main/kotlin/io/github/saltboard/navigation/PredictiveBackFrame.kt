@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.navigationevent.NavigationEvent
 import io.github.saltboard.core.ui.components.LocalSaltboardNavAnimatedVisibilityScope
 import io.github.saltboard.core.ui.components.PredictiveBackTransform
 import io.github.saltboard.core.ui.components.SwipeEdge
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.translucent.LocalTranslucentScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -215,6 +215,7 @@ internal fun AnimatedContentScope.SaltboardDestinationFrame(
     val minMargin = with(density) { CardMinMargin.toPx() }
     val maxOffsetY = with(density) { CardMaxOffsetY.toPx() }
     val corner = MaterialTheme.shapes.extraLarge.topStart
+    val corners = SaltboardTheme.corners
     val scrim = MaterialTheme.colorScheme.scrim
     val modifier = when {
         outgoing -> Modifier.graphicsLayer {
@@ -235,7 +236,7 @@ internal fun AnimatedContentScope.SaltboardDestinationFrame(
             translationX = frame.translationX
             translationY = frame.translationY
             alpha = frame.alpha
-            shape = RoundedCornerShape(frame.cornerRadius)
+            shape = corners.shapePx(frame.cornerRadius)
             clip = true
         }
 

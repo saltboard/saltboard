@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
@@ -65,6 +64,7 @@ import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
@@ -491,7 +491,7 @@ internal fun HeatGridCard(
                 Box(
                     Modifier.size(
                         6.dp,
-                    ).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface),
+                    ).clip(SaltboardCorners.Circle).background(MaterialTheme.colorScheme.onSurface),
                 )
                 Text(
                     stringResource(R.string.trends_calendar_legend),
