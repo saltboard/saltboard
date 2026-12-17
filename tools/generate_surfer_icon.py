@@ -193,7 +193,7 @@ def _icon(d: str, x: float, y: float, size: float, ink: str) -> str:
 
 
 def preview(target: str, filled: str, outlined: str, compare: Path | None) -> None:
-    """Light and dark: the glyph large, an icon strip at 24 and 48 px, the M3E bar and the glass pill at 3x."""
+    """Light and dark: the glyph large, an icon strip at 24 and 48 px, the M3E bar and the floating tab bar at 3x."""
     import cairosvg
 
     tabs = []
@@ -206,14 +206,14 @@ def preview(target: str, filled: str, outlined: str, compare: Path | None) -> No
         if compare
         else None
     )
-    # surface, onSurfaceVariant, secondaryContainer, onSecondaryContainer, glass tint, page behind the glass
+    # surface, onSurfaceVariant, secondaryContainer, onSecondaryContainer, translucent tint, page behind the bar
     themes = [
         ("#F4FBF8", "#3F4946", "#CCE8E2", "#05201C", "#FFFFFF", ("#7FD3C4", "#F6C28B")),
         ("#0E1513", "#BEC9C5", "#334B47", "#CCE8E2", "#1B2422", ("#0D5E54", "#7A3E1C")),
     ]
     width, height = 1240, 470
     out = ""
-    for t, (bg, ink, pill, sel, glass, page) in enumerate(themes):
+    for t, (bg, ink, pill, sel, tint, page) in enumerate(themes):
         y0 = t * height
         out += f'<rect x="0" y="{y0}" width="{width}" height="{height}" fill="{bg}"/>'
         out += _icon(filled, 20, y0 + 20, 192, sel if t else ink)
@@ -234,13 +234,13 @@ def preview(target: str, filled: str, outlined: str, compare: Path | None) -> No
                 if i == chosen:
                     out += f'<rect x="{cx - 84}" y="{yy - 12}" width="168" height="96" rx="48" fill="{pill}"/>'
                 out += _icon(f if i == chosen else o, cx - 36, yy, 72, sel if i == chosen else ink)
-        # Floating bar pill at 2x over a colourful page.
+        # Floating tab bar at 2x over a colourful page.
         yy = y0 + 380
         out += (
             f'<defs><linearGradient id="g{t}" x1="0" x2="1"><stop offset="0" stop-color="{page[0]}"/>'
             f'<stop offset="1" stop-color="{page[1]}"/></linearGradient></defs>'
             f'<rect x="20" y="{yy - 20}" width="{width - 40}" height="80" fill="url(#g{t})"/>'
-            f'<rect x="40" y="{yy - 12}" width="{width - 80}" height="64" rx="32" fill="{glass}" fill-opacity="0.55"/>'
+            f'<rect x="40" y="{yy - 12}" width="{width - 80}" height="64" rx="32" fill="{tint}" fill-opacity="0.55"/>'
         )
         for i, (f, o) in enumerate(tabs):
             cx = 40 + (width - 80) / len(tabs) * (i + 0.5)

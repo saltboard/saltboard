@@ -125,7 +125,7 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
   mistake** (**Report a translation mistake** in a translation), the repository's translation-mistake issue form
   with the language and app version prefilled (`ux-i18n.md` §1).
   Android: `AboutLinks.translationMistakeUrl`.
-- **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar
+- **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, Translucent bars
   (experimental, `android/docs/translucent-bars.md`).
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
     Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,

@@ -115,10 +115,6 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
   the only signal.
 - **Material 3 Expressive**: M3E components, shapes, motion, typography; experimental APIs only in
   `SaltboardExpressive.kt`; light/dark and dynamic colour; screenshots attached for UI changes.
-- **No visual state across navigation**: state that draws one screen's content into shared chrome (the
-  translucent bars' backdrop sources and samples, snapshots, `remember` in the shell or outside the
-  destination) is keyed to its destination (`LocalTranslucentScope`), so a new screen never shows the previous
-  one for a frame (`android/docs/design.md` §11, #117).
 - **Privacy lists**: a change to `privacy/` (hosts, links, dependencies, denylist) answers the questions in
   `privacy/README.md`; reviewers check what that file lists; nothing is removed from the denylist.
 - **Docs**: specs and `PRIVACY.md` updated in the same PR when behaviour, data or hosts change, with its

@@ -250,9 +250,9 @@ object TranslucentMaterial {
      * The background labels sit on: [content] (already through the band) under a [tint] of
      * [surface] (the tint colour: [TranslucentPalette.tint] for the floating tab bar), then the
      * sheen of the theme and kind of chrome ([sheen]), which lifts the background (it only counts
-     * in the dark theme, where it works against light labels). The floating tab bar's shadow lies
-     * outside the capsule (its backdrop copy is opaque), so it never darkens the labels'
-     * background.
+     * in the dark theme, where it works against light labels). The floating tab bar's shadow does
+     * not count: the blurred backdrop copy under the tint is opaque, so the shadow never shows
+     * under the labels.
      */
     fun translucentUnderLabels(
         content: Int,

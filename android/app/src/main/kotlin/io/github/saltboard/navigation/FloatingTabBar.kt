@@ -162,8 +162,9 @@ internal object FloatingTabBarDefaults {
      * A drop shadow with fixed colours, not an elevation shadow: the platform multiplies an
      * elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about
      * 4 % and 19 %) and casts it mostly below the element, so a soft elevation shadow over a light
-     * screen disappears. The capsule's backdrop copy is opaque, so the shadow never shows through
-     * the capsule.
+     * screen disappears. With blur the capsule's backdrop copy is opaque, so the shadow never shows
+     * through the capsule; under the 94 % frosted fallback it darkens the capsule by under 2 %,
+     * which only raises the labels' contrast.
      */
     fun ambientShadow(dark: Boolean): Shadow = Shadow(
         radius = AmbientShadowRadius,
