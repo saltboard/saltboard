@@ -471,8 +471,9 @@ This section is platform-neutral. Why: `docs/adr/0006-prefetch-rules.md`.
 
 Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
 the Week tab, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
-previous month; Week/Month prefetch their neighbours. Today and Week/Month report focus after their load and clear it
-when hidden; focus counts only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
+previous month; Week/Month prefetch their neighbours; a metric detail prefetches its one request of the neighbouring
+days. Today, Week/Month and the metric details report focus after their load and clear it when hidden; focus counts
+only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
 wait that cache hits skip and a new focus or foreground request ends; **no request budget** by default (a 429 is the
 throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
 in code (`PrefetchRules`, §10.1).
@@ -492,7 +493,8 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
-| Metric detail, activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
+| Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
+| Activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
 The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
 fetches the per-day endpoints. An item prefetches **everything its page is built from** (the ranges are defined once, in
@@ -505,6 +507,7 @@ defaults there and this table, together:
 | Knob | Default | Meaning |
 |---|---|---|
 | `dayRadius` / `meteredDayRadius` | 3 / 1 | days on each side of the shown day (on a metered network) |
+| `metricDayRadius` / `meteredMetricDayRadius` | 1 / 1 | days on each side of a metric detail's day whose one request is prefetched |
 | `warmPeriods` / `warmPreviousPeriods` | `{Week, Month}` / 1 | periods warmed after Today's days (weeks first): the current one and this many before it |
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | Week/Month kinds that prefetch their previous/next period (on metered: the previous one only) |
@@ -607,5 +610,6 @@ Week/Month), because mobile data costs the user money.
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
   focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
   tests run the real `Prefetcher` over the fake repository).
-- Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus). ViewModels only report focus;
+- Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus), `MetricDetailViewModel` (metric
+  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`). ViewModels only report focus;
   they never prefetch themselves.

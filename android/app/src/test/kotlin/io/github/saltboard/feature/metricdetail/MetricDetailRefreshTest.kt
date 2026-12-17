@@ -12,6 +12,7 @@ import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.missIfCacheOnly
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +65,7 @@ class MetricDetailRefreshTest {
             range: DateRange,
             refresh: Boolean,
         ): List<DailySummaryV2> {
+            missIfCacheOnly()
             historyCalls += range
             if (failHistory) throw GarminException.Network(IOException("offline"))
             live = live || !range.endInclusive.isBefore(today.minusDays(1))
@@ -71,6 +73,7 @@ class MetricDetailRefreshTest {
         }
 
         override suspend fun dailySummary(date: LocalDate, refresh: Boolean): DailySummary? {
+            missIfCacheOnly()
             dayCalls++
             live = live || !date.isBefore(today.minusDays(1))
             return null

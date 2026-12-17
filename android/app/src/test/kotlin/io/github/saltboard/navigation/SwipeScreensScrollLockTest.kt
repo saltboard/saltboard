@@ -18,6 +18,7 @@ import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.components.LingeringStretchFactory
@@ -43,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * The whole app on Today, Week and Month with a synthetic account (as the QA screenshots job
+ * The whole app on Today, Week, Month and a metric detail with a synthetic account (as the QA screenshots job
  * renders it): after a sideways wiggle on the screen's first page, which pulls past its end, the
  * page's cards still scroll up and down, and so do those of an older page (#147).
  *
@@ -68,7 +69,8 @@ class SwipeScreensScrollLockTest {
     private val pulledPastTheEnd: Boolean
         get() = HapticFeedbackType.Reject in haptics.played
 
-    private fun open(tab: TopLevelDestination) {
+    /** Opens the app on [tab], with [metric]'s detail pushed on it when given. */
+    private fun open(tab: TopLevelDestination, metric: DetailMetric? = null) {
         val account =
             SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
         val container = QaContainer(
@@ -82,13 +84,16 @@ class SwipeScreensScrollLockTest {
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
+        val route = metric?.let {
+            MetricDetailRoute(it.name, "${account.today}", it.defaultRange.name)
+        }
         compose.setContent {
             val platform = checkNotNull(LocalOverscrollFactory.current)
             CompositionLocalProvider(
                 LocalOverscrollFactory provides LingeringStretchFactory(platform),
                 LocalHapticFeedback provides haptics,
             ) {
-                SaltboardRoot(container)
+                SaltboardRoot(container, launchRoute = route)
             }
         }
         settle(LOAD_STEPS)
@@ -162,7 +167,7 @@ class SwipeScreensScrollLockTest {
     }
 
     /** Swipes to the next older page (older pages are on the left) and fails unless it moved. */
-    private fun swipeToOlderPage(tab: TopLevelDestination) {
+    private fun swipeToOlderPage(name: String) {
         val before = pagerOffsets()
         touch {
             down(Offset(width * 0.2f, height / 3f))
@@ -171,19 +176,20 @@ class SwipeScreensScrollLockTest {
         }
         val after = pagerOffsets()
         assertTrue(
-            "${tab.name}: the swipe to an older page did not move the pager " +
+            "$name: the swipe to an older page did not move the pager " +
                 "(before $before, after $after)",
             after != before,
         )
     }
 
-    private fun checkScreen(tab: TopLevelDestination) {
-        open(tab)
+    private fun checkScreen(tab: TopLevelDestination, metric: DetailMetric? = null) {
+        open(tab, metric)
+        val name = metric?.name ?: tab.name
         wiggle()
-        assertTrue("${tab.name}: the wiggle did not pull past the first page", pulledPastTheEnd)
-        assertScrollsVertically("${tab.name}, the first page")
-        swipeToOlderPage(tab)
-        assertScrollsVertically("${tab.name}, an older page")
+        assertTrue("$name: the wiggle did not pull past the first page", pulledPastTheEnd)
+        assertScrollsVertically("$name, the first page")
+        swipeToOlderPage(name)
+        assertScrollsVertically("$name, an older page")
     }
 
     @Test
@@ -194,6 +200,11 @@ class SwipeScreensScrollLockTest {
 
     @Test
     fun monthScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Month)
+
+    /** A metric detail pages through the same pager (#142); Stress has a Day card to scroll past. */
+    @Test
+    fun metricDetailScrollsAfterAWiggle() =
+        checkScreen(TopLevelDestination.Today, DetailMetric.Stress)
 
     /** Records the feedback the app plays. */
     private class RecordingHaptics : HapticFeedback {

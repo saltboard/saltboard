@@ -177,3 +177,14 @@ class FakeGarminRepository : GarminRepository {
         const val ACTIVITY_PAGE = 100
     }
 }
+
+/**
+ * For fakes that answer a call without a cache: inside [GarminRepository.cachedOnly] the call is a
+ * miss, as in the real executor for a key that is not cached, so a cache-only read never counts as
+ * a request.
+ */
+suspend fun missIfCacheOnly() {
+    val cacheOnly = currentCoroutineContext()[CacheOnlyRequest] ?: return
+    cacheOnly.onMiss()
+    throw GarminException.Network(IOException("Not cached"))
+}

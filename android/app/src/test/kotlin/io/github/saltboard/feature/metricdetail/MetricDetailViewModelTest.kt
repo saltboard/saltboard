@@ -22,6 +22,7 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.missIfCacheOnly
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -95,6 +96,7 @@ class MetricDetailViewModelTest {
         var dayGate: CompletableDeferred<Unit>? = null
 
         private suspend fun <T> day(value: T): T {
+            missIfCacheOnly()
             dayCalls++
             dayGate?.await()
             dayError?.let { throw it }
@@ -116,6 +118,7 @@ class MetricDetailViewModelTest {
             range: DateRange,
             refresh: Boolean,
         ): List<DailySummaryV2> {
+            missIfCacheOnly()
             historyCalls += range
             historyError?.let { throw it }
             return listOf(
@@ -124,6 +127,7 @@ class MetricDetailViewModelTest {
         }
 
         override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? {
+            missIfCacheOnly()
             fitnessAgeCalls += date
             if (fitnessAgeCalls.size == rateLimitedCall) throw GarminException.RateLimited(30)
             return FitnessAge(

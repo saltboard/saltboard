@@ -21,6 +21,13 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.prefetch.PrefetchFocus
+import io.github.saltboard.data.prefetch.PrefetchItem
+import io.github.saltboard.data.prefetch.PrefetchRules
+import io.github.saltboard.data.prefetch.Prefetcher
+import io.github.saltboard.data.repository.DayCall
+import io.github.saltboard.data.repository.DayCalls
+import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
@@ -32,9 +39,12 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -113,10 +123,56 @@ data class MetricDetailUiState(
      * pull-to-refresh spinner over it.
      */
     val revalidating: Boolean = false,
+    /**
+     * The Day card of the days next to [date], kept from before or read from the cache
+     * (prefetched), so the pager draws them during a swipe ([page]); a day missing here shows the
+     * Day card's own placeholder.
+     */
+    val neighbours: Map<LocalDate, DayCardData> = emptyMap(),
 ) {
     val isToday: Boolean get() = date == today
-    val canGoBack: Boolean get() = date.isAfter(today.minusYears(3))
+    val canGoBack: Boolean get() = date.isAfter(oldest)
+
+    /** The oldest day the screen goes back to (3 years, as Today). */
+    val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS)
+
+    /**
+     * The page of [day] in the day pager: this state on the shown day; on another day the same
+     * history, range and settings with that day's Day card from [neighbours] (its placeholder
+     * when it is not there), the Weight hero's line from the loaded weigh-ins and no Day error.
+     * Built from memory only, so a swipe never waits for the network.
+     */
+    fun page(day: LocalDate): MetricDetailUiState {
+        if (day == date) return this
+        val card = neighbours[day]
+        val searching = metric == DetailMetric.Weight &&
+            MetricDetailMath.heroWeighIn(weighIns, day) == null
+        return copy(
+            date = day,
+            dayChart = card?.chart,
+            sleepCoach = card?.coach,
+            dayLoading = card == null && MetricDetailViewModel.hasDayChart(metric),
+            dayError = null,
+            weighInSearch = if (searching) {
+                WeighInSearchState.Searching
+            } else {
+                WeighInSearchState.Idle
+            },
+            neighbours = emptyMap(),
+        )
+    }
+
+    companion object {
+        /** How far back the screen goes, in years. */
+        const val HISTORY_YEARS = 3L
+    }
 }
+
+/**
+ * What the Day card of a day shows: the intraday [chart] (null: no chart) and, for Sleep, the
+ * Sleep [coach] from the same response.
+ */
+data class DayCardData(val chart: DayChart?, val coach: SleepCoach? = null)
 
 /**
  * Loads the selected day's intraday data and the metric's history. History is fetched in chunks
@@ -129,6 +185,13 @@ data class MetricDetailUiState(
  * is shown again only the parts the cache policy calls stale (today after 5 min, yesterday after 30
  * min until noon; settled days never) and the parts that failed are fetched again, quietly behind
  * the wavy bar.
+ *
+ * Paging (#142): a new day shows at once what memory and the cache hold for it (its Day card,
+ * the history chunks of its window) and goes to Garmin only after it has stayed for
+ * [settleMillis], so days swiped past cost no requests. Once a day's own part has loaded, what
+ * the days next to it need is read from the cache for the pager
+ * ([MetricDetailUiState.neighbours]) and, while the screen is visible, prefetch gets the focus
+ * ([PrefetchFocus.MetricDay], android/docs/architecture.md section 10).
  */
 class MetricDetailViewModel(
     private val metric: DetailMetric,
@@ -137,6 +200,15 @@ class MetricDetailViewModel(
     private val repository: GarminRepository,
     private val clock: () -> LocalDate = { LocalDate.now() },
     private val zone: ZoneId = ZoneId.systemDefault(),
+    /** Prefetches the neighbouring days' request once a day has loaded; null in tests. */
+    private val prefetcher: Prefetcher? = null,
+    /** Items prefetch has finished: the neighbouring days among them are read from the cache. */
+    private val prefetched: Flow<PrefetchItem> = prefetcher?.completed ?: emptyFlow(),
+    /**
+     * How long a day must stay before it loads ([PrefetchRules.settleMillis]): days swiped past
+     * quickly cost no requests.
+     */
+    private val settleMillis: Long = PrefetchRules.App.settleMillis,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         MetricDetailUiState(
@@ -178,9 +250,32 @@ class MetricDetailViewModel(
     private var quietHistory = false
     private var quietDay = false
 
+    /** The Day cards of days seen or read from the cache, newest last ([MAX_RECENT] at most). */
+    private val recentDays = LinkedHashMap<LocalDate, Fetched<DayCardData>>()
+
+    /** A day change waiting for [settleMillis] before its history loads. */
+    private var settleJob: Job? = null
+    private var neighboursJob: Job? = null
+
+    /**
+     * The screen is visible: only then does it report a prefetch focus. A new screen is shown, so
+     * its first load reports one; [onHidden] and [onVisible] follow it from there.
+     */
+    private var visible = true
+
+    /** The focus this screen reported last, so leaving it never clears another screen's. */
+    private var lastFocus: PrefetchFocus? = null
+
     init {
         loadDay(refresh = false)
         loadHistory(refresh = false)
+        viewModelScope.launch {
+            prefetched.collect { item ->
+                if (item is PrefetchItem.DayPart && item.call == dayCall(metric)) {
+                    onPrefetched(item.date)
+                }
+            }
+        }
     }
 
     /** Switches the VO2max chart between the running and the cycling estimate. */
@@ -196,23 +291,78 @@ class MetricDetailViewModel(
         loadHistory(refresh = false)
     }
 
+    /**
+     * Shows [date] (a swipe, the arrows, the picker, "Show day"), within today and
+     * [MetricDetailUiState.HISTORY_YEARS] back: at once with what memory and the cache hold for
+     * it, then, after [settleMillis], loads what is missing or stale.
+     */
     fun showDate(date: LocalDate) {
         val today = clock()
-        val min = today.minusYears(3)
+        val min = today.minusYears(MetricDetailUiState.HISTORY_YEARS)
         val target = when {
             date.isAfter(today) -> today
             date.isBefore(min) -> min
             else -> date
         }
         if (target == _state.value.date) return
-        _state.update { it.copy(date = target, today = today) }
-        loadDay(refresh = false)
-        loadHistory(refresh = false)
+        // The history load and the hero's searches belong to the day being left; the new day's
+        // run after it has settled.
+        historyJob?.cancel()
+        searchJob?.cancel()
+        _state.update {
+            val searching = metric == DetailMetric.Weight &&
+                MetricDetailMath.heroWeighIn(it.weighIns, target) == null
+            it.copy(
+                date = target,
+                today = today,
+                weighInSearch = if (searching) {
+                    WeighInSearchState.Searching
+                } else {
+                    WeighInSearchState.Idle
+                },
+            )
+        }
+        publishNeighbours()
+        // Moving on: nothing is prefetched around the day being left (or the days swiped past);
+        // the focus moves to the new day once it has settled and loaded.
+        if (visible) prefetcher?.pause()
+        loadDay(refresh = false, settle = true)
+        settleJob?.cancel()
+        settleJob = viewModelScope.launch {
+            peekHistory(target)
+            delay(settleMillis)
+            loadHistory(refresh = false)
+        }
     }
 
     fun previousDay() = showDate(_state.value.date.minusDays(1))
     fun nextDay() = showDate(_state.value.date.plusDays(1))
     fun goToToday() = showDate(clock())
+
+    /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
+    fun onVisible() {
+        visible = true
+        val s = _state.value
+        if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
+    }
+
+    /** The screen or the app went away: no prefetch from the background. */
+    fun onHidden() {
+        visible = false
+        lastFocus?.let { prefetcher?.clearFocus(it) }
+    }
+
+    /**
+     * Gives prefetch the focus on [date] (its neighbours' request of this metric), only while the
+     * screen is visible; a metric whose pages are built from its history alone prefetches nothing.
+     */
+    private fun reportFocus(date: LocalDate) {
+        val call = dayCall(metric) ?: return
+        if (!visible) return
+        val focus = PrefetchFocus.MetricDay(date, call)
+        lastFocus = focus
+        prefetcher?.focus(focus)
+    }
 
     /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
     fun refresh() {
@@ -286,6 +436,7 @@ class MetricDetailViewModel(
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
             searchOlder(searchEnd, refresh)
+            if (!hasDayChart(metric)) onDayLoaded(s.date)
             return
         }
         if (quiet) {
@@ -302,14 +453,7 @@ class MetricDetailViewModel(
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        val loaded = fetched.value
-                        _state.update {
-                            it.copy(
-                                history = it.history + loaded.history,
-                                weighIns = (it.weighIns + loaded.weighIns)
-                                    .distinctBy { e -> e.date to e.weight },
-                            )
-                        }
+                        addChunk(fetched.value)
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -320,6 +464,7 @@ class MetricDetailViewModel(
                 _state.update { finished(it, quiet, failed, lastError) }
                 // After the history is shown: only the hero waits for the search.
                 if (failed == 0) searchOlder(searchEnd, refresh)
+                if (!hasDayChart(metric)) onDayLoaded(s.date)
             } finally {
                 if (quiet) setQuiet(history = false)
             }
@@ -491,6 +636,7 @@ class MetricDetailViewModel(
             if (!quiet) {
                 _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
             }
+            onDayLoaded(s.date)
             return
         }
         if (quiet) {
@@ -506,18 +652,12 @@ class MetricDetailViewModel(
                 var lastError: GarminException? = null
                 for ((i, date) in dates.withIndex()) {
                     try {
-                        val fetched =
-                            repository.withDataAge { repository.fitnessAge(date, refresh) }
-                        val age = fetched.value
+                        val fetched = repository.withDataAge {
+                            DayCalls.fitnessAge.load(repository, date, refresh)
+                        }
                         loadedSamples += date
                         sampleAges[date] = fetched.updatedAtMillis
-                        val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: continue
-                        _state.update {
-                            it.copy(
-                                history = it.history + HistoryData(primary = mapOf(date to value)),
-                                fitnessAges = it.fitnessAges + (date to age),
-                            )
-                        }
+                        addSample(date, fetched.value)
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -530,9 +670,31 @@ class MetricDetailViewModel(
                     }
                 }
                 _state.update { finished(it, quiet, failed, lastError) }
+                onDayLoaded(s.date)
             } finally {
                 if (quiet) setQuiet(history = false)
             }
+        }
+    }
+
+    /** Adds a loaded [chunk]'s history and weigh-ins to the state. */
+    private fun addChunk(chunk: Chunk) {
+        _state.update {
+            it.copy(
+                history = it.history + chunk.history,
+                weighIns = (it.weighIns + chunk.weighIns).distinctBy { e -> e.date to e.weight },
+            )
+        }
+    }
+
+    /** Adds the fitness-age sample [age] of [date] to the history, when it has a value. */
+    private fun addSample(date: LocalDate, age: FitnessAge?) {
+        val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: return
+        _state.update {
+            it.copy(
+                history = it.history + HistoryData(primary = mapOf(date to value)),
+                fitnessAges = it.fitnessAges + (date to age),
+            )
         }
     }
 
@@ -567,35 +729,183 @@ class MetricDetailViewModel(
     /**
      * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar); [keepShown] =
      * a pull-to-refresh of the same day. Both keep the shown chart until the new one arrives, and a
-     * failure keeps it; a skeleton shows only when nothing is shown yet.
+     * failure keeps it; a skeleton shows only when nothing is shown yet. [settle] = a new day: its
+     * Day card from memory or the cache at once (refreshed behind the wavy bar when stale), the
+     * request after [settleMillis], and a failure keeps that card.
      */
-    private fun loadDay(refresh: Boolean, quiet: Boolean = false, keepShown: Boolean = false) {
+    private fun loadDay(
+        refresh: Boolean,
+        quiet: Boolean = false,
+        keepShown: Boolean = false,
+        settle: Boolean = false,
+    ) {
         dayJob?.cancel()
         val date = _state.value.date
         val shown = _state.value.let { it.dayChart != null || it.sleepCoach != null }
         val keep = quiet || (keepShown && shown)
-        if (!keep) {
-            dayAge = null
-            _state.update {
-                it.copy(dayChart = null, sleepCoach = null, dayLoading = hasDayChart(metric))
-            }
-        }
+        val known = if (settle) recentDays[date] else null
+        if (!keep) showKnownDay(known)
         if (!quiet) _state.update { it.copy(dayError = null) }
         if (!hasDayChart(metric)) return
         if (quiet) setQuiet(day = true)
         dayJob = viewModelScope.launch {
+            val cached = if (settle) settleOn(date, known) else null
+            // Stale data from memory or the cache refreshes behind the wavy bar.
+            val stale = cached?.let { repository.isStale(it.updatedAtMillis, date) } == true
+            val behind = quiet || stale
+            if (behind) setQuiet(day = true)
             try {
-                val day = fetchDayOrKeep(date, refresh, keep, report = keepShown)
-                    ?: return@launch
-                _state.update {
-                    if (it.date != date) {
-                        it
-                    } else {
-                        it.copy(dayChart = day.chart, sleepCoach = day.coach, dayLoading = false)
-                    }
-                }
+                val day = fetchDayOrKeep(date, refresh, keep || cached != null, report = keepShown)
+                if (day != null) showDay(date, Fetched(day, dayAge))
+                if (_state.value.date == date) onDayLoaded(date)
             } finally {
-                if (quiet) setQuiet(day = false)
+                if (behind) setQuiet(day = false)
+            }
+        }
+    }
+
+    /**
+     * The Day card a load starts from: [known] from memory, or its placeholder when there is none
+     * (no placeholder for a metric without a Day card).
+     */
+    private fun showKnownDay(known: Fetched<DayCardData>?) {
+        dayAge = known?.updatedAtMillis
+        _state.update {
+            it.copy(
+                dayChart = known?.value?.chart,
+                sleepCoach = known?.value?.coach,
+                dayLoading = hasDayChart(metric) && known == null,
+            )
+        }
+    }
+
+    /**
+     * A new day: its Day card from memory ([known]) or the cache, shown at once, then the wait of
+     * [settleMillis] before its request; the card it started from, if any.
+     */
+    private suspend fun settleOn(
+        date: LocalDate,
+        known: Fetched<DayCardData>?,
+    ): Fetched<DayCardData>? {
+        val cached = known ?: peekDay(date)?.also { showDay(date, it) }
+        delay(settleMillis)
+        return cached
+    }
+
+    /** Shows [day] as the Day card of [date] if it is still shown, and keeps it for the pager. */
+    private fun showDay(date: LocalDate, day: Fetched<DayCardData>) {
+        rememberDay(date, day)
+        _state.update {
+            if (it.date != date) {
+                it
+            } else {
+                it.copy(
+                    dayChart = day.value.chart,
+                    sleepCoach = day.value.coach,
+                    dayLoading = false,
+                )
+            }
+        }
+    }
+
+    /**
+     * The Day card of [date] from the cache alone (prefetched or seen before), stale entries
+     * included, with the age of its live data; null when it is not cached. Never goes to Garmin.
+     */
+    private suspend fun peekDay(date: LocalDate): Fetched<DayCardData>? {
+        val fetched = repository.withDataAge {
+            repository.cachedOnly { fetchDay(date, refresh = false) }
+        }
+        return fetched.value?.let { Fetched(it, fetched.updatedAtMillis) }
+    }
+
+    /**
+     * The shown day's own part has loaded: the days next to it are read from the cache for the
+     * pager, and prefetch gets the focus on it.
+     */
+    private fun onDayLoaded(date: LocalDate) {
+        preloadNeighbours(date)
+        reportFocus(date)
+    }
+
+    /** Keeps the Day card of [date] (newest last, at most [MAX_RECENT]) and updates the pager. */
+    private fun rememberDay(date: LocalDate, day: Fetched<DayCardData>) {
+        recentDays.remove(date)
+        recentDays[date] = day
+        while (recentDays.size > MAX_RECENT) recentDays.remove(recentDays.keys.first())
+        publishNeighbours()
+    }
+
+    /** Puts the Day cards of the days next to the shown one into the state, for the pager. */
+    private fun publishNeighbours() {
+        _state.update { s ->
+            val days = listOf(s.date.minusDays(1), s.date.plusDays(1))
+            val neighbours = days.mapNotNull { d -> recentDays[d]?.let { d to it.value } }.toMap()
+            if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
+        }
+    }
+
+    /**
+     * Reads what the days next to [date] need from the cache (no requests) when memory does not
+     * hold it: their Day card, the fitness age sample of the day, and the history chunks of their
+     * windows.
+     */
+    private fun preloadNeighbours(date: LocalDate) {
+        neighboursJob?.cancel()
+        neighboursJob = viewModelScope.launch {
+            for (day in listOf(date.minusDays(1), date.plusDays(1))) {
+                if (!day.isAfter(clock()) && !day.isBefore(_state.value.oldest)) peekNeighbour(day)
+            }
+        }
+    }
+
+    /** Prefetch finished [date]'s request: if it is next to the shown day, read it now. */
+    private suspend fun onPrefetched(date: LocalDate) {
+        val shown = _state.value.date
+        if (date == shown.minusDays(1) || date == shown.plusDays(1)) peekNeighbour(date)
+    }
+
+    private suspend fun peekNeighbour(day: LocalDate) {
+        if (hasDayChart(metric) && day !in recentDays) peekDay(day)?.let { rememberDay(day, it) }
+        if (metric == DetailMetric.FitnessAge) peekSample(day)
+        peekHistory(day)
+    }
+
+    /**
+     * Fitness age: the sample of [date] from the cache alone into the history, so the hero of a
+     * neighbouring day shows its own value during a swipe.
+     */
+    private suspend fun peekSample(date: LocalDate) {
+        if (date in loadedSamples) return
+        val fetched = repository.withDataAge {
+            repository.cachedOnly { listOf(DayCalls.fitnessAge.load(repository, date)) }
+        }
+        val sample = fetched.value ?: return
+        if (date in loadedSamples) return
+        loadedSamples += date
+        sampleAges[date] = fetched.updatedAtMillis
+        addSample(date, sample.single())
+    }
+
+    /**
+     * The history chunks of [date]'s window that are not loaded, from the cache alone, so the
+     * History card of that day is drawn in full during a swipe; a chunk not cached is left to the
+     * day's own load.
+     */
+    private suspend fun peekHistory(date: LocalDate) {
+        if (metric.source == HistorySource.FitnessAgeWeekly) return
+        val window = MetricDetailMath.fetchWindow(date, _state.value.range, metric)
+        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, clock())
+        for (chunk in chunks.filter { it !in loadedChunks }) {
+            val fetched = repository.withDataAge {
+                repository.cachedOnly { fetchChunk(chunk, refresh = false) }
+            }
+            val loaded = fetched.value
+            // A load of the shown day may have brought it meanwhile.
+            if (loaded != null && chunk !in loadedChunks) {
+                loadedChunks += chunk
+                chunkAges[chunk] = fetched.updatedAtMillis
+                addChunk(loaded)
             }
         }
     }
@@ -604,14 +914,14 @@ class MetricDetailViewModel(
      * The Day data of [date], or null when the shown Day card stays as it is: a lost login
      * (SessionManager signs out, reported by the executor) or a failed refresh that [keep]s the
      * shown card. A failure is reported in [MetricDetailUiState.dayError] when [report] (a pull);
-     * otherwise it shows no Day card (the history still shows).
+     * otherwise it shows no Day card (the history still shows) and is not kept for the pager.
      */
     private suspend fun fetchDayOrKeep(
         date: LocalDate,
         refresh: Boolean,
         keep: Boolean,
         report: Boolean,
-    ): DayData? = try {
+    ): DayCardData? = try {
         val fetched = repository.withDataAge { fetchDay(date, refresh) }
         dayAge = fetched.updatedAtMillis
         fetched.value
@@ -619,25 +929,35 @@ class MetricDetailViewModel(
         if (!e.requiresLogin && report) {
             _state.update { if (it.date == date) it.copy(dayError = e) else it }
         }
-        if (e.requiresLogin || keep) null else DayData(null)
+        if (!e.requiresLogin && !keep) {
+            _state.update {
+                if (it.date != date) {
+                    it
+                } else {
+                    it.copy(dayChart = null, sleepCoach = null, dayLoading = false)
+                }
+            }
+        }
+        null
     }
 
-    /** The Day card's chart and, for Sleep, the Sleep coach from the same response. */
-    private data class DayData(val chart: DayChart?, val coach: SleepCoach? = null)
-
-    private suspend fun fetchDay(date: LocalDate, refresh: Boolean): DayData {
+    /**
+     * The Day card of [date], read through the metric's [dayCall] (the same request and cache key
+     * as prefetch's).
+     */
+    private suspend fun fetchDay(date: LocalDate, refresh: Boolean): DayCardData {
         if (metric == DetailMetric.Sleep) return fetchSleepDay(date, refresh)
-        return DayData(fetchDayChart(date, refresh))
+        return DayCardData(fetchDayChart(date, refresh))
     }
 
     /**
      * Sleep: the night's stage bar (only when the night has data) and the Sleep coach, which can
      * exist without a night (e.g. today's `nextSleepNeed` before the watch synced the night).
      */
-    private suspend fun fetchSleepDay(date: LocalDate, refresh: Boolean): DayData {
-        val night = repository.sleep(date, refresh)
+    private suspend fun fetchSleepDay(date: LocalDate, refresh: Boolean): DayCardData {
+        val night = DayCalls.sleep.load(repository, date, refresh)
         val coach = SleepCoachMath.of(night, isToday = date == clock())
-        val data = night?.takeIf { it.hasData } ?: return DayData(null, coach)
+        val data = night?.takeIf { it.hasData } ?: return DayCardData(null, coach)
 
         // The "Local" timestamps are already shifted to local time: read them as UTC wall-clock.
         fun wallClock(ms: Long?) =
@@ -651,7 +971,7 @@ class MetricDetailViewModel(
             wake = wallClock(data.sleepEndTimestampLocal),
             needMinutes = data.sleepNeed?.actual?.takeIf { it > 0 },
         )
-        return DayData(chart, coach)
+        return DayCardData(chart, coach)
     }
 
     private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart? {
@@ -659,7 +979,8 @@ class MetricDetailViewModel(
         fun hoursOf(ms: Long) = (ms - midnight) / 3_600_000.0
         return when (metric) {
             DetailMetric.HeartRate -> {
-                val points = repository.heartRate(date, refresh)?.samples().orEmpty()
+                val points = DayCalls.heartRate.load(repository, date, refresh)
+                    ?.samples().orEmpty()
                     .filter { it.value > 0 }
                     .map { hoursOf(it.timestampMs) to it.value }
                     .filter { it.first in 0.0..24.0 }
@@ -681,7 +1002,8 @@ class MetricDetailViewModel(
 
             DetailMetric.Hrv -> {
                 val localMidnight = date.atStartOfDay()
-                val points = repository.hrv(date, refresh)?.hrvReadings.orEmpty().mapNotNull { r ->
+                val readings = DayCalls.hrv.load(repository, date, refresh)?.hrvReadings
+                val points = readings.orEmpty().mapNotNull { r ->
                     val time = parseLocal(r.readingTimeLocal) ?: return@mapNotNull null
                     val value = r.hrvValue?.takeIf { it > 0 } ?: return@mapNotNull null
                     java.time.Duration.between(localMidnight, time).toMinutes() / 60.0 to
@@ -703,9 +1025,7 @@ class MetricDetailViewModel(
             }
 
             DetailMetric.BodyBattery -> {
-                val day =
-                    repository.bodyBattery(DateRange.day(date), refresh).firstOrNull()
-                        ?: return null
+                val day = DayCalls.bodyBattery.load(repository, date, refresh) ?: return null
                 val points = day.samples().map { hoursOf(it.timestampMs) to it.value }.filter {
                     it.first in
                         0.0..24.0
@@ -730,7 +1050,7 @@ class MetricDetailViewModel(
             }
 
             DetailMetric.Stress -> {
-                val s = repository.dailySummary(date, refresh) ?: return null
+                val s = DayCalls.summary.load(repository, date, refresh) ?: return null
                 val parts =
                     listOf(
                         s.restStressPercentage,
@@ -755,16 +1075,30 @@ class MetricDetailViewModel(
     }
 
     companion object {
+        /** Day cards kept in memory: the shown day, its two neighbours and a few seen before. */
+        private const val MAX_RECENT = 9
+
         /**
-         * SpO2 hourly values are not in the Personal API day response, so SpO2 has no Day chart.
+         * The request of a day that [metric]'s page needs beyond its history: the Day card's, or
+         * the fitness age of the day (the fitness age detail's sample); null when the history is
+         * all (prefetch then has nothing to do for a neighbouring day).
          */
-        fun hasDayChart(metric: DetailMetric): Boolean = metric in setOf(
-            DetailMetric.HeartRate,
-            DetailMetric.Hrv,
-            DetailMetric.BodyBattery,
-            DetailMetric.Stress,
-            DetailMetric.Sleep,
-        )
+        fun dayCall(metric: DetailMetric): DayCall<*>? = when (metric) {
+            DetailMetric.HeartRate -> DayCalls.heartRate
+            DetailMetric.Hrv -> DayCalls.hrv
+            DetailMetric.BodyBattery -> DayCalls.bodyBattery
+            DetailMetric.Stress -> DayCalls.summary
+            DetailMetric.Sleep -> DayCalls.sleep
+            DetailMetric.FitnessAge -> DayCalls.fitnessAge
+            else -> null
+        }
+
+        /**
+         * True for the metrics with a Day card. SpO2 hourly values are not in the Personal API
+         * day response, so SpO2 has no Day chart.
+         */
+        fun hasDayChart(metric: DetailMetric): Boolean =
+            metric != DetailMetric.FitnessAge && dayCall(metric) != null
 
         private fun parseLocal(text: String?): LocalDateTime? =
             text?.let { runCatching { LocalDateTime.parse(it.replace(' ', 'T')) }.getOrNull() }

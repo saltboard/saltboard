@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,10 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -58,14 +55,12 @@ import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
-import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
+import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.fitnessChangeText
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.components.rememberPagerMotion
-import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -258,33 +253,16 @@ private fun DayPager(
     val today = state.today
     fun pageOf(date: LocalDate) =
         ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, MAX_DAYS_BACK)
-    val pagerState = rememberPagerState(initialPage = pageOf(state.date)) { MAX_DAYS_BACK + 1 }
-    val currentToday by rememberUpdatedState(today)
-    val showDate by rememberUpdatedState(onShowDate)
-
-    // Swipe -> date.
-    LaunchedEffect(pagerState) {
-        snapshotFlow {
-            pagerState.settledPage
-        }.collect { page -> showDate(currentToday.minusDays(page.toLong())) }
-    }
-    // Arrows / picker / "Today" -> page, on the same spring as a swipe.
-    val pagerMotion = rememberPagerMotion()
-    LaunchedEffect(state.date, today) {
-        val target = pageOf(state.date)
-        if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            pagerState.springToPage(target, pagerMotion)
-        }
-    }
 
     SaltboardPullToRefreshBox(
         isRefreshing = state.content.isRefreshing && state.isUserRefresh,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
-        SaltboardHorizontalPager(
-            state = pagerState,
-            reverseLayout = true,
+        SaltboardPeriodPager(
+            page = pageOf(state.date),
+            pageCount = MAX_DAYS_BACK + 1,
+            onSettle = { page -> onShowDate(today.minusDays(page.toLong())) },
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             val pageDate = today.minusDays(page.toLong())

@@ -99,7 +99,6 @@
     <ID>LongMethod:FitParserSyntheticTest.kt$FitParserSyntheticTest$@Test fun everyNumericBaseTypeAndItsInvalidValue()</ID>
     <ID>LongMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeWithRetries( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, ): R?</ID>
     <ID>LongMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
-    <ID>LongMethod:MetricDetailScreen.kt$private fun LazyListScope.detailContent( state: MetricDetailUiState, viewModel: MetricDetailViewModel, )</ID>
     <ID>LongMethod:MetricDetailViewModel.kt$MetricDetailViewModel$private suspend fun fetchDayChart(date: LocalDate, refresh: Boolean): DayChart?</ID>
     <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>

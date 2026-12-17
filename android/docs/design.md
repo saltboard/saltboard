@@ -196,9 +196,11 @@ never for body text.
   back into it (`saltboardSharedContainer`, `sharedBounds` on `defaultSpatialSpec`, the content scaled, not re-measured);
   list and detail only cross-fade meanwhile. A predictive back gesture uses the card instead.
 - Press feedback on activity rows: the glyph morphs `Cookie9Sided → Circle` (`fastSpatialSpec`).
-- **Paging** (Today, Week, Month, Share's designs): only through `SaltboardHorizontalPager`
+- **Paging** (Today, Week, Month, the metric details, Share's designs): only through `SaltboardHorizontalPager`
   (`core/ui/components/SaltboardHorizontalPager.kt`; `ArchitectureRulesTest` forbids a raw `HorizontalPager` or a
-  hand-written swipe gesture elsewhere). A release settles on `fastSpatialSpec` with the release velocity: the
+  hand-written swipe gesture elsewhere). The screens that step through days, weeks or months host it through one
+  `SaltboardPeriodPager` (same file): page 0 is the current period at the end, a settled swipe tells the screen
+  its page, and a page change from the screen (arrows, picker, `⟲`, "Show day") springs the pager there. A release settles on `fastSpatialSpec` with the release velocity: the
   scheme's stiffest, least damped spatial spring, so the page lands quickly with a lively bounce (`defaultSpatialSpec`
   barely overshoots on a full-screen move and settles slowly); the target page is foundation's (the nearest page, or the next one in the fling's direction
   above 400 dp/s). Foundation's snap fling stops a spring at the target, so the pager settles with its own fling: the
@@ -227,7 +229,7 @@ never for body text.
 | Top bar (Activities, Settings) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge; small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
-| Period swipe | `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week and Month (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
+| Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week, Month and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
 | Metric tile | `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
 | Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |

@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -236,16 +235,18 @@ private fun CompositionSwitch(
  * Weight History card (§E.3): range selector, the composition switch (only when the scale measured
  * body fat or muscle), one metric at a time on a day axis — dots for weigh-ins, a dashed 14-day
  * average where 3+ weigh-ins fall in 14 days — then min / avg / max of the metric's weigh-ins in
- * the range.
+ * the range. [chosen] is the switch's choice, held by the screen so every day of the pager shows
+ * the same metric; [onChoose] changes it.
  */
 @Composable
 internal fun WeightHistoryCard(
     state: MetricDetailUiState,
+    chosen: CompositionMetric,
+    onChoose: (CompositionMetric) -> Unit,
     onRange: (DetailRange) -> Unit,
     onShowDay: (LocalDate) -> Unit,
 ) {
     val metrics = MetricDetailMath.compositionMetrics(state.history)
-    var chosen by rememberSaveable { mutableStateOf(CompositionMetric.Weight) }
     val metric = if (chosen in metrics) chosen else CompositionMetric.Weight
     val window = MetricDetailMath.window(state.date, state.range)
     val all = MetricDetailMath.compositionValues(state.history, metric)
@@ -265,7 +266,7 @@ internal fun WeightHistoryCard(
         ) {
             HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
             RangeSelector(state.metric.ranges, state.range, onRange)
-            if (metrics.isNotEmpty()) CompositionSwitch(metrics, metric) { chosen = it }
+            if (metrics.isNotEmpty()) CompositionSwitch(metrics, metric, onChoose)
             if (values.isEmpty()) {
                 ChartPlaceholder(
                     loading = state.historyLoading,

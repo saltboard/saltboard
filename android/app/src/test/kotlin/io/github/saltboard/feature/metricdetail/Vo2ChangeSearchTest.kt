@@ -14,6 +14,7 @@ import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.missIfCacheOnly
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -55,6 +56,7 @@ class Vo2ChangeSearchTest {
         var limitedBefore: LocalDate? = null
 
         override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            missIfCacheOnly()
             calls += range
             val limited = limitedBefore?.let { range.start.isBefore(it) } == true
             if (limited) throw GarminException.RateLimited(30)

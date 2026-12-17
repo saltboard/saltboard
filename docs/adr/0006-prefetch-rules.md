@@ -14,7 +14,8 @@ user's own key, which Garmin may rate-limit or suspend, and costs battery and da
 - Cache first; never refetch a settled day; today and yesterday are refreshed.
 - When a screen has loaded, prefetch in a fixed order what the user is likely to see next: the neighbouring days, then
   the current and previous week and month. Week/Month prefetch their neighbours.
-  Metric details, FIT files and activity details are never prefetched.
+  A metric detail prefetches only the one request of its neighbouring days (its Day card's, or the fitness age);
+  FIT files and activity details are never prefetched.
 - No request budget by default: a **429 stops** prefetching (no retry) and is the throttle; foreground requests always
   win; metered networks get only the previous period.
 - The rules are a configuration in code (`PrefetchRules`), not a user setting, and platform-neutral
