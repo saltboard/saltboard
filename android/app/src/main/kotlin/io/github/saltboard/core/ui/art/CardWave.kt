@@ -110,31 +110,37 @@ private fun Modifier.rowWave(shape: Shape, containerColor: Color): Modifier {
         cardWaveRowColors(roles, dark).map { (argb, alpha) -> Color(argb).copy(alpha = alpha) }
     }
     return drawWithCache {
-        val dp = density
-        val w = size.width
-        val h = size.height
-        val widthDp = w / dp
-        val band = cardWaveHeightDp(widthDp, CardWaveSize.Row) * dp
-        val top = h - band
-        val step = 3f * dp
-        val paths = CardWaveRowLayers.map { layer ->
-            Path().apply {
-                var x = 0f
-                moveTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-                while (x < w) {
-                    x = (x + step).coerceAtMost(w)
-                    lineTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-                }
-                lineTo(w, h)
-                lineTo(0f, h)
-                close()
-            }
-        }
+        val paths = rowWavePaths(size.width, size.height, density)
         val outline = shape.createOutline(size, layoutDirection, this)
         val clip = Path().apply { addOutline(outline) }
         onDrawWithContent {
             drawContent()
             clipPath(clip) { paths.forEachIndexed { i, path -> drawPath(path, colors[i]) } }
+        }
+    }
+}
+
+/**
+ * The list-row wave's two layers ([CardWaveRowLayers]), back to front, as closed paths filling
+ * the bottom strip ([CardWaveSize.Row] band) of an area [w] × [h] px at [dp] px per dp. Shared by
+ * the list-row wave and the night sky's swell (`CardNightSky.kt`), so both have one geometry.
+ */
+internal fun rowWavePaths(w: Float, h: Float, dp: Float): List<Path> {
+    val widthDp = w / dp
+    val band = cardWaveHeightDp(widthDp, CardWaveSize.Row) * dp
+    val top = h - band
+    val step = 3f * dp
+    return CardWaveRowLayers.map { layer ->
+        Path().apply {
+            var x = 0f
+            moveTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
+            while (x < w) {
+                x = (x + step).coerceAtMost(w)
+                lineTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
+            }
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
         }
     }
 }

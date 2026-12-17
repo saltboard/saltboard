@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.LayoutDirection
 /*
  * The night sky (docs/ux-art.md §6.4): the Today Sleep card's tonal art. A crescent moon with
  * three small four-point stars in the card's top end corner, and a calm night swell (the row
- * wave's two layers, CardWaveLayout.kt) inside the card's bottom padding. Flat tonal shapes:
+ * wave's two layers, [rowWavePaths]) inside the card's bottom padding. Flat tonal shapes:
  * `primary` blended into the card as opaque colours, so overlaps never add up. Static,
  * decorative, no inset: the card keeps its size with the art on or off. Original geometry,
  * drawn here; no third-party data.
@@ -54,10 +54,6 @@ internal val NightStars: List<NightSkyMark> = listOf(
 /** The lowest point (dp from the card's top) any mark of the sky reaches. */
 internal fun nightSkyBottomDp(): Float = (NightStars + NightMoon).maxOf { it.topDp + it.radiusDp }
 
-/** The swell's band height on a card [cardWidthDp] wide: the row wave's 10..12 dp. */
-internal fun nightSwellHeightDp(cardWidthDp: Float): Float =
-    cardWaveHeightDp(cardWidthDp, CardWaveSize.Row)
-
 /**
  * Tonal strength (alpha of `primary` over the card, before [tonalAlphaScale]) of each shape: the
  * moon and the stars, then the swell's back and front layer. All at most 0.12, below the tonal cap
@@ -81,7 +77,8 @@ fun nightSkyColors(card: Int, primary: Int, dark: Boolean): List<Int> {
  * Draws the night sky behind the content of a card of colour [containerColor], clipped to
  * [shape]. The moon and the stars sit at the card's end (mirrored in right-to-left layouts with
  * the rest of the card; the motif has no direction of its own); the swell runs along the bottom
- * edge inside the content's bottom padding, which must be at least [nightSwellHeightDp].
+ * edge inside the content's bottom padding, which must be at least the row wave's band
+ * ([CardWaveSize.Row], 10..12 dp).
  */
 @Composable
 internal fun Modifier.nightSky(shape: Shape, containerColor: Color): Modifier {
@@ -103,23 +100,8 @@ internal fun Modifier.nightSky(shape: Shape, containerColor: Color): Modifier {
         }
         val moon = Path.combine(PathOperation.Difference, disc(NightMoon), disc(NightMoonShadow))
         val stars = Path().apply { NightStars.forEach { addStar(centre(it), it.radiusDp * dp) } }
-        val widthDp = w / dp
-        val band = nightSwellHeightDp(widthDp) * dp
-        val top = h - band
-        val step = 3f * dp
-        val swell = CardWaveRowLayers.map { layer ->
-            Path().apply {
-                var x = 0f
-                moveTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-                while (x < w) {
-                    x = (x + step).coerceAtMost(w)
-                    lineTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-                }
-                lineTo(w, h)
-                lineTo(0f, h)
-                close()
-            }
-        }
+        // The list-row wave's own paths ([rowWavePaths]), in the night sky's colours.
+        val swell = rowWavePaths(w, h, dp)
         val outline = shape.createOutline(size, layoutDirection, this)
         val clip = Path().apply { addOutline(outline) }
         onDrawBehind {

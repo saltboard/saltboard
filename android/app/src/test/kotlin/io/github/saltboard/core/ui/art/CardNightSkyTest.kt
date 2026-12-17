@@ -105,7 +105,7 @@ class CardNightSkyTest {
     fun theSwellFitsTheCardsBottomPadding() {
         // The Sleep card's content padding is 16 dp; the swell leaves a few dp under the text.
         listOf(320f, 360f, 412f, 600f, 840f).forEach { width ->
-            assertTrue("$width", nightSwellHeightDp(width) <= 16f - 4f)
+            assertTrue("$width", cardWaveHeightDp(width, CardWaveSize.Row) <= 16f - 4f)
         }
     }
 
