@@ -64,6 +64,8 @@ fun Modifier.cardDecoration(
 
     CardDecoration.SnowRidge ->
         snowRidge(shape, containerColor).cardDecorationInset(decoration, contentBottomPadding)
+
+    CardDecoration.NightSky -> nightSky(shape, containerColor)
 }
 
 /**

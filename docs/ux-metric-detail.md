@@ -60,7 +60,8 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 ```
 
 - **Order inside the card:** header row (title at the start, resolved date range at the end, e.g. `4 Nov – 3 Dec`,
-  `Dec 2025 – Dec 2026`; `weekly · …` for sampled metrics) → button group → chart (with its reference labels) → stats tiles
+  `Dec 2025 – Dec 2026`; `weekly · …` for sampled metrics; when both do not fit on one line, as in German or French
+  at 200 % font, the range moves under the title, and neither breaks inside a word) → button group → chart (with its reference labels) → stats tiles
   → metric-specific notes (e.g. the VO2max legend). Padding 16, 12 dp between the blocks.
 - **Buttons:** M3E connected `ToggleButton`s (`ButtonGroupDefaults.connected*ButtonShapes()`), equal weight, full card
   width, 40 dp high with 48 dp touch targets, a check icon on the selected one, and a `SegmentTick` haptic on change.
