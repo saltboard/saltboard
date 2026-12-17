@@ -154,6 +154,6 @@
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минуты</item>
     </plurals>
-    <string name="unit_spoken_no_time">ни минуты</string>
+    <string name="unit_spoken_no_time">ноль минут</string>
     <string name="unit_spoken_under_a_minute">меньше минуты</string>
 </resources>

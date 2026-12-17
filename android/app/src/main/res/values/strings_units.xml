@@ -136,6 +136,8 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <!-- TalkBack, a time of exactly 0 minutes in a list ("Zone 1, 100 to 120 beats per minute, no
+         time, 0 percent"): a neutral "0 minutes" in words, not "I have no time" and not emphatic. -->
     <string name="unit_spoken_no_time">no time</string>
     <string name="unit_spoken_under_a_minute">under a minute</string>
     <!-- True where CLDR "one" covers 0 but the language says 0 in the plural: spoken units then read
