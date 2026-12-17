@@ -162,8 +162,7 @@ class PagerWiggleScrollLockTest {
         val after = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
         assertTrue(
             "$case: the list of page $page did not scroll up (pulled past the end " +
-                "$pulledPastTheEnd, "
-                "pager scrolling ${state.isScrollInProgress})",
+                "$pulledPastTheEnd, pager scrolling ${state.isScrollInProgress})",
             after != before,
         )
     }
