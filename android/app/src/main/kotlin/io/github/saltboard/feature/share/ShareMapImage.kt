@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.core.ui.map.MapStyles
 import kotlin.coroutines.resume
@@ -97,7 +98,7 @@ private fun snapshotCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): M
  */
 fun standInMapImage(points: List<LatLon>, widthPx: Int, heightPx: Int, argb: Int): ShareMapImage? {
     val camera = snapshotCamera(points, widthPx, heightPx) ?: return null
-    val bitmap = Bitmap.createBitmap(camera.widthPx, camera.heightPx, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(camera.widthPx, camera.heightPx)
     bitmap.eraseColor(argb)
     return ShareMapImage(bitmap, camera, heightPx)
 }
