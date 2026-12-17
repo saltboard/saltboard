@@ -31,6 +31,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 
 /**
@@ -97,16 +98,8 @@ class GarminApiExecutor(
         refresh: Boolean,
         deserializer: DeserializationStrategy<T>,
         call: suspend () -> Response<ResponseBody>,
-    ): T? = decoded(cacheKey, deserializer) {
-        getRaw(cacheKey, freshness, refresh, call)
-    }
-
-    private suspend fun <T> decoded(
-        cacheKey: String,
-        deserializer: DeserializationStrategy<T>,
-        raw: suspend () -> String?,
     ): T? {
-        val body = raw()
+        val body = getRaw(cacheKey, freshness, refresh, call)
         return try {
             // Decode off the main thread: activity details are large.
             withContext(compute) { GarminJson.decodeGarmin(deserializer, body) }
@@ -119,9 +112,9 @@ class GarminApiExecutor(
 
     /**
      * [get] for a call whose 404 means "no data here" (a day without a fitness age, a weigh-in
-     * search block): the 404 is cached like a 204 (null) under the usual data-age rules, so a
-     * settled day or range is never asked again; a cache-only peek finds it too. Any other error
-     * status still throws.
+     * search block): the 404 is turned into a 204 before anything else sees it, so it is cached
+     * like one (null) under the usual data-age rules and a settled day or range is never asked
+     * again; a cache-only peek finds it too. Any other error status still throws.
      */
     suspend fun <T> getOrEmpty(
         cacheKey: String,
@@ -129,16 +122,23 @@ class GarminApiExecutor(
         refresh: Boolean,
         deserializer: DeserializationStrategy<T>,
         call: suspend () -> Response<ResponseBody>,
-    ): T? = decoded(cacheKey, deserializer) {
-        getRaw(cacheKey, freshness, refresh, call, NotFoundRule.Empty)
+    ): T? = get(cacheKey, freshness, refresh, deserializer) {
+        val response = call()
+        if (response.code() == HTTP_NOT_FOUND) {
+            response.errorBody()?.close()
+            Response.success<ResponseBody>(HTTP_NO_CONTENT, null)
+        } else {
+            response
+        }
     }
 
     /**
-     * [getOrEmpty] for data that does not change once Garmin has it (activity details): a 404 is
-     * cached as no data the same way, so it is asked again only when the entry is stale or on a
-     * pull-to-refresh, but it never replaces a cached body that has data. That body is kept and
+     * [getOrEmpty] for data that does not change once Garmin has it (activity details, #225): a
+     * 404 is cached as no data the same way, so it is asked again only when the entry is stale or
+     * on a pull-to-refresh, but it never replaces a cached body that has data. That body is
      * stored again with the new time, so a 404 neither loses data already on the phone nor makes
-     * every later open ask again (#225).
+     * every later open ask again. The cache is read inside the request, which runs under the
+     * key's lock.
      */
     suspend fun <T> getOrEmptyKeepingData(
         cacheKey: String,
@@ -146,20 +146,15 @@ class GarminApiExecutor(
         refresh: Boolean,
         deserializer: DeserializationStrategy<T>,
         call: suspend () -> Response<ResponseBody>,
-    ): T? = decoded(cacheKey, deserializer) {
-        getRaw(cacheKey, freshness, refresh, call, NotFoundRule.KeepData)
-    }
-
-    /** What a 404 from Garmin means for one call. */
-    private enum class NotFoundRule {
-        /** An error ([GarminException.NotFound]), not cached. */
-        Throw,
-
-        /** No data: cached like a 204. */
-        Empty,
-
-        /** No data, unless the cache has data for the key: then that is kept and served. */
-        KeepData,
+    ): T? = getOrEmpty(cacheKey, freshness, refresh, deserializer) {
+        val response = call()
+        val kept = if (response.code() == HTTP_NOT_FOUND) cachedOrNull(cacheKey)?.body else null
+        if (kept == null) {
+            response
+        } else {
+            response.errorBody()?.close()
+            Response.success(kept.toResponseBody())
+        }
     }
 
     /** Raw body (cached), null when Garmin has no data. */
@@ -168,14 +163,6 @@ class GarminApiExecutor(
         freshness: Freshness,
         refresh: Boolean,
         call: suspend () -> Response<ResponseBody>,
-    ): String? = getRaw(cacheKey, freshness, refresh, call, NotFoundRule.Throw)
-
-    private suspend fun getRaw(
-        cacheKey: String,
-        freshness: Freshness,
-        refresh: Boolean,
-        call: suspend () -> Response<ResponseBody>,
-        notFound: NotFoundRule,
     ): String? {
         currentCoroutineContext()[CacheOnlyRequest]?.let { cacheOnly ->
             // A peek (GarminRepository.cachedOnly): the cached body, stale or not, never the network.
@@ -210,9 +197,7 @@ class GarminApiExecutor(
                 // Stale-while-revalidate: keep showing what we have when Garmin cannot be reached.
                 val unreachable = e is GarminException.Network || e is GarminException.RateLimited
                 if (unreachable && cached != null) return@withLock served(cached, freshness)
-                if (e !is GarminException.NotFound || notFound == NotFoundRule.Throw) throw e
-                // Garmin has nothing here: stored below like a 204, or the cached data is kept.
-                if (notFound == NotFoundRule.KeepData) cached?.body else null
+                throw e
             }
             val now = clock()
             // Cache writes are best effort: never fail a fetch because the disk is full. A response
@@ -474,6 +459,9 @@ class GarminApiExecutor(
     }
 
     private companion object {
+        const val HTTP_NOT_FOUND = 404
+        const val HTTP_NO_CONTENT = 204
+
         /** A cooldown shorter than this is waited out inside the request (like the 429 retries). */
         const val MAX_INLINE_WAIT_MILLIS = 60_000L
 

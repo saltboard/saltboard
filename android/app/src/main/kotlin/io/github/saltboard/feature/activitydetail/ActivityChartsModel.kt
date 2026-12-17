@@ -9,6 +9,7 @@ import io.github.saltboard.data.fit.FitHrZones
 import io.github.saltboard.data.fit.FitStreams
 import io.github.saltboard.data.fit.HrZoneSource
 import io.github.saltboard.data.fit.HrZones
+import io.github.saltboard.data.model.ActivityDetails
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -494,4 +495,32 @@ fun fitSpeedSeries(streams: ActivityStreams?, units: UnitSystem): ChartSeries? {
     }
     if (pairs.size < 2 || pairs.none { it.second > 0.0 }) return null
     return ChartSeries(pairs.map { it.first }, pairs.map { it.second })
+}
+
+/**
+ * The FIT [streams] stand-in for [windowSeries]: heart rate ([ActivityDetails.KEY_HEART_RATE]) or speed
+ * ([ActivityDetails.KEY_SPEED]) inside [windowMs] (epoch ms), against minutes since its start, values times
+ * [scale]. Null for any other key, without streams or below 2 points.
+ */
+fun fitWindowSeries(
+    streams: ActivityStreams?,
+    yKey: String,
+    windowMs: LongRange,
+    scale: Double,
+    positiveOnly: Boolean,
+): ChartSeries? {
+    val s = streams ?: return null
+    val values: List<Double?> = when (yKey) {
+        ActivityDetails.KEY_HEART_RATE -> s.heartRate.map { it?.toDouble() }
+        ActivityDetails.KEY_SPEED -> s.speedMps
+        else -> return null
+    }
+    val pairs = s.seconds.indices.mapNotNull { i ->
+        val y = values.getOrNull(i) ?: return@mapNotNull null
+        val epochMs = (s.startEpochSeconds + s.seconds[i]) * 1000.0
+        (epochMs to y).takeIf {
+            inWindow(epochMs, y, windowMs.first, windowMs.last, positiveOnly)
+        }
+    }
+    return windowChart(pairs, windowMs.first, scale)
 }

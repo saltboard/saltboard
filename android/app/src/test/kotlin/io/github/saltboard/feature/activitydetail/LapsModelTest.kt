@@ -200,7 +200,13 @@ class LapsModelTest {
         // Regression: lap 1 started at the session start and got an empty window ("No GPS for this
         // run").
         val model = buildLapsModel("walking", fit("fit_walk_laps_synthetic.zip"))!!
-        val ui = buildLapsUi(model, null, water = false, withSpeed = false, utcOffsetSeconds = 0L)!!
+        val ui = buildLapsUi(
+            model,
+            ScopeSeriesSource(null, null),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = 0L,
+        )!!
         val first = ui.scopes.first()
         assertTrue(first.hasGps)
         // The fixture's session starts at 16:34 UTC (fixtures/fit/make_synthetic_fit.py prints it).
