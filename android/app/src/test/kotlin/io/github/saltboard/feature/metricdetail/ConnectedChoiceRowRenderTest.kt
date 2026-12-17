@@ -128,8 +128,12 @@ class ConnectedChoiceRowRenderTest {
     }
 
     private fun assertWhole(label: String, layout: TextLayoutResult) {
-        assertFalse("$label overflows", layout.hasVisualOverflow)
-        assertFalse("$label is wider than its button", layout.didOverflowWidth)
+        val paragraph = layout.multiParagraph
+        assertFalse(
+            "$label overflows: ${layout.size} for ${paragraph.width} x ${paragraph.height}, " +
+                "${layout.lineCount} lines, constraints ${layout.layoutInput.constraints}",
+            layout.hasVisualOverflow,
+        )
         assertTrue("$label takes ${layout.lineCount} lines", layout.lineCount <= 2)
         (0 until layout.lineCount).forEach { line ->
             assertFalse("$label line $line ends in an ellipsis", layout.isLineEllipsized(line))

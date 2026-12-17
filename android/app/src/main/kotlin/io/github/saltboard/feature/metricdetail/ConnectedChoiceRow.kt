@@ -21,8 +21,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onPlaced
@@ -52,7 +54,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.text.BreakIterator
 import java.util.Locale
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /**
  * A single-select M3E connected button group (android/docs/design.md §12): the History card's range
@@ -146,18 +149,26 @@ private fun <T> SharedRow(
 
 /** Buttons at their natural one-line width in a row that scrolls when they do not fit. */
 @Composable
-private fun <T> ScrollingRow(
-    choices: List<Choice<T>>,
-    style: TextStyle,
-    onSelect: (T) -> Unit,
-) {
+private fun <T> ScrollingRow(choices: List<Choice<T>>, style: TextStyle, onSelect: (T) -> Unit) {
     val scroll = rememberScrollState()
     // A drag against either end: the "wall" haptic (design.md §8) and the edge stretch (§2.4).
     val edgeHaptics = rememberScrollHaptics(scroll.interactionSource)
     val edge = rememberEdgeSpring(scroll.interactionSource)
-    val scope = rememberCoroutineScope()
+    // Where each button sits in the row, from its last placement.
+    val placed = remember { mutableStateMapOf<Int, Placement>() }
     val revealed = remember { Revealed() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val checked = choices.indexOfFirst { it.checked }
+    LaunchedEffect(checked, rtl) {
+        if (checked < 0) return@LaunchedEffect
+        // The first reveal jumps (the row opens on the choice), a later one is animated.
+        val animate = revealed.done
+        revealed.done = true
+        val button = snapshotFlow {
+            placed[checked]?.takeIf { scroll.viewportSize > 0 && scroll.maxValue < Int.MAX_VALUE }
+        }.filterNotNull().first()
+        scroll.reveal(button.x, button.width, rtl, animate)
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -173,13 +184,11 @@ private fun <T> ScrollingRow(
                 padding = SCROLLING_PADDING_H,
                 onSelect = onSelect,
                 modifier = Modifier.onPlaced { coordinates ->
-                    if (choice.checked && revealed.option != choice.option) {
-                        val animate = revealed.option != Revealed.NONE
-                        revealed.option = choice.option
-                        val x = coordinates.positionInParent().x.roundToInt()
-                        val width = coordinates.size.width
-                        scope.launch { scroll.reveal(x, width, rtl, animate) }
-                    }
+                    val at = Placement(
+                        x = coordinates.positionInParent().x.roundToInt(),
+                        width = coordinates.size.width,
+                    )
+                    if (placed[i] != at) placed[i] = at
                 },
             ) {
                 Text(choice.label, style = style, softWrap = false)
@@ -225,13 +234,12 @@ private fun connectedShapes(index: Int, lastIndex: Int): ToggleButtonShapes = wh
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
 
-/** The choice a scrolling row last scrolled into view; [NONE] before the first. */
-private class Revealed {
-    var option: Any? = NONE
+/** A button's place in its row: [x] px from the row's left, [width] px wide. */
+private data class Placement(val x: Int, val width: Int)
 
-    companion object {
-        val NONE = Any()
-    }
+/** Whether a scrolling row has scrolled its choice into view once. */
+private class Revealed {
+    var done = false
 }
 
 /**
