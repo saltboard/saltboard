@@ -208,7 +208,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
   didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
   any details request runs. A failed pull keeps shown details and reports the error in the snackbar; no details on
-  Garmin (404) is final and shows nothing.
+  Garmin (404) is final and shows nothing, not even on a pull: the map then draws the FIT file's
+  positions.
 - **Auth and session** (ADR 0013). A lost login is routed once, by the data layer, never by a screen.
   `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
   every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`

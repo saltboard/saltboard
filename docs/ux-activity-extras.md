@@ -112,7 +112,7 @@ pipeline, which parses once per activity, caches the result as JSON next to the 
 | `lap` (19) | laps of every sport | start time, `total_timer_time`, `total_distance`, avg/max speed, avg/max HR, `total_ascent`/`descent`, avg cadence, avg power, `total_calories`, `lap_trigger` (manual, distance, time, …), `intensity` (active, rest, warm-up, cool-down, recovery, interval), `wkt_step_index` |
 | `length` (101) | pool lengths inside a lap | `length_type` (active/idle = rest), `total_timer_time`, `swim_stroke`, `total_strokes` |
 | `workout_step` (27) | step names for structured workouts | `wkt_step_name`, `intensity`, duration/target |
-| `record` (20) | computed per-km splits; the lap's map segment and chart window | time, position, distance, HR, altitude |
+| `record` (20) | computed per-km splits; the lap's map segment and chart window; the whole track when the details have none | time, position, distance, HR, altitude |
 | `split` (312) | wakesurf runs (already done) | as in `ActivityRuns` |
 
 Check the field numbers against the FIT SDK profile when implementing. Units follow the existing model: seconds, metres and m/s.

@@ -160,4 +160,42 @@ class FitRunsTest {
     fun rejectsNonFit() {
         FitParser(emptySet()).parse(ByteArray(20))
     }
+
+    @Test
+    fun keepsTheWholeTrackFromTheRecordPositions() {
+        val runs = runs()
+        // The map's track when the details have none (#221): every positioned record, in order.
+        assertTrue(runs.trackLats.size >= 2)
+        assertEquals(runs.trackLats.size, runs.trackLons.size)
+        assertTrue(runs.trackLats.size >= runs.runs.sumOf { it.lats.size })
+        assertTrue(runs.trackLats.all { it in -31.52..-31.48 })
+        assertTrue(runs.trackLons.all { it in 62.49..62.54 })
+        assertEquals(runs.trackLats.zip(runs.trackLons), runs.track().map { it.lat to it.lon })
+        // The track survives the on-disk cache.
+        val cached = ActivityRuns.decodeCache(ActivityRuns.encodeCache(runs))
+        assertEquals(runs.trackLats, cached?.trackLats)
+    }
+
+    @Test
+    fun thinsALongTrackKeepingItsEnds() {
+        val samples = (0 until 5_000).map { i ->
+            FitLaps.Sample(i.toLong(), i / 10_000.0, -i / 10_000.0, null, null, null)
+        }
+        val track = FitRuns.track(samples)
+        assertEquals(FitRuns.MAX_TRACK_POINTS, track.size)
+        assertEquals(0.0 to 0.0, track.first())
+        assertEquals(0.4999 to -0.4999, track.last())
+        assertEquals("in order", track.sortedBy { it.first }, track)
+    }
+
+    @Test
+    fun theTrackSkipsRecordsWithoutAValidPosition() {
+        val samples = listOf(
+            FitLaps.Sample(3, 1.0, 2.0, null, null, null),
+            FitLaps.Sample(1, null, null, null, null, null),
+            FitLaps.Sample(2, 95.0, 2.0, null, null, null),
+            FitLaps.Sample(0, 0.5, 1.5, null, null, null),
+        )
+        assertEquals(listOf(0.5 to 1.5, 1.0 to 2.0), FitRuns.track(samples))
+    }
 }

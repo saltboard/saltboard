@@ -187,11 +187,13 @@ Sources:
 
 **Map:**
 
-- Draw `details.geoPolylineDTO.polyline[]` (`{lat, lon}`), skipping points where `valid` is false.
+- Draw `details.geoPolylineDTO.polyline[]` (`{lat, lon}`), skipping points where `valid` is false. When the
+  details have no track (Garmin can answer them with 404), draw the FIT file's `record` positions instead
+  (`ActivityRuns.trackOf`, at most 2,000 points); the Share map image does the same.
 - Fit to `minLat/maxLat/minLon/maxLon`, with markers at `startPoint` and `endPoint`.
 - Map library: MapLibre with OpenFreeMap tiles (no Google key, no account).
-- **Fallback:** if there is no `geoPolylineDTO` or it has fewer than 2 points (indoor cardio, treadmill), there is
-  no map (`android/docs/design.md` §4).
+- **Fallback:** if neither the details nor the FIT file have a track of at least 2 points (indoor cardio,
+  treadmill), there is no map (`android/docs/design.md` §4).
 
 Charts per sport, laps and HR zones come from the activity's FIT file (`ux-activity-extras.md` §2, §5).
 

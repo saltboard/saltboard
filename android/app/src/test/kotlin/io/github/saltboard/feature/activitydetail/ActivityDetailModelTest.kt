@@ -302,6 +302,57 @@ class ActivityDetailModelTest {
     }
 
     @Test
+    fun theMapHeaderHoldsItsPlaceWhileTheFitFileThatCanBringTheTrackLoads() {
+        val gps = buildActivityDetailUi(
+            io.github.saltboard.data.model.Activity(
+                activityTypeDTO = ActivityType(typeKey = "running"),
+                summaryDTO = ActivitySummary(startLatitude = -33.05, startLongitude = 68.25),
+            ),
+            null,
+            null,
+        )
+        // The details are in without a track (Garmin's 404): the FIT file may still bring it.
+        val waiting = DetailsLayout.of(gps, pending = false, failed = false, trackPending = true)
+        assertTrue(waiting.mapPending)
+        assertTrue(waiting.hasHeader)
+        // A details failure shows its own failed map, not a placeholder.
+        val failed = DetailsLayout.of(gps, pending = false, failed = true, trackPending = true)
+        assertFalse(failed.mapPending)
+        assertTrue(failed.mapFailed)
+    }
+
+    @Test
+    fun theMapUsesTheFitTrackWhenTheDetailsHaveNone() {
+        val activity = io.github.saltboard.data.model.Activity(
+            activityTypeDTO = ActivityType(typeKey = "running"),
+            summaryDTO = ActivitySummary(startLatitude = -33.05, startLongitude = 68.25),
+        )
+        val fit = ActivityRuns(
+            trackLats = listOf(-33.05, -33.051, -33.052),
+            trackLons = listOf(68.25, 68.251, 68.252),
+        )
+        val ui = buildActivityDetailUi(activity, null, null, fit)
+        assertTrue(ui.hasTrack)
+        assertEquals(listOf(-33.05, -33.051, -33.052), ui.track.map { it.lat })
+
+        // The details' own polyline wins when it has one.
+        val details = io.github.saltboard.data.model.ActivityDetails(
+            geoPolylineDTO = io.github.saltboard.data.model.GeoPolyline(
+                polyline = listOf(
+                    io.github.saltboard.data.model.GeoPoint(1.0, 2.0),
+                    io.github.saltboard.data.model.GeoPoint(1.1, 2.1),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(1.0, 1.1),
+            buildActivityDetailUi(activity, details, null, fit).track.map { it.lat },
+        )
+        // No track anywhere: no map.
+        assertFalse(buildActivityDetailUi(activity, null, null, ActivityRuns()).hasTrack)
+    }
+
+    @Test
     fun chartPlaceholdersHaveTheRealCardsNoteLine() {
         val wakesurf = buildActivityDetailUi(
             io.github.saltboard.data.model.Activity(

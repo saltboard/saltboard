@@ -244,6 +244,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                         data.ui,
                         pending = data.detailsPending,
                         failed = data.detailsNotice != null,
+                        trackPending = data.fit == FitExtrasState.Loading,
                     ),
                     detailsNotice = data.detailsNotice,
                     onRetryDetails = viewModel::retryDetails,

@@ -107,8 +107,9 @@ private fun distanceMetric(meters: Double?, swim: Boolean, units: UnitSystem): S
 }
 
 /**
- * Builds the share content; [fit] adds the device model (named by [productNames]), wakesurf runs
- * and pool intervals. The image follows the units setting ([units]), like the screens.
+ * Builds the share content; [fit] adds the device model (named by [productNames]), wakesurf runs,
+ * pool intervals and the track when [details] have none. The image follows the units setting
+ * ([units]), like the screens.
  */
 fun buildShareContent(
     activity: Activity,
@@ -254,7 +255,8 @@ fun buildShareContent(
     val order = defaults + ShareMetricKind.entries.filter { it !in defaults }
     val metrics = order.filter { it != hero?.kind && it !in unsuitable }.mapNotNull { all[it] }
 
-    val track = details?.track().orEmpty().mapNotNull { p ->
+    // The details' polyline, else the FIT file's positions (#221).
+    val track = ActivityRuns.trackOf(details, fit).mapNotNull { p ->
         val lat = p.lat ?: return@mapNotNull null
         val lon = p.lon ?: return@mapNotNull null
         if (p.valid == false) null else lat to lon
