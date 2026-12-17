@@ -159,6 +159,7 @@ import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
@@ -660,7 +661,7 @@ private fun DetailHeader(ui: ActivityDetailUi, title: String, color: Color, moti
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
-        ActivityGlyph(ui.group, motif = motif)
+        ActivityGlyph(ui.group, motif = motif, icon = activityTypeIcon(ui.typeKey))
         Column(Modifier.weight(1f)) {
             Text(
                 title,

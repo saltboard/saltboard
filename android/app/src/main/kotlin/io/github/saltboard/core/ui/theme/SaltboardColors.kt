@@ -7,6 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import io.github.saltboard.core.ui.normalizedTypeKey
 
 /**
  * Semantic colors that are NOT part of the Material ColorScheme (design.md 2.1):
@@ -105,18 +106,31 @@ enum class ActivityGroup {
     ;
 
     companion object {
-        /** Maps a Garmin `typeKey` (e.g. `open_water_swimming`) to its group. */
+        /**
+         * Garmin's indoor cardio machines. They are matched by exact key, before the substring
+         * rules, because their keys can hold the words of other groups.
+         */
+        private val INDOOR_CARDIO_KEYS = setOf("indoor_rowing", "elliptical", "stair_climbing")
+
+        /**
+         * Maps a Garmin `typeKey` (e.g. `open_water_swimming`, `rowing_v2`) to its group. Indoor
+         * cardio machines go to [StrengthCardio]; `rowing` (on the water) is a water sport.
+         */
         fun fromTypeKey(typeKey: String?): ActivityGroup {
-            val key = typeKey.orEmpty().lowercase()
+            val key = normalizedTypeKey(typeKey.orEmpty())
             return when {
+                key in INDOOR_CARDIO_KEYS -> StrengthCardio
+
                 "run" in key -> Run
 
                 "cycl" in key || "bik" in key || "ride" in key -> Bike
 
                 "swim" in key -> Swim
 
-                "surf" in key || "wake" in key || "paddl" in key || "sup" == key || "kayak" in key ||
-                    "row" in key ||
+                "surf" in key || "wake" in key || ("paddl" in key && "tennis" !in key) ||
+                    key == "sup" ||
+                    "kayak" in key ||
+                    key == "rowing" ||
                     "sail" in key -> WaterSports
 
                 "walk" in key || "hik" in key -> Walk

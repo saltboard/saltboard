@@ -102,6 +102,10 @@ class ActivityDetailModelTest {
         assertEquals(DetailKind.Walk, DetailKind.of("walking"))
         assertEquals(DetailKind.Cycling, DetailKind.of("cycling"))
         assertEquals(DetailKind.Generic, DetailKind.of("indoor_cardio"))
+        // A rowing machine is indoor cardio: its wrist HR is not treated as in water (#170).
+        assertEquals(DetailKind.Generic, DetailKind.of("indoor_rowing"))
+        assertEquals(DetailKind.Generic, DetailKind.of("elliptical"))
+        assertEquals(DetailKind.WaterSport, DetailKind.of("rowing"))
         assertTrue(DetailKind.Swim.isWater)
         assertFalse(DetailKind.Run.isWater)
     }

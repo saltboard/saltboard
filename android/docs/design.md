@@ -112,10 +112,15 @@ appears with a **type icon**. Use these colors only for graphics (≥ 3:1 requir
 | Swim (open water, pool) | `#00739A` | `#7FD0F5` | `pool` |
 | Water sports (wakesurf, wakeboard, SUP) | `#007A5E` | `#5FE0B4` | `surfing` |
 | Walk / hike | `#6750A4` | `#CFBCFF` | `hiking` |
-| Strength / cardio | `#A03B7A` | `#FFAEDA` | `fitness_center` |
+| Strength / cardio (strength, HIIT, yoga, indoor cardio machines: rowing machine, elliptical, stair climber) | `#A03B7A` | `#FFAEDA` | `fitness_center` |
 | Other | `#5A6461` | `#BEC9C5` | `exercise` |
 
 Activity colors **do not** follow dynamic color. They are identity colors.
+
+Groups come from `ActivityGroup.fromTypeKey`: indoor cardio machines by their exact Garmin keys (`indoor_rowing`,
+`elliptical`, `stair_climbing`), the rest by words of the key; treadmill and indoor cycling stay with running and
+cycling, and `rowing` on the water stays a water sport. A type can have its own Material icon in its group's color
+(`activityTypeIcon`): both rowing types show `rowing` (a rower), so neither looks like a surfer or a dumbbell.
 
 ### 2.2 Typography
 
@@ -684,7 +689,9 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
   wakeboard (twin-tip, rope), waterski (ski tip up, rope), kitesurf (crescent kite high on long lines), windsurf (sail
   taller than the sailor, clew toward the tail), wingfoil (board on its foil, wing held up), SUP (upright paddler, blade
   ahead of the feet). `ActivityGlyph` shows `SportMotif.typeIcon()` when the row has a motif (Activities, Today,
-  Activity detail) and the group's Material icon otherwise (filter chips, Trends; swims keep the swimmer).
+  Activity detail) and the type's Material icon otherwise (`activityTypeIcon`: the group's icon unless the type has
+  its own, as rowing does). Type chips use the type's icon, group chips and Trends the group's; swims keep the
+  swimmer.
 - **Activities tab** (`core/ui/art/SurferIcons.kt`, `tools/generate_surfer_icon.py`): the surfer is the hero (about
   70 % of the 24 dp box, centred), riding right with the board
   under the feet, nose a touch down, knees bent, hips back, arms out, over one light wavy water line. Filled (selected):

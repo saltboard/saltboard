@@ -245,7 +245,9 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
  * @param contentDescription null when the row already reads the activity type.
  * @param motif adds the sport's small surf-art accent at the bottom (water, lane rope, hills or
  *   road), below the icon, and for a board or boat water sport its own type icon ([typeIcon],
- *   design.md 10.2) instead of the group's.
+ *   design.md 10.2) instead of [icon].
+ * @param icon the type's Material icon (`activityTypeIcon` where the type is known), else the
+ *   group's.
  */
 @Composable
 fun ActivityGlyph(
@@ -255,6 +257,7 @@ fun ActivityGlyph(
     pressed: Boolean = false,
     contentDescription: String? = null,
     motif: SportMotif? = null,
+    icon: ImageVector = group.icon(),
 ) {
     val color = SaltboardTheme.colors.forActivity(group)
     val foam = Color.White.copy(
@@ -288,7 +291,7 @@ fun ActivityGlyph(
             Canvas(Modifier.fillMaxSize()) { drawGlyphAccent(motif.accent, color, foam) }
         }
         Icon(
-            motif?.typeIcon() ?: group.icon(),
+            motif?.typeIcon() ?: icon,
             contentDescription = contentDescription,
             tint = color,
             modifier = Modifier.size(size / 2),

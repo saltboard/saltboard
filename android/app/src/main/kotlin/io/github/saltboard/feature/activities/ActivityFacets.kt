@@ -16,7 +16,7 @@ import java.time.LocalDate
  */
 
 /** A Garmin type he did, e.g. `wakesurfing` → "Wakesurf · 142" (name: `core.ui.activityTypeLabel`). */
-data class TypeOption(val type: String, val group: ActivityGroup, val count: Int)
+data class TypeOption(val type: String, val count: Int)
 
 /** A type group, offered when it spans more than one of his types (or is selected, e.g. from Week/Month). */
 data class GroupOption(val group: ActivityGroup, val count: Int)
@@ -65,7 +65,7 @@ fun buildFacets(
     // Types: counts in the period; zero-count types are hidden unless selected.
     val typeCounts = inPeriod.groupingBy { it.type }.eachCount()
     val allTypes = (typeCounts.keys + filter.types)
-        .map { TypeOption(it, ActivityGroup.fromTypeKey(it), typeCounts[it] ?: 0) }
+        .map { TypeOption(it, typeCounts[it] ?: 0) }
         .filter { it.count > 0 || it.type in filter.types }
         .sortedWith(compareByDescending<TypeOption> { it.count }.thenBy { it.type })
     val (common, rare) = allTypes.partition { it.count >= RARE_BELOW || it.type in filter.types }
