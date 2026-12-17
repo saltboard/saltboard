@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
@@ -36,6 +37,8 @@ import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.GarminLimits
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -486,13 +489,25 @@ class DefaultGarminRepository(
         api.activityDetails(id)
     }
 
-    override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
-        val body = executor.stream("activity/$id/file") { api.activityFile(id) } ?: return false
-        withContext(io) {
+    override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
+        val body = executor.stream("activity/$id/file") { api.activityFile(id) }
+            ?: return ActivityFileDownload.NoFile
+        val limit = FitLimits.MAX_DOWNLOAD_BYTES
+        return withContext(io) {
             try {
                 body.use { b ->
+                    // A declared length over the cap is refused before a byte is read.
+                    if (b.contentLength() > limit) return@withContext ActivityFileDownload.TooLarge
                     target.parentFile?.mkdirs()
-                    target.outputStream().use { out -> b.byteStream().copyTo(out) }
+                    val complete = target.outputStream().use { out ->
+                        copyAtMost(b.byteStream(), out, limit)
+                    }
+                    if (complete) {
+                        ActivityFileDownload.Saved
+                    } else {
+                        target.delete()
+                        ActivityFileDownload.TooLarge
+                    }
                 }
             } catch (e: IOException) {
                 // The connection dropped while the body streamed in: a network error like any
@@ -501,7 +516,6 @@ class DefaultGarminRepository(
                 throw GarminException.Network(e)
             }
         }
-        return true
     }
 
     // ---------------------------------------------------------------- profile
@@ -544,4 +558,20 @@ class DefaultGarminRepository(
     override fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean =
         updatedAtMillis != null &&
             !CachePolicy.isFresh(updatedAtMillis, Freshness.Days(lastDate), nowMillis(), zone())
+}
+
+/**
+ * Copies [input] to [output] if it is at most [limit] bytes long. False as soon as [input] turns
+ * out longer: at most [limit] bytes reach [output] and the rest is never read.
+ */
+internal fun copyAtMost(input: InputStream, output: OutputStream, limit: Long): Boolean {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var copied = 0L
+    while (true) {
+        val read = input.read(buffer)
+        if (read < 0) return true
+        if (copied + read > limit) return false
+        output.write(buffer, 0, read)
+        copied += read
+    }
 }

@@ -6,11 +6,13 @@ package io.github.saltboard.data.repository
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.RecordingDispatcher
 import io.github.saltboard.testing.fakeTokens
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -31,6 +33,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import okio.BufferedSource
 import okio.ForwardingSource
+import okio.Source
+import okio.Timeout
 import okio.buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -497,13 +501,16 @@ class DefaultGarminRepositoryTest {
             val target = File(dir, "nested/1.zip")
             val io = RecordingDispatcher(Dispatchers.IO)
             val repo = repository(io = io) { Answer(body = "PK-synthetic") }
-            assertTrue(repo.downloadActivityFile(1L, target))
+            assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
             assertEquals("PK-synthetic", target.readText())
             assertTrue(io.dispatches > 0)
             assertEquals("/download-service/files/activity/1", requests.single().url.encodedPath)
 
             val none = repository { Answer(body = null) }
-            assertFalse(none.downloadActivityFile(2L, File(dir, "2.zip")))
+            assertEquals(
+                ActivityFileDownload.NoFile,
+                none.downloadActivityFile(2L, File(dir, "2.zip")),
+            )
         } finally {
             dir.deleteRecursively()
         }
@@ -524,6 +531,63 @@ class DefaultGarminRepositoryTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun aDownloadOverTheCapStopsThereAndLeavesNoFile() = runBlocking {
+        val dir = Files.createTempDirectory("saltboard-download").toFile()
+        try {
+            val target = File(dir, "1.zip")
+            val zeros = EndlessZeros(declaredLength = -1L)
+            val repo = repository(respondBody = { zeros })
+            assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
+            assertFalse(target.exists())
+            // It stopped at the cap instead of reading the endless body.
+            assertTrue(zeros.served <= FitLimits.MAX_DOWNLOAD_BYTES + 2 * 64 * 1024)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aDeclaredLengthOverTheCapIsRefusedBeforeReading() = runBlocking {
+        val dir = Files.createTempDirectory("saltboard-download").toFile()
+        try {
+            val target = File(dir, "1.zip")
+            val zeros = EndlessZeros(declaredLength = FitLimits.MAX_DOWNLOAD_BYTES + 1)
+            val repo = repository(respondBody = { zeros })
+            assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
+            assertFalse(target.exists())
+            assertEquals(0L, zeros.served)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aLargeActivityFileUnderTheCapIsSavedWhole() = runBlocking {
+        val dir = Files.createTempDirectory("saltboard-download").toFile()
+        try {
+            val target = File(dir, "1.zip")
+            // A 24-hour activity recorded every second is well under 10 MB; twice that is kept.
+            val size = 20L * 1024 * 1024
+            val repo =
+                repository(respondBody = { EndlessZeros(declaredLength = -1L, limit = size) })
+            assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
+            assertEquals(size, target.length())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun copyAtMostCopiesUpToTheLimitAndRefusesOneByteMore() {
+        val exact = ByteArrayOutputStream()
+        assertTrue(copyAtMost(ByteArray(10).inputStream(), exact, 10))
+        assertEquals(10, exact.size())
+        val over = ByteArrayOutputStream()
+        assertFalse(copyAtMost(ByteArray(11).inputStream(), over, 10))
+        assertTrue(over.size() <= 10)
     }
 
     // ------------------------------------------------------------------ snapshots
@@ -637,6 +701,40 @@ class DefaultGarminRepositoryTest {
                     return super.read(sink, byteCount)
                 }
             }.buffer()
+        }
+    }
+
+    /**
+     * A body of zeros: endless, or [limit] bytes long; [declaredLength] is its Content-Length
+     * (-1 for none). [served] counts the bytes read from it.
+     */
+    private class EndlessZeros(
+        private val declaredLength: Long,
+        private val limit: Long = Long.MAX_VALUE,
+    ) : ResponseBody() {
+        var served = 0L
+            private set
+
+        override fun contentType(): MediaType? = null
+
+        override fun contentLength(): Long = declaredLength
+
+        override fun source(): BufferedSource = object : Source {
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                if (served >= limit) return -1L
+                val n = minOf(byteCount, CHUNK, limit - served)
+                sink.write(ByteArray(n.toInt()))
+                served += n
+                return n
+            }
+
+            override fun timeout(): Timeout = Timeout.NONE
+
+            override fun close() = Unit
+        }.buffer()
+
+        private companion object {
+            const val CHUNK = 64L * 1024
         }
     }
 

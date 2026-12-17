@@ -49,7 +49,7 @@ io.github.saltboard
 │       ├── components/                  SaltboardTopAppBar (+channel badge), SaltboardStateView, SaltboardCard, numbers
 │       ├── glass/                       experimental floating bar look: backdrop blur, SaltboardScreenContent, policies (floating-bar.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
-│       ├── map/TrackMap                 MapLibre track map (the only file that imports MapLibre), map tile cache
+│       ├── map/TrackMap                 MapLibre track map, map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
 │       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
 │       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
 │       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
@@ -442,9 +442,14 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
 - **Map** (`core/ui/map/TrackMap.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
   dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
   plain-background fallback when the basemap fails; `TrackGeometry` (pure) drops invalid and (0,0) points.
+  Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
+  `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
+  it), no redirects, the app's User-Agent instead of MapLibre's, and MapLibre's HTTP log (tile URLs) off.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
   developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore` downloads an activity's original
   file once, parses it and caches the result as JSON (cleared on sign-out); the cache format has a `FORMAT_VERSION`.
+  The download and its unzipped `.fit` entry are read within `FitLimits` (32 MiB of FIT content, 16 zip entries,
+  no entry name that leaves its folder); a file over a limit is shown as unreadable.
   One parse yields:
   - **Runs** (`FitRuns`): Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
     windsurf_active 23, ski_run_split 30) plus a `split_summary`; the Personal API JSON lacks them.

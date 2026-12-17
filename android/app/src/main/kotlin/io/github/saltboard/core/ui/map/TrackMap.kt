@@ -42,7 +42,6 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
-import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
@@ -236,7 +235,7 @@ fun TrackMap(
     }
 
     val mapView = remember {
-        MapLibre.getInstance(context.applicationContext)
+        MapLibreSetup.ensure(context)
         val options = MapLibreMapOptions.createFromAttributes(context)
             .textureMode(true)
             .logoEnabled(false)

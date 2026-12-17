@@ -5,10 +5,10 @@ package io.github.saltboard.feature.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.core.ui.map.MapStyles
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
-import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
@@ -46,7 +46,7 @@ suspend fun snapshotMap(
             pixelRatio = PIXEL_RATIO,
         )
             ?: return null
-    MapLibre.getInstance(context.applicationContext)
+    MapLibreSetup.ensure(context)
     val (lat, lon) = camera.center
     val options = MapSnapshotter.Options(
         (widthPx / PIXEL_RATIO).toInt(),

@@ -83,8 +83,10 @@ open class AppContainer(context: Context) {
 
     open val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
 
-    /** The app's User-Agent: name and version only, no device or user detail (PRIVACY.md). */
-    private val userAgent = "Saltboard-Android/${BuildConfig.VERSION_NAME}"
+    private val userAgent = HttpClients.USER_AGENT
+
+    /** MapLibre's HTTP client: OpenFreeMap only, with [userAgent] ([HttpClients.map]). */
+    val mapHttpClient by lazy { HttpClients.map(userAgent) }
 
     private val baseHttpClient by lazy {
         HttpClients.base(

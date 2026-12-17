@@ -16,6 +16,7 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
@@ -121,10 +122,10 @@ class ActivityDetailViewModelTest {
             )
         }
 
-        override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+        override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
             downloads++
             target.parentFile?.mkdirs()
-            return download(target)
+            return if (download(target)) ActivityFileDownload.Saved else ActivityFileDownload.NoFile
         }
     }
 

@@ -4,6 +4,7 @@
 package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
@@ -50,7 +51,10 @@ class ActivityRunsStoreTest {
         val release = CompletableDeferred<Unit>()
         var downloads = 0
         val repo = object : GarminRepository by FakeGarminRepository() {
-            override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+            override suspend fun downloadActivityFile(
+                id: Long,
+                target: File,
+            ): ActivityFileDownload {
                 downloads++
                 target.parentFile?.mkdirs()
                 // Writes in two halves around a suspension, so an interleaved second download
@@ -58,7 +62,7 @@ class ActivityRunsStoreTest {
                 target.writeBytes(fit.copyOfRange(0, fit.size / 2))
                 release.await()
                 target.appendBytes(fit.copyOfRange(fit.size / 2, fit.size))
-                return true
+                return ActivityFileDownload.Saved
             }
         }
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -85,7 +89,10 @@ class ActivityRunsStoreTest {
     fun aLoadCancelledMidDownloadStillDeletesTheTempFile() = runTest {
         val downloading = CompletableDeferred<Unit>()
         val repo = object : GarminRepository by FakeGarminRepository() {
-            override suspend fun downloadActivityFile(id: Long, target: File): Boolean {
+            override suspend fun downloadActivityFile(
+                id: Long,
+                target: File,
+            ): ActivityFileDownload {
                 target.parentFile?.mkdirs()
                 target.writeBytes(byteArrayOf(1, 2, 3))
                 downloading.complete(Unit)

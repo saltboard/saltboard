@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-17.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -43,7 +43,7 @@ trusted). These are **all** the hosts it contacts:
 | `personal.connectapi.garmin.com` | Garmin's official Personal API: exchange your key for a token, read your data | your key/token (it is Garmin's own service), your IP address, the time, and the app's User-Agent `Saltboard-Android/<version>` |
 | `raw.githubusercontent.com` | the force-update file `app-versions.json` from the public repo: at most **once a day**, always on (see "Updates") | your IP address, the time and the User-Agent `Saltboard-Android/<version>` |
 | `api.github.com` | only if you turn on the update check (Settings → Updates; **Off** by default): the list of Saltboard releases, at most once a day | your IP address, the time and the User-Agent `Saltboard-Android/<version>` |
-| `tiles.openfreemap.org` | map tiles for activity maps and shared map images ([OpenFreeMap](https://openfreemap.org)) | your IP address, the time and which map tiles are loaded. The tiles cover the area around the activity you open, so the tile server could infer roughly **where** that activity was; it does **not** receive your track, your key or any Garmin data |
+| `tiles.openfreemap.org` | the map style, symbols, fonts and tiles for activity maps and shared map images ([OpenFreeMap](https://openfreemap.org)); the map sends requests to this host only and follows no redirects | your IP address, the time, the User-Agent `Saltboard-Android/<version>` and which map tiles are loaded. The tiles cover the area around the activity you open, so the tile server could infer roughly **where** that activity was; it does **not** receive your track, your key or any Garmin data |
 
 While you are signed in, a background job refreshes today's and yesterday's numbers about once an hour (only
 with a network and when the battery is not low), through the same Garmin host.

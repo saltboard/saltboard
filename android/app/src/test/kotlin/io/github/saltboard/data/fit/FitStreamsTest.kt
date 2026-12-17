@@ -19,7 +19,7 @@ class FitStreamsTest {
         val download = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {
             "missing fixture $name"
         }.readBytes()
-        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download)))
+        return FitRuns.fromFit(requireNotNull(FitRuns.fitBytes(download.inputStream())))
     }
 
     private fun sample(ts: Long, distance: Double? = null, speed: Double? = null, hr: Int? = null) =
