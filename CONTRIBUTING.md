@@ -286,22 +286,35 @@ builds resolve: plugins, the build, release runtime and test classpaths, Android
 - **Trusted without a checksum**: only `-sources.jar` and `-javadoc.jar`, which Android Studio downloads for
   browsing and no build uses (as Gradle's documentation recommends). Nothing else is trusted by group or name.
 - CI's "Dependency verification" repository check (`tools/check-verification-metadata.py`) fails when the file is
-  missing, an artifact has no SHA-256, something else is trusted, or a setting turns verification off or lenient
-  (`--dependency-verification`, `-F`, `org.gradle.dependency.verification`).
+  missing, an artifact has no SHA-256, something else is trusted, a setting turns verification off or lenient
+  (`--dependency-verification`, `-F`, `org.gradle.dependency.verification`) or a build script sets the mode
+  (`DependencyVerificationMode`).
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
 checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
-the Gradle build it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home and, when the file
-changes, prints the new entries in its log, uploads the file as the `verification-metadata` artifact and fails.
-Then:
+the Gradle build or the Gradle version it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home
+and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
+artifact and fails. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
+code: use them for Dependabot and maintainers' pull requests; a contributor commits the checksums from their own
+run. Then:
 
-1. Review the new entries in the job log: only the updated modules and their new transitive dependencies, at the
-   versions the pull request asks for.
-2. Commit the file to the pull request's branch, and CI runs again:
+1. Take the file from the artifact into the pull request's branch, outside the working tree first, so that nothing
+   else in the artifact lands in the repository:
 
    ```sh
    gh pr checkout <pr>
-   gh run download <run id> -n verification-metadata -D android/gradle
+   dir=$(mktemp -d)
+   gh run download <run id> -n verification-metadata -D "$dir"
+   cp "$dir/verification-metadata.xml" android/gradle/verification-metadata.xml
+   ```
+
+2. Review the diff (`git diff android/gradle/verification-metadata.xml`), not only the job log: only new
+   `<component>` entries for the updated modules and their new transitive dependencies, at the versions the pull
+   request asks for; no existing checksum changed or removed and the `<configuration>` block unchanged. Then run
+   `tools/check-verification-metadata.py`.
+3. Commit and push, and CI runs again:
+
+   ```sh
    git commit -m "build(deps): update dependency checksums" android/gradle/verification-metadata.xml
    git push
    ```
