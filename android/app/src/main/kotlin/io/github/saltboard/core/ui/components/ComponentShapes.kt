@@ -3,8 +3,10 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -20,10 +22,10 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
  * the press and check morphs are kept in both styles.
  */
 
-/** `saltboardButtonShapes()` in the app's corner style: every `Button`, `TextButton`, … uses it. */
+/** `ButtonDefaults.shapes()` in the app's corner style: every `Button`, `TextButton`, … uses it. */
 @Composable
 fun saltboardButtonShapes(): ButtonShapes {
-    val base = saltboardButtonShapes()
+    val base = ButtonDefaults.shapes()
     val corners = SaltboardTheme.corners
     return remember(base, corners) {
         if (corners.isSmooth) {
@@ -34,10 +36,10 @@ fun saltboardButtonShapes(): ButtonShapes {
     }
 }
 
-/** `saltboardIconButtonShapes()` in the app's corner style: every icon button uses it. */
+/** `IconButtonDefaults.shapes()` in the app's corner style: every icon button uses it. */
 @Composable
 fun saltboardIconButtonShapes(): IconButtonShapes {
-    val base = saltboardIconButtonShapes()
+    val base = IconButtonDefaults.shapes()
     val corners = SaltboardTheme.corners
     return remember(base, corners) {
         if (corners.isSmooth) {
