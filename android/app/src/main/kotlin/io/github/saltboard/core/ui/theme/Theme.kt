@@ -21,9 +21,10 @@ import io.github.saltboard.core.ui.Format
  * via [LocalSaltboardColors]; they never follow dynamic color, so rings and charts stay vivid in dark mode
  * (design.md §12).
  *
- * This is the single theme entry point. [look] switches the experimental floating bar look (docs/floating-bar.md):
- * it only swaps the corner scale for concentric [glassShapes] and publishes [LocalSaltboardLook]; colors, type and motion
- * stay M3E. With [SaltboardLook.Expressive] (the default) the theme is exactly the M3E theme.
+ * This is the single theme entry point. [look] switches the experimental translucent bars look
+ * (docs/translucent-bars.md): it only swaps the corner scale for concentric [translucentBarsShapes]
+ * and publishes [LocalSaltboardLook]; colors, type and motion stay M3E. With
+ * [SaltboardLook.Expressive] (the default) the theme is exactly the M3E theme.
  */
 @Composable
 fun SaltboardTheme(
@@ -44,9 +45,9 @@ fun SaltboardTheme(
     val extended = if (darkTheme) SaltboardDarkExtendedColors else SaltboardLightExtendedColors
 
     val displayCorner = rememberDisplayCornerRadius()
-    val shapes = if (look.isGlass) {
+    val shapes = if (look.isTranslucentBars) {
         remember(displayCorner) {
-            glassShapes(displayCorner)
+            translucentBarsShapes(displayCorner)
         }
     } else {
         SaltboardShapes

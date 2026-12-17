@@ -26,9 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
+import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 
 /**
  * ⓘ next to "No new estimate since ‹date›" (docs/ux-fitness-metrics.md sections 2.1 and 3), on

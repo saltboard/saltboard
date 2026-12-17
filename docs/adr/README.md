@@ -13,7 +13,7 @@ deleted but marked **Superseded by NNNN**.
 | [0005](0005-snapshot-windows.md) | Snapshot compares fixed Weeks / Months windows with a baseline | Superseded by [0015](0015-four-tabs.md) |
 | [0006](0006-prefetch-rules.md) | Prefetch what the user looks at next; a 429 is the throttle | Superseded by [0016](0016-prefetch-metric-detail-neighbours.md) |
 | [0007](0007-no-tracking.md) | No tracking of any kind | Accepted |
-| [0008](0008-m3-expressive-floating-bar-opt-in.md) | Material 3 Expressive; the floating bar is opt-in | Accepted |
+| [0008](0008-m3-expressive-translucent-bars-opt-in.md) | Material 3 Expressive; translucent bars are opt-in | Accepted |
 | [0009](0009-min-sdk.md) | minSdk 31 (Android 12) | Accepted |
 | [0010](0010-beta-until-1-0.md) | 0.x is a beta until a community-approved 1.0.0 | Accepted |
 | [0011](0011-force-update-and-update-check.md) | Force update from `app-versions.json`; opt-in GitHub update check | Accepted |

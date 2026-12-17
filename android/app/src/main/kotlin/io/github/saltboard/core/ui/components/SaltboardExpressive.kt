@@ -75,10 +75,10 @@ import io.github.saltboard.core.ui.art.SurfWave
 import io.github.saltboard.core.ui.art.SurfWaveStyle
 import io.github.saltboard.core.ui.art.drawGlyphAccent
 import io.github.saltboard.core.ui.art.typeIcon
-import io.github.saltboard.core.ui.glass.LocalGlassChrome
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
+import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 
 /*
  * M3 Expressive wrappers (design.md §12).
@@ -136,7 +136,7 @@ fun SaltboardPullToRefreshBox(
 ) {
     val state = rememberPullToRefreshState()
     val haptics = LocalHapticFeedback.current
-    val chromeTop = LocalGlassChrome.current.top
+    val chromeTop = LocalTranslucentChrome.current.top
     val refreshing by rememberUpdatedState(isRefreshing)
     val pastThreshold by remember(state) { derivedStateOf { state.distanceFraction >= 1f } }
     LaunchedEffect(pastThreshold) {
@@ -159,7 +159,8 @@ fun SaltboardPullToRefreshBox(
                 isRefreshing = isRefreshing,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    // Floating bar: content runs under the top bar, so the indicator starts below it.
+                    // Translucent bars: content runs under the top bar, so the indicator starts
+                    // below it.
                     .padding(top = indicatorTopPadding + chromeTop)
                     .size(width = 56.dp, height = 40.dp),
                 shape = CircleShape,
@@ -207,8 +208,8 @@ fun SaltboardRefreshBar(visible: Boolean, modifier: Modifier = Modifier) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        // Floating bar: content runs under the top bar, so the bar sits below it.
-        modifier = modifier.padding(top = LocalGlassChrome.current.top).fillMaxWidth(),
+        // Translucent bars: content runs under the top bar, so the bar sits below it.
+        modifier = modifier.padding(top = LocalTranslucentChrome.current.top).fillMaxWidth(),
         enter = fadeIn(motion.defaultEffectsSpec<Float>()),
         exit = fadeOut(motion.defaultEffectsSpec<Float>()),
     ) {

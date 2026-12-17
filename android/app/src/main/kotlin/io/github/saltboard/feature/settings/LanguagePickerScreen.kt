@@ -31,10 +31,10 @@ import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.chosenTag
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 
 /**
  * Settings → Language → App language (docs/ux-i18n.md 1.1, ADR 0014): Automatic, then every
@@ -78,7 +78,7 @@ internal fun LanguagePicker(language: AppLanguage, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(PaddingValues(SaltboardSpacing.gutter).withGlassChrome())
+                    .padding(PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome())
                     .selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {

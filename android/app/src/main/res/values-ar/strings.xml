@@ -82,8 +82,8 @@
     <string name="settings_replace_key_hint">يزيل المفتاح الحالي ويفتح شاشة تسجيل الدخول</string>
     <string name="settings_section_appearance">المظهر</string>
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
-    <string name="settings_floating_bar">شريط عائم (تجريبي)</string>
-    <string name="settings_floating_bar_hint">شريط تنقّل شفاف وضبابي يطفو فوق المحتوى. يصبح مصنفرًا بدل الضبابية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
+    <string name="settings_translucent_bars">أشرطة شبه شفافة (تجريبي)</string>
+    <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية؛ ويصغر الشريط السفلي أثناء التمرير. تصبح أقل شفافية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
     <string name="settings_show_weight">إظهار الوزن</string>
     <string name="settings_show_weight_hint">يخفي الأوزان في كل Saltboard. تبقى بياناتك في Garmin Connect.</string>
     <string name="settings_section_about">حول</string>

@@ -61,8 +61,8 @@
     <string name="settings_replace_key_hint">刪除目前金鑰並開啟登入頁</string>
     <string name="settings_section_appearance">外觀</string>
     <string name="settings_dynamic_color">使用桌布顏色</string>
-    <string name="settings_floating_bar">懸浮導覽列（實驗性）</string>
-    <string name="settings_floating_bar_hint">懸浮在內容上方的半透明模糊導覽列。開啟省電模式或降低透明度時改為霧面效果。</string>
+    <string name="settings_translucent_bars">半透明列（實驗性）</string>
+    <string name="settings_translucent_bars_hint">導覽列和頂部列懸浮在內容上方，呈半透明模糊效果；捲動時底部列會縮小。開啟省電模式或降低透明度時，透明感會減弱。</string>
     <string name="settings_show_weight">顯示體重</string>
     <string name="settings_show_weight_hint">在整個 Saltboard 中隱藏體重紀錄。你的資料保留在 Garmin Connect 中。</string>
     <string name="settings_section_about">關於</string>

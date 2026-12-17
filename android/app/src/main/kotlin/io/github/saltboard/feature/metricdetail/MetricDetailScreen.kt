@@ -108,9 +108,6 @@ import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.saltboardShape
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
@@ -122,6 +119,9 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.core.ui.unitWord
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
@@ -222,7 +222,9 @@ fun MetricDetailScreen(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(SaltboardSpacing.gutter).withGlassChrome(),
+                        contentPadding = PaddingValues(
+                            SaltboardSpacing.gutter,
+                        ).withTranslucentChrome(),
                         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
                     ) {
                         detailContent(page, viewModel, choices)

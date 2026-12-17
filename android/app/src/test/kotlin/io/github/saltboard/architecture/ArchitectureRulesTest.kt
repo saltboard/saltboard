@@ -31,7 +31,7 @@ import org.junit.Test
  * Paging goes through the shared pager (#49, android/docs/design.md §2.4): a raw `HorizontalPager`
  * only in [SHARED_PAGER], and a hand-written drag gesture (any direction: a gesture cannot be
  * told apart from a swipe by name alone) only where a drag is not paging ([DRAG_ALLOWED]: chart
- * scrubbing and the floating bar's lens).
+ * scrubbing and the floating tab bar's lens).
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -275,7 +275,7 @@ class ArchitectureRulesTest {
         /** The only file that may use foundation's `HorizontalPager` directly. */
         const val SHARED_PAGER = "core/ui/components/SaltboardHorizontalPager.kt"
 
-        /** Where a drag gesture is not paging: chart scrubbing and the floating bar's lens. */
+        /** Where a drag gesture is not paging: chart scrubbing and the floating tab bar's lens. */
         val DRAG_ALLOWED = listOf("core/ui/chart/", "navigation/FloatingTabBar.kt")
         val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
         val DRAG_GESTURE = Regex(

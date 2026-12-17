@@ -36,7 +36,7 @@ repository root.
 |---|---|
 | [architecture.md](../android/docs/architecture.md) | Stack, packages, data flow, cache, prefetch and data loading |
 | [design.md](../android/docs/design.md) | Design system: Material 3 Expressive tokens, components, verified M3E APIs |
-| [floating-bar.md](../android/docs/floating-bar.md) | The experimental floating bar look |
+| [translucent-bars.md](../android/docs/translucent-bars.md) | The experimental translucent bars look |
 | [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, share-image previews |
 | [qa-screenshots.md](../android/docs/qa-screenshots.md) | The QA screenshots workflow: any screen with synthetic data, state and settings; its callable render and destinations |
 | [release-signing.md](../android/docs/release-signing.md) | Release key, secrets, rotation |

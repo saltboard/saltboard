@@ -74,9 +74,6 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.freshnessText
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
@@ -85,6 +82,9 @@ import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.YearMonth
@@ -391,7 +391,7 @@ private fun TrendsPage(
     LazyColumn(
         state = shownState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(SaltboardSpacing.gutter).withGlassChrome(),
+        contentPadding = PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome(),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
         when {

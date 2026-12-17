@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config
  * (API 31, the minSdk): at 320 dp only the selected tab keeps its label, the others are icons
  * named by their content description, and all four tabs fit with 48 dp touch targets; at 360 dp
  * and 100 % font every label shows; at 200 % font only the selected one does. Both looks: the M3E
- * short navigation bar and the floating bar. On a wide window the M3E navigation rail shows the
+ * short navigation bar and the floating tab bar. On a wide window the M3E navigation rail shows the
  * same four tabs, every one labelled.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -66,15 +66,15 @@ class CompactNavRenderTest {
 
     @Test
     @Config(qualifiers = "w320dp-h640dp-mdpi")
-    fun floatingBarAt320dpLabelsOnlySelectedTab() {
-        setNav(widthDp = 320) { FloatingBar() }
+    fun floatingTabBarAt320dpLabelsOnlySelectedTab() {
+        setNav(widthDp = 320) { FloatingTabBarSample() }
         assertOnlySelectedLabelled(widthDp = 320)
     }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-mdpi")
-    fun floatingBarAt360dpLabelsEveryTab() {
-        setNav(widthDp = 360) { FloatingBar() }
+    fun floatingTabBarAt360dpLabelsEveryTab() {
+        setNav(widthDp = 360) { FloatingTabBarSample() }
         TopLevelDestination.entries.forEach { compose.onNodeWithText(label(it)).assertExists() }
         assertTabsFit(widthDp = 360)
     }
@@ -101,7 +101,7 @@ class CompactNavRenderTest {
     }
 
     @Composable
-    private fun FloatingBar() {
+    private fun FloatingTabBarSample() {
         FloatingTabBar(current = SELECTED, minimized = false, onSelect = {}, onExpand = {})
     }
 

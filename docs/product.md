@@ -126,7 +126,7 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
   with the language and app version prefilled (`ux-i18n.md` §1).
   Android: `AboutLinks.translationMistakeUrl`.
 - **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), show weight, the floating bar
-  (experimental, `android/docs/floating-bar.md`).
+  (experimental, `android/docs/translucent-bars.md`).
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
     Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,
     the entry points of the Weight metric detail, and weight in shared images. Fitness age is unaffected (it is

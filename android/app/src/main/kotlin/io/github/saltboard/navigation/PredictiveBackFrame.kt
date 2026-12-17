@@ -34,6 +34,7 @@ import androidx.navigationevent.NavigationEvent
 import io.github.saltboard.core.ui.components.LocalSaltboardNavAnimatedVisibilityScope
 import io.github.saltboard.core.ui.components.PredictiveBackTransform
 import io.github.saltboard.core.ui.components.SwipeEdge
+import io.github.saltboard.core.ui.translucent.LocalTranslucentScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -177,8 +178,9 @@ private fun Int.toSwipeEdge(): SwipeEdge = when (this) {
 
 /**
  * Wraps every NavHost destination: provides its animated scope for container transforms
- * (`saltboardSharedContainer`) and draws the predictive-back card (outgoing pushed screen) or the dimmed parallax
- * layer (the screen beneath) while [controller] tracks a gesture.
+ * (`saltboardSharedContainer`) and its [LocalTranslucentScope] (the entry id, so translucent chrome
+ * never samples another destination's content), and draws the predictive-back card (outgoing pushed
+ * screen) or the dimmed parallax layer (the screen beneath) while [controller] tracks a gesture.
  *
  * Pushed screens also register a transition animation that does nothing visible but lasts the default
  * spatial spring: the NavHost removes the outgoing screen only when its transition ends, so the post-commit
@@ -260,7 +262,11 @@ internal fun AnimatedContentScope.SaltboardDestinationFrame(
 
         else -> Modifier
     }
-    CompositionLocalProvider(LocalSaltboardNavAnimatedVisibilityScope provides this) {
+    CompositionLocalProvider(
+        LocalSaltboardNavAnimatedVisibilityScope provides this,
+        // Translucent bars: this destination's chrome samples only this destination's content.
+        LocalTranslucentScope provides id,
+    ) {
         Box(Modifier.fillMaxSize().then(modifier)) { content() }
     }
 }

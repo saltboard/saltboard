@@ -17,24 +17,25 @@ import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's look. [Expressive] (Material 3 Expressive) is the default and the reference design; [FloatingBar] is the
- * opt-in experimental mode from Settings (docs/floating-bar.md): a translucent, blurred navigation layer floating
- * above unchanged content. Read it with [LocalSaltboardLook]; the shell and the bar/sheet wrappers switch on it.
+ * The app's look. [Expressive] (Material 3 Expressive) is the default and the reference design;
+ * [TranslucentBars] is the opt-in experimental mode from Settings (docs/translucent-bars.md): a
+ * translucent, blurred navigation layer floating above unchanged content. Read it with
+ * [LocalSaltboardLook]; the shell and the bar/sheet wrappers switch on it.
  */
 enum class SaltboardLook {
     Expressive,
-    FloatingBar,
+    TranslucentBars,
     ;
 
-    val isGlass: Boolean get() = this == FloatingBar
+    val isTranslucentBars: Boolean get() = this == TranslucentBars
 }
 
 val LocalSaltboardLook = staticCompositionLocalOf { SaltboardLook.Expressive }
 
 /**
- * Corner radius of the display (the bottom-left corner as Android reports it), or a phone-like default when the
- * device does not report one. The floating bar look makes shapes concentric to it (a nested radius is the
- * parent's radius minus the padding between them).
+ * Corner radius of the display (the bottom-left corner as Android reports it), or a phone-like
+ * default when the device does not report one. The translucent bars look makes shapes concentric to
+ * it (a nested radius is the parent's radius minus the padding between them).
  */
 @Composable
 fun rememberDisplayCornerRadius(): Dp {
@@ -53,11 +54,12 @@ private val DEFAULT_DISPLAY_CORNER = 40.dp
 fun concentricRadius(outer: Dp, inset: Dp, min: Dp): Dp = (outer - inset).coerceAtLeast(min)
 
 /**
- * Floating bar corner scale. Cards sit one screen gutter in from the display edge, so their radius is the display
- * radius minus the gutter (clamped 20..32 dp); inner tiles one card padding further in; sheets and the hero follow
- * the display radius itself. Small controls keep the M3E steps.
+ * Translucent bars corner scale. Cards sit one screen gutter in from the display edge, so their
+ * radius is the display radius minus the gutter (clamped 20..32 dp); inner tiles one card padding
+ * further in; sheets and the hero follow the display radius itself. Small controls keep the M3E
+ * steps.
  */
-fun glassShapes(displayCorner: Dp): Shapes {
+fun translucentBarsShapes(displayCorner: Dp): Shapes {
     val card = concentricRadius(displayCorner, SaltboardSpacing.gutter, 20.dp).coerceAtMost(32.dp)
     val tile = concentricRadius(card, SaltboardSpacing.cardPadding, 12.dp)
     val hero = (card + 8.dp).coerceAtMost(40.dp)

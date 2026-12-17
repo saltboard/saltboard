@@ -29,6 +29,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -73,15 +74,15 @@ import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEna
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.glass.GlassBackdrop
-import io.github.saltboard.core.ui.glass.LocalGlassBackdrop
-import io.github.saltboard.core.ui.glass.LocalGlassBottomBarClearance
-import io.github.saltboard.core.ui.glass.LocalGlassQuality
-import io.github.saltboard.core.ui.glass.TabBarMinimizer
-import io.github.saltboard.core.ui.glass.rememberGlassQuality
-import io.github.saltboard.core.ui.glass.rememberTouchExplorationEnabled
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
+import io.github.saltboard.core.ui.translucent.LocalTranslucentBottomBarClearance
+import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
+import io.github.saltboard.core.ui.translucent.TabBarMinimizer
+import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
+import io.github.saltboard.core.ui.translucent.rememberTouchExplorationEnabled
+import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.di.AppContainer
@@ -110,7 +111,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Root composable: M3E short navigation bar / wide rail (only on top-level tabs) + the NavHost, or the floating
- * glass tab bar when the experimental floating bar look is on ([FloatingBarShell]).
+ * floating tab bar when the experimental translucent bars look is on ([TranslucentBarsShell]).
  * Login is shown whenever no key is stored (SessionManager.authState).
  *
  * A cold start opens the tab shown last, at its current period, with the stored Activities filter
@@ -187,14 +188,18 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
         }
     }
     // One NavHost, moved (not recreated) when the look changes at runtime, so the back stack and screen state
-    // survive switching the floating bar on or off in Settings.
+    // survive switching translucent bars on or off in Settings.
     val navHost =
         remember(navController) {
             movableContentOf { SaltboardNavHost(navController, startDestination, reselects) }
         }
 
-    if (LocalSaltboardLook.current.isGlass) {
-        FloatingBarShell(currentTopLevel = currentTopLevel, onTab = onTab) { navHost() }
+    if (LocalSaltboardLook.current.isTranslucentBars) {
+        TranslucentBarsShell(
+            currentTopLevel = currentTopLevel,
+            currentEntryId = backStackEntry?.id,
+            onTab = onTab,
+        ) { navHost() }
         return
     }
 
@@ -269,18 +274,24 @@ internal fun SaltboardNavigationItems(
 }
 
 /**
- * Floating bar shell (docs/floating-bar.md): content fills the window and the tab bar floats over it as a glass
- * capsule; it minimises while reading on and expands when scrolling back (never while TalkBack is on). Detail
- * screens hide it. Provides the backdrop that the screens record into and the chrome samples.
+ * Translucent bars shell (docs/translucent-bars.md): content fills the window and the tab bar
+ * floats over it as a translucent capsule; it minimises while reading on and expands when scrolling
+ * back (never while TalkBack is on). Detail screens hide it. Provides the backdrop that the screens
+ * record into and the chrome samples; [currentEntryId] (the back stack's top entry) is the
+ * destination the tab bar samples.
  */
 @Composable
-private fun FloatingBarShell(
+private fun TranslucentBarsShell(
     currentTopLevel: TopLevelDestination?,
+    currentEntryId: String?,
     onTab: (TopLevelDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val backdrop = remember { GlassBackdrop() }
-    val quality = rememberGlassQuality()
+    val backdrop = remember { TranslucentBackdrop() }
+    // The tab bar samples only the destination on top of the back stack, from the first frame of a
+    // navigation on (the outgoing screen stays composed until its exit animation ends).
+    SideEffect { backdrop.current = currentEntryId }
+    val quality = rememberTranslucentQuality()
     val touchExploration = rememberTouchExplorationEnabled()
     val density = LocalDensity.current
     val minimizer = remember(density) { TabBarMinimizer(with(density) { 32.dp.toPx() }) }
@@ -305,9 +316,9 @@ private fun FloatingBarShell(
     val clearance = if (showBar) FloatingTabBarDefaults.Clearance else 0.dp
     val motion = MaterialTheme.motionScheme
     CompositionLocalProvider(
-        LocalGlassBackdrop provides backdrop,
-        LocalGlassQuality provides quality,
-        LocalGlassBottomBarClearance provides clearance,
+        LocalTranslucentBackdrop provides backdrop,
+        LocalTranslucentQuality provides quality,
+        LocalTranslucentBottomBarClearance provides clearance,
     ) {
         Box(Modifier.fillMaxSize().nestedScroll(minimizeOnScroll)) {
             content()

@@ -38,7 +38,7 @@ import org.w3c.dom.Element
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [31], application = android.app.Application::class)
-class FloatingBarLabelsRenderTest {
+class FloatingTabBarLabelsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -69,7 +69,7 @@ class FloatingBarLabelsRenderTest {
 
     private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
         val tabs = TopLevelDestination.entries.size
-        val sideInset = CompactLayout.floatingBarSideInsetDp(WIDTH_DP)
+        val sideInset = CompactLayout.floatingTabBarSideInsetDp(WIDTH_DP)
         val tab = FloatingTabBarDefaults.itemWidth((WIDTH_DP - 2 * sideInset).dp, tabs)
         val fitted = mutableListOf<Fitted>()
         compose.setContent {

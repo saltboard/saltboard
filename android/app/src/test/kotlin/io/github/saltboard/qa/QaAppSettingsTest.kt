@@ -22,7 +22,7 @@ class QaAppSettingsTest {
     @Test
     fun schemaIsReadFromAppPreferences() {
         val types = PreferenceSchema.entries.mapValues { it.value.type }
-        assertEquals(PreferenceSchema.Type.Boolean, types["use_floating_bar"])
+        assertEquals(PreferenceSchema.Type.Boolean, types["use_translucent_bars"])
         assertEquals(PreferenceSchema.Type.Boolean, types["use_dynamic_color"])
         assertEquals(PreferenceSchema.Type.Boolean, types["surf_mode"])
         assertEquals(PreferenceSchema.Type.Boolean, types["show_weight"])
@@ -41,14 +41,14 @@ class QaAppSettingsTest {
     @Test
     fun settingsAreParsedAndWritten() {
         val settings = QaAppSettings.parse(
-            "use_floating_bar=on, units=imperial clock_format=24h,show_weight=OFF",
+            "use_translucent_bars=on, units=imperial clock_format=24h,show_weight=OFF",
         )
-        assertEquals(true, settings["use_floating_bar"])
+        assertEquals(true, settings["use_translucent_bars"])
         assertEquals("imperial", settings["units"])
         assertEquals(false, settings["show_weight"])
         val preferences = mutablePreferencesOf()
         settings.applyTo(preferences)
-        assertEquals(true, preferences[booleanPreferencesKey("use_floating_bar")])
+        assertEquals(true, preferences[booleanPreferencesKey("use_translucent_bars")])
         assertEquals("24h", preferences[stringPreferencesKey("clock_format")])
         assertEquals(false, preferences[booleanPreferencesKey("show_weight")])
     }
@@ -60,9 +60,9 @@ class QaAppSettingsTest {
 
     @Test
     fun unknownKeyFailsWithAHintAndTheKeys() {
-        val message = failure("floating_bar=on")
-        assertTrue(message, message.contains("Unknown app setting 'floating_bar'"))
-        assertTrue(message, message.contains("Did you mean 'use_floating_bar'?"))
+        val message = failure("translucent_bars=on")
+        assertTrue(message, message.contains("Unknown app setting 'translucent_bars'"))
+        assertTrue(message, message.contains("Did you mean 'use_translucent_bars'?"))
         assertTrue(message, message.contains("surf_mode (boolean)"))
     }
 

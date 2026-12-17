@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.core.ui.glass
+package io.github.saltboard.core.ui.translucent
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.dp
@@ -29,7 +29,7 @@ data class LensSpan(val start: Float, val end: Float) {
 }
 
 /**
- * Geometry of the selection lens of the floating tab bar (docs/floating-bar.md 2).
+ * Geometry of the selection lens of the floating tab bar (docs/translucent-bars.md 2).
  *
  * The lens is the only selection visual. On a tab change its two edges move on two springs of
  * the M3 Expressive motion scheme: the leading edge (in the direction of travel) on

@@ -41,11 +41,11 @@ import io.github.saltboard.core.legal.OpenSourceNotices
 import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -83,7 +83,7 @@ fun LicensesScreen(onBack: () -> Unit, onOpenLicense: (OssLicense) -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(PaddingValues(SaltboardSpacing.gutter).withGlassChrome()),
+                    .padding(PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome()),
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {
                 Text(
@@ -185,7 +185,7 @@ fun LicenseTextScreen(license: OssLicense, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(PaddingValues(SaltboardSpacing.gutter).withGlassChrome()),
+                    .padding(PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome()),
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {
                 OutlinedButton(

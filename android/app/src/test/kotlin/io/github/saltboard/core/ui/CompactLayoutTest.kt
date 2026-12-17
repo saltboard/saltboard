@@ -46,14 +46,14 @@ class CompactLayoutTest {
 
     @Test
     fun fourFloatingTabsKeepTouchTargetsAt320dp() {
-        val inset = CompactLayout.floatingBarSideInsetDp(320f)
-        assertEquals(CompactLayout.FLOATING_BAR_SIDE_INSET_NARROW_DP, inset)
+        val inset = CompactLayout.floatingTabBarSideInsetDp(320f)
+        assertEquals(CompactLayout.FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP, inset)
         // Bar = width − 2 × inset − 2 × 4 dp inner padding, shared by four tabs.
         val perTab = (320f - 2 * inset - 2 * 4f) / TABS
         assertTrue("$perTab dp per tab", perTab >= 48f)
         assertEquals(
-            CompactLayout.FLOATING_BAR_SIDE_INSET_DP,
-            CompactLayout.floatingBarSideInsetDp(360f),
+            CompactLayout.FLOATING_TAB_BAR_SIDE_INSET_DP,
+            CompactLayout.floatingTabBarSideInsetDp(360f),
         )
     }
 
