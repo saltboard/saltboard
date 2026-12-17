@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -96,7 +96,11 @@ internal fun <T> ConnectedChoiceRow(
         val share = ChoiceLabelFit.shareWidth(maxWidth, choices.size)
         val sharePx = with(density) { share.toPx() }.toInt()
         val fits = remember(labels, sharePx, style, density, locale, maxLines) {
-            labels.all { ChoiceLabelFit.fits(measurer, it, style, sharePx, maxLines, locale) }
+            val width = Constraints(maxWidth = sharePx.coerceAtLeast(0))
+            labels.all { label ->
+                val layout = measurer.measure(label, style, constraints = width)
+                sharePx > 0 && ChoiceLabelFit.fits(layout, maxLines, locale)
+            }
         }
         if (fits || !constraints.hasBoundedWidth) {
             SharedRow(choices, style, maxLines, onSelect)
@@ -263,22 +267,13 @@ internal object ChoiceLabelFit {
     }
 
     /**
-     * Whether [text] laid out [widthPx] wide takes at most [maxLines] lines broken only where
-     * [locale]'s line breaking allows (between words; between characters in Chinese and Japanese).
+     * Whether a label's [layout] takes at most [maxLines] lines broken only where [locale]'s line
+     * breaking allows (between words; between characters in Chinese and Japanese).
      */
-    fun fits(
-        measurer: TextMeasurer,
-        text: String,
-        style: TextStyle,
-        widthPx: Int,
-        maxLines: Int,
-        locale: Locale,
-    ): Boolean {
-        if (widthPx <= 0) return false
-        val layout = measurer.measure(text, style, constraints = Constraints(maxWidth = widthPx))
+    fun fits(layout: TextLayoutResult, maxLines: Int, locale: Locale): Boolean {
         if (layout.lineCount > maxLines) return false
         val lineStarts = (1 until layout.lineCount).map { layout.getLineStart(it) }
-        return breaksBetweenWords(text, lineStarts, locale)
+        return breaksBetweenWords(layout.layoutInput.text.text, lineStarts, locale)
     }
 
     /**

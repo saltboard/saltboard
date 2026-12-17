@@ -128,12 +128,18 @@ class ConnectedChoiceRowRenderTest {
     }
 
     private fun assertWhole(label: String, layout: TextLayoutResult) {
-        val paragraph = layout.multiParagraph
-        assertFalse(
-            "$label overflows: ${layout.size} for ${paragraph.width} x ${paragraph.height}, " +
-                "${layout.lineCount} lines, constraints ${layout.layoutInput.constraints}",
-            layout.hasVisualOverflow,
-        )
+        // Not `hasVisualOverflow`: for a plain String the semantics layout lays the paragraph out
+        // at the constraint width again while the node shrinks a short one-line label to its
+        // text, so a centred "7 j" (17 px in a 64 px button) would read as overflowing. What the
+        // eye sees is checked instead: the text's height and every line's ink width fit the node.
+        assertFalse("$label is taller than its button", layout.didOverflowHeight)
+        (0 until layout.lineCount).forEach { line ->
+            val ink = layout.getLineRight(line) - layout.getLineLeft(line)
+            assertTrue(
+                "$label line $line is $ink px wide in ${layout.size.width} px",
+                ink <= layout.size.width + INK_SLACK_PX,
+            )
+        }
         assertTrue("$label takes ${layout.lineCount} lines", layout.lineCount <= 2)
         (0 until layout.lineCount).forEach { line ->
             assertFalse("$label line $line ends in an ellipsis", layout.isLineEllipsized(line))
@@ -203,5 +209,8 @@ class ConnectedChoiceRowRenderTest {
     private companion object {
         const val SCREEN_DP = 360f
         const val SOFT_HYPHEN = '\u00AD'
+
+        /** Sub-pixel rounding between a line's float width and the node's whole pixels. */
+        const val INK_SLACK_PX = 1f
     }
 }
