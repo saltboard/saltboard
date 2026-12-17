@@ -140,10 +140,7 @@ class TrendsChargeAndWeighInTest {
     fun aPeriodWithoutWeighInsShowsTheLatestEarlierOne() {
         fun weighIn(day: String, kg: Double, fat: Double? = null) =
             WeightEntry(calendarDate = day, date = 1L, weight = kg * 1000, bodyFat = fat)
-        fun parts(
-            current: PeriodParts,
-            search: Part<WeightEntry?>? = null,
-        ) = TrendsParts(
+        fun parts(current: PeriodParts, search: Part<WeightEntry?>? = null) = TrendsParts(
             current = current,
             previous = snapshot(prevWeek),
             baseline = Part.Loaded(emptyList()),
