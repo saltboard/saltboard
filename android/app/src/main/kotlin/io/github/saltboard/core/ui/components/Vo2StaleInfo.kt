@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -43,7 +42,7 @@ fun Vo2StaleInfoButton(modifier: Modifier = Modifier) {
     IconButton(
         onClick = { open = true },
         modifier = modifier,
-        shapes = IconButtonDefaults.shapes(),
+        shapes = saltboardIconButtonShapes(),
     ) {
         Icon(Icons.Outlined.Info, contentDescription = title)
     }

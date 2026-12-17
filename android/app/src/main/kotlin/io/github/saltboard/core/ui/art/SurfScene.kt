@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +40,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -193,6 +193,7 @@ fun SurfScene(
         }
     }
     val palette = if (dark) SurfPaletteDark else SurfPaletteLight
+    val corners = SaltboardTheme.corners
     Spacer(
         modifier
             .clearAndSetSemantics {}
@@ -275,14 +276,15 @@ fun SurfScene(
                                 if (i > 0) drawPath(line, foam, style = foamStroke)
                                 if (i == 0) {
                                     for (k in 0 until 4) {
-                                        drawRoundRect(
+                                        corners.fillRoundRect(
+                                            this,
                                             glint,
                                             topLeft = Offset(
                                                 sunX + (-30f + k * 6f) * dp,
                                                 hz + (8f + k * 9f) * dp,
                                             ),
                                             size = Size((60f - k * 12f) * dp, 2.4f * dp),
-                                            cornerRadius = CornerRadius(1.2f * dp),
+                                            radius = 1.2f * dp,
                                         )
                                     }
                                 }

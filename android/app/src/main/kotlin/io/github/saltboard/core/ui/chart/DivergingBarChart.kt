@@ -17,10 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -38,6 +36,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.RectRadii
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /** How a [DivergingBar] is painted (docs/ux-activity-extras.md 2.4). */
@@ -121,6 +121,7 @@ fun SaltboardDivergingBarChart(
     var scrub by remember { mutableStateOf<Int?>(null) }
     // Bar geometry of the last draw, used to hit-test taps and drags.
     val hits = remember { mutableListOf<ClosedFloatingPointRange<Float>>() }
+    val corners = SaltboardTheme.corners
     fun hit(x: Float): Int? = hits.indexOfFirst { x in it }.takeIf {
         it >= 0 &&
             currentBars[it].style != DivergingBarStyle.Tick
@@ -225,15 +226,13 @@ fun SaltboardDivergingBarChart(
                 val bottom = maxOf(y(value), zeroY)
                 val up = value >= 0
                 val rect = Rect(x, top, x + w, bottom.coerceAtLeast(top + 1f))
-                val radius = CornerRadius(minOf(corner, w / 2))
-                val shape = RoundRect(
+                val radius = minOf(corner, w / 2)
+                val topRadius = if (up) radius else 0f
+                val bottomRadius = if (up) 0f else radius
+                val path = corners.roundRectPath(
                     rect,
-                    topLeft = if (up) radius else CornerRadius.Zero,
-                    topRight = if (up) radius else CornerRadius.Zero,
-                    bottomLeft = if (up) CornerRadius.Zero else radius,
-                    bottomRight = if (up) CornerRadius.Zero else radius,
+                    RectRadii(topRadius, topRadius, bottomRadius, bottomRadius),
                 )
-                val path = Path().apply { addRoundRect(shape) }
                 when (bar.style) {
                     DivergingBarStyle.Stub -> drawPath(
                         path,
@@ -333,11 +332,12 @@ fun SaltboardDivergingBarChart(
             val padV = 3.dp.toPx()
             val boxW = layout.size.width + 2 * padH
             val left = (cx - boxW / 2).coerceIn(0f, (size.width - boxW).coerceAtLeast(0f))
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 inverseSurface,
                 topLeft = Offset(left, 0f),
                 size = Size(boxW, layout.size.height + 2 * padV),
-                cornerRadius = CornerRadius(4.dp.toPx()),
+                radius = 4.dp.toPx(),
             )
             drawText(layout, topLeft = Offset(left + padH, padV))
         }

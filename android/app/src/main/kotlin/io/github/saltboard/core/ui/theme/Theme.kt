@@ -25,12 +25,17 @@ import io.github.saltboard.core.ui.Format
  * (docs/translucent-bars.md): it only swaps the corner scale for concentric [translucentBarsShapes]
  * and publishes [LocalSaltboardLook]; colors, type and motion stay M3E. With
  * [SaltboardLook.Expressive] (the default) the theme is exactly the M3E theme.
+ *
+ * [corners] is the corner style ("Smooth corners (experimental)", #42): the shape scale is passed
+ * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
+ * corner follows it. [CornerStyle.Circular] (the default) leaves the scale untouched.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     look: SaltboardLook = SaltboardLook.Expressive,
+    corners: CornerStyle = CornerStyle.Circular,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -45,17 +50,20 @@ fun SaltboardTheme(
     val extended = if (darkTheme) SaltboardDarkExtendedColors else SaltboardLightExtendedColors
 
     val displayCorner = rememberDisplayCornerRadius()
-    val shapes = if (look.isTranslucentBars) {
-        remember(displayCorner) {
+    val cornerSource = SaltboardCorners.of(corners)
+    val shapes = remember(look, displayCorner, cornerSource) {
+        val scale = if (look.isTranslucentBars) {
             translucentBarsShapes(displayCorner)
+        } else {
+            SaltboardShapes
         }
-    } else {
-        SaltboardShapes
+        cornerSource.follow(scale)
     }
 
     CompositionLocalProvider(
         LocalSaltboardColors provides extended,
         LocalSaltboardLook provides look,
+        LocalSaltboardCorners provides cornerSource,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
@@ -71,4 +79,8 @@ fun SaltboardTheme(
 object SaltboardTheme {
     val colors: SaltboardColors
         @Composable get() = LocalSaltboardColors.current
+
+    /** Shortcut: `SaltboardTheme.corners.capsule`, the one source of rounded shapes. */
+    val corners: SaltboardCorners
+        @Composable get() = LocalSaltboardCorners.current
 }

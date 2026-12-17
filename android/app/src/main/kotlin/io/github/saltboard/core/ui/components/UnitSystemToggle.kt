@@ -50,11 +50,7 @@ fun UnitSystemToggle(
                         onSelect(units)
                     }
                 },
-                shapes = if (i == 0) {
-                    ButtonGroupDefaults.connectedLeadingButtonShapes()
-                } else {
-                    ButtonGroupDefaults.connectedTrailingButtonShapes()
-                },
+                shapes = saltboardConnectedButtonShapes(i, UnitSystem.entries.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
                     this.selected = checked

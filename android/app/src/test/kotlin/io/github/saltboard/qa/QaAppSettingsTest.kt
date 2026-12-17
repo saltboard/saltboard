@@ -23,6 +23,7 @@ class QaAppSettingsTest {
     fun schemaIsReadFromAppPreferences() {
         val types = PreferenceSchema.entries.mapValues { it.value.type }
         assertEquals(PreferenceSchema.Type.Boolean, types["use_translucent_bars"])
+        assertEquals(PreferenceSchema.Type.Boolean, types["use_smooth_corners"])
         assertEquals(PreferenceSchema.Type.Boolean, types["use_dynamic_color"])
         assertEquals(PreferenceSchema.Type.Boolean, types["surf_mode"])
         assertEquals(PreferenceSchema.Type.Boolean, types["show_weight"])

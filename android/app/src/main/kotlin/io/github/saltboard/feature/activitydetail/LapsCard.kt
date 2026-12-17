@@ -15,14 +15,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,7 +58,10 @@ import io.github.saltboard.core.ui.chart.DivergingBar
 import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
@@ -589,9 +590,11 @@ private fun LapTable(
             }
         }
         if (!showAll && model.segments.size > COLLAPSE_ABOVE) {
-            TextButton(onClick = {
-                showAll = true
-            }, modifier = Modifier.padding(horizontal = SaltboardSpacing.xs)) {
+            TextButton(
+                onClick = { showAll = true },
+                shapes = saltboardButtonShapes(),
+                modifier = Modifier.padding(horizontal = SaltboardSpacing.xs),
+            ) {
                 Text(
                     pluralStringResource(
                         R.plurals.act_laps_show_all,
@@ -716,7 +719,7 @@ private fun LapRow(
         if (model.columns == LapColumns.Pool) {
             IconButton(
                 onClick = onToggleLengths,
-                shapes = IconButtonDefaults.shapes(),
+                shapes = saltboardIconButtonShapes(),
                 modifier = Modifier.size(40.dp),
             ) {
                 Icon(
@@ -750,7 +753,7 @@ private fun LeadingCell(
     val label = Format.integer(seg.number ?: (seg.index + 1))
     val disc = if (seg.isFastest) accent else color
     Box(
-        Modifier.size(28.dp).clip(CircleShape).background(disc),
+        Modifier.size(28.dp).clip(SaltboardCorners.Circle).background(disc),
         contentAlignment = Alignment.Center,
     ) {
         Text(

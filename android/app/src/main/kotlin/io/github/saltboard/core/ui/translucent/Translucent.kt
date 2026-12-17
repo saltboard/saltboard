@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -73,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.rememberDisplayCornerRadius
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
@@ -495,7 +496,7 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
     }
     Box {
         TranslucentBackground(
-            shape = RoundedCornerShape(0.dp),
+            shape = RectangleShape,
             modifier = Modifier.matchParentSize(),
             style = TranslucentStyle.Bar,
         )
@@ -526,7 +527,7 @@ fun saltboardSheetContainerColor(): Color = if (LocalSaltboardLook.current.isTra
 @Composable
 fun saltboardSheetShape(): Shape = if (LocalSaltboardLook.current.isTranslucentBars) {
     val corner = rememberDisplayCornerRadius()
-    RoundedCornerShape(topStart = corner, topEnd = corner)
+    SaltboardTheme.corners.shape(corner, corner, 0.dp, 0.dp)
 } else {
     BottomSheetDefaults.ExpandedShape
 }

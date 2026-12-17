@@ -66,11 +66,7 @@ fun ClockFormatToggle(
                         onSelect(format)
                     }
                 },
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    ClockFormat.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
+                shapes = saltboardConnectedButtonShapes(i, ClockFormat.entries.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
                     this.selected = checked

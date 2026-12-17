@@ -4,7 +4,6 @@
 package io.github.saltboard.core.ui.theme
 
 import android.view.RoundedCorner
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -57,20 +56,20 @@ fun concentricRadius(outer: Dp, inset: Dp, min: Dp): Dp = (outer - inset).coerce
  * Translucent bars corner scale. Cards sit one screen gutter in from the display edge, so their
  * radius is the display radius minus the gutter (clamped 20..32 dp); inner tiles one card padding
  * further in; sheets and the hero follow the display radius itself. Small controls keep the M3E
- * steps.
+ * steps. Circular corners; the theme applies the corner style ([SaltboardCorners.follow]).
  */
 fun translucentBarsShapes(displayCorner: Dp): Shapes {
     val card = concentricRadius(displayCorner, SaltboardSpacing.gutter, 20.dp).coerceAtMost(32.dp)
     val tile = concentricRadius(card, SaltboardSpacing.cardPadding, 12.dp)
     val hero = (card + 8.dp).coerceAtMost(40.dp)
     return Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(tile),
-        large = RoundedCornerShape(card),
-        extraLarge = RoundedCornerShape(hero),
-        largeIncreased = RoundedCornerShape(card + 4.dp),
-        extraLargeIncreased = RoundedCornerShape(hero + 4.dp),
-        extraExtraLarge = RoundedCornerShape(48.dp),
+        extraSmall = SaltboardCorners.Circular.shape(4.dp),
+        small = SaltboardCorners.Circular.shape(10.dp),
+        medium = SaltboardCorners.Circular.shape(tile),
+        large = SaltboardCorners.Circular.shape(card),
+        extraLarge = SaltboardCorners.Circular.shape(hero),
+        largeIncreased = SaltboardCorners.Circular.shape(card + 4.dp),
+        extraLargeIncreased = SaltboardCorners.Circular.shape(hero + 4.dp),
+        extraExtraLarge = SaltboardCorners.Circular.shape(48.dp),
     )
 }

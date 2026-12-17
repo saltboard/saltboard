@@ -20,10 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.RectRadii
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -400,6 +400,7 @@ fun SaltboardColumnChart(
     val baseColor = if (color == Color.Unspecified) SaltboardTheme.colors.seriesSteps else color
     val bandColor = baselineBandColors().band
     val refStyle = rememberRefLineStyle()
+    val corners = SaltboardTheme.corners
     val dataMax = (
         values.filterNotNull() + listOfNotNull(goal, band?.endInclusive) +
             referenceLines.map { it.value }
@@ -442,6 +443,7 @@ fun SaltboardColumnChart(
                 topLeft = Offset(span.xAt(center(i)) - barWidth / 2, yToPx(value)),
                 width = barWidth,
                 bottom = plot.bottom,
+                corners = corners,
             )
         }
         drawReferenceLines(
@@ -461,23 +463,22 @@ fun SaltboardColumnChart(
 private fun isEmphasized(i: Int, highlightIndex: Int?, selected: Int?): Boolean =
     highlightIndex == null || i == highlightIndex || i == selected
 
-/** One column from [topLeft] down to [bottom], [width] wide, 4 dp top corners (design.md §5). */
-private fun DrawScope.drawColumn(color: Color, topLeft: Offset, width: Float, bottom: Float) {
-    val radius = CornerRadius(4.dp.toPx())
-    val path = Path().apply {
-        addRoundRect(
-            RoundRect(
-                left = topLeft.x,
-                top = topLeft.y,
-                right = topLeft.x + width,
-                bottom = bottom,
-                topLeftCornerRadius = radius,
-                topRightCornerRadius = radius,
-                bottomRightCornerRadius = CornerRadius.Zero,
-                bottomLeftCornerRadius = CornerRadius.Zero,
-            ),
-        )
-    }
+/**
+ * One column from [topLeft] down to [bottom], [width] wide, 4 dp top corners (design.md §5) in
+ * the app's [corners].
+ */
+private fun DrawScope.drawColumn(
+    color: Color,
+    topLeft: Offset,
+    width: Float,
+    bottom: Float,
+    corners: SaltboardCorners,
+) {
+    val radius = 4.dp.toPx()
+    val path = corners.roundRectPath(
+        Rect(topLeft.x, topLeft.y, topLeft.x + width, bottom),
+        RectRadii(topLeft = radius, topRight = radius, bottomRight = 0f, bottomLeft = 0f),
+    )
     drawPath(path, color)
 }
 
@@ -517,6 +518,7 @@ fun SaltboardRangeBarChart(
     val minV = yRange?.start ?: all.minOrNull() ?: 0.0
     val maxV = yRange?.endInclusive ?: all.maxOrNull() ?: 1.0
     val yTicks = remember(minV, maxV) { niceTicks(minV, maxV, includeZero = yRange == null) }
+    val corners = SaltboardTheme.corners
     val slot = if (count == 0) 1f else 1f / count
     fun center(i: Int): Float = (i + 0.5f) * slot
 
@@ -567,11 +569,12 @@ fun SaltboardRangeBarChart(
             val emphasized = highlightIndex == null || i == highlightIndex || i == selected
             val top = yToPx(maxOf(lo, hi))
             val bottom = yToPx(minOf(lo, hi))
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 color = if (emphasized) baseColor else baseColor.copy(alpha = 0.4f),
                 topLeft = Offset(span.xAt(center(i)) - barWidth / 2, top),
                 size = Size(barWidth, (bottom - top).coerceAtLeast(barWidth)),
-                cornerRadius = CornerRadius(barWidth / 2),
+                radius = barWidth / 2,
             )
         }
     }
@@ -591,6 +594,7 @@ fun SaltboardStackedBar(
 ) {
     val parts = segments.filter { it.value > 0.0 }
     val total = parts.sumOf { it.value }
+    val corners = SaltboardTheme.corners
     Canvas(
         modifier
             .fillMaxWidth()
@@ -608,8 +612,8 @@ fun SaltboardStackedBar(
         if (total <= 0.0) return@Canvas
         val gap = 2.dp.toPx()
         val usable = size.width - gap * (parts.size - 1)
-        val radius = CornerRadius(size.height / 2)
-        val inner = CornerRadius(2.dp.toPx())
+        val radius = size.height / 2
+        val inner = 2.dp.toPx()
         // Segments follow the reading direction: the first one at the start edge (right in RTL).
         val rtl = layoutDirection == LayoutDirection.Rtl
         var offset = 0f
@@ -618,20 +622,15 @@ fun SaltboardStackedBar(
             val leftEnd = if (rtl) i == parts.lastIndex else i == 0
             val rightEnd = if (rtl) i == 0 else i == parts.lastIndex
             val left = if (rtl) size.width - offset - w else offset
-            val path = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        left = left,
-                        top = 0f,
-                        right = left + w,
-                        bottom = size.height,
-                        topLeftCornerRadius = if (leftEnd) radius else inner,
-                        bottomLeftCornerRadius = if (leftEnd) radius else inner,
-                        topRightCornerRadius = if (rightEnd) radius else inner,
-                        bottomRightCornerRadius = if (rightEnd) radius else inner,
-                    ),
-                )
-            }
+            val path = corners.roundRectPath(
+                Rect(left, 0f, left + w, size.height),
+                RectRadii(
+                    topLeft = if (leftEnd) radius else inner,
+                    topRight = if (rightEnd) radius else inner,
+                    bottomRight = if (rightEnd) radius else inner,
+                    bottomLeft = if (leftEnd) radius else inner,
+                ),
+            )
             drawPath(path, segment.color)
             offset += w + gap
         }
@@ -676,6 +675,7 @@ private fun ChartCanvas(
         color = colors.inverseOnSurface,
     )
     val tooltipColor = colors.inverseSurface
+    val corners = SaltboardTheme.corners
     val guideColor = colors.onSurfaceVariant
     val dotColor = SaltboardTheme.colors.seriesSteps
 
@@ -865,11 +865,12 @@ private fun ChartCanvas(
             val w = tooltipLayout.size.width + padH * 2
             val h = tooltipLayout.size.height + padV * 2
             val left = (cx - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
-            drawRoundRect(
+            corners.fillRoundRect(
+                this,
                 tooltipColor,
                 topLeft = Offset(left, 0f),
                 size = Size(w, h),
-                cornerRadius = CornerRadius(4.dp.toPx()),
+                radius = 4.dp.toPx(),
             )
             drawText(tooltipLayout, topLeft = Offset(left + padH, padV))
         }
@@ -886,6 +887,7 @@ private class RefLineStyle(
     val measurer: TextMeasurer,
     val textStyle: TextStyle,
     val chip: Color,
+    val corners: SaltboardCorners,
 )
 
 @Composable
@@ -895,8 +897,9 @@ private fun rememberRefLineStyle(): RefLineStyle {
     val textStyle = MaterialTheme.typography.labelSmall.copy(color = color)
     // SaltboardCard's container, slightly see-through so the bar under the label still reads as a bar.
     val chip = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = REF_LABEL_CHIP_ALPHA)
-    return remember(measurer, color, textStyle, chip) {
-        RefLineStyle(color, measurer, textStyle, chip)
+    val corners = SaltboardTheme.corners
+    return remember(measurer, color, textStyle, chip, corners) {
+        RefLineStyle(color, measurer, textStyle, chip, corners)
     }
 }
 
@@ -937,7 +940,7 @@ private fun DrawScope.drawReferenceLines(
     val chips = layouts.map {
         Size(it.size.width + 2 * padH, it.size.height + 2 * padV)
     }
-    val corners = placeReferenceLabels(
+    val origins = placeReferenceLabels(
         lineYs = labeled.map { ys[it] },
         sizes = chips,
         bounds = Rect(plot.left, 0f, plot.right, plot.bottom),
@@ -945,13 +948,14 @@ private fun DrawScope.drawReferenceLines(
         startAtRight = layoutDirection == LayoutDirection.Rtl,
     )
     layouts.forEachIndexed { i, layout ->
-        drawRoundRect(
+        style.corners.fillRoundRect(
+            this,
             color = style.chip,
-            topLeft = corners[i],
+            topLeft = origins[i],
             size = chips[i],
-            cornerRadius = CornerRadius(4.dp.toPx()),
+            radius = 4.dp.toPx(),
         )
-        drawText(layout, topLeft = corners[i] + Offset(padH, padV))
+        drawText(layout, topLeft = origins[i] + Offset(padH, padV))
     }
 }
 

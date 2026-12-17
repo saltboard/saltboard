@@ -21,13 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,7 +52,9 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.components.SaltboardHintActionButton
 import io.github.saltboard.core.ui.components.SaltboardStateIcon
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.openInBrowser
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.data.update.UpdateChecker
@@ -143,7 +143,7 @@ fun UpdateRequiredScreen(notice: UpdateNotice.Required, modifier: Modifier = Mod
                 notice.message?.let { DeveloperMessage(it) }
                 Button(
                     onClick = { openInBrowser(context, notice.url) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = SaltboardSizes.minTouchTarget),
@@ -158,7 +158,7 @@ fun UpdateRequiredScreen(notice: UpdateNotice.Required, modifier: Modifier = Mod
                 }
                 TextButton(
                     onClick = { openInBrowser(context, notice.notesUrl) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
                 ) { Text(stringResource(R.string.update_required_why)) }
             }
@@ -231,7 +231,7 @@ fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier
                 Box(
                     Modifier
                         .size(BANNER_ICON_CIRCLE)
-                        .clip(CircleShape)
+                        .clip(SaltboardCorners.Circle)
                         .background(colors.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -263,7 +263,7 @@ fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier
             ) {
                 TextButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                     modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
                 ) { Text(stringResource(R.string.update_action_not_now)) }
                 SaltboardHintActionButton(

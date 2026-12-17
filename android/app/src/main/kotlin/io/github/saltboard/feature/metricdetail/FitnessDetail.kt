@@ -53,6 +53,7 @@ import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -467,13 +468,7 @@ private fun SportToggle(selected: Vo2Sport, onSelect: (Vo2Sport) -> Unit) {
                         onSelect(sport)
                     }
                 },
-                shapes = if (i ==
-                    0
-                ) {
-                    ButtonGroupDefaults.connectedLeadingButtonShapes()
-                } else {
-                    ButtonGroupDefaults.connectedTrailingButtonShapes()
-                },
+                shapes = saltboardConnectedButtonShapes(i, Vo2Sport.entries.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
                     this.selected = checked

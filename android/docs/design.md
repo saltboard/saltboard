@@ -159,7 +159,33 @@ never for body text.
   for the Today hero, insight messages, sheets, dialogs and the map's bottom corners, and full for rings, FAB and badges. The M3E
   steps `largeIncreased` 20, `extraLargeIncreased` 32 and `extraExtraLarge` 48 are available. Activity glyph containers use
   `MaterialShapes.Cookie9Sided` **[exp]** through `ActivityGlyph`; empty and error states put their icon in a `Cookie12Sided`
-  (`SaltboardStateIcon`). Interactive controls use the `shapes = …Defaults.shapes()` overloads so they morph on press or check.
+  (`SaltboardStateIcon`). Interactive controls use the `shapes = …` overloads with the app's shapes (`saltboardButtonShapes()`,
+  `saltboardIconButtonShapes()`, `saltboardToggleButtonShapes()`, `saltboardConnectedButtonShapes(index, count)` in
+  `core/ui/components/ComponentShapes.kt`: the M3E defaults in the app's corner style) so they morph on press or check.
+- **Smooth corners (experimental, #42):** an opt-in corner style (Settings → Appearance → "Smooth corners
+  (experimental)", DataStore `use_smooth_corners`, off by default, applied at once). With it on, every rounded corner keeps
+  its radius but is drawn with continuous curvature (a "superellipse" corner): `CornerRounding(radius, 1.0)` of
+  `androidx.graphics.shapes` (the library `MaterialShapes` is built on, already part of material3): two flanking curves
+  ease from the straight sides towards the circle of the same radius and meet at the corner's middle, so the curvature
+  never jumps and the corner starts 2 × radius from the vertex. Smoothing 1 (the library's maximum) because at the same
+  radius smaller values barely show: at 0.6 the outline leaves the circular arc by under 1 % of the radius (a third of a
+  pixel on a card), at 1 by up to about 3 %, most visible on sheets, dialogs, the hero card and the translucent-bars
+  cards; the apex stays on the arc, so no corner looks sharper. Where a side is too short, the library gives up
+  smoothing before radius, so capsules keep round ends (only their long sides ease into them; a label in the tab bar's
+  lens keeps the same room) and circles stay circles.
+  - **One source.** `SaltboardCorners` (`core/ui/theme/SaltboardCorners.kt`, read as `SaltboardTheme.corners`) builds every
+    rounded shape: the theme's scale (`follow(Shapes)`, also the translucent-bars scale), `shape(radius)`, `capsule`,
+    `Circle`, component shapes (`follow(shape)` rebuilds an M3 default with the same corner sizes), and for canvases
+    `roundRectPath(rect, radii)` and `fillRoundRect(…)` (chart bars, tooltips, reference chips, the tab bar's lens, the
+    share image's map credit). `ArchitectureRulesTest` fails on a `RoundedCornerShape`, `CircleShape`, `drawRoundRect`,
+    `RoundRect` or `CornerRadius` anywhere else. With the option off it returns exactly the circular shapes.
+  - **Smooth shapes are `CornerBasedShape`s** (`SmoothCornerShape`), so M3 can `copy` them (top-only sheet shapes,
+    segmented list items) and animate between their sizes (`lerp`: button press and toggle check morphs).
+  - **Performance.** Outlines are cached by size and radii (256 entries, `SmoothCorners`); a shape is built once per size
+    it is drawn at, then reused while scrolling.
+  - **Not covered:** M3 parts that take no shape and draw their own capsule or circle (the `Switch` track and thumb, the
+    radio button, `Badge`, the M3E navigation bar's indicator, slider, progress indicators, date picker day cells), and
+    `MaterialShapes` (cookie and burst shapes, which have no rectangle corners).
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
@@ -225,7 +251,7 @@ never for body text.
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
 | App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise | stable |
-| Top bar (Today, Week, Month, Day) | `SaltboardPeriodTopBar`: **pinned** `TopAppBar(title, subtitle, …)` (`pinnedScrollBehavior`, never collapses). Title: tappable period title + `arrow_drop_down` (opens the picker, `Role.Button`); subtitle: period subtitle + channel `Badge` ("BETA"/"NIGHTLY"/"CANARY"/"DEV", none on a stable release; `ChannelBadge`) (also opens the picker). Each slot animates. Actions `⟲` (only off the current period) `‹` `›` `⚙` (`⚙` moves into a `⋮` menu at `fontScale > 1.3`) with `IconButtonDefaults.shapes()` (morph on press); ‹ › grouped. Spec: `docs/ux-period-navigation.md` | stable |
+| Top bar (Today, Week, Month, Day) | `SaltboardPeriodTopBar`: **pinned** `TopAppBar(title, subtitle, …)` (`pinnedScrollBehavior`, never collapses). Title: tappable period title + `arrow_drop_down` (opens the picker, `Role.Button`); subtitle: period subtitle + channel `Badge` ("BETA"/"NIGHTLY"/"CANARY"/"DEV", none on a stable release; `ChannelBadge`) (also opens the picker). Each slot animates. Actions `⟲` (only off the current period) `‹` `›` `⚙` (`⚙` moves into a `⋮` menu at `fontScale > 1.3`) with `saltboardIconButtonShapes()` (morph on press); ‹ › grouped. Spec: `docs/ux-period-navigation.md` | stable |
 | Top bar (Activities, Settings) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge; small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
@@ -821,8 +847,9 @@ The release notes and the API dump disagree on two names; the dump wins:
 1. **Motion:** every animation takes its spec from `MaterialTheme.motionScheme`: `*SpatialSpec` for position, size,
    scale and shape, `*EffectsSpec` for alpha and colour. No `tween(…)`, no hand-written `spring(…)`. "Remove
    animations" snaps.
-2. **Shapes:** corners come from `MaterialTheme.shapes`; `MaterialShapes` only through `SaltboardExpressive.kt`
-   wrappers. Interactive controls use the `shapes = …Defaults.shapes()` overloads, so they morph on press or check.
+2. **Shapes:** corners come from `MaterialTheme.shapes` or, for anything else rounded, from `SaltboardTheme.corners`
+   (§2.3 "Smooth corners"); `MaterialShapes` only through `SaltboardExpressive.kt` wrappers. Interactive controls use the
+   `shapes = …` overloads with `core/ui/components/ComponentShapes.kt`, so they morph on press or check.
 3. **Typography:** numbers use the `*Emphasized` roles + `tnum` (`metricNumber()`); card and bar titles may use
    `title*Emphasized`, body text never does. Units stay two steps smaller and regular weight (§2.2).
 4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never

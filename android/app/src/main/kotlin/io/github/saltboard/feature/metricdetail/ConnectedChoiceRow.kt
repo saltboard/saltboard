@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -139,7 +140,7 @@ private fun <T> SharedRow(
         choices.forEachIndexed { i, choice ->
             ChoiceButton(
                 choice = choice,
-                shapes = connectedShapes(i, choices.lastIndex),
+                shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SHARED_PADDING_H,
                 onSelect = onSelect,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -191,7 +192,7 @@ private fun <T> ScrollingRow(choices: List<Choice<T>>, style: TextStyle, onSelec
         choices.forEachIndexed { i, choice ->
             ChoiceButton(
                 choice = choice,
-                shapes = connectedShapes(i, choices.lastIndex),
+                shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SCROLLING_PADDING_H,
                 onSelect = onSelect,
                 modifier = Modifier.onPlaced { coordinates ->
@@ -236,13 +237,6 @@ private fun <T> ChoiceButton(
     ) {
         content()
     }
-}
-
-@Composable
-private fun connectedShapes(index: Int, lastIndex: Int): ToggleButtonShapes = when (index) {
-    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-    lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
 
 /**

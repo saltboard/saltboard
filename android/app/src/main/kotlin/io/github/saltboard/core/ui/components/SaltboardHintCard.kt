@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -51,6 +49,7 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.Instant
 import java.time.ZoneId
@@ -136,7 +135,10 @@ fun SaltboardHintCard(
                                 colors.onSurfaceVariant
                     }
                     Box(
-                        Modifier.size(HINT_ICON_CIRCLE).clip(CircleShape).background(circle),
+                        Modifier
+                            .size(HINT_ICON_CIRCLE)
+                            .clip(SaltboardCorners.Circle)
+                            .background(circle),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -185,7 +187,7 @@ fun SaltboardOpenGarminConnectButton(onClick: () -> Unit, modifier: Modifier = M
     val spoken = stringResource(R.string.hint_open_garmin_connect_a11y)
     OutlinedButton(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
+        shapes = saltboardButtonShapes(),
         modifier = modifier
             .heightIn(min = 48.dp)
             .then(if (wideButtons()) Modifier.fillMaxWidth() else Modifier)
@@ -216,7 +218,7 @@ fun SaltboardHintActionButton(
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
+        shapes = saltboardButtonShapes(),
         modifier = modifier
             .heightIn(min = 48.dp)
             .then(if (wideButtons()) Modifier.fillMaxWidth() else Modifier),

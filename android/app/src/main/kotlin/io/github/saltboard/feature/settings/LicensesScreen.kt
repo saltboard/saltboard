@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import io.github.saltboard.core.legal.OpenSourceNotices
 import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
@@ -190,7 +190,7 @@ fun LicenseTextScreen(license: OssLicense, onBack: () -> Unit) {
             ) {
                 OutlinedButton(
                     onClick = { openInBrowser(context, license.url) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = saltboardButtonShapes(),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
                     Text(

@@ -79,6 +79,16 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * Experimental "Smooth corners" (#42, android/docs/design.md §2.3): every rounded corner is
+     * drawn with continuous curvature instead of a circular arc. Off by default.
+     */
+    val useSmoothCorners: Flow<Boolean> = store.data.map { it[KEY_SMOOTH_CORNERS] ?: false }
+
+    suspend fun setUseSmoothCorners(enabled: Boolean) {
+        store.edit { it[KEY_SMOOTH_CORNERS] = enabled }
+    }
+
+    /**
      * "Surf art" (docs/ux-art.md §4): background scenes and the playful comparisons of
      * docs/ux-activity-extras.md 1.3 (the numbers stay when it is off). On by default.
      */
@@ -161,6 +171,7 @@ class AppPreferences internal constructor(
     internal companion object {
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val KEY_TRANSLUCENT_BARS = booleanPreferencesKey("use_translucent_bars")
+        val KEY_SMOOTH_CORNERS = booleanPreferencesKey("use_smooth_corners")
         val KEY_SURF_ART = booleanPreferencesKey("surf_art")
         val KEY_SURF_MODE = booleanPreferencesKey("surf_mode")
         val KEY_SHARE_SHOW_BRAND = booleanPreferencesKey("share_show_brand")
