@@ -90,6 +90,27 @@ class FitLimitsTest {
     }
 
     @Test
+    fun anEntryOfExactlyTheCapIsRead() {
+        val archive = zip("activity.fit" to zeros(FitLimits.MAX_FIT_BYTES))
+        val bytes = FitRuns.fitBytes(archive.inputStream())
+        assertEquals(FitLimits.MAX_FIT_BYTES, bytes?.size?.toLong())
+    }
+
+    @Test
+    fun aBareFitOfExactlyTheCapIsRead() {
+        val header = fixtureFit().copyOfRange(0, 12)
+        val fit = header + ByteArray((FitLimits.MAX_FIT_BYTES - 12).toInt())
+        assertEquals(FitLimits.MAX_FIT_BYTES, FitRuns.fitBytes(fit.inputStream())?.size?.toLong())
+    }
+
+    @Test
+    fun otherEntriesOfExactlyTheCapAreSkipped() {
+        val fit = fixtureFit()
+        val archive = zip("a.bin" to zeros(FitLimits.MAX_FIT_BYTES), "activity.fit" to bytes(fit))
+        assertArrayEquals(fit, FitRuns.fitBytes(archive.inputStream()))
+    }
+
+    @Test
     fun anEntryDeclaringASizeOverTheCapIsRefused() {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->

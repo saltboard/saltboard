@@ -245,6 +245,8 @@ class HttpClientsTest {
             "https://demotiles.maplibre.org/font/a/0-255.pbf",
             "https://maputnik.github.io/osm-liberty/sprites/osm-liberty.json",
             "https://tiles.openfreemap.org.example.com/planet",
+            "https://xtiles.openfreemap.org/planet",
+            "https://a.tiles.openfreemap.org/planet",
             "https://openfreemap.org/",
             "https://${GarminEndpoints.HOST}/x",
         )
@@ -257,6 +259,13 @@ class HttpClientsTest {
             }
         }
         assertTrue(sent.isEmpty())
+    }
+
+    @Test
+    fun mapClientRunsAsManyRequestsAtOnceAsMapLibre() {
+        val client = HttpClients.map(userAgent = "Saltboard-Android/1.2.3")
+        assertEquals(HttpClients.MAP_REQUESTS_PER_HOST, client.dispatcher.maxRequestsPerHost)
+        assertEquals(20, HttpClients.MAP_REQUESTS_PER_HOST)
     }
 
     @Test
