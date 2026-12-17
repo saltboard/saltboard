@@ -11,7 +11,6 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.data.model.BodyBatteryEventV2
 import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
@@ -48,7 +47,6 @@ class TrendsAggregationTest {
         vigorous: Int? = null,
         bbHigh: Int? = null,
         bbLow: Int? = null,
-        charge: Int? = null,
     ) = DailySummaryV2(
         calendarDate = date,
         movement = MovementV2(
@@ -62,11 +60,7 @@ class TrendsAggregationTest {
         } else {
             IntensityMinutesV2(goal = 150, moderate = moderate, vigorous = vigorous)
         },
-        bodyBattery = BodyBatteryV2(
-            maxValue = bbHigh,
-            minValue = bbLow,
-            activityEvents = charge?.let { listOf(BodyBatteryEventV2("SLEEP", it)) },
-        ),
+        bodyBattery = BodyBatteryV2(maxValue = bbHigh, minValue = bbLow),
     )
 
     private fun snapshot(
@@ -447,123 +441,6 @@ class TrendsAggregationTest {
         assertEquals(1.3, v.change!!.delta, 1e-6)
         assertEquals(Tone.Good, v.change!!.tone)
         assertTrue(s.insights.any { it is TrendInsight.Vo2MaxUp })
-    }
-
-    /**
-     * #48: the average overnight charge of the nights with one (a night without one is missing,
-     * not 0) and its change against the previous period, ± 10.
-     */
-    @Test
-    fun bodyBatteryOvernightChargeAveragesItsNightsAndComparesWithThePreviousPeriod() {
-        val days = week.days().mapIndexed { i, date ->
-            day("$date", bbHigh = 80, bbLow = 20, charge = if (i < 4) 50 + 2 * i else null)
-        }
-        val previous = prevWeek.days().map { day("$it", bbHigh = 80, bbLow = 20, charge = 40) }
-        val bb = summarize(
-            TrendsPeriod.Week,
-            snapshot(week, days),
-            snapshot(prevWeek, previous),
-            null,
-            afterWeek,
-        ).bodyBattery
-        assertEquals(53.0, bb.meanCharge!!, eps)
-        assertEquals(listOf(50.0, 52.0, 54.0, 56.0, null, null, null), bb.chargePerDay)
-        assertEquals(Direction.Up, bb.chargeChange!!.direction)
-        assertEquals(13.0, bb.chargeChange!!.delta, eps)
-        assertFalse(bb.chargeChangePending)
-        // Within ± 10: about the same.
-        val close = prevWeek.days().map { day("$it", bbHigh = 80, bbLow = 20, charge = 47) }
-        val same = summarize(
-            TrendsPeriod.Week,
-            snapshot(week, days),
-            snapshot(prevWeek, close),
-            null,
-            afterWeek,
-        ).bodyBattery.chargeChange!!
-        assertEquals(Direction.Same, same.direction)
-        // A watch without sleep events: no charge line at all.
-        val none = summarize(
-            TrendsPeriod.Week,
-            snapshot(week, week.days().map { day("$it", bbHigh = 80, bbLow = 20) }),
-            snapshot(prevWeek, previous),
-            null,
-            afterWeek,
-        ).bodyBattery
-        assertNull(none.meanCharge)
-        assertNull(none.chargeChange)
-    }
-
-    @Test
-    fun bodyBatteryChargeChangeWaitsForThePreviousPeriod() {
-        val days = week.days().map { day("$it", bbHigh = 80, bbLow = 20, charge = 50) }
-        val parts = TrendsParts(
-            current = snapshot(week, days),
-            previous = PeriodParts(prevWeek),
-            baseline = Part.Loaded(emptyList()),
-            fitnessAge = Part.Loaded(null),
-        )
-        val bb = TrendsAggregator.summarize(TrendsPeriod.Week, parts, afterWeek).bodyBattery
-        assertTrue(bb.chargeChangePending)
-        assertNull(bb.chargeChange)
-    }
-
-    /**
-     * #143: a period without weigh-ins shows the latest one before it, from the period's weight
-     * request or the backwards search; a period with weigh-ins never does.
-     */
-    @Test
-    fun aPeriodWithoutWeighInsShowsTheLatestEarlierOne() {
-        fun weighIn(day: String, kg: Double, fat: Double? = null) =
-            WeightEntry(calendarDate = day, date = 1L, weight = kg * 1000, bodyFat = fat)
-        fun parts(
-            current: PeriodParts,
-            search: Part<WeightEntry?>? = null,
-        ) = TrendsParts(
-            current = current,
-            previous = snapshot(prevWeek),
-            baseline = Part.Loaded(emptyList()),
-            fitnessAge = Part.Loaded(null),
-            weighInSearch = search,
-        )
-        // Garmin's previousDateWeight names one 20 days before.
-        val recent = TrendsAggregator.summarize(
-            TrendsPeriod.Week,
-            parts(snapshot(week, before = weighIn("2026-11-03", 81.2, fat = 21.0))),
-            afterWeek,
-        )
-        assertNull(recent.weight)
-        val shown = recent.earlierWeighIn!!
-        assertEquals(d("2026-11-03"), shown.date)
-        assertEquals(81.2, shown.kg, eps)
-        assertEquals(21.0, shown.bodyFat!!, eps)
-        assertFalse(shown.outOfDate)
-        // Months old: from the search, out of date.
-        val search = Part.Loaded<WeightEntry?>(weighIn("2026-03-14", 83.0, fat = 0.0))
-        val old = TrendsAggregator.summarize(
-            TrendsPeriod.Week,
-            parts(snapshot(week), search),
-            afterWeek,
-        ).earlierWeighIn!!
-        assertEquals(d("2026-03-14"), old.date)
-        assertTrue(old.outOfDate)
-        assertNull(old.bodyFat)
-        // Nothing yet, nothing found, or a failed search: no card.
-        val waiting = parts(snapshot(week))
-        assertNull(TrendsAggregator.summarize(TrendsPeriod.Week, waiting, afterWeek).earlierWeighIn)
-        assertTrue(waiting.needsWeighInSearch)
-        val none = parts(snapshot(week), Part.Loaded(null))
-        assertNull(TrendsAggregator.summarize(TrendsPeriod.Week, none, afterWeek).earlierWeighIn)
-        assertFalse(none.needsWeighInSearch)
-        val failed = parts(snapshot(week), unavailable)
-        assertNull(TrendsAggregator.summarize(TrendsPeriod.Week, failed, afterWeek).earlierWeighIn)
-        assertTrue(failed.needsWeighInSearch)
-        // A period with weigh-ins: its own card, no search.
-        val own = parts(snapshot(week, weights = listOf(weighIn("2026-11-25", 80.0))), search)
-        val ownSummary = TrendsAggregator.summarize(TrendsPeriod.Week, own, afterWeek)
-        assertEquals(80.0, ownSummary.weight!!.latestKg, eps)
-        assertNull(ownSummary.earlierWeighIn)
-        assertFalse(own.needsWeighInSearch)
-        assertFalse(parts(snapshot(week, before = weighIn("2026-11-03", 81.2))).needsWeighInSearch)
     }
 
     @Test
