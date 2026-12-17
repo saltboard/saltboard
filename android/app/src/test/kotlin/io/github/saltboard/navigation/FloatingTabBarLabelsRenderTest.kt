@@ -99,7 +99,7 @@ class FloatingTabBarLabelsRenderTest {
                 fontScales.forEach { fontScale ->
                     // 1 px = 1 dp, so the sizes below are in dp.
                     val density = Density(1f, fontScale)
-                    for (ends in corners) for (label in labels) {
+                    for ((ends, label) in corners.flatMap { c -> labels.map { c to it } }) {
                         val measured = measurer.measure(label, style, density = density)
                         val height = measured.size.height.dp
                         val inset = FloatingTabBarDefaults.labelInset(

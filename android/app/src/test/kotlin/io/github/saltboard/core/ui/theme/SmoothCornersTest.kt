@@ -159,28 +159,9 @@ class SmoothCornersTest {
         /** Cubic arcs and their sampling stay within this of the true circle (px). */
         const val ARC_TOLERANCE = 0.15f
         const val DIAGONAL_TOLERANCE = 0.5f
-        const val SAMPLES = 64
 
-        /** Points along every cubic of [outline]. */
-        fun points(outline: FloatArray): List<Pair<Float, Float>> = buildList {
-            var o = 0
-            while (o + SmoothCorners.FLOATS_PER_CUBIC <= outline.size) {
-                for (s in 0..SAMPLES) {
-                    val t = s / SAMPLES.toFloat()
-                    val u = 1 - t
-                    val a = u * u * u
-                    val b = 3 * u * u * t
-                    val c = 3 * u * t * t
-                    val d = t * t * t
-                    add(
-                        a * outline[o] + b * outline[o + 2] + c * outline[o + 4] +
-                            d * outline[o + 6] to
-                            a * outline[o + 1] + b * outline[o + 3] + c * outline[o + 5] +
-                            d * outline[o + 7],
-                    )
-                }
-                o += SmoothCorners.FLOATS_PER_CUBIC
-            }
-        }
+        /** Points along every cubic of [outline] ([SmoothCorners.samples]). */
+        fun points(outline: FloatArray): List<Pair<Float, Float>> =
+            SmoothCorners.samples(outline).toList().chunked(2) { (x, y) -> x to y }
     }
 }

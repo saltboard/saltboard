@@ -140,27 +140,14 @@ class SmoothCornersRenderTest {
     private fun boundsOf(tag: String): Rect =
         compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
-    /** The y of the outline's top edge at [x] (px), from its cubics. */
+    /** The y of the outline's top edge at [x] (px), from its sampled cubics. */
     private fun topEdgeAt(outline: FloatArray, x: Float, height: Float): Float {
+        val p = SmoothCorners.samples(outline)
         var best = 0f
-        var o = 0
-        while (o + SmoothCorners.FLOATS_PER_CUBIC <= outline.size) {
-            var prev: Pair<Float, Float>? = null
-            for (s in 0..SAMPLES) {
-                val t = s / SAMPLES.toFloat()
-                val u = 1 - t
-                val px = u * u * u * outline[o] + 3 * u * u * t * outline[o + 2] +
-                    3 * u * t * t * outline[o + 4] + t * t * t * outline[o + 6]
-                val py = u * u * u * outline[o + 1] + 3 * u * u * t * outline[o + 3] +
-                    3 * u * t * t * outline[o + 5] + t * t * t * outline[o + 7]
-                prev?.let { (ax, ay) ->
-                    if ((ax - x) * (px - x) <= 0f && ax != px && ay < height / 2) {
-                        best = maxOf(best, ay + (py - ay) * (x - ax) / (px - ax))
-                    }
-                }
-                prev = px to py
-            }
-            o += SmoothCorners.FLOATS_PER_CUBIC
+        for (i in 2 until p.size - 1 step 2) {
+            val (ax, ay, bx, by) = listOf(p[i - 2], p[i - 1], p[i], p[i + 1])
+            if ((ax - x) * (bx - x) > 0f || ax == bx || ay >= height / 2) continue
+            best = maxOf(best, ay + (by - ay) * (x - ax) / (bx - ax))
         }
         return best
     }
@@ -176,7 +163,6 @@ class SmoothCornersRenderTest {
         const val GAP = 10
         const val CANVAS_RADIUS = 16f
         const val HALF = 128
-        const val SAMPLES = 64
         const val ROOT = "root"
         const val CARD = "card"
         const val BUTTON_TAG = "button"

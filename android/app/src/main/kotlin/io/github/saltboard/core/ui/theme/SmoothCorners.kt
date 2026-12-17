@@ -82,20 +82,17 @@ internal object SmoothCorners {
      * corner does not cut it. 0 on the straight part of the side.
      */
     fun insetAt(outline: FloatArray, width: Float, y: Float): Float {
-        var minX = width / 2
-        var prevX = Float.NaN
-        var prevY = Float.NaN
-        forEachPoint(outline) { x, py ->
-            if (!prevX.isNaN() && (prevY - y) * (py - y) <= 0f && min(prevX, x) < width / 2) {
-                val x0 = if (prevY == py) {
-                    min(prevX, x)
-                } else {
-                    prevX + (x - prevX) * (y - prevY) / (py - prevY)
-                }
-                if (x0 < minX) minX = x0
-            }
-            prevX = x
-            prevY = py
+        val half = width / 2
+        val p = samples(outline)
+        var minX = half
+        for (i in 2 until p.size - 1 step 2) {
+            val ax = p[i - 2]
+            val ay = p[i - 1]
+            val bx = p[i]
+            val by = p[i + 1]
+            if ((ay - y) * (by - y) > 0f || min(ax, bx) >= half) continue
+            val x = if (ay == by) min(ax, bx) else ax + (bx - ax) * (y - ay) / (by - ay)
+            minX = min(minX, x)
         }
         return minX.coerceAtLeast(0f)
     }
@@ -165,25 +162,30 @@ internal object SmoothCorners {
         return out
     }
 
-    /** Points along every cubic of [outline], [SAMPLES] per cubic, in order. */
-    private inline fun forEachPoint(outline: FloatArray, action: (Float, Float) -> Unit) {
-        var o = 0
-        while (o + FLOATS_PER_CUBIC <= outline.size) {
+    /**
+     * Points along every cubic of [outline], [SAMPLES] + 1 per cubic, in order, as x, y pairs:
+     * the outline as a polyline, for measuring it.
+     */
+    fun samples(outline: FloatArray): FloatArray {
+        val cubics = outline.size / FLOATS_PER_CUBIC
+        val out = FloatArray(cubics * (SAMPLES + 1) * 2)
+        var k = 0
+        for (c in 0 until cubics) {
+            val o = c * FLOATS_PER_CUBIC
             for (s in 0..SAMPLES) {
                 val t = s / SAMPLES.toFloat()
                 val u = 1 - t
                 val a = u * u * u
                 val b = 3 * u * u * t
-                val c = 3 * u * t * t
+                val cc = 3 * u * t * t
                 val d = t * t * t
-                val x = a * outline[o] + b * outline[o + 2] + c * outline[o + 4] +
+                out[k++] = a * outline[o] + b * outline[o + 2] + cc * outline[o + 4] +
                     d * outline[o + 6]
-                val y = a * outline[o + 1] + b * outline[o + 3] + c * outline[o + 5] +
+                out[k++] = a * outline[o + 1] + b * outline[o + 3] + cc * outline[o + 5] +
                     d * outline[o + 7]
-                action(x, y)
             }
-            o += FLOATS_PER_CUBIC
         }
+        return out
     }
 
     private const val SAMPLES = 32

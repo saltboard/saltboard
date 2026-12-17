@@ -62,12 +62,7 @@ class SaltboardCorners private constructor(val style: CornerStyle) {
     fun shape(radius: Dp): CornerBasedShape = CornerSize(radius).let { shape(it, it, it, it) }
 
     /** A shape with these corner radii (0 dp: a square corner). */
-    fun shape(
-        topStart: Dp,
-        topEnd: Dp,
-        bottomEnd: Dp,
-        bottomStart: Dp,
-    ): CornerBasedShape = shape(
+    fun shape(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): CornerBasedShape = shape(
         CornerSize(topStart),
         CornerSize(topEnd),
         CornerSize(bottomEnd),
