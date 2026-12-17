@@ -13,19 +13,16 @@ import kotlin.math.abs
  * An [OverscrollFactory] for tests whose effects stand in for a phone's stretch at the end of a
  * horizontal scrollable that does not settle (#147): once a user drag pulls past the end, the
  * effect reports [OverscrollEffect.isInProgress] for good, as a stretch whose release animation
- * never finishes would. Robolectric cannot show the real one: its `EdgeEffect` does not stretch
+ * never finishes would. A pager that took such an effect would take every touch before the touch
+ * slop and stop its pages' lists from scrolling; the tests provide it to show that the Saltboard
+ * pager takes none. Robolectric cannot show the real one: its `EdgeEffect` does not stretch
  * and nothing is drawn, so the platform effect never leaves its rest state there.
  *
  * Everything else goes to the platform's effects from [platform].
  */
 class LingeringStretchFactory(private val platform: OverscrollFactory) : OverscrollFactory {
-    private val effects = mutableListOf<LingeringStretch>()
-
-    /** True once a user drag pulled any effect of this factory past a horizontal end. */
-    val stretched: Boolean get() = effects.any { it.stretched }
-
     override fun createOverscrollEffect(): OverscrollEffect =
-        LingeringStretch(platform.createOverscrollEffect()).also { effects += it }
+        LingeringStretch(platform.createOverscrollEffect())
 
     override fun equals(other: Any?): Boolean = other === this
 
@@ -35,8 +32,7 @@ class LingeringStretchFactory(private val platform: OverscrollFactory) : Overscr
 /** One effect of [LingeringStretchFactory]. */
 private class LingeringStretch(private val platform: OverscrollEffect) :
     OverscrollEffect by platform {
-    var stretched = false
-        private set
+    private var stretched = false
 
     override val isInProgress: Boolean get() = stretched || platform.isInProgress
 

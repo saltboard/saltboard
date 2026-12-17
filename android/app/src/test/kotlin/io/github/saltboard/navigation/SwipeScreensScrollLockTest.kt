@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
@@ -45,7 +48,8 @@ import org.robolectric.shadows.ShadowLooper
  * page's cards still scroll up and down, and so do those of an older page (#147).
  *
  * [LingeringStretchFactory] stands in for a phone's stretch that does not settle, which
- * Robolectric cannot show (`PagerWiggleScrollLockTest` has the details).
+ * Robolectric cannot show, and which the pager never takes (`PagerWiggleScrollLockTest` has the
+ * details); the edge double click shows that the wiggle pulled past the end.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -58,7 +62,11 @@ class SwipeScreensScrollLockTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private lateinit var stretch: LingeringStretchFactory
+    private val haptics = RecordingHaptics()
+
+    /** True once a user drag pulled past an end (the edge double click played). */
+    private val pulledPastTheEnd: Boolean
+        get() = HapticFeedbackType.Reject in haptics.played
 
     private fun open(tab: TopLevelDestination) {
         val account =
@@ -77,8 +85,8 @@ class SwipeScreensScrollLockTest {
         compose.setContent {
             val platform = checkNotNull(LocalOverscrollFactory.current)
             CompositionLocalProvider(
-                LocalOverscrollFactory provides
-                    LingeringStretchFactory(platform).also { stretch = it },
+                LocalOverscrollFactory provides LingeringStretchFactory(platform),
+                LocalHapticFeedback provides haptics,
             ) {
                 SaltboardRoot(container)
             }
@@ -131,7 +139,7 @@ class SwipeScreensScrollLockTest {
         val after = listOffsets()
         assertTrue(
             "$case: no list scrolled up (before $before, after $after, " +
-                "stretch ${stretch.stretched})",
+                "pulled past the end $pulledPastTheEnd)",
             (after.maxOrNull() ?: 0f) > (before.maxOrNull() ?: 0f),
         )
     }
@@ -172,7 +180,7 @@ class SwipeScreensScrollLockTest {
     private fun checkScreen(tab: TopLevelDestination) {
         open(tab)
         wiggle()
-        assertTrue("${tab.name}: the wiggle did not pull past the first page", stretch.stretched)
+        assertTrue("${tab.name}: the wiggle did not pull past the first page", pulledPastTheEnd)
         assertScrollsVertically("${tab.name}, the first page")
         swipeToOlderPage(tab)
         assertScrollsVertically("${tab.name}, an older page")
@@ -186,6 +194,15 @@ class SwipeScreensScrollLockTest {
 
     @Test
     fun monthScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Month)
+
+    /** Records the feedback the app plays. */
+    private class RecordingHaptics : HapticFeedback {
+        val played = mutableListOf<HapticFeedbackType>()
+
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            played += hapticFeedbackType
+        }
+    }
 
     private companion object {
         const val STEP_MILLIS = 50L

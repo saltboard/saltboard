@@ -3,6 +3,10 @@
 
 package io.github.saltboard.core.ui.glass
 
+import androidx.compose.animation.core.TargetBasedAnimation
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.material3.MotionScheme
+import io.github.saltboard.core.ui.motion.softOvershoot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,8 +17,8 @@ class SelectionLensTest {
     private val bar = 500f
     private val cap = 4f
 
-    private fun shape(raw: LensSpan, target: LensSpan, direction: Int, stretchCap: Float = 30f) =
-        SelectionLens.shaped(raw, target, direction, cap, stretchCap)
+    private fun shape(raw: LensSpan, target: LensSpan, direction: Int, maxStretch: Float = 12f) =
+        SelectionLens.shaped(raw, target, direction, cap, maxStretch)
 
     private fun tab(index: Int) = SelectionLens.resting(index, item)
 
@@ -63,13 +67,45 @@ class SelectionLensTest {
     }
 
     @Test
-    fun stretchIsCappedAtTwelvePercentAndTheDpCap() {
-        // 12 % of the 100 px resting width is the limit while it is below the px cap.
+    fun stretchIsCappedAtTheMaximum() {
         assertEquals(112f, shape(LensSpan(0f, 400f), tab(3), 1).width, 0.001f)
-        // The px cap wins when it is smaller.
-        assertEquals(106f, shape(LensSpan(0f, 400f), tab(3), 1, stretchCap = 6f).width, 0.001f)
+        assertEquals(106f, shape(LensSpan(0f, 400f), tab(3), 1, maxStretch = 6f).width, 0.001f)
         // A small stretch stays as it is.
         assertEquals(LensSpan(195f, 300f), shape(LensSpan(195f, 300f), tab(3), 1))
+    }
+
+    @Test
+    fun aJumpToTheNextTabStretchesMoreThanALongerJump() {
+        // 100 px tabs, 24 / 16 px caps: the fraction wins (24 % and 16 %).
+        assertEquals(24f, SelectionLens.maxStretch(item, 1, 30f, 30f), 0.001f)
+        assertEquals(16f, SelectionLens.maxStretch(item, 2, 30f, 30f), 0.001f)
+        assertEquals(16f, SelectionLens.maxStretch(item, 4, 30f, 30f), 0.001f)
+        // The px caps win when they are smaller.
+        assertEquals(20f, SelectionLens.maxStretch(item, 1, 20f, 10f), 0.001f)
+        assertEquals(10f, SelectionLens.maxStretch(item, 3, 20f, 10f), 0.001f)
+        // The limits docs/floating-bar.md names.
+        assertEquals(0.24f, SelectionLens.SHORT_STRETCH_FRACTION, 0f)
+        assertEquals(0.16f, SelectionLens.LONG_STRETCH_FRACTION, 0f)
+        assertEquals(1, SelectionLens.jumpTabs(tab(1), tab(2), item))
+        assertEquals(3, SelectionLens.jumpTabs(tab(4), tab(1), item))
+        assertEquals(0, SelectionLens.jumpTabs(tab(2), tab(2), item))
+    }
+
+    @Test
+    fun overshootStopsBeforeTheNextLabelAndAtTheBarsEnds() {
+        // Inside the bar: the room before the neighbouring tab's label.
+        assertEquals(8.4f, SelectionLens.overshootCap(2, 5, 1, 8.4f, 4f), 0f)
+        assertEquals(8.4f, SelectionLens.overshootCap(1, 5, -1, 8.4f, 4f), 0f)
+        // Past the last tab travelling to the end, past the first travelling to the start: the
+        // bar's inner padding.
+        assertEquals(4f, SelectionLens.overshootCap(4, 5, 1, 8.4f, 4f), 0f)
+        assertEquals(4f, SelectionLens.overshootCap(0, 5, -1, 8.4f, 4f), 0f)
+        // Settling on an end tab in place: both sides are limited, so the end wins.
+        assertEquals(4f, SelectionLens.overshootCap(0, 5, 0, 8.4f, 4f), 0f)
+        // The first tab, travelling to the end, overshoots towards tab 1's label.
+        assertEquals(8.4f, SelectionLens.overshootCap(0, 5, 1, 8.4f, 4f), 0f)
+        // Never less than the end cap.
+        assertEquals(4f, SelectionLens.overshootCap(2, 5, 1, 2f, 4f), 0f)
     }
 
     @Test
@@ -97,15 +133,40 @@ class SelectionLensTest {
     }
 
     @Test
-    fun releaseVelocityOnlyCarriesTheLensTowardsItsTarget() {
-        // A finger still moving away from the chosen tab adds no swing past it.
-        assertEquals(0f, SelectionLens.towardTarget(-2000f, 1), 0f)
-        assertEquals(0f, SelectionLens.towardTarget(1500f, -1), 0f)
-        // Moving towards it, the lens keeps the finger's speed.
-        assertEquals(2000f, SelectionLens.towardTarget(2000f, 1), 0f)
-        assertEquals(-1500f, SelectionLens.towardTarget(-1500f, -1), 0f)
-        // Already on the target (both sides softly limited): the speed stays.
-        assertEquals(800f, SelectionLens.towardTarget(800f, 0), 0f)
+    fun releaseCarriesTheLensTowardsItsTargetAtLeastAtTheMinimumSpeed() {
+        val min = 400f
+        // Moving towards the target faster than the minimum: the finger's speed.
+        assertEquals(2000f, SelectionLens.releaseVelocity(2000f, 1, min), 0f)
+        assertEquals(-1500f, SelectionLens.releaseVelocity(-1500f, -1, min), 0f)
+        // Slower, still or moving away: the minimum, towards the target, never away from it.
+        assertEquals(400f, SelectionLens.releaseVelocity(100f, 1, min), 0f)
+        assertEquals(400f, SelectionLens.releaseVelocity(0f, 1, min), 0f)
+        assertEquals(400f, SelectionLens.releaseVelocity(-2000f, 1, min), 0f)
+        assertEquals(-400f, SelectionLens.releaseVelocity(1500f, -1, min), 0f)
+        // Already on the target (both sides softly limited): the finger's direction decides.
+        assertEquals(800f, SelectionLens.releaseVelocity(800f, 0, min), 0f)
+        assertEquals(-400f, SelectionLens.releaseVelocity(-50f, 0, min), 0f)
+        assertEquals(0f, SelectionLens.releaseVelocity(0f, 0, min), 0f)
+    }
+
+    /**
+     * A finger that stops on its tab still sees the lens bounce: at the minimum release speed
+     * the scheme's fast spatial spring (the leading edge's) overshoots about 5 dp through the soft
+     * limit of a typical label inset (8.4 dp). 1 px = 1 dp here.
+     */
+    @Test
+    fun aReleaseAtTheMinimumSpeedBouncesVisibly() {
+        val velocity = SelectionLens.releaseVelocity(0f, 1, SelectionLens.ReleaseMinSpeed.value)
+        val spring = TargetBasedAnimation(
+            MotionScheme.expressive().fastSpatialSpec<Float>(),
+            Float.VectorConverter,
+            initialValue = 0f,
+            targetValue = 0f,
+            initialVelocity = velocity,
+        )
+        val peak = (0..FRAMES).maxOf { spring.getValueFromNanos(it * FRAME_NANOS) }
+        val drawn = softOvershoot(peak, 0f, 1, 8.4f)
+        assertTrue("bounce of $drawn dp", drawn in 4f..8.4f)
     }
 
     @Test
@@ -134,5 +195,10 @@ class SelectionLensTest {
         assertEquals(bar - shaped.end, mirrored.start, 0f)
         assertEquals(shaped.width, mirrored.width, 0.001f)
         assertTrue(mirrored.end <= bar + cap)
+    }
+
+    private companion object {
+        const val FRAMES = 60
+        const val FRAME_NANOS = 16_000_000L
     }
 }

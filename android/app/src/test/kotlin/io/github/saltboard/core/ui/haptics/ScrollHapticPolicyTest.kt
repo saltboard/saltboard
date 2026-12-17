@@ -55,9 +55,9 @@ class ScrollHapticPolicyTest {
     }
 
     @Test
-    fun programmaticAndTalkBackScrollingIsSilent() {
+    fun programmaticAndAccessibilityScrollActionsAreSilent() {
         start()
-        // No drag: arrows, the date picker or a TalkBack scroll action.
+        // No drag: arrows, the date picker or an accessibility scroll action (#160).
         assertEquals(emptyList<SaltboardHaptic>(), scroll(0.5f, 1f, 2f, 3f))
         // A finished gesture does not make the next programmatic move play feedback.
         policy.onDragStart()
@@ -97,6 +97,9 @@ class ScrollHapticPolicyTest {
     fun eventsMapToTheDesignedFeedback() {
         assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.PageChange.type)
         assertEquals(HapticFeedbackType.Reject, SaltboardHaptic.ScrollEdge.type)
+        // The tab bar drag: a full click per tab, a step above the release tick (#115).
+        assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.TabCrossing.type)
+        assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.TabRelease.type)
     }
 
     private companion object {

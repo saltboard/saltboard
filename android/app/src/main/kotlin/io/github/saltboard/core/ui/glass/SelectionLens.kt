@@ -6,8 +6,10 @@ package io.github.saltboard.core.ui.glass
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.motion.softOvershoot
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
@@ -33,23 +35,41 @@ data class LensSpan(val start: Float, val end: Float) {
  * the M3 Expressive motion scheme: the leading edge (in the direction of travel) on
  * `fastSpatialSpec`, the trailing edge on `defaultSpatialSpec`, so the pill stretches while it
  * travels, overshoots the target and settles. [shaped] keeps that within bounds: the overshoot
- * goes through a soft limit of [OvershootCap] (so it never reaches the neighbouring label), the
- * stretch stays within [MAX_STRETCH_FRACTION] and [StretchCap], and the pill never narrows below
- * [MIN_WIDTH_FRACTION]. Icons and labels switch to their selected look on the tab under the
- * lens's centre ([highlightedTab]), so exactly one tab looks selected at any moment.
+ * goes through a soft limit ([overshootCap]: the room before the neighbouring tab's label, or the
+ * bar's inner padding at its ends), the stretch stays within [maxStretch] (more on a jump to the
+ * next tab than on a longer one, where the springs' lag would always reach the limit), and the
+ * pill never narrows below [MIN_WIDTH_FRACTION]. A drag's release keeps at least
+ * [ReleaseMinSpeed] ([releaseVelocity]), so its settle always reads as a spring. Icons and labels
+ * switch to their selected look on the tab under the lens's centre ([highlightedTab]), so exactly
+ * one tab looks selected at any moment.
  *
  * Everything here works in start/end terms; [toStartAxis] and [toPhysical] mirror between them
  * and the screen's left/right in RTL.
  */
 object SelectionLens {
-    /** Most the lens is drawn past its target: equal to the bar's inner padding. */
-    val OvershootCap = 4.dp
+    /**
+     * Most the lens is drawn past the first or last tab: the bar's inner padding, so it never
+     * runs into the bar's rounded end.
+     */
+    val EndOvershootCap = 4.dp
 
-    /** Largest stretch while travelling, as a fraction of the resting width (+12 %). */
-    const val MAX_STRETCH_FRACTION = 0.12f
+    /** Largest stretch on a jump to the next tab, as a fraction of the resting width (+24 %). */
+    const val SHORT_STRETCH_FRACTION = 0.24f
 
-    /** Largest stretch while travelling, whatever the resting width. */
-    val StretchCap = 12.dp
+    /** Largest stretch on a jump to the next tab, whatever the resting width. */
+    val ShortStretchCap = 24.dp
+
+    /** Largest stretch on a longer jump, as a fraction of the resting width (+16 %). */
+    const val LONG_STRETCH_FRACTION = 0.16f
+
+    /** Largest stretch on a longer jump, whatever the resting width. */
+    val LongStretchCap = 16.dp
+
+    /**
+     * Least speed (per second) a drag's release gives the lens towards its tab: with the fast
+     * spatial spring it overshoots about 5 dp, a visible bounce even when the finger stopped.
+     */
+    val ReleaseMinSpeed = 400.dp
 
     /**
      * Narrowest the lens is drawn, as a fraction of the resting width (when an edge springs back or
@@ -96,33 +116,75 @@ object SelectionLens {
     fun travelDirection(from: LensSpan, to: LensSpan): Int = sign(to.center - from.center).toInt()
 
     /**
-     * The part of a drag's release [velocity] (px/s along the start axis) that carries the lens
-     * towards its target in [direction]: none when the finger still moves away from it. The soft
-     * limit ([softOvershoot]) only bounds the side beyond the target, so a release velocity
-     * pointing back would swing the lens, unbounded, over the neighbouring tab and flip the
-     * highlight.
+     * How many tabs a move from [from] to [to] jumps (by their centres), for [itemWidth] px tabs.
      */
-    fun towardTarget(velocity: Float, direction: Int): Float =
-        if (velocity * direction < 0f) 0f else velocity
+    fun jumpTabs(from: LensSpan, to: LensSpan, itemWidth: Float): Int =
+        if (itemWidth <= 0f) 0 else (abs(to.center - from.center) / itemWidth).roundToInt()
+
+    /**
+     * Most the lens may be drawn past tab [index] of [count] when it travels there in
+     * [direction]: [endCap] px past the first or last tab (the bar's inner padding,
+     * [EndOvershootCap]), otherwise [labelInset] px, the least room between a tab's end and its
+     * label, so the lens never reaches the neighbouring tab's label.
+     */
+    fun overshootCap(
+        index: Int,
+        count: Int,
+        direction: Int,
+        labelInset: Float,
+        endCap: Float,
+    ): Float {
+        val pastStart = direction <= 0 && index == 0
+        val pastEnd = direction >= 0 && index == count - 1
+        return if (pastStart || pastEnd) endCap else maxOf(labelInset, endCap)
+    }
+
+    /**
+     * Most the lens may stretch (px) while it jumps [tabs] tabs with a resting width of
+     * [restingWidth] px: [SHORT_STRETCH_FRACTION] of it, at most [shortCap] px, for one tab;
+     * [LONG_STRETCH_FRACTION], at most [longCap] px, for more.
+     */
+    fun maxStretch(restingWidth: Float, tabs: Int, shortCap: Float, longCap: Float): Float =
+        if (tabs <= 1) {
+            min(restingWidth * SHORT_STRETCH_FRACTION, shortCap)
+        } else {
+            min(restingWidth * LONG_STRETCH_FRACTION, longCap)
+        }
+
+    /**
+     * The start velocity (px/s along the start axis) a drag's release at [velocity] gives the
+     * lens travelling to its target in [direction]: towards the target at the finger's speed but
+     * at least [minSpeed], so the settle overshoots visibly; a finger still moving away from the
+     * target adds no swing past it (the soft limit only bounds the side beyond the target, so a
+     * velocity pointing back would swing the lens, unbounded, over the neighbouring tab). On the
+     * target already (direction 0), the finger's direction decides, and a still finger adds
+     * nothing.
+     */
+    fun releaseVelocity(velocity: Float, direction: Int, minSpeed: Float): Float {
+        val heading = if (direction != 0) direction.toFloat() else sign(velocity)
+        if (heading == 0f) return 0f
+        val toward = if (velocity * heading > 0f) abs(velocity) else 0f
+        return heading * maxOf(toward, minSpeed)
+    }
 
     /**
      * The lens as drawn while it travels to [target] in [direction] with its edges at [raw]: each
      * edge's overshoot softened by [softOvershoot] with [overshootCap] px, then the width kept
-     * between [MIN_WIDTH_FRACTION] and `1 + `[MAX_STRETCH_FRACTION] of the resting width (the
-     * stretch at most [stretchCap] px) around the lens's centre. Narrowing or widening around the
-     * centre never moves an edge further past the target than [overshootCap].
+     * between [MIN_WIDTH_FRACTION] of the resting width and the resting width plus [maxStretch] px
+     * around the lens's centre. Narrowing or widening around the centre never moves an edge
+     * further past the target than [overshootCap].
      */
     fun shaped(
         raw: LensSpan,
         target: LensSpan,
         direction: Int,
         overshootCap: Float,
-        stretchCap: Float,
+        maxStretch: Float,
     ): LensSpan {
         val start = softOvershoot(raw.start, target.start, direction, overshootCap)
         val end = softOvershoot(raw.end, target.end, direction, overshootCap)
         val resting = target.width
-        val maxWidth = resting + min(resting * MAX_STRETCH_FRACTION, stretchCap)
+        val maxWidth = resting + maxStretch
         val minWidth = resting * MIN_WIDTH_FRACTION
         val width = end - start
         val drawnWidth = width.coerceIn(minWidth, maxWidth)

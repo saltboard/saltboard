@@ -21,9 +21,8 @@ import kotlin.math.abs
  * Haptics of one horizontally scrolling surface (a pager or a row), driven by [ScrollHapticPolicy].
  *
  * As a [NestedScrollConnection] put on the scrollable's modifier (outside it, e.g.
- * `Modifier.nestedScroll(haptics)`), it sees what a user drag leaves unconsumed at an end, before
- * the platform's stretch overscroll takes it, and plays [SaltboardHaptic.ScrollEdge] once per
- * gesture.
+ * `Modifier.edgeSpring(spring, haptics)`), it sees what a user drag leaves unconsumed at an end,
+ * before the edge stretch takes it, and plays [SaltboardHaptic.ScrollEdge] once per gesture.
  * Pagers also report their position through [onPosition].
  */
 @Stable
@@ -57,8 +56,9 @@ class ScrollHaptics internal constructor(
 
 /**
  * [ScrollHaptics] for the scrollable whose drags show in [interactionSource] (its state's
- * `interactionSource`): only a drag starts a gesture, so programmatic and TalkBack scrolling stay
- * silent.
+ * `interactionSource`): only a drag starts a gesture, so programmatic scrolling and accessibility
+ * scroll actions stay silent. A TalkBack two-finger swipe reaches the app as a drag and plays as
+ * one (android/docs/design.md §8, #160).
  */
 @Composable
 fun rememberScrollHaptics(interactionSource: InteractionSource): ScrollHaptics {
