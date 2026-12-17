@@ -104,7 +104,7 @@ class MetricTitlesRenderTest {
             heading.children.size == 2 && first?.firstOrNull()?.text == title
         }
         assertEquals("the three History headers", 3, headers.size)
-        headers.forEach { header ->
+        val stacked = headers.map { header ->
             val (titleNode, rangeNode) = header.children
             val titleLayout = layoutOf(titleNode)
             val rangeLayout = layoutOf(rangeNode)
@@ -117,16 +117,25 @@ class MetricTitlesRenderTest {
             assertFalse("$title and $range overlap", titleBox.overlaps(rangeBox))
             assertInside(title, titleBox, header.boundsInRoot)
             assertInside(range, rangeBox, header.boundsInRoot)
-            if (fontScale == 2f) {
-                // At 200 % on 360 dp both do not fit on one line: the range is under the title.
-                assertTrue("$range under $title", rangeBox.top >= titleBox.bottom - 1f)
-            } else {
+            // Side by side exactly when both fit on one line; otherwise the range is under it.
+            val fits = titleBox.width + rangeBox.width <= header.boundsInRoot.width + 1f
+            if (fits) {
                 assertEquals("$range next to $title", titleBox.center.y, rangeBox.center.y, 1f)
+            } else {
+                assertTrue("$range under $title", rangeBox.top >= titleBox.bottom - 1f)
             }
+            !fits
+        }
+        if (fontScale == 2f) {
+            // The year-long range ("Dez. 2025 – Dez. 2026") does not fit next to the title.
+            assertTrue("a header with its range under the title", stacked.any { it })
         }
     }
 
-    /** The Weight, Body Battery and Steps History cards between the gutters of a 360 dp screen. */
+    /**
+     * The Weight and Body Battery History cards (30 days) and the Steps one (a year) between the
+     * gutters of a 360 dp screen.
+     */
     private fun renderHistoryCards(fontScale: Float) {
         val days = (0L until 30L).map { today.minusDays(it) }
         fun state(metric: DetailMetric, history: HistoryData) = MetricDetailUiState(
@@ -151,7 +160,10 @@ class MetricTitlesRenderTest {
                 secondary = days.associateWith { 20.0 },
             ),
         )
-        val steps = state(DetailMetric.Steps, HistoryData(primary = days.associateWith { 8000.0 }))
+        // A year: the longest range label, with both years.
+        val year = (0L until 400L).map { today.minusDays(it) }
+        val steps = state(DetailMetric.Steps, HistoryData(primary = year.associateWith { 8000.0 }))
+            .copy(range = DetailRange.Y1)
         compose.setContent {
             WithFontScale(fontScale) {
                 SaltboardTheme(dynamicColor = false) {

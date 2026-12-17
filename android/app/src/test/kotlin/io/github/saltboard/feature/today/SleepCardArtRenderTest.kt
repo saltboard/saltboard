@@ -116,9 +116,9 @@ class SleepCardArtRenderTest {
         // At 200 % font the header text may pass over the moon (tonal art allows it).
         if (fontScale == 1f) {
             assertClose("moon (dark=$dark rtl=$rtl)", moon, pixel(on, moonX, MOON_TOP_DP))
+            assertEquals("no moon with Illustrations off", card, pixel(off, moonX, MOON_TOP_DP))
         }
         assertNotEquals("swell (dark=$dark rtl=$rtl)", card, pixel(on, swellX, swellY))
-        assertEquals("no moon with Illustrations off", card, pixel(off, moonX, MOON_TOP_DP))
         assertEquals("no swell with Illustrations off", card, pixel(off, swellX, swellY))
         // The art is decorative: both cards read the same and have the same nodes.
         assertEquals(descriptions(ART_OFF), descriptions(ART_ON))
