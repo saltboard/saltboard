@@ -70,7 +70,9 @@ object ActivityFilterMemory {
  * Newest-first activity list with infinite scroll (`start`/`limit`, page 20), filtered by [ActivityFilter]:
  * the period's date range is sent to the search endpoint, types are matched on the client. With a type filter,
  * pages are fetched until a page's worth of matching rows has arrived (at most [MAX_PAGES_PER_LOAD] requests per
- * load), and a complete local index narrows the range to the span of matching activities.
+ * load), and a complete local index narrows the range to the span of matching activities. The
+ * matching rows of each page show as it arrives, with the loading footer below them while the
+ * later pages of the load continue ([showPartial]).
  *
  * The local type/year index ([ActivityIndexStore]) feeds the filter options, counts and summary; it is synced
  * incrementally on open, on pull-to-refresh and when the screen comes back after the list's 5-minute freshness.
@@ -273,7 +275,7 @@ class ActivitiesViewModel(
                     return@launch
                 }
                 val fetched = repository.withDataAge {
-                    loadPages(emptyList(), filter, request, refresh)
+                    loadPages(emptyList(), filter, request, refresh) { showPartial(it, request) }
                 }
                 val (loaded, end) = fetched.value
                 raw = loaded
@@ -312,7 +314,9 @@ class ActivitiesViewModel(
         _state.update { it.copy(isLoadingMore = true) }
         pageJob = viewModelScope.launch {
             try {
-                val (loaded, end) = loadPages(raw, current.filter, request, bypassCache)
+                val (loaded, end) = loadPages(raw, current.filter, request, bypassCache) {
+                    showPartial(it, request)
+                }
                 raw = loaded
                 _state.update {
                     it.copy(
@@ -364,19 +368,23 @@ class ActivitiesViewModel(
         }
     }
 
-    /** Fetches pages after [before] until enough rows match [filter], the end is reached or the cap is hit. */
+    /**
+     * Fetches pages after [before] until enough rows match [filter], the end is reached or the
+     * cap is hit. [onPartial] gets every loaded activity after each page that another page of the
+     * same load follows.
+     */
     private suspend fun loadPages(
         before: List<ActivityListItem>,
         filter: ActivityFilter,
         request: RequestRange.Range,
         refresh: Boolean,
+        onPartial: (List<ActivityListItem>) -> Unit,
     ): Pair<List<ActivityListItem>, Boolean> {
         val today = clock()
         val wanted = filter.apply(before, today).size + GarminLimits.ACTIVITY_PAGE
         var all = before
-        var end: Boolean
         var pages = 0
-        do {
+        while (true) {
             val page = repository.activities(
                 start = all.size,
                 limit = GarminLimits.ACTIVITY_PAGE,
@@ -384,12 +392,36 @@ class ActivitiesViewModel(
                 refresh = refresh,
             )
             all = (all + page).distinctBy { it.activityId }
-            end = page.size < GarminLimits.ACTIVITY_PAGE
+            val end = page.size < GarminLimits.ACTIVITY_PAGE
             pages++
-        } while (!end && filter.hasTypes && filter.apply(all, today).size < wanted &&
-            pages < MAX_PAGES_PER_LOAD
-        )
-        return all to end
+            if (end || !filter.hasTypes || pages >= MAX_PAGES_PER_LOAD) return all to end
+            if (filter.apply(all, today).size >= wanted) return all to end
+            onPartial(all)
+        }
+    }
+
+    /**
+     * Shows the rows of [loaded] that match the filter while a filtered load fetches its later
+     * pages, with the loading footer below them, and keeps [loaded] as the list's pages: a failure
+     * or a 429 on a later page keeps them, and the next [loadMore] continues after them instead of
+     * fetching them again. Nothing changes while no row matches yet (the skeleton stays) or while
+     * fewer rows match than are shown (a reload behind the rows of a refresh or a new filter never
+     * shrinks the list; a next page only adds rows).
+     */
+    private fun showPartial(loaded: List<ActivityListItem>, request: RequestRange.Range) {
+        val current = _state.value
+        val items = current.filter.apply(loaded, clock())
+        if (items.isEmpty() || items.size < current.items.size) return
+        raw = loaded
+        loadedRange = request
+        _state.update {
+            it.copy(
+                items = items,
+                isLoading = false,
+                isLoadingMore = true,
+                endReached = false,
+            )
+        }
     }
 
     private fun handle(e: GarminException) {

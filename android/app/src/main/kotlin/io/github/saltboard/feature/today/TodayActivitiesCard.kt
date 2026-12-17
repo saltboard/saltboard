@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
@@ -169,6 +170,7 @@ private fun ActivityRow(
                 size = 40.dp,
                 pressed = pressed,
                 motif = motif,
+                icon = activityTypeIcon(activity.typeKey),
             )
         },
         supportingContent = {

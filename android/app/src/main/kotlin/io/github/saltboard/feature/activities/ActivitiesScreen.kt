@@ -91,6 +91,7 @@ import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.LocalDate
@@ -518,6 +519,7 @@ internal fun ActivityRow(
                 pressed = pressed,
                 contentDescription = item.typeKey.replace('_', ' '),
                 motif = motif,
+                icon = activityTypeIcon(item.typeKey),
             )
         },
         supportingContent = {

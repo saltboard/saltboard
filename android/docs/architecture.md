@@ -388,7 +388,9 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `NonCancellable` block, so it cannot stop halfway.
 - **Requests:** range calls use epoch-aligned 28-day buckets (stable cache keys); Today debounces swipes (300 ms);
   parallel 401s cause one token exchange; decoding and aggregation run on the compute dispatcher; Activities paging
-  bypasses the cache after a refresh.
+  bypasses the cache after a refresh. With a type filter one load asks for up to 10 pages of 20 until a page's worth
+  of rows matches; each page's matches show as it arrives, with the loading row below them, a new filter cancels the
+  rest, and a failure or 429 keeps the pages loaded so far, so the next load continues after them.
 - **Coroutines:** a block that suspends is wrapped in `suspendRunCatching`, never `runCatching` (which also catches
   the cancellation, so a closed screen's load would carry on); clean-up in `finally` that suspends runs in
   `withContext(NonCancellable)`, because a cancelled coroutine cannot enter `withContext` otherwise. Every class that

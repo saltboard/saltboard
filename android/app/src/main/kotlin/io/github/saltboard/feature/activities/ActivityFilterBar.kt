@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -68,6 +69,7 @@ import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import java.time.Instant
@@ -115,17 +117,17 @@ internal fun ActivityFilterBar(
                 R.string.act_filter_type_cd,
                 typeText ?: stringResource(R.string.act_filter_none),
             )
-            val singleGroup = singleGroupOf(filter)
+            val singleIcon = singleIconOf(filter)
             FilterChip(
                 selected = filter.hasTypes,
                 onClick = { onOpen(FilterSheet.Type) },
                 label = {
                     Text(typeText ?: stringResource(R.string.act_filter_type), maxLines = 1)
                 },
-                leadingIcon = singleGroup?.let { group ->
+                leadingIcon = singleIcon?.let { icon ->
                     @Composable {
                         Icon(
-                            group.icon(),
+                            icon,
                             contentDescription = null,
                             modifier = Modifier.size(FilterChipDefaults.IconSize),
                         )
@@ -195,13 +197,10 @@ internal fun ActivityFilterBar(
     }
 }
 
-private fun singleGroupOf(filter: ActivityFilter): ActivityGroup? = when {
-    filter.groups.size == 1 && filter.types.isEmpty() -> filter.groups.first()
-
-    filter.groups.isEmpty() && filter.types.size == 1 -> ActivityGroup.fromTypeKey(
-        filter.types.first(),
-    )
-
+/** The Type chip's icon: of the one selected group or type; null for none or several. */
+private fun singleIconOf(filter: ActivityFilter): ImageVector? = when {
+    filter.groups.size == 1 && filter.types.isEmpty() -> filter.groups.first().icon()
+    filter.groups.isEmpty() && filter.types.size == 1 -> activityTypeIcon(filter.types.first())
     else -> null
 }
 
@@ -312,7 +311,7 @@ internal fun TypeFilterSheet(
                                 CountChip(
                                     label = groupLabel(option.group),
                                     count = option.count,
-                                    group = option.group,
+                                    icon = option.group.icon(),
                                     selected = selected,
                                     onClick = {
                                         tick(selected)
@@ -332,7 +331,7 @@ internal fun TypeFilterSheet(
                                         option.type,
                                     ),
                                     option.count,
-                                    option.group,
+                                    activityTypeIcon(option.type),
                                     selected,
                                     onClick = {
                                         tick(selected)
@@ -362,7 +361,7 @@ internal fun TypeFilterSheet(
                                             option.type,
                                         ),
                                         option.count,
-                                        option.group,
+                                        activityTypeIcon(option.type),
                                         selected,
                                         onClick = {
                                             tick(selected)
@@ -593,12 +592,15 @@ private fun ChipFlow(content: @Composable () -> Unit) {
     }
 }
 
-/** "Wakesurf · 142" with the group icon; TalkBack reads "Wakesurf, 142 activities". */
+/**
+ * "Wakesurf · 142" with [icon] (the group's, or the type's own from `activityTypeIcon`); TalkBack
+ * reads "Wakesurf, 142 activities".
+ */
 @Composable
 private fun CountChip(
     label: String,
     count: Int,
-    group: ActivityGroup,
+    icon: ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -612,7 +614,7 @@ private fun CountChip(
         },
         leadingIcon = {
             Icon(
-                group.icon(),
+                icon,
                 contentDescription = null,
                 modifier = Modifier.size(FilterChipDefaults.IconSize),
             )

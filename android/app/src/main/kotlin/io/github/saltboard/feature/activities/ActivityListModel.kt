@@ -5,6 +5,7 @@ package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.YearMonth
@@ -42,8 +43,9 @@ internal fun paceClock(seconds: Double): String = Format.minutesSeconds(seconds.
 
 /**
  * The one trailing number of a row, by type, in [units]: pace for runs and walks, pace /100 m for
- * swims (always meters: the pool sets it), max speed for board/water sports and rides, otherwise
- * average HR. Null when not available.
+ * swims (always meters: the pool sets it), max speed for water sports ([ActivityGroup.WaterSports])
+ * and average speed for rides, otherwise average HR (indoor cardio machines such as the rowing
+ * machine, whose speed is no measure of the effort). Null when not available.
  */
 fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String? {
     val key = item.typeKey.lowercase()
@@ -53,8 +55,7 @@ fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): St
             Bidi.isolate("${paceClock(100.0 / it)} ${Format.per100mSymbol()}")
         }
 
-        "wake" in key || "surf" in key || "kayak" in key || "paddl" in key || "sail" in key ||
-            "row" in key ->
+        ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports ->
             item.maxSpeed?.takeIf { it > 0.0 }?.let { Format.speed(it, units) }
 
         "cycl" in key || "bik" in key || "ride" in key -> speed?.let { Format.speed(it, units) }

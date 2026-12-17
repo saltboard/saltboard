@@ -11,6 +11,7 @@ import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.activities.IndexedActivity
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,6 +67,26 @@ class ActivityFacetsTest {
                 it.group
             },
         )
+    }
+
+    @Test
+    fun indoorRowingAndEllipticalCountInStrengthAndCardioNotWaterSports() {
+        // #170: a rowing machine and an elliptical are indoor cardio; rowing on water is not.
+        val gym = entries("indoor_rowing", listOf("2026-11-10", "2026-11-12")) +
+            entries("elliptical", listOf("2026-11-11")) +
+            entries("strength_training", listOf("2026-11-13")) +
+            entries("rowing", listOf("2026-08-01")) +
+            entries("wakesurfing", listOf("2026-08-02"))
+        val facets = buildFacets(gym, complete = true, filter = ActivityFilter(), today = today)
+        val groups = facets.groups.associate { it.group to it.count }
+        assertEquals(4, groups[ActivityGroup.StrengthCardio])
+        assertEquals(2, groups[ActivityGroup.WaterSports])
+        assertNull(groups[ActivityGroup.Other])
+
+        val strength = ActivityFilter(groups = setOf(ActivityGroup.StrengthCardio))
+        assertTrue(strength.matchesType("indoor_rowing"))
+        assertTrue(strength.matchesType("elliptical"))
+        assertFalse(strength.matchesType("rowing"))
     }
 
     @Test

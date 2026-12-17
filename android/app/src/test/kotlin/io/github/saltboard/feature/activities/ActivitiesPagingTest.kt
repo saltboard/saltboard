@@ -16,6 +16,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -35,7 +36,8 @@ import org.junit.Test
 /**
  * Regression test of the Activities paging: pages of 20 by offset
  * until a short page, page boundaries without duplicates or gaps, the period's range sent to the
- * search, type filters that page on until a page of matches arrived (capped), filter changes and
+ * search, type filters that page on until a page of matches arrived (capped) and show each page's
+ * matches while the later pages load, filter changes and
  * pull-to-refresh starting again at offset 0, and new activities merged at the top without
  * breaking the offsets of the next page.
  */
@@ -71,6 +73,12 @@ class ActivitiesPagingTest {
         var all: List<ActivityListItem> = emptyList()
         var ignoresRange = false
         var failNext: GarminException? = null
+
+        /** Fails the request at this offset once. */
+        var failAt: Pair<Int, GarminException>? = null
+
+        /** While set, every request after the first page waits for it. */
+        var laterPages: CompletableDeferred<Unit>? = null
         val requests = mutableListOf<Request>()
 
         override suspend fun activities(
@@ -87,6 +95,11 @@ class ActivitiesPagingTest {
             failNext?.let {
                 failNext = null
                 throw it
+            }
+            if (start > 0) laterPages?.await()
+            failAt?.takeIf { it.first == start }?.let {
+                failAt = null
+                throw it.second
             }
             val matching = all.filter { item ->
                 ignoresRange || range == null || item.startLocalDateTime!!.toLocalDate() in range
@@ -206,6 +219,91 @@ class ActivitiesPagingTest {
         advanceUntilIdle()
         val more = search.requests.map { it.start }
         assertEquals("${vm.state.value}", (0 until 400 step 20).toList(), more)
+    }
+
+    @Test
+    fun rowsFromTheFirstPageAppearBeforeLaterPagesFinish() = runTest(dispatcher) {
+        // Every fifth activity is a wakesurf: four matches per page of 20.
+        val gate = CompletableDeferred<Unit>()
+        val search = Search().apply {
+            all = history(100) { id -> if (id % 5 == 0L) "wakesurfing" else "walking" }
+            laterPages = gate
+        }
+        val vm = viewModel(search, ActivityFilter(types = setOf("wakesurfing")))
+        advanceUntilIdle()
+        // The second page is still on its way: the first page's matches show, the footer below.
+        assertEquals(listOf(0, 20), search.requests.map { it.start })
+        assertEquals(listOf(100L, 95L, 90L, 85L), vm.ids)
+        assertFalse(vm.state.value.isLoading)
+        assertTrue(vm.state.value.isLoadingMore)
+        assertFalse(vm.state.value.endReached)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(0, 20, 40, 60, 80), search.requests.map { it.start })
+        assertEquals((100L downTo 5L step 5).toList(), vm.ids)
+        assertFalse(vm.state.value.isLoadingMore)
+    }
+
+    @Test
+    fun aFirstPageWithoutMatchesKeepsTheSkeleton() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val search = Search().apply {
+            all = history(100) { id -> if (id <= 70L && id % 5 == 0L) "wakesurfing" else "walking" }
+            laterPages = gate
+        }
+        val vm = viewModel(search, ActivityFilter(types = setOf("wakesurfing")))
+        advanceUntilIdle()
+        // Never the "no matching activities" state while the load goes on.
+        assertTrue(vm.state.value.items.isEmpty())
+        assertTrue(vm.state.value.isLoading)
+        assertFalse(vm.state.value.isLoadingMore)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(14, vm.state.value.items.size)
+        assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun aNewFilterDuringAFilteredLoadCancelsItsLaterPages() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val search = Search().apply {
+            all = history(100) { id -> if (id % 5 == 0L) "wakesurfing" else "walking" }
+            laterPages = gate
+        }
+        val vm = viewModel(search, ActivityFilter(types = setOf("wakesurfing")))
+        advanceUntilIdle()
+        assertEquals(4, vm.state.value.items.size)
+        search.laterPages = null
+
+        vm.clearTypes()
+        advanceUntilIdle()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        // The old load's waiting second page never answers into the list; the new one starts at 0.
+        assertEquals(listOf(0, 20, 0), search.requests.map { it.start })
+        assertEquals((100L downTo 81L).toList(), vm.ids)
+        assertFalse(vm.state.value.isLoadingMore)
+    }
+
+    @Test
+    fun a429OnALaterPageKeepsTheShownRowsAndTheNextLoadContinuesAfterThem() = runTest(dispatcher) {
+        val search = Search().apply {
+            all = history(100) { id -> if (id % 5 == 0L) "wakesurfing" else "walking" }
+            failAt = 40 to GarminException.RateLimited(600)
+        }
+        val vm = viewModel(search, ActivityFilter(types = setOf("wakesurfing")))
+        advanceUntilIdle()
+        assertEquals((100L downTo 65L step 5).toList(), vm.ids)
+        assertTrue(vm.state.value.error is GarminException.RateLimited)
+        assertFalse(vm.state.value.isLoadingMore)
+        assertEquals(listOf(0, 20, 40), search.requests.map { it.start })
+
+        // No page is fetched twice: the next load asks for the failed page again, then on.
+        vm.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf(0, 20, 40, 40, 60, 80, 100), search.requests.map { it.start })
+        assertEquals((100L downTo 5L step 5).toList(), vm.ids)
     }
 
     @Test
