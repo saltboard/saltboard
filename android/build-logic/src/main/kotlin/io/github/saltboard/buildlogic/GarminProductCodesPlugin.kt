@@ -28,8 +28,12 @@ class GarminProductCodesPlugin : Plugin<Project> {
             isCanBeConsumed = false
             isTransitive = false
         }
-        // Build time only: never in the APK.
-        project.dependencies.add(fitSdk.name, libs.findLibrary("garmin-fit").get())
+        // Build time only: never in the APK. Declared only with the flag on, so nothing resolves
+        // the SDK without it: --write-verification-metadata (tools/write-verification-metadata.sh)
+        // resolves every resolvable configuration, not only those the tasks use.
+        if (fitProductNames) {
+            project.dependencies.add(fitSdk.name, libs.findLibrary("garmin-fit").get())
+        }
         project.tasks.register(
             "generateGarminProductCodes",
             GenerateGarminProductCodes::class.java,
