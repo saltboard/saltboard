@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.map.MapEngine
+import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
+import io.github.saltboard.di.AppContainer
+import io.github.saltboard.navigation.ActivityDetailRoute
+import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.navigation.TopLevelDestination
+import java.nio.file.Files
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+
+/**
+ * Activity detail of an activity with a GPS track (the synthetic run's FIT file), drawn as the QA
+ * job draws it (#234): the whole app ([SaltboardRoot]) over a [QaContainer]. MapLibre's native
+ * library does not load on the JVM, so a MapLibre call would crash the render; the map header
+ * shows the stand-in instead, exactly over the map area (the window over the header that opens
+ * the full-screen map), so the screen keeps the layout it has with the real map.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    application = android.app.Application::class,
+    qualifiers = "en-rUS-w411dp-h914dp-xxhdpi",
+)
+class ActivityDetailMapRenderTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun theMapHeaderShowsTheStandInOverTheMapArea() {
+        val account =
+            SyntheticAccount(QaDataSet.RunWithLaps, LocalDateTime.now(), ZoneId.systemDefault())
+        val container = QaContainer(
+            compose.activity,
+            SyntheticGarminRepository(account, QaState.Loaded),
+            Locale.US,
+            signedIn = true,
+            dir = Files.createTempDirectory("qa-prefs").toFile(),
+        )
+        runBlocking {
+            container.applySettings(
+                QaAppSettings.parse(""),
+                TopLevelDestination.Activities.name,
+            )
+        }
+        AppLocale.load(container.appLanguage)
+        FormatSymbols.load(compose.activity.resources)
+        val route = ActivityDetailRoute(account.activities.first().id)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { SaltboardRoot(container, route) }
+        settle()
+
+        val map = compose.onNodeWithTag(TRACK_MAP_STAND_IN_TAG).fetchSemanticsNode().boundsInRoot
+        // The transparent window over the header that opens the full-screen map: the map area.
+        val openMap = compose.activity.getString(R.string.act_open_map)
+        val opensMap = SemanticsMatcher("opens the full-screen map") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == openMap
+        }
+        val window = compose.onAllNodes(opensMap)
+            .fetchSemanticsNodes()
+            .map { it.boundsInRoot }
+            .first { abs(it.top - map.top) <= 1f }
+        assertNear(window.left, map.left)
+        assertNear(window.right, map.right)
+        assertNear(window.bottom, map.bottom)
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        assertNear(root.width, map.width)
+        assertTrue("the header is ${map.height} of ${root.height}", map.height > root.height / 4)
+    }
+
+    @Test
+    fun onlyTheRendersDrawTheStandIn() {
+        assertEquals(MapEngine.MapLibre, AppContainer(compose.activity).mapEngine)
+        val container = QaContainer(
+            compose.activity,
+            SyntheticGarminRepository(
+                SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault()),
+                QaState.Loaded,
+            ),
+            Locale.US,
+            signedIn = true,
+            dir = Files.createTempDirectory("qa-prefs").toFile(),
+        )
+        assertEquals(MapEngine.StandIn, container.mapEngine)
+    }
+
+    /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
+    private fun settle() {
+        repeat(SETTLE_STEPS) {
+            Thread.sleep(STEP_MILLIS)
+            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
+            compose.mainClock.advanceTimeBy(STEP_MILLIS)
+            compose.waitForIdle()
+        }
+    }
+
+    /** Equal to a pixel: both sides are rounded to whole pixels on their own. */
+    private fun assertNear(expected: Float, actual: Float) {
+        assertTrue("expected $expected px, was $actual px", abs(expected - actual) <= 1f)
+    }
+
+    private companion object {
+        const val SETTLE_STEPS = 60
+        const val STEP_MILLIS = 50L
+    }
+}

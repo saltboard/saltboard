@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.core.ui.map.MapStyles
 import kotlin.coroutines.resume
@@ -36,16 +37,8 @@ suspend fun snapshotMap(
     heightPx: Int,
     dark: Boolean,
 ): ShareMapImage? {
-    val fullHeight = (heightPx * (1 + CROP_FRACTION)).toInt()
-    val camera =
-        MapCamera.fit(
-            points,
-            widthPx,
-            fullHeight,
-            visibleHeightPx = heightPx,
-            pixelRatio = PIXEL_RATIO,
-        )
-            ?: return null
+    val camera = snapshotCamera(points, widthPx, heightPx) ?: return null
+    val fullHeight = camera.heightPx
     MapLibreSetup.ensure(context)
     val (lat, lon) = camera.center
     val options = MapSnapshotter.Options(
@@ -82,4 +75,30 @@ suspend fun snapshotMap(
             { _ -> if (cont.isActive) cont.resume(null) },
         )
     }
+}
+
+/**
+ * The camera of a [widthPx] x [heightPx] map card's snapshot: rendered [CROP_FRACTION] taller, the
+ * track fitted into the visible part. Null without at least 2 points.
+ */
+private fun snapshotCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera? =
+    MapCamera.fit(
+        points,
+        widthPx,
+        (heightPx * (1 + CROP_FRACTION)).toInt(),
+        visibleHeightPx = heightPx,
+        pixelRatio = PIXEL_RATIO,
+    )
+
+/**
+ * The map card's image without MapLibre ([io.github.saltboard.core.ui.map.MapEngine.StandIn]):
+ * a plain [argb] surface of the snapshot's size and camera, so the card keeps its layout and
+ * draws the route as over a real snapshot. No tiles, no network. Null like [snapshotMap] without
+ * at least 2 points.
+ */
+fun standInMapImage(points: List<LatLon>, widthPx: Int, heightPx: Int, argb: Int): ShareMapImage? {
+    val camera = snapshotCamera(points, widthPx, heightPx) ?: return null
+    val bitmap = createBitmap(camera.widthPx, camera.heightPx)
+    bitmap.eraseColor(argb)
+    return ShareMapImage(bitmap, camera, heightPx)
 }

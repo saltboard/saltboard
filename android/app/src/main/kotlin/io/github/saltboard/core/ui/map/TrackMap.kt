@@ -36,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
@@ -187,6 +188,8 @@ private data class TrackSpec(
  * - The map data credit ([R.string.share_map_credit]) is shown as text at the bottom end, as ODbL
  *   (OpenStreetMap) and CC BY 4.0 (OpenMapTiles) require where the map is shown; MapLibre's attribution
  *   button stays at the bottom start.
+ * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
+ *   code runs: [TrackMapStandIn] fills the same space.
  */
 @Composable
 fun TrackMap(
@@ -201,6 +204,46 @@ fun TrackMap(
     accentColor: Color = lineColor,
     transitColor: Color = MaterialTheme.colorScheme.outline,
     runsAreLaps: Boolean = false,
+) {
+    when (LocalMapEngine.current) {
+        MapEngine.MapLibre -> MapLibreTrackMap(
+            track = track,
+            lineColor = lineColor,
+            modifier = modifier,
+            interactive = interactive,
+            cameraPadding = cameraPadding,
+            fallbackColor = fallbackColor,
+            runs = runs,
+            selectedRun = selectedRun,
+            accentColor = accentColor,
+            transitColor = transitColor,
+            runsAreLaps = runsAreLaps,
+        )
+
+        MapEngine.StandIn -> TrackMapStandIn(
+            track = track,
+            lineColor = lineColor,
+            modifier = modifier,
+            cameraPadding = cameraPadding,
+            backgroundColor = fallbackColor,
+        )
+    }
+}
+
+/** [TrackMap] drawn by MapLibre Native (the phone). */
+@Composable
+private fun MapLibreTrackMap(
+    track: List<GeoPoint>,
+    lineColor: Color,
+    modifier: Modifier,
+    interactive: Boolean,
+    cameraPadding: PaddingValues,
+    fallbackColor: Color,
+    runs: List<TrackRun>,
+    selectedRun: Int?,
+    accentColor: Color,
+    transitColor: Color,
+    runsAreLaps: Boolean,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -258,39 +301,12 @@ fun TrackMap(
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(mapView) {
-        var started = false
-        var resumed = false
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> if (!started) {
-                    mapView.onStart()
-                    started = true
-                }
-
-                Lifecycle.Event.ON_RESUME -> if (!resumed) {
-                    mapView.onResume()
-                    resumed = true
-                }
-
-                Lifecycle.Event.ON_PAUSE -> if (resumed) {
-                    mapView.onPause()
-                    resumed = false
-                }
-
-                Lifecycle.Event.ON_STOP -> if (started) {
-                    mapView.onStop()
-                    started = false
-                }
-
-                else -> Unit
-            }
-        }
+        val observer = MapViewLifecycle(mapView)
         // addObserver replays ON_CREATE/ON_START/ON_RESUME up to the current state.
         lifecycle.addObserver(observer)
         onDispose {
             lifecycle.removeObserver(observer)
-            if (resumed) mapView.onPause()
-            if (started) mapView.onStop()
+            observer.stop()
             controller.release()
             mapView.onDestroy()
         }
@@ -311,6 +327,49 @@ fun TrackMap(
                 // Same distance from the bottom as the attribution button (clear of the rounded corner).
                 .padding(end = 16.dp, bottom = if (interactive) 16.dp else 36.dp, start = 64.dp),
         )
+    }
+}
+
+/**
+ * Forwards the screen's lifecycle to [mapView] (start, resume, pause, stop), each call once per
+ * change, so a replayed event never starts or resumes the map twice.
+ */
+private class MapViewLifecycle(private val mapView: MapView) : LifecycleEventObserver {
+    private var started = false
+    private var resumed = false
+
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        when (event) {
+            Lifecycle.Event.ON_START -> if (!started) {
+                mapView.onStart()
+                started = true
+            }
+
+            Lifecycle.Event.ON_RESUME -> if (!resumed) {
+                mapView.onResume()
+                resumed = true
+            }
+
+            Lifecycle.Event.ON_PAUSE -> if (resumed) {
+                mapView.onPause()
+                resumed = false
+            }
+
+            Lifecycle.Event.ON_STOP -> if (started) {
+                mapView.onStop()
+                started = false
+            }
+
+            else -> Unit
+        }
+    }
+
+    /** Pauses and stops the map if it is running, before it is destroyed. */
+    fun stop() {
+        if (resumed) mapView.onPause()
+        if (started) mapView.onStop()
+        resumed = false
+        started = false
     }
 }
 
@@ -742,4 +801,4 @@ private const val SCOPE_EASE_MS = 400
 private const val LAP_CONTEXT_OPACITY = 0.55f
 
 /** trendGood light (design.md 6: start marker). */
-private val START_GREEN = android.graphics.Color.rgb(0x1A, 0x6B, 0x3C)
+internal val START_GREEN = android.graphics.Color.rgb(0x1A, 0x6B, 0x3C)

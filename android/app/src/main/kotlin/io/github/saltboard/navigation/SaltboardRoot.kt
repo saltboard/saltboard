@@ -13,6 +13,7 @@ import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.rememberSystemIs24Hour
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardLook
@@ -23,7 +24,8 @@ import io.github.saltboard.feature.update.UpdateGate
 
 /**
  * The whole app as `MainActivity` shows it: the settings read from [AppContainer.preferences]
- * provided to every screen, the theme, the force update gate (ADR 0011) and [SaltboardApp].
+ * and the map engine ([AppContainer.mapEngine]) provided to every screen, the theme, the force
+ * update gate (ADR 0011) and [SaltboardApp].
  * The JVM screenshot renders (android/docs/qa-screenshots.md) draw the same root, so a
  * screenshot shows what the phone shows; they pass [launchRoute] to open a pushed screen (see
  * [SaltboardApp]).
@@ -61,6 +63,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
         LocalSurfArt provides surfArt,
         LocalShowWeight provides showWeight,
         LocalUnitSystem provides units,
+        LocalMapEngine provides container.mapEngine,
     ) {
         SaltboardTheme(
             dynamicColor = dynamicColor,
