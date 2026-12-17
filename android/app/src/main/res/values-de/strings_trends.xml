@@ -173,4 +173,5 @@
     <string name="trends_loading_hrv">HFV wird geladen</string>
     <string name="trends_loading_body_battery">Body Battery wird geladen</string>
     <string name="trends_loading_stress">Stress wird geladen</string>
+    <string name="trends_bb_avg_charge">Ø Nachtladung</string>
 </resources>

@@ -54,6 +54,8 @@ class ModelParsingTest {
         assertNotNull(first.movement?.steps?.value)
         assertNotNull(first.heartRate?.restingValue)
         assertNotNull(first.bodyBattery?.maxValue)
+        // The overnight charge (#48): the SLEEP event's impact; recovery and activity are not it.
+        assertEquals(listOf(66, 57), days.map { it.bodyBattery?.overnightCharge })
     }
 
     @Test
@@ -149,6 +151,9 @@ class ModelParsingTest {
         val entries = range.entries()
         assertTrue(entries.isNotEmpty())
         assertTrue(entries.all { (it.weightKg ?: 0.0) in 30.0..300.0 })
+        // Body water (#136) comes with the same weigh-ins, in percent.
+        val water = entries.mapNotNull { it.bodyWater }
+        assertTrue(water.isNotEmpty() && water.all { it in 30.0..80.0 })
         assertEquals(entries.sortedBy { it.date }, entries)
         // previousDateWeight: the weigh-in before the range, for "vs ‹date›".
         val previous = range.previousDateWeight!!

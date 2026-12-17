@@ -35,6 +35,23 @@ class BodyCompositionTest {
     private fun reading(offset: Long, kg: Double, fat: Double? = null, muscle: Double? = null) =
         CompositionReading(start.plusDays(offset), kg, fat, muscle)
 
+    /** Body water (#136): kept within 20–85 %, 0 (no measurement) and scale errors dropped. */
+    @Test
+    fun readingsKeepPlausibleBodyWater() {
+        fun water(day: Long, percent: Double?) = WeightEntry(
+            calendarDate = start.plusDays(day).toString(),
+            date = 1L,
+            weight = 80_000.0,
+            bodyWater = percent,
+        )
+        val readings = BodyCompositionMath.readings(
+            listOf(water(0, 55.4), water(1, 0.0), water(2, 97.0), water(3, null), water(4, 20.0)),
+        )
+        assertEquals(listOf(55.4, null, null, null, 20.0), readings.map { it.waterPercent })
+        val water = BodyCompositionMath.value(readings[0], CompositionMetric.BodyWater)
+        assertEquals(55.4, water!!, eps)
+    }
+
     @Test
     fun readingsKeepTheLastWeighInOfTheDayAndDropImplausibleValues() {
         val day = start

@@ -403,7 +403,11 @@ internal fun TrendCard(
 internal fun heroStyle(large: Boolean = true): androidx.compose.ui.text.TextStyle =
     (if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium).metricNumber()
 
-/** Big number + small unit (design.md 2.2: unit two steps smaller, onSurfaceVariant), with a label underneath. */
+/**
+ * Big number + small unit (design.md 2.2: unit two steps smaller, onSurfaceVariant), with a label
+ * underneath. [muted] draws the number in `onSurfaceVariant`: a value that is not the period's
+ * own (an earlier weigh-in), always with a line that says so.
+ */
 @Composable
 internal fun HeroValue(
     value: String,
@@ -411,8 +415,9 @@ internal fun HeroValue(
     label: String?,
     modifier: Modifier = Modifier,
     large: Boolean = true,
+    muted: Boolean = false,
 ) {
-    HeroValue(numberWithUnit(value, unit, heroStyle(large)), label, modifier, large)
+    HeroValue(numberWithUnit(value, unit, heroStyle(large)), label, modifier, large, muted)
 }
 
 /** [HeroValue] for pre-styled text such as [durationText]; auto-sized so it never wraps mid-number. */
@@ -422,9 +427,14 @@ internal fun HeroValue(
     label: String?,
     modifier: Modifier = Modifier,
     large: Boolean = true,
+    muted: Boolean = false,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
-        AutoSizeNumber(value, style = heroStyle(large))
+        val style = heroStyle(large)
+        AutoSizeNumber(
+            value,
+            style = if (muted) style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant) else style,
+        )
         if (label != null) {
             Text(
                 label,

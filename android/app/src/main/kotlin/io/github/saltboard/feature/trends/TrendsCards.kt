@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,10 +55,12 @@ import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.FitnessCard
+import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
+import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
@@ -890,9 +893,17 @@ internal fun TrendsFitnessCard(model: FitnessCardModel) {
     )
 }
 
+/**
+ * The Weight card (docs/product.md, Week/Month): the period's latest weigh-in with its change and
+ * average, or for a period without weigh-ins the latest one before it ([EarlierWeighInCard]).
+ */
 @Composable
 internal fun WeightCard(summary: TrendsSummary) {
-    val weight = summary.weight ?: return
+    val weight = summary.weight
+    if (weight == null) {
+        summary.earlierWeighIn?.let { EarlierWeighInCard(it, summary.today) }
+        return
+    }
     val units = LocalUnitSystem.current
     val unit = units.weightUnit.symbol
     TrendCard(
@@ -919,6 +930,35 @@ internal fun WeightCard(summary: TrendsSummary) {
             )
         }
         weight.latestBodyFat?.let {
+            StatLine(stringResource(R.string.trends_body_fat), "${Format.decimal(it)}%")
+        }
+    }
+}
+
+/**
+ * The Weight card of a period without weigh-ins (#143), like Today's Weight card: the latest
+ * weigh-in before it, muted, with "Last weigh-in ‹date›" (the history icon when it is out of
+ * date, so the state is never colour alone) and its body fat. No change and no average: the
+ * weigh-in is not the period's.
+ */
+@Composable
+private fun EarlierWeighInCard(weighIn: EarlierWeighIn, today: LocalDate) {
+    val units = LocalUnitSystem.current
+    TrendCard(title = stringResource(R.string.trends_weight_title), metric = DetailMetric.Weight) {
+        HeroValue(
+            Format.weightMeasure(weighIn.kg, units).number,
+            unit = units.weightUnit.symbol,
+            label = null,
+            muted = true,
+        )
+        val spokenDate = lastWeighInText(weighIn.date, today, long = true)
+        LastWeighInLine(
+            lastWeighInText(weighIn.date, today),
+            weighIn.outOfDate,
+            MaterialTheme.typography.labelMedium,
+            Modifier.semantics { contentDescription = spokenDate },
+        )
+        weighIn.bodyFat?.let {
             StatLine(stringResource(R.string.trends_body_fat), "${Format.decimal(it)}%")
         }
     }

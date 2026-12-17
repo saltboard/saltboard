@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +34,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,19 +49,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -75,7 +67,6 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HistoryChart
-import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
@@ -91,7 +82,6 @@ import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.chart.ChartLabel
-import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
@@ -167,8 +157,16 @@ fun MetricDetailScreen(
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     // Swiping or stepping to another day keeps the reader's place.
     val scrollMemory = rememberPagedScrollMemory()
-    // Weight: the composition switch's choice, the same on every day (not kept on leaving).
+    // The History switches' choices (Weight composition, Body Battery view), the same on every
+    // day (not kept on leaving).
     var composition by rememberSaveable { mutableStateOf(CompositionMetric.Weight) }
+    var batteryView by rememberSaveable { mutableStateOf(BodyBatteryView.DailyRange) }
+    val choices = HistoryChoices(
+        composition = composition,
+        onComposition = { composition = it },
+        bodyBattery = batteryView,
+        onBodyBattery = { batteryView = it },
+    )
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
@@ -226,7 +224,7 @@ fun MetricDetailScreen(
                         contentPadding = PaddingValues(SaltboardSpacing.gutter).withGlassChrome(),
                         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
                     ) {
-                        detailContent(page, viewModel, composition) { composition = it }
+                        detailContent(page, viewModel, choices)
                     }
                 }
                 // An automatic refresh shows the wavy bar, never the pull spinner over the content.
@@ -298,15 +296,11 @@ private fun dateText(date: LocalDate, today: LocalDate): String {
     }
 }
 
-/**
- * The cards of one day's page. [composition] is the Weight switch's choice, held by the screen;
- * [onComposition] changes it.
- */
+/** The cards of one day's page; [choices] are the History switches' choices. */
 private fun LazyListScope.detailContent(
     state: MetricDetailUiState,
     viewModel: MetricDetailViewModel,
-    composition: CompositionMetric,
-    onComposition: (CompositionMetric) -> Unit,
+    choices: HistoryChoices,
 ) {
     val metric = state.metric
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
@@ -323,7 +317,7 @@ private fun LazyListScope.detailContent(
     }
     if (state.error is GarminException.Network) item(key = "offline") { OfflineBanner() }
     partialRow(state, viewModel::retry)
-    historyItems(state, viewModel, composition, onComposition)
+    historyItems(state, viewModel, choices)
     val whyEmpty = MetricEmptyRules.showWhyEmpty(
         metric,
         state.range,
@@ -360,13 +354,12 @@ private fun LazyListScope.partialRow(state: MetricDetailUiState, onRetry: () -> 
 
 /**
  * The History card of the metric and what belongs to it (fitness age factors, the Weight
- * composition change). [composition] is the Weight switch's choice; [onComposition] changes it.
+ * composition change). [choices] are the History switches' choices, held by the screen.
  */
 private fun LazyListScope.historyItems(
     state: MetricDetailUiState,
     viewModel: MetricDetailViewModel,
-    composition: CompositionMetric,
-    onComposition: (CompositionMetric) -> Unit,
+    choices: HistoryChoices,
 ) {
     val metric = state.metric
     // The range selector, the chart and the range's stats live in one History card (ux-metric-detail.md), so the
@@ -390,13 +383,23 @@ private fun LazyListScope.historyItems(
         item(key = "history") {
             WeightHistoryCard(
                 state,
-                composition,
-                onComposition,
+                choices.composition,
+                choices.onComposition,
                 viewModel::setRange,
                 viewModel::showDate,
             )
         }
         item(key = "composition-change") { CompositionChangeCard(state) }
+    } else if (metric == DetailMetric.BodyBattery) {
+        item(key = "history") {
+            BodyBatteryHistoryCard(
+                state,
+                choices.bodyBattery,
+                choices.onBodyBattery,
+                viewModel::setRange,
+                viewModel::showDate,
+            )
+        }
     } else {
         val points = MetricDetailMath.series(metric, state.history, state.date, state.range)
         val hasValues = points.any { it.value != null }
@@ -888,8 +891,8 @@ private fun eventName(type: String): String = when (type.uppercase()) {
 // ---------------------------------------------------------------- range + history
 
 /**
- * M3E connected button group (design.md §12): a row of ToggleButtons with the connected shapes, so the
- * checked range morphs to a pill. A segment tick on change; TalkBack reads it as a radio-style choice.
+ * The History card's range buttons (7D · 30D · 90D · 1Y): a [ConnectedChoiceRow] whose short labels
+ * stay on one line (a number and its unit) and read as the long ones ("30 days") in TalkBack.
  */
 @Composable
 internal fun RangeSelector(
@@ -897,37 +900,14 @@ internal fun RangeSelector(
     selected: DetailRange,
     onSelect: (DetailRange) -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        ranges.forEachIndexed { i, range ->
-            val long = stringResource(range.longRes())
-            val isChecked = range == selected
-            ToggleButton(
-                checked = isChecked,
-                onCheckedChange = {
-                    if (!isChecked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(range)
-                    }
-                },
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    ranges.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = isChecked
-                    contentDescription = long
-                },
-            ) {
-                Text(stringResource(range.shortRes()), maxLines = 1)
-            }
-        }
-    }
+    ConnectedChoiceRow(
+        options = ranges,
+        selected = selected,
+        label = { stringResource(it.shortRes()) },
+        onSelect = onSelect,
+        description = { stringResource(it.longRes()) },
+        maxLines = 1,
+    )
 }
 
 @StringRes
@@ -986,6 +966,133 @@ private fun pointLabels(points: List<HistoryPoint>, range: DetailRange): List<St
     }
 }
 
+/**
+ * The History card's chart of [state]'s metric drawn as [chart]: Sleep's own chart with its
+ * legend and score line, else bars (with the steps goal or the intensity 150 / week line), range
+ * bars or a line. [onSelect] gets the index of the selected point in [points].
+ */
+@Composable
+private fun HistoryChartOf(
+    state: MetricDetailUiState,
+    chart: HistoryChart,
+    points: List<HistoryPoint>,
+    labels: List<String>,
+    highlight: Int?,
+    band: ClosedFloatingPointRange<Double>?,
+    tooltip: (Int) -> String,
+    description: String,
+    onSelect: (Int?) -> Unit,
+) {
+    val metric = state.metric
+    val values = points.map { it.value }
+    val unit = unitOf(metric).orEmpty()
+    fun valueText(v: Double?) = v?.let { "${formatValue(metric, it)} $unit".trim() } ?: "–"
+    if (metric == DetailMetric.Sleep) {
+        SleepHistoryChart(
+            state = state,
+            points = points,
+            labels = labels,
+            highlight = highlight,
+            band = band,
+            tooltip = tooltip,
+            description = description,
+            onSelect = onSelect,
+        )
+        SleepScoreLine(points, labels)
+        return
+    }
+    when (chart) {
+        HistoryChart.Bars -> {
+            val (goal, goalLabel) = barGoal(state)
+            SaltboardColumnChart(
+                values = values,
+                height = SaltboardSizes.chartOnDetail,
+                color = seriesColor(metric),
+                labels = labels,
+                highlightIndex = highlight,
+                goal = goal,
+                goalLabel = goalLabel,
+                yFormatter = { v -> io.github.saltboard.core.ui.chart.chartAxisNumber(v) },
+                tooltip = tooltip,
+                contentDescription = description,
+                onSelect = onSelect,
+                band = band,
+            )
+        }
+
+        HistoryChart.RangeBars -> SaltboardRangeBarChart(
+            lows = points.map { it.low },
+            highs = values,
+            height = SaltboardSizes.chartOnDetail,
+            color = seriesColor(metric),
+            labels = labels,
+            highlightIndex = highlight,
+            yRange = 0.0..100.0,
+            tooltip = { i ->
+                "${pointTitle(points[i])} · ${valueText(points[i].low)}–${valueText(values[i])}"
+            },
+            contentDescription = description,
+            onSelect = onSelect,
+        )
+
+        HistoryChart.Line, HistoryChart.Points, HistoryChart.StepLine -> {
+            val idx = values.indices.filter { values[it] != null }
+            val secondaryIdx = if (metric == DetailMetric.Hrv || metric == DetailMetric.Spo2) {
+                points.indices.filter { points[it].secondary != null }
+            } else {
+                emptyList()
+            }
+            SaltboardLineChart(
+                x = idx.map { it.toDouble() },
+                y = idx.map { values[it]!! },
+                height = SaltboardSizes.chartOnDetail,
+                color = seriesColor(metric),
+                xRange = 0.0..(points.size - 1).coerceAtLeast(1).toDouble(),
+                xLabels = labels.mapIndexedNotNull { i, t ->
+                    if (t.isEmpty()) null else ChartLabel(i.toDouble(), t)
+                },
+                unit = unit,
+                gapThreshold = if (chart == HistoryChart.Points) null else 1.5,
+                band = band,
+                showPoints = chart == HistoryChart.Points || idx.size <= 31,
+                secondaryX = secondaryIdx.map { it.toDouble() },
+                secondaryY = secondaryIdx.map { points[it].secondary!! },
+                tooltip = { i -> tooltip(idx[i]) },
+                contentDescription = description,
+                onSelect = { i -> onSelect(idx.getOrNull(i)) },
+            )
+        }
+    }
+}
+
+/**
+ * The dashed line of a bar History chart and its label: the steps goal (the day's, else 10,000)
+ * up to 90D, the intensity "150 / week" on 1Y, none for the other metrics.
+ */
+@Composable
+private fun barGoal(state: MetricDetailUiState): Pair<Double?, String?> {
+    val long = state.range.isLong
+    return when (state.metric) {
+        DetailMetric.Steps -> {
+            val goal = if (long) null else state.history.goal[state.date] ?: STEP_GOAL_DEFAULT
+            goal to stringResource(R.string.trends_goal)
+        }
+
+        DetailMetric.Intensity -> {
+            val goal = if (long) WEEKLY_INTENSITY_GOAL else null
+            goal to stringResource(R.string.metric_150_week, Format.integer(WEEKLY_INTENSITY_GOAL))
+        }
+
+        else -> null to null
+    }
+}
+
+/** The steps goal line when Garmin sent no goal for the day. */
+private const val STEP_GOAL_DEFAULT = 10_000.0
+
+/** The intensity minutes a week the 1Y line marks (docs/health.md). */
+private const val WEEKLY_INTENSITY_GOAL = 150.0
+
 internal fun pointTitle(p: HistoryPoint): String {
     if (p.start == p.end) return Format.date(p.start, DateSkeleton.WEEKDAY_DAY_MONTH)
     val f = Format.formatter(DateSkeleton.DAY_MONTH)
@@ -993,16 +1100,21 @@ internal fun pointTitle(p: HistoryPoint): String {
 }
 
 /**
- * History: title, the 7D/30D/90D/1Y selector right under it (it belongs to this chart),
- * then the chart, a chart-sized placeholder while the range loads, or the empty text.
+ * History: title, the 7D/30D/90D/1Y selector right under it (it belongs to this chart), the
+ * metric's [switch] when it has one, then the chart, a chart-sized placeholder while the range
+ * loads, or the empty text. [chart] and [name] (the series TalkBack names) default to the
+ * metric's; a switch passes the shown series' own.
  */
 @Composable
-private fun HistoryCard(
+internal fun HistoryCard(
     state: MetricDetailUiState,
     points: List<HistoryPoint>,
     hasValues: Boolean,
     onRange: (DetailRange) -> Unit,
     onShowDay: (LocalDate) -> Unit,
+    switch: (@Composable () -> Unit)? = null,
+    chart: HistoryChart = state.metric.chart,
+    name: String? = null,
 ) {
     val metric = state.metric
     val unit = unitOf(metric).orEmpty()
@@ -1013,10 +1125,9 @@ private fun HistoryCard(
     val tooltip: (
         Int,
     ) -> String = { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
-    val values = points.map { it.value }
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val band = MetricDetailMath.usualBand(metric, state.history, state.date, state.range)
-    val description = historyDescription(metric, points, unit, band)
+    val description = historyDescription(metric, points, unit, band, name)
 
     val window = MetricDetailMath.window(state.date, state.range)
     SaltboardCard {
@@ -1026,6 +1137,7 @@ private fun HistoryCard(
         ) {
             HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
             RangeSelector(metric.ranges, state.range, onRange)
+            switch?.invoke()
             if (!hasValues) {
                 // Grid lines, a centred chip and "—" stats (docs/ux-empty-states.md section 6).
                 ChartPlaceholder(
@@ -1046,119 +1158,17 @@ private fun HistoryCard(
                 }
                 return@Column
             }
-            when (metric.chart) {
-                HistoryChart.Bars -> {
-                    val goal: Double?
-                    val goalLabel: String?
-                    val refs = mutableListOf<ChartReferenceLine>()
-                    when (metric) {
-                        DetailMetric.Steps -> {
-                            goal =
-                                if (state.range.isLong) {
-                                    null
-                                } else {
-                                    (
-                                        state.history.goal[state.date]
-                                            ?: 10_000.0
-                                        )
-                                }
-                            goalLabel = stringResource(R.string.trends_goal)
-                        }
-
-                        DetailMetric.Intensity -> {
-                            goal = if (state.range.isLong) 150.0 else null
-                            goalLabel =
-                                stringResource(R.string.metric_150_week, Format.integer(150))
-                        }
-
-                        DetailMetric.Sleep -> {
-                            goal = 7.0
-                            goalLabel = stringResource(R.string.trends_sleep_7h, Format.digits(7))
-                            state.history.goal[state.date]?.let {
-                                refs +=
-                                    ChartReferenceLine(
-                                        it,
-                                        stringResource(R.string.metric_sleep_need),
-                                    )
-                            }
-                        }
-
-                        else -> {
-                            goal = null
-                            goalLabel = null
-                        }
-                    }
-                    SaltboardColumnChart(
-                        values = values,
-                        height = SaltboardSizes.chartOnDetail,
-                        color = seriesColor(metric),
-                        labels = labels,
-                        highlightIndex = highlight,
-                        goal = goal,
-                        goalLabel = goalLabel,
-                        yFormatter = if (metric ==
-                            DetailMetric.Sleep
-                        ) {
-                            { v -> Format.hours(v) }
-                        } else {
-                            { v -> io.github.saltboard.core.ui.chart.chartAxisNumber(v) }
-                        },
-                        tooltip = tooltip,
-                        contentDescription = description,
-                        referenceLines = refs,
-                        onSelect = { selected = it },
-                        band = band,
-                    )
-                    if (metric == DetailMetric.Sleep) SleepScoreLine(points, labels)
-                }
-
-                HistoryChart.RangeBars -> SaltboardRangeBarChart(
-                    lows = points.map { it.low },
-                    highs = values,
-                    height = SaltboardSizes.chartOnDetail,
-                    color = seriesColor(metric),
-                    labels = labels,
-                    highlightIndex = highlight,
-                    yRange = 0.0..100.0,
-                    tooltip = { i ->
-                        "${pointTitle(
-                            points[i],
-                        )} · ${valueText(points[i].low)}–${valueText(points[i].value)}"
-                    },
-                    contentDescription = description,
-                    onSelect = { selected = it },
-                )
-
-                HistoryChart.Line, HistoryChart.Points, HistoryChart.StepLine -> {
-                    val idx = values.indices.filter { values[it] != null }
-                    val secondaryIdx = if (metric == DetailMetric.Hrv ||
-                        metric == DetailMetric.Spo2
-                    ) {
-                        points.indices.filter { points[it].secondary != null }
-                    } else {
-                        emptyList()
-                    }
-                    SaltboardLineChart(
-                        x = idx.map { it.toDouble() },
-                        y = idx.map { values[it]!! },
-                        height = SaltboardSizes.chartOnDetail,
-                        color = seriesColor(metric),
-                        xRange = 0.0..(points.size - 1).coerceAtLeast(1).toDouble(),
-                        xLabels = labels.mapIndexedNotNull { i, t ->
-                            if (t.isEmpty()) null else ChartLabel(i.toDouble(), t)
-                        },
-                        unit = unit,
-                        gapThreshold = if (metric.chart == HistoryChart.Points) null else 1.5,
-                        band = band,
-                        showPoints = metric.chart == HistoryChart.Points || idx.size <= 31,
-                        secondaryX = secondaryIdx.map { it.toDouble() },
-                        secondaryY = secondaryIdx.map { points[it].secondary!! },
-                        tooltip = { i -> tooltip(idx[i]) },
-                        contentDescription = description,
-                        onSelect = { i -> selected = idx.getOrNull(i) },
-                    )
-                }
-            }
+            HistoryChartOf(
+                state = state,
+                chart = chart,
+                points = points,
+                labels = labels,
+                highlight = highlight,
+                band = band,
+                tooltip = tooltip,
+                description = description,
+                onSelect = { selected = it },
+            )
             historyLegend(metric, band)?.let {
                 Text(
                     it,
@@ -1366,21 +1376,14 @@ private fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
 }
 
 /**
- * The History chart's legend under it: what the shaded usual [band] is (resting HR, sleep), or
- * what HRV's and SpO2's lines are; null when there is nothing to explain.
+ * The History chart's legend under it: what the shaded usual [band] is (resting HR), or what
+ * HRV's and SpO2's lines are; null when there is nothing to explain. Sleep draws its own
+ * [ChartLegend] ([SleepHistoryChart]).
  */
 @Composable
 private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? =
     when (metric) {
         DetailMetric.HeartRate -> band?.let { stringResource(R.string.metric_legend_usual_band) }
-
-        DetailMetric.Sleep -> band?.let {
-            stringResource(
-                R.string.metric_legend_sleep_band,
-                Format.integer(MetricDetailMath.BASELINE_DAYS),
-                Format.integer(UsualBand.SLEEP_HOURS * 60),
-            )
-        }
 
         DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv)
 
@@ -1389,16 +1392,20 @@ private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<D
         else -> null
     }
 
-/** TalkBack summary of the History chart, with the usual [band] when one is drawn. */
+/**
+ * TalkBack summary of the History chart, with the usual [band] when one is drawn; [seriesName]
+ * names the shown series when it is not the metric itself (Body Battery's overnight charge).
+ */
 @Composable
 private fun historyDescription(
     metric: DetailMetric,
     points: List<HistoryPoint>,
     unit: String,
     band: ClosedFloatingPointRange<Double>?,
+    seriesName: String? = null,
 ): String {
     val stats = MetricDetailMath.stats(points.map { it.value })
-    val name = stringResource(metric.titleRes())
+    val name = seriesName ?: stringResource(metric.titleRes())
     if (stats == null) return stringResource(R.string.trends_chart_desc_empty, name)
     val spokenUnit = unitSpoken(metric) ?: unit
     fun v(x: Double) = "${formatValue(metric, x)} $spokenUnit".trim()

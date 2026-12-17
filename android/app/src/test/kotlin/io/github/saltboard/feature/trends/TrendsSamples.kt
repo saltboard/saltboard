@@ -6,6 +6,7 @@ package io.github.saltboard.feature.trends
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.BodyBatteryEventV2
 import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.CaloriesV2
 import io.github.saltboard.data.model.DailySleep
@@ -158,7 +159,11 @@ object TrendsSamples {
         heartRate = HeartRateV2(restingValue = 52 + shift),
         intensityMinutes = IntensityMinutesV2(goal = 150, moderate = 20, vigorous = 10 + shift),
         stress = StressV2(avgLevel = 30 + shift),
-        bodyBattery = BodyBatteryV2(maxValue = 80 - shift, minValue = 20 + shift),
+        bodyBattery = BodyBatteryV2(
+            maxValue = 80 - shift,
+            minValue = 20 + shift,
+            activityEvents = listOf(BodyBatteryEventV2("SLEEP", 50 - shift * 12)),
+        ),
         includesWellnessData = true,
     )
 

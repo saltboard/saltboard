@@ -72,7 +72,6 @@
     <string name="metric_150_week">%1$s / minggu</string>
     <string name="metric_sleep_need">Kebutuhan tidur Garmin</string>
     <string name="metric_legend_usual_band">Pita berarsir adalah denyut jantung istirahat Anda yang biasa (rata-rata 28 hari ± 3 bpm).</string>
-    <string name="metric_legend_sleep_band">Pita berarsir adalah tidur Anda yang biasa (rata-rata %1$s hari ± %2$s menit).</string>
     <string name="metric_legend_hrv">Pita berarsir adalah rentang seimbang Anda dari Garmin. Garis putus-putus adalah rata-rata 7 hari.</string>
     <string name="metric_legend_spo2">Garis utuh adalah rata-rata harian, garis putus-putus adalah pembacaan terendah.</string>
     <string name="metric_partial">Beberapa hari tidak dapat dimuat</string>
@@ -91,7 +90,7 @@
     <string name="metric_about_title">Tentang metrik ini</string>
     <string name="metric_about_heart_rate">Denyut jantung istirahat adalah denyut jantung terendah Anda yang umum saat beristirahat, diukur sepanjang hari. Grafik Hari menampilkan denyut jantung Anda sepanjang hari.</string>
     <string name="metric_about_hrv">Variasi jeda antardenyut jantung saat Anda tidur. Nilai yang lebih tinggi dari biasanya umumnya berarti Anda sudah pulih dengan baik.</string>
-    <string name="metric_about_body_battery">Perkiraan Garmin dalam skala 0–100 tentang cadangan energi Anda.</string>
+    <string name="metric_about_body_battery">Perkiraan Garmin dalam skala 0–100 tentang cadangan energi Anda, bukan pengukuran medis. Waktu tidur, alkohol, sakit, panas, dan perjalanan dapat mengubahnya. Jam tangan baru atau pembaruan firmware dapat menggeser nilainya.</string>
     <string name="metric_about_stress">Perkiraan Garmin dalam skala 0–100 tentang seberapa keras tubuh Anda bekerja, berdasarkan variabilitas denyut jantung. 0–25 istirahat, 26–50 rendah, 51–75 sedang, 76–100 tinggi.</string>
     <string name="metric_about_spo2">Perkiraan rata-rata oksigen darah dari sensor pergelangan tangan. Pembacaan di pergelangan bervariasi, jadi perhatikan trennya, bukan nilai tunggal.</string>
     <string name="metric_about_sleep">Total waktu tidur setiap malam, tidak termasuk waktu terjaga. Sebagian besar orang dewasa paling bugar dengan tidur 7 jam atau lebih.</string>
@@ -124,4 +123,10 @@
     <string name="sleep_coach_info_window">Jendela tidur optimal Garmin: %1$s</string>
     <string name="sleep_coach_info_midpoints">Pertengahan tidur terakhir Anda: %1$s. Pertengahan jendela Garmin: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin membandingkan waktu tidur terakhir Anda dengan jendela ini, yang didasarkan pada pola tidur Anda yang biasa.</string>
+    <string name="metric_sleep_lines_desc">%1$s Garis putus-putus di %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Garis putus-putus di %2$s. Garis titik-titik: kebutuhan tidur Garmin, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Tidur biasa (rata-rata %1$s hari ± %2$s menit)</string>
+    <string name="metric_bb_view_range">Rentang harian</string>
+    <string name="metric_bb_view_charge">Isi ulang malam</string>
+    <string name="metric_bb_charge_series">Isi ulang malam Body Battery</string>
 </resources>

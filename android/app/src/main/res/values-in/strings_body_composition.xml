@@ -10,9 +10,8 @@
     <string name="composition_muscle_value">Otot %1$s</string>
     <string name="composition_last_weigh_in">Penimbangan terakhir %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_trend">Titik adalah penimbangan. Garis putus-putus adalah rata-rata 14 hari (3 penimbangan atau lebih).</string>
-    <string name="composition_legend_no_trend">Titik adalah penimbangan. Garis rata-rata 14 hari memerlukan 3 penimbangan dalam 14 hari.</string>
-    <string name="composition_empty_hint">Lemak tubuh dan otot berasal dari timbangan Garmin Index. Entri manual hanya berisi berat badan.</string>
+    <string name="composition_legend_no_trend">Garis rata-rata 14 hari memerlukan 3 penimbangan dalam 14 hari.</string>
+    <string name="composition_empty_hint">Lemak tubuh, otot, dan air tubuh berasal dari timbangan Garmin Index. Entri manual hanya berisi berat badan.</string>
     <string name="composition_change_title">Perubahan komposisi tubuh</string>
     <string name="composition_fat_mass">Massa lemak</string>
     <string name="composition_change_lower">%1$s lebih rendah</string>
@@ -21,11 +20,15 @@
     <string name="composition_change_needs">Memerlukan %1$s penimbangan dengan lemak tubuh, berjarak setidaknya %2$s minggu.</string>
     <string name="composition_change_caption">%1$s · rata-rata dari %2$s penimbangan pertama dan terakhir dengan lemak tubuh</string>
     <string name="composition_recomposition">Berat badan hampir sama, dengan massa lemak lebih sedikit dan otot lebih banyak.</string>
-    <string name="composition_about">Lemak tubuh dan otot adalah perkiraan dari bioimpedansi timbangan Anda. Satu pembacaan bisa meleset beberapa persen dan berubah mengikuti hidrasi, makanan, dan olahraga. Tren selama beberapa minggu, dengan penimbangan dalam kondisi yang sama (misalnya pagi hari sebelum makan), lebih dapat diandalkan.</string>
+    <string name="composition_about">Lemak tubuh, otot, dan air tubuh adalah perkiraan dari bioimpedansi timbangan Anda. Satu pembacaan bisa meleset beberapa persen dan berubah mengikuti hidrasi, makanan, dan olahraga. Tren selama beberapa minggu, dengan penimbangan dalam kondisi yang sama (misalnya pagi hari sebelum makan), lebih dapat diandalkan.</string>
     <plurals name="weight_none_years">
         <item quantity="other">Tidak ada penimbangan dalam %1$d tahun terakhir</item>
     </plurals>
     <string name="weight_load_failed">Tidak dapat memuat penimbangan</string>
     <string name="weight_add_hint_button">Tambahkan penimbangan di Garmin Connect</string>
     <string name="weight_add_hint_text">Di Garmin Connect: Statistik kesehatan › Berat badan.</string>
+    <string name="composition_body_water">Air tubuh</string>
+    <string name="composition_body_water_value">Air tubuh %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Penimbangan</string>
+    <string name="composition_legend_average">Rata-rata 14 hari</string>
 </resources>

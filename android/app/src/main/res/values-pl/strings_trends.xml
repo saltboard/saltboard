@@ -199,4 +199,5 @@
     <string name="trends_loading_hrv">Wczytywanie HRV</string>
     <string name="trends_loading_body_battery">Wczytywanie Body Battery</string>
     <string name="trends_loading_stress">Wczytywanie stresu</string>
+    <string name="trends_bb_avg_charge">Średnie ładowanie nocą</string>
 </resources>

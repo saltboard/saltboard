@@ -10,6 +10,8 @@ import io.github.saltboard.core.metric.MassDirection
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.BodyBatteryEventV2
+import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
@@ -390,12 +392,98 @@ class MetricDetailModelTest {
             listOf(CompositionMetric.Weight, CompositionMetric.BodyFat),
             MetricDetailMath.compositionMetrics(withFat),
         )
-        val full = withFat.copy(muscle = mapOf(day to 35.0))
+        val full = withFat.copy(muscle = mapOf(day to 35.0), bodyWater = mapOf(day to 55.0))
         assertEquals(CompositionMetric.entries.toList(), MetricDetailMath.compositionMetrics(full))
         assertEquals(
             mapOf(day to 35.0),
             MetricDetailMath.compositionValues(full, CompositionMetric.Muscle),
         )
+        assertEquals(
+            mapOf(day to 55.0),
+            MetricDetailMath.compositionValues(full, CompositionMetric.BodyWater),
+        )
+        // Body water alone is a choice too; without it the switch has no Body water button.
+        assertEquals(
+            listOf(CompositionMetric.Weight, CompositionMetric.BodyWater),
+            MetricDetailMath.compositionMetrics(weightOnly.copy(bodyWater = mapOf(day to 55.0))),
+        )
+        assertFalse(CompositionMetric.BodyWater in MetricDetailMath.compositionMetrics(withFat))
+    }
+
+    /** Body water (#136): mapped from the weigh-ins, in the hero, never unit-converted. */
+    @Test
+    fun bodyWaterIsMappedShownInTheHeroAndStaysAPercentage() {
+        val entries = listOf(
+            weighIn("2026-12-01", 80.0, fat = 20.0).copy(bodyWater = 56.2),
+            weighIn("2026-12-02", 80.2).copy(bodyWater = 0.0),
+        )
+        val history = HistoryMappers.fromWeighIns(entries)
+        assertEquals(mapOf(LocalDate.parse("2026-12-01") to 56.2), history.bodyWater)
+        val hero = MetricDetailMath.heroWeighIn(entries, LocalDate.parse("2026-12-01"))!!
+        assertEquals(56.2, hero.bodyWaterPercent!!, eps)
+        assertNull(MetricDetailMath.heroWeighIn(entries, today)!!.bodyWaterPercent)
+        val pounds = history.scaled(DetailMetric.Weight.displayFactor(UnitSystem.Imperial))
+        assertEquals(history.bodyWater, pounds.bodyWater)
+        assertEquals(history.bodyWater + history.bodyWater, (history + history).bodyWater)
+    }
+
+    /** #135: 7D/30D bars with the sleep need line; 90D/1Y a line over the band, no need line. */
+    @Test
+    fun sleepChartIsBarsWithTheNeedLineOnShortRangesAndALineOnTrendRanges() {
+        val history = HistoryData(primary = usual(7.0), goal = mapOf(today to 7.5))
+        assertFalse(MetricDetailMath.sleepAsLine(DetailRange.D7))
+        assertFalse(MetricDetailMath.sleepAsLine(DetailRange.D30))
+        assertTrue(MetricDetailMath.sleepAsLine(DetailRange.D90))
+        assertTrue(MetricDetailMath.sleepAsLine(DetailRange.Y1))
+        assertEquals(7.5, MetricDetailMath.sleepNeedLine(history, today, DetailRange.D30)!!, eps)
+        assertNull(MetricDetailMath.sleepNeedLine(history, today, DetailRange.D90))
+        assertNull(MetricDetailMath.sleepNeedLine(history, today.minusDays(1), DetailRange.D7))
+        // The line ranges are the ranges with the usual band.
+        DetailRange.entries.filter { MetricDetailMath.sleepAsLine(it) }.forEach { range ->
+            val band = MetricDetailMath.usualBand(DetailMetric.Sleep, history, today, range)
+            assertTrue(band != null)
+        }
+    }
+
+    @Test
+    fun sleepLineTicksAreThreeWholeHoursCoveringEveryMark() {
+        assertEquals(listOf(6.0, 7.0, 8.0), MetricDetailMath.sleepHourTicks(listOf(6.4, 7.0, 7.6)))
+        assertEquals(listOf(5.0, 7.0, 9.0), MetricDetailMath.sleepHourTicks(listOf(5.2, 8.7)))
+        assertEquals(listOf(7.0, 8.0, 9.0), MetricDetailMath.sleepHourTicks(listOf(7.0)))
+        val ticks = MetricDetailMath.sleepHourTicks(listOf(3.5, 11.2, 7.0))
+        assertTrue(ticks.first() <= 3.5 && ticks.last() >= 11.2)
+        assertEquals(ticks.map { it.toInt().toDouble() }, ticks)
+    }
+
+    /** #48: the overnight charge is mapped per wake-up day; the switch only when one exists. */
+    @Test
+    fun bodyBatteryChargeIsMappedAndOffersTheSwitch() {
+        fun sleep(charge: Int) = BodyBatteryEventV2("SLEEP", charge)
+        fun day(date: String, events: List<BodyBatteryEventV2>?) = DailySummaryV2(
+            calendarDate = date,
+            bodyBattery = BodyBatteryV2(maxValue = 80, minValue = 20, activityEvents = events),
+        )
+        val history = HistoryMappers.fromDailySummaries(
+            DetailMetric.BodyBattery,
+            listOf(
+                day("2026-12-01", listOf(sleep(45), BodyBatteryEventV2("NAP", 8))),
+                // A sleep split in two counts whole.
+                day("2026-12-02", listOf(sleep(20), sleep(15))),
+                day("2026-12-03", null),
+            ),
+        )
+        assertEquals(
+            mapOf(LocalDate.parse("2026-12-01") to 45.0, LocalDate.parse("2026-12-02") to 35.0),
+            history.charge,
+        )
+        assertEquals(BodyBatteryView.entries.toList(), MetricDetailMath.bodyBatteryViews(history))
+        assertTrue(MetricDetailMath.bodyBatteryViews(history.copy(charge = emptyMap())).isEmpty())
+        // Only Body Battery reads the charge.
+        val steps = HistoryMappers.fromDailySummaries(
+            DetailMetric.Steps,
+            listOf(day("2026-12-01", listOf(sleep(45)))),
+        )
+        assertTrue(steps.charge.isEmpty())
     }
 
     @Test

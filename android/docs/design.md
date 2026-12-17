@@ -208,16 +208,16 @@ never for body text.
   page width and at most 12 dp (one clear bounce, close to the limit on a swipe; the swing back is under 1 % of the
   page). Every settle ends exactly on the page, also at the first and last page, where the overshoot runs into the
   end (#147). Arrows, pickers and `⟲` use the same spring (`springToPage`; more than 3 pages away it jumps).
-- **Edge spring** (`EdgeSpring`, `core/ui/motion/EdgeSpring.kt`; the pager and the scrolling chip rows of
-  Activity detail and the Activities filters): a user drag past either end stretches the surface from the end the
-  content ran out at, about 20 % of the pull at first and at most 6 % of its width (`tanh` soft limit, close to
-  the platform's stretch). On release it springs back at once on `fastSpatialSpec`, without waiting for the pager's
-  settle, and stops at rest (never shrinks). Dragging back takes the stretch back first; a fling back only relaxes
-  it. It is drawn only (`graphicsLayer`, no layout change), mirrors correctly in RTL and also works on a row whose
-  chips fit. It is a nested scroll connection, not a foundation overscroll effect: an overscroll effect in progress
-  makes foundation take a touch before the touch slop, which stopped the pages' lists from scrolling up and down
-  (#147), so the pager and the rows take none (`overscrollEffect = null`). "Remove animations": no overshoot and no
-  stretch. Haptics: §8.
+- **Edge spring** (`EdgeSpring`, `core/ui/motion/EdgeSpring.kt`; the pager, the scrolling chip rows of Activity
+  detail and the Activities filters, and connected button groups that scroll, §4.1): a user drag past either end
+  stretches the surface from the end the content ran out at, about 20 % of the pull at first and at most 6 % of its
+  width (`tanh` soft limit, close to the platform's stretch). On release it springs back at once on
+  `fastSpatialSpec`, without waiting for the pager's settle, and stops at rest (never shrinks). Dragging back takes
+  the stretch back first; a fling back only relaxes it. It is drawn only (`graphicsLayer`, no layout change),
+  mirrors correctly in RTL and also works on a row whose chips fit. It is a nested scroll connection, not a
+  foundation overscroll effect: an overscroll effect in progress makes foundation take a touch before the touch
+  slop, which stopped the pages' lists from scrolling up and down (#147), so the pager and the rows take none
+  (`overscrollEffect = null`). "Remove animations": no overshoot and no stretch. Haptics: §8.
 
 ## 3. Component inventory
 
@@ -371,6 +371,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Floating bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
+| Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
 | Top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
 
 `CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font,
@@ -472,9 +473,10 @@ Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `VirtualKey` (a f
 when the position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within
 60 ms; one `Reject` (a double click, a different pattern, so the end never reads as another page) per gesture when a
 drag pulls past the first or last page (today / the oldest day) or the end of a scrolling chip row (activity detail,
-Activities filters). Only drags play them. A TalkBack two-finger swipe reaches the app as a drag, so it gives the same
-one click per page change as a one-finger swipe: the same feedback with and without TalkBack, one tick per page (not
-per scroll step), on the vibration channel next to TalkBack's spoken announcement of the new period (#160).
+Activities filters) or of a connected button group that scrolls (§4.1). Only drags play them. A TalkBack
+two-finger swipe reaches the app as a drag, so it gives the same one click per page change as a one-finger swipe:
+the same feedback with and without TalkBack, one tick per page (not per scroll step), on the
+vibration channel next to TalkBack's spoken announcement of the new period (#160).
 Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) and arrows, pickers and "Today"
 jumps are silent: nothing is under a finger, and TalkBack or the button gives its own feedback. "Remove animations"
 keeps both. `LongPress` is not used: a heavy click is too much for fast swiping. No other haptics on scrolling.

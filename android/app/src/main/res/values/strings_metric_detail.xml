@@ -78,7 +78,6 @@
     <string name="metric_150_week">%1$s / week</string>
     <string name="metric_sleep_need">Garmin sleep need</string>
     <string name="metric_legend_usual_band">The shaded band is your usual resting heart rate (28-day average ± 3 bpm).</string>
-    <string name="metric_legend_sleep_band">The shaded band is your usual sleep (%1$s-day average ± %2$s min).</string>
     <string name="metric_legend_hrv">The shaded band is your balanced range from Garmin. The dashed line is the 7-day average.</string>
     <string name="metric_legend_spo2">The solid line is the daily average, the dashed line the lowest reading.</string>
     <string name="metric_partial">Some days couldn\'t load</string>
@@ -99,7 +98,7 @@
     <string name="metric_about_title">About this metric</string>
     <string name="metric_about_heart_rate">Resting heart rate is your lowest typical heart rate at rest, measured over the day. The Day chart shows your all-day heart rate.</string>
     <string name="metric_about_hrv">Variation between heartbeats while you sleep. Higher than your usual generally means you are well recovered.</string>
-    <string name="metric_about_body_battery">Garmin\'s 0–100 estimate of your energy reserves.</string>
+    <string name="metric_about_body_battery">Garmin\'s 0–100 estimate of your energy reserves, not a medical measurement. Sleep timing, alcohol, illness, heat and travel can move it. A new watch or a firmware update can shift the values.</string>
     <string name="metric_about_stress">Garmin\'s 0–100 estimate of how hard your body is working, based on heart-rate variability. 0–25 rest, 26–50 low, 51–75 medium, 76–100 high.</string>
     <string name="metric_about_spo2">Average blood-oxygen estimate from the wrist sensor. Wrist readings vary, so look at the trend rather than single values.</string>
     <string name="metric_about_sleep">Total time asleep each night, excluding awake time. Most adults do best with 7 or more hours.</string>
@@ -133,4 +132,10 @@
     <string name="sleep_coach_info_window">Garmin\'s optimal sleep window: %1$s</string>
     <string name="sleep_coach_info_midpoints">Middle of your last sleep: %1$s. Middle of Garmin\'s window: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin compares the timing of your last sleep with this window, which it bases on your usual sleep.</string>
+    <string name="metric_sleep_lines_desc">%1$s Dashed line at %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Dashed line at %2$s. Dotted line: Garmin sleep need, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Usual sleep (%1$s-day average ± %2$s min)</string>
+    <string name="metric_bb_view_range">Daily range</string>
+    <string name="metric_bb_view_charge">Overnight charge</string>
+    <string name="metric_bb_charge_series">Body Battery overnight charge</string>
 </resources>

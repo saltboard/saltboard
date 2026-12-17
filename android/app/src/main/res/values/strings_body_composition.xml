@@ -8,9 +8,8 @@
     <string name="composition_muscle_value">Muscle %1$s</string>
     <string name="composition_last_weigh_in">Last weigh-in %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_trend">Dots are weigh-ins. The dashed line is the 14-day average (3 or more weigh-ins).</string>
-    <string name="composition_legend_no_trend">Dots are weigh-ins. The 14-day average line needs 3 weigh-ins within 14 days.</string>
-    <string name="composition_empty_hint">Body fat and muscle come from a Garmin Index scale. Manual entries have weight only.</string>
+    <string name="composition_legend_no_trend">The 14-day average line needs 3 weigh-ins within 14 days.</string>
+    <string name="composition_empty_hint">Body fat, muscle and body water come from a Garmin Index scale. Manual entries have weight only.</string>
     <string name="composition_change_title">Body composition change</string>
     <string name="composition_fat_mass">Fat mass</string>
     <string name="composition_change_lower">%1$s lower</string>
@@ -19,7 +18,7 @@
     <string name="composition_change_needs">Needs %1$s weigh-ins with body fat, at least %2$s weeks apart.</string>
     <string name="composition_change_caption">%1$s · averages of the first and last %2$s weigh-ins with body fat</string>
     <string name="composition_recomposition">Weight about the same, with less fat mass and more muscle.</string>
-    <string name="composition_about">Body fat and muscle are estimates from your scale’s bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable.</string>
+    <string name="composition_about">Body fat, muscle and body water are estimates from your scale’s bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable.</string>
     <plurals name="weight_none_years">
         <item quantity="one">No weigh-ins in the last year</item>
         <item quantity="other">No weigh-ins in the last %1$d years</item>
@@ -27,4 +26,8 @@
     <string name="weight_load_failed">Couldn\'t load weigh-ins</string>
     <string name="weight_add_hint_button">Add a weigh-in in Garmin Connect</string>
     <string name="weight_add_hint_text">In Garmin Connect: Health stats › Weight.</string>
+    <string name="composition_body_water">Body water</string>
+    <string name="composition_body_water_value">Body water %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Weigh-ins</string>
+    <string name="composition_legend_average">14-day average</string>
 </resources>

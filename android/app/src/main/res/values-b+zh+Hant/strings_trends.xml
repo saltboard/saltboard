@@ -151,4 +151,5 @@
     <string name="trends_loading_hrv">正在載入 HRV</string>
     <string name="trends_loading_body_battery">正在載入身體能量指數</string>
     <string name="trends_loading_stress">正在載入壓力</string>
+    <string name="trends_bb_avg_charge">平均夜間充電</string>
 </resources>

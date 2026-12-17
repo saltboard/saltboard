@@ -29,6 +29,7 @@ object HistoryMappers {
         val primary = mutableMapOf<LocalDate, Double>()
         val secondary = mutableMapOf<LocalDate, Double>()
         val goal = mutableMapOf<LocalDate, Double>()
+        val charge = mutableMapOf<LocalDate, Double>()
         days.forEach { d ->
             val day = date(d.calendarDate) ?: return@forEach
             val value: Double? = when (metric) {
@@ -61,6 +62,9 @@ object HistoryMappers {
                 else -> null
             }
             if (second != null) secondary[day] = second
+            if (metric == DetailMetric.BodyBattery) {
+                d.bodyBattery?.overnightCharge?.let { charge[day] = it.toDouble() }
+            }
             if (metric ==
                 DetailMetric.Steps
             ) {
@@ -70,7 +74,7 @@ object HistoryMappers {
                 }
             }
         }
-        return HistoryData(primary = primary, secondary = secondary, goal = goal)
+        return HistoryData(primary = primary, secondary = secondary, goal = goal, charge = charge)
     }
 
     fun fromHrv(summaries: List<HrvSummary>): HistoryData {
@@ -140,8 +144,8 @@ object HistoryMappers {
     }
 
     /**
-     * Weight in kg, the last weigh-in of each day, with that weigh-in's body fat (%) and
-     * muscle mass (kg) when the scale measured them (ux-metric-detail.md "Weight").
+     * Weight in kg, the last weigh-in of each day, with that weigh-in's body fat (%), muscle mass
+     * (kg) and body water (%) when the scale measured them (ux-metric-detail.md "Weight").
      */
     fun fromWeighIns(entries: List<WeightEntry>): HistoryData {
         val primary = mutableMapOf<LocalDate, Double>()
@@ -159,6 +163,7 @@ object HistoryMappers {
             primary = primary,
             bodyFat = readings.mapNotNull { r -> r.fatPercent?.let { r.date to it } }.toMap(),
             muscle = readings.mapNotNull { r -> r.muscleKg?.let { r.date to it } }.toMap(),
+            bodyWater = readings.mapNotNull { r -> r.waterPercent?.let { r.date to it } }.toMap(),
         )
     }
 }

@@ -71,7 +71,6 @@
     <string name="metric_150_week">%1$s / semaine</string>
     <string name="metric_sleep_need">Besoin de sommeil Garmin</string>
     <string name="metric_legend_usual_band">La bande ombrée est votre FC au repos habituelle (moyenne sur 28 jours ± 3 bpm).</string>
-    <string name="metric_legend_sleep_band">La bande ombrée est votre sommeil habituel (moyenne sur %1$s jours ± %2$s min).</string>
     <string name="metric_legend_hrv">La bande ombrée est votre plage équilibrée selon Garmin. La ligne pointillée est la moyenne sur 7 jours.</string>
     <string name="metric_legend_spo2">La ligne pleine est la moyenne du jour, la ligne pointillée la mesure la plus basse.</string>
     <string name="metric_partial">Certains jours n’ont pas pu être chargés</string>
@@ -90,7 +89,7 @@
     <string name="metric_about_title">À propos de cette mesure</string>
     <string name="metric_about_heart_rate">La FC au repos est votre fréquence cardiaque typique la plus basse au repos, mesurée sur la journée. Le graphique Jour montre votre fréquence cardiaque sur toute la journée.</string>
     <string name="metric_about_hrv">Variation entre les battements du cœur pendant le sommeil. Plus élevée que d’habitude, elle indique généralement une bonne récupération.</string>
-    <string name="metric_about_body_battery">Estimation par Garmin de vos réserves d’énergie, de 0 à 100.</string>
+    <string name="metric_about_body_battery">Estimation par Garmin de vos réserves d’énergie, de 0 à 100, et non une mesure médicale. Les horaires de sommeil, l’alcool, une maladie, la chaleur et les voyages peuvent la faire varier. Une nouvelle montre ou une mise à jour du firmware peut décaler les valeurs.</string>
     <string name="metric_about_stress">Estimation par Garmin, de 0 à 100, de l’effort fourni par votre corps, d’après la variabilité de la fréquence cardiaque. 0–25 repos, 26–50 faible, 51–75 moyen, 76–100 élevé.</string>
     <string name="metric_about_spo2">Estimation moyenne de l’oxygène sanguin par le capteur au poignet. Les mesures au poignet varient : regardez la tendance plutôt que des valeurs isolées.</string>
     <string name="metric_about_sleep">Temps de sommeil total par nuit, hors temps d’éveil. La plupart des adultes se portent mieux avec 7 heures ou plus.</string>
@@ -123,4 +122,10 @@
     <string name="sleep_coach_info_window">Fenêtre de sommeil optimale de Garmin : %1$s</string>
     <string name="sleep_coach_info_midpoints">Milieu de votre dernier sommeil : %1$s. Milieu de la fenêtre de Garmin : %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin compare l’horaire de votre dernier sommeil à cette fenêtre, qu’il établit d’après votre sommeil habituel.</string>
+    <string name="metric_sleep_lines_desc">%1$s Ligne en tirets à %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Ligne en tirets à %2$s. Ligne pointillée : besoin de sommeil Garmin, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Sommeil habituel (moyenne sur %1$s jours ± %2$s min)</string>
+    <string name="metric_bb_view_range">Plage du jour</string>
+    <string name="metric_bb_view_charge">Recharge nocturne</string>
+    <string name="metric_bb_charge_series">Recharge nocturne de Body Battery</string>
 </resources>

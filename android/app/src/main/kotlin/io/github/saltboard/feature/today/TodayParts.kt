@@ -16,6 +16,7 @@ import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
@@ -72,6 +73,20 @@ data class TodayParts(
 
     /** True once every part in [keys] has loaded or failed. */
     fun settled(vararg keys: DayPart): Boolean = keys.all { part(it) != null }
+
+    /**
+     * True when the Weight card needs the backwards search
+     * ([io.github.saltboard.data.repository.QuietWeighInSearch]): the day's
+     * weight part loaded without a weigh-in on or before the day (its own or Garmin's
+     * `previousDateWeight`, which reach back to
+     * [io.github.saltboard.data.repository.WeighInSearch.endBefore] of the day), and the search
+     * has not answered.
+     */
+    val needsWeighInSearch: Boolean
+        get() {
+            val history = weighIns?.valueOrNull ?: return false
+            return weighInSearch !is Part.Loaded && LatestWeighIn.of(history, date) == null
+        }
 
     /** Every part has loaded or failed. */
     val allSettled: Boolean get() = DayPart.entries.all { part(it) != null }

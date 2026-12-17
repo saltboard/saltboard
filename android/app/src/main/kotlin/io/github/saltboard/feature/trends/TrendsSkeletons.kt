@@ -64,6 +64,8 @@ internal data class CardShape(
     @StringRes val legend: Int? = null,
     /** The usual band's legend under the "usual" lines (resting HR), when the band can show. */
     @StringRes val bandLegend: Int? = null,
+    /** The overnight charge's "label  value" and change lines under the chart (Body Battery). */
+    val chargeLines: Boolean = false,
 ) {
     /**
      * This shape without the summary lines [summary]'s period cannot show yet (too few days so
@@ -96,7 +98,7 @@ internal data class CardShape(
             statLine = true,
             legend = R.string.trends_hrv_band_legend,
         )
-        val BodyBattery = CardShape()
+        val BodyBattery = CardShape(chargeLines = true)
         val Stress = CardShape(usual = true)
     }
 }
@@ -124,6 +126,10 @@ internal fun TrendCardSkeleton(
         shape.hotSeasonNote?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
+        if (shape.chargeLines) {
+            SkeletonLine(block, typography.bodyMedium, 200.dp)
+            ChangeLinePlaceholder(reference)
+        }
         if (shape.usual) UsualLinePlaceholder()
         shape.bandLegend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         shape.legend?.let { SkeletonText(stringResource(it), typography.labelSmall) }

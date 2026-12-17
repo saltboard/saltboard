@@ -9,9 +9,8 @@
     <string name="composition_muscle_value">Muscle %1$s</string>
     <string name="composition_last_weigh_in">Dernière pesée %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_trend">Les points sont les pesées. La ligne pointillée est la moyenne sur 14 jours (3 pesées ou plus).</string>
-    <string name="composition_legend_no_trend">Les points sont les pesées. La moyenne sur 14 jours demande 3 pesées en 14 jours.</string>
-    <string name="composition_empty_hint">La masse grasse et le muscle viennent d’une balance Garmin Index. Les saisies manuelles n’ont que le poids.</string>
+    <string name="composition_legend_no_trend">La moyenne sur 14 jours demande 3 pesées en 14 jours.</string>
+    <string name="composition_empty_hint">La masse grasse, le muscle et l’eau corporelle viennent d’une balance Garmin Index. Les saisies manuelles n’ont que le poids.</string>
     <string name="composition_change_title">Évolution de la composition corporelle</string>
     <string name="composition_fat_mass">Masse grasse (kg)</string>
     <string name="composition_change_lower">%1$s de moins</string>
@@ -20,7 +19,7 @@
     <string name="composition_change_needs">Il faut %1$s pesées avec masse grasse, à au moins %2$s semaines d’écart.</string>
     <string name="composition_change_caption">%1$s · moyennes des %2$s premières et dernières pesées avec masse grasse</string>
     <string name="composition_recomposition">Poids à peu près pareil, avec moins de masse grasse et plus de muscle.</string>
-    <string name="composition_about">La masse grasse et le muscle sont des estimations par bio-impédance de votre balance. Une mesure isolée peut s’écarter de quelques points et varie avec l’hydratation, les repas et l’effort. La tendance sur plusieurs semaines, mesurée dans les mêmes conditions (par exemple le matin à jeun), est plus fiable.</string>
+    <string name="composition_about">La masse grasse, le muscle et l’eau corporelle sont des estimations par bio-impédance de votre balance. Une mesure isolée peut s’écarter de quelques points et varie avec l’hydratation, les repas et l’effort. La tendance sur plusieurs semaines, mesurée dans les mêmes conditions (par exemple le matin à jeun), est plus fiable.</string>
     <plurals name="weight_none_years">
         <item quantity="one">Aucune pesée depuis %1$d an</item>
         <item quantity="many">Aucune pesée depuis %1$d ans</item>
@@ -29,4 +28,8 @@
     <string name="weight_load_failed">Impossible de charger les pesées</string>
     <string name="weight_add_hint_button">Ajouter une pesée dans Garmin Connect</string>
     <string name="weight_add_hint_text">Dans Garmin Connect : Statistiques de santé › Poids.</string>
+    <string name="composition_body_water">Eau corporelle</string>
+    <string name="composition_body_water_value">Eau corporelle %1$s %%</string>
+    <string name="composition_legend_weigh_ins">Pesées</string>
+    <string name="composition_legend_average">Moyenne sur 14 jours</string>
 </resources>

@@ -125,8 +125,11 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  * @param xBandColor color of [xBands]; defaults to `secondaryContainer` at 60%.
  * @param stepped draw the line as steps (hold each value until the next point), e.g. Body Battery.
  * @param showPoints draw a 4 dp dot on every point (sparse series).
- * @param secondaryX / [secondaryY] a second, dashed series on the same scale (e.g. HRV 7-day
- *   average, lowest SpO2).
+ * @param secondaryX / [secondaryY] a second series on the same scale (e.g. HRV 7-day average,
+ *   lowest SpO2), dashed in the line's colour at 70 %.
+ * @param secondarySolid draw the second series as a solid 2 dp line in `onSurfaceVariant`
+ *   instead: a moving average through dense points (weigh-ins), where short dashes would break
+ *   into scattered strokes (#136).
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
@@ -162,6 +165,7 @@ fun SaltboardLineChart(
     yTicks: List<Double>? = null,
     invertY: Boolean = false,
     secondaryGapThreshold: Double? = gapThreshold,
+    secondarySolid: Boolean = false,
 ) {
     val count = minOf(x.size, y.size)
     val secondaryCount = minOf(secondaryX.size, secondaryY.size)
@@ -179,6 +183,11 @@ fun SaltboardLineChart(
         else -> color
     }
     val surface = MaterialTheme.colorScheme.surface
+    val secondaryColor = if (secondarySolid) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        lineColor.copy(alpha = 0.7f)
+    }
     val refStyle = rememberRefLineStyle()
 
     val xMin = xRange?.start ?: x.take(count).minOrNull() ?: 0.0
@@ -237,11 +246,15 @@ fun SaltboardLineChart(
         drawBaselineBand(bandColors.band, band, plot, yToPx)
         drawReferenceLines(referenceLines, plot, yToPx, refStyle)
         if (secondaryCount >= 2) {
-            val dashed = Stroke(
-                width = 1.5.dp.toPx(),
-                cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-            )
+            val stroke = if (secondarySolid) {
+                Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            } else {
+                Stroke(
+                    width = 1.5.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
+                )
+            }
             val path = Path()
             for (i in 0 until secondaryCount) {
                 val px = span.xAt(fraction(secondaryX[i]))
@@ -250,7 +263,7 @@ fun SaltboardLineChart(
                 val breakHere = i == 0 || (gap != null && secondaryX[i] - secondaryX[i - 1] > gap)
                 if (breakHere) path.moveTo(px, py) else path.lineTo(px, py)
             }
-            drawPath(path, lineColor.copy(alpha = 0.7f), style = dashed)
+            drawPath(path, secondaryColor, style = stroke)
         }
         if (showPoints) {
             for (i in 0 until count) {

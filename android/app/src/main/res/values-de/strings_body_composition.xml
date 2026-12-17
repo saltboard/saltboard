@@ -9,9 +9,8 @@
     <string name="composition_muscle_value">Muskeln %1$s</string>
     <string name="composition_last_weigh_in">Letzte Wägung %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_trend">Punkte sind Wägungen. Die gestrichelte Linie ist der 14-Tage-Durchschnitt (ab 3 Wägungen).</string>
-    <string name="composition_legend_no_trend">Punkte sind Wägungen. Die 14-Tage-Linie braucht 3 Wägungen innerhalb von 14 Tagen.</string>
-    <string name="composition_empty_hint">Körperfett und Muskeln kommen von einer Garmin Index Waage. Manuelle Einträge haben nur das Gewicht.</string>
+    <string name="composition_legend_no_trend">Die 14-Tage-Linie braucht 3 Wägungen innerhalb von 14 Tagen.</string>
+    <string name="composition_empty_hint">Körperfett, Muskeln und Körperwasser kommen von einer Garmin Index Waage. Manuelle Einträge haben nur das Gewicht.</string>
     <string name="composition_change_title">Veränderung der Körperzusammensetzung</string>
     <string name="composition_fat_mass">Fettmasse</string>
     <string name="composition_change_lower">%1$s weniger</string>
@@ -20,7 +19,7 @@
     <string name="composition_change_needs">Braucht %1$s Wägungen mit Körperfett, mindestens %2$s Wochen auseinander.</string>
     <string name="composition_change_caption">%1$s · Durchschnitte der ersten und letzten %2$s Wägungen mit Körperfett</string>
     <string name="composition_recomposition">Gewicht etwa gleich, mit weniger Fettmasse und mehr Muskeln.</string>
-    <string name="composition_about">Körperfett und Muskeln sind Schätzungen aus der Bioimpedanz deiner Waage. Ein einzelner Wert kann um einige Prozent abweichen und schwankt mit Flüssigkeit, Mahlzeiten und Training. Der Trend über Wochen, unter gleichen Bedingungen gemessen (z. B. morgens vor dem Essen), ist verlässlicher.</string>
+    <string name="composition_about">Körperfett, Muskeln und Körperwasser sind Schätzungen aus der Bioimpedanz deiner Waage. Ein einzelner Wert kann um einige Prozent abweichen und schwankt mit Flüssigkeit, Mahlzeiten und Training. Der Trend über Wochen, unter gleichen Bedingungen gemessen (z. B. morgens vor dem Essen), ist verlässlicher.</string>
     <plurals name="weight_none_years">
         <item quantity="one">Keine Wägungen im letzten Jahr</item>
         <item quantity="other">Keine Wägungen in den letzten %1$d Jahren</item>
@@ -28,4 +27,8 @@
     <string name="weight_load_failed">Wägungen konnten nicht geladen werden</string>
     <string name="weight_add_hint_button">Wägung in Garmin Connect hinzufügen</string>
     <string name="weight_add_hint_text">In Garmin Connect: Gesundheitsstatistiken › Gewicht.</string>
+    <string name="composition_body_water">Körperwasser</string>
+    <string name="composition_body_water_value">Körperwasser %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Wägungen</string>
+    <string name="composition_legend_average">14-Tage-Schnitt</string>
 </resources>

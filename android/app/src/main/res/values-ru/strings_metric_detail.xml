@@ -72,7 +72,6 @@
     <string name="metric_150_week">%1$s / нед.</string>
     <string name="metric_sleep_need">Потребность во сне по Garmin</string>
     <string name="metric_legend_usual_band">Затенённая полоса — ваш обычный пульс покоя (среднее за 28 дней ± 3 уд/мин).</string>
-    <string name="metric_legend_sleep_band">Затенённая полоса — ваш обычный сон (среднее за %1$s дн. ± %2$s мин).</string>
     <string name="metric_legend_hrv">Затенённая полоса — ваш сбалансированный диапазон по Garmin. Пунктир — среднее за 7 дней.</string>
     <string name="metric_legend_spo2">Сплошная линия — среднее за день, пунктир — минимальное значение.</string>
     <string name="metric_partial">Некоторые дни не загрузились</string>
@@ -91,7 +90,7 @@
     <string name="metric_about_title">Об этом показателе</string>
     <string name="metric_about_heart_rate">Пульс в покое — ваш самый низкий типичный пульс в состоянии покоя, измеренный за день. График «День» показывает пульс в течение всего дня.</string>
     <string name="metric_about_hrv">Изменчивость интервалов между ударами сердца во время сна. Значение выше обычного, как правило, означает хорошее восстановление.</string>
-    <string name="metric_about_body_battery">Оценка Garmin ваших запасов энергии от 0 до 100.</string>
+    <string name="metric_about_body_battery">Оценка Garmin ваших запасов энергии от 0 до 100, а не медицинское измерение. На неё влияют время сна, алкоголь, болезнь, жара и поездки. Новые часы или обновление прошивки могут сдвинуть значения.</string>
     <string name="metric_about_stress">Оценка Garmin от 0 до 100 того, насколько напряжённо работает организм, на основе вариабельности сердечного ритма. 0–25 отдых, 26–50 низкий, 51–75 средний, 76–100 высокий.</string>
     <string name="metric_about_spo2">Средняя оценка насыщения крови кислородом по датчику на запястье. Показания на запястье колеблются, поэтому смотрите на тренд, а не на отдельные значения.</string>
     <string name="metric_about_sleep">Общее время сна за ночь без периодов бодрствования. Большинству взрослых лучше всего спать 7 часов и больше.</string>
@@ -124,4 +123,10 @@
     <string name="sleep_coach_info_window">Оптимальное окно сна по Garmin: %1$s</string>
     <string name="sleep_coach_info_midpoints">Середина последнего сна: %1$s. Середина окна Garmin: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin сравнивает время вашего последнего сна с этим окном, которое строит на основе вашего обычного сна.</string>
+    <string name="metric_sleep_lines_desc">%1$s Пунктирная линия на уровне %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Пунктирная линия на уровне %2$s. Точечная линия: потребность во сне по Garmin, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Обычный сон (среднее за %1$s дн. ± %2$s мин)</string>
+    <string name="metric_bb_view_range">Диапазон за день</string>
+    <string name="metric_bb_view_charge">Заряд за ночь</string>
+    <string name="metric_bb_charge_series">Заряд Body Battery за ночь</string>
 </resources>

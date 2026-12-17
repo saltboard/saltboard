@@ -9,9 +9,8 @@
     <string name="composition_muscle_value">العضلات %1$s</string>
     <string name="composition_last_weigh_in">آخر وزن %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_trend">النقاط هي القياسات. الخط المتقطع هو متوسط 14 يومًا (3 قياسات أو أكثر).</string>
-    <string name="composition_legend_no_trend">النقاط هي القياسات. خط متوسط 14 يومًا يحتاج إلى 3 قياسات خلال 14 يومًا.</string>
-    <string name="composition_empty_hint">تأتي دهون الجسم والعضلات من ميزان Garmin Index. الإدخالات اليدوية تحتوي على الوزن فقط.</string>
+    <string name="composition_legend_no_trend">خط متوسط 14 يومًا يحتاج إلى 3 قياسات خلال 14 يومًا.</string>
+    <string name="composition_empty_hint">تأتي دهون الجسم والعضلات وماء الجسم من ميزان Garmin Index. الإدخالات اليدوية تحتوي على الوزن فقط.</string>
     <string name="composition_change_title">تغيّر تركيب الجسم</string>
     <string name="composition_fat_mass">كتلة الدهون</string>
     <string name="composition_change_lower">أقل بمقدار %1$s</string>
@@ -20,7 +19,7 @@
     <string name="composition_change_needs">يحتاج إلى %1$s قياسات مع دهون الجسم، بفارق %2$s أسابيع على الأقل.</string>
     <string name="composition_change_caption">&#x200F;%1$s · متوسطات أول وآخر %2$s قياسات مع دهون الجسم</string>
     <string name="composition_recomposition">الوزن تقريبًا كما هو، مع كتلة دهون أقل وعضلات أكثر.</string>
-    <string name="composition_about">دهون الجسم والعضلات تقديرات من المعاوقة الحيوية لميزانك. قد تبتعد القراءة الواحدة ببضع نقاط مئوية وتتغير مع الترطيب والوجبات والتمرين. الاتجاه على مدى أسابيع، بالقياس في الظروف نفسها (مثلًا صباحًا قبل الأكل)، أكثر موثوقية.</string>
+    <string name="composition_about">دهون الجسم والعضلات وماء الجسم تقديرات من المعاوقة الحيوية لميزانك. قد تبتعد القراءة الواحدة ببضع نقاط مئوية وتتغير مع الترطيب والوجبات والتمرين. الاتجاه على مدى أسابيع، بالقياس في الظروف نفسها (مثلًا صباحًا قبل الأكل)، أكثر موثوقية.</string>
     <plurals name="weight_none_years">
         <item quantity="zero">لا توجد أوزان في آخر %1$d سنة</item>
         <item quantity="one">لا توجد أوزان في آخر سنة</item>
@@ -32,4 +31,8 @@
     <string name="weight_load_failed">تعذّر تحميل الأوزان</string>
     <string name="weight_add_hint_button">أضف وزنًا في Garmin Connect</string>
     <string name="weight_add_hint_text">في Garmin Connect: إحصاءات الصحة › الوزن.</string>
+    <string name="composition_body_water">ماء الجسم</string>
+    <string name="composition_body_water_value">ماء الجسم %1$s%%</string>
+    <string name="composition_legend_weigh_ins">القياسات</string>
+    <string name="composition_legend_average">متوسط 14 يومًا</string>
 </resources>

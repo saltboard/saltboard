@@ -11,6 +11,7 @@ import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.SleepRegularity
 import io.github.saltboard.core.metric.UsualSleepTimes
+import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
@@ -25,6 +26,7 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.abs
@@ -140,6 +142,12 @@ data class HrvStats(
     val hasData: Boolean get() = mean != null
 }
 
+/**
+ * Body Battery of a period: the daily high/low range bars with the mean high's change, and the
+ * overnight charge ([io.github.saltboard.data.model.BodyBatteryV2.overnightCharge] per wake-up
+ * day, #48) with its own change against the previous period (± 10, docs/health.md §2). Nights
+ * without a charge are missing, never 0.
+ */
 data class BodyBatteryStats(
     val highPerDay: List<Double?>,
     val lowPerDay: List<Double?>,
@@ -148,6 +156,12 @@ data class BodyBatteryStats(
     val change: Change?,
     /** The comparison period is still loading: the change line keeps its place. */
     val changePending: Boolean = false,
+    val chargePerDay: List<Double?> = emptyList(),
+    /** Mean overnight charge of the nights with one; null when no night has one (line hidden). */
+    val meanCharge: Double? = null,
+    val chargeChange: Change? = null,
+    /** The comparison period is still loading: the charge's change line keeps its place. */
+    val chargeChangePending: Boolean = false,
 ) {
     val hasData: Boolean get() = meanHigh != null || meanLow != null
 }
@@ -188,6 +202,19 @@ data class WeightStats(
     val latestBodyFat: Double?,
     /** Day of the weigh-in [change] compares with ("vs ‹date›"); null without a change. */
     val referenceDate: LocalDate? = null,
+)
+
+/**
+ * The latest weigh-in on or before the end of a period that has none of its own (#143), as Today
+ * shows an earlier one: [kg], body fat in percent (null when the scale sent none) and its own
+ * [date] ("Last weigh-in 3 Mar"). [outOfDate] ([io.github.saltboard.core.metric.WeighInAge]) adds
+ * the history icon. Never compared: comparing it would describe the past as now.
+ */
+data class EarlierWeighIn(
+    val date: LocalDate,
+    val kg: Double,
+    val bodyFat: Double?,
+    val outOfDate: Boolean,
 )
 
 enum class InsightSeverity { Attention, Info, Positive }
@@ -256,6 +283,12 @@ data class TrendsSummary(
     val failed: FailedParts,
     /** The shared Fitness card (VO2max + fitness age at the period's end); null = hidden. */
     val fitness: FitnessCardModel? = null,
+    /**
+     * The Weight card of a period without weigh-ins: the latest one before it, when the period's
+     * weight request or the backwards search ([TrendsParts.weighInSearch]) found one; null
+     * otherwise and whenever [weight] is shown.
+     */
+    val earlierWeighIn: EarlierWeighIn? = null,
     /**
      * Any of the 28 days before the period has watch data ([DailySummaryV2.hasWellnessData]); null
      * when the baseline did not load. False on an empty current period (with no activity ever)
@@ -343,6 +376,7 @@ internal fun DailySummaryV2.stressOrNull(): Double? = stress?.avgLevel?.takeIf {
 }?.toDouble()
 internal fun DailySummaryV2.bbHighOrNull(): Double? = bodyBattery?.maxValue?.toDouble()
 internal fun DailySummaryV2.bbLowOrNull(): Double? = bodyBattery?.minValue?.toDouble()
+internal fun DailySummaryV2.bbChargeOrNull(): Double? = bodyBattery?.overnightCharge?.toDouble()
 
 /** Builds everything the Week/Month screens show. */
 object TrendsAggregator {
@@ -466,6 +500,8 @@ object TrendsAggregator {
         val bbHigh = TrendMath.perDay(days, cur) { it.bbHighOrNull() }
         val bbLow = TrendMath.perDay(days, cur) { it.bbLowOrNull() }
         val bbMeanHigh = TrendMath.mean(bbHigh)
+        val bbCharge = TrendMath.perDay(days, cur) { it.bbChargeOrNull() }
+        val bbMeanCharge = TrendMath.mean(bbCharge)
         val bodyBattery = BodyBatteryStats(
             highPerDay = bbHigh,
             lowPerDay = bbLow,
@@ -479,6 +515,14 @@ object TrendsAggregator {
                     },
                 ),
                 10.0,
+                Polarity.HigherIsBetter,
+            ),
+            chargePerDay = bbCharge,
+            meanCharge = bbMeanCharge,
+            chargeChange = TrendMath.change(
+                bbMeanCharge,
+                TrendMath.mean(prevValues.map { it.bbChargeOrNull() }),
+                BB_CHARGE_THRESHOLD,
                 Polarity.HigherIsBetter,
             ),
         ).pendingOn(previousDaysPending)
@@ -518,6 +562,7 @@ object TrendsAggregator {
         } else {
             null
         }
+        val earlierWeighIn = earlierWeighIn(parts, today).takeIf { weight == null }
 
         val failed = failedParts(parts)
         val insightsReady = parts.settled(
@@ -550,6 +595,7 @@ object TrendsAggregator {
             activities = activities,
             vo2max = vo2,
             weight = weight,
+            earlierWeighIn = earlierWeighIn,
             insightsPending = !insightsReady,
             insights = if (insightsReady) {
                 // A failed part is unknown, not empty: no insight is read from it.
@@ -640,8 +686,13 @@ object TrendsAggregator {
         baselinePending = baseline && dailyAverage != null,
     )
 
-    private fun BodyBatteryStats.pendingOn(previous: Boolean) =
-        copy(changePending = previous && meanHigh != null)
+    private fun BodyBatteryStats.pendingOn(previous: Boolean) = copy(
+        changePending = previous && meanHigh != null,
+        chargeChangePending = previous && meanCharge != null,
+    )
+
+    /** Points the overnight charge must move to count as a change (docs/health.md §2). */
+    private const val BB_CHARGE_THRESHOLD = 10.0
 
     private fun SleepStats.pendingOn(previous: Boolean) = copy(changePending = previous && hasData)
 
@@ -932,6 +983,30 @@ object TrendsAggregator {
             latestBodyFat = entries.last().bodyFat?.takeIf { it > 0.0 },
             referenceDate = reference?.localDate,
         )
+    }
+
+    /**
+     * The latest weigh-in on or before the end of a period without weigh-ins (#143): from the
+     * period's weight request (Garmin's `previousDateWeight`, about 31 days back) or else from the
+     * backwards search; null while neither has it (the card appears when one answers).
+     */
+    fun earlierWeighIn(parts: TrendsParts, today: LocalDate): EarlierWeighIn? {
+        val history = parts.current.weight?.valueOrNull
+        // A period with weigh-ins shows its own card ([weightStats]), never this one.
+        if (history == null || history.entries.any { LatestWeighIn.isReal(it) }) return null
+        val end = minOf(parts.range.endInclusive, today)
+        val entry = LatestWeighIn.of(history, end)
+            ?: parts.weighInSearch?.valueOrNull?.takeIf { LatestWeighIn.isReal(it) }
+        return entry?.let {
+            // A real weigh-in has a day and a weight (LatestWeighIn.isReal).
+            val day = it.localDate!!
+            EarlierWeighIn(
+                date = day,
+                kg = it.weightKg!!,
+                bodyFat = it.bodyFat?.takeIf { fat -> fat > 0.0 },
+                outOfDate = WeighInAge.isOutOfDate(day, end),
+            )
+        }
     }
 
     /**

@@ -16,6 +16,7 @@ import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.orShown
 import java.io.IOException
 import java.time.LocalDate
@@ -193,7 +194,7 @@ class TodayViewModel(
      * The Weight card's backwards search ([searchWeighIn]), the day it runs for and whether it
      * may go to Garmin.
      */
-    private val weighIns = TodayWeighInSearch(repository, clock)
+    private val weighIns = QuietWeighInSearch(repository, clock)
     private var weighInSearchJob: Job? = null
     private var weighInSearchRun: Pair<LocalDate, Boolean>? = null
 
@@ -647,12 +648,12 @@ class TodayViewModel(
     }
 
     /**
-     * The Weight card's backwards search for [date] ([TodayWeighInSearch]), in its own job: the
+     * The Weight card's backwards search for [date] ([QuietWeighInSearch]), in its own job: the
      * day's load, its refresh indicator and the other cards never wait for it, and the card
      * appears in its slot when it answers. Only while "Show weight" is on and the day's weight
-     * part names no weigh-in ([TodayWeighInSearch.needed]); with [network] the blocks the cache
-     * does not hold are fetched, else only the cache answers. A search that answered is not run
-     * again for the day: its blocks are settled.
+     * part names no weigh-in ([TodayParts.needsWeighInSearch]); with [network] the blocks the
+     * cache does not hold are fetched, else only the cache answers. A search that answered is not
+     * run again for the day: its blocks are settled.
      */
     private fun searchWeighIn(date: LocalDate, network: Boolean) {
         if (!needsWeighInSearch(partsOf(date))) return
@@ -670,7 +671,7 @@ class TodayViewModel(
     }
 
     private fun needsWeighInSearch(parts: TodayParts): Boolean =
-        weightShown && TodayWeighInSearch.needed(parts)
+        weightShown && parts.needsWeighInSearch
 
     /** The search's answer for [parts] from the cache alone, when it needs one and can. */
     private suspend fun cachedWeighInSearch(parts: TodayParts): Part<WeightEntry?>? =

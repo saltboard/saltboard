@@ -72,7 +72,6 @@
     <string name="metric_150_week">%1$s / semana</string>
     <string name="metric_sleep_need">Necessidade de sono da Garmin</string>
     <string name="metric_legend_usual_band">A faixa sombreada é sua frequência cardíaca em repouso habitual (média de 28 dias ± 3 bpm).</string>
-    <string name="metric_legend_sleep_band">A faixa sombreada é seu sono habitual (média de %1$s dias ± %2$s min).</string>
     <string name="metric_legend_hrv">A faixa sombreada é sua faixa equilibrada segundo a Garmin. A linha tracejada é a média de 7 dias.</string>
     <string name="metric_legend_spo2">A linha contínua é a média diária; a tracejada, a leitura mais baixa.</string>
     <string name="metric_partial">Alguns dias não carregaram</string>
@@ -91,7 +90,7 @@
     <string name="metric_about_title">Sobre esta métrica</string>
     <string name="metric_about_heart_rate">A frequência cardíaca em repouso é a sua frequência típica mais baixa em repouso, medida ao longo do dia. O gráfico Dia mostra a frequência cardíaca do dia todo.</string>
     <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto você dorme. Acima do seu normal costuma indicar boa recuperação.</string>
-    <string name="metric_about_body_battery">Estimativa da Garmin, de 0 a 100, das suas reservas de energia.</string>
+    <string name="metric_about_body_battery">Estimativa da Garmin, de 0 a 100, das suas reservas de energia, não uma medida médica. O horário do sono, o álcool, doenças, o calor e viagens podem alterá-la. Um relógio novo ou uma atualização de firmware podem mudar os valores.</string>
     <string name="metric_about_stress">Estimativa da Garmin, de 0 a 100, de quanto o seu corpo está trabalhando, com base na variabilidade da frequência cardíaca. 0–25 repouso, 26–50 baixo, 51–75 médio, 76–100 alto.</string>
     <string name="metric_about_spo2">Estimativa média de oxigênio no sangue pelo sensor do pulso. As leituras no pulso variam, então observe a tendência, não valores isolados.</string>
     <string name="metric_about_sleep">Tempo total dormindo a cada noite, sem contar o tempo acordado. A maioria dos adultos fica melhor com 7 horas ou mais.</string>
@@ -124,4 +123,10 @@
     <string name="sleep_coach_info_window">Janela de sono ideal da Garmin: %1$s</string>
     <string name="sleep_coach_info_midpoints">Meio do seu último sono: %1$s. Meio da janela da Garmin: %2$s.</string>
     <string name="sleep_coach_info_alignment">A Garmin compara o horário do seu último sono com esta janela, que ela baseia no seu sono habitual.</string>
+    <string name="metric_sleep_lines_desc">%1$s Linha tracejada em %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Linha tracejada em %2$s. Linha pontilhada: necessidade de sono da Garmin, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Sono habitual (média de %1$s dias ± %2$s min)</string>
+    <string name="metric_bb_view_range">Faixa diária</string>
+    <string name="metric_bb_view_charge">Carga noturna</string>
+    <string name="metric_bb_charge_series">Carga noturna da Body Battery</string>
 </resources>

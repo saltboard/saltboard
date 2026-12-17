@@ -234,4 +234,5 @@
     <string name="trends_loading_hrv">جارٍ تحميل HRV</string>
     <string name="trends_loading_body_battery">جارٍ تحميل Body Battery</string>
     <string name="trends_loading_stress">جارٍ تحميل التوتر</string>
+    <string name="trends_bb_avg_charge">متوسط الشحن الليلي</string>
 </resources>

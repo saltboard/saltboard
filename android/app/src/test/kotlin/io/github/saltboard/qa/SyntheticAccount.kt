@@ -10,6 +10,7 @@ import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.BodyBatteryDescriptor
+import io.github.saltboard.data.model.BodyBatteryEventV2
 import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.CaloriesV2
 import io.github.saltboard.data.model.DailySleep
@@ -112,6 +113,9 @@ class SyntheticAccount(
     private fun bodyBatteryHigh(date: LocalDate): Int = 70 + (25 * noise(date, 5)).roundToInt()
 
     private fun bodyBatteryLow(date: LocalDate): Int = 10 + (20 * noise(date, 6)).roundToInt()
+
+    /** The Body Battery charged during the night that ends on [date]: 35 to 65. */
+    private fun overnightCharge(date: LocalDate): Int = 35 + (30 * noise(date, 20)).roundToInt()
 
     private fun stress(date: LocalDate): Int = 18 + (22 * noise(date, 7)).roundToInt()
 
@@ -274,6 +278,11 @@ class SyntheticAccount(
                 latestValue = bodyBatteryLow(date),
                 chargedValue = 60,
                 drainedValue = 65,
+                // The night ending on the day: its charge, and a nap that never counts as one.
+                activityEvents = listOf(
+                    BodyBatteryEventV2("SLEEP", overnightCharge(date)),
+                    BodyBatteryEventV2("NAP", 6),
+                ),
             ),
             calories = CaloriesV2(
                 burnedActive = activeKcal(date),
@@ -374,6 +383,8 @@ class SyntheticAccount(
                 weight = WEIGHT_GRAMS + 800 * noise(it, 17),
                 bmi = 23.4,
                 bodyFat = 18.0 + noise(it, 18),
+                bodyWater = 55.0 + 2 * noise(it, 21),
+                muscleMass = MUSCLE_GRAMS + 400 * noise(it, 22),
                 sourceType = "INDEX_SCALE",
             )
         }
@@ -572,6 +583,7 @@ class SyntheticAccount(
         private const val WEIGH_EVERY = 4L
         private const val WEIGH_IN_YEARS_BACK_DAYS = 912L
         private const val WEIGHT_GRAMS = 78_000.0
+        private const val MUSCLE_GRAMS = 36_000.0
         private val BEDTIME: LocalTime = LocalTime.of(22, 50)
         private val WEIGH_IN_TIME: LocalTime = LocalTime.of(7, 10)
         private val ACTIVITY_START: LocalTime = LocalTime.of(7, 30)

@@ -73,7 +73,6 @@
     <string name="metric_150_week">%1$s / tydzień</string>
     <string name="metric_sleep_need">Potrzeba snu wg Garmina</string>
     <string name="metric_legend_usual_band">Zacieniony pas to Twoje zwykłe tętno spoczynkowe (średnia z 28 dni ± 3 bpm).</string>
-    <string name="metric_legend_sleep_band">Zacieniony pas to Twój zwykły sen (średnia z %1$s dni ± %2$s min).</string>
     <string name="metric_legend_hrv">Zacieniony pas to Twój zrównoważony zakres według Garmina. Przerywana linia to średnia 7-dniowa.</string>
     <string name="metric_legend_spo2">Ciągła linia to średnia dzienna, przerywana — najniższy odczyt.</string>
     <string name="metric_partial">Części dni nie udało się wczytać</string>
@@ -92,7 +91,7 @@
     <string name="metric_about_title">O tym wskaźniku</string>
     <string name="metric_about_heart_rate">Tętno spoczynkowe to najniższe typowe tętno w spoczynku, mierzone w ciągu dnia. Wykres dnia pokazuje tętno całodobowe.</string>
     <string name="metric_about_hrv">Zmienność odstępów między uderzeniami serca podczas snu. Wartość wyższa niż zwykle oznacza zwykle dobrą regenerację.</string>
-    <string name="metric_about_body_battery">Szacunek Garmina w skali 0–100, ile masz zapasów energii.</string>
+    <string name="metric_about_body_battery">Szacunek Garmina w skali 0–100, ile masz zapasów energii, a nie pomiar medyczny. Mogą go zmieniać pory snu, alkohol, choroba, upał i podróże. Nowy zegarek albo aktualizacja oprogramowania mogą przesunąć wartości.</string>
     <string name="metric_about_stress">Szacunek Garmina w skali 0–100, jak mocno pracuje organizm, na podstawie zmienności rytmu serca. 0–25 odpoczynek, 26–50 niski, 51–75 średni, 76–100 wysoki.</string>
     <string name="metric_about_spo2">Średni szacunek natlenienia krwi z czujnika na nadgarstku. Odczyty z nadgarstka się wahają, więc patrz na trend, a nie pojedyncze wartości.</string>
     <string name="metric_about_sleep">Łączny czas snu każdej nocy, bez czasu czuwania. Większości dorosłych najlepiej służy 7 lub więcej godzin.</string>
@@ -126,4 +125,10 @@
     <string name="sleep_coach_info_window">Optymalne okno snu według Garmina: %1$s</string>
     <string name="sleep_coach_info_midpoints">Środek ostatniego snu: %1$s. Środek okna Garmina: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin porównuje porę ostatniego snu z tym oknem, które wyznacza na podstawie Twojego zwykłego snu.</string>
+    <string name="metric_sleep_lines_desc">%1$s Linia przerywana na poziomie %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Linia przerywana na poziomie %2$s. Linia kropkowana: potrzeba snu wg Garmina, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Zwykły sen (średnia z %1$s dni ± %2$s min)</string>
+    <string name="metric_bb_view_range">Zakres dnia</string>
+    <string name="metric_bb_view_charge">Ładowanie nocą</string>
+    <string name="metric_bb_charge_series">Ładowanie Body Battery nocą</string>
 </resources>

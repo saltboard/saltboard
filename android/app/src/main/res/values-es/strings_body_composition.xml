@@ -9,9 +9,8 @@
     <string name="composition_muscle_value">Músculo %1$s</string>
     <string name="composition_last_weigh_in">Último pesaje %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_trend">Los puntos son pesajes. La línea discontinua es la media de 14 días (3 o más pesajes).</string>
-    <string name="composition_legend_no_trend">Los puntos son pesajes. La media de 14 días necesita 3 pesajes en 14 días.</string>
-    <string name="composition_empty_hint">La grasa corporal y el músculo vienen de una báscula Garmin Index. Las entradas manuales solo tienen el peso.</string>
+    <string name="composition_legend_no_trend">La media de 14 días necesita 3 pesajes en 14 días.</string>
+    <string name="composition_empty_hint">La grasa corporal, el músculo y el agua corporal vienen de una báscula Garmin Index. Las entradas manuales solo tienen el peso.</string>
     <string name="composition_change_title">Cambio de composición corporal</string>
     <string name="composition_fat_mass">Masa grasa</string>
     <string name="composition_change_lower">%1$s menos</string>
@@ -20,7 +19,7 @@
     <string name="composition_change_needs">Necesita %1$s pesajes con grasa corporal, con al menos %2$s semanas de diferencia.</string>
     <string name="composition_change_caption">%1$s · medias de los primeros y últimos %2$s pesajes con grasa corporal</string>
     <string name="composition_recomposition">Peso más o menos igual, con menos masa grasa y más músculo.</string>
-    <string name="composition_about">La grasa corporal y el músculo son estimaciones de la bioimpedancia de tu báscula. Una sola lectura puede desviarse unos puntos y cambia con la hidratación, las comidas y el ejercicio. La tendencia de varias semanas, pesándote en las mismas condiciones (por ejemplo, por la mañana antes de comer), es más fiable.</string>
+    <string name="composition_about">La grasa corporal, el músculo y el agua corporal son estimaciones de la bioimpedancia de tu báscula. Una sola lectura puede desviarse unos puntos y cambia con la hidratación, las comidas y el ejercicio. La tendencia de varias semanas, pesándote en las mismas condiciones (por ejemplo, por la mañana antes de comer), es más fiable.</string>
     <plurals name="weight_none_years">
         <item quantity="one">No hay pesajes en el último año</item>
         <item quantity="many">No hay pesajes en los últimos %1$d años</item>
@@ -29,4 +28,8 @@
     <string name="weight_load_failed">No se pudieron cargar los pesajes</string>
     <string name="weight_add_hint_button">Añade un pesaje en Garmin Connect</string>
     <string name="weight_add_hint_text">En Garmin Connect: Estadísticas de salud › Peso.</string>
+    <string name="composition_body_water">Agua corporal</string>
+    <string name="composition_body_water_value">Agua corporal %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Pesajes</string>
+    <string name="composition_legend_average">Media de 14 días</string>
 </resources>
