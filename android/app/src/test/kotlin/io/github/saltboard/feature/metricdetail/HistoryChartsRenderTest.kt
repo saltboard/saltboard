@@ -56,8 +56,7 @@ class HistoryChartsRenderTest {
 
     private val today = LocalDate.parse("2026-12-03")
 
-    private fun string(id: Int, vararg args: Any): String =
-        compose.activity.getString(id, *args)
+    private fun string(id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
 
     /** A year of nights around 7 h with Garmin's sleep need of 7 h 30 min on the shown night. */
     private fun sleepState(range: DetailRange): MetricDetailUiState {

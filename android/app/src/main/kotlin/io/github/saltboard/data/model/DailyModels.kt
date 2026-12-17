@@ -136,10 +136,7 @@ data class BodyBatteryV2(
 
 /** One Body Battery event of [BodyBatteryV2.activityEvents]: its type and its impact (points). */
 @Serializable
-data class BodyBatteryEventV2(
-    val eventType: String? = null,
-    val bodyBatteryImpact: GInt? = null,
-)
+data class BodyBatteryEventV2(val eventType: String? = null, val bodyBatteryImpact: GInt? = null)
 
 @Serializable
 data class CaloriesV2(

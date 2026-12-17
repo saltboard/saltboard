@@ -1016,6 +1016,8 @@ private fun HistoryChartOf(
 ) {
     val metric = state.metric
     val values = points.map { it.value }
+    val unit = unitOf(metric).orEmpty()
+    fun valueText(v: Double?) = v?.let { "${formatValue(metric, it)} $unit".trim() } ?: "–"
     if (metric == DetailMetric.Sleep) {
         SleepHistoryChart(
             state = state,
@@ -1058,9 +1060,6 @@ private fun HistoryChartOf(
             highlightIndex = highlight,
             yRange = 0.0..100.0,
             tooltip = { i ->
-                val unit = unitOf(metric).orEmpty()
-                fun valueText(v: Double?) =
-                    v?.let { "${formatValue(metric, it)} $unit".trim() } ?: "–"
                 "${pointTitle(points[i])} · ${valueText(points[i].low)}–${valueText(values[i])}"
             },
             contentDescription = description,
@@ -1083,7 +1082,7 @@ private fun HistoryChartOf(
                 xLabels = labels.mapIndexedNotNull { i, t ->
                     if (t.isEmpty()) null else ChartLabel(i.toDouble(), t)
                 },
-                unit = unitOf(metric).orEmpty(),
+                unit = unit,
                 gapThreshold = if (chart == HistoryChart.Points) null else 1.5,
                 band = band,
                 showPoints = chart == HistoryChart.Points || idx.size <= 31,
