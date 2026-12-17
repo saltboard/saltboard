@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath

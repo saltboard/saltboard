@@ -150,7 +150,9 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
             runCurrent()
         }
         advanceUntilIdle()
-        val passed = (2..5).map { keyOf(today.minusDays(it.toLong())) }.filter { it in repo.network }
+        val passed = (2..5).map {
+            keyOf(today.minusDays(it.toLong()))
+        }.filter { it in repo.network }
         assertTrue("days swiped past were fetched: $passed", passed.isEmpty())
         assertTrue(keyOf(today.minusDays(6)) in repo.network)
     }

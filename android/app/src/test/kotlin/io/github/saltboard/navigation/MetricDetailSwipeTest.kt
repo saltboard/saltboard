@@ -99,15 +99,16 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         .fetchSemanticsNodes()
         .isNotEmpty()
 
-    private fun assertDay(word: Int, case: String) =
-        assertTrue("$metric: $case", showsDay(word))
+    private fun assertDay(word: Int, case: String) = assertTrue("$metric: $case", showsDay(word))
 
     /** 60 % of the window's width, px: a swipe that pages. */
     private fun swipeDistance(): Float = compose.onRoot().fetchSemanticsNode().size.width * 0.6f
 
     /** Taps the top bar action labelled [label]. */
     private fun tap(label: Int) {
-        compose.onAllNodesWithContentDescription(compose.activity.getString(label))[0].performClick()
+        compose.onAllNodesWithContentDescription(
+            compose.activity.getString(label),
+        )[0].performClick()
         settle(GESTURE_STEPS)
     }
 

@@ -476,5 +476,4 @@ private fun PeriodBarPreview360Font20() = PeriodBarPreviews()
 private fun PeriodBarPreview412Font20() = PeriodBarPreviews()
 
 /** A polite live region: TalkBack reads the node's new text after what it is saying. */
-private fun Modifier.politeLiveRegion(): Modifier =
-    semantics { liveRegion = LiveRegionMode.Polite }
+private fun Modifier.politeLiveRegion(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
