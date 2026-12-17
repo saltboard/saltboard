@@ -200,9 +200,7 @@ internal fun ActivityFilterBar(
 /** The Type chip's icon: of the one selected group or type; null for none or several. */
 private fun singleIconOf(filter: ActivityFilter): ImageVector? = when {
     filter.groups.size == 1 && filter.types.isEmpty() -> filter.groups.first().icon()
-
     filter.groups.isEmpty() && filter.types.size == 1 -> activityTypeIcon(filter.types.first())
-
     else -> null
 }
 
