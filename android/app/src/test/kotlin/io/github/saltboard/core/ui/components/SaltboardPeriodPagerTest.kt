@@ -20,6 +20,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -62,9 +63,11 @@ class SaltboardPeriodPagerTest {
         compose.waitForIdle()
     }
 
-    /** The page the pager shows: after a settle it composes that page only. */
+    /** The page the pager shows: the one whose start is at the pager's start. */
     private fun shownPage(): Int = (0 until PAGES).single { index ->
-        compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().any { node ->
+            abs(node.boundsInRoot.left) < 1f
+        }
     }
 
     @Test

@@ -122,6 +122,15 @@ class SwipeScreensScrollLockTest {
     private fun listOffsets(): List<Float> =
         scrollOffsets(SemanticsProperties.VerticalScrollAxisRange)
 
+    /** How far each vertical list in the window can scroll (px). */
+    private fun listRanges(): List<Float> = compose
+        .onAllNodes(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
+            useUnmergedTree = true,
+        )
+        .fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() }
+
     /** How far each horizontal scrollable in the window, the pager included, is scrolled (px). */
     private fun pagerOffsets(): List<Float> =
         scrollOffsets(SemanticsProperties.HorizontalScrollAxisRange)
@@ -144,7 +153,7 @@ class SwipeScreensScrollLockTest {
         val after = listOffsets()
         assertTrue(
             "$case: no list scrolled up (before $before, after $after, " +
-                "pulled past the end $pulledPastTheEnd)",
+                "scroll ranges ${listRanges()}, pulled past the end $pulledPastTheEnd)",
             (after.maxOrNull() ?: 0f) > (before.maxOrNull() ?: 0f),
         )
     }
@@ -201,10 +210,13 @@ class SwipeScreensScrollLockTest {
     @Test
     fun monthScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Month)
 
-    /** A metric detail pages through the same pager (#142); Stress has a Day card to scroll past. */
+    /**
+     * A metric detail pages through the same pager (#142). Sleep's page (the night, the Sleep
+     * coach, the History card) is taller than the window, and its stage bar takes no drag.
+     */
     @Test
     fun metricDetailScrollsAfterAWiggle() =
-        checkScreen(TopLevelDestination.Today, DetailMetric.Stress)
+        checkScreen(TopLevelDestination.Today, DetailMetric.Sleep)
 
     /** Records the feedback the app plays. */
     private class RecordingHaptics : HapticFeedback {
