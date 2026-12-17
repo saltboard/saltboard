@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -19,11 +20,13 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * A [ConnectedChoiceRow] on a page of the metric detail's day pager (docs/ux-metric-detail.md,
@@ -32,6 +35,7 @@ import org.robolectric.annotation.Config
  * day.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [35],
     application = android.app.Application::class,
@@ -64,6 +68,11 @@ class ConnectedChoiceRowPagingTest {
             }
         }
         compose.waitForIdle()
+        // The long group scrolls: its last button ends past the end of the 400 dp row (mdpi).
+        val lastEnd = compose.onAllNodesWithText(LONG.last(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .maxOf { it.positionInRoot.x + it.size.width }
+        assertTrue("the long group scrolls: its end is at $lastEnd px", lastEnd > 400f)
     }
 
     /** Swipes right (towards the older day) across the group tagged [tag] on the shown page. */
