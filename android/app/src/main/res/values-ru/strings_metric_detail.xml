@@ -126,7 +126,7 @@
     <string name="metric_sleep_lines_desc">%1$s Пунктирная линия на уровне %2$s.</string>
     <string name="metric_sleep_lines_need_desc">%1$s Пунктирная линия на уровне %2$s. Точечная линия: потребность во сне по Garmin, %3$s.</string>
     <string name="metric_legend_sleep_usual">Обычный сон (среднее за %1$s дн. ± %2$s мин)</string>
-    <string name="metric_bb_view_range">За день</string>
+    <string name="metric_bb_view_range">Диапазон за день</string>
     <string name="metric_bb_view_charge">Заряд за ночь</string>
     <string name="metric_bb_charge_series">Заряд Body Battery за ночь</string>
 </resources>

@@ -127,5 +127,5 @@
     <string name="metric_legend_sleep_usual">Sommeil habituel (moyenne sur %1$s jours ± %2$s min)</string>
     <string name="metric_bb_view_range">Plage du jour</string>
     <string name="metric_bb_view_charge">Recharge nocturne</string>
-    <string name="metric_bb_charge_series">Recharge nocturne de la Body Battery</string>
+    <string name="metric_bb_charge_series">Recharge nocturne de Body Battery</string>
 </resources>

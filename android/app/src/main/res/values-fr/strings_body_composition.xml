@@ -29,7 +29,7 @@
     <string name="weight_add_hint_button">Ajouter une pesée dans Garmin Connect</string>
     <string name="weight_add_hint_text">Dans Garmin Connect : Statistiques de santé › Poids.</string>
     <string name="composition_body_water">Eau corporelle</string>
-    <string name="composition_body_water_value">Eau corporelle %1$s %%</string>
+    <string name="composition_body_water_value">Eau corporelle %1$s %%</string>
     <string name="composition_legend_weigh_ins">Pesées</string>
     <string name="composition_legend_average">Moyenne sur 14 jours</string>
 </resources>

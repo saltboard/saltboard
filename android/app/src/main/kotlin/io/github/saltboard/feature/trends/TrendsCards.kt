@@ -894,7 +894,7 @@ internal fun TrendsFitnessCard(model: FitnessCardModel) {
 }
 
 /**
- * The Weight card (docs/ux-trends.md "Weight"): the period's latest weigh-in with its change and
+ * The Weight card (docs/product.md, Week/Month): the period's latest weigh-in with its change and
  * average, or for a period without weigh-ins the latest one before it ([EarlierWeighInCard]).
  */
 @Composable

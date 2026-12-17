@@ -126,5 +126,5 @@
     <string name="metric_legend_sleep_usual">Üblicher Schlaf (%1$s-Tage-Schnitt ± %2$s min)</string>
     <string name="metric_bb_view_range">Tagesspanne</string>
     <string name="metric_bb_view_charge">Nachtladung</string>
-    <string name="metric_bb_charge_series">Body Battery Nachtladung</string>
+    <string name="metric_bb_charge_series">Nachtladung der Body Battery</string>
 </resources>

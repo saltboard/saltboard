@@ -125,8 +125,8 @@
     <string name="sleep_coach_info_window">Optymalne okno snu według Garmina: %1$s</string>
     <string name="sleep_coach_info_midpoints">Środek ostatniego snu: %1$s. Środek okna Garmina: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin porównuje porę ostatniego snu z tym oknem, które wyznacza na podstawie Twojego zwykłego snu.</string>
-    <string name="metric_sleep_lines_desc">%1$s Linia przerywana na %2$s.</string>
-    <string name="metric_sleep_lines_need_desc">%1$s Linia przerywana na %2$s. Linia kropkowana: potrzeba snu wg Garmina, %3$s.</string>
+    <string name="metric_sleep_lines_desc">%1$s Linia przerywana na poziomie %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Linia przerywana na poziomie %2$s. Linia kropkowana: potrzeba snu wg Garmina, %3$s.</string>
     <string name="metric_legend_sleep_usual">Zwykły sen (średnia z %1$s dni ± %2$s min)</string>
     <string name="metric_bb_view_range">Zakres dnia</string>
     <string name="metric_bb_view_charge">Ładowanie nocą</string>
