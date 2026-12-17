@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1211,22 +1212,32 @@ internal fun HistoryCard(
     }
 }
 
-/** History card header: the title (a heading) and the resolved dates of the range at the end. */
+/**
+ * History card header: the title (a heading) and the resolved dates of the range at the end of
+ * the same line. When both do not fit on one line (German or French at 200 % font on a small
+ * phone) the range moves under the title, which keeps the whole width and wraps only between
+ * words: neither is ever squeezed into breaking inside a word (android/docs/design.md §4.1).
+ */
 @Composable
 internal fun HistoryHeader(rangeText: String) {
     val title = stringResource(R.string.metric_history_title)
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
             heading()
             contentDescription = "$title, $rangeText"
         },
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        )
         Text(
             rangeText,
             style = MaterialTheme.typography.labelMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
         )
     }
 }

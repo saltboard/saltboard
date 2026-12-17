@@ -372,10 +372,14 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
-| Top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
+| Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
+| Period top bar (Today, Week, Month, Day, metric detail) | The title stays on one line: `TextAutoSize` from `titleLarge` down to `titleMedium`, then an ellipsis, so a cut title always shows that it is cut ("Body Batt…", never "Body"). Not two lines: the pinned bar has a fixed height that also holds the subtitle, and a two-line title would push it out at 200 % font. TalkBack reads the whole title. |
+| Other top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
 
 `CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font,
-and the navigation rail on a wide window.
+and the navigation rail on a wide window. `MetricTitlesRenderTest` renders the History card header in German and French
+at 100 % and 200 % font and the period top bar with every metric title in all 12 languages at 200 % font, on 360 dp:
+no line ends inside a word (`ChoiceLabelFit`), and a title is whole or ellipsized, never cut silently.
 
 ## 5. Charts (Compose Canvas)
 
@@ -581,7 +585,17 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   deep blue at the back to lighter teal at the front (1.20 / 1.45 / 1.80:1, the front held to 1.4–2.2:1 in every
   tested dark scheme), and a slightly luminous foam line (front tone + `primary`, 2.2:1 against the card), never grey
   mud and never a glow. The inset keeps the last line 6 dp above the highest crest. A one-shot roll-in with `motionScheme.slowSpatialSpec()`
-  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen.
+  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen, except
+  Today, whose Sleep card adds the night sky (below).
+- **Night sky (`docs/ux-art.md` §6.4):** the Today Sleep card's `CardDecoration.NightSky` (`CardNightSky.kt`): a
+  tonal crescent moon (26 dp) with three small four-point stars in the card's top end corner, between the header
+  text and the chevron at 100 % font and above the hero row, and a calm night swell (the row wave's two layers, 10–12
+  dp) inside the card's 16 dp bottom padding. Tonal: `primary` blended into the card as opaque colours at 0.12 (moon,
+  stars), 0.06 and 0.10 (swell), scaled down by `tonalAlphaScale` against the card with dynamic colour; ≤ 1.3:1
+  light and ≤ 1.4:1 dark, `onSurfaceVariant` ≥ 7:1 on every shape in the fallback schemes (`CardNightSkyTest`).
+  No inset, so the card keeps its size with Illustrations on or off; static (no roll-in, nothing for "Remove
+  animations" to stop); no semantics; mirrored to the start side in right to left with the rest of the card.
+  Another sleep card shows the same art by passing `CardDecoration.NightSky` to `Modifier.cardDecoration`.
 - **List-row wave:** "for water activities, a delicate wave background on the list row (a
   full picture would wreck the layout)". `CardDecorationStrategy.forActivityRow` gives an activity row
   `Wave(CardWaveSize.Row)` for a water sport (`SportMotif.isWater`) with "Surf art" on, `None` otherwise; the

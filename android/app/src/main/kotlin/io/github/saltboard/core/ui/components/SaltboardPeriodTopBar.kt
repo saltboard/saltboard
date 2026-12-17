@@ -245,7 +245,15 @@ private fun periodTransition(): AnimatedContentTransitionScope<TitleTarget>.() -
     }
 }
 
-/** The period title; [announced]: a polite live region, so TalkBack reads a new period. */
+/**
+ * The period title; [announced]: a polite live region, so TalkBack reads a new period.
+ *
+ * One line: a long title (a metric name in German or Portuguese, a week range at 200 % font)
+ * first steps down from `titleLarge` to `titleMedium`, and what still does not fit ends in an
+ * ellipsis, so a cut title always shows that it is cut and never reads as a shorter word
+ * ("Body" for "Body Battery"). It stays one line because the pinned bar has a fixed height that
+ * also holds the subtitle (android/docs/design.md §4.1); TalkBack reads the whole title.
+ */
 @Composable
 private fun PeriodTitle(
     target: TitleTarget,
@@ -276,6 +284,7 @@ private fun PeriodTitle(
             BasicText(
                 text = t.title,
                 style = titleStyle.copy(color = color),
+                overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(
                     minFontSize = minSize,
