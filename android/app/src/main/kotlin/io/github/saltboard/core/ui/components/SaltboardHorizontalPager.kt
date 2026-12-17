@@ -153,7 +153,7 @@ internal fun pagerFlingBehavior(state: PagerState, motion: PagerMotion): Targete
 /**
  * Scrolls [state] to [page] on [motion]'s spring from [velocity] (px/s), drawing the overshoot past
  * the page through [softOvershoot] with [PagerSettle.overshootLimit] (none with reduced motion),
- * and ends exactly on [page] unless a new gesture cancels it.
+ * and ends exactly on [page] unless a new gesture cancels it. A pager already on [page] stays.
  */
 private suspend fun ScrollScope.settle(
     state: PagerState,
@@ -165,6 +165,13 @@ private suspend fun ScrollScope.settle(
     val span = (state.layoutInfo.pageSize + state.layoutInfo.pageSpacing).toFloat()
     if (span <= 0f) return
     val distance = (page - (state.currentPage + state.currentPageOffsetFraction)) * span
+    // Already on the page, as after a pull past the first or last page (the edge spring took the
+    // pull): nothing to settle. A spring from rest with the release velocity would only swing
+    // into the neighbouring page and back, composing it at the reader's old place.
+    if (abs(distance) < PAGE_EPSILON * span) {
+        land(state, page)
+        return
+    }
     val cap = if (motion.reduceMotion) {
         0f
     } else {
@@ -179,7 +186,12 @@ private suspend fun ScrollScope.settle(
     }
     // At the first or last page the overshoot asks to scroll past the end: the pager refuses it
     // but keeps its sub-pixel remainder, so the spring comes back a pixel off the page, between
-    // two pages for foundation (#147). Land exactly on the page.
+    // two pages for foundation (#147).
+    land(state, page)
+}
+
+/** Puts [state] exactly on [page] when a settle ends a float rounding away from it. */
+private fun ScrollScope.land(state: PagerState, page: Int) {
     if (state.currentPage != page || state.currentPageOffsetFraction != 0f) {
         with(state) { updateCurrentPage(page) }
     }

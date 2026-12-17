@@ -146,6 +146,24 @@ class SaltboardHorizontalPagerTest {
         assertTrue("overshoot past 3 %: $peak", peak <= 1.03f + 0.001f)
     }
 
+    /**
+     * A fling past the first page (the edge spring takes the pull, the pager is on the page) does
+     * not settle: no swing into page 1 and back, which would compose it at the reader's old place.
+     */
+    @Test
+    fun aFlingPastTheFirstPageStaysOnIt() {
+        setPager()
+        val fling = pagerFlingBehavior(state, motion)
+        val peak = peakDuring {
+            state.scroll {
+                scrollBy(-0.1f * WIDTH_DP)
+                with(fling) { performFling(-2000f) }
+            }
+        }
+        assertEquals(0f, position(), 0f)
+        assertEquals("swung into page 1", 0f, peak, 0f)
+    }
+
     @Test
     fun arrowsAndThePickerUseTheSameSpringAndAreSilent() {
         setPager()
