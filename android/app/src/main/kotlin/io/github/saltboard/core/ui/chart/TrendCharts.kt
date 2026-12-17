@@ -637,7 +637,9 @@ fun ShareBar(fraction: Float, color: Color, modifier: Modifier = Modifier) {
  * the steps series color ([SaltboardTheme.colors] `seriesSteps`) by [levels] (0..4, null = no data), a dot on [dotDays] (activity days)
  * and a 2 dp outline on [today]. Cells are 48 dp tall; past days and today open [onDayClick]
  * (docs/ux-period-navigation.md section 5). Each cell is its own TalkBack node ([cellDescription]);
- * [description] is a summary heading read before the grid.
+ * [description] is a summary heading read before the grid. The [weekdayLabels] header row reads
+ * only [description]: TalkBack would read narrow initials as letters ("Capital M"), and each cell
+ * already says its date with the weekday (#161).
  */
 @Composable
 fun CalendarHeatGrid(
@@ -668,7 +670,7 @@ fun CalendarHeatGrid(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            Modifier.fillMaxWidth().clearAndSetSemantics {
                 heading()
                 contentDescription = description
             },

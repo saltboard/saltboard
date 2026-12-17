@@ -124,4 +124,6 @@
         <item quantity="one">%d Minute</item>
         <item quantity="other">%d Minuten</item>
     </plurals>
+    <string name="unit_spoken_no_time">keine Minute</string>
+    <string name="unit_spoken_under_a_minute">unter einer Minute</string>
 </resources>

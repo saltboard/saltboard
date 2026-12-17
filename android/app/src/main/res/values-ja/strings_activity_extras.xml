@@ -16,8 +16,8 @@
     <plurals name="cmp_pool_lengths">
         <item quantity="other">≈ プール %1$s 本分</item>
     </plurals>
-    <string name="cmp_palm_info">目安：背の高いココヤシは約 25 m（82 ft）です。</string>
-    <string name="cmp_pool_info">目安：オリンピックプールの 1 レーンの長さは 50 m です。</string>
+    <string name="cmp_palm_info">目安：背の高いココヤシは約 %1$s です。</string>
+    <string name="cmp_pool_info">目安：オリンピックプールの 1 レーンの長さは %1$s です。</string>
     <string name="act_stat_info_action">詳細を表示</string>
     <string name="act_laps_title">ラップ</string>
     <string name="act_splits_title">スプリット</string>

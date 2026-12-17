@@ -139,4 +139,8 @@
         <item quantity="many">%d de minutos</item>
         <item quantity="other">%d minutos</item>
     </plurals>
+    <string name="unit_spoken_no_time">nenhum minuto</string>
+    <string name="unit_spoken_under_a_minute">menos de um minuto</string>
+    <!-- Portuguese says 0 in the plural ("0 metros"), though CLDR "one" covers 0. -->
+    <bool name="unit_spoken_zero_plural">true</bool>
 </resources>

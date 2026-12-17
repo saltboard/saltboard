@@ -7,6 +7,7 @@ import io.github.saltboard.core.ui.AppLocale
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -27,7 +28,8 @@ import org.w3c.dom.Element
  *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it;
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
- * - French text uses the typographic apostrophe ’, never the straight `'`.
+ * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
+ *   space (U+202F) before `; : ? !` and inside « ».
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -214,6 +216,52 @@ class StringResourcesTest {
         assertTrue("Write ’ instead of ' (or \\') in French: $straight", straight.isEmpty())
     }
 
+    /**
+     * French puts a narrow no-break space (U+202F) before `; : ? !` and inside « », so the mark
+     * never wraps alone onto the next line (#149, docs/ux-i18n.md 6). A colon between digits
+     * (`12:30`) or before `//` (a URL) is not punctuation and is left alone.
+     */
+    @Test
+    fun frenchUsesNarrowNoBreakSpacesAroundPunctuation() {
+        val wrong = entries("values-fr").flatMap { e ->
+            e.items.values.filter { frenchSpacingProblem(it) }.map { "${e.file}: ${e.name}: $it" }
+        }
+        assertTrue(
+            "Use U+202F before ; : ? ! and inside « » in French:\n${wrong.joinToString("\n")}",
+            wrong.isEmpty(),
+        )
+    }
+
+    @Test
+    fun frenchSpacingCheckFindsPlainSpaces() {
+        assertTrue(frenchSpacingProblem("Pourquoi ?"))
+        assertTrue(frenchSpacingProblem("Pourquoi?"))
+        assertTrue(frenchSpacingProblem("Dans Garmin Connect : Poids"))
+        assertTrue(frenchSpacingProblem("« %1\$s\u202F»"))
+        assertTrue(frenchSpacingProblem("«\u202F%1\$s »"))
+        assertTrue(frenchSpacingProblem("requise\u00A0; GitHub"))
+        assertFalse(frenchSpacingProblem("Pourquoi\u202F?"))
+        assertFalse(frenchSpacingProblem("«\u202F%1\$s\u202F» à 12:30, https://example.org"))
+    }
+
+    /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
+    private fun frenchSpacingProblem(text: String): Boolean = text.indices.any { i ->
+        val before = text.getOrNull(i - 1)
+        val after = text.getOrNull(i + 1)
+        when (text[i]) {
+            ';', '?', '!', '»' -> before != NNBSP
+
+            ':' -> {
+                val time = before?.isDigit() == true && after?.isDigit() == true
+                before != NNBSP && !time && !text.startsWith("//", i + 1)
+            }
+
+            '«' -> after != NNBSP
+
+            else -> false
+        }
+    }
+
     @Test
     fun translatedFilesSayTheyAreTranslatedWithAi() {
         val problems = mutableListOf<String>()
@@ -257,6 +305,9 @@ class StringResourcesTest {
 
         /** What the header comment of every translated string file says (docs/ux-i18n.md 5). */
         const val AI_TRANSLATED = "Translated with AI"
+
+        /** U+202F NARROW NO-BREAK SPACE, French spacing before `; : ? !` and inside « ». */
+        const val NNBSP = '\u202F'
 
         /**
          * Plural forms Android picks for whole numbers, per CLDR (docs/ux-i18n.md 4). "other" is

@@ -105,4 +105,6 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分鐘</item>
     </plurals>
+    <string name="unit_spoken_no_time">零分鐘</string>
+    <string name="unit_spoken_under_a_minute">不到一分鐘</string>
 </resources>

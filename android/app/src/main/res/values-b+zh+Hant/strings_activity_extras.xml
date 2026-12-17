@@ -16,8 +16,8 @@
     <plurals name="cmp_pool_lengths">
         <item quantity="other">≈ %1$s 個泳池長度</item>
     </plurals>
-    <string name="cmp_palm_info">參照：一棵高大的椰子樹約 25 公尺（82 英尺）。</string>
-    <string name="cmp_pool_info">參照：奧運泳池的一個長度為 50 公尺。</string>
+    <string name="cmp_palm_info">參照：一棵高大的椰子樹約 %1$s。</string>
+    <string name="cmp_pool_info">參照：奧運泳池的一個長度為 %1$s。</string>
     <string name="act_stat_info_action">顯示詳情</string>
     <string name="act_laps_title">圈</string>
     <string name="act_splits_title">分段</string>

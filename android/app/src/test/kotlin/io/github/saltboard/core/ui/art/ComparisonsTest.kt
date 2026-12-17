@@ -3,6 +3,9 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.ui.Bidi
+import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.UnitSystem
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -11,6 +14,8 @@ import org.junit.Test
 
 /** Rounding rules of the playful comparisons (docs/ux-activity-extras.md 1.3). */
 class ComparisonsTest {
+    private val m get() = MeasureUnit.Meter.symbol
+
     private fun palms(m: Double?) = Comparison.of(m, ComparisonUnit.Palm)
 
     @Test
@@ -61,5 +66,37 @@ class ComparisonsTest {
     fun noCoconutUnit() {
         // Sweat loss has no coconut conversion; the coconut is only its icon.
         assertEquals(listOf("Palm", "PoolLength"), ComparisonUnit.entries.map { it.name })
+    }
+
+    /** The "For scale" size of a palm follows the unit system, like the elevation gain (#59). */
+    @Test
+    fun palmSizeFollowsTheUnitSystem() {
+        assertEquals("25 $m", ComparisonUnit.Palm.size(UnitSystem.Metric).text)
+        val ft = MeasureUnit.Foot.symbol
+        assertEquals("82 $ft", ComparisonUnit.Palm.size(UnitSystem.Imperial).text)
+    }
+
+    /** A pool length is always in meters, like the swim distance it compares (#59). */
+    @Test
+    fun poolLengthIsAlwaysInMeters() {
+        assertEquals("50 $m", ComparisonUnit.PoolLength.size(UnitSystem.Metric).text)
+        assertEquals("50 $m", ComparisonUnit.PoolLength.size(UnitSystem.Imperial).text)
+    }
+
+    /** The size is in the locale's digits, one bidi isolate in Arabic (#59, ux-i18n.md 3.4). */
+    @Test
+    fun sizeUsesTheLocaleDigits() {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            val palm = ComparisonUnit.Palm.size(UnitSystem.Imperial)
+            assertEquals("\u0668\u0662", palm.number) // 82
+            assertEquals(MeasureUnit.Foot, palm.unit)
+            val pool = ComparisonUnit.PoolLength.size(UnitSystem.Metric)
+            assertEquals("\u0665\u0660", pool.number) // 50
+            assertEquals("${Bidi.FSI}\u0665\u0660 $m${Bidi.PDI}", pool.text)
+        } finally {
+            Locale.setDefault(saved)
+        }
     }
 }

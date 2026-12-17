@@ -22,8 +22,8 @@
         <item quantity="other">≈ %1$s pool lengths</item>
     </plurals>
     <!-- Info sheet of the Elev. gain / Distance tile: what one comparison unit is (1.4) -->
-    <string name="cmp_palm_info">For scale: a tall coconut palm is about 25 m (82 ft).</string>
-    <string name="cmp_pool_info">For scale: one Olympic pool length is 50 m.</string>
+    <string name="cmp_palm_info">For scale: a tall coconut palm is about %1$s.</string>
+    <string name="cmp_pool_info">For scale: one Olympic pool length is %1$s.</string>
     <!-- TalkBack action of a stat tile that opens its info sheet -->
     <string name="act_stat_info_action">Show details</string>
 

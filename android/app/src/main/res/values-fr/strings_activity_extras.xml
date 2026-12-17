@@ -21,8 +21,8 @@
         <item quantity="many">≈ %1$s de longueurs de bassin</item>
         <item quantity="other">≈ %1$s longueurs de bassin</item>
     </plurals>
-    <string name="cmp_palm_info">Pour l’échelle : un grand cocotier mesure environ 25 m.</string>
-    <string name="cmp_pool_info">Pour l’échelle : une longueur de bassin olympique fait 50 m.</string>
+    <string name="cmp_palm_info">Pour l’échelle : un grand cocotier mesure environ %1$s.</string>
+    <string name="cmp_pool_info">Pour l’échelle : une longueur de bassin olympique fait %1$s.</string>
     <string name="act_stat_info_action">Afficher les détails</string>
 
     <string name="act_laps_title">Circuits</string>

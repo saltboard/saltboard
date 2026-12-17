@@ -161,4 +161,6 @@
         <item quantity="many">%d minut</item>
         <item quantity="other">%d minuty</item>
     </plurals>
+    <string name="unit_spoken_no_time">zero minut</string>
+    <string name="unit_spoken_under_a_minute">poniżej minuty</string>
 </resources>

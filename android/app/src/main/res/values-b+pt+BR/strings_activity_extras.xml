@@ -23,8 +23,8 @@
         <item quantity="many">≈ %1$s de piscinas olímpicas</item>
         <item quantity="other">≈ %1$s piscinas olímpicas</item>
     </plurals>
-    <string name="cmp_palm_info">Para comparar: um coqueiro alto tem cerca de 25 m (82 ft).</string>
-    <string name="cmp_pool_info">Para comparar: uma piscina olímpica tem 50 m de comprimento.</string>
+    <string name="cmp_palm_info">Para comparar: um coqueiro alto tem cerca de %1$s.</string>
+    <string name="cmp_pool_info">Para comparar: uma piscina olímpica tem %1$s de comprimento.</string>
     <string name="act_stat_info_action">Mostrar detalhes</string>
 
     <string name="act_laps_title">Voltas</string>

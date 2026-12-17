@@ -19,7 +19,7 @@
     <string name="share_map_map">Carte</string>
     <string name="share_map_route">Tracé seul</string>
     <string name="share_map_none">Aucune</string>
-    <string name="share_map_offline">La carte n’a pas pu être chargée (hors ligne ?), le tracé est donc affiché sans elle.</string>
+    <string name="share_map_offline">La carte n’a pas pu être chargée (hors ligne ?), le tracé est donc affiché sans elle.</string>
     <string name="share_hide_ends">Masquer départ et arrivée</string>
     <string name="share_hide_ends_hint">%1$s m sont coupés à chaque extrémité</string>
     <string name="share_show_place">Afficher le lieu</string>

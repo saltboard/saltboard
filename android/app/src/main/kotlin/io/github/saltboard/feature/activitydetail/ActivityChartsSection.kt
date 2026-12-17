@@ -49,6 +49,7 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.chartAxisNumber
 import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.spokenNoMinutes
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -423,9 +424,16 @@ private fun ZoneRow(row: HrZoneRow) {
 /** A share 0..1 as a whole percent. */
 private fun percent(fraction: Double): Int = (fraction * 100).roundToInt()
 
-/** "12 minutes", rounded to whole minutes ("0 minutes" under half a minute). */
+/**
+ * "12 minutes", rounded to whole minutes; "under a minute" or "no time" when that is 0
+ * ([spokenNoMinutes]).
+ */
 @Composable
-private fun spokenMinutes(seconds: Double): String {
+internal fun spokenMinutes(seconds: Double): String {
     val minutes = (seconds / SECONDS_PER_MINUTE).roundToInt()
-    return pluralStringResource(R.plurals.unit_spoken_minutes, minutes, minutes)
+    return if (minutes == 0) {
+        spokenNoMinutes(seconds)
+    } else {
+        pluralStringResource(R.plurals.unit_spoken_minutes, minutes, minutes)
+    }
 }

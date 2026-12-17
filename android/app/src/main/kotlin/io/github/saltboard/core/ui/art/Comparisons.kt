@@ -4,6 +4,8 @@
 package io.github.saltboard.core.ui.art
 
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.Measure
+import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.roundToInt
 
 /**
@@ -16,6 +18,17 @@ enum class ComparisonUnit(val amount: Double) {
 
     /** Open-water swim distance: one Olympic pool length is 50 m. */
     PoolLength(50.0),
+    ;
+
+    /**
+     * One unit as the info sheet's "For scale" text gives it, in the locale's digits and unit
+     * symbols: a palm in the user's height unit (`25 m` / `82 ft`, like the elevation gain it
+     * compares), a pool length always in meters (`50 m`, like the swim distance it compares).
+     */
+    fun size(units: UnitSystem): Measure = when (this) {
+        Palm -> Format.elevationMeasure(amount, units)
+        PoolLength -> Format.metersMeasure(amount)
+    }
 }
 
 /**

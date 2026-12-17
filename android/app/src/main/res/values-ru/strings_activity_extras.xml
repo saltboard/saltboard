@@ -23,8 +23,8 @@
         <item quantity="many">≈ %1$s длин бассейна</item>
         <item quantity="other">≈ %1$s длины бассейна</item>
     </plurals>
-    <string name="cmp_palm_info">Для масштаба: высокая кокосовая пальма — около 25 м.</string>
-    <string name="cmp_pool_info">Для масштаба: длина олимпийского бассейна — 50 м.</string>
+    <string name="cmp_palm_info">Для масштаба: высокая кокосовая пальма — около %1$s.</string>
+    <string name="cmp_pool_info">Для масштаба: длина олимпийского бассейна — %1$s.</string>
     <string name="act_stat_info_action">Подробнее</string>
 
     <string name="act_laps_title">Круги</string>
