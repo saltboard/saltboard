@@ -172,9 +172,19 @@ case_dir cache-read-only
 setup_gradle cache-read-only '          cache-read-only: true'
 expect ok cache-read-only
 
+case_dir cache-write-only
+setup_gradle cache-write-only '          cache-read-only: true
+          cache-write-only: true'
+expect fail cache-write-only
+
 case_dir cache-disabled
 setup_gradle cache-disabled '          cache-disabled: true'
 expect ok cache-disabled
+
+case_dir cache-disabled-write-only
+setup_gradle cache-disabled-write-only '          cache-disabled: true
+          cache-write-only: true'
+expect ok cache-disabled-write-only
 
 case_dir no-with
 printf 'jobs:\n  build:\n    steps:\n      - uses: gradle/actions/setup-gradle@0123456789abcdef0123456789abcdef01234567\n      - run: gradle help\n' \

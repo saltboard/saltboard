@@ -41,8 +41,6 @@ WEAKENING = re.compile(
 BUILD_WEAKENING = re.compile(r"[Dd]ependencyVerificationMode")
 
 SETUP_GRADLE = re.compile(r"^(\s*)(?:-\s+)?uses:\s*gradle/actions/setup-gradle@")
-# `with:` inputs of a setup-gradle step that keep it from saving the cache.
-NO_SAVE = {"cache-disabled": "true", "cache-read-only": "true"}
 
 errors = []
 
@@ -135,6 +133,14 @@ def setup_gradle_steps(lines):
         yield index + 1, inputs
 
 
+def saves_cache(inputs):
+    """Whether a setup-gradle step with these `with:` inputs can save the cache: `cache-disabled: true` and
+    `cache-read-only: true` keep it from saving, unless `cache-write-only: true` overrides `cache-read-only`."""
+    if inputs.get("cache-disabled") == "true":
+        return False
+    return inputs.get("cache-read-only") != "true" or inputs.get("cache-write-only") == "true"
+
+
 def check_cache_cleanup(root):
     github = root / ".github"
     if not github.is_dir():
@@ -142,7 +148,7 @@ def check_cache_cleanup(root):
     for path in sorted(p for p in github.rglob("*") if p.suffix in (".yml", ".yaml") and p.is_file()):
         rel = path.relative_to(root).as_posix()
         for number, inputs in setup_gradle_steps(path.read_text(encoding="utf-8").splitlines()):
-            if any(inputs.get(key) == value for key, value in NO_SAVE.items()):
+            if not saves_cache(inputs):
                 continue
             if inputs.get("cache-cleanup") != "never":
                 error(f"{rel},line={number}", "a setup-gradle step that saves the cache sets 'cache-cleanup: never': "
