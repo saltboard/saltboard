@@ -43,8 +43,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   `TrackMap`, never a `MapView`, snapshotter or `MapLibreSetup.ensure` of its own. The JVM renders and tests
   draw the stand-in, since MapLibre's native library does not load there; `ArchitectureRulesTest` lists the
   files allowed to use MapLibre (`docs/architecture.md` §9 "Map").
-- The "Translucent bars" look is an opt-in experimental theme on top of M3E; M3E stays the default
-  (`docs/translucent-bars.md`). Visual state that draws a screen's content into shared chrome is keyed to its
+- The "Translucent bars" look is an experimental theme on top of M3E, on by default; M3E stays the reference design
+  and must look complete with it off (`docs/translucent-bars.md`). Visual state that draws a screen's content into shared chrome is keyed to its
   NavHost destination (`LocalTranslucentScope`), never kept across navigation (`docs/design.md` §11).
 
 ## Security on Android

@@ -14,7 +14,8 @@ You know Material 3 Expressive and its Compose APIs in detail.
   and emphasized typography, not plain M3 or custom look-alikes.
 - Experimental APIs only through `core/ui/components/SaltboardExpressive.kt`; verified API names in
   `android/docs/design.md` §12.
-- The optional "Translucent bars" look stays opt-in; M3E is the default and must look complete without it.
+- The "Translucent bars" and "Smooth corners" looks are experimental switches, on by default (ADR 0017); M3E
+  stays the reference design and must look complete with both off.
 - Adaptive layouts (foldables, tablets, landscape), predictive back, edge-to-edge insets.
 
 ## How you work

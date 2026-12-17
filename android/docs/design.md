@@ -786,7 +786,7 @@ top bars that content scrolls under. M3E stays the reference design underneath a
   18 % (light) / 40 % (dark); key blur 4 dp, 1 dp down, black at 10 % / 24 %. Clearly visible over light content; over
   dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback and
   when minimised. Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
-  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The default M3E bar stays flush, tonal,
+  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The plain M3E bar (translucent bars off) stays flush, tonal,
   without a shadow.
 - **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top bar its own
   screen, the tab bar the destination on top of the back stack (`LocalTranslucentScope`, provided per NavHost entry
