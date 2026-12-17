@@ -48,12 +48,15 @@ class CalendarHeaderSemanticsRenderTest {
         }
     }
 
+    /**
+     * The merged tree is what TalkBack reads: with the initials merged into the header (or as
+     * nodes of their own) a node would have the text "M".
+     */
     @Test
     fun weekdayInitialsAreNotInTheAccessibilityTree() {
         showCalendar()
         listOf("M", "T", "W", "F", "S").forEach { initial ->
-            compose.onAllNodes(hasText(initial, substring = false), useUnmergedTree = true)
-                .assertCountEquals(0)
+            compose.onAllNodes(hasText(initial, substring = false)).assertCountEquals(0)
         }
     }
 
