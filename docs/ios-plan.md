@@ -24,7 +24,7 @@ skill and the PR template.
     what the other platform does instead; in the feature's spec and in one exceptions table;
   - **marked**: the label `platform: android-only` or `platform: ios-only` on its issues and PRs, and the same tag in
     the spec (for example "Translucent bars (experimental) — `platform: android-only`").
-- Known exception today: the "Translucent bars (experimental)" look (ADR 0008, `android/docs/translucent-bars.md`) is
+- Known exception today: the "Translucent bars (experimental)" look (ADR 0017, `android/docs/translucent-bars.md`) is
   an Android look on top of Material 3 Expressive; iOS would use the system tab bar and materials and need no switch.
 
 ## 2. Every PR changes both platforms

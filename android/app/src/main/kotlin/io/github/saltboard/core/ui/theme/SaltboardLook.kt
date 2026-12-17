@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's look. [Expressive] (Material 3 Expressive) is the default and the reference design;
- * [TranslucentBars] is the opt-in experimental mode from Settings (docs/translucent-bars.md): a
- * translucent, blurred navigation layer floating above unchanged content. Read it with
+ * The app's look. [Expressive] (Material 3 Expressive) is the reference design;
+ * [TranslucentBars] is the experimental mode from Settings, on by default (docs/translucent-bars.md):
+ * a translucent, blurred navigation layer floating above unchanged content. Read it with
  * [LocalSaltboardLook]; the shell and the bar/sheet wrappers switch on it.
  */
 enum class SaltboardLook {

@@ -24,18 +24,21 @@ import io.github.saltboard.core.ui.Format
  * This is the single theme entry point. [look] switches the experimental translucent bars look
  * (docs/translucent-bars.md): it only swaps the corner scale for concentric [translucentBarsShapes]
  * and publishes [LocalSaltboardLook]; colors, type and motion stay M3E. With
- * [SaltboardLook.Expressive] (the default) the theme is exactly the M3E theme.
+ * [SaltboardLook.Expressive] the theme is exactly the M3E theme.
  *
  * [corners] is the corner style ("Smooth corners (experimental)", #42): the shape scale is passed
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
- * corner follows it. [CornerStyle.Circular] (the default) leaves the scale untouched.
+ * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
+ *
+ * Both default to the app's defaults (translucent bars and smooth corners on, #236), so previews
+ * show what a fresh install shows.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
-    look: SaltboardLook = SaltboardLook.Expressive,
-    corners: CornerStyle = CornerStyle.Circular,
+    look: SaltboardLook = SaltboardLook.TranslucentBars,
+    corners: CornerStyle = CornerStyle.Smooth,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current

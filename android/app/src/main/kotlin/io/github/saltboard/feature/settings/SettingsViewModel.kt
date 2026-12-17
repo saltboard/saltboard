@@ -56,7 +56,7 @@ class SettingsViewModel(
         preferences.useTranslucentBars.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            false,
+            AppPreferences.DEFAULT_TRANSLUCENT_BARS,
         )
 
     fun setUseTranslucentBars(enabled: Boolean) {
@@ -68,7 +68,7 @@ class SettingsViewModel(
         preferences.useSmoothCorners.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            false,
+            AppPreferences.DEFAULT_SMOOTH_CORNERS,
         )
 
     fun setUseSmoothCorners(enabled: Boolean) {

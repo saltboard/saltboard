@@ -56,7 +56,7 @@ object PreferenceSchema {
 
 /**
  * The `app_settings` input: `key=value` pairs separated by commas or spaces, such as
- * `use_translucent_bars=on, units=imperial, clock_format=24h`. Every key is a real [AppPreferences]
+ * `use_translucent_bars=off, units=imperial, clock_format=24h`. Every key is a real [AppPreferences]
  * key ([PreferenceSchema]); booleans take on/off/true/false, numbers a number, strings any text,
  * and the settings with a fixed set of values ([KNOWN_VALUES]) only those. Anything else fails
  * with a message that lists the keys.

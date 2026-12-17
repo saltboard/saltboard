@@ -1,6 +1,6 @@
 # 0008. Material 3 Expressive; translucent bars are opt-in
 
-**Status:** Accepted
+**Status:** Superseded by [0017](0017-translucent-bars-and-smooth-corners-on-by-default.md)
 
 **Date:** 2026-12-10
 

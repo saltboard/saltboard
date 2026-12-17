@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
- * How rounded corners are drawn: [Circular] arcs (Material 3 Expressive, the default) or [Smooth]
- * continuous-curvature corners ("Smooth corners (experimental)" in Settings, #42).
+ * How rounded corners are drawn: [Circular] arcs (Material 3 Expressive) or [Smooth]
+ * continuous-curvature corners ("Smooth corners (experimental)" in Settings, #42, on by default).
  */
 enum class CornerStyle { Circular, Smooth }
 

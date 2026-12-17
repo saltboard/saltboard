@@ -18,6 +18,7 @@ import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.feature.update.UpdateGate
 
@@ -33,11 +34,13 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
     val dynamicColor by container.preferences.useDynamicColor.collectAsStateWithLifecycle(
         initialValue = true,
     )
+    // The experimental looks: their defaults until DataStore answers, so a cold start with
+    // nothing stored draws the default look from the first frame.
     val translucentBars by container.preferences.useTranslucentBars.collectAsStateWithLifecycle(
-        initialValue = false,
+        initialValue = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
     )
     val smoothCorners by container.preferences.useSmoothCorners.collectAsStateWithLifecycle(
-        initialValue = false,
+        initialValue = AppPreferences.DEFAULT_SMOOTH_CORNERS,
     )
     val surfArt by container.preferences.surfArt.collectAsStateWithLifecycle(
         initialValue = true,
