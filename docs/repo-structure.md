@@ -27,7 +27,7 @@ saltboard/
 ├── tools/                          generators and repository checks
 └── android/                        Gradle root
 │   ├── AGENTS.md, CLAUDE.md        Android rules
-│   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml
+│   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml, gradle/verification-metadata.xml
 │   ├── .editorconfig               ktlint config (docs/code-quality-tooling.md)
 │   ├── build-logic/                included build: Gradle task classes and plugins of the app build
 │   ├── app/                        the app module; generated art and tables in app/src/generated/kotlin

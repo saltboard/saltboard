@@ -176,6 +176,82 @@ jobs:
             exit 1
           fi
 
+  # Dependency verification (CONTRIBUTING.md "Dependency verification"): every Gradle build checks each plugin
+  # and library against the SHA-256 checksums in android/gradle/verification-metadata.xml, so a pull request that
+  # changes a dependency (a Dependabot update, for example) fails "Android" until its new checksums are committed.
+  # This job writes them: on a pull request that changes the Gradle build or the Gradle version, or when the file is
+  # missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so every
+  # checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
+  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. The job never
+  # pushes: the token is read-only and the PR's code runs here.
+  verification:
+    name: Dependency verification
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Gradle build changed
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
+          # The Gradle version counts too: it pins the kotlin-dsl plugin of build-logic and its dependencies.
+          if [ ! -f android/gradle/verification-metadata.xml ] \
+            || ! git diff --quiet "$BASE_SHA" HEAD -- android/gradle android/gradle.properties android/build-logic \
+              ':(glob)android/**/*.gradle.kts' tools/write-verification-metadata.sh \
+            || git diff "$BASE_SHA" HEAD -- .github/workflows/ci.yml | grep -q '^[-+][[:space:]]*GRADLE_VERSION:'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The Gradle build is unchanged: nothing to write."
+          fi
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.changed.outputs.run == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.changed.outputs.run == 'true'
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-disabled: true
+
+      # A failing task (a lint finding, a test) is reported by "Android"; here --continue lets every other task
+      # still resolve its dependencies, and only a changed file fails the job.
+      - name: Write the checksums
+        id: write
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          tools/write-verification-metadata.sh || echo "::warning::Some tasks failed; see the Android jobs."
+          if git ls-files --error-unmatch android/gradle/verification-metadata.xml > /dev/null 2>&1 \
+            && git diff --quiet -- android/gradle/verification-metadata.xml; then
+            echo "android/gradle/verification-metadata.xml is up to date."
+          else
+            # The new entries, for the review (a new file appears whole).
+            git add --intent-to-add android/gradle/verification-metadata.xml
+            git --no-pager diff -- android/gradle/verification-metadata.xml
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.write.outputs.changed == 'true'
+        with:
+          name: verification-metadata
+          path: android/gradle/verification-metadata.xml
+
+      - name: Checksums to commit
+        if: steps.write.outputs.changed == 'true'
+        run: |
+          msg="New dependency checksums: download the 'verification-metadata' artifact, review the new entries and"
+          echo "::error file=android/gradle/verification-metadata.xml::$msg commit it (CONTRIBUTING.md, Dependency verification)."
+          exit 1
+
   repo:
     name: Repository checks
     runs-on: ubuntu-latest
@@ -199,6 +275,14 @@ jobs:
 
       - name: QA render commit check (tests)
         run: tools/test-qa-render-commit-check.sh
+
+      # CONTRIBUTING.md "Dependency verification": the checksum file exists, covers every artifact with SHA-256 and
+      # nothing turns verification off. Gradle itself fails every build on a mismatch.
+      - name: Dependency verification
+        run: tools/check-verification-metadata.py
+
+      - name: Dependency verification check (tests)
+        run: tools/test-check-verification-metadata.sh
 
       # privacy/README.md: a PR that changes PRIVACY.md also moves its "Last updated:" date.
       - name: PRIVACY.md date (Last updated)
