@@ -81,6 +81,21 @@ class ActivityListModelTest {
     }
 
     @Test
+    fun keyMetricFollowsTheActivityGroup() {
+        // A rowing machine is indoor cardio (#170): average HR, not the max speed of a water sport.
+        assertEquals(
+            "141 bpm",
+            keyMetric(item(1, "indoor_rowing", null, speed = 2.1, maxSpeed = 3.4, hr = 141.0)),
+        )
+        assertEquals("12.2 km/h", keyMetric(item(2, "rowing_v2", null, maxSpeed = 3.4, hr = 141.0)))
+        assertEquals("12.2 km/h", keyMetric(item(3, "kiteboarding_v2", null, maxSpeed = 3.4)))
+        assertEquals(
+            "120 bpm",
+            keyMetric(item(4, "paddle_tennis", null, maxSpeed = 3.4, hr = 120.0)),
+        )
+    }
+
+    @Test
     fun keyMetricAndDistanceInImperialUnits() {
         val imperial = UnitSystem.Imperial
         // 1.770394 m/s = 909 s per mile; 5.957 m/s = 13.3 mph.
