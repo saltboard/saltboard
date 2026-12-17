@@ -1,8 +1,9 @@
 # Translucent bars (experimental look)
 
-An experimental, opt-in look (Settings → Appearance → "Translucent bars (experimental)"). Material 3 Expressive stays the
-default and the reference design (`design.md`); with the switch off nothing below is active. The switch is stored in DataStore
-(`AppPreferences.useTranslucentBars`, key `use_translucent_bars`) and applies at once. It changes three things: the bottom tab bar
+An experimental look, on by default (Settings → Appearance → "Translucent bars (experimental)"; ADR 0017). Material 3
+Expressive stays the reference design underneath (`design.md`); with the switch off nothing below is active. The switch is
+stored in DataStore (`AppPreferences.useTranslucentBars`, key `use_translucent_bars`; nothing stored means on, a stored off
+is kept) and applies at once. It changes three things: the bottom tab bar
 floats above the content, translucent and blurred, and shrinks to the selected tab while scrolling; the top bars are
 translucent too, with content scrolling under them; card and sheet corners follow the display's corner radius. In code
 the look is `SaltboardLook.TranslucentBars` and its parts use the `Translucent` prefix (`core/ui/translucent/`); the

@@ -3,10 +3,21 @@
 
 package io.github.saltboard.qa
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.saltboard.data.prefs.AppPreferences
+import java.nio.file.Files
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +29,24 @@ import org.junit.Test
 class QaAppSettingsTest {
     private fun failure(text: String): String =
         assertThrows(QaInputException::class.java) { QaAppSettings.parse(text) }.message.orEmpty()
+
+    /** The app's preferences after a render stored [text], as `QaContainer.applySettings` does. */
+    private fun <T> renderedWith(text: String, read: suspend AppPreferences.() -> T): T {
+        val dir = Files.createTempDirectory("qa-settings").toFile()
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        return try {
+            val store = PreferenceDataStoreFactory.create(scope = scope) {
+                dir.resolve("qa.preferences_pb")
+            }
+            runBlocking {
+                store.edit { QaAppSettings.parse(text).applyTo(it) }
+                AppPreferences(store) { "US" }.read()
+            }
+        } finally {
+            scope.cancel()
+            dir.deleteRecursively()
+        }
+    }
 
     @Test
     fun schemaIsReadFromAppPreferences() {
@@ -75,5 +104,16 @@ class QaAppSettingsTest {
         assertTrue(failure("last_tab=Home").contains("Week"))
         assertTrue(failure("units").contains("not key=value"))
         assertTrue(failure("=on").contains("not key=value"))
+    }
+
+    @Test
+    fun experimentalLooksFollowTheAppDefaultsAndCanBeTurnedOff() {
+        val defaults = renderedWith("") { useTranslucentBars.first() to useSmoothCorners.first() }
+        assertEquals(true to true, defaults)
+        val off = renderedWith("use_translucent_bars=off, use_smooth_corners=off") {
+            useTranslucentBars.first() to useSmoothCorners.first()
+        }
+        assertFalse(off.first)
+        assertFalse(off.second)
     }
 }

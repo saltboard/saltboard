@@ -69,10 +69,11 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * Experimental "Translucent bars" look (docs/translucent-bars.md). Off by default: Material 3
-     * Expressive.
+     * Experimental "Translucent bars" look (docs/translucent-bars.md). On by default
+     * ([DEFAULT_TRANSLUCENT_BARS]); a stored choice, off included, is kept.
      */
-    val useTranslucentBars: Flow<Boolean> = store.data.map { it[KEY_TRANSLUCENT_BARS] ?: false }
+    val useTranslucentBars: Flow<Boolean> =
+        store.data.map { it[KEY_TRANSLUCENT_BARS] ?: DEFAULT_TRANSLUCENT_BARS }
 
     suspend fun setUseTranslucentBars(enabled: Boolean) {
         store.edit { it[KEY_TRANSLUCENT_BARS] = enabled }
@@ -80,9 +81,11 @@ class AppPreferences internal constructor(
 
     /**
      * Experimental "Smooth corners" (#42, android/docs/design.md §2.3): every rounded corner is
-     * drawn with continuous curvature instead of a circular arc. Off by default.
+     * drawn with continuous curvature instead of a circular arc. On by default
+     * ([DEFAULT_SMOOTH_CORNERS]); a stored choice, off included, is kept.
      */
-    val useSmoothCorners: Flow<Boolean> = store.data.map { it[KEY_SMOOTH_CORNERS] ?: false }
+    val useSmoothCorners: Flow<Boolean> =
+        store.data.map { it[KEY_SMOOTH_CORNERS] ?: DEFAULT_SMOOTH_CORNERS }
 
     suspend fun setUseSmoothCorners(enabled: Boolean) {
         store.edit { it[KEY_SMOOTH_CORNERS] = enabled }
@@ -169,6 +172,13 @@ class AppPreferences internal constructor(
     }
 
     internal companion object {
+        /**
+         * Defaults of the experimental looks (#236), shared with the values the app shows before
+         * DataStore answers, so a cold start draws the default look from the first frame.
+         */
+        const val DEFAULT_TRANSLUCENT_BARS = true
+        const val DEFAULT_SMOOTH_CORNERS = true
+
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val KEY_TRANSLUCENT_BARS = booleanPreferencesKey("use_translucent_bars")
         val KEY_SMOOTH_CORNERS = booleanPreferencesKey("use_smooth_corners")

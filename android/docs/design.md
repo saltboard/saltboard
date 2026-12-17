@@ -1,7 +1,8 @@
 # Saltboard — Design spec (Material 3 Expressive)
 
 Read with `docs/product.md` (IA and data are defined there). Target: Compose Material 3 **1.5.0**, Material 3
-Expressive. Why M3E, and why the translucent bars look is opt-in: `docs/adr/0008-m3-expressive-translucent-bars-opt-in.md`.
+Expressive. Why M3E, and why the translucent bars and smooth corners looks are on by default:
+`docs/adr/0017-translucent-bars-and-smooth-corners-on-by-default.md`.
 
 ## 0. Platform facts this spec relies on
 
@@ -162,8 +163,8 @@ never for body text.
   (`SaltboardStateIcon`). Interactive controls use the `shapes = …` overloads with the app's shapes (`saltboardButtonShapes()`,
   `saltboardIconButtonShapes()`, `saltboardToggleButtonShapes()`, `saltboardConnectedButtonShapes(index, count)` in
   `core/ui/components/ComponentShapes.kt`: the M3E defaults in the app's corner style) so they morph on press or check.
-- **Smooth corners (experimental, #42):** an opt-in corner style (Settings → Appearance → "Smooth corners
-  (experimental)", DataStore `use_smooth_corners`, off by default, applied at once). With it on, every rounded corner keeps
+- **Smooth corners (experimental, #42):** a corner style (Settings → Appearance → "Smooth corners
+  (experimental)", DataStore `use_smooth_corners`, on by default, a stored off is kept, applied at once). With it on, every rounded corner keeps
   its radius but is drawn with continuous curvature (a "superellipse" corner): `CornerRounding(radius, 1.0)` of
   `androidx.graphics.shapes` (the library `MaterialShapes` is built on, already part of material3): two flanking curves
   ease from the straight sides towards the circle of the same radius and meet at the corner's middle, so the curvature
@@ -758,9 +759,10 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
 
 ## 11. Translucent bars (experimental)
 
-An opt-in look (Settings → Appearance → "Translucent bars (experimental)", stored in DataStore, applied at once): a
+An experimental look, on by default (Settings → Appearance → "Translucent bars (experimental)", DataStore
+`use_translucent_bars`, a stored off is kept, applied at once): a
 translucent, blurred bottom navigation bar that floats above the content and shrinks while scrolling, and translucent
-top bars that content scrolls under. M3E stays the default and nothing here applies with the switch off. Mapping, values and contrast numbers: `translucent-bars.md`.
+top bars that content scrolls under. M3E stays the reference design underneath and nothing here applies with the switch off. Mapping, values and contrast numbers: `translucent-bars.md`.
 
 - **Navigation layer only.** The tab bar becomes a floating, translucent milky capsule (inset 20 dp, 8 dp above
   the gesture bar; no rim or bevel, only a soft shadow all around it; the selection is a very light concentric
@@ -784,7 +786,7 @@ top bars that content scrolls under. M3E stays the default and nothing here appl
   18 % (light) / 40 % (dark); key blur 4 dp, 1 dp down, black at 10 % / 24 %. Clearly visible over light content; over
   dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback and
   when minimised. Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
-  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The default M3E bar stays flush, tonal,
+  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The plain M3E bar (translucent bars off) stays flush, tonal,
   without a shadow.
 - **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top bar its own
   screen, the tab bar the destination on top of the back stack (`LocalTranslucentScope`, provided per NavHost entry

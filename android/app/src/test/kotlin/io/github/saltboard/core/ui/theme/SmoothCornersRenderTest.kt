@@ -82,7 +82,12 @@ class SmoothCornersRenderTest {
         lateinit var themeShapes: Shapes
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(SCALE, 1f)) {
-                SaltboardTheme(darkTheme = false, dynamicColor = false, corners = style) {
+                SaltboardTheme(
+                    darkTheme = false,
+                    dynamicColor = false,
+                    look = SaltboardLook.Expressive,
+                    corners = style,
+                ) {
                     themeShapes = MaterialTheme.shapes
                     val corners = SaltboardTheme.corners
                     Box(Modifier.fillMaxSize().background(Color.White).testTag(ROOT)) {

@@ -13,7 +13,7 @@ deleted but marked **Superseded by NNNN**.
 | [0005](0005-snapshot-windows.md) | Snapshot compares fixed Weeks / Months windows with a baseline | Superseded by [0015](0015-four-tabs.md) |
 | [0006](0006-prefetch-rules.md) | Prefetch what the user looks at next; a 429 is the throttle | Superseded by [0016](0016-prefetch-metric-detail-neighbours.md) |
 | [0007](0007-no-tracking.md) | No tracking of any kind | Accepted |
-| [0008](0008-m3-expressive-translucent-bars-opt-in.md) | Material 3 Expressive; translucent bars are opt-in | Accepted |
+| [0008](0008-m3-expressive-translucent-bars-opt-in.md) | Material 3 Expressive; translucent bars are opt-in | Superseded by [0017](0017-translucent-bars-and-smooth-corners-on-by-default.md) |
 | [0009](0009-min-sdk.md) | minSdk 31 (Android 12) | Accepted |
 | [0010](0010-beta-until-1-0.md) | 0.x is a beta until a community-approved 1.0.0 | Accepted |
 | [0011](0011-force-update-and-update-check.md) | Force update from `app-versions.json`; opt-in GitHub update check | Accepted |
@@ -22,6 +22,7 @@ deleted but marked **Superseded by NNNN**.
 | [0014](0014-in-app-language-picker.md) | In-app language picker on the platform per-app language (Android 13+) | Accepted |
 | [0015](0015-four-tabs.md) | Four tabs; slow signals live on Week, Month and the metric details | Accepted |
 | [0016](0016-prefetch-metric-detail-neighbours.md) | Prefetch what the user looks at next, a metric detail's neighbouring days included; a 429 is the throttle | Accepted |
+| [0017](0017-translucent-bars-and-smooth-corners-on-by-default.md) | Material 3 Expressive; translucent bars and smooth corners are on by default | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

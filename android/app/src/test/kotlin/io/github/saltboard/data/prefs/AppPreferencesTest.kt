@@ -115,20 +115,26 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun translucentBarsAreOffByDefaultAndRemembered() = runBlocking {
+    fun translucentBarsAreOnByDefaultAndAStoredOffIsKept() = runBlocking {
         val first = open()
-        assertFalse(first.useTranslucentBars.first())
-        first.setUseTranslucentBars(true)
+        assertTrue(first.useTranslucentBars.first())
+        first.setUseTranslucentBars(false)
         closeAll()
-        assertTrue(open().useTranslucentBars.first())
+        val reopened = open()
+        assertFalse(reopened.useTranslucentBars.first())
+        reopened.setUseTranslucentBars(true)
+        assertTrue(reopened.useTranslucentBars.first())
     }
 
     @Test
-    fun smoothCornersAreOffByDefaultAndRemembered() = runBlocking {
+    fun smoothCornersAreOnByDefaultAndAStoredOffIsKept() = runBlocking {
         val first = open()
-        assertFalse(first.useSmoothCorners.first())
-        first.setUseSmoothCorners(true)
+        assertTrue(first.useSmoothCorners.first())
+        first.setUseSmoothCorners(false)
         closeAll()
-        assertTrue(open().useSmoothCorners.first())
+        val reopened = open()
+        assertFalse(reopened.useSmoothCorners.first())
+        reopened.setUseSmoothCorners(true)
+        assertTrue(reopened.useSmoothCorners.first())
     }
 }
