@@ -133,7 +133,15 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
 - **No data.** HTTP 204, an empty body or `null` → `null`/empty list. Sleep nights with no sleep time are dropped.
   Where Garmin answers 404 for "nothing here" (a day without a fitness age, an empty weigh-in search block) the
   404 is cached like a 204 (`GarminApiExecutor.getOrEmpty`), under the same data-age rules: a settled day is
-  never asked again and a cache-only peek finds it.
+  never asked again and a cache-only peek finds it. The activity details (`activity/{id}/details`) are read the
+  same way (`getOrEmptyKeepingData`): Garmin can answer 404 for them for every activity of an account (#225), so
+  their 404 is cached as "no details" under the activity max age (7 days) like an empty answer, and asked again
+  only when that entry is stale, on a pull-to-refresh or on the reload of an activity whose day is still live,
+  the occasions on which the app reads the summary again and could learn that the activity changed. A 404 never
+  replaces cached details that have data: they are kept and stored again with the new time. The summary's
+  `metadataDTO.lastUpdateDate` is not used for this: it carries no time zone, and the summary loads in parallel
+  with the details and is itself re-read only on those occasions. The activity's own 404 (`activity/{id}`)
+  stays an error ("Not available for this account").
 - **Rate limits.** HTTP 429 → wait `Retry-After` (else 2, 4, 8 s; max 60 s), up to 3 retries, then `RateLimited`
   (at once when `Retry-After` is over 60 s: never retry before Garmin allows it) and a shared cooldown
   (Retry-After, else 5 min; 1–15 min) during which requests serve the cache or fail fast. One request waits at
@@ -207,9 +215,10 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`ActivityDetailViewModel.kt`). A failure
   with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
   didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
-  any details request runs. A failed pull keeps shown details and reports the error in the snackbar; no details on
-  Garmin (404) is final and shows nothing, not even on a pull: the map then draws the FIT file's
-  positions.
+  any details request runs. A failed pull keeps shown details and reports the error in the snackbar. No details on
+  Garmin (404, cached as no details, "No data" above) is not a failure and shows nothing, not even on a pull:
+  the map then draws the FIT file's positions, and the heart-rate and speed charts, the run and lap windows of
+  them and the run bands on the session charts use the FIT streams.
 - **Auth and session** (ADR 0013). A lost login is routed once, by the data layer, never by a screen.
   `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
   every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`
@@ -256,7 +265,7 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
-| `activity(id)` / `activityDetails(id)` | activity / details | `Activity?` / `ActivityDetails?` (`series(key)`, `xy()`, `track()`) |
+| `activity(id)` / `activityDetails(id)` | activity / details (a details 404 is cached as no details, §3 "No data") | `Activity?` / `ActivityDetails?` (`series(key)`, `xy()`, `track()`) |
 | `downloadActivityFile(id, file)` | FIT zip | `Boolean` |
 | `heartRateZones()` / `userSettings()` | profile | `List<HeartRateZones>` / `UserSettings?` |
 | `clearCache()` | — | |

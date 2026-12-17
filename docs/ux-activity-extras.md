@@ -382,8 +382,9 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 | Indoor / virtual ride | Speed, Heart rate | Cadence (rpm) |
 | Wakesurf and other water sports, swims, anything else | the existing Heart rate and Speed cards (details-based, with the run bands) | — |
 
-- For water sports the FIT stream only **stands in** when the activity details have no heart-rate or speed series;
-  their charts stay time-based with the run bands (`ux-activity-extras.md` §7).
+- For water sports the FIT stream only **stands in** when the activity details have no heart-rate or speed series
+  (or Garmin has no details at all, #225); their charts stay time-based with the run bands (`ux-activity-extras.md`
+  §7). The run and lap scopes' windows of these charts and the run bands then come from the same stream.
 - Where a FIT chart has the same metric, the older details-based Heart rate / Speed card is not shown (no duplicates).
 - Elevation is **left out** when the elevation is unreliable (§2.1); one quiet line says "No elevation chart: the
   watch recorded invalid altitude." Stretches of invalid altitude are already dropped from the stream otherwise.

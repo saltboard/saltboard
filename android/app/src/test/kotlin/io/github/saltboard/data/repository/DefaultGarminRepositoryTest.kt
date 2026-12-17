@@ -5,7 +5,10 @@ package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.cache.CachePolicy
+import io.github.saltboard.data.cache.DiskResponseCache
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.GarminException
@@ -65,6 +68,7 @@ class DefaultGarminRepositoryTest {
         zone: ZoneId = ZoneOffset.UTC,
         respondBody: ((Request) -> ResponseBody)? = null,
         io: CoroutineDispatcher = Dispatchers.IO,
+        cache: ResponseCache = MemoryResponseCache(),
         respond: (Request) -> Answer = { Answer() },
     ): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -83,7 +87,6 @@ class DefaultGarminRepositoryTest {
                     .build()
             }
             .build()
-        val cache = MemoryResponseCache()
         return DefaultGarminRepository(
             api = HttpClients.retrofit(client),
             executor = GarminApiExecutor(
@@ -436,6 +439,100 @@ class DefaultGarminRepositoryTest {
         requests.clear()
         assertEquals(none, WeighInSearch(empty).latestUpTo(end, cover, today))
         assertEquals(0, requests.size)
+    }
+
+    // ------------------------------------------------------------------ activity details
+
+    /** Details with a two-point track: the body Garmin sends when it has them. */
+    private val detailsWithTrack =
+        """{"activityId":7,"geoPolylineDTO":{"polyline":[""" +
+            """{"lat":-33.05,"lon":68.25},{"lat":-33.04,"lon":68.26}]}}"""
+
+    private val detailsPath = "/activity-service/activity/7/details"
+
+    @Test
+    fun aDetails404IsNoDetailsAndAskedOnceUntilTheEntryIsStale() = runBlocking {
+        // Garmin answers the details of every activity with 404 (#225).
+        val repo = repository { Answer(code = 404, body = "") }
+        assertNull("a 404 is no details, not an error", repo.activityDetails(7L))
+        clock += CachePolicy.ACTIVITY_MAX_AGE_MILLIS - 60_000L
+        assertNull(repo.activityDetails(7L))
+        assertEquals("every later open is served from the cache", listOf(detailsPath), paths)
+        // Asked again once the activity's data may have changed: after its max age, on a pull.
+        clock += 120_000L
+        assertNull(repo.activityDetails(7L))
+        assertEquals(2, requests.size)
+        clock += 1_000L
+        assertNull(repo.activityDetails(7L, refresh = true))
+        assertEquals(3, requests.size)
+        assertNull(repo.activityDetails(7L))
+        assertEquals(3, requests.size)
+    }
+
+    @Test
+    fun aLaterAnswerWithDetailsReplacesACached404() = runBlocking {
+        var answer = Answer(code = 404, body = "")
+        val repo = repository { answer }
+        assertNull(repo.activityDetails(7L))
+        answer = Answer(body = detailsWithTrack)
+        clock += 1_000L
+        assertTrue(requireNotNull(repo.activityDetails(7L, refresh = true)).hasTrack)
+        assertTrue(requireNotNull(repo.activityDetails(7L)).hasTrack)
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aDetails404NeverReplacesCachedDetails() = runBlocking {
+        var answer = Answer(body = detailsWithTrack)
+        val repo = repository { answer }
+        assertTrue(requireNotNull(repo.activityDetails(7L)).hasTrack)
+        answer = Answer(code = 404, body = "")
+        // A pull and a stale entry both ask, and both keep the track already on the phone.
+        clock += 1_000L
+        assertTrue(requireNotNull(repo.activityDetails(7L, refresh = true)).hasTrack)
+        clock += CachePolicy.ACTIVITY_MAX_AGE_MILLIS + 60_000L
+        assertTrue(requireNotNull(repo.activityDetails(7L)).hasTrack)
+        assertEquals(3, requests.size)
+        // The kept details count as fresh again: the next open asks nothing.
+        assertTrue(requireNotNull(repo.activityDetails(7L)).hasTrack)
+        assertEquals(3, requests.size)
+    }
+
+    @Test
+    fun aCachedDetails404SurvivesARestartAndSignOutClearsIt() = runBlocking {
+        val dir = Files.createTempDirectory("details-404").toFile()
+        try {
+            val first = repository(cache = DiskResponseCache(dir)) { Answer(code = 404, body = "") }
+            assertNull(first.activityDetails(7L))
+            // A new process: a new repository over the same files asks nothing.
+            val restarted =
+                repository(cache = DiskResponseCache(dir)) { Answer(code = 404, body = "") }
+            assertNull(restarted.activityDetails(7L))
+            assertEquals(1, requests.size)
+            // Sign-out wipes the response cache (AppContainer's wipers): asked again.
+            restarted.clearCache()
+            assertNull(restarted.activityDetails(7L))
+            assertEquals(2, requests.size)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun otherDetailsErrorsAreStillErrorsAndNotCached() = runBlocking {
+        val repo = repository { Answer(code = 500, body = "") }
+        val error = runCatching { repo.activityDetails(7L) }.exceptionOrNull()
+        assertTrue(error is GarminException.Http)
+        runCatching { repo.activityDetails(7L) }
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun theActivitysOwn404IsStillNotFound() = runBlocking {
+        // Only the activity's own 404 says "Not available for this account" (#223).
+        val repo = repository { Answer(code = 404, body = "") }
+        val error = runCatching { repo.activity(7L) }.exceptionOrNull()
+        assertTrue(error is GarminException.NotFound)
     }
 
     // ------------------------------------------------------------------ activities

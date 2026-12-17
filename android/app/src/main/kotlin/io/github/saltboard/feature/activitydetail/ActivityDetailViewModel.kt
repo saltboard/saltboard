@@ -80,7 +80,10 @@ sealed interface DetailsState {
     /** The first request is in flight and nothing is cached: placeholders. */
     data object Loading : DetailsState
 
-    /** Loaded (possibly empty: no GPS, no series); also a refresh that keeps the shown details. */
+    /**
+     * Loaded (possibly empty: no GPS, no series, or none on Garmin at all); also a refresh that
+     * keeps the shown details.
+     */
     data object Loaded : DetailsState
 
     /**
@@ -88,12 +91,6 @@ sealed interface DetailsState {
      * [retrying] = a new attempt is running (the notice stays, its Retry is disabled).
      */
     data class Failed(val error: GarminException, val retrying: Boolean = false) : DetailsState
-
-    companion object {
-        /** The state for a failed request: no details on Garmin (404) is final, nothing shown. */
-        fun of(error: GarminException): DetailsState =
-            if (error is GarminException.NotFound) Loaded else Failed(error)
-    }
 }
 
 /**
@@ -377,13 +374,11 @@ class ActivityDetailViewModel(
 
                 shown -> data
 
-                else -> data.copy(detailsState = DetailsState.of(error))
+                else -> data.copy(detailsState = DetailsState.Failed(error))
             }
-            // A 404 means "no details on Garmin" ([DetailsState.of]), final and not a failure, so a
-            // pull says nothing about it; the map then comes from the FIT file (#221).
-            val reported = error?.takeIf {
-                shown && !quiet && state.isRefreshing && it !is GarminException.NotFound
-            }
+            // Garmin's 404 for the details is no details, not an error
+            // ([GarminRepository.activityDetails]), so a pull never reports it.
+            val reported = error?.takeIf { shown && !quiet && state.isRefreshing }
             state.copy(data = next, isRefreshing = false, error = state.error ?: reported)
         }
     }

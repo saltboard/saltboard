@@ -20,6 +20,7 @@ import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.ActivityRun
 import io.github.saltboard.data.fit.ActivityRuns
+import io.github.saltboard.data.fit.ActivityStreams
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
 import io.github.saltboard.data.model.Activity
@@ -541,6 +542,7 @@ fun buildRunsUi(
                     endMs,
                     scale = 1.0,
                     positiveOnly = true,
+                    streams = runs.streams,
                 )
             } else {
                 null
@@ -553,6 +555,7 @@ fun buildRunsUi(
                     endMs,
                     scale = units.speed(1.0),
                     positiveOnly = false,
+                    streams = runs.streams,
                 )
             } else {
                 null
@@ -573,20 +576,25 @@ fun buildRunsUi(
 /**
  * Time ranges of the runs on the session charts, whose x is elapsed minutes ([heartRateSeries], [speedSeries]).
  * A run's epoch window is mapped to elapsed time through the details rows that carry both a timestamp and the
- * elapsed duration: the last row at or before the instant, plus the wall-clock time since that row.
- * Runs without a start or end are skipped; empty when the details have no timestamps.
+ * elapsed duration: the last row at or before the instant, plus the wall-clock time since that row. Without
+ * such rows (no details on Garmin, #225) the charts come from the FIT streams ([fitHeartRateSeries],
+ * [fitSpeedSeries]), whose x is minutes since the streams' start, and the bands use the same.
+ * Runs without a start or end are skipped; empty when neither the details nor the streams have a time base.
  */
 fun runChartBands(
     runs: ActivityRuns?,
     details: ActivityDetails?,
 ): List<ClosedFloatingPointRange<Double>> {
     val list = runs?.runs.orEmpty()
-    if (list.isEmpty() || details == null) return emptyList()
-    val anchors = details.xy(ActivityDetails.KEY_TIMESTAMP, ActivityDetails.KEY_ELAPSED).sortedBy {
-        it.first
-    }
-    if (anchors.isEmpty()) return emptyList()
+    if (list.isEmpty()) return emptyList()
+    val anchors = details?.xy(ActivityDetails.KEY_TIMESTAMP, ActivityDetails.KEY_ELAPSED).orEmpty()
+        .sortedBy { it.first }
+    val streamsStart = runs?.streams?.takeIf { it.size >= 2 }?.startEpochSeconds
+    if (anchors.isEmpty() && streamsStart == null) return emptyList()
     fun elapsedMinutes(epochMs: Double): Double {
+        if (streamsStart != null && anchors.isEmpty()) {
+            return ((epochMs / 1000.0 - streamsStart) / 60.0).coerceAtLeast(0.0)
+        }
         val index = anchors.indexOfLast { it.first <= epochMs }.coerceAtLeast(0)
         val (ts, elapsed) = anchors[index]
         return ((elapsed + (epochMs - ts) / 1000.0) / 60.0).coerceAtLeast(0.0)
@@ -628,7 +636,8 @@ fun runStats(
 
 /**
  * Laps card with one scope per selectable segment (docs/ux-activity-extras.md 2.3): its stats, its HR (and, when
- * the activity has a speed chart, speed) window from the details, its track and local start/end time.
+ * the activity has a speed chart, speed) window from the details, else from the FIT [streams], its track and
+ * local start/end time.
  */
 fun buildLapsUi(
     model: LapsModel?,
@@ -637,6 +646,7 @@ fun buildLapsUi(
     withSpeed: Boolean,
     utcOffsetSeconds: Long?,
     units: UnitSystem = model?.units ?: UnitSystem.Metric,
+    streams: ActivityStreams? = null,
 ): LapsUi? {
     if (model == null) return null
     val toLocal = { epoch: Long? ->
@@ -662,6 +672,7 @@ fun buildLapsUi(
                     endMs!!,
                     1.0,
                     true,
+                    streams,
                 )
             } else {
                 null
@@ -676,6 +687,7 @@ fun buildLapsUi(
                     endMs!!,
                     units.speed(1.0),
                     false,
+                    streams,
                 )
             } else {
                 null
@@ -744,7 +756,8 @@ fun lapStats(
 
 /**
  * [yKey] of the details rows whose `directTimestamp` (epoch ms) lies in [startMs]..[endMs], against minutes since
- * [startMs]. Null when fewer than 2 points.
+ * [startMs]. Without such rows (no details on Garmin, #225) the same window of the FIT [streams] stands in, for
+ * heart rate and speed. Null when fewer than 2 points.
  */
 fun windowSeries(
     details: ActivityDetails?,
@@ -753,13 +766,15 @@ fun windowSeries(
     endMs: Long,
     scale: Double,
     positiveOnly: Boolean,
+    streams: ActivityStreams? = null,
 ): ChartSeries? {
+    fun keep(ts: Double, y: Double) =
+        ts >= startMs && ts <= endMs && (if (positiveOnly) y > 0.0 else y >= 0.0)
     val pairs = details?.xy(ActivityDetails.KEY_TIMESTAMP, yKey).orEmpty()
-        .filter { (ts, y) ->
-            ts >= startMs && ts <= endMs &&
-                (if (positiveOnly) y > 0.0 else y >= 0.0)
-        }
+        .filter { (ts, y) -> keep(ts, y) }
         .sortedBy { it.first }
+        .takeIf { it.size >= 2 }
+        ?: streamPoints(streams, yKey).filter { (ts, y) -> keep(ts, y) }
     if (pairs.size < 2) return null
     return ChartSeries(
         pairs.map {
@@ -768,6 +783,25 @@ fun windowSeries(
         pairs.map { it.second * scale },
     )
 }
+
+/**
+ * The FIT [streams] values of the details series [yKey] (heart rate or speed) against wall-clock epoch
+ * milliseconds, in time order; empty for any other key or without streams.
+ */
+private fun streamPoints(streams: ActivityStreams?, yKey: String): List<Pair<Double, Double>> {
+    val s = streams ?: return emptyList()
+    val values: List<Double?> = when (yKey) {
+        ActivityDetails.KEY_HEART_RATE -> s.heartRate.map { it?.toDouble() }
+        ActivityDetails.KEY_SPEED -> s.speedMps
+        else -> return emptyList()
+    }
+    return s.seconds.indices.mapNotNull { i ->
+        val y = values.getOrNull(i) ?: return@mapNotNull null
+        (s.startEpochSeconds + s.seconds[i]) * MILLIS_PER_SECOND to y
+    }
+}
+
+private const val MILLIS_PER_SECOND = 1000.0
 
 /** Offset of the activity's local time from UTC, from the summary's local and GMT start times. */
 fun utcOffsetSeconds(summary: ActivitySummary): Long? {
@@ -814,6 +848,7 @@ fun buildActivityDetailUi(
         water,
         speed != null,
         utcOffsetSeconds(summary),
+        streams = runs?.streams,
     )
     // The details' polyline, else the FIT file's positions (#221).
     val track = ActivityRuns.trackOf(details, runs)
