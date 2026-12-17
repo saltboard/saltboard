@@ -231,7 +231,9 @@ jobs:
             && git diff --quiet -- android/gradle/verification-metadata.xml; then
             echo "android/gradle/verification-metadata.xml is up to date."
           else
-            git diff --stat -- android/gradle/verification-metadata.xml || true
+            # The new entries, for the review (a new file appears whole).
+            git add --intent-to-add android/gradle/verification-metadata.xml
+            git --no-pager diff -- android/gradle/verification-metadata.xml
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -244,7 +246,8 @@ jobs:
       - name: Checksums to commit
         if: steps.write.outputs.changed == 'true'
         run: |
-          echo "::error file=android/gradle/verification-metadata.xml::New dependency checksums: download the 'verification-metadata' artifact, review the new entries and commit it (CONTRIBUTING.md \"Dependency verification\")."
+          msg="New dependency checksums: download the 'verification-metadata' artifact, review the new entries and"
+          echo "::error file=android/gradle/verification-metadata.xml::$msg commit it (CONTRIBUTING.md, Dependency verification)."
           exit 1
 
   repo:
@@ -270,6 +273,14 @@ jobs:
 
       - name: QA render commit check (tests)
         run: tools/test-qa-render-commit-check.sh
+
+      # CONTRIBUTING.md "Dependency verification": the checksum file exists, covers every artifact with SHA-256 and
+      # nothing turns verification off. Gradle itself fails every build on a mismatch.
+      - name: Dependency verification
+        run: tools/check-verification-metadata.py
+
+      - name: Dependency verification check (tests)
+        run: tools/test-check-verification-metadata.sh
 
       # privacy/README.md: a PR that changes PRIVACY.md also moves its "Last updated:" date.
       - name: PRIVACY.md date (Last updated)
