@@ -8,6 +8,7 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.coroutines.AppDispatchers
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.PlatformAppLanguage
+import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.clearMapTileCache
 import io.github.saltboard.core.ui.systemRegion
 import io.github.saltboard.data.activities.ActivityIndexStore
@@ -56,7 +57,8 @@ import kotlinx.coroutines.withContext
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
  * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates])
- * with synthetic, in-memory versions and keep everything else as the app builds it.
+ * with synthetic, in-memory versions, draw maps without MapLibre ([mapEngine]) and keep everything
+ * else as the app builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -84,6 +86,12 @@ open class AppContainer(context: Context) {
     open val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }
 
     private val userAgent = HttpClients.USER_AGENT
+
+    /**
+     * What draws maps, provided to the UI as `LocalMapEngine`: MapLibre on a phone; the JVM
+     * renders, where MapLibre's native library cannot load, use [MapEngine.StandIn].
+     */
+    open val mapEngine: MapEngine get() = MapEngine.MapLibre
 
     /** MapLibre's HTTP client: OpenFreeMap only, with [userAgent] ([HttpClients.map]). */
     val mapHttpClient by lazy { HttpClients.map(userAgent) }
@@ -245,7 +253,8 @@ open class AppContainer(context: Context) {
             LocalDataWiper {
                 withContext(dispatchers.io) { ShareFiles.clean(appContext.cacheDir) }
             },
-            LocalDataWiper { clearMapTileCache(appContext) },
+            // No MapLibre without its native library, so no tile cache either.
+            LocalDataWiper { if (mapEngine == MapEngine.MapLibre) clearMapTileCache(appContext) },
             shareOptions,
         )
     }

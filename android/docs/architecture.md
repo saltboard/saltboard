@@ -460,6 +460,14 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
   it), no redirects, the app's User-Agent instead of MapLibre's, and MapLibre's HTTP log (tile URLs) off.
+  **Map engine** (`core/ui/map/MapEngine.kt`): `AppContainer.mapEngine`, provided to the UI as `LocalMapEngine`
+  by `SaltboardRoot`, decides what draws a map. `MapLibre` on a phone; `StandIn` in the QA renders (`QaContainer`)
+  and wherever the root is not drawn (Robolectric tests, previews: the local's default), because MapLibre's native
+  library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
+  tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
+  Mercator inside the camera padding (`standInPoints`, pure), no basemap and no network. The Share map card gets
+  a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out skips the tile cache wipe.
+  MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
   developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore` downloads an activity's original
   file once, parses it and caches the result as JSON (cleared on sign-out); the cache format has a `FORMAT_VERSION`.

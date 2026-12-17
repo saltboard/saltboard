@@ -36,6 +36,10 @@ import org.junit.Test
  * Rounded corners come only from the corner source (#42, android/docs/design.md §2.3 "Smooth
  * corners"): no `RoundedCornerShape`, `CircleShape`, `drawRoundRect`, `RoundRect` or
  * `CornerRadius` outside [CORNER_SOURCE], so every rounded corner follows the corner style.
+ *
+ * MapLibre is used only in [MAPLIBRE_FILES] (#234), which check `LocalMapEngine` or
+ * `AppContainer.mapEngine` first: anywhere else a MapLibre call would crash the JVM renders and
+ * tests, where its native library does not load.
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -155,6 +159,19 @@ class ArchitectureRulesTest {
             cornerViolations("feature/x/A.kt", CORNER_SAMPLE),
         )
         assertEquals(emptyList<String>(), cornerViolations(CORNER_SOURCE, CORNER_SAMPLE))
+    }
+
+    @Test
+    fun mapLibreOnlyBehindTheMapSeam() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }.mapNotNull { file ->
+            val path = file.relativeTo(root).invariantSeparatorsPath
+            path.takeIf { it !in MAPLIBRE_FILES && MAPLIBRE.containsMatchIn(file.readText()) }
+        }.toList()
+        assertTrue(
+            "Draw maps with core/ui/map (TrackMap, which reads LocalMapEngine); MapLibre is " +
+                "used only in $MAPLIBRE_FILES (android/AGENTS.md):\n" + found.joinToString("\n"),
+            found.isEmpty(),
+        )
     }
 
     @Test
@@ -327,6 +344,21 @@ class ArchitectureRulesTest {
         val DRAG_GESTURE = Regex(
             """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +
                 """anchoredDraggable|swipeable)\b""",
+        )
+
+        /**
+         * The files that call MapLibre, each behind the map engine (#234): the map, its stand-in
+         * switch and setup, the tile cache wipe and the Share map snapshot.
+         */
+        val MAPLIBRE_FILES = setOf(
+            "core/ui/map/TrackMap.kt",
+            "core/ui/map/MapLibreSetup.kt",
+            "core/ui/map/MapTileCache.kt",
+            "feature/share/ShareMapImage.kt",
+        )
+        val MAPLIBRE = Regex(
+            """^import org\.maplibre\.|\bMapLibreSetup\.ensure\(""",
+            RegexOption.MULTILINE,
         )
 
         /** The one file that builds rounded shapes: every other file asks it (#42). */

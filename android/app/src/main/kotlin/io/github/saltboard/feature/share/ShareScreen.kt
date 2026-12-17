@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -108,6 +109,8 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.springToPage
+import io.github.saltboard.core.ui.map.LocalMapEngine
+import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -221,11 +224,18 @@ private fun ShareBody(
     val story = options.format == ShareFormat.Story
     val mapWidth = options.format.widthPx - 2 * (if (story) 66 else 48)
     val mapHeight = if (story) 500 else 520
+    val mapEngine = LocalMapEngine.current
+    val standInArgb = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
     LaunchedEffect(options.mapMode, route, palette.darkMap, options.format) {
         mapImage = null
         mapFailed = false
         if (options.mapMode == ShareMapMode.Map && route.size >= 2) {
-            val image = snapshotMap(context, route, mapWidth, mapHeight, palette.darkMap)
+            val image = when (mapEngine) {
+                MapEngine.MapLibre ->
+                    snapshotMap(context, route, mapWidth, mapHeight, palette.darkMap)
+
+                MapEngine.StandIn -> standInMapImage(route, mapWidth, mapHeight, standInArgb)
+            }
             if (image == null) mapFailed = true
             mapImage = image
         }
