@@ -5,6 +5,9 @@ package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.network.QuietRequest
+import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.feature.today.TodayViewModel
@@ -14,6 +17,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -47,13 +51,25 @@ class TrendsWeighInSearchTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    /** Search blocks that go to Garmin wait for [blockGate] when it is set. */
+    /**
+     * Search blocks that are not cached wait for [blockGate] when it is set; those that go to
+     * Garmin are logged in [fetched] (with whether each was a quiet read) and throw [blockError].
+     */
     private class Repo(val fake: FakeGarminRepository = FakeGarminRepository()) :
         GarminRepository by fake {
         var blockGate: CompletableDeferred<Unit>? = null
+        var blockError: GarminException? = null
+        val fetched = mutableListOf<Pair<DateRange, Boolean>>()
 
         override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
-            if ("weight/block/$block" !in fake.cached) blockGate?.await()
+            if ("weight/block/$block" !in fake.cached) {
+                blockGate?.await()
+                val context = currentCoroutineContext()
+                if (context[CacheOnlyRequest] == null) {
+                    fetched += block to (context[QuietRequest] != null)
+                    blockError?.let { throw it }
+                }
+            }
             return fake.weighInBlock(block, refresh)
         }
     }
@@ -175,5 +191,42 @@ class TrendsWeighInSearchTest {
         assertEquals(80.0, vm.summary.weight!!.latestKg, 1e-9)
         assertNull(vm.summary.earlierWeighIn)
         assertTrue(repo.blockRequests().isEmpty())
+    }
+
+    @Test
+    fun aRateLimitHidesTheCardAndTheNextAutomaticRefreshSearchesAgain() = runTest(dispatcher) {
+        val repo = Repo().apply { blockError = GarminException.RateLimited(60) }
+        repo.fake.weights = listOf(weighIn("2025-06-01", 80.0))
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        // A quiet read stops the search at its first block; the page is loaded, the card hidden.
+        assertNull(vm.summary.earlierWeighIn)
+        assertFalse(vm.state.value.content.isRefreshing)
+        assertEquals(1, repo.fetched.size)
+        assertTrue(repo.fetched.single().second)
+
+        repo.blockError = null
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(LocalDate.parse("2025-06-01"), vm.summary.earlierWeighIn?.date)
+    }
+
+    @Test
+    fun anAnswerIsKeptAndNotAskedAgain() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.fake.weights = listOf(weighIn("2025-06-01", 80.0))
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val shown = vm.summary.earlierWeighIn
+        assertNotNull(shown)
+        val asked = repo.fetched.size
+        repo.blockError = GarminException.RateLimited(60)
+        repo.fake.stale = true
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(shown, vm.summary.earlierWeighIn)
+        assertEquals(asked, repo.fetched.size)
     }
 }
