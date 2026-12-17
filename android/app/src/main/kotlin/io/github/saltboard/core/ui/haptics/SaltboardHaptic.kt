@@ -27,6 +27,16 @@ enum class SaltboardHaptic(
      * another page.
      */
     ScrollEdge(HapticFeedbackType.Reject),
+
+    /**
+     * A drag along the floating tab bar crosses into another tab: a full click (the platform's
+     * click, one step above `SegmentTick`'s tick), once per tab crossed, as [PageChange] marks
+     * each new page.
+     */
+    TabCrossing(HapticFeedbackType.VirtualKey),
+
+    /** The drag along the floating tab bar ends and selects a tab: a light tick. */
+    TabRelease(HapticFeedbackType.SegmentTick),
 }
 
 /** Plays [haptic]. */
