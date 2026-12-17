@@ -314,7 +314,7 @@ internal fun FloatingTabBar(
         val labelStyle = MaterialTheme.typography.labelMediumEmphasized
         val measurer = rememberTextMeasurer()
         val labelInset = remember(labels, labelStyle, measurer, density, corners, itemWidth) {
-            labels.minOf { labelInsetOf(it, labelStyle, measurer, density, corners, itemWidth) }
+            labels.minOf { density.labelInsetOf(it, labelStyle, measurer, corners, itemWidth) }
         }
         val limits = with(density) {
             LensLimits(
@@ -607,16 +607,15 @@ private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
  * are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2 from the pill's centre
  * line.
  */
-private fun labelInsetOf(
+private fun Density.labelInsetOf(
     label: String,
     style: TextStyle,
     measurer: TextMeasurer,
-    density: Density,
     corners: SaltboardCorners,
     lensWidth: Dp,
-): Dp = with(density) {
+): Dp {
     val height = measurer.measure(label, style, maxLines = 1).size.height.toDp()
-    FloatingTabBarDefaults.labelInset(
+    return FloatingTabBarDefaults.labelInset(
         radius = FloatingTabBarDefaults.LensHeight / 2,
         labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
         labelHeight = height,
@@ -668,7 +667,7 @@ private fun TranslucentTab(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val labelInset = remember(label, emphasized, measurer, density, corners, lensWidth) {
-        labelInsetOf(label, emphasized, measurer, density, corners, lensWidth)
+        density.labelInsetOf(label, emphasized, measurer, corners, lensWidth)
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
     val interactions = remember { MutableInteractionSource() }

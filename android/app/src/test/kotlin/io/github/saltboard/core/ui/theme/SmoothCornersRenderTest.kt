@@ -145,7 +145,10 @@ class SmoothCornersRenderTest {
         val p = SmoothCorners.samples(outline)
         var best = 0f
         for (i in 2 until p.size - 1 step 2) {
-            val (ax, ay, bx, by) = listOf(p[i - 2], p[i - 1], p[i], p[i + 1])
+            val ax = p[i - 2]
+            val ay = p[i - 1]
+            val bx = p[i]
+            val by = p[i + 1]
             if ((ax - x) * (bx - x) > 0f || ax == bx || ay >= height / 2) continue
             best = maxOf(best, ay + (by - ay) * (x - ax) / (bx - ax))
         }

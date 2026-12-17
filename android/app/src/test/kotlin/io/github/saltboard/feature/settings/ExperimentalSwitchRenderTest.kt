@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.settings
 
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -106,41 +107,50 @@ class ExperimentalSwitchRenderTest {
         )
             .fetchSemanticsNodes().map { it.boundsInRoot }.sortedBy { it.top }
         assertEquals(2, rows.size)
-        val options = listOf(
-            Triple(
-                translucentBars,
-                R.string.settings_translucent_bars,
-                R.string.settings_translucent_bars_hint,
-            ),
-            Triple(
-                smoothCorners,
-                R.string.settings_smooth_corners,
-                R.string.settings_smooth_corners_hint,
-            ),
+        assertRowWhole(
+            translucentBars,
+            R.string.settings_translucent_bars,
+            R.string.settings_translucent_bars_hint,
+            rows[0],
+            rtl,
         )
-        options.zip(rows).forEach { (option, row) ->
-            val (title, titleRes, hintRes) = option
-            assertEquals(title, compose.activity.getString(titleRes))
-            val hint = compose.activity.getString(hintRes)
-            assertFalse("the hint says what is visible, not 'frosted'", hint.contains("rosted"))
-            val switchSide = if (rtl) row.left else row.right
-            listOf(title, hint).forEach { text ->
-                val node = compose.onAllNodes(hasText(text), useUnmergedTree = true)
-                    .fetchSemanticsNodes().single()
-                assertWhole(
-                    text,
-                    layoutOf(node.config[SemanticsActions.GetTextLayoutResult].action),
-                )
-                val bounds = node.boundsInRoot
-                assertInside(text, bounds, row)
-                // The text column ends before the switch (at least a 52 dp switch from the edge).
-                val clear = if (rtl) {
-                    bounds.left >= switchSide + MIN_SWITCH_DP
-                } else {
-                    bounds.right <= switchSide - MIN_SWITCH_DP
-                }
-                assertTrue("$text runs under the switch: $bounds in $row", clear)
+        assertRowWhole(
+            smoothCorners,
+            R.string.settings_smooth_corners,
+            R.string.settings_smooth_corners_hint,
+            rows[1],
+            rtl,
+        )
+    }
+
+    /**
+     * The row at [row] shows [title] (the string [titleRes]) and its hint [hintRes], each laid out
+     * whole, inside the row and clear of its switch.
+     */
+    private fun assertRowWhole(
+        title: String,
+        @StringRes titleRes: Int,
+        @StringRes hintRes: Int,
+        row: Rect,
+        rtl: Boolean,
+    ) {
+        assertEquals(title, compose.activity.getString(titleRes))
+        val hint = compose.activity.getString(hintRes)
+        assertFalse("the hint says what is visible, not 'frosted'", hint.contains("rosted"))
+        val switchSide = if (rtl) row.left else row.right
+        listOf(title, hint).forEach { text ->
+            val node = compose.onAllNodes(hasText(text), useUnmergedTree = true)
+                .fetchSemanticsNodes().single()
+            assertWhole(text, layoutOf(node.config[SemanticsActions.GetTextLayoutResult].action))
+            val bounds = node.boundsInRoot
+            assertInside(text, bounds, row)
+            // The text column ends before the switch (at least a 52 dp switch from the edge).
+            val clear = if (rtl) {
+                bounds.left >= switchSide + MIN_SWITCH_DP
+            } else {
+                bounds.right <= switchSide - MIN_SWITCH_DP
             }
+            assertTrue("$text runs under the switch: $bounds in $row", clear)
         }
     }
 
