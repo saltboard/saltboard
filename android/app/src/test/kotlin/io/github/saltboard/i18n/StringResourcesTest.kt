@@ -237,11 +237,11 @@ class StringResourcesTest {
         assertTrue(frenchSpacingProblem("Pourquoi ?"))
         assertTrue(frenchSpacingProblem("Pourquoi?"))
         assertTrue(frenchSpacingProblem("Dans Garmin Connect : Poids"))
-        assertTrue(frenchSpacingProblem("« %1$s\u202F»"))
-        assertTrue(frenchSpacingProblem("«\u202F%1$s »"))
+        assertTrue(frenchSpacingProblem("« %1\$s\u202F»"))
+        assertTrue(frenchSpacingProblem("«\u202F%1\$s »"))
         assertTrue(frenchSpacingProblem("requise\u00A0; GitHub"))
         assertFalse(frenchSpacingProblem("Pourquoi\u202F?"))
-        assertFalse(frenchSpacingProblem("«\u202F%1$s\u202F» à 12:30, https://example.org"))
+        assertFalse(frenchSpacingProblem("«\u202F%1\$s\u202F» à 12:30, https://example.org"))
     }
 
     /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
