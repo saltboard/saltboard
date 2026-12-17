@@ -815,6 +815,8 @@ fun buildActivityDetailUi(
         speed != null,
         utcOffsetSeconds(summary),
     )
+    // The details' polyline, else the FIT file's positions (#221).
+    val track = ActivityRuns.trackOf(details, runs)
     return ActivityDetailUi(
         title = activity.activityName,
         typeKey = activity.typeKey,
@@ -827,7 +829,7 @@ fun buildActivityDetailUi(
             summary.waterEstimated,
             units,
         ),
-        track = details?.track().orEmpty(),
+        track = track,
         sessions = if (kind == DetailKind.Wakesurf) sessions else null,
         runs = buildRunsUi(
             runs,
@@ -853,7 +855,7 @@ fun buildActivityDetailUi(
         laps = lapsUi,
         elevationUnreliable = elevationUnreliable &&
             stats.any { it.label == R.string.act_stat_elevation_gain },
-        sceneSetting = activitySceneSetting(activity.typeKey, summary, details),
+        sceneSetting = activitySceneSetting(activity.typeKey, summary, track),
         charts = ActivityCharts.build(
             typeKey = activity.typeKey,
             streams = runs?.streams,
@@ -874,7 +876,8 @@ fun buildActivityDetailUi(
  * ([ActivityDetailUi.expectsTrack] and the charts) and where the details stand. Pure, so the screen
  * only draws it.
  *
- * @property mapPending the map header keeps its 40 % with a placeholder while the details load.
+ * @property mapPending the map header keeps its 40 % with a placeholder while the details load,
+ *   or while the FIT file that can bring the track instead loads.
  * @property mapFailed the map header keeps its place with a failure icon; the details notice says
  *   why.
  * @property chartsPending the details are loading: the promised charts show placeholders
@@ -892,13 +895,20 @@ data class DetailsLayout(
     companion object {
         /**
          * The layout for [ui] while the details are [pending] (loading, nothing shown yet) or
-         * [failed] (a details notice is shown).
+         * [failed] (a details notice is shown). [trackPending] = the FIT file, whose positions
+         * stand in for a track the details lack, is still loading: the map keeps its place
+         * instead of leaving and coming back.
          */
-        fun of(ui: ActivityDetailUi, pending: Boolean, failed: Boolean): DetailsLayout {
+        fun of(
+            ui: ActivityDetailUi,
+            pending: Boolean,
+            failed: Boolean,
+            trackPending: Boolean = false,
+        ): DetailsLayout {
             val placeForMap = !ui.hasTrack && ui.expectsTrack
             return DetailsLayout(
                 hasTrack = ui.hasTrack,
-                mapPending = placeForMap && pending,
+                mapPending = placeForMap && (pending || (trackPending && !failed)),
                 mapFailed = placeForMap && failed,
                 chartsPending = pending,
             )
@@ -960,16 +970,14 @@ internal fun lapWindows(segments: List<LapSegment>): List<LapWindow> =
 
 /**
  * The local scene setting of an activity (docs/ux-art.md §7.2): its start point (or the
- * track's first point), start date and lowest believable elevation, classified on the phone.
+ * [track]'s first point), start date and lowest believable elevation, classified on the phone.
  */
 internal fun activitySceneSetting(
     typeKey: String,
     summary: ActivitySummary,
-    details: ActivityDetails?,
+    track: List<GeoPoint>,
 ): SceneSetting {
-    val first = details?.track()?.firstOrNull {
-        it.lat != null && it.lon != null && it.valid != false
-    }
+    val first = track.firstOrNull { it.lat != null && it.lon != null && it.valid != false }
     val lat = summary.startLatitude ?: first?.lat
     val lon = summary.startLongitude ?: first?.lon
     return SceneClassifier.classify(

@@ -379,7 +379,11 @@ class ActivityDetailViewModel(
 
                 else -> data.copy(detailsState = DetailsState.of(error))
             }
-            val reported = error?.takeIf { shown && !quiet && state.isRefreshing }
+            // A 404 means "no details on Garmin" ([DetailsState.of]), final and not a failure, so a
+            // pull says nothing about it; the map then comes from the FIT file (#221).
+            val reported = error?.takeIf {
+                shown && !quiet && state.isRefreshing && it !is GarminException.NotFound
+            }
             state.copy(data = next, isRefreshing = false, error = state.error ?: reported)
         }
     }

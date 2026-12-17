@@ -4,6 +4,8 @@
 package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.json.GarminJson
+import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.GeoPoint
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -83,9 +85,19 @@ data class ActivityRuns(
     val streams: ActivityStreams? = null,
     /** Heart-rate zones and the time in them; null without zones or heart rate. */
     val hrZones: HrZones? = null,
+    /**
+     * The whole activity's GPS track from the FIT `record` positions (parallel lists), thinned to
+     * at most [FitRuns.MAX_TRACK_POINTS]; empty without positions. The map draws it when the
+     * details bring no track ([trackOf]).
+     */
+    val trackLats: List<Double> = emptyList(),
+    val trackLons: List<Double> = emptyList(),
     val version: Int = FORMAT_VERSION,
 ) {
     val count: Int get() = runs.size
+
+    /** [trackLats] and [trackLons] as points, in order. */
+    fun track(): List<GeoPoint> = trackLats.zip(trackLons) { lat, lon -> GeoPoint(lat, lon) }
 
     /** The run with the longest distance (Garmin's "Longest run"). */
     val longest: ActivityRun? get() = runs.filter { (it.distanceMeters ?: 0.0) > 0.0 }.maxByOrNull {
@@ -98,7 +110,19 @@ data class ActivityRuns(
          * Version of the cached JSON shape and extraction rules. Bump it on any change, so cache
          * files of another version are rebuilt from the FIT file instead of decoded.
          */
-        const val FORMAT_VERSION = 7
+        const val FORMAT_VERSION = 8
+
+        /**
+         * The GPS track to draw for an activity: the details' polyline when it has at least 2
+         * points, else the FIT file's ([track]). Garmin can answer the details with 404 while the
+         * FIT file has the positions (#221), so the map does not depend on the details alone.
+         */
+        fun trackOf(details: ActivityDetails?, runs: ActivityRuns?): List<GeoPoint> {
+            val fromDetails = details?.track().orEmpty()
+            if (fromDetails.size >= 2) return fromDetails
+            val fromFit = runs?.track().orEmpty()
+            return if (fromFit.size >= 2) fromFit else fromDetails
+        }
 
         /**
          * Cache format: like [GarminJson] but writing default values too. [GarminJson] skips defaults,
@@ -184,7 +208,33 @@ object FitRuns {
             streams = FitStreams.build(samples, pauses),
             hrZones = FitHrZones.fromMessages(messages, samples, pauses),
         )
-        return withRuns(base, messages)
+        val track = track(samples)
+        val withTrack = base.copy(
+            trackLats = track.map { it.first },
+            trackLons = track.map { it.second },
+        )
+        return withRuns(withTrack, messages)
+    }
+
+    /** The most points kept in [ActivityRuns.trackLats]: enough for a smooth line at any zoom. */
+    const val MAX_TRACK_POINTS = 2_000
+
+    /**
+     * The track of time-sorted [samples]: every sample with a valid position (latitude within
+     * ±90°, longitude within ±180°), evenly thinned to at most [MAX_TRACK_POINTS] with the first
+     * and last point kept.
+     */
+    internal fun track(samples: List<FitLaps.Sample>): List<Pair<Double, Double>> {
+        val points = samples.sortedBy { it.ts }.mapNotNull { s ->
+            val lat = s.lat ?: return@mapNotNull null
+            val lon = s.lon ?: return@mapNotNull null
+            if (lat in -90.0..90.0 && lon in -180.0..180.0) lat to lon else null
+        }
+        if (points.size <= MAX_TRACK_POINTS) return points
+        val last = points.lastIndex
+        return (0 until MAX_TRACK_POINTS).map { i ->
+            points[Math.round(i.toDouble() * last / (MAX_TRACK_POINTS - 1)).toInt()]
+        }
     }
 
     /** [base] plus the runs (active splits) and their summary; [base] unchanged when there are none. */
