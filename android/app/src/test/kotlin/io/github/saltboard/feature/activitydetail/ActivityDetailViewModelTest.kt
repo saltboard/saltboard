@@ -351,14 +351,15 @@ class ActivityDetailViewModelTest {
 
     @Test
     fun detailsMissingOnGarminDrawTheFitTrackAndAPullSaysNothing() = runTest(dispatcher) {
-        // Garmin answers the details with 404 while the FIT file has the positions (#221).
+        // Garmin answers the details with 404 while the FIT file has the positions (#221); the
+        // repository returns that as no details (#225), so nothing is a failure.
         val repo = DetailRepository().apply {
             withGpsAndHeartRate()
             download = { target ->
                 target.writeBytes(fixture("fit_wakesurf_synthetic.zip"))
                 true
             }
-            detailsError = GarminException.NotFound("activity/7/details")
+            details = null
         }
         val vm = viewModel(repo)
         advanceUntilIdle()
@@ -372,6 +373,7 @@ class ActivityDetailViewModelTest {
         val state = vm.state.value
         assertNull("a details 404 is not \"Not available for this account\"", state.error)
         assertTrue("the track stays", state.data!!.ui.hasTrack)
+        assertEquals(DetailsState.Loaded, state.data!!.detailsState)
         assertFalse(state.isRefreshing)
     }
 

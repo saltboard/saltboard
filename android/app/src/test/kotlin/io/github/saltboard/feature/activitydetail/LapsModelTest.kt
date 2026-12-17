@@ -200,7 +200,13 @@ class LapsModelTest {
         // Regression: lap 1 started at the session start and got an empty window ("No GPS for this
         // run").
         val model = buildLapsModel("walking", fit("fit_walk_laps_synthetic.zip"))!!
-        val ui = buildLapsUi(model, null, water = false, withSpeed = false, utcOffsetSeconds = 0L)!!
+        val ui = buildLapsUi(
+            model,
+            ScopeSeriesSource(null, null),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = 0L,
+        )!!
         val first = ui.scopes.first()
         assertTrue(first.hasGps)
         // The fixture's session starts at 16:34 UTC (fixtures/fit/make_synthetic_fit.py prints it).
@@ -209,6 +215,27 @@ class LapsModelTest {
         assertEquals(801, ui.mapRuns.first().points.size)
         // Lap 2's elevation ignores the invalid altitude (the watch summed 900 m).
         assertEquals(0, model.segments[1].ascent)
+    }
+
+    @Test
+    fun withoutDetailsALapsHeartRateComesFromTheFitStreams() {
+        // Garmin has no details (#225): the lap's heart-rate window is cut from the FIT streams.
+        val runs = fit("fit_walk_laps_synthetic.zip")
+        val model = buildLapsModel("walking", runs)!!
+        val ui = buildLapsUi(
+            model,
+            ScopeSeriesSource(null, runs),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = 0L,
+        )!!
+        val hr = requireNotNull(ui.scopes.first().heartRate)
+        // The fixture records 100 bpm throughout; lap 1 is its first 800 s. Each stream point sits at
+        // the middle of its bucket (5 s for this 2,120 s walk), so the first is 2 s into the lap.
+        assertTrue(hr.y.size >= 2)
+        assertTrue(hr.y.all { it == 100.0 })
+        assertEquals(2 / 60.0, hr.x.first(), 1e-9)
+        assertTrue(hr.x.last() <= 800 / 60.0 + 1e-9)
     }
 
     @Test

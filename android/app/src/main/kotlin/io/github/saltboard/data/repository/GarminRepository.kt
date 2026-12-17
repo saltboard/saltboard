@@ -94,6 +94,12 @@ interface GarminRepository {
     suspend fun activitiesIn(range: DateRange, refresh: Boolean = false): List<ActivityListItem>
 
     suspend fun activity(id: Long, refresh: Boolean = false): Activity?
+
+    /**
+     * The details (track and metric series) of an activity; null when Garmin has none. Garmin's
+     * 404 for them means none too: it is cached like an empty answer under the activity max age
+     * and never replaces details already cached, so it is not an error.
+     */
     suspend fun activityDetails(id: Long, refresh: Boolean = false): ActivityDetails?
 
     /**

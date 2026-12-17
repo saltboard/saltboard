@@ -480,14 +480,17 @@ class DefaultGarminRepository(
         api.activity(id)
     }
 
-    override suspend fun activityDetails(id: Long, refresh: Boolean) = executor.get(
-        "activity/$id/details",
-        Freshness.MaxAge(CachePolicy.ACTIVITY_MAX_AGE_MILLIS),
-        refresh,
-        ActivityDetails.serializer(),
-    ) {
-        api.activityDetails(id)
-    }
+    // A 404 is cached as "no details" (#225), and the map and charts come from the FIT file; it
+    // never replaces details already cached.
+    override suspend fun activityDetails(id: Long, refresh: Boolean) =
+        executor.getOrEmptyKeepingData(
+            "activity/$id/details",
+            Freshness.MaxAge(CachePolicy.ACTIVITY_MAX_AGE_MILLIS),
+            refresh,
+            ActivityDetails.serializer(),
+        ) {
+            api.activityDetails(id)
+        }
 
     override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
         val body = executor.stream("activity/$id/file") { api.activityFile(id) }

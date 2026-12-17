@@ -31,6 +31,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 
 /**
@@ -128,6 +129,31 @@ class GarminApiExecutor(
             Response.success<ResponseBody>(HTTP_NO_CONTENT, null)
         } else {
             response
+        }
+    }
+
+    /**
+     * [getOrEmpty] for data that does not change once Garmin has it (activity details, #225): a
+     * 404 is cached as no data the same way, so it is asked again only when the entry is stale or
+     * on a pull-to-refresh, but it never replaces a cached body that has data. That body is
+     * stored again with the new time, so a 404 neither loses data already on the phone nor makes
+     * every later open ask again. The cache is read inside the request, which runs under the
+     * key's lock.
+     */
+    suspend fun <T> getOrEmptyKeepingData(
+        cacheKey: String,
+        freshness: Freshness,
+        refresh: Boolean,
+        deserializer: DeserializationStrategy<T>,
+        call: suspend () -> Response<ResponseBody>,
+    ): T? = getOrEmpty(cacheKey, freshness, refresh, deserializer) {
+        val response = call()
+        val kept = if (response.code() == HTTP_NOT_FOUND) cachedOrNull(cacheKey)?.body else null
+        if (kept == null) {
+            response
+        } else {
+            response.errorBody()?.close()
+            Response.success(kept.toResponseBody())
         }
     }
 
