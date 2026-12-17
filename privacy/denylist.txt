@@ -1,6 +1,7 @@
-# Tracking, analytics, advertising and crash-reporting SDKs: never allowed, not even transitively
-# (security-audit skill, section 2.4). Matched as Maven group prefixes against the build files and the
-# resolved runtime classpath.
+# Tracking, analytics, advertising and crash-reporting SDKs: never allowed, not even transitively. The one list
+# of them: tools/check-allowlist.sh matches it as Maven group prefixes against the build files and the resolved
+# runtime classpath, and the security-audit skill (sections 1 and 2.4) also against imports and added lines.
+# Where an SDK's Maven group and package differ, both are listed (Pangle: group com.pangle, package com.bytedance).
 com.google.firebase
 com.google.android.gms
 com.google.ads
@@ -27,6 +28,7 @@ com.mixpanel
 com.amplitude
 com.segment
 com.heapanalytics
+io.heap
 com.posthog
 com.smartlook
 com.uxcam
@@ -52,6 +54,7 @@ com.mopub
 com.startapp
 com.mbridge
 com.bytedance
+com.pangle
 com.mapbox
 org.matomo
 ly.count

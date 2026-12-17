@@ -60,6 +60,15 @@ expect denied mapbox-telemetry-runtime "com.mapbox.mapboxsdk:mapbox-android-tele
 new_tree mapbox-common-runtime ''
 expect denied mapbox-common-runtime "com.mapbox.common:common:1.0.0"
 
+new_tree pangle-build 'pangle = { module = "com.pangle.global:ads-sdk", version = "1.0.0" }'
+expect denied pangle-build
+
+new_tree heap-runtime ''
+expect denied heap-runtime "io.heap.core:heap-android-core:1.0.0"
+
+new_tree embrace-runtime ''
+expect denied embrace-runtime "io.embrace:embrace-android-sdk:1.0.0"
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures test(s) failed" >&2
   exit 1

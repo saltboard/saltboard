@@ -9,8 +9,9 @@ Saltboard holds one secret (the user's Garmin **Personal API key**, plus a 24 h 
 personal health and location data. The rules being enforced are in the root `AGENTS.md` ("Privacy and
 security"). This skill finds violations; it does not fix large things — it reports them.
 
-Paths below are relative to the **Gradle root** `android/`, except `.github/…`, `tools/…`, `PRIVACY.md`
-and `docs/…`, which are relative to the repository root. Source root:
+Paths below are relative to the **Gradle root** `android/`, except `.github/…`, `tools/…`, `privacy/…`,
+`PRIVACY.md` and `docs/…`, which are relative to the repository root (commands run there unless a block says
+otherwise). Source root:
 `app/src/main/kotlin/io/github/saltboard` (`$SRC` below).
 
 ## 1. Pick the mode
@@ -91,7 +92,7 @@ grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|keyPassword|B
 
 It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI
 check "Network hosts and tracking SDKs (allowlist)" is green); no tracking, analytics or crash-reporting SDK
-(first two greps: the tracker prefixes of `privacy/denylist.txt`, the one machine-readable list that CI also
+(first two greps: the tracker prefixes of `privacy/denylist.txt`, the one tracker list (2.4), which CI also
 checks, and the words that name such code); no logging of data (no trigger line matched); no secret or real
 personal data (third grep, over every added line including Markdown, and changed fixtures are synthetic).
 Read every hit in context: a hit that is a real SDK, secret or personal data, or that cannot be ruled out,
@@ -200,23 +201,16 @@ Run the greps, then **read** every hit in context — a grep hit is a lead, not 
 
 ### 2.4 Dependencies: tracking, analytics, ads, crash reporting
 
-Any of these, direct or transitive, is **Critical** (forbidden by `AGENTS.md`). Grep
-`gradle/libs.versions.toml`, `app/build.gradle.kts`, the resolved runtime classpath (CI) and imports in
-`$SRC`:
+Any SDK of `privacy/denylist.txt`, direct or transitive, is **Critical** (forbidden by `AGENTS.md`). That file is
+the one list of tracking, analytics, ads and crash-reporting SDKs (Maven group prefixes, and package prefixes where
+they differ); this skill keeps no list of its own, and a tracker that is missing goes into the denylist. Check the
+build files, the imports in `$SRC` and the resolved runtime classpath (CI: "Runtime dependencies and allowlist",
+`tools/check-allowlist.sh`); from `android/`:
 
-```text
-com.google.firebase            com.google.android.gms:play-services-(ads|analytics|measurement|ads-identifier|appset)
-com.google.android.gms.ads     com.google.android.gms.measurement   com.google.ads   com.google.android.ump
-com.crashlytics  io.fabric     io.sentry       com.bugsnag      com.instabug     com.newrelic
-com.datadoghq    com.microsoft.appcenter       com.embrace      com.raygun      ch.acra (ACRA)
-com.facebook.android  com.facebook.sdk  com.facebook.ads (audience-network)  com.appsflyer  com.adjust.sdk
-io.branch        com.kochava     com.singular    com.tenjin       com.mixpanel     com.amplitude
-com.segment.analytics  com.heapanalytics  com.posthog  com.smartlook  com.uxcam  com.fullstory
-com.flurry       com.yandex.metrica  io.appmetrica  com.huawei.hms:hianalytics  com.onesignal
-com.braze  com.appboy  com.clevertap  com.leanplum  com.urbanairship  com.airship
-com.applovin     com.unity3d.ads  com.ironsource  com.chartboost  com.vungle  com.inmobi  com.mopub
-com.startapp     com.mbridge  com.bytedance.sdk (pangle)  com.mapbox.mapboxsdk:mapbox-android-telemetry
-com.mapbox.common (telemetry)  org.matomo  com.countly  ly.count
+```sh
+grep -v -e '^#' -e '^$' ../privacy/denylist.txt > /tmp/denylist.txt
+grep -rnFif /tmp/denylist.txt gradle/libs.versions.toml ./*.gradle.kts app/*.gradle.kts build-logic
+grep -rnF --include='*.kt' 'import ' $SRC | grep -Fif /tmp/denylist.txt
 ```
 
 For anything unknown check the
@@ -261,8 +255,8 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
 The promise in `PRIVACY.md` is "nothing is collected". Any of these is at least **High**; a tracking SDK
 or data sent to a third party is **Critical**.
 
-- **SDKs**: the list in 2.4 against `gradle/libs.versions.toml`, `app/build.gradle.kts`, `settings.gradle.kts`
-  (new repositories) and the resolved runtime classpath.
+- **SDKs**: `privacy/denylist.txt` as in 2.4, against the build files, imports, `settings.gradle.kts` (new
+  repositories) and the resolved runtime classpath.
 - **Dependency allowlist**: every runtime module group must be in `privacy/dependencies.txt`
   (checked by `tools/check-allowlist.sh` in CI). A new group needs: why, licence, does it open network
   connections, does it collect anything. Never approve a group "because CI needs it".
