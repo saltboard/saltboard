@@ -85,9 +85,9 @@ data class StandInInset(val left: Float, val top: Float, val right: Float, val b
 
 /**
  * The track of [geometry] in pixels of a [width] x [height] box: Web Mercator, as the map, north
- * up and west on the left in every layout direction, scaled to fit inside [inset] and centred. The
- * inset never takes more than a third of the width or half the height, as the map's camera. Empty
- * without points or space.
+ * up and west on the left in every layout direction, scaled to fit inside [inset] and centred. As
+ * the map's camera, the inset takes at most a third of the width on each side, half the height on
+ * top and a quarter of it at the bottom. Empty without points or space.
  */
 fun standInPoints(
     geometry: TrackGeometry,
