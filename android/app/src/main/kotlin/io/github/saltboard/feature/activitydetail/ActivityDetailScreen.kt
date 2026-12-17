@@ -560,6 +560,7 @@ private fun DetailContent(
                 expanded = true,
                 scrollBehavior = toolbarScroll,
                 colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                shape = SaltboardTheme.corners.follow(FloatingToolbarDefaults.ContainerShape),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
