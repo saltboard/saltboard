@@ -53,6 +53,10 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # Dependency verification reads the cached .pom and .module files without marking them used, so
+          # setup-gradle's cleanup would delete them and every later job would download them again (#210).
+          # Gradle's own cleanup still removes files unused for 30 days.
+          cache-cleanup: never
 
       - name: Kotlin style (Spotless + ktlint)
         run: gradle --no-daemon spotlessCheck
@@ -123,6 +127,10 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # Dependency verification reads the cached .pom and .module files without marking them used, so
+          # setup-gradle's cleanup would delete them and every later job would download them again (#210).
+          # Gradle's own cleanup still removes files unused for 30 days.
+          cache-cleanup: never
 
       - name: Unit tests + coverage
         run: gradle --no-daemon --stacktrace koverXmlReportDebug koverHtmlReportDebug

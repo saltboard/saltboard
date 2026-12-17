@@ -12,7 +12,10 @@ Fails when
  5. android/gradle.properties, a workflow or an action turns verification off or lenient, or a workflow or
     an action writes the file (--write-verification-metadata, which skips verification; only
     tools/write-verification-metadata.sh does that);
- 6. a build script or build-logic source sets the verification mode itself (DependencyVerificationMode).
+ 6. a build script or build-logic source sets the verification mode itself (DependencyVerificationMode);
+ 7. a setup-gradle step that can save the Gradle cache does not set `cache-cleanup: never`: verification reads
+    the cached .pom and .module files without marking them used, so setup-gradle's cleanup deletes them and every
+    later job downloads them again, until Maven Central answers HTTP 429 (#210).
 Usage: tools/check-verification-metadata.py [<repository root>]
 """
 
@@ -36,6 +39,10 @@ WEAKENING = re.compile(
 )
 # The build setting the mode in code (startParameter.dependencyVerificationMode); no build script needs it.
 BUILD_WEAKENING = re.compile(r"[Dd]ependencyVerificationMode")
+
+SETUP_GRADLE = re.compile(r"^(\s*)(?:-\s+)?uses:\s*gradle/actions/setup-gradle@")
+# `with:` inputs of a setup-gradle step that keep it from saving the cache.
+NO_SAVE = {"cache-disabled": "true", "cache-read-only": "true"}
 
 errors = []
 
@@ -104,10 +111,49 @@ def check_switches(root):
                 error(f"{rel},line={number}", "the build must not set the dependency verification mode")
 
 
+def setup_gradle_steps(lines):
+    """(line number, {input: value}) of every setup-gradle step: the `with:` inputs of the step that `uses:` it."""
+    for index, line in enumerate(lines):
+        match = SETUP_GRADLE.match(line)
+        if not match:
+            continue
+        # The step's keys are indented like `uses:` after a leading "- "; its inputs deeper, under `with:`.
+        key_indent = len(match.group(1)) + (2 if line.lstrip().startswith("-") else 0)
+        inputs, in_with = {}, False
+        for following in lines[index + 1:]:
+            stripped = following.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            indent = len(following) - len(following.lstrip())
+            if indent < key_indent or (indent == key_indent and stripped.startswith("-")):
+                break
+            if indent == key_indent:
+                in_with = stripped == "with:"
+            elif in_with and ":" in stripped:
+                key, value = stripped.split(":", 1)
+                inputs[key.strip()] = value.split(" #")[0].strip().strip("'\"")
+        yield index + 1, inputs
+
+
+def check_cache_cleanup(root):
+    github = root / ".github"
+    if not github.is_dir():
+        return
+    for path in sorted(p for p in github.rglob("*") if p.suffix in (".yml", ".yaml") and p.is_file()):
+        rel = path.relative_to(root).as_posix()
+        for number, inputs in setup_gradle_steps(path.read_text(encoding="utf-8").splitlines()):
+            if any(inputs.get(key) == value for key, value in NO_SAVE.items()):
+                continue
+            if inputs.get("cache-cleanup") != "never":
+                error(f"{rel},line={number}", "a setup-gradle step that saves the cache sets 'cache-cleanup: never': "
+                      "the cleanup deletes the .pom and .module files that verification needs (#210)")
+
+
 def main():
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent)
     check_metadata(root)
     check_switches(root)
+    check_cache_cleanup(root)
     for line in errors:
         print(line)
     if errors:

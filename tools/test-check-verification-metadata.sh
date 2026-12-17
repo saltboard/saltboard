@@ -142,6 +142,45 @@ mkdir -p "$work/mode-in-build-output/android/app/build/tmp"
 printf 'DependencyVerificationMode.OFF\n' > "$work/mode-in-build-output/android/app/build/tmp/x.gradle.kts"
 expect ok mode-in-build-output
 
+# setup_gradle <case> <with: lines>: a workflow with a setup-gradle step and the given inputs.
+setup_gradle() {
+  printf 'jobs:\n  build:\n    steps:\n      - uses: gradle/actions/setup-gradle@0123456789abcdef0123456789abcdef01234567 # v6\n        with:\n          gradle-version: "9.6.1"\n%s\n      - run: gradle help\n' "$2" \
+    > "$work/$1/.github/workflows/gradle.yml"
+}
+
+case_dir cleanup-never
+setup_gradle cleanup-never "          cache-read-only: \${{ github.ref != 'refs/heads/main' }}
+          # Keeps the metadata files.
+          cache-cleanup: never"
+expect ok cleanup-never
+
+case_dir cleanup-default
+setup_gradle cleanup-default "          cache-read-only: \${{ github.ref != 'refs/heads/main' }}"
+expect fail cleanup-default
+
+case_dir cleanup-on-success
+setup_gradle cleanup-on-success '          cache-cleanup: on-success'
+expect fail cleanup-on-success
+
+case_dir cleanup-in-next-step
+setup_gradle cleanup-in-next-step '      - uses: example/other@0123456789abcdef0123456789abcdef01234567
+        with:
+          cache-cleanup: never'
+expect fail cleanup-in-next-step
+
+case_dir cache-read-only
+setup_gradle cache-read-only '          cache-read-only: true'
+expect ok cache-read-only
+
+case_dir cache-disabled
+setup_gradle cache-disabled '          cache-disabled: true'
+expect ok cache-disabled
+
+case_dir no-with
+printf 'jobs:\n  build:\n    steps:\n      - uses: gradle/actions/setup-gradle@0123456789abcdef0123456789abcdef01234567\n      - run: gradle help\n' \
+  > "$work/no-with/.github/workflows/gradle.yml"
+expect fail no-with
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures test(s) failed"
   exit 1

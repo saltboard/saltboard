@@ -58,6 +58,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
+          # Keeps the .pom and .module files that dependency verification needs (ci.yml, #210).
+          cache-cleanup: never
 
       - name: Render and check RTL charts
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PsharePreviews

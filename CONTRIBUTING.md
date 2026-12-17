@@ -288,8 +288,15 @@ builds resolve: plugins, the build, release runtime and test classpaths, Android
   browsing and no build uses (as Gradle's documentation recommends). Nothing else is trusted by group or name.
 - CI's "Dependency verification" repository check (`tools/check-verification-metadata.py`) fails when the file is
   missing, an artifact has no SHA-256, something else is trusted, a setting turns verification off or lenient
-  (`--dependency-verification`, `-F`, `org.gradle.dependency.verification`) or a build script sets the mode
-  (`DependencyVerificationMode`).
+  (`--dependency-verification`, `-F`, `org.gradle.dependency.verification`), a build script sets the mode
+  (`DependencyVerificationMode`) or a `setup-gradle` step that saves the Gradle cache does not set
+  `cache-cleanup: never`.
+- **The Gradle cache keeps the metadata files.** Verification checks the cached `.pom` and `.module` files without
+  marking them used, so `setup-gradle`'s cache cleanup would delete them and every later job would download them
+  again from Maven Central, which answers a burst of such downloads from CI runners with HTTP 429 (#210). Jobs that
+  save the cache therefore set `cache-cleanup: never`; Gradle's own cleanup still removes files unused for 30 days.
+  `android/gradle.properties` raises Gradle's download retries (6 attempts, 2 to 32 seconds apart) for the
+  downloads that remain.
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
 checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
