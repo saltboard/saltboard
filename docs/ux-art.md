@@ -20,7 +20,9 @@ targets.
    sun on the horizon, layered waves. Sport scenes add one-colour figures (`design/sport-art/README.md`, Figure rules).
 5. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
    entrance motion (§5.4), cards one roll-in (§6.1).
-6. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean.
+6. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. Today
+   is the one exception: the hero card's wave and the Sleep card's night sky (§6.4), two quiet tonal bands of one
+   family.
 
 ## 2. Placements
 
@@ -28,6 +30,7 @@ targets.
 |---|---|---|
 | Login | full scene | the top ~52 % of the screen, full-bleed under the status bar; the form sits on a sheet below (§5) |
 | Today hero card | card wave (§6.1) | along the bottom edge of the hero card |
+| Today Sleep card | night sky (§6.4) | moon and stars in the top end corner, a night swell in the bottom padding |
 | Activity with GPS, water sport | card wave or sport band (§6.1, §6.2) | bottom of the stats card; the map is the header |
 | Activity without GPS, water sport | illustrated header card (§6.3) | replaces the plain title block; stats card plain |
 | Activity, snow sport | snow ridge (§8.1) | bottom of the stats card |
@@ -138,7 +141,7 @@ waves, foam and glint stay parametric in `SurfSceneLayout.kt` (unit-tested), so 
 ## 6. Card art
 
 Cards get their decoration through a strategy (`core/ui/art/CardDecoration.kt`): `sealed interface CardDecoration`
-with `Wave(size)`, `SportBand(kind)`, `SnowRidge` and `None`. Each variant owns its bottom inset, so the card padding
+with `Wave(size)`, `SportBand(kind)`, `SnowRidge`, `NightSky` and `None`. Each variant owns its bottom inset, so the card padding
 and the skeleton's follow it. `CardDecorationStrategy.forActivityStats(motif, surfArt, showsHeaderCard)` picks the
 stats card's decoration; the Today hero passes `Wave(Hero)` directly (there the wave is the app's mark, not a sport).
 A new variant is one implementation plus one branch in `Modifier.cardDecoration` (`CardWave.kt`).
@@ -204,6 +207,27 @@ Four water sports get a picture at the bottom of the stats card instead of the p
 - The card is one TalkBack node (title, date, attribution); the scene is cleared from semantics. It grows with the font
   scale (the scene keeps 136 dp) and text never moves into the scene. Sessions and notes stay below the card.
 - It is the accepted exception to "art never adds height": its header is still shorter than the 40 % map header.
+
+### 6.4 Night sky (Today Sleep card)
+
+The Sleep card carries the night, in the wave's family: flat tonal shapes, no figure, nothing that reads as data.
+
+- **Motif:** a crescent moon with three small four-point stars in the card's top end corner, and a calm night swell
+  along the bottom edge. Of the candidates (a moon with stars, a moonlit swell, a moon reflected on low waves, a bed)
+  it is the quietest that still ties into the surf art: the swell repeats the list-row wave, and the moon sits where
+  the card has free space. A reflection would put art under the stage legend, and a bed reads as an icon.
+- **Where:** the moon (26 dp) and the stars between the header's text and its chevron at 100 % font, above the hero
+  row (duration and score), so they never sit behind the numbers or the stage bar; at a large font the header text
+  may pass over the moon, which the tonal limits allow. The swell (10–12 dp, the row wave's two layers) stays inside
+  the card's 16 dp bottom padding. In right to left the moon and stars sit at the end, now the left; the motif has no
+  direction of its own.
+- **Paint:** `primary` blended into the card (`surfaceContainerLow`) as opaque colours: moon and stars 0.12, swell
+  0.06 (back) and 0.10 (front), within the 0.16 cap and scaled down by `tonalAlphaScale` with dynamic colour; ≤ 1.3:1
+  against the card in light and ≤ 1.4:1 in dark; `onSurfaceVariant` ≥ 7:1 over every shape.
+- **Size and motion:** no inset, so the card keeps its size with Illustrations on or off; static.
+- **Accessibility:** decorative, no semantics; TalkBack reads only the card's content.
+- **Off:** Illustrations off (§4) leaves a plain card.
+- **Source:** original geometry, drawn in code (`CardNightSky.kt`); no third-party data.
 
 ## 7. Local scenes
 

@@ -13,6 +13,8 @@ How Today, Week and Month move between periods: a pinned top bar, swipe, pickers
 
 - **Component:** `TopAppBar` with `subtitle` and `pinnedScrollBehavior`. It never collapses, so the arrows are always reachable. Remove the content steppers.
 - **Title:** `titleLarge` with `tnum`, one line, `TextAutoSize` down to `titleMedium`, then an `arrow_drop_down` icon. The whole title is one clickable (`Role.Button`, ≥ 48 dp) that opens the picker.
+  A title that still does not fit ends in an ellipsis ("Body Batt…"), so a cut title always shows that it is cut
+  (`android/docs/design.md` §4.1); TalkBack reads the whole title. The same bar is the metric detail's top bar.
 
 | | Title | Subtitle |
 |---|---|---|

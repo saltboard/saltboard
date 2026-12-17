@@ -36,7 +36,10 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AutoSizeNumber
@@ -58,7 +61,9 @@ import kotlin.math.roundToInt
 /**
  * Sleep card (docs/ux-home.md section 5.3): bed–wake times in the header, the duration with Garmin's sleep-need
  * line, the score on the right, the stage bar (totals, not chronology) with a 4-column legend and, on today's
- * evening, Garmin's sleep need for tonight. Taps open the Sleep detail.
+ * evening, Garmin's sleep need for tonight. Taps open the Sleep detail. With Illustrations on, the
+ * tonal night sky sits behind it ([sleepDecoration]); it is decorative, so TalkBack reads only
+ * the card's content.
  */
 @Composable
 internal fun SleepCard(
@@ -140,10 +145,17 @@ internal fun SleepCard(
         },
     ) {
         Column(
-            Modifier.padding(SaltboardSpacing.cardPadding).semantics(mergeDescendants = true) {
-                contentDescription =
-                    description
-            },
+            Modifier
+                .fillMaxWidth()
+                // The night sky (docs/ux-art.md §6.4): no inset, so the card keeps its size.
+                .cardDecoration(
+                    sleepDecoration(LocalSurfArt.current),
+                    MaterialTheme.shapes.large,
+                    colors.surfaceContainerLow,
+                    SaltboardSpacing.cardPadding,
+                )
+                .padding(SaltboardSpacing.cardPadding)
+                .semantics(mergeDescendants = true) { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -252,6 +264,13 @@ internal fun SleepCard(
         }
     }
 }
+
+/**
+ * The Sleep card's decoration: the tonal night sky while Illustrations ("Surf art") is on, a plain
+ * card otherwise (docs/ux-art.md §6.4).
+ */
+internal fun sleepDecoration(surfArt: Boolean): CardDecoration =
+    if (surfArt) CardDecoration.NightSky else CardDecoration.None
 
 @Composable
 private fun sleepQualifier(key: String?): String? = when (key?.uppercase()) {
