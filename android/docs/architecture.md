@@ -467,7 +467,7 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
 
 Built in `data/prefetch/` (`PrefetchPlanner`, `Prefetcher`, `AndroidPrefetchConditions`) and the executor's prefetch
 mode (`PrefetchRequest`: no 429 retry, no sync-status change, requests counted) with its foreground in-flight counter.
-This section is platform-neutral. Why: `docs/adr/0006-prefetch-rules.md`.
+This section is platform-neutral. Why: `docs/adr/0016-prefetch-metric-detail-neighbours.md`.
 
 Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
 the Week tab, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
