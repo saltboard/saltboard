@@ -218,6 +218,26 @@ class LapsModelTest {
     }
 
     @Test
+    fun withoutDetailsALapsHeartRateComesFromTheFitStreams() {
+        // Garmin has no details (#225): the lap's heart-rate window is cut from the FIT streams.
+        val runs = fit("fit_walk_laps_synthetic.zip")
+        val model = buildLapsModel("walking", runs)!!
+        val ui = buildLapsUi(
+            model,
+            ScopeSeriesSource(null, runs),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = 0L,
+        )!!
+        val hr = requireNotNull(ui.scopes.first().heartRate)
+        // The fixture records 100 bpm throughout; lap 1 is its first 800 s.
+        assertTrue(hr.y.size >= 2)
+        assertTrue(hr.y.all { it == 100.0 })
+        assertEquals(0.0, hr.x.first(), 1e-9)
+        assertTrue(hr.x.last() <= 800 / 60.0 + 1e-9)
+    }
+
+    @Test
     fun imperialHikeShowsMileSplits() {
         val model = buildLapsModel("hiking", fit("fit_hike_synthetic.zip"), UnitSystem.Imperial)!!
         assertEquals(LapCardKind.Splits, model.kind)
