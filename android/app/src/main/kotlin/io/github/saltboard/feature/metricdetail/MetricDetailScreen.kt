@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +34,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,19 +49,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -899,8 +891,8 @@ private fun eventName(type: String): String = when (type.uppercase()) {
 // ---------------------------------------------------------------- range + history
 
 /**
- * M3E connected button group (design.md §12): a row of ToggleButtons with the connected shapes, so the
- * checked range morphs to a pill. A segment tick on change; TalkBack reads it as a radio-style choice.
+ * The History card's range buttons (7D · 30D · 90D · 1Y): a [ConnectedChoiceRow] whose short labels
+ * stay on one line (a number and its unit) and read as the long ones ("30 days") in TalkBack.
  */
 @Composable
 internal fun RangeSelector(
@@ -908,37 +900,14 @@ internal fun RangeSelector(
     selected: DetailRange,
     onSelect: (DetailRange) -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        ranges.forEachIndexed { i, range ->
-            val long = stringResource(range.longRes())
-            val isChecked = range == selected
-            ToggleButton(
-                checked = isChecked,
-                onCheckedChange = {
-                    if (!isChecked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(range)
-                    }
-                },
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    ranges.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = isChecked
-                    contentDescription = long
-                },
-            ) {
-                Text(stringResource(range.shortRes()), maxLines = 1)
-            }
-        }
-    }
+    ConnectedChoiceRow(
+        options = ranges,
+        selected = selected,
+        label = { stringResource(it.shortRes()) },
+        onSelect = onSelect,
+        description = { stringResource(it.longRes()) },
+        maxLines = 1,
+    )
 }
 
 @StringRes

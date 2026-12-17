@@ -69,7 +69,7 @@ internal fun BodyBatteryHistoryCard(
     val switch: (@Composable () -> Unit)? = if (views.isEmpty()) {
         null
     } else {
-        { MetricSwitch(views, shown, { bodyBatteryViewLabel(it) }, onView) }
+        { ConnectedChoiceRow(views, shown, { bodyBatteryViewLabel(it) }, onView) }
     }
     HistoryCard(
         state = shownState,

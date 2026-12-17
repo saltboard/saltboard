@@ -1,0 +1,306 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
+import io.github.saltboard.core.ui.motion.edgeSpring
+import io.github.saltboard.core.ui.motion.rememberEdgeSpring
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import java.text.BreakIterator
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+/**
+ * A single-select M3E connected button group (android/docs/design.md §12): the History card's range
+ * selector (7D · 30D · 90D · 1Y) and its switch between what one chart shows (Weight · Body fat ·
+ * Muscle · Body water; Body Battery's Daily range · Overnight charge). TalkBack reads the choices
+ * as radio buttons; a change plays a `SegmentTick`.
+ *
+ * Every label is shown whole (docs/ux-i18n.md §2.1, §2.8): when each label fits its equal share of
+ * the row in at most [maxLines] lines, broken only between words, the buttons share the row and
+ * keep one height. Otherwise (German, French, 200 % font) the group becomes a horizontally
+ * scrolling row of buttons at their natural one-line width, with the edge stretch and edge haptics
+ * of the other scrolling rows (§2.4, §8), and the selected choice is scrolled into view. A word is
+ * never cut and a label never ends in an ellipsis.
+ *
+ * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
+ * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
+ * (a number and its unit).
+ */
+@Composable
+internal fun <T> ConnectedChoiceRow(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    description: (@Composable (T) -> String)? = null,
+    maxLines: Int = 2,
+) {
+    val labels = options.map { label(it) }
+    val descriptions = description?.let { describe -> options.map { describe(it) } }
+    val choices = options.mapIndexed { i, option ->
+        Choice(option, labels[i], descriptions?.get(i), option == selected)
+    }
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val locale = Format.locale()
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val share = ChoiceLabelFit.shareWidth(maxWidth, choices.size)
+        val sharePx = with(density) { share.toPx() }.toInt()
+        val fits = remember(labels, sharePx, style, density, locale, maxLines) {
+            labels.all { ChoiceLabelFit.fits(measurer, it, style, sharePx, maxLines, locale) }
+        }
+        if (fits || !constraints.hasBoundedWidth) {
+            SharedRow(choices, style, maxLines, onSelect)
+        } else {
+            ScrollingRow(choices, style, onSelect)
+        }
+    }
+}
+
+/** One choice of a [ConnectedChoiceRow]. */
+private class Choice<T>(
+    val option: T,
+    val label: String,
+    val description: String?,
+    val checked: Boolean,
+)
+
+/** Every button an equal share of the row, labels on up to [maxLines] lines. */
+@Composable
+private fun <T> SharedRow(
+    choices: List<Choice<T>>,
+    style: TextStyle,
+    maxLines: Int,
+    onSelect: (T) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        choices.forEachIndexed { i, choice ->
+            ChoiceButton(
+                choice = choice,
+                shapes = connectedShapes(i, choices.lastIndex),
+                padding = SHARED_PADDING_H,
+                onSelect = onSelect,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) {
+                Text(
+                    choice.label,
+                    style = style,
+                    maxLines = maxLines,
+                    // Never reached: the row is shared only when every label fits whole.
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** Buttons at their natural one-line width in a row that scrolls when they do not fit. */
+@Composable
+private fun <T> ScrollingRow(
+    choices: List<Choice<T>>,
+    style: TextStyle,
+    onSelect: (T) -> Unit,
+) {
+    val scroll = rememberScrollState()
+    // A drag against either end: the "wall" haptic (design.md §8) and the edge stretch (§2.4).
+    val edgeHaptics = rememberScrollHaptics(scroll.interactionSource)
+    val edge = rememberEdgeSpring(scroll.interactionSource)
+    val scope = rememberCoroutineScope()
+    val revealed = remember { Revealed() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .edgeSpring(edge, edgeHaptics)
+            .horizontalScroll(scroll, overscrollEffect = null)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        choices.forEachIndexed { i, choice ->
+            ChoiceButton(
+                choice = choice,
+                shapes = connectedShapes(i, choices.lastIndex),
+                padding = SCROLLING_PADDING_H,
+                onSelect = onSelect,
+                modifier = Modifier.onPlaced { coordinates ->
+                    if (choice.checked && revealed.option != choice.option) {
+                        val animate = revealed.option != Revealed.NONE
+                        revealed.option = choice.option
+                        val x = coordinates.positionInParent().x.roundToInt()
+                        val width = coordinates.size.width
+                        scope.launch { scroll.reveal(x, width, rtl, animate) }
+                    }
+                },
+            ) {
+                Text(choice.label, style = style, softWrap = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> ChoiceButton(
+    choice: Choice<T>,
+    shapes: ToggleButtonShapes,
+    padding: Dp,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    ToggleButton(
+        checked = choice.checked,
+        onCheckedChange = {
+            if (!choice.checked) {
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                onSelect(choice.option)
+            }
+        },
+        shapes = shapes,
+        modifier = modifier.semantics {
+            role = Role.RadioButton
+            selected = choice.checked
+            choice.description?.let { contentDescription = it }
+        },
+        contentPadding = PaddingValues(horizontal = padding, vertical = PADDING_V),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun connectedShapes(index: Int, lastIndex: Int): ToggleButtonShapes = when (index) {
+    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+    lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+}
+
+/** The choice a scrolling row last scrolled into view; [NONE] before the first. */
+private class Revealed {
+    var option: Any? = NONE
+
+    companion object {
+        val NONE = Any()
+    }
+}
+
+/**
+ * Scrolls the button at [x] (px from the row's left) and [width] px wide fully into view, at once
+ * on the first layout and animated after a change.
+ */
+private suspend fun ScrollState.reveal(x: Int, width: Int, rtl: Boolean, animate: Boolean) {
+    val content = maxValue + viewportSize
+    val start = if (rtl) content - x - width else x
+    val target = ChoiceLabelFit.scrollTarget(start, width, value, viewportSize) ?: return
+    if (animate) animateScrollTo(target) else scrollTo(target)
+}
+
+/** The pure rules of [ConnectedChoiceRow]: whether a label fits whole and where to scroll. */
+internal object ChoiceLabelFit {
+    /** Width a label gets in one of [count] equal buttons of a row [rowWidth] wide. */
+    fun shareWidth(rowWidth: Dp, count: Int): Dp {
+        if (count <= 0) return rowWidth
+        val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (count - 1)
+        return ((rowWidth - gaps) / count - SHARED_PADDING_H * 2).coerceAtLeast(0.dp)
+    }
+
+    /**
+     * Whether [text] laid out [widthPx] wide takes at most [maxLines] lines broken only where
+     * [locale]'s line breaking allows (between words; between characters in Chinese and Japanese).
+     */
+    fun fits(
+        measurer: TextMeasurer,
+        text: String,
+        style: TextStyle,
+        widthPx: Int,
+        maxLines: Int,
+        locale: Locale,
+    ): Boolean {
+        if (widthPx <= 0) return false
+        val layout = measurer.measure(text, style, constraints = Constraints(maxWidth = widthPx))
+        if (layout.lineCount > maxLines) return false
+        val lineStarts = (1 until layout.lineCount).map { layout.getLineStart(it) }
+        return breaksBetweenWords(text, lineStarts, locale)
+    }
+
+    /**
+     * Whether every line of [text] that starts at one of [lineStarts] starts at a line break
+     * opportunity of [locale] (after a space or a hyphen; anywhere between CJK characters), so no
+     * word is split without a hyphen.
+     */
+    fun breaksBetweenWords(text: String, lineStarts: List<Int>, locale: Locale): Boolean {
+        if (lineStarts.isEmpty()) return true
+        val breaks = BreakIterator.getLineInstance(locale).apply { setText(text) }
+        return lineStarts.all { it <= 0 || it >= text.length || breaks.isBoundary(it) }
+    }
+
+    /**
+     * The scroll position (px) that shows a button starting [start] px from the row's start and
+     * [width] px wide in a viewport [viewport] px wide now scrolled to [scroll]; null when it is
+     * already fully shown. A button wider than the viewport shows its start.
+     */
+    fun scrollTarget(start: Int, width: Int, scroll: Int, viewport: Int): Int? = when {
+        start < scroll || width > viewport -> start.takeIf { it != scroll }
+        start + width > scroll + viewport -> start + width - viewport
+        else -> null
+    }
+}
+
+/** Side padding of a button that shares the row: every dp goes to its label. */
+private val SHARED_PADDING_H = SaltboardSpacing.xxs
+
+/** Side padding of a button in the scrolling row, sized to its label. */
+private val SCROLLING_PADDING_H = SaltboardSpacing.m
+
+/** Vertical padding of a button: 40 dp tall with one line of label text. */
+private val PADDING_V = 10.dp

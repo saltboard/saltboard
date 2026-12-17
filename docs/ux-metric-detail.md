@@ -104,8 +104,9 @@ Units per health.md §2; colors `primary` only. Fetch newest chunks first within
 - **Gestures on one page:** a horizontal drag that starts on a chart scrubs the chart and never changes the day (the
   chart consumes its own drag, as on Week and Month); a drag anywhere else, the range buttons and the Weight metric
   switch included, changes the day once it passes the touch slop, and a tap on a button still selects it. These rows are
-  connected button groups that fit the card and do not scroll; a chip row that scrolls keeps its own drag and edge
-  stretch (`EdgeSpring`) and never pages. TalkBack users change the day with ‹ ›.
+  connected button groups that fit the card and do not scroll; a group whose labels do not fit whole (German, French,
+  200 % font; `android/docs/design.md` §4.1) scrolls instead and, like a chip row that scrolls, keeps its own drag and
+  edge stretch (`EdgeSpring`) and never pages. TalkBack users change the day with ‹ ›.
 - **The History card on another day:** the range (7D/30D/90D/1Y/All), the VO2max sport and the Weight metric switch stay
   as chosen; the window slides with the day and still ends on it. The chunks already loaded are reused, so a day next to
   the shown one is drawn from memory.
@@ -168,7 +169,7 @@ same weigh-in.
 | Failed | the search failed and nothing for the hero is cached: hero `—` (`onSurfaceVariant`, no unit) and "Couldn't load weigh-ins" (`weight_load_failed`) in place of the date line, and Retry at the end of the hero row (a text button no taller than the hero, so the hero keeps its height), which runs only the search again (the chart and the rest of the screen stay); no hint. **Never** "No weigh-ins in the last 5 years": the account may have weigh-ins. A failed history chunk keeps the screen's "Some days couldn't load" row with its own Retry |
 | TalkBack | the hero is one merged node: "Weight, 80.4 kilograms, Last weigh-in 14 Jan, …"; "Weight, No weigh-ins in the last 5 years"; "Weight, Couldn't load weigh-ins" (Retry is its own button). Icons are decorative |
 | Show weight | off: no Weight detail entry point, so nothing of it is shown or requested |
-| Metric switch | M3E connected button group **Weight · Body fat · Muscle · Body water** under the range selector; a choice shows only when the loaded history has a value of it, and the switch only with two or more; a long label wraps to two lines; not persisted (opens on Weight). |
+| Metric switch | M3E connected button group **Weight · Body fat · Muscle · Body water** under the range selector; a choice shows only when the loaded history has a value of it, and the switch only with two or more; a long label wraps to two lines between words, and when a label does not fit whole the switch scrolls (`android/docs/design.md` §4.1); not persisted (opens on Weight). |
 | Chart | one metric at a time (no dual y-axis), day axis for every range (7D/30D/90D/1Y): dots = daily weigh-ins (series colour), a **solid** `onSurfaceVariant` line = 14-day average where ≥ 3 weigh-ins fall in those 14 days. Solid, because a dashed line through a dense cluster of weigh-ins (a few weeks on 1Y) breaks into scattered strokes (#136). Legend under the chart: a dot swatch "Weigh-ins" and a line swatch "14-day average", or "The 14-day average line needs 3 weigh-ins within 14 days." without one. x through `PlotSpan` (RTL mirrors). |
 | Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb). |
 | Empty metric | "No body fat readings in these 30 days" / "Nothing in the last year" + "Body fat, muscle and body water come from a Garmin Index scale. Manual entries have weight only." |

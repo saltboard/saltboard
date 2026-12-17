@@ -226,7 +226,12 @@ internal fun WeightHistoryCard(
             HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
             RangeSelector(state.metric.ranges, state.range, onRange)
             if (metrics.isNotEmpty()) {
-                MetricSwitch(metrics, metric, label = { compositionLabel(it) }, onSelect = onChoose)
+                ConnectedChoiceRow(
+                    metrics,
+                    metric,
+                    label = { compositionLabel(it) },
+                    onSelect = onChoose,
+                )
             }
             if (values.isEmpty()) {
                 ChartPlaceholder(
