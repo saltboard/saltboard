@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
@@ -81,7 +82,10 @@ fun ChartLegend(items: List<ChartLegendItem>, modifier: Modifier = Modifier) {
     }
 }
 
-/** The 16 × 12 dp swatch of [item], drawn with the chart's own stroke widths and dash steps. */
+/**
+ * The 16 × 12 dp swatch of [item], drawn with the chart's own stroke widths and dash steps. Lines
+ * run from the start edge, so a dash pattern starts where the reader starts ([LayoutDirection]).
+ */
 @Composable
 private fun LegendSwatch(item: ChartLegendItem) {
     val variant = MaterialTheme.colorScheme.onSurfaceVariant
@@ -89,6 +93,9 @@ private fun LegendSwatch(item: ChartLegendItem) {
     val band = baselineBandColors().band
     Canvas(Modifier.size(width = 16.dp, height = 12.dp)) {
         val y = size.height / 2
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val start = Offset(if (rtl) size.width else 0f, y)
+        val end = Offset(if (rtl) 0f else size.width, y)
         when (item.mark) {
             LegendMark.Dots -> listOf(0.25f, 0.75f).forEach {
                 drawCircle(color, radius = 2.dp.toPx(), center = Offset(size.width * it, y))
@@ -96,8 +103,8 @@ private fun LegendSwatch(item: ChartLegendItem) {
 
             LegendMark.Line -> drawLine(
                 color,
-                Offset(0f, y),
-                Offset(size.width, y),
+                start,
+                end,
                 strokeWidth = 2.dp.toPx(),
                 cap = StrokeCap.Round,
             )
@@ -106,8 +113,8 @@ private fun LegendSwatch(item: ChartLegendItem) {
                 val dash = if (item.mark == LegendMark.Dotted) 2.dp.toPx() else 4.dp.toPx()
                 drawLine(
                     color,
-                    Offset(0f, y),
-                    Offset(size.width, y),
+                    start,
+                    end,
                     strokeWidth = 1.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, 4.dp.toPx())),
                 )

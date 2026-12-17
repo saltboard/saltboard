@@ -50,10 +50,14 @@ class TrendsWeightAndChargeRenderTest {
                 }
             }
         }
-        // The samples charge 50 a night this week and 38 the week before: +12, higher.
+        // The samples charge 50 a night this week and 38 the week before: +12, higher. The change
+        // line is its own node (an arrow with its words), like every change line.
         compose.onAllNodes(
             hasText(string(R.string.trends_bb_avg_charge), substring = true) and
-                hasText("+50", substring = true) and
+                hasText("+50", substring = true),
+        ).assertCountEquals(1)
+        compose.onAllNodes(
+            hasText("+12", substring = true) and
                 hasText("Higher than last week", substring = true),
         ).assertCountEquals(1)
     }

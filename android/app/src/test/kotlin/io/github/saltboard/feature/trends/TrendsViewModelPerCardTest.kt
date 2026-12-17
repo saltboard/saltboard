@@ -9,6 +9,7 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MovementV2
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PeriodKind
 import io.github.saltboard.data.prefetch.PrefetchItem
@@ -18,6 +19,14 @@ import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeGarminRepository
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -32,14 +41,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
 
 /**
  * Week and Month load, refresh and fail per card (android/docs/architecture.md section 3
@@ -121,6 +122,14 @@ class TrendsViewModelPerCardTest {
     )
 
     private val shown: TrendsViewModel.() -> TrendsSummary = { state.value.content.data!! }
+
+    /**
+     * Garmin names a weigh-in before every range, so the Weight card needs no backwards search
+     * (#143, TrendsWeighInSearchTest) and the request counts here are the period's parts alone.
+     */
+    private fun FakeGarminRepository.withWeighInBefore() = apply {
+        weightPrevious = WeightEntry(calendarDate = "2026-11-01", date = 1L, weight = 80_000.0)
+    }
 
     /** Caches every prefetch part of [range] (and its comparison week) except those in [except]. */
     private suspend fun prefetchExcept(
@@ -235,7 +244,7 @@ class TrendsViewModelPerCardTest {
 
     @Test
     fun aPartlyCachedWeekShowsEveryCachedCardFirst() = runTest(dispatcher) {
-        val repo = FakeGarminRepository()
+        val repo = FakeGarminRepository().withWeighInBefore()
         prefetchExcept(repo, thisWeek, "period/$thisWeek/sleep")
         val prefetched = repo.network.size
         val vm = viewModel(repo)
@@ -276,7 +285,7 @@ class TrendsViewModelPerCardTest {
     /** The parts are the shared PeriodCalls, as prefetch makes them: each asked for once. */
     @Test
     fun everyPartIsRequestedOnce() = runTest(dispatcher) {
-        val repo = FakeGarminRepository()
+        val repo = FakeGarminRepository().withWeighInBefore()
         viewModel(repo)
         advanceUntilIdle()
         val own = { r: DateRange ->
