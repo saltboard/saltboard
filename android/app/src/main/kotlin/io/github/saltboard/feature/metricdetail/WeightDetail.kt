@@ -10,18 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,15 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -51,6 +43,9 @@ import io.github.saltboard.core.metric.MassDirection
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.chart.ChartLegend
+import io.github.saltboard.core.ui.chart.ChartLegendItem
+import io.github.saltboard.core.ui.chart.LegendMark
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
@@ -72,8 +67,8 @@ import kotlin.math.abs
 
 /**
  * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day;
- * its year when not this year) and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg" when the
- * scale measured them.
+ * its year when not this year) and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg · Body water
+ * 55.2 %" when the scale measured them.
  */
 @Composable
 internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<String> {
@@ -82,6 +77,9 @@ internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<Strin
             stringResource(R.string.today_weight_body_fat, Format.decimal(it))
         },
         weighIn.muscle?.let { stringResource(R.string.composition_muscle_value, massText(it)) },
+        weighIn.bodyWaterPercent?.let {
+            stringResource(R.string.composition_body_water_value, Format.decimal(it))
+        },
     ).joinToString(" · ")
     return listOfNotNull(
         lastWeighInText(weighIn.date, today),
@@ -173,7 +171,7 @@ private fun massText(value: Double): String =
 /** A metric value with its unit: "80.4 kg", "25.1 %". */
 @Composable
 private fun compositionValueText(metric: CompositionMetric, value: Double): String = when (metric) {
-    CompositionMetric.BodyFat -> stringResource(
+    CompositionMetric.BodyFat, CompositionMetric.BodyWater -> stringResource(
         R.string.composition_percent_value,
         Format.decimal(value),
     )
@@ -187,56 +185,17 @@ private fun compositionLabel(metric: CompositionMetric): String = stringResource
         CompositionMetric.Weight -> R.string.trends_weight_title
         CompositionMetric.BodyFat -> R.string.composition_body_fat
         CompositionMetric.Muscle -> R.string.composition_muscle
+        CompositionMetric.BodyWater -> R.string.composition_body_water
     },
 )
 
 /**
- * Weight · Body fat · Muscle: an M3E connected button group like the range selector
- * (design.md §12), read by TalkBack as radio buttons.
- */
-@Composable
-private fun CompositionSwitch(
-    metrics: List<CompositionMetric>,
-    selected: CompositionMetric,
-    onSelect: (CompositionMetric) -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        metrics.forEachIndexed { i, metric ->
-            val isChecked = metric == selected
-            ToggleButton(
-                checked = isChecked,
-                onCheckedChange = {
-                    if (!isChecked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(metric)
-                    }
-                },
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    metrics.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = isChecked
-                },
-            ) {
-                Text(compositionLabel(metric), maxLines = 1)
-            }
-        }
-    }
-}
-
-/**
  * Weight History card (§E.3): range selector, the composition switch (only when the scale measured
- * body fat or muscle), one metric at a time on a day axis — dots for weigh-ins, a dashed 14-day
- * average where 3+ weigh-ins fall in 14 days — then min / avg / max of the metric's weigh-ins in
- * the range. [chosen] is the switch's choice, held by the screen so every day of the pager shows
- * the same metric; [onChoose] changes it.
+ * body fat, muscle or body water), one metric at a time on a day axis — dots for weigh-ins, a
+ * solid 14-day average line where 3+ weigh-ins fall in 14 days, readable however dense the
+ * weigh-ins are (#136) — its legend, then min / avg / max of the metric's weigh-ins in the
+ * range. [chosen] is the switch's choice, held by the screen so every day of the pager shows the
+ * same metric; [onChoose] changes it.
  */
 @Composable
 internal fun WeightHistoryCard(
@@ -266,7 +225,7 @@ internal fun WeightHistoryCard(
         ) {
             HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
             RangeSelector(state.metric.ranges, state.range, onRange)
-            if (metrics.isNotEmpty()) CompositionSwitch(metrics, metric, onChoose)
+            if (metrics.isNotEmpty()) MetricSwitch(metrics, metric, { compositionLabel(it) }, onChoose)
             if (values.isEmpty()) {
                 ChartPlaceholder(
                     loading = state.historyLoading,
@@ -328,21 +287,12 @@ internal fun WeightHistoryCard(
                 secondaryX = trend.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
                 secondaryY = trend.values.toList(),
                 secondaryGapThreshold = BodyCompositionMath.TREND_DAYS.toDouble(),
+                secondarySolid = true,
                 tooltip = { i -> tooltips.getOrElse(i) { "" } },
                 contentDescription = description,
                 onSelect = { i -> selected = i },
             )
-            Text(
-                stringResource(
-                    if (trend.size >= 2) {
-                        R.string.composition_legend_trend
-                    } else {
-                        R.string.composition_legend_no_trend
-                    },
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            WeightLegend(hasTrend = trend.size >= 2)
             selected?.let { i ->
                 val day = days.getOrNull(i) ?: return@let
                 SelectedPointRow(tooltips[i], day, state.date, onShowDay)
@@ -355,6 +305,34 @@ internal fun WeightHistoryCard(
                 ),
             )
         }
+    }
+}
+
+/**
+ * What the Weight chart's marks are: the weigh-in dots and, when drawn, the 14-day average line;
+ * without one, why there is none.
+ */
+@Composable
+private fun WeightLegend(hasTrend: Boolean) {
+    ChartLegend(
+        listOfNotNull(
+            ChartLegendItem(
+                LegendMark.Dots,
+                stringResource(R.string.composition_legend_weigh_ins),
+                SaltboardTheme.colors.seriesSteps,
+            ),
+            ChartLegendItem(
+                LegendMark.Line,
+                stringResource(R.string.composition_legend_average),
+            ).takeIf { hasTrend },
+        ),
+    )
+    if (!hasTrend) {
+        Text(
+            stringResource(R.string.composition_legend_no_trend),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

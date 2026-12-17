@@ -184,4 +184,5 @@
     <string name="trends_loading_hrv">Chargement de la VFC</string>
     <string name="trends_loading_body_battery">Chargement de Body Battery</string>
     <string name="trends_loading_stress">Chargement du stress</string>
+    <string name="trends_bb_avg_charge">Recharge nocturne moyenne</string>
 </resources>

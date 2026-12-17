@@ -164,4 +164,5 @@
     <string name="trends_loading_hrv">Memuat HRV</string>
     <string name="trends_loading_body_battery">Memuat Body Battery</string>
     <string name="trends_loading_stress">Memuat stres</string>
+    <string name="trends_bb_avg_charge">Rata-rata isi ulang malam</string>
 </resources>

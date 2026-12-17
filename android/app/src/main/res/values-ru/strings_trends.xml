@@ -195,4 +195,5 @@
     <string name="trends_loading_hrv">Загрузка ВСР</string>
     <string name="trends_loading_body_battery">Загрузка Body Battery</string>
     <string name="trends_loading_stress">Загрузка стресса</string>
+    <string name="trends_bb_avg_charge">Средний заряд за ночь</string>
 </resources>

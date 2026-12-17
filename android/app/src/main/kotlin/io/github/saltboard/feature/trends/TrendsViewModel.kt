@@ -14,6 +14,9 @@ import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.QuietWeighInSearch
+import io.github.saltboard.data.repository.orShown
 import java.io.IOException
 import java.time.LocalDate
 import java.time.YearMonth
@@ -33,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -148,6 +152,11 @@ class TrendsViewModel(
      * quickly cost no requests, and the prefetch focus moves only to the page the user stops on.
      */
     private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    /**
+     * The "Show weight" setting (on by default): while it is off, the Weight card's backwards
+     * search never runs.
+     */
+    showWeight: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val _state =
         MutableStateFlow(TrendsUiState(period, period.rangeContaining(clock()), clock()))
@@ -173,6 +182,17 @@ class TrendsViewModel(
      */
     private val recent = LinkedHashMap<DateRange, TrendsSummary>()
 
+    /**
+     * The Weight card's backwards search ([searchWeighIn]), the period it runs for and whether it
+     * may go to Garmin.
+     */
+    private val weighIns = QuietWeighInSearch(repository, clock)
+    private var weighInSearchJob: Job? = null
+    private var weighInSearchRun: Pair<DateRange, Boolean>? = null
+
+    /** The "Show weight" setting as last read; false until it is known. */
+    private var weightShown = false
+
     init {
         load(refresh = false)
         viewModelScope.launch {
@@ -187,6 +207,17 @@ class TrendsViewModel(
         }
         viewModelScope.launch {
             prefetched.collect { item -> if (item is PrefetchItem.Period) onPrefetched(item.range) }
+        }
+        viewModelScope.launch {
+            showWeight.collect { shown ->
+                weightShown = shown
+                if (!shown) {
+                    weighInSearchJob?.cancel()
+                } else {
+                    // While the period loads, its weight part starts the search after the debounce.
+                    searchWeighIn(_state.value.range, network = loadJob?.isActive != true)
+                }
+            }
         }
     }
 
@@ -215,11 +246,12 @@ class TrendsViewModel(
 
     /**
      * Whether [range] should be fetched again: its live days are stale, or one of its cards failed
-     * with nothing cached (it is retried quietly; offline or in a 429 cool-down the request fails
-     * at once).
+     * with nothing cached, the Weight card's search included (it is retried quietly; offline or in
+     * a 429 cool-down the request fails at once).
      */
     private fun needsRefresh(range: DateRange, updatedAtMillis: Long?): Boolean =
-        isStale(range, updatedAtMillis) || parts[range]?.failed?.isNotEmpty() == true
+        isStale(range, updatedAtMillis) || parts[range]?.failed?.isNotEmpty() == true ||
+            (weightShown && parts[range]?.weighInSearch is Part.Failed)
 
     fun previous() {
         if (_state.value.canGoBack) showContaining(period.shift(_state.value.range.start, -1))
@@ -263,6 +295,7 @@ class TrendsViewModel(
     private fun load(refresh: Boolean, debounce: Boolean = false) {
         loadJob?.cancel()
         neighboursJob?.cancel()
+        weighInSearchJob?.cancel()
         val range = _state.value.range
         _state.update {
             // A shown summary is refreshed behind the wavy bar only when it needs it; a fresh one
@@ -335,6 +368,7 @@ class TrendsViewModel(
                         if (error != null && arrival.key in TrendsInput.own) failures += error
                         parts[range] = arrival.into(partsOf(range))
                         arrivals.send(Unit)
+                        if (arrival.key == TrendsInput.Weight) searchWeighIn(range, network = true)
                     }
                 }
             }
@@ -399,6 +433,33 @@ class TrendsViewModel(
         if (filled == current) return
         parts[range] = filled
         rebuild(range, fromCache = true)
+        // The search's blocks may be cached too: the Weight card shows at once.
+        if (range == _state.value.range) searchWeighIn(range, network = false)
+    }
+
+    /**
+     * The Weight card's backwards search for [range] ([QuietWeighInSearch], #143), in its own job:
+     * the period's load, its refresh indicator and the other cards never wait for it, and the card
+     * appears in its slot when it answers. Only while "Show weight" is on and the period's weight
+     * part names no weigh-in ([TrendsParts.needsWeighInSearch]); with [network] the blocks the
+     * cache does not hold are fetched, else only the cache answers. It shares its blocks and cache
+     * keys with Today and the Weight detail, so it adds no request they have made.
+     */
+    private fun searchWeighIn(range: DateRange, network: Boolean) {
+        if (!weightShown || !partsOf(range).needsWeighInSearch) return
+        val running = weighInSearchRun?.takeIf { weighInSearchJob?.isActive == true }
+        // The same search runs already (a cache-only one gives way to one that may fetch).
+        if (running == (range to true) || running == (range to network)) return
+        weighInSearchJob?.cancel()
+        weighInSearchRun = range to network
+        weighInSearchJob = viewModelScope.launch {
+            val found = weighIns.search(range.start, network) ?: return@launch
+            // A lost login: SessionManager signs out and Login replaces the screen.
+            if (found.errorOrNull?.requiresLogin == true) return@launch
+            val current = parts[range] ?: return@launch
+            parts[range] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
+            rebuild(range)
+        }
     }
 
     /**

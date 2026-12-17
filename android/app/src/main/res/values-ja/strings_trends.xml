@@ -151,4 +151,5 @@
     <string name="trends_loading_hrv">HRV を読み込み中</string>
     <string name="trends_loading_body_battery">Body Battery を読み込み中</string>
     <string name="trends_loading_stress">ストレスを読み込み中</string>
+    <string name="trends_bb_avg_charge">夜間の充電の平均</string>
 </resources>

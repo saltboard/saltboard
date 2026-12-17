@@ -39,8 +39,9 @@ import java.util.Locale
 
 /**
  * The Weight hero's weigh-in ([MetricDetailMath.heroWeighIn]): its own day, [weight] and [muscle]
- * in the shown unit (kg or lb), body fat in percent (null when the scale did not measure it), and
- * whether it is out of date for the selected day ([WeighInAge]: muted, with the history icon).
+ * in the shown unit (kg or lb), body fat and body water in percent (null when the scale did not
+ * measure them), and whether it is out of date for the selected day ([WeighInAge]: muted, with the
+ * history icon).
  */
 data class HeroWeighIn(
     val date: LocalDate,
@@ -48,6 +49,7 @@ data class HeroWeighIn(
     val bodyFatPercent: Double?,
     val muscle: Double?,
     val outOfDate: Boolean,
+    val bodyWaterPercent: Double? = null,
 )
 
 /**
@@ -109,6 +111,13 @@ data class HistoryData(
     val bodyFat: Map<LocalDate, Double> = emptyMap(),
     /** Weight: muscle mass of the day's last weigh-in, in kg (converted with the weight). */
     val muscle: Map<LocalDate, Double> = emptyMap(),
+    /** Weight: body water in percent of the day's last weigh-in (never unit-converted). */
+    val bodyWater: Map<LocalDate, Double> = emptyMap(),
+    /**
+     * Body Battery: the overnight charge of the night ending on the day (the wake-up day), in
+     * points; a night without one is missing (#48).
+     */
+    val charge: Map<LocalDate, Double> = emptyMap(),
 ) {
     operator fun plus(other: HistoryData) = HistoryData(
         primary + other.primary,
@@ -121,6 +130,8 @@ data class HistoryData(
         secondaryDisplay + other.secondaryDisplay,
         bodyFat + other.bodyFat,
         muscle + other.muscle,
+        bodyWater + other.bodyWater,
+        charge + other.charge,
     )
 }
 
@@ -136,8 +147,8 @@ fun DetailMetric.displayFactor(units: UnitSystem): Double = when (this) {
 }
 
 /**
- * Every value of the history times [factor] (labels and body fat percent unchanged); the same
- * instance for 1.0.
+ * Every value of the history times [factor] (labels, body fat and body water percent unchanged);
+ * the same instance for 1.0.
  */
 fun HistoryData.scaled(factor: Double): HistoryData {
     if (factor == 1.0) return this
@@ -370,6 +381,36 @@ object MetricDetailMath {
         }
     }
 
+    /** The fixed reference line of the Sleep chart: 7 h, the adult guideline (docs/health.md). */
+    const val SLEEP_GUIDE_HOURS = 7.0
+
+    /**
+     * True when the Sleep History chart is a line over the usual band (the [TREND_BAND_RANGES]):
+     * on a 0–12 h bar axis the ± 20 min band is a thin strip hidden behind the bars, while a
+     * line on an axis fitted to the nights shows it, like every other banded chart (#131, #135).
+     * The shorter ranges keep one bar per night.
+     */
+    fun sleepAsLine(range: DetailRange): Boolean = range in TREND_BAND_RANGES
+
+    /**
+     * Garmin's sleep need of the selected night (hours) as the Sleep chart's dotted line, only on
+     * the bar ranges: one night's need drawn across 90 nights or a year would read as a constant
+     * target (#135). Null when Garmin sent none for the night.
+     */
+    fun sleepNeedLine(history: HistoryData, date: LocalDate, range: DetailRange): Double? =
+        if (sleepAsLine(range)) null else history.goal[date]
+
+    /**
+     * Three whole-hour gridlines for the Sleep line chart covering [values] (the nights, the 7 h
+     * line and the band), at least 2 h apart in total, so the axis never repeats a rounded label.
+     */
+    fun sleepHourTicks(values: List<Double>): List<Double> {
+        val low = kotlin.math.floor(values.minOrNull() ?: SLEEP_GUIDE_HOURS)
+        val high = kotlin.math.ceil(values.maxOrNull() ?: SLEEP_GUIDE_HOURS)
+        val step = kotlin.math.ceil(((high - low) / 2.0).coerceAtLeast(1.0))
+        return listOf(low, low + step, low + 2 * step)
+    }
+
     /** Change of the day's value vs the baseline, with the metric's threshold and polarity. */
     fun changeVsUsual(metric: DetailMetric, value: Double?, baseline: Baseline?): Change? =
         TrendMath.change(
@@ -465,6 +506,7 @@ object MetricDetailMath {
             bodyFatPercent = reading?.fatPercent,
             muscle = reading?.muscleKg?.times(factor),
             outOfDate = WeighInAge.isOutOfDate(day, date),
+            bodyWaterPercent = reading?.waterPercent,
         )
     }
 
@@ -493,17 +535,26 @@ object MetricDetailMath {
             CompositionMetric.Weight -> history.primary
             CompositionMetric.BodyFat -> history.bodyFat
             CompositionMetric.Muscle -> history.muscle
+            CompositionMetric.BodyWater -> history.bodyWater
         }
 
     /**
-     * The switch's choices: Weight plus Body fat / Muscle when loaded; empty when weight is all
-     * there is (no switch).
+     * The switch's choices: Weight plus Body fat / Muscle / Body water when loaded; empty when
+     * weight is all there is (no switch).
      */
     fun compositionMetrics(history: HistoryData): List<CompositionMetric> = buildList {
         add(CompositionMetric.Weight)
         if (history.bodyFat.isNotEmpty()) add(CompositionMetric.BodyFat)
         if (history.muscle.isNotEmpty()) add(CompositionMetric.Muscle)
+        if (history.bodyWater.isNotEmpty()) add(CompositionMetric.BodyWater)
     }.takeIf { it.size > 1 } ?: emptyList()
+
+    /**
+     * The Body Battery switch's choices: Daily range and Overnight charge once a loaded day has a
+     * charge; empty (no switch) for a watch that reports none.
+     */
+    fun bodyBatteryViews(history: HistoryData): List<BodyBatteryView> =
+        if (history.charge.isEmpty()) emptyList() else BodyBatteryView.entries.toList()
 
     /** Daily composition readings inside [window], in the history's units (kg or lb). */
     fun compositionReadings(history: HistoryData, window: DateRange): List<CompositionReading> =

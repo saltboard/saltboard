@@ -113,6 +113,32 @@ data class BodyBatteryV2(
     val latestValue: GInt? = null,
     val chargedValue: GInt? = null,
     val drainedValue: GInt? = null,
+    /** Garmin's Body Battery events of the day (sleep, naps, activities, stress, recovery). */
+    val activityEvents: List<BodyBatteryEventV2>? = null,
+) {
+    /**
+     * The overnight charge of the night that ends on this day (the wake-up day): the sum of the
+     * day's `SLEEP` events' impact, so a sleep split in two counts whole; naps (`NAP`) and the
+     * day's other charging (`chargedValue` includes rest and recovery) are left out. Null when
+     * the day has no sleep event (a night without the watch is missing, never 0).
+     */
+    val overnightCharge: Int?
+        get() = activityEvents.orEmpty()
+            .filter { it.eventType == SLEEP_EVENT }
+            .mapNotNull { it.bodyBatteryImpact }
+            .takeIf { it.isNotEmpty() }
+            ?.sum()
+
+    private companion object {
+        const val SLEEP_EVENT = "SLEEP"
+    }
+}
+
+/** One Body Battery event of [BodyBatteryV2.activityEvents]: its type and its impact (points). */
+@Serializable
+data class BodyBatteryEventV2(
+    val eventType: String? = null,
+    val bodyBatteryImpact: GInt? = null,
 )
 
 @Serializable

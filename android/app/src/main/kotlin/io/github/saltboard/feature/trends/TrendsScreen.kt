@@ -111,6 +111,7 @@ fun TrendsScreen(
             it.repository,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
+            showWeight = it.preferences.showWeight,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

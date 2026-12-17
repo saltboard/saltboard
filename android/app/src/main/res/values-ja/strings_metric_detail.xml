@@ -63,7 +63,6 @@
     <string name="metric_150_week">%1$s / 週</string>
     <string name="metric_sleep_need">Garmin の必要睡眠時間</string>
     <string name="metric_legend_usual_band">網かけの帯は普段の安静時心拍数です（28 日平均 ± 3 bpm）。</string>
-    <string name="metric_legend_sleep_band">網かけの帯は普段の睡眠時間です（%1$s 日平均 ± %2$s 分）。</string>
     <string name="metric_legend_hrv">網かけの帯は Garmin によるバランスの範囲です。破線は 7 日平均です。</string>
     <string name="metric_legend_spo2">実線は 1 日の平均、破線は最低値です。</string>
     <string name="metric_partial">一部の日を読み込めませんでした</string>
@@ -80,7 +79,7 @@
     <string name="metric_about_title">この指標について</string>
     <string name="metric_about_heart_rate">安静時心拍数は、1 日のうち安静にしているときの典型的な最低心拍数です。「日」のグラフには終日の心拍数が表示されます。</string>
     <string name="metric_about_hrv">睡眠中の心拍の間隔のばらつきです。普段より高い場合、一般によく回復していることを示します。</string>
-    <string name="metric_about_body_battery">エネルギー残量を Garmin が 0～100 で推定したものです。</string>
+    <string name="metric_about_body_battery">エネルギー残量を Garmin が 0～100 で推定したもので、医学的な測定ではありません。睡眠のタイミング、飲酒、病気、暑さ、旅行で変わることがあります。新しいウォッチやファームウェアの更新で値がずれることがあります。</string>
     <string name="metric_about_stress">心拍変動に基づき、体にかかっている負荷を Garmin が 0～100 で推定したものです。0～25 休息、26～50 低、51～75 中、76～100 高。</string>
     <string name="metric_about_spo2">手首のセンサーによる血中酸素の平均推定値です。手首での計測値はばらつくため、個々の値ではなく傾向を見てください。</string>
     <string name="metric_about_sleep">毎晩の合計睡眠時間（覚醒時間を除く）です。多くの大人は 7 時間以上眠ると調子が良くなります。</string>
@@ -113,4 +112,10 @@
     <string name="sleep_coach_info_window">Garmin の最適な睡眠時間帯：%1$s</string>
     <string name="sleep_coach_info_midpoints">前回の睡眠の中間点：%1$s。Garmin の時間帯の中間点：%2$s。</string>
     <string name="sleep_coach_info_alignment">Garmin は前回の睡眠のタイミングを、普段の睡眠に基づくこの時間帯と比較します。</string>
+    <string name="metric_sleep_lines_desc">%1$s 破線は %2$s。</string>
+    <string name="metric_sleep_lines_need_desc">%1$s 破線は %2$s。点線は Garmin の必要睡眠時間、%3$s。</string>
+    <string name="metric_legend_sleep_usual">普段の睡眠（%1$s 日平均 ± %2$s 分）</string>
+    <string name="metric_bb_view_range">1日の範囲</string>
+    <string name="metric_bb_view_charge">夜間の充電</string>
+    <string name="metric_bb_charge_series">Body Battery の夜間の充電</string>
 </resources>

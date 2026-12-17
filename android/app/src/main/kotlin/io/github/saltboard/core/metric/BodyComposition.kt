@@ -14,18 +14,19 @@ import kotlin.math.abs
  */
 
 /** What the Weight detail chart shows (§E.3 metric switch). */
-enum class CompositionMetric { Weight, BodyFat, Muscle }
+enum class CompositionMetric { Weight, BodyFat, Muscle, BodyWater }
 
 /**
- * One day's reading: the last weigh-in of [date] with a weight (Garmin's own rule). [fatPercent]
- * and [muscleKg] are null when the scale did not measure them (manual entries) or the value is
- * implausible.
+ * One day's reading: the last weigh-in of [date] with a weight (Garmin's own rule). [fatPercent],
+ * [muscleKg] and [waterPercent] are null when the scale did not measure them (manual entries) or
+ * the value is implausible.
  */
 data class CompositionReading(
     val date: LocalDate,
     val weightKg: Double,
     val fatPercent: Double? = null,
     val muscleKg: Double? = null,
+    val waterPercent: Double? = null,
 ) {
     /** Fat mass in kg (weight × body fat %), null without body fat. */
     val fatMassKg: Double? get() = fatPercent?.let { weightKg * it / 100.0 }
@@ -79,9 +80,16 @@ object BodyCompositionMath {
     val FAT_PERCENT_RANGE = 2.0..75.0
 
     /**
+     * Plausible body water range in percent of the weight; values outside (Garmin sends 0 when the
+     * scale measured none) are scale errors and dropped. Not a healthy range: body water has no
+     * target or judgement (docs/health.md).
+     */
+    val WATER_PERCENT_RANGE = 20.0..85.0
+
+    /**
      * Daily readings from Garmin weigh-ins, oldest first: per local day the last weigh-in with a
      * weight; its body fat when in [FAT_PERCENT_RANGE], its muscle mass (grams → kg) when above 0
-     * and below the weight.
+     * and below the weight, its body water when in [WATER_PERCENT_RANGE].
      */
     fun readings(entries: List<WeightEntry>): List<CompositionReading> = entries
         .filter { (it.weightKg ?: 0.0) > 0.0 && it.localDate != null }
@@ -94,6 +102,7 @@ object BodyCompositionMath {
                 weightKg = kg,
                 fatPercent = e.bodyFat?.takeIf { it in FAT_PERCENT_RANGE },
                 muscleKg = e.muscleMass?.div(1000.0)?.takeIf { it > 0.0 && it < kg },
+                waterPercent = e.bodyWater?.takeIf { it in WATER_PERCENT_RANGE },
             )
         }
         .sortedBy { it.date }
@@ -103,6 +112,7 @@ object BodyCompositionMath {
         CompositionMetric.Weight -> reading.weightKg
         CompositionMetric.BodyFat -> reading.fatPercent
         CompositionMetric.Muscle -> reading.muscleKg
+        CompositionMetric.BodyWater -> reading.waterPercent
     }
 
     /**

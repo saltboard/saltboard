@@ -9,9 +9,8 @@
     <string name="composition_muscle_value">Мышцы %1$s</string>
     <string name="composition_last_weigh_in">Последнее взвешивание %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_trend">Точки — взвешивания. Пунктир — среднее за 14 дней (от 3 взвешиваний).</string>
-    <string name="composition_legend_no_trend">Точки — взвешивания. Для средней за 14 дней нужно 3 взвешивания за 14 дней.</string>
-    <string name="composition_empty_hint">Жир и мышцы измеряют весы Garmin Index. В ручных записях есть только вес.</string>
+    <string name="composition_legend_no_trend">Для средней за 14 дней нужно 3 взвешивания за 14 дней.</string>
+    <string name="composition_empty_hint">Жир, мышцы и воду измеряют весы Garmin Index. В ручных записях есть только вес.</string>
     <string name="composition_change_title">Изменение состава тела</string>
     <string name="composition_fat_mass">Жировая масса</string>
     <string name="composition_change_lower">на %1$s меньше</string>
@@ -20,7 +19,7 @@
     <string name="composition_change_needs">Нужно %1$s взвешиваний с жиром, с разницей не меньше %2$s недель.</string>
     <string name="composition_change_caption">%1$s · средние первых и последних %2$s взвешиваний с жиром</string>
     <string name="composition_recomposition">Вес примерно тот же, жировой массы меньше, мышц больше.</string>
-    <string name="composition_about">Жир и мышцы — оценки по биоимпедансу весов. Отдельное измерение может ошибаться на несколько процентов и зависит от воды в организме, еды и нагрузки. Тренд за несколько недель при одинаковых условиях (например, утром до еды) надёжнее.</string>
+    <string name="composition_about">Жир, мышцы и вода — оценки по биоимпедансу весов. Отдельное измерение может ошибаться на несколько процентов и зависит от воды в организме, еды и нагрузки. Тренд за несколько недель при одинаковых условиях (например, утром до еды) надёжнее.</string>
     <plurals name="weight_none_years">
         <item quantity="one">Нет взвешиваний уже %1$d год</item>
         <item quantity="few">Нет взвешиваний уже %1$d года</item>
@@ -30,4 +29,8 @@
     <string name="weight_load_failed">Не удалось загрузить взвешивания</string>
     <string name="weight_add_hint_button">Добавить взвешивание в Garmin Connect</string>
     <string name="weight_add_hint_text">В Garmin Connect: Статистика здоровья › Вес.</string>
+    <string name="composition_body_water">Вода</string>
+    <string name="composition_body_water_value">Вода %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Взвешивания</string>
+    <string name="composition_legend_average">Среднее за 14 дней</string>
 </resources>

@@ -70,7 +70,6 @@
     <string name="metric_150_week">%1$s / Woche</string>
     <string name="metric_sleep_need">Garmin-Schlafbedarf</string>
     <string name="metric_legend_usual_band">Der schattierte Streifen ist deine übliche Ruheherzfrequenz (28-Tage-Schnitt ± 3 S/min).</string>
-    <string name="metric_legend_sleep_band">Der schattierte Streifen ist dein üblicher Schlaf (%1$s-Tage-Schnitt ± %2$s min).</string>
     <string name="metric_legend_hrv">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin. Die gestrichelte Linie ist der 7-Tage-Schnitt.</string>
     <string name="metric_legend_spo2">Die durchgezogene Linie ist der Tagesdurchschnitt, die gestrichelte der niedrigste Wert.</string>
     <string name="metric_partial">Einige Tage nicht geladen</string>
@@ -89,7 +88,7 @@
     <string name="metric_about_title">Über diesen Wert</string>
     <string name="metric_about_heart_rate">Die Ruheherzfrequenz ist deine niedrigste typische Herzfrequenz in Ruhe, gemessen über den Tag. Das Tagesdiagramm zeigt deine Herzfrequenz über den ganzen Tag.</string>
     <string name="metric_about_hrv">Schwankung zwischen den Herzschlägen im Schlaf. Höher als üblich bedeutet meist, dass du gut erholt bist.</string>
-    <string name="metric_about_body_battery">Garmins Schätzung deiner Energiereserven von 0–100.</string>
+    <string name="metric_about_body_battery">Garmins Schätzung deiner Energiereserven von 0–100, keine medizinische Messung. Schlafzeiten, Alkohol, Krankheit, Hitze und Reisen können sie verändern. Eine neue Uhr oder ein Firmware-Update kann die Werte verschieben.</string>
     <string name="metric_about_stress">Garmins Schätzung von 0–100, wie stark dein Körper arbeitet, basierend auf der Herzfrequenzvariabilität. 0–25 Ruhe, 26–50 niedrig, 51–75 mittel, 76–100 hoch.</string>
     <string name="metric_about_spo2">Durchschnittliche Blutsauerstoff-Schätzung vom Handgelenksensor. Werte am Handgelenk schwanken, achte also eher auf den Trend als auf Einzelwerte.</string>
     <string name="metric_about_sleep">Gesamte Schlafzeit pro Nacht, ohne Wachphasen. Die meisten Erwachsenen brauchen 7 oder mehr Stunden.</string>
@@ -122,4 +121,10 @@
     <string name="sleep_coach_info_window">Garmins optimales Schlaffenster: %1$s</string>
     <string name="sleep_coach_info_midpoints">Mitte deines letzten Schlafs: %1$s. Mitte von Garmins Fenster: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin vergleicht den Zeitpunkt deines letzten Schlafs mit diesem Fenster, das auf deinem üblichen Schlaf beruht.</string>
+    <string name="metric_sleep_lines_desc">%1$s Gestrichelte Linie bei %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Gestrichelte Linie bei %2$s. Gepunktete Linie: Garmin-Schlafbedarf, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Üblicher Schlaf (%1$s-Tage-Schnitt ± %2$s min)</string>
+    <string name="metric_bb_view_range">Tagesspanne</string>
+    <string name="metric_bb_view_charge">Nachtladung</string>
+    <string name="metric_bb_charge_series">Body Battery Nachtladung</string>
 </resources>

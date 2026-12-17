@@ -406,7 +406,7 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
   The Weight card reads its part's `WeightHistory` (the `weight/range` request of the day, `DayCalls.weighIns`): the
   day's weigh-in, else the one Garmin names before it (no extra request). With neither, and only while "Show weight"
-  is on, `TodayWeighInSearch` runs the Weight detail's `WeighInSearch` for the day in its own job (the day's load,
+  is on, `QuietWeighInSearch` runs the Weight detail's `WeighInSearch` for the day in its own job (the day's load,
   its refresh indicator and the other cards never wait for it): from the cache alone during the cache peek, then
   after the swipe debounce as quiet reads (§10.2 rule 5); its answer is kept with the day's parts
   (`TodayParts.weighInSearch`), is not asked again, and a failure keeps an answer. The Fitness card (`TodayFitness`)
@@ -432,7 +432,10 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
   `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
   parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
-  (`hintReady`). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`); a page of which
+  (`hintReady`). The Weight card of a period without weigh-ins runs the same `QuietWeighInSearch` as Today, for the
+  period's first day, in its own job and only while "Show weight" is on (from the cache during the cache peek, then
+  as quiet reads once the period's weight part has arrived); its answer is kept with the period's parts
+  (`TrendsParts.weighInSearch`, not a `TrendsInput`, so nothing waits for it). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`); a page of which
   nothing has arrived is built from `TrendsAggregator.loading` (every part pending), so it shows the same
   per-card skeletons. A part that failed with nothing cached is unknown, not empty (`FailedParts`): its cards
   show their own failure with Retry (`TrendsCardSlot`, `FailedCard`), no change line is built against a failed

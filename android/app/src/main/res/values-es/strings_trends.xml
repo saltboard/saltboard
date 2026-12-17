@@ -184,4 +184,5 @@
     <string name="trends_loading_hrv">Cargando VFC</string>
     <string name="trends_loading_body_battery">Cargando Body Battery</string>
     <string name="trends_loading_stress">Cargando estrés</string>
+    <string name="trends_bb_avg_charge">Carga nocturna media</string>
 </resources>

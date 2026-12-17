@@ -10,10 +10,12 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PeriodCall
 import io.github.saltboard.data.repository.PeriodCalls
@@ -88,6 +90,14 @@ data class TrendsParts(
     val baseline: Part<List<DailySummaryV2>>? = null,
     val fitnessAge: Part<FitnessAge?>? = null,
     /**
+     * The Weight card's backwards search
+     * ([io.github.saltboard.data.repository.QuietWeighInSearch]), run only when the period's
+     * weight request names no weigh-in on or before its end ([needsWeighInSearch]): the weigh-in it found, a loaded null when there is none in its
+     * look-back, or its failure; null while it has not answered. Not a [TrendsInput]: nothing
+     * waits for it (#143).
+     */
+    val weighInSearch: Part<WeightEntry?>? = null,
+    /**
      * When the live data of each of the shown period's parts on hand was fetched (epoch millis);
      * a part with final data (a closed period) or none yet has no entry.
      */
@@ -107,6 +117,19 @@ data class TrendsParts(
 
     /** True once every part in [keys] has loaded or failed. */
     fun settled(vararg keys: TrendsInput): Boolean = keys.all { part(it) != null }
+
+    /**
+     * True when the Weight card needs the backwards search: the period's weight request loaded
+     * without a weigh-in on or before the period's end (its own or Garmin's `previousDateWeight`,
+     * which reach back to [io.github.saltboard.data.repository.WeighInSearch.endBefore] of its
+     * first day), and the search has not answered.
+     */
+    val needsWeighInSearch: Boolean
+        get() {
+            val history = current.weight?.valueOrNull ?: return false
+            return weighInSearch !is Part.Loaded &&
+                LatestWeighIn.of(history, range.endInclusive) == null
+        }
 
     /** The parts still pending. */
     val pending: Set<TrendsInput>
@@ -137,6 +160,7 @@ data class TrendsParts(
         previous = previous.filledFrom(cached.previous),
         baseline = baseline ?: cached.baseline,
         fitnessAge = fitnessAge ?: cached.fitnessAge,
+        weighInSearch = weighInSearch ?: cached.weighInSearch,
         fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
     )
 

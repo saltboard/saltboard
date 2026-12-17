@@ -191,4 +191,5 @@
     <string name="trends_loading_hrv">Loading HRV</string>
     <string name="trends_loading_body_battery">Loading Body Battery</string>
     <string name="trends_loading_stress">Loading stress</string>
+    <string name="trends_bb_avg_charge">Average overnight charge</string>
 </resources>

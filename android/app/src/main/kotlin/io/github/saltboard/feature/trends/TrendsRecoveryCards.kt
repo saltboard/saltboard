@@ -264,7 +264,31 @@ internal fun BodyBatteryCard(summary: TrendsSummary) {
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
+        OvernightChargeLines(summary, bb)
     }
+}
+
+/**
+ * Under the Body Battery range bars (#48): "Average overnight charge · 6 of 7 nights   +45" and
+ * its change against the previous period (arrow + number + words, ± 10). Hidden when no night of
+ * the period has a charge (a watch without sleep tracking); a night without one is missing, not 0.
+ */
+@Composable
+private fun OvernightChargeLines(summary: TrendsSummary, bb: BodyBatteryStats) {
+    val charge = bb.meanCharge ?: return
+    StatLine(
+        withCoverage(
+            stringResource(R.string.trends_bb_avg_charge),
+            summary.coverage(bb.chargePerDay),
+            nights = true,
+        ),
+        signedInt(charge),
+    )
+    ChangeLine(
+        bb.chargeChange,
+        summary.period.previousReference(),
+        pending = bb.chargeChangePending,
+    )
 }
 
 // ---------------------------------------------------------------- stress

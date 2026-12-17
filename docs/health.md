@@ -31,7 +31,7 @@ and the website.
 | Sleep score | Garmin's 0–100 rating of last night's sleep. | integer + Garmin qualifier (Excellent/Good/Fair/Poor) | Mean | 28-day mean | ↑good (±5) |
 | Sleep stages | Time in deep, light and REM sleep and time awake. | h + min and % | Mean per night | Garmin's per-stage optimal range (from `sleepScores`) | Use Garmin qualifier text only |
 | Stress (avg) | Garmin's 0–100 estimate of how hard your body is working, based on heart-rate variability. | integer; bands 0–25 rest, 26–50 low, 51–75 medium, 76–100 high | Mean | 28-day mean | ↓good (±5) |
-| Body Battery | Garmin's 0–100 estimate of your energy reserves. | integer; show high / low of the day | Mean of daily high; mean of overnight charge | 28-day mean | ↑good (±10) |
+| Body Battery | Garmin's 0–100 estimate of your energy reserves, not a medical measurement. | integer; show high / low of the day | Mean of daily high; mean of overnight charge (the `SLEEP` events of the night ending on the day, naps excluded; a night without one is missing, not 0) | 28-day mean | ↑good (±10) |
 | SpO2 (avg) | Average blood-oxygen estimate from the wrist sensor. | %, integer | Mean | 28-day mean only | Neutral (wrist SpO2 is noisy; never color red) |
 | VO2max | Garmin's estimate of your aerobic fitness. | ml/kg/min, integer | **Latest** value + change over the period | His own 6–12-month trend | ↑good (±1) |
 | Fitness age | Garmin's estimate of your body's age based on fitness measures. | years, integer | Latest | His previous value | ↓good (±1) |
@@ -77,11 +77,12 @@ group comparisons are shown. Neutral like weight: arrow + number + words, never 
 
 | Rule | Value |
 |---|---|
-| Readings | per day the last weigh-in with a weight; body fat only within 2–75 %, muscle only > 0 and < weight; 0/null (manual entries) = not measured |
-| Chart (Weight detail) | Weight · Body fat (%) · Muscle (kg/lb) switch, one metric at a time; dots = weigh-ins, dashed line = 14-day mean where ≥ 3 weigh-ins fall in those 14 days |
+| Readings | per day the last weigh-in with a weight; body fat only within 2–75 %, muscle only > 0 and < weight, body water only within 20–85 %; 0/null (manual entries) = not measured |
+| Chart (Weight detail) | Weight · Body fat (%) · Muscle (kg/lb) · Body water (%) switch, one metric at a time; dots = weigh-ins, solid line = 14-day mean where ≥ 3 weigh-ins fall in those 14 days |
 | Change | mean of the first 3 vs the last 3 weigh-ins with body fat, mean dates ≥ 28 days apart; fat mass, muscle (only when all 6 have it), weight; "about the same" within ±0.5 kg (exactly 0.5 counts); Weight detail: the shown range (30D+) |
 | Recomposition line | weight about the same, fat mass lower, muscle higher |
-| Never | water % or bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off |
+| Body water | shown like body fat: a percentage, neutral, no healthy range or target; BIA water moves with drinking, meals and exercise, so the About text names it as an estimate |
+| Never | bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off |
 | Accuracy note (About) | estimates from bioimpedance; a single reading can be off by a few percent and moves with hydration, meals and exercise; the trend over weeks, weighed under the same conditions, is more reliable |
 
 ## 3. Evidence-based reference points (the only ones to use)

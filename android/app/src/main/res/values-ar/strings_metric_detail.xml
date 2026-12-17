@@ -82,7 +82,6 @@
     <string name="metric_150_week">&#x200F;%1$s / أسبوع</string>
     <string name="metric_sleep_need">احتياج النوم من Garmin</string>
     <string name="metric_legend_usual_band">الشريط المظلل هو نبض قلبك المعتاد أثناء الراحة (متوسط ثمانية وعشرين يومًا ± ثلاث نبضات في الدقيقة).</string>
-    <string name="metric_legend_sleep_band">الشريط المظلل هو نومك المعتاد (متوسط %1$s يومًا ± %2$s دقيقة).</string>
     <string name="metric_legend_hrv">الشريط المظلل هو نطاقك المتوازن من Garmin. الخط المتقطع هو متوسط سبعة أيام.</string>
     <string name="metric_legend_spo2">الخط المتصل هو المتوسط اليومي، والخط المتقطع أدنى قراءة.</string>
     <string name="metric_partial">تعذّر تحميل بعض الأيام</string>
@@ -103,7 +102,7 @@
     <string name="metric_about_title">حول هذا المقياس</string>
     <string name="metric_about_heart_rate">نبض القلب أثناء الراحة هو أدنى نبض معتاد لديك في الراحة، ويُقاس على مدار اليوم. يعرض رسم اليوم نبض قلبك طوال اليوم.</string>
     <string name="metric_about_hrv">التباين بين نبضات القلب أثناء نومك. القيمة الأعلى من المعتاد تعني عمومًا أنك متعافٍ جيدًا.</string>
-    <string name="metric_about_body_battery">تقدير Garmin لاحتياطي طاقتك من 0 إلى 100.</string>
+    <string name="metric_about_body_battery">تقدير Garmin لاحتياطي طاقتك من 0 إلى 100، وليس قياسًا طبيًا. يمكن أن يتأثر بتوقيت النوم والكحول والمرض والحرارة والسفر. قد تُغيّر ساعة جديدة أو تحديث للبرنامج الثابت القيم.</string>
     <string name="metric_about_stress">تقدير Garmin من 0 إلى 100 لمدى إجهاد جسمك، استنادًا إلى تقلب نبض القلب. 0–25 راحة، 26–50 منخفض، 51–75 متوسط، 76–100 مرتفع.</string>
     <string name="metric_about_spo2">متوسط تقدير أكسجين الدم من مستشعر المعصم. تتفاوت قراءات المعصم، لذا فالاتجاه أهم من القيم المفردة.</string>
     <string name="metric_about_sleep">إجمالي وقت النوم كل ليلة دون وقت الاستيقاظ. يكون معظم البالغين في أفضل حال مع سبع ساعات أو أكثر.</string>
@@ -137,4 +136,10 @@
     <string name="sleep_coach_info_window">نافذة النوم المثلى من Garmin: %1$s</string>
     <string name="sleep_coach_info_midpoints">منتصف آخر نوم لك: %1$s. منتصف نافذة Garmin: %2$s.</string>
     <string name="sleep_coach_info_alignment">تقارن Garmin توقيت آخر نوم لك بهذه النافذة، التي تبنيها على نومك المعتاد.</string>
+    <string name="metric_sleep_lines_desc">&#x200F;%1$s خط متقطع عند %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">&#x200F;%1$s خط متقطع عند %2$s. خط منقط: احتياج النوم من Garmin، %3$s.</string>
+    <string name="metric_legend_sleep_usual">النوم المعتاد (متوسط %1$s يومًا ± %2$s دقيقة)</string>
+    <string name="metric_bb_view_range">النطاق اليومي</string>
+    <string name="metric_bb_view_charge">الشحن الليلي</string>
+    <string name="metric_bb_charge_series">الشحن الليلي لـ Body Battery</string>
 </resources>

@@ -90,11 +90,13 @@ Battery, heart rate, stress, fitness and weight below. Tapping a metric opens it
    usually sleeps and how much it varies (`health.md` §2, sleep timing); the hot-season note (`health.md` §2).
 4. **Recovery trends:** resting HR line with the usual band, HRV line with Garmin's balanced band and the share of days with Garmin's latest
    status (`health.md` §2), the hot-season note on the resting HR card (`health.md` §2), Body Battery high/low
-   range bars.
+   range bars with the average overnight charge and its change against the previous period.
 5. **Activities by type:** count and total time per type, as a horizontal bar sorted by time.
 6. **Stress:** average and a daily bar.
 7. **VO2max:** latest value and change vs. the start of the period. Hidden if there is none.
-8. **Weight:** first to last value and delta. Hidden if there is none.
+8. **Weight:** the latest weigh-in, its change and the period's average. A period without weigh-ins shows the latest
+   earlier one, muted and dated ("Last weigh-in 3 Mar", `ux-metric-detail.md` "Weight"); hidden when there is none
+   in 5 years or "Show weight" is off.
 
 Month additionally shows a **calendar heat-grid**, with each day tinted by steps and a dot for activity days.
 Activity totals sit above the activity lists (`ux-activity-summaries.md`).
@@ -153,7 +155,7 @@ Paths are shortened (service prefixes dropped). Field names are checked against 
 | Intensity minutes | → `moderateIntensityMinutes + 2×vigorousIntensityMinutes`, goal `intensityMinutesGoal` | → `intensityMinutes.moderate/.vigorous` (sum, vigorous ×2), `.goal` |
 | Resting HR | → `restingHeartRate`, `lastSevenDaysAvgRestingHeartRate` | → `heartRate.restingValue` (avg, line) |
 | All-day HR | `wellness/dailyHeartRate?date` → `heartRateValues[[ts, bpm]]`, `minHeartRate`, `maxHeartRate` | — |
-| Body Battery | → `bodyBatteryHighestValue`, `bodyBatteryLowestValue`, `bodyBatteryMostRecentValue`, `bodyBatteryChargedValue`, `bodyBatteryDrainedValue` | → `bodyBattery.maxValue/.minValue` (range bars) |
+| Body Battery | → `bodyBatteryHighestValue`, `bodyBatteryLowestValue`, `bodyBatteryMostRecentValue`, `bodyBatteryChargedValue`, `bodyBatteryDrainedValue`, `bodyBatteryAtWakeTime` | → `bodyBattery.maxValue/.minValue` (range bars), `bodyBattery.activityEvents[eventType = SLEEP].bodyBatteryImpact` (overnight charge; no wake-up level) |
 | Stress | → `averageStressLevel`, `stressQualifier`, `rest/low/medium/highStressPercentage` | → `stress.avgLevel` (avg) |
 | SpO2 | → `averageSpo2`, `lowestSpo2` (alt: `wellness/daily/spo2acclimation/{date}` → `averageSpO2`, `avgSleepSpO2`) | → `pulseOx.avgValue` (avg) |
 | Sleep | `sleep/dailySleep?date` → `dailySleepDTO.sleepScores.overall.value/.qualifierKey`, `sleepTimeSeconds`, `deepSleepSeconds`, `lightSleepSeconds`, `remSleepSeconds`, `awakeSleepSeconds` | `dailySleepSummariesByDate` (≤31 d) → per-night score, total, stages (field names TBC; sample uses `values.sleepScore`, `totalSleepTimeInSeconds`, `deepTime`…) |
