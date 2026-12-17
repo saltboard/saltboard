@@ -9,7 +9,7 @@ Garmin's official **Personal API**. No backend, no analytics, no Google services
 
 | Area | Choice | Version |
 |---|---|---|
-| Build | Gradle (no wrapper jar; CI pins it), version catalog `gradle/libs.versions.toml` | Gradle 9.6.1 |
+| Build | Gradle (no wrapper jar; CI pins it), version catalog `gradle/libs.versions.toml`, SHA-256 dependency verification `gradle/verification-metadata.xml` (CONTRIBUTING.md) | Gradle 9.6.1 |
 | Android Gradle Plugin | AGP with **built-in Kotlin** (no `org.jetbrains.kotlin.android` plugin) | 9.5.3 |
 | Kotlin | via `org.jetbrains.kotlin.plugin.compose` / `.serialization` (KGP aligned to them) | 2.4.21 |
 | SDK | minSdk 31 (Android 12, `docs/adr/0009-min-sdk.md`), arm64-v8a only, compileSdk 37.1 (required by Compose 1.13), targetSdk 37, Java 17 bytecode, JDK 21 in CI | |

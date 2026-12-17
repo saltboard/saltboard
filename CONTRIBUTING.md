@@ -265,10 +265,58 @@ runtime dependency allowlist); the required **Android** check passes only when b
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
+| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts and dependencies | repo root: `tools/check-allowlist.sh` | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
+
+## Dependency verification
+
+Every Gradle build checks each plugin and library it downloads, and their POM and Gradle module metadata, against
+the SHA-256 checksums in `android/gradle/verification-metadata.xml`
+([Gradle dependency verification](https://docs.gradle.org/current/userguide/dependency_verification.html)). An
+artifact without an entry, or with a different checksum, fails the build, so a replaced artifact never runs in a
+build or ships in the APK while the release key is in the environment. The file covers what CI and the release
+builds resolve: plugins, the build, release runtime and test classpaths, Android Lint, detekt and Spotless.
+
+- **Checksums only, no signatures.** `verify-signatures` stays off: PGP verification needs a key server at build
+  time and a maintained keyring, and many Android artifacts are not signed. A checksum pins exactly the bytes that
+  were reviewed.
+- **Trusted without a checksum**: only `-sources.jar` and `-javadoc.jar`, which Android Studio downloads for
+  browsing and no build uses (as Gradle's documentation recommends). Nothing else is trusted by group or name.
+- CI's "Dependency verification" repository check (`tools/check-verification-metadata.py`) fails when the file is
+  missing, an artifact has no SHA-256, something else is trusted, or a setting turns verification off or lenient
+  (`--dependency-verification`, `-F`, `org.gradle.dependency.verification`).
+
+**A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
+checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
+the Gradle build it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home and, when the file
+changes, prints the new entries in its log, uploads the file as the `verification-metadata` artifact and fails.
+Then:
+
+1. Review the new entries in the job log: only the updated modules and their new transitive dependencies, at the
+   versions the pull request asks for.
+2. Commit the file to the pull request's branch, and CI runs again:
+
+   ```sh
+   gh pr checkout <pr>
+   gh run download <run id> -n verification-metadata -D android/gradle
+   git commit -m "build(deps): update dependency checksums" android/gradle/verification-metadata.xml
+   git push
+   ```
+
+On a Dependabot pull request, Dependabot stops rebasing the branch once someone else has pushed to it; comment
+`@dependabot recreate` to start over (the checksums are then committed again). This step stays manual on purpose:
+the job runs the pull request's code, so it has a read-only token and never pushes, and a push made with the
+workflow token would not start CI again, so automating it would need a long-lived write token.
+
+**Locally** (JDK 21, Gradle 9.6.1, Android SDK), from the repository root: `tools/write-verification-metadata.sh`
+adds what the CI and release builds resolve; for a task it does not run (for example a build with
+`-PfitProductNames=true`, which resolves the Garmin FIT SDK), run that task with
+`gradle --write-verification-metadata sha256 <task>` from `android/`. Gradle only adds entries and keeps the
+`<configuration>` block. To drop entries of versions no longer used, delete the `<component>` elements and run the
+script again. Review the diff before committing: verification is off while the file is being written.
 
 ## Using AI assistants
 

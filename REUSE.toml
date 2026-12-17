@@ -26,6 +26,8 @@ path = [
     # Lint and detekt baselines, written by the tools.
     "android/app/lint-baseline.xml",
     "android/config/detekt/baseline.xml",
+    # Dependency checksums, written by Gradle (CONTRIBUTING.md "Dependency verification").
+    "android/gradle/verification-metadata.xml",
 ]
 SPDX-FileCopyrightText = "2026 Bartłomiej Krukowski and the Saltboard contributors"
 SPDX-License-Identifier = "Apache-2.0"
