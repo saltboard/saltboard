@@ -47,7 +47,7 @@ io.github.saltboard
 │   └── ui/                              shared UI only (no data access)
 │       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity colors), Type, Spacing, Theme, ActivityIcons
 │       ├── components/                  SaltboardTopAppBar (+channel badge), SaltboardStateView, SaltboardCard, numbers
-│       ├── glass/                       experimental floating bar look: backdrop blur, SaltboardScreenContent, policies (floating-bar.md)
+│       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── map/TrackMap                 MapLibre track map, map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
 │       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)

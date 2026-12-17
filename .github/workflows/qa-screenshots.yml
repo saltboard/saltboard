@@ -70,7 +70,7 @@ on:
           - "429"
           - cold-start
       app_settings:
-        description: "App settings, key=value by commas (e.g. use_floating_bar=on, units=imperial, clock_format=24h)"
+        description: "App settings, key=value by commas (e.g. use_translucent_bars=on, units=imperial, clock_format=24h)"
         type: string
         default: ""
       languages:

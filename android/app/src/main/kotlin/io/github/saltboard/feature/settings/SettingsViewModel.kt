@@ -52,15 +52,15 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setUseDynamicColor(enabled) }
     }
 
-    val useFloatingBar: StateFlow<Boolean> =
-        preferences.useFloatingBar.stateIn(
+    val useTranslucentBars: StateFlow<Boolean> =
+        preferences.useTranslucentBars.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
             false,
         )
 
-    fun setUseFloatingBar(enabled: Boolean) {
-        viewModelScope.launch { preferences.setUseFloatingBar(enabled) }
+    fun setUseTranslucentBars(enabled: Boolean) {
+        viewModelScope.launch { preferences.setUseTranslucentBars(enabled) }
     }
 
     /** "Surf art": background scenes and playful comparisons (docs/ux-art.md §4). */

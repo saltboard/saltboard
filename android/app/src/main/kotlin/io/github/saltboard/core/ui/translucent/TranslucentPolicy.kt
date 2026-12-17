@@ -1,28 +1,28 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.core.ui.glass
+package io.github.saltboard.core.ui.translucent
 
 import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
- * How the floating bar's navigation layer is rendered.
+ * How the translucent bars are rendered.
  *
  * [Blur] samples the content under the chrome, blurs and saturates it and lays a tint on top.
  * [Frosted] is the reduced-transparency fallback (less translucency when the system asks for it):
  * an almost opaque tint, no blur, so text contrast never depends on content.
  */
-enum class GlassQuality { Blur, Frosted }
+enum class TranslucentQuality { Blur, Frosted }
 
 /**
- * Picks the glass rendering from the system state. Android has no single "reduce transparency"
- * switch, so every signal that asks for less translucency or more contrast falls back to
- * [GlassQuality.Frosted].
+ * Picks the translucent rendering from the system state. Android has no single "reduce
+ * transparency" switch, so every signal that asks for less translucency or more contrast falls back
+ * to [TranslucentQuality.Frosted].
  *
  * Cross-window blur (`WindowManager.isCrossWindowBlurEnabled`) is deliberately not a signal: it is
  * about blurring *other windows* behind ours and is off on phones whose vendor blurs windows its
- * own way (Samsung One UI reports false on the S26 Ultra), while the glass is an in-app
+ * own way (Samsung One UI reports false on the S26 Ultra), while the material is an in-app
  * `RenderEffect` that every hardware-rendered window can draw. Gating on it would leave such phones
  * on the near-opaque frosted fallback.
  *
@@ -31,25 +31,25 @@ enum class GlassQuality { Blur, Frosted }
  *   One UI) is on.
  * @param highContrastText Android's "High contrast text" accessibility setting is on.
  */
-fun glassQuality(
+fun translucentQuality(
     powerSave: Boolean,
     reduceTransparency: Boolean,
     highContrastText: Boolean,
-): GlassQuality = if (!powerSave && !reduceTransparency && !highContrastText) {
-    GlassQuality.Blur
+): TranslucentQuality = if (!powerSave && !reduceTransparency && !highContrastText) {
+    TranslucentQuality.Blur
 } else {
-    GlassQuality.Frosted
+    TranslucentQuality.Frosted
 }
 
 /**
- * The numbers of the glass materials (docs/floating-bar.md sections 2 and 3), kept out of the
- * composables so the contrast promise can be tested.
+ * The numbers of the translucent material (docs/translucent-bars.md sections 2 and 3), kept out of
+ * the composables so the contrast promise can be tested.
  *
  * The backdrop is blurred, saturated and then *luminosity-compressed*: every colour channel of the
  * content is mapped into a band ([lumaBand]). Full-width top bars carry titles: a strong blur, a
- * narrow band and a fixed tint ("regular" glass). The floating tab bar is flat, translucent
- * *milky* glass: a blur that makes text behind it illegible and a
- * milky `surface` tint ([GlassPalette.tint]) of [FLOATING_TINT_LIGHT] / [FLOATING_TINT_DARK]
+ * narrow band and a fixed tint ("regular" material). The floating tab bar is flat, translucent
+ * *milky* material: a blur that makes text behind it illegible and a
+ * milky `surface` tint ([TranslucentPalette.tint]) of [FLOATING_TINT_LIGHT] / [FLOATING_TINT_DARK]
  * (full content range), so colours and shapes behind it
  * softly show through; no rim, sheen or refraction (M3E: no 3D bevel). The tint rises only where
  * the labels need it, and never above [FLOATING_TINT_MAX] ([floatingTint]: the tint keeps
@@ -57,22 +57,22 @@ fun glassQuality(
  * is a soft translucent tonal pill
  * ([lensColor]: `secondaryContainer`, as the M3 navigation indicator) that only has to be
  * visibly distinct from calm content's bar ([MIN_LENS_CONTRAST]) and carries its label in
- * [GlassPalette.onLens].
+ * [TranslucentPalette.onLens].
  */
-object GlassMaterial {
+object TranslucentMaterial {
     /** Blur radius of top bars' backdrop, dp (Android's blur radius; converted to px). */
     const val BLUR_RADIUS_DP = 24f
 
     /**
-     * Blur radius of floating glass, dp: "more milky than glassy", text under the tab bar is only
-     * a faint smudge.
+     * Blur radius of the floating tab bar, dp: "more milky than glassy", text under the tab bar is
+     * only a faint smudge.
      */
     const val FLOATING_BLUR_RADIUS_DP = 24f
 
-    /** Saturation boost of top bars, so colours under the glass stay lively after the blur. */
+    /** Saturation boost of top bars, so colours under the material stay lively after the blur. */
     const val SATURATION = 1.6f
 
-    /** Saturation boost of floating glass, as for top bars. */
+    /** Saturation boost of the floating tab bar, as for top bars. */
     const val FLOATING_SATURATION = 1.6f
 
     /**
@@ -88,20 +88,20 @@ object GlassMaterial {
     const val DARK_LUMA_SCALE = 0.45f
 
     /**
-     * Floating glass, light theme: channel scale. The content keeps its full range: the
+     * Floating tab bar, light theme: channel scale. The content keeps its full range: the
      * fixed milky tint alone makes it a soft hint.
      */
     const val FLOATING_LIGHT_LUMA_SCALE = 1f
 
-    /** Floating glass, light theme: the darkest content becomes this fraction of white. */
+    /** Floating tab bar, light theme: the darkest content becomes this fraction of white. */
     const val FLOATING_LIGHT_LUMA_OFFSET = 0f
 
-    /** Floating glass, dark theme: the brightest content becomes this fraction of white. */
+    /** Floating tab bar, dark theme: the brightest content becomes this fraction of white. */
     const val FLOATING_DARK_LUMA_SCALE = 1f
 
     /**
-     * Milky tint of floating glass, light theme ([GlassPalette.tint] = `surface`): translucent
-     * white milk, content behind it visibly shows through (much more tint is
+     * Milky tint of the floating tab bar, light theme ([TranslucentPalette.tint] = `surface`):
+     * translucent white milk, content behind it visibly shows through (much more tint is
      * practically opaque).
      */
     const val FLOATING_TINT_LIGHT = 0.55f
@@ -112,7 +112,7 @@ object GlassMaterial {
     /**
      * The adaptive tint never goes above this. Only near-black (light) or near-white (dark)
      * content under the labels lifts it, by a few percent (≈ 56 % / ≈ 68 %), to reach
-     * [TARGET_CONTRAST]; calm content keeps the floor (GlassMaterialTest).
+     * [TARGET_CONTRAST]; calm content keeps the floor (TranslucentMaterialTest).
      */
     const val FLOATING_TINT_MAX = 0.9f
 
@@ -128,14 +128,14 @@ object GlassMaterial {
     const val FROSTED_ALPHA = 0.94f
 
     /**
-     * White sheen at the top edge of top bars (light theme): lights the glass, only ever lifts the
-     * background.
+     * White sheen at the top edge of top bars (light theme): lights the material, only ever lifts
+     * the background.
      */
     const val SHEEN_LIGHT = 0.22f
 
     /**
      * White sheen at the top edge of top bars (dark theme): it lifts a dark background, so the
-     * contrast check includes it. Floating glass has no sheen (no white wash).
+     * contrast check includes it. The floating tab bar has no sheen (no white wash).
      */
     const val SHEEN_DARK = 0.05f
 
@@ -164,11 +164,11 @@ object GlassMaterial {
     const val TARGET_CONTRAST = 5.0
 
     /**
-     * Tint opacity over the backdrop for [quality], theme ([dark]) and kind of chrome
-     * ([floating]). For floating glass with blur this is the *floor* of [floatingTint].
+     * Tint opacity over the backdrop for [quality], theme ([dark]) and kind of chrome ([floating]).
+     * For the floating tab bar's material with blur this is the *floor* of [floatingTint].
      */
-    fun tintAlpha(quality: GlassQuality, dark: Boolean, floating: Boolean): Float = when {
-        quality == GlassQuality.Frosted -> FROSTED_ALPHA
+    fun tintAlpha(quality: TranslucentQuality, dark: Boolean, floating: Boolean): Float = when {
+        quality == TranslucentQuality.Frosted -> FROSTED_ALPHA
         floating -> if (dark) FLOATING_TINT_DARK else FLOATING_TINT_LIGHT
         else -> if (dark) BAR_TINT_DARK else BAR_TINT_LIGHT
     }
@@ -237,8 +237,8 @@ object GlassMaterial {
     }
 
     /**
-     * The worst content colour (0xRRGGBB) after the luminosity band: black under light glass,
-     * white under dark glass.
+     * The worst content colour (0xRRGGBB) after the luminosity band: black under the light
+     * material, white under the dark material.
      */
     fun worstContent(dark: Boolean, floating: Boolean): Int {
         val (scale, offset) = lumaBand(dark, floating)
@@ -248,12 +248,13 @@ object GlassMaterial {
 
     /**
      * The background labels sit on: [content] (already through the band) under a [tint] of
-     * [surface] (the tint colour: [GlassPalette.tint] for floating glass), then the sheen of the
-     * theme and kind of chrome ([sheen]), which lifts the background (it only counts in the dark
-     * theme, where it works against light labels). The floating glass's edge shadow stays within
-     * 5 dp of the rim, below the labels.
+     * [surface] (the tint colour: [TranslucentPalette.tint] for the floating tab bar), then the
+     * sheen of the theme and kind of chrome ([sheen]), which lifts the background (it only counts
+     * in the dark theme, where it works against light labels). The floating tab bar's shadow lies
+     * outside the capsule (its backdrop copy is opaque), so it never darkens the labels'
+     * background.
      */
-    fun glassUnderLabels(
+    fun translucentUnderLabels(
         content: Int,
         surface: Int,
         tint: Float,
@@ -271,18 +272,20 @@ object GlassMaterial {
     }
 
     /**
-     * The worst background text on glass can get, as 0xRRGGBB: [worstContent] under the fixed
-     * tint ([tintAlpha]). For floating glass the adaptive tint is checked by [floatingTint].
+     * The worst background text on the material can get, as 0xRRGGBB: [worstContent] under the
+     * fixed tint ([tintAlpha]). For the floating tab bar the adaptive tint is checked by
+     * [floatingTint].
      *
      * @param surface the theme's `surface` colour, 0xRRGGBB.
      */
-    fun worstCaseBackground(surface: Int, dark: Boolean, floating: Boolean): Int = glassUnderLabels(
-        worstContent(dark, floating),
-        surface,
-        tintAlpha(GlassQuality.Blur, dark, floating),
-        dark,
-        floating,
-    )
+    fun worstCaseBackground(surface: Int, dark: Boolean, floating: Boolean): Int =
+        translucentUnderLabels(
+            worstContent(dark, floating),
+            surface,
+            tintAlpha(TranslucentQuality.Blur, dark, floating),
+            dark,
+            floating,
+        )
 
     /** [top] with [alpha] over [bottom], both 0xRRGGBB. */
     fun over(top: Int, alpha: Float, bottom: Int): Int {
@@ -293,39 +296,41 @@ object GlassMaterial {
     }
 
     /** Contrast of the unselected tab labels (`onSurface`) on the bar's [background]. */
-    fun labelContrast(background: Int, palette: GlassPalette): Double =
+    fun labelContrast(background: Int, palette: TranslucentPalette): Double =
         contrast(palette.onSurface, background)
 
     /**
-     * The selection lens's colour: [GlassPalette.lens] (`secondaryContainer`) at [LENS_ALPHA] over
-     * the bar's [background].
+     * The selection lens's colour: [TranslucentPalette.lens] (`secondaryContainer`) at [LENS_ALPHA]
+     * over the bar's [background].
      */
-    fun lensColor(background: Int, palette: GlassPalette): Int =
+    fun lensColor(background: Int, palette: TranslucentPalette): Int =
         over(palette.lens, LENS_ALPHA, background)
 
     /** Luminance ratio of the selection lens against the bar's [background]. */
-    fun lensContrast(background: Int, palette: GlassPalette): Double =
+    fun lensContrast(background: Int, palette: TranslucentPalette): Double =
         contrast(lensColor(background, palette), background)
 
-    /** Contrast of the selected tab's label ([GlassPalette.onLens]) on the lens over the bar. */
-    fun selectedLabelContrast(background: Int, palette: GlassPalette): Double =
+    /**
+     * Contrast of the selected tab's label ([TranslucentPalette.onLens]) on the lens over the bar.
+     */
+    fun selectedLabelContrast(background: Int, palette: TranslucentPalette): Double =
         contrast(palette.onLens, lensColor(background, palette))
 
     /**
-     * The smallest tint (≥ [floor]) of floating glass over the content colour [worst] (0xRRGGBB,
-     * after the band) at which the tab labels reach [target] ([labelContrast]). A denser tint
-     * always helps over the worst content, because the tint colour is what labels are designed
+     * The smallest tint (≥ [floor]) of the floating tab bar over the content colour [worst]
+     * (0xRRGGBB, after the band) at which the tab labels reach [target] ([labelContrast]). A denser
+     * tint always helps over the worst content, because the tint colour is what labels are designed
      * against.
      */
     fun requiredTint(
         worst: Int,
-        palette: GlassPalette,
+        palette: TranslucentPalette,
         dark: Boolean,
         floor: Float,
         target: Double = TARGET_CONTRAST,
     ): Float {
         fun ok(tint: Float): Boolean {
-            val bar = glassUnderLabels(worst, palette.tint, tint, dark, floating = true)
+            val bar = translucentUnderLabels(worst, palette.tint, tint, dark, floating = true)
             return labelContrast(bar, palette) >= target
         }
         if (ok(floor)) return floor
@@ -344,16 +349,16 @@ object GlassMaterial {
      * needs for [TARGET_CONTRAST] (labels), at most [FLOATING_TINT_MAX]. Without a sample yet,
      * the worst possible content is assumed ([worstContent]), so labels are never unreadable.
      */
-    fun floatingTint(sample: BackdropSample?, palette: GlassPalette, dark: Boolean): Float {
-        val floor = tintAlpha(GlassQuality.Blur, dark, floating = true)
+    fun floatingTint(sample: BackdropSample?, palette: TranslucentPalette, dark: Boolean): Float {
+        val floor = tintAlpha(TranslucentQuality.Blur, dark, floating = true)
         val worst = sample?.worst ?: worstContent(dark, floating = true)
         return requiredTint(worst, palette, dark, floor).coerceAtMost(FLOATING_TINT_MAX)
     }
 
     /**
-     * Reads a coarse capture of the content under the floating glass ([pixels], ARGB, row-major,
-     * [width] × [height], each pixel a few dp wide): puts it through the floating glass colour
-     * matrix, averages each pixel with its neighbours (3 × 3, less than the glass's own blur, so
+     * Reads a coarse capture of the content under the floating tab bar ([pixels], ARGB, row-major,
+     * [width] × [height], each pixel a few dp wide): puts it through the floating tab bar's colour
+     * matrix, averages each pixel with its neighbours (3 × 3, less than the material's own blur, so
      * extremes stay on the safe side) and returns the worst colour for labels. Null for an empty
      * capture.
      */
@@ -414,11 +419,12 @@ object GlassMaterial {
  *
  * @property surface the app background (`surface`).
  * @property onSurface unselected tab labels and icons.
- * @property tint the milky tint of floating glass (`surface`).
- * @property lens the selection lens's colour (`secondaryContainer`, at [GlassMaterial.LENS_ALPHA]).
+ * @property tint the milky tint of the floating tab bar (`surface`).
+ * @property lens the selection lens's colour (`secondaryContainer`, at
+ *   [TranslucentMaterial.LENS_ALPHA]).
  * @property onLens the selected tab's icon and label (`onSecondaryContainer`).
  */
-data class GlassPalette(
+data class TranslucentPalette(
     val surface: Int,
     val onSurface: Int,
     val tint: Int,
@@ -427,10 +433,11 @@ data class GlassPalette(
 )
 
 /**
- * What the floating glass learned from the content under it ([GlassMaterial.sampleBackdrop]).
+ * What the floating tab bar's material learned from the content under it
+ * ([TranslucentMaterial.sampleBackdrop]).
  *
  * @property worst the content colour (after the luminosity band, 0xRRGGBB) that is hardest for the
- *   labels: the darkest under light glass, the brightest under dark glass.
+ *   labels: the darkest under the light material, the brightest under the dark material.
  */
 data class BackdropSample(val worst: Int)
 

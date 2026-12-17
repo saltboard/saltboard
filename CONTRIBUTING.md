@@ -161,7 +161,7 @@ Debug builds are signed with your machine's debug key. Release signing: [android
 To see a screen in many languages, font sizes, themes and settings without a phone, run the **QA screenshots**
 workflow: **Actions** → **QA screenshots** → **Run workflow**. Choose the screen, a synthetic data set, the state
 (loaded, loading, failed, offline, 429, cold start), app settings as `key=value` (any real preference key, e.g.
-`use_floating_bar=on, units=imperial`) and phone settings (`font_scale=1.0,2.0 screen=360x800 theme=light,dark`);
+`use_translucent_bars=on, units=imperial`) and phone settings (`font_scale=1.0,2.0 screen=360x800 theme=light,dark`);
 languages default to every shipped one. The run renders the real app on the JVM with made-up data only, never your
 own.
 

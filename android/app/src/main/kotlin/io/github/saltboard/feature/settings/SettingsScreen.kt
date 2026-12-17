@@ -60,16 +60,16 @@ import io.github.saltboard.core.ui.art.bleedHorizontally
 import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.UnitSystemToggle
-import io.github.saltboard.core.ui.glass.LocalGlassChrome
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.network.GarminEndpoints
 import java.time.Instant
 import java.time.ZoneId
@@ -98,7 +98,7 @@ fun SettingsScreen(
             SettingsViewModel(it.preferences, it.session, it.repository, it.updates)
         }
     val dynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-    val floatingBar by viewModel.useFloatingBar.collectAsStateWithLifecycle()
+    val translucentBars by viewModel.useTranslucentBars.collectAsStateWithLifecycle()
     val surfArt by viewModel.surfArt.collectAsStateWithLifecycle()
     val showWeight by viewModel.showWeight.collectAsStateWithLifecycle()
     val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
@@ -129,7 +129,7 @@ fun SettingsScreen(
     ) { padding ->
         SaltboardScreenContent(padding) {
             val surfArt = LocalSurfArt.current
-            val chromeBottom = LocalGlassChrome.current.bottom
+            val chromeBottom = LocalTranslucentChrome.current.bottom
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -141,7 +141,7 @@ fun SettingsScreen(
                             top = SaltboardSpacing.gutter,
                             end = SaltboardSpacing.gutter,
                             bottom = if (surfArt) 0.dp else SaltboardSpacing.gutter,
-                        ).withGlassChrome(),
+                        ).withTranslucentChrome(),
                     ),
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {
@@ -235,21 +235,12 @@ fun SettingsScreen(
                             Switch(checked = dynamicColor, onCheckedChange = null)
                         },
                     ) { Text(stringResource(R.string.settings_dynamic_color)) }
-                    // Experimental look (docs/floating-bar.md); applied at once, no restart.
-                    SegmentedListItem(
-                        checked = floatingBar,
-                        onCheckedChange = { checked ->
-                            haptics.performHapticFeedback(
-                                if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                            )
-                            viewModel.setUseFloatingBar(checked)
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(1, appearanceItems),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_floating_bar_hint))
-                        },
-                        trailingContent = { Switch(checked = floatingBar, onCheckedChange = null) },
-                    ) { Text(stringResource(R.string.settings_floating_bar)) }
+                    TranslucentBarsSwitch(
+                        checked = translucentBars,
+                        onCheckedChange = viewModel::setUseTranslucentBars,
+                        index = 1,
+                        count = appearanceItems,
+                    )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
                     SegmentedListItem(
                         checked = surfArt,
@@ -394,15 +385,17 @@ fun SettingsScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                // "The end of the beach" (docs/ux-art.md §2): tonal, full-bleed, under the last item. With the
-                // floating bar it also fills the space behind the bottom bars ([chromeBottom]); the column then adds no padding.
+                // "The end of the beach" (docs/ux-art.md §2): tonal, full-bleed, under the last
+                // item. With the translucent bars it also fills the space behind the bottom bars
+                // ([chromeBottom]); the column then adds no padding.
                 if (surfArt) {
                     SurfScene(
                         SurfSceneVariant.Footer,
                         Modifier
                             .bleedHorizontally(SaltboardSpacing.gutter)
                             .layout { measurable, constraints ->
-                                // Reports 130 dp but draws [chromeBottom] further, over the column's glass padding.
+                                // Reports 130 dp but draws [chromeBottom] further, over the
+                                // column's chrome padding.
                                 val extra = chromeBottom.roundToPx()
                                 val placeable = measurable.measure(constraints)
                                 layout(
@@ -437,6 +430,32 @@ fun SettingsScreen(
             },
         )
     }
+}
+
+/**
+ * The switch for the experimental translucent bars look (docs/translucent-bars.md), item [index] of
+ * a segmented group of [count]; the look applies at once, without a restart.
+ */
+@Composable
+internal fun TranslucentBarsSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    index: Int,
+    count: Int,
+) {
+    val haptics = LocalHapticFeedback.current
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = { on ->
+            haptics.performHapticFeedback(
+                if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+            )
+            onCheckedChange(on)
+        },
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        supportingContent = { Text(stringResource(R.string.settings_translucent_bars_hint)) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    ) { Text(stringResource(R.string.settings_translucent_bars)) }
 }
 
 /** One segmented list group: items 2 dp apart (M3 Expressive spacing between segments). */

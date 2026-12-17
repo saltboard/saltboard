@@ -63,8 +63,6 @@ import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
-import io.github.saltboard.core.ui.glass.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.glass.saltboardSheetShape
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -73,6 +71,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
+import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth

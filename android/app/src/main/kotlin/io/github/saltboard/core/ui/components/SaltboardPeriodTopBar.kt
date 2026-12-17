@@ -61,11 +61,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.glass.GlassTopBarContainer
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 
 /** What the period top bar shows and does (docs/ux-period-navigation.md section 1). */
 data class PeriodBarState(
@@ -121,9 +121,10 @@ fun SaltboardPeriodTopBar(
 ) {
     val largeFont = LocalDensity.current.fontScale > 1.3f
     val target = TitleTarget(state.title, state.subtitle, state.order)
-    val glass = LocalSaltboardLook.current.isGlass
-    // Floating bar: same bar with no container, on a glass band (content scrolls under it).
-    GlassTopBarContainer {
+    val translucent = LocalSaltboardLook.current.isTranslucentBars
+    // Translucent bars: same bar with no container, on a translucent band that content scrolls
+    // under.
+    TranslucentTopBarContainer {
         TopAppBar(
             modifier = modifier,
             title = {
@@ -195,7 +196,11 @@ fun SaltboardPeriodTopBar(
                 }
             },
             scrollBehavior = scrollBehavior,
-            colors = if (glass) glassTopAppBarColors() else TopAppBarDefaults.topAppBarColors(),
+            colors = if (translucent) {
+                translucentTopAppBarColors()
+            } else {
+                TopAppBarDefaults.topAppBarColors()
+            },
         )
     }
 }

@@ -62,15 +62,15 @@ import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.fitnessChangeText
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.freshnessText
-import io.github.saltboard.core.ui.glass.SaltboardScreenContent
-import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -428,7 +428,7 @@ private fun dayListPadding(): PaddingValues = PaddingValues(
     end = SaltboardSpacing.gutter,
     top = DAY_LIST_TOP,
     bottom = SaltboardSpacing.l,
-).withGlassChrome()
+).withTranslucentChrome()
 
 /** Space between the top bar and the attribution row. */
 private val DAY_LIST_TOP = SaltboardSpacing.xs

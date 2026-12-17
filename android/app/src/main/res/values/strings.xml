@@ -90,8 +90,8 @@
     <string name="settings_replace_key_hint">Removes the current key and opens sign-in</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
-    <string name="settings_floating_bar">Floating bar (experimental)</string>
-    <string name="settings_floating_bar_hint">A translucent, blurred navigation bar that floats above the content. Frosted instead of blurred while Battery Saver or reduced transparency is on.</string>
+    <string name="settings_translucent_bars">Translucent bars (experimental)</string>
+    <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred; the bottom bar shrinks while you scroll. Less see-through while Battery Saver or reduced transparency is on.</string>
     <string name="settings_show_weight">Show weight</string>
     <string name="settings_show_weight_hint">Hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
     <string name="settings_section_about">About</string>

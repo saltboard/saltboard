@@ -15,7 +15,7 @@ import java.util.Locale
  * @property screens window sizes in dp.
  * @property density the screen density bucket (`xxhdpi`: 3 px per dp).
  * @property darkThemes false = light, true = dark.
- * @property batterySaver Battery Saver on (the floating bar look then drops its blur).
+ * @property batterySaver Battery Saver on (the translucent bars look then drops its blur).
  * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
  */
 data class QaSystemSettings(

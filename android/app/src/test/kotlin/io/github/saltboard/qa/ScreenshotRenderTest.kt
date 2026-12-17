@@ -150,7 +150,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         private const val SETTLE_STEPS = 60
         private const val STEP_MILLIS = 50L
 
-        /** The Samsung "Reduce transparency and blur" flag the floating bar reads. */
+        /** The Samsung "Reduce transparency and blur" flag the translucent bars look reads. */
         private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
 
         /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */

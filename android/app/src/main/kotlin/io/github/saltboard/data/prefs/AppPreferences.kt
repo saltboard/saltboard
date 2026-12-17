@@ -68,11 +68,14 @@ class AppPreferences internal constructor(
         store.edit { it[KEY_DYNAMIC_COLOR] = enabled }
     }
 
-    /** Experimental "Floating bar" look (docs/floating-bar.md). Off by default: Material 3 Expressive. */
-    val useFloatingBar: Flow<Boolean> = store.data.map { it[KEY_FLOATING_BAR] ?: false }
+    /**
+     * Experimental "Translucent bars" look (docs/translucent-bars.md). Off by default: Material 3
+     * Expressive.
+     */
+    val useTranslucentBars: Flow<Boolean> = store.data.map { it[KEY_TRANSLUCENT_BARS] ?: false }
 
-    suspend fun setUseFloatingBar(enabled: Boolean) {
-        store.edit { it[KEY_FLOATING_BAR] = enabled }
+    suspend fun setUseTranslucentBars(enabled: Boolean) {
+        store.edit { it[KEY_TRANSLUCENT_BARS] = enabled }
     }
 
     /**
@@ -157,7 +160,7 @@ class AppPreferences internal constructor(
 
     internal companion object {
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
-        val KEY_FLOATING_BAR = booleanPreferencesKey("use_floating_bar")
+        val KEY_TRANSLUCENT_BARS = booleanPreferencesKey("use_translucent_bars")
         val KEY_SURF_ART = booleanPreferencesKey("surf_art")
         val KEY_SURF_MODE = booleanPreferencesKey("surf_mode")
         val KEY_SHARE_SHOW_BRAND = booleanPreferencesKey("share_show_brand")
