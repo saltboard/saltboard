@@ -105,6 +105,6 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分</item>
     </plurals>
-    <string name="unit_spoken_no_time">0 分</string>
-    <string name="unit_spoken_under_a_minute">1 分未満</string>
+    <string name="unit_spoken_no_time">なし</string>
+    <string name="unit_spoken_under_a_minute">一分未満</string>
 </resources>
