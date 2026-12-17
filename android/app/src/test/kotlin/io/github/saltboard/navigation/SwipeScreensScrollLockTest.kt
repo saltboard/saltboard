@@ -175,11 +175,16 @@ class SwipeScreensScrollLockTest {
         }
     }
 
-    /** Swipes to the next older page (older pages are on the left) and fails unless it moved. */
-    private fun swipeToOlderPage(name: String) {
+    /**
+     * Swipes to the next older page (older pages are on the left) and fails unless it moved. With
+     * [inGutter] the finger starts in the page's side gutter, beside the cards: a metric detail's
+     * charts take a drag that starts on them (scrubbing), wherever the scrolled list put them.
+     */
+    private fun swipeToOlderPage(name: String, inGutter: Boolean) {
         val before = pagerOffsets()
         touch {
-            down(Offset(width * 0.2f, height / 3f))
+            val x = if (inGutter) GUTTER_DP * density else width * 0.2f
+            down(Offset(x, height / 3f))
             repeat(SWIPE_FRAMES) { moveBy(Offset(width * 0.6f / SWIPE_FRAMES, 0f)) }
             up()
         }
@@ -197,7 +202,7 @@ class SwipeScreensScrollLockTest {
         wiggle()
         assertTrue("$name: the wiggle did not pull past the first page", pulledPastTheEnd)
         assertScrollsVertically("$name, the first page")
-        swipeToOlderPage(name)
+        swipeToOlderPage(name, inGutter = metric != null)
         assertScrollsVertically("$name, an older page")
     }
 
@@ -237,5 +242,8 @@ class SwipeScreensScrollLockTest {
         const val DRAG_FRAMES = 20
         const val HOLD_FRAMES = 3
         const val SWIPE_FRAMES = 10
+
+        /** Inside the 16 dp side gutter of a page, left of its cards. */
+        const val GUTTER_DP = 8f
     }
 }
