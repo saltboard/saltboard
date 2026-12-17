@@ -255,11 +255,8 @@ class SmoothCornerShape(
 
 /** A corner size between [from] and [to] at [t]; resolved against the shape's size. */
 @Immutable
-private data class LerpCornerSize(
-    val from: CornerSize,
-    val to: CornerSize,
-    val t: Float,
-) : CornerSize {
+private data class LerpCornerSize(val from: CornerSize, val to: CornerSize, val t: Float) :
+    CornerSize {
     override fun toPx(shapeSize: Size, density: Density): Float {
         val a = from.toPx(shapeSize, density)
         return a + (to.toPx(shapeSize, density) - a) * t

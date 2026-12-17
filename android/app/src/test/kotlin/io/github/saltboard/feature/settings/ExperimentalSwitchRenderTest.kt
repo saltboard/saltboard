@@ -127,7 +127,10 @@ class ExperimentalSwitchRenderTest {
             listOf(title, hint).forEach { text ->
                 val node = compose.onAllNodes(hasText(text), useUnmergedTree = true)
                     .fetchSemanticsNodes().single()
-                assertWhole(text, layoutOf(node.config[SemanticsActions.GetTextLayoutResult].action))
+                assertWhole(
+                    text,
+                    layoutOf(node.config[SemanticsActions.GetTextLayoutResult].action),
+                )
                 val bounds = node.boundsInRoot
                 assertInside(text, bounds, row)
                 // The text column ends before the switch (at least a 52 dp switch from the edge).
