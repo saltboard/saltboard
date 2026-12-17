@@ -110,7 +110,7 @@ appears with a **type icon**. Use these colors only for graphics (≥ 3:1 requir
 | Run (running, treadmill) | `#B35900` | `#FFB067` | `directions_run` |
 | Bike (cycling*) | `#0061A4` | `#9ECAFF` | `directions_bike` |
 | Swim (open water, pool) | `#00739A` | `#7FD0F5` | `pool` |
-| Water sports (wakesurf, wakeboard, SUP) | `#007A5E` | `#5FE0B4` | `surfing` |
+| Water sports (wakesurf, wakeboard, surf, kite, wing and foil, SUP, kayak, sailing, water ski, rowing) | `#007A5E` | `#5FE0B4` | `surfing` |
 | Walk / hike | `#6750A4` | `#CFBCFF` | `hiking` |
 | Strength / cardio (strength, HIIT, yoga, indoor cardio machines: rowing machine, elliptical, stair climber) | `#A03B7A` | `#FFAEDA` | `fitness_center` |
 | Other | `#5A6461` | `#BEC9C5` | `exercise` |

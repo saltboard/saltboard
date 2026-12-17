@@ -275,9 +275,7 @@ class ActivitiesViewModel(
                     return@launch
                 }
                 val fetched = repository.withDataAge {
-                    loadPages(emptyList(), filter, request, refresh) { partial ->
-                        showPartial(partial, request, onlyIfNotFewer = true)
-                    }
+                    loadPages(emptyList(), filter, request, refresh) { showPartial(it, request) }
                 }
                 val (loaded, end) = fetched.value
                 raw = loaded
@@ -316,12 +314,9 @@ class ActivitiesViewModel(
         _state.update { it.copy(isLoadingMore = true) }
         pageJob = viewModelScope.launch {
             try {
-                val (loaded, end) = loadPages(
-                    raw,
-                    current.filter,
-                    request,
-                    bypassCache,
-                ) { partial -> showPartial(partial, request, onlyIfNotFewer = false) }
+                val (loaded, end) = loadPages(raw, current.filter, request, bypassCache) {
+                    showPartial(it, request)
+                }
                 raw = loaded
                 _state.update {
                     it.copy(
@@ -409,18 +404,14 @@ class ActivitiesViewModel(
      * Shows the rows of [loaded] that match the filter while a filtered load fetches its later
      * pages, with the loading footer below them, and keeps [loaded] as the list's pages: a failure
      * or a 429 on a later page keeps them, and the next [loadMore] continues after them instead of
-     * fetching them again. Nothing changes while no row matches yet (the skeleton stays) or, with
-     * [onlyIfNotFewer], while fewer rows match than are shown (a reload behind the rows of a
-     * refresh or a new filter never shrinks the list).
+     * fetching them again. Nothing changes while no row matches yet (the skeleton stays) or while
+     * fewer rows match than are shown (a reload behind the rows of a refresh or a new filter never
+     * shrinks the list; a next page only adds rows).
      */
-    private fun showPartial(
-        loaded: List<ActivityListItem>,
-        request: RequestRange.Range,
-        onlyIfNotFewer: Boolean,
-    ) {
+    private fun showPartial(loaded: List<ActivityListItem>, request: RequestRange.Range) {
         val current = _state.value
         val items = current.filter.apply(loaded, clock())
-        if (items.isEmpty() || (onlyIfNotFewer && items.size < current.items.size)) return
+        if (items.isEmpty() || items.size < current.items.size) return
         raw = loaded
         loadedRange = request
         _state.update {

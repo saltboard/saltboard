@@ -127,11 +127,7 @@ enum class ActivityGroup {
 
                 "swim" in key -> Swim
 
-                "surf" in key || "wake" in key || ("paddl" in key && "tennis" !in key) ||
-                    key == "sup" ||
-                    "kayak" in key ||
-                    key == "rowing" ||
-                    "sail" in key -> WaterSports
+                isWaterSport(key) -> WaterSports
 
                 "walk" in key || "hik" in key -> Walk
 
@@ -141,6 +137,20 @@ enum class ActivityGroup {
 
                 else -> Other
             }
+        }
+
+        /** Words of Garmin's board, boat and sail keys (`kiteboarding_v2`, `wing_foiling`). */
+        private val WATER_SPORT_WORDS = listOf("surf", "wake", "kite", "foil", "kayak", "sail")
+
+        /**
+         * A water sport by its normalized [key]: `rowing` on the water exactly (not every key
+         * holding "row"), paddling but not paddle tennis, water skiing but not snow skiing.
+         */
+        private fun isWaterSport(key: String): Boolean = when {
+            key == "rowing" || key == "sup" -> true
+            WATER_SPORT_WORDS.any { it in key } -> true
+            "paddl" in key -> "tennis" !in key
+            else -> "water" in key && "ski" in key
         }
     }
 }

@@ -15,7 +15,8 @@ import org.junit.Test
 /**
  * Garmin `typeKey` → activity group and type icon (#170): indoor cardio machines are matched by
  * their exact keys, so a rowing machine or an elliptical is indoor cardio, while rowing on the
- * water stays a water sport. Both rowing types show the rower, never the surfer.
+ * water stays a water sport, like kite, foil and water ski sports. Both rowing types show the
+ * rower, never the surfer.
  */
 class ActivityGroupTest {
     private fun group(key: String?) = ActivityGroup.fromTypeKey(key)
@@ -51,6 +52,11 @@ class ActivityGroupTest {
             "wakesurfing",
             "surfing_v2",
             "kiteboarding_v2",
+            "windsurfing",
+            "wing_foiling",
+            "hydrofoil",
+            "water_skiing",
+            "waterskiing",
             "stand_up_paddleboarding",
             "sup",
             "sup_v2",
@@ -77,6 +83,7 @@ class ActivityGroupTest {
         assertEquals(ActivityGroup.Walk, group("speed_walking"))
         assertEquals(ActivityGroup.Walk, group("hiking"))
         assertEquals(ActivityGroup.Other, group("resort_skiing"))
+        assertEquals(ActivityGroup.Other, group("backcountry_skiing"))
         assertEquals(ActivityGroup.Other, group("other"))
         assertEquals(ActivityGroup.Other, group(""))
         assertEquals(ActivityGroup.Other, group(null))
