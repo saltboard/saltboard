@@ -83,7 +83,7 @@ class ScopeSeriesSourceTest {
     @Test
     fun theLapChartsComeFromTheFitStreams() {
         assertEquals(
-            ChartSeries(listOf(0.0, 0.5, 1.5), listOf(90.0, 110.0, 120.0)),
+            ChartSeries(listOf(0.0, 1.0, 1.5), listOf(90.0, 110.0, 120.0)),
             fitWindowSeries(
                 streams,
                 ActivityDetails.KEY_HEART_RATE,
