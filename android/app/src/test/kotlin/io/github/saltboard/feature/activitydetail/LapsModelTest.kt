@@ -230,10 +230,11 @@ class LapsModelTest {
             utcOffsetSeconds = 0L,
         )!!
         val hr = requireNotNull(ui.scopes.first().heartRate)
-        // The fixture records 100 bpm throughout; lap 1 is its first 800 s.
+        // The fixture records 100 bpm throughout; lap 1 is its first 800 s. Each stream point sits at
+        // the middle of its bucket (5 s for this 2,120 s walk), so the first is 2 s into the lap.
         assertTrue(hr.y.size >= 2)
         assertTrue(hr.y.all { it == 100.0 })
-        assertEquals(0.0, hr.x.first(), 1e-9)
+        assertEquals(2 / 60.0, hr.x.first(), 1e-9)
         assertTrue(hr.x.last() <= 800 / 60.0 + 1e-9)
     }
 
