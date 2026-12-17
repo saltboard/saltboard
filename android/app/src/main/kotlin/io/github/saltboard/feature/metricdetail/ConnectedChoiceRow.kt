@@ -26,7 +26,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -45,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
@@ -67,8 +72,9 @@ import kotlinx.coroutines.flow.first
  * the row in at most [maxLines] lines, broken only between words, the buttons share the row and
  * keep one height. Otherwise (German, French, 200 % font) the group becomes a horizontally
  * scrolling row of buttons at their natural one-line width, with the edge stretch and edge haptics
- * of the other scrolling rows (§2.4, §8), and the selected choice is scrolled into view. A word is
- * never cut and a label never ends in an ellipsis.
+ * of the other scrolling rows (§2.4, §8), and the selected choice is scrolled into view; it keeps
+ * its drags, so a drag on it never pages the day ([KeepHorizontalScroll]). A word is never cut and
+ * a label never ends in an ellipsis.
  *
  * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
  * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
@@ -176,6 +182,7 @@ private fun <T> ScrollingRow(choices: List<Choice<T>>, style: TextStyle, onSelec
     Row(
         Modifier
             .fillMaxWidth()
+            .nestedScroll(KeepHorizontalScroll)
             .edgeSpring(edge, edgeHaptics)
             .horizontalScroll(scroll, overscrollEffect = null)
             .selectableGroup(),
@@ -236,6 +243,24 @@ private fun connectedShapes(index: Int, lastIndex: Int): ToggleButtonShapes = wh
     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
     lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+}
+
+/**
+ * Keeps a scrolling row's horizontal drags and flings to the row: what the row and its edge
+ * stretch leave at an end goes no further, so a drag that starts on the row never pages the day
+ * around it (docs/ux-metric-detail.md, "Gestures on one page"). This also holds with "Remove
+ * animations", where there is no stretch to take the pull, and for the first move of a drag,
+ * which can reach the stretch before it sees the drag start.
+ */
+private object KeepHorizontalScroll : NestedScrollConnection {
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset = Offset(available.x, 0f)
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        Velocity(available.x, 0f)
 }
 
 /** A button's place in its row: [x] px from the row's left, [width] px wide. */
