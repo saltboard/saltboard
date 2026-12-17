@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$!end &amp;&amp; filter.hasTypes &amp;&amp; filter.apply(all, today).size &lt; wanted &amp;&amp; pages &lt; MAX_PAGES_PER_LOAD</ID>
     <ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$current.isLoading || current.isRefreshing || current.isLoadingMore || current.endReached</ID>
     <ID>ComplexCondition:ActivityDetailModel.kt$!elevationUnreliable &amp;&amp; (kind == DetailKind.Run || kind == DetailKind.Walk || kind == DetailKind.Cycling)</ID>
     <ID>ComplexCondition:ActivityStreams.kt$FitStreams$dt in 1..MAX_GAP_S &amp;&amp; d0 != null &amp;&amp; d1 != null &amp;&amp; d1 &gt;= d0</ID>
