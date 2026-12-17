@@ -4,6 +4,7 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.repository.DayCalls
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -236,6 +237,48 @@ class PrefetchPlannerTest {
         assertEquals(
             DateRange.month(LocalDate.parse("2027-02-01")),
             PrefetchPlanner.shift(jan, PeriodKind.Month, 1),
+        )
+    }
+
+    /**
+     * A metric detail prefetches only its own request of the days next to the shown one (#142):
+     * the day before, then the day after, and no warm-up of weeks or months.
+     */
+    @Test
+    fun aMetricDetailPrefetchesItsRequestOfTheNeighbouringDaysOnly() {
+        val d = LocalDate.parse("2026-11-20")
+        val focus = PrefetchFocus.MetricDay(d, DayCalls.hrv)
+        val expected = listOf(
+            PrefetchItem.DayPart(d.minusDays(1), DayCalls.hrv),
+            PrefetchItem.DayPart(d.plusDays(1), DayCalls.hrv),
+        )
+        assertEquals(expected, PrefetchPlanner.plan(focus, today, metered = false))
+        assertEquals(expected, PrefetchPlanner.plan(focus, today, metered = true))
+    }
+
+    /** The metric detail's neighbours keep the day limits: never after today or before 3 years. */
+    @Test
+    fun aMetricDetailNeverPrefetchesAfterTodayOrBeforeTheHistoryLimit() {
+        assertEquals(
+            listOf(PrefetchItem.DayPart(today.minusDays(1), DayCalls.sleep)),
+            PrefetchPlanner.plan(PrefetchFocus.MetricDay(today, DayCalls.sleep), today, false),
+        )
+        val oldest = today.minusYears(PrefetchRules.App.historyYears)
+        assertEquals(
+            listOf(PrefetchItem.DayPart(oldest.plusDays(1), DayCalls.sleep)),
+            PrefetchPlanner.plan(PrefetchFocus.MetricDay(oldest, DayCalls.sleep), today, false),
+        )
+    }
+
+    /** The radius is a rule: a wider one takes the nearest days first, the past first. */
+    @Test
+    fun aMetricDetailFollowsItsRadiusRule() {
+        val d = LocalDate.parse("2026-11-20")
+        val rules = PrefetchRules(metricDayRadius = 2)
+        assertEquals(
+            listOf(d.minusDays(1), d.plusDays(1), d.minusDays(2), d.plusDays(2)),
+            PrefetchPlanner.plan(PrefetchFocus.MetricDay(d, DayCalls.summary), today, false, rules)
+                .map { (it as PrefetchItem.DayPart).date },
         )
     }
 }

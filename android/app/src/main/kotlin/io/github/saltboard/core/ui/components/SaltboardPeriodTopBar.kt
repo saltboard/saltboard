@@ -80,6 +80,11 @@ data class PeriodBarState(
     val canGoForward: Boolean,
     /** "Updated 3 min ago" / "Offline · updated 14:05" (live data only); null hides it. */
     val freshness: String? = null,
+    /**
+     * The subtitle names the period and the title stays (a metric detail: the title is the
+     * metric): TalkBack announces the subtitle instead of the title when the period changes.
+     */
+    val announcesSubtitle: Boolean = false,
 )
 
 /** TalkBack/tooltip labels of the bar's actions for one period kind (day, week or month). */
@@ -121,9 +126,18 @@ fun SaltboardPeriodTopBar(
     GlassTopBarContainer {
         TopAppBar(
             modifier = modifier,
-            title = { PeriodTitle(target, labels.openPicker, onOpenPicker) },
+            title = {
+                PeriodTitle(target, labels.openPicker, onOpenPicker, !state.announcesSubtitle)
+            },
             subtitle = {
-                PeriodSubtitle(target, labels.openPicker, onOpenPicker, state.freshness, onRefresh)
+                PeriodSubtitle(
+                    target,
+                    labels.openPicker,
+                    onOpenPicker,
+                    state.freshness,
+                    onRefresh,
+                    announced = state.announcesSubtitle,
+                )
             },
             navigationIcon = {
                 if (onBack != null) {
@@ -231,8 +245,14 @@ private fun periodTransition(): AnimatedContentTransitionScope<TitleTarget>.() -
     }
 }
 
+/** The period title; [announced]: a polite live region, so TalkBack reads a new period. */
 @Composable
-private fun PeriodTitle(target: TitleTarget, openPickerLabel: String, onOpenPicker: () -> Unit) {
+private fun PeriodTitle(
+    target: TitleTarget,
+    openPickerLabel: String,
+    onOpenPicker: () -> Unit,
+    announced: Boolean,
+) {
     val titleStyle = MaterialTheme.typography.titleLarge.tabularNumbers()
     val minSize = MaterialTheme.typography.titleMedium.fontSize
     val color = LocalContentColor.current
@@ -249,7 +269,7 @@ private fun PeriodTitle(target: TitleTarget, openPickerLabel: String, onOpenPick
             )
             .padding(end = SaltboardSpacing.xxs)
             .clipToBounds()
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .then(if (announced) Modifier.politeLiveRegion() else Modifier),
         label = "periodTitle",
     ) { t ->
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -277,7 +297,8 @@ private val SubtitleMinPart = 48.dp
 /**
  * `period text · Updated 3 min ago  BETA` (badge: [ChannelBadge]). Widths come from [PeriodSubtitleWidths]: the badge keeps its
  * intrinsic width (never wraps or overlaps), the period text ellipsizes first, then the freshness text, which is
- * dropped when even that does not fit; the "·" is drawn only between two present parts.
+ * dropped when even that does not fit; the "·" is drawn only between two present parts. With
+ * [announced] the period text is a polite live region ([PeriodBarState.announcesSubtitle]).
  */
 @Composable
 private fun PeriodSubtitle(
@@ -286,6 +307,7 @@ private fun PeriodSubtitle(
     onOpenPicker: () -> Unit,
     freshness: String?,
     onRefresh: (() -> Unit)?,
+    announced: Boolean,
 ) {
     val refreshLabel = stringResource(R.string.freshness_refresh)
     Layout(
@@ -302,7 +324,8 @@ private fun PeriodSubtitle(
                         onClickLabel = openPickerLabel,
                         onClick = onOpenPicker,
                     )
-                    .clipToBounds(),
+                    .clipToBounds()
+                    .then(if (announced) Modifier.politeLiveRegion() else Modifier),
                 label = "periodSubtitle",
             ) { t ->
                 Text(t.subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -451,3 +474,6 @@ private fun PeriodBarPreview360Font20() = PeriodBarPreviews()
 @Preview(name = "Period bar 412 dp, font 2.0", widthDp = 412, fontScale = 2f, showBackground = true)
 @Composable
 private fun PeriodBarPreview412Font20() = PeriodBarPreviews()
+
+/** A polite live region: TalkBack reads the node's new text after what it is saying. */
+private fun Modifier.politeLiveRegion(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }

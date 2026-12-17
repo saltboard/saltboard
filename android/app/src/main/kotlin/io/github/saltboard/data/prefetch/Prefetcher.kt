@@ -69,7 +69,8 @@ fun interface PrefetchTarget {
 }
 
 /**
- * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context), and
+ * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context) and
+ * for a metric detail's day part (one call), and
  * [PeriodCalls] for a week or month (the period's and its comparison period's own parts plus the
  * baseline and the fitness age), so a prefetched page can be shown from the cache alone.
  * Through the normal repository and executor: the cache answers settled data for free, and the
@@ -89,6 +90,12 @@ class RepositoryPrefetchTarget(
         is PrefetchItem.Period -> listOf(item.range, item.previous).flatMap { r ->
             PeriodCalls.own.map { call -> periodPart(item, call, r) }
         }.distinctBy { it.key } + PeriodCalls.context.map { periodPart(item, it, item.range) }
+
+        is PrefetchItem.DayPart -> listOf(
+            PrefetchPart(item, "day/${item.date}/${item.call.name}") {
+                item.call.load(repository, item.date)
+            },
+        )
     }
 
     /** [call] of [range], keyed `period/<range>/<name>`. */
@@ -339,7 +346,7 @@ class Prefetcher(
 
     private val PrefetchItem.budgetKind: BudgetKind
         get() = when (this) {
-            is PrefetchItem.Day -> BudgetKind.Days
+            is PrefetchItem.Day, is PrefetchItem.DayPart -> BudgetKind.Days
             is PrefetchItem.Period -> BudgetKind.Periods
         }
 

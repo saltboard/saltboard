@@ -9,14 +9,15 @@ import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.WeightHistory
 import java.time.LocalDate
 
 /**
- * One request behind a day (the Today screen). [name] names it in prefetch keys
- * (`day/<date>/<name>`).
+ * One request behind a day (the Today screen, a metric detail's day). [name] names it in
+ * prefetch keys (`day/<date>/<name>`).
  */
 class DayCall<T> internal constructor(
     val name: String,
@@ -62,6 +63,12 @@ object DayCalls {
     val contextSleep = DayCall<List<DailySleep>>("context-sleep") { d, r ->
         sleepSummaries(ScreenRequests.dayContext(d), r)
     }
+
+    /**
+     * The fitness age on the day: a metric detail's request for a day (the fitness age detail's
+     * sample), not one of Today's parts.
+     */
+    val fitnessAge = DayCall<FitnessAge?>("fitness-age") { d, r -> this.fitnessAge(d, r) }
 
     /** The day's own parts. */
     val day: List<DayCall<*>> =

@@ -38,6 +38,23 @@ class RepositoryPrefetchTargetTest {
         assertTrue(repo.misses.isEmpty())
     }
 
+    /**
+     * A metric detail's day part is one request, under the same key as Today's part of the day,
+     * so the queue never holds the same request twice.
+     */
+    @Test
+    fun aDayPartIsOneRequestKeyedLikeTodaysPart() = runTest {
+        val repo = FakeGarminRepository()
+        val day = LocalDate.parse("2026-11-20")
+        val target = RepositoryPrefetchTarget(repo) { today }
+        val parts = target.parts(PrefetchItem.DayPart(day, DayCalls.hrv))
+        assertEquals(listOf("day/$day/hrv"), parts.map { it.key })
+        assertTrue(parts.single().key in target.parts(PrefetchItem.Day(day)).map { it.key })
+        parts.single().fetch()
+        assertNotNull(repo.cachedOnly { DayCalls.hrv.load(repo, day) ?: true })
+        assertEquals(listOf("hrv/$day"), repo.network)
+    }
+
     @Test
     fun prefetchedPeriodIsCompleteInTheCache() = runTest {
         val repo = FakeGarminRepository()

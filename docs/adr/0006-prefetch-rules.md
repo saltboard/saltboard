@@ -1,6 +1,6 @@
 # 0006. Prefetch what the user looks at next; a 429 is the throttle
 
-**Status:** Accepted
+**Status:** Superseded by [0016](0016-prefetch-metric-detail-neighbours.md)
 
 **Date:** 2026-12-10
 

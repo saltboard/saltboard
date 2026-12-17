@@ -10,7 +10,8 @@ package io.github.saltboard.data.prefetch
  *
  * The goal: when the app opens, everything near what the user will look at is
  * loaded before they swipe. Today warms, in order: the neighbouring days, the current and previous
- * week, the current and previous month; Week/Month prefetch their neighbours. There is no request
+ * week, the current and previous month; Week/Month prefetch their neighbours; a metric detail
+ * prefetches the one request of its neighbouring days. There is no request
  * budget by default: the key is the user's own, Garmin publishes no limits, settled data is cached
  * for good (the warm-up costs its requests once), and any HTTP 429 stops all prefetch until the
  * shared cooldown ends.
@@ -26,6 +27,13 @@ data class PrefetchRules(
     val dayRadius: Int = 3,
     /** [dayRadius] on a metered network. */
     val meteredDayRadius: Int = 1,
+    /**
+     * Days on each side of the day a metric detail shows whose one request of the page (the Day
+     * card's, or the fitness age) is prefetched, so a swipe draws the neighbouring day at once.
+     */
+    val metricDayRadius: Int = 1,
+    /** [metricDayRadius] on a metered network: one request per day, so the same. */
+    val meteredMetricDayRadius: Int = 1,
     /**
      * Periods warmed while Today is shown, after its day neighbours, in [PeriodKind] order (weeks,
      * then months): for each, the period containing today and then [warmPreviousPeriods] periods

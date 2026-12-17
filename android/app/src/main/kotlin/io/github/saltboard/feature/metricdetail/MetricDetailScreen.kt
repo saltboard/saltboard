@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -69,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
@@ -81,8 +83,11 @@ import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.RelativeDay
+import io.github.saltboard.core.ui.TrackPosition
+import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.chart.ChartLabel
@@ -105,6 +110,7 @@ import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardHintTone
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
+import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
@@ -117,6 +123,8 @@ import io.github.saltboard.core.ui.glass.withGlassChrome
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
+import io.github.saltboard.core.ui.rememberPageListState
+import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -127,6 +135,7 @@ import io.github.saltboard.core.ui.unitWord
 import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -134,6 +143,8 @@ import kotlin.math.floor
  * METRIC DETAIL (docs/ux-metric-detail.md): hero value with Garmin's qualifier or the change vs usual, the Day
  * chart (intraday), the History card (a 7D/30D/90D/1Y range selector under its title, then the chart ending on
  * the selected date with a "Show day" action), min/avg/max of the range and an explanation. Pushed on the current tab's stack.
+ * The days page through the shared period pager ([SaltboardPeriodPager], as Today): a swipe, the
+ * arrows and the picker change the day; the neighbouring days are drawn from memory and the cache.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,7 +155,7 @@ fun MetricDetailScreen(
     onBack: () -> Unit,
 ) {
     val viewModel = saltboardViewModel(key = "metric-${metric.name}-$date-${range.name}") {
-        MetricDetailViewModel(metric, date, range, it.repository)
+        MetricDetailViewModel(metric, date, range, it.repository, prefetcher = it.prefetcher)
     }
     val loaded by viewModel.state.collectAsStateWithLifecycle()
     // Distance and weight in the user's units (docs/ux-units.md 4); everything below reads [state].
@@ -152,6 +163,12 @@ fun MetricDetailScreen(
     val state = remember(loaded, units) { loaded.inUnits(units) }
     // Back on screen: refetch only what the cache policy calls stale (today's, yesterday's data).
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
+    // Prefetch the neighbouring days only while this screen is visible.
+    VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
+    // Swiping or stepping to another day keeps the reader's place.
+    val scrollMemory = rememberPagedScrollMemory()
+    // Weight: the composition switch's choice, the same on every day (not kept on leaving).
+    var composition by rememberSaveable { mutableStateOf(CompositionMetric.Weight) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
@@ -179,6 +196,7 @@ fun MetricDetailScreen(
                     isCurrent = state.isToday,
                     canGoBack = state.canGoBack,
                     canGoForward = !state.isToday,
+                    announcesSubtitle = true,
                 ),
                 labels = PeriodBarLabels(
                     openPicker = stringResource(R.string.period_choose_day),
@@ -201,12 +219,15 @@ fun MetricDetailScreen(
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(SaltboardSpacing.gutter).withGlassChrome(),
-                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
-                ) {
-                    detailContent(state, viewModel)
+                DayPager(state, scrollMemory, viewModel::showDate) { page, listState ->
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(SaltboardSpacing.gutter).withGlassChrome(),
+                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+                    ) {
+                        detailContent(page, viewModel, composition) { composition = it }
+                    }
                 }
                 // An automatic refresh shows the wavy bar, never the pull spinner over the content.
                 SaltboardRefreshBar(
@@ -220,7 +241,7 @@ fun MetricDetailScreen(
     if (showPicker) {
         SaltboardDatePickerDialog(
             selected = state.date,
-            min = state.today.minusYears(3),
+            min = state.oldest,
             max = state.today,
             currentLabel = stringResource(R.string.period_today),
             onPick = {
@@ -236,6 +257,37 @@ fun MetricDetailScreen(
     }
 }
 
+/**
+ * The days of the screen in the shared period pager, today on page 0 at the end. Each page is
+ * [page] of its day ([MetricDetailUiState.page]: the shown day, or a neighbour drawn from memory)
+ * in its own list, which opens at the reader's place ([PagedScrollMemory]); a swipe shows the day
+ * it settles on ([onShowDate]).
+ */
+@Composable
+private fun DayPager(
+    state: MetricDetailUiState,
+    scrollMemory: PagedScrollMemory,
+    onShowDate: (LocalDate) -> Unit,
+    page: @Composable (MetricDetailUiState, LazyListState) -> Unit,
+) {
+    val today = state.today
+    val pageCount = ChronoUnit.DAYS.between(state.oldest, today).toInt() + 1
+    fun pageOf(date: LocalDate) =
+        ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, pageCount - 1)
+    SaltboardPeriodPager(
+        page = pageOf(state.date),
+        pageCount = pageCount,
+        onSettle = { onShowDate(today.minusDays(it.toLong())) },
+        modifier = Modifier.fillMaxSize(),
+    ) { index ->
+        val day = today.minusDays(index.toLong())
+        val listState = scrollMemory.rememberPageListState(day)
+        // Only the shown day records the reader's place, not the swipe previews.
+        if (day == state.date) scrollMemory.TrackPosition(listState)
+        page(state.page(day), listState)
+    }
+}
+
 @Composable
 private fun dateText(date: LocalDate, today: LocalDate): String {
     val title = PeriodTitles.day(date, today)
@@ -246,9 +298,15 @@ private fun dateText(date: LocalDate, today: LocalDate): String {
     }
 }
 
+/**
+ * The cards of one day's page. [composition] is the Weight switch's choice, held by the screen;
+ * [onComposition] changes it.
+ */
 private fun LazyListScope.detailContent(
     state: MetricDetailUiState,
     viewModel: MetricDetailViewModel,
+    composition: CompositionMetric,
+    onComposition: (CompositionMetric) -> Unit,
 ) {
     val metric = state.metric
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
@@ -264,28 +322,53 @@ private fun LazyListScope.detailContent(
         }
     }
     if (state.error is GarminException.Network) item(key = "offline") { OfflineBanner() }
-    if (state.failedChunks > 0 && !state.historyLoading) {
-        item(key = "partial") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(
-                        if (metric ==
-                            DetailMetric.FitnessAge
-                        ) {
-                            R.string.fitness_partial
-                        } else {
-                            R.string.metric_partial
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = viewModel::retry, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.action_retry))
-                }
+    partialRow(state, viewModel::retry)
+    historyItems(state, viewModel, composition, onComposition)
+    val whyEmpty = MetricEmptyRules.showWhyEmpty(
+        metric,
+        state.range,
+        state.historyLoading,
+        state.failedChunks,
+        hasAnyValue = state.history.primary.isNotEmpty(),
+    )
+    if (whyEmpty) item(key = "why-empty") { WhyEmptyCard(metric) }
+    item(key = "about") { AboutCard(metric) }
+}
+
+/** "Some days couldn't load" with Retry ([onRetry]) when history chunks failed. */
+private fun LazyListScope.partialRow(state: MetricDetailUiState, onRetry: () -> Unit) {
+    if (state.failedChunks == 0 || state.historyLoading) return
+    item(key = "partial") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(
+                    if (state.metric == DetailMetric.FitnessAge) {
+                        R.string.fitness_partial
+                    } else {
+                        R.string.metric_partial
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
+}
+
+/**
+ * The History card of the metric and what belongs to it (fitness age factors, the Weight
+ * composition change). [composition] is the Weight switch's choice; [onComposition] changes it.
+ */
+private fun LazyListScope.historyItems(
+    state: MetricDetailUiState,
+    viewModel: MetricDetailViewModel,
+    composition: CompositionMetric,
+    onComposition: (CompositionMetric) -> Unit,
+) {
+    val metric = state.metric
     // The range selector, the chart and the range's stats live in one History card (ux-metric-detail.md), so the
     // card stays (loading / empty) when a range has no values.
     if (metric.isFitnessEstimate) {
@@ -305,7 +388,13 @@ private fun LazyListScope.detailContent(
     } else if (metric == DetailMetric.Weight) {
         // Weight, body fat and muscle (ux-metric-detail.md "Weight").
         item(key = "history") {
-            WeightHistoryCard(state, viewModel::setRange, viewModel::showDate)
+            WeightHistoryCard(
+                state,
+                composition,
+                onComposition,
+                viewModel::setRange,
+                viewModel::showDate,
+            )
         }
         item(key = "composition-change") { CompositionChangeCard(state) }
     } else {
@@ -315,15 +404,6 @@ private fun LazyListScope.detailContent(
             HistoryCard(state, points, hasValues, viewModel::setRange, viewModel::showDate)
         }
     }
-    val whyEmpty = MetricEmptyRules.showWhyEmpty(
-        metric,
-        state.range,
-        state.historyLoading,
-        state.failedChunks,
-        hasAnyValue = state.history.primary.isNotEmpty(),
-    )
-    if (whyEmpty) item(key = "why-empty") { WhyEmptyCard(metric) }
-    item(key = "about") { AboutCard(metric) }
 }
 
 /** Weight: "Add a weigh-in in Garmin Connect" under the hero when [showsAddWeighInHint]. */

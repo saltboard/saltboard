@@ -95,6 +95,26 @@ Units per health.md §2; colors `primary` only. Fetch newest chunks first within
 
 - **Scrubbing:** tap or drag shows a 1 dp guide, an `inverseSurface` tooltip ("Tue 2 Dec · 54 bpm", or a clock time on Day charts) and a haptic tick on each step.
 - **Changing the date:** the History tooltip has a "Show day" `TextButton` (≥ 48 dp) that changes the selected date, the hero and the Day chart.
+- **Swiping between days** (#142): every metric detail pages through its days like Today, in the shared period pager
+  (`SaltboardPeriodPager`, `android/docs/design.md` §2.4): older days on the left (mirrored in RTL), the same settle
+  spring, edge stretch at today and at the oldest day (3 years back), haptics (`android/docs/design.md` §8) and
+  "Remove animations". The top bar stays; the swipe moves the page under it, the subtitle names the new day, and
+  TalkBack announces it (the subtitle is the polite live region, since the title is the metric). The arrows, the picker
+  and "Show day" spring the pager to their day. A day opens at the reader's place (`PagedScrollMemory`).
+- **Gestures on one page:** a horizontal drag that starts on a chart scrubs the chart and never changes the day (the
+  chart consumes its own drag, as on Week and Month); a drag anywhere else, the range buttons and the Weight metric
+  switch included, changes the day once it passes the touch slop, and a tap on a button still selects it. These rows are
+  connected button groups that fit the card and do not scroll; a chip row that scrolls keeps its own drag and edge
+  stretch (`EdgeSpring`) and never pages. TalkBack users change the day with ‹ ›.
+- **The History card on another day:** the range (7D/30D/90D/1Y/All), the VO2max sport and the Weight metric switch stay
+  as chosen; the window slides with the day and still ends on it. The chunks already loaded are reused, so a day next to
+  the shown one is drawn from memory.
+- **Loading while swiping** (`android/docs/architecture.md` §10): the neighbouring day is drawn during the swipe from
+  memory and the cache: the hero and the History card from the loaded history, the Day card from the cache (its own
+  placeholder, never a page skeleton, when it is not cached). A day goes to Garmin only after it has stayed for
+  300 ms, so days swiped past cost nothing; settled days are never fetched again, and stale cached data refreshes
+  behind the wavy bar. Prefetch loads the one request of the two neighbouring days that the history does not cover:
+  the Day card's (heart rate, HRV, Body Battery, stress, sleep) or the fitness age of the day.
 
 ## States
 

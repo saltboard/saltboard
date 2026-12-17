@@ -4,6 +4,7 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.repository.DayCall
 import java.time.LocalDate
 
 /*
@@ -19,6 +20,12 @@ sealed interface PrefetchFocus {
 
     /** Week or Month shows [range]; [kind] says how to step to the neighbours. */
     data class Period(val range: DateRange, val kind: PeriodKind) : PrefetchFocus
+
+    /**
+     * A metric detail shows [date]; [call] is the request of that day its page needs beyond the
+     * history it has loaded (the Day card's, or the fitness age of the day).
+     */
+    data class MetricDay(val date: LocalDate, val call: DayCall<*>) : PrefetchFocus
 }
 
 enum class PeriodKind { Week, Month }
@@ -35,6 +42,9 @@ sealed interface PrefetchItem {
      * baseline and the fitness age of [range] (Week/Month load all of them).
      */
     data class Period(val range: DateRange, val previous: DateRange) : PrefetchItem
+
+    /** One request of a day, [call] of [date] (a metric detail's neighbouring day). */
+    data class DayPart(val date: LocalDate, val call: DayCall<*>) : PrefetchItem
 }
 
 object PrefetchPlanner {
@@ -50,6 +60,10 @@ object PrefetchPlanner {
      * Week/Month, for the kinds in [PrefetchRules.periodNeighbours]: the previous period (with its
      * own comparison period), then the next one if it has started; on a [metered] network only the
      * previous one, and only for the kinds in [PrefetchRules.meteredPeriodNeighbours].
+     *
+     * Metric detail: the focus's request of D−1, D+1, … up to [PrefetchRules.metricDayRadius]
+     * ([PrefetchRules.meteredMetricDayRadius] when [metered]), in the Day order and limits, and no
+     * warm-up: the detail's history is loaded by the screen and shared by its neighbouring days.
      */
     fun plan(
         focus: PrefetchFocus,
@@ -61,6 +75,11 @@ object PrefetchPlanner {
             warm(today, metered, rules)
 
         is PrefetchFocus.Period -> neighbours(focus, today, metered, rules)
+
+        is PrefetchFocus.MetricDay -> {
+            val radius = if (metered) rules.meteredMetricDayRadius else rules.metricDayRadius
+            nearDays(focus.date, radius, today, rules).map { PrefetchItem.DayPart(it, focus.call) }
+        }
     }
 
     private fun days(
@@ -70,12 +89,23 @@ object PrefetchPlanner {
         rules: PrefetchRules,
     ): List<PrefetchItem> {
         val radius = if (metered) rules.meteredDayRadius else rules.dayRadius
+        return nearDays(date, radius, today, rules).map { PrefetchItem.Day(it) }
+    }
+
+    /**
+     * The days up to [radius] away from [date], nearest first, the past before the future at
+     * equal distance, never after [today] or before the history limit.
+     */
+    private fun nearDays(
+        date: LocalDate,
+        radius: Int,
+        today: LocalDate,
+        rules: PrefetchRules,
+    ): List<LocalDate> {
         val oldest = today.minusYears(rules.historyYears)
         return (1..radius).flatMap { d ->
             listOf(date.minusDays(d.toLong()), date.plusDays(d.toLong()))
-        }
-            .filter { !it.isAfter(today) && !it.isBefore(oldest) }
-            .map { PrefetchItem.Day(it) }
+        }.filter { !it.isAfter(today) && !it.isBefore(oldest) }
     }
 
     /**

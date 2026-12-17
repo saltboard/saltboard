@@ -51,6 +51,7 @@ class PrefetcherTest {
             val name = when (item) {
                 is PrefetchItem.Day -> "day/${item.date}"
                 is PrefetchItem.Period -> "period/${item.range}"
+                is PrefetchItem.DayPart -> "day/${item.date}/${item.call.name}"
             }
             return (1..partsPerItem).map { i ->
                 val key = "$name/$i"

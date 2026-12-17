@@ -41,6 +41,10 @@ feature/login/LoginScreen.kt -> data.network.GarminEndpoints #10
 feature/login/LoginViewModel.kt -> data.network.GarminException #10
 feature/metricdetail/MetricDetailScreen.kt -> data.network.GarminException #10
 feature/metricdetail/MetricDetailViewModel.kt -> data.network.GarminException #10
+feature/metricdetail/MetricDetailViewModel.kt -> data.prefetch.PrefetchFocus #14
+feature/metricdetail/MetricDetailViewModel.kt -> data.prefetch.PrefetchItem #14
+feature/metricdetail/MetricDetailViewModel.kt -> data.prefetch.PrefetchRules #14
+feature/metricdetail/MetricDetailViewModel.kt -> data.prefetch.Prefetcher #14
 feature/settings/SettingsScreen.kt -> data.network.GarminEndpoints #10
 feature/settings/SettingsViewModel.kt -> data.prefs.AppPreferences #40
 feature/share/ShareContent.kt -> data.fit.ActivityRuns #15

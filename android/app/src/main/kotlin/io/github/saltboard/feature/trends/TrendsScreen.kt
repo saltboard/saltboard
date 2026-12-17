@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,10 +38,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,14 +67,12 @@ import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
-import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
 import io.github.saltboard.core.ui.components.SaltboardMonthPicker
+import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.components.rememberPagerMotion
-import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.glass.SaltboardScreenContent
 import io.github.saltboard.core.ui.glass.saltboardScaffoldInsets
@@ -183,7 +178,12 @@ fun TrendsScreen(
                 onRefresh = userRefresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                PeriodPager(state = state, onShowPage = viewModel::showPage) { index ->
+                SaltboardPeriodPager(
+                    page = state.page,
+                    pageCount = state.maxPage + 1,
+                    onSettle = viewModel::showPage,
+                    modifier = Modifier.fillMaxSize(),
+                ) { index ->
                     // A neighbouring period already built (prefetched or seen before) is drawn during the
                     // swipe; a period with nothing cached shows its cards' skeletons.
                     val pageRange = period.rangeForPage(index, state.today)
@@ -347,36 +347,6 @@ private fun barLabels(period: TrendsPeriod): PeriodBarLabels = when (period) {
         next = stringResource(R.string.period_next_month),
         goToCurrent = stringResource(R.string.period_go_to_this_month),
     )
-}
-
-/** Reversed pager: page 0 = current period on the right, older periods to the left. */
-@Composable
-private fun PeriodPager(
-    state: TrendsUiState,
-    onShowPage: (Int) -> Unit,
-    page: @Composable (index: Int) -> Unit,
-) {
-    val pagerState = rememberPagerState(initialPage = state.page) { state.maxPage + 1 }
-    val showPage by rememberUpdatedState(onShowPage)
-    // Swipe -> period.
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { showPage(it) }
-    }
-    // Arrows / picker / ⟲ / reselect -> page, on the same spring as a swipe.
-    val pagerMotion = rememberPagerMotion()
-    LaunchedEffect(state.page) {
-        val target = state.page
-        if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            pagerState.springToPage(target, pagerMotion)
-        }
-    }
-    SaltboardHorizontalPager(
-        state = pagerState,
-        reverseLayout = true,
-        modifier = Modifier.fillMaxSize(),
-    ) { index ->
-        page(index)
-    }
 }
 
 @Composable

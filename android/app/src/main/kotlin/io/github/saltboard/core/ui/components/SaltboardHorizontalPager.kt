@@ -10,11 +10,14 @@ import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -33,7 +36,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
- * The app's only horizontal pager (Today, Week, Month, Share; android/docs/design.md §2.4): a
+ * The app's only horizontal pager (Today, Week, Month, the metric details, Share;
+ * android/docs/design.md §2.4): a
  * foundation [HorizontalPager] that settles on the motion scheme's `fastSpatialSpec` with a small
  * overshoot past the page and one bounce back ([pagerFlingBehavior]), stretches at the ends and
  * springs back at once on release ([edgeSpring], shared with the scrolling chip rows), and plays
@@ -67,6 +71,46 @@ fun SaltboardHorizontalPager(
         reverseLayout = reverseLayout,
         flingBehavior = fling,
         overscrollEffect = null,
+        pageContent = pageContent,
+    )
+}
+
+/**
+ * The period pager of a screen that steps through days, weeks or months (Today and the pushed Day,
+ * Week, Month, the metric details): a [SaltboardHorizontalPager] with page 0, the current period,
+ * at the end and older periods towards the start (`reverseLayout`; RTL mirrors it). The screen's
+ * state owns the shown period: a swipe reports the page it settles on through [onSettle], and when
+ * [page] changes (arrows, picker, `⟲`, a "Show day" action) the pager springs there on the swipe's
+ * spring ([springToPage]) unless a gesture is moving it. One host for every period screen, so the
+ * settle, the edge spring, the haptics and the TalkBack rules are the same everywhere.
+ *
+ * @param page the page of the period the screen shows.
+ * @param pageCount the current period and the older ones the screen can go back to.
+ * @param onSettle called with the page a swipe settled on (also once with [page] at the start).
+ */
+@Composable
+fun SaltboardPeriodPager(
+    page: Int,
+    pageCount: Int,
+    onSettle: (page: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    pageContent: @Composable PagerScope.(page: Int) -> Unit,
+) {
+    val state = rememberPagerState(initialPage = page) { pageCount }
+    val settled by rememberUpdatedState(onSettle)
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledPage }.collect { settled(it) }
+    }
+    val motion = rememberPagerMotion()
+    LaunchedEffect(page) {
+        if (state.currentPage != page && !state.isScrollInProgress) {
+            state.springToPage(page, motion)
+        }
+    }
+    SaltboardHorizontalPager(
+        state = state,
+        modifier = modifier,
+        reverseLayout = true,
         pageContent = pageContent,
     )
 }

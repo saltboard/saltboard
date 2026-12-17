@@ -22,6 +22,7 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.missIfCacheOnly
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
@@ -95,6 +96,7 @@ class MetricDetailViewModelTest {
         var dayGate: CompletableDeferred<Unit>? = null
 
         private suspend fun <T> day(value: T): T {
+            missIfCacheOnly()
             dayCalls++
             dayGate?.await()
             dayError?.let { throw it }
@@ -116,6 +118,7 @@ class MetricDetailViewModelTest {
             range: DateRange,
             refresh: Boolean,
         ): List<DailySummaryV2> {
+            missIfCacheOnly()
             historyCalls += range
             historyError?.let { throw it }
             return listOf(
@@ -124,6 +127,7 @@ class MetricDetailViewModelTest {
         }
 
         override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? {
+            missIfCacheOnly()
             fitnessAgeCalls += date
             if (fitnessAgeCalls.size == rateLimitedCall) throw GarminException.RateLimited(30)
             return FitnessAge(
@@ -570,7 +574,7 @@ class MetricDetailViewModelTest {
 
     @Test
     fun hrvHistoryKeepsGarminsBandAndStatus() {
-        val data = MetricDetailViewModel.fromHrv(
+        val data = HistoryMappers.fromHrv(
             listOf(
                 HrvSummary(
                     calendarDate = "2026-12-01",
@@ -601,7 +605,7 @@ class MetricDetailViewModelTest {
                 "sleepScores":{"overall":{"value":82,"qualifierKey":"GOOD"}}}""",
             """{"calendarDate":"2026-12-02","sleepTimeSeconds":0}""",
         ).map { decode(DailySleep.serializer(), it) }
-        val data = MetricDetailViewModel.fromSleep(nights)
+        val data = HistoryMappers.fromSleep(nights)
         val day = LocalDate.parse("2026-12-01")
         assertEquals(mapOf(day to 7.5), data.primary)
         assertEquals(mapOf(day to 82.0), data.secondary)
@@ -692,7 +696,7 @@ class MetricDetailViewModelTest {
 
     @Test
     fun weightHistoryKeepsTheLastWeighInOfEachLocalDay() {
-        val data = MetricDetailViewModel.fromWeighIns(
+        val data = HistoryMappers.fromWeighIns(
             listOf(
                 WeightEntry(
                     calendarDate = "2026-12-01",
@@ -729,7 +733,7 @@ class MetricDetailViewModelTest {
                     "cycling":{"calendarDate":"2026-12-01","vo2MaxPreciseValue":48.6}}""",
             ),
         )
-        val data = MetricDetailViewModel.fromMaxMet(days)
+        val data = HistoryMappers.fromMaxMet(days)
         val day = LocalDate.parse("2026-12-01")
         assertEquals(mapOf(day to 52.4), data.primary)
         assertEquals(mapOf(day to 48.6), data.secondary)

@@ -132,7 +132,7 @@ class MetricDetailFormatTest {
             DailySummaryV2(calendarDate = "2026-12-02", stress = StressV2(avgLevel = -1)),
             DailySummaryV2(calendarDate = null, stress = StressV2(avgLevel = 40)),
         )
-        fun of(metric: DetailMetric) = MetricDetailViewModel.fromDailySummaries(metric, days)
+        fun of(metric: DetailMetric) = HistoryMappers.fromDailySummaries(metric, days)
 
         val bb = of(DetailMetric.BodyBattery)
         assertEquals(88.0, bb.primary[day]!!, eps)
