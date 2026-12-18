@@ -7,6 +7,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
 import java.time.LocalDate
@@ -59,7 +60,7 @@ class TodayViewModelNavigationTest {
         TodayViewModel(
             repo,
             initialDate = initial,
-            clock = { now },
+            clock = FakeClock({ now }),
             compute = dispatcher,
         )
 
@@ -100,6 +101,25 @@ class TodayViewModelNavigationTest {
         vm.refreshIfStale()
         advanceUntilIdle()
         assertEquals(today.plusDays(1), vm.state.value.date)
+        assertEquals(today.plusDays(1), vm.state.value.today)
+        assertTrue(vm.state.value.isToday)
+    }
+
+    /** Past midnight on an earlier day: that day stays, and "today" is the new day. */
+    @Test
+    fun afterMidnightAnEarlierDayStaysAndTodayIsTheNewDay() = runTest(dispatcher) {
+        val vm = viewModel(FakeGarminRepository(), initial = today.minusDays(2))
+        advanceUntilIdle()
+        now = today.plusDays(1)
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertEquals(today.minusDays(2), vm.state.value.date)
+
+        vm.goToToday()
+        advanceUntilIdle()
+        assertEquals(today.plusDays(1), vm.state.value.date)
+        assertTrue(vm.state.value.isToday)
+        assertFalse(vm.state.value.canGoForward)
     }
 
     @Test

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
 
@@ -15,7 +16,7 @@ import java.time.LocalDate
  */
 class QuietWeighInSearch(
     private val repository: GarminRepository,
-    private val clock: () -> LocalDate,
+    private val clock: AppClock,
 ) {
     /**
      * The latest weigh-in before the 28-day bucket that holds [day] ([WeighInSearch.endBefore]:
@@ -37,7 +38,7 @@ class QuietWeighInSearch(
         WeighInSearch(repository).latestUpTo(
             end = WeighInSearch.endBefore(day),
             coverFrom = WeighInSearch.lookBackStart(day),
-            today = clock(),
+            today = clock.today(),
         )
 
     private fun part(found: WeighInLookup): Part<WeightEntry?> = when (found) {

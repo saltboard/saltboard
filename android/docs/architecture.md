@@ -38,7 +38,8 @@ io.github.saltboard
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
 │                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
-│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today))
+│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
+│   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
 │   ├── metric/                          pure health rules: activity groups, activity totals, body composition, fitness,
 │   │                                    Sleep Coach, DetailMetric
@@ -163,6 +164,10 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   the screens keep working.
   Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
   cache key are deduplicated (one lock per key; the waiter reuses the response).
+- **Time.** Today's date, now and the time zone come only from `core.time.AppClock`: `AppContainer.clock`
+  (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
+  composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
+  midnight.
 - **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
   sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
   activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
@@ -343,8 +348,9 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   never commit captured values, ids, timestamps or positions.
 - `DateRangeTest` (chunking, ISO week, month, clipping), `TokenParserTest`, `CachePolicyTest` (staleness policy),
   `RequestRangesTest` (buckets + live tail), `FreshnessLabelTest`.
-- ViewModels take the `GarminRepository` interface, so they can be tested with a fake repository
-  (`testing/FakeGarminRepository`, `FakeSession`).
+- ViewModels take the `GarminRepository` interface and the other `data.repository` interfaces, so they can be
+  tested with fakes (`testing/FakeGarminRepository`, `FakeActivityExtras`, `FakeShareExporter`, `FakeSession`)
+  and a `FakeClock`.
 - A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the share-image and
   RTL previews (`-PsharePreviews`, `docs/code-quality-tooling.md`).
 - No instrumented tests yet (no emulator in CI).

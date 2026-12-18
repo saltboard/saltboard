@@ -5,7 +5,9 @@ package io.github.saltboard.feature.trends
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
@@ -140,7 +142,8 @@ data class TrendsUiState(
 class TrendsViewModel(
     private val period: TrendsPeriod,
     private val repository: GarminRepository,
-    private val clock: () -> LocalDate = { LocalDate.now() },
+    /** Today's date and now (a fake clock in tests). */
+    private val clock: AppClock = SystemAppClock,
     /** Prefetches the previous/next period once a period has loaded; null in tests. */
     prefetcher: PrefetchFocusSink? = null,
     /** Periods prefetch has finished: the neighbours among them are read from the cache at once. */
@@ -159,8 +162,9 @@ class TrendsViewModel(
      */
     showWeight: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
-    private val _state =
-        MutableStateFlow(TrendsUiState(period, period.rangeContaining(clock()), clock()))
+    private val _state = MutableStateFlow(
+        TrendsUiState(period, period.rangeContaining(clock.today()), clock.today()),
+    )
     val state: StateFlow<TrendsUiState> = _state.asStateFlow()
     private var loadJob: Job? = null
     private var neighboursJob: Job? = null
@@ -232,7 +236,7 @@ class TrendsViewModel(
      */
     fun refreshIfStale() {
         val current = _state.value
-        val today = clock()
+        val today = clock.today()
         if (current.today in current.range && today !in current.range) {
             showContaining(today)
             return
@@ -262,10 +266,10 @@ class TrendsViewModel(
         if (_state.value.canGoForward) showContaining(period.shift(_state.value.range.start, 1))
     }
 
-    fun showToday() = showContaining(clock())
+    fun showToday() = showContaining(clock.today())
 
     fun showContaining(date: LocalDate) {
-        val today = clock()
+        val today = clock.today()
         val min = TrendsPeriod.minDate(today)
         val target = when {
             date.isAfter(today) -> today
@@ -291,7 +295,7 @@ class TrendsViewModel(
     }
 
     /** Pager page -> period (0 = current). */
-    fun showPage(page: Int) = showContaining(period.rangeForPage(page, clock()).start)
+    fun showPage(page: Int) = showContaining(period.rangeForPage(page, clock.today()).start)
 
     private fun load(refresh: Boolean, debounce: Boolean = false) {
         loadJob?.cancel()
@@ -303,7 +307,7 @@ class TrendsViewModel(
             // (a cached neighbour, a closed period) is re-read from the cache without an indicator.
             val stale = it.content.data != null && needsRefresh(range, it.updatedAtMillis)
             it.copy(
-                today = clock(),
+                today = clock.today(),
                 content = it.content.copy(isRefreshing = refresh || stale, error = null),
             )
         }
@@ -349,7 +353,7 @@ class TrendsViewModel(
      */
     private suspend fun loadParts(range: DateRange, refresh: Boolean): List<GarminException> {
         val load = currentCoroutineContext().job
-        val today = clock()
+        val today = clock.today()
         // Only the latest parts are built: arrivals during a build collapse into the next one.
         val arrivals = Channel<Unit>(Channel.CONFLATED)
         val failures = mutableListOf<GarminException>()
@@ -394,7 +398,8 @@ class TrendsViewModel(
     private suspend fun rebuild(range: DateRange, fromCache: Boolean = false) {
         val built = partsOf(range)
         if (!built.anyArrived) return
-        val summary = withContext(compute) { TrendsAggregator.summarize(period, built, clock()) }
+        val summary =
+            withContext(compute) { TrendsAggregator.summarize(period, built, clock.today()) }
         if (parts[range] !== built) return
         remember(range, summary)
         val updatedAt = built.updatedAtMillis
@@ -423,7 +428,7 @@ class TrendsViewModel(
      */
     private suspend fun peekInto(range: DateRange) {
         val empty = TrendsParts.of(period, range)
-        val today = clock()
+        val today = clock.today()
         val cached = coroutineScope {
             TrendsRequests.all.map { async { it.peek(repository, empty, today) } }
                 .awaitAll()
@@ -470,7 +475,7 @@ class TrendsViewModel(
      * failure leaves it unknown (no Welcome card).
      */
     private suspend fun checkNewUser(range: DateRange, summary: TrendsSummary, refresh: Boolean) {
-        val needed = summary.isEmpty && clock() in range && summary.baselineHasData == false
+        val needed = summary.isEmpty && clock.today() in range && summary.baselineHasData == false
         if (!needed || (_state.value.anyActivityEver != null && !refresh)) return
         val found = try {
             repository.activities(start = 0, limit = 1, refresh = refresh).isNotEmpty()
@@ -482,7 +487,7 @@ class TrendsViewModel(
 
     /** True when data of [range] fetched at [updatedAt] should be refetched (only its live days can be). */
     private fun isStale(range: DateRange, updatedAt: Long?): Boolean {
-        val today = clock()
+        val today = clock.today()
         val lastDate = if (range.endInclusive.isAfter(today)) today else range.endInclusive
         return repository.isStale(updatedAt, lastDate)
     }
@@ -496,7 +501,8 @@ class TrendsViewModel(
     /** The previous and (if it has started) the next period of [range]. */
     private fun neighboursOf(range: DateRange): List<DateRange> {
         val next = period.rangeContaining(period.shift(range.start, 1))
-        return listOfNotNull(period.previous(range), next.takeIf { !it.start.isAfter(clock()) })
+        val started = next.takeIf { !it.start.isAfter(clock.today()) }
+        return listOfNotNull(period.previous(range), started)
     }
 
     /** Puts the summaries of the periods next to the shown one into the state, for the pager. */
@@ -544,7 +550,7 @@ class TrendsViewModel(
 
     /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
     private fun unreachableError(): GarminException? =
-        repository.syncStatus.value.unreachableError(System.currentTimeMillis())
+        repository.syncStatus.value.unreachableError(clock.nowMillis())
 
     private companion object {
         /** Periods kept in memory: the shown one, its two neighbours and a few seen before. */

@@ -18,6 +18,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -117,7 +118,7 @@ class TrendsViewModelPerCardTest {
     private fun viewModel(repo: GarminRepository) = TrendsViewModel(
         TrendsPeriod.Week,
         repo,
-        clock = { today },
+        clock = FakeClock({ today }),
         compute = dispatcher,
     )
 
@@ -138,7 +139,7 @@ class TrendsViewModelPerCardTest {
         vararg except: String,
     ) {
         val item = PrefetchItem.Period(range, PrefetchPlanner.shift(range, PeriodKind.Week, -1))
-        RepositoryPrefetchTarget(repo) { today }.parts(item)
+        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item)
             .filter { it.key !in except }
             .forEach { it.fetch() }
     }

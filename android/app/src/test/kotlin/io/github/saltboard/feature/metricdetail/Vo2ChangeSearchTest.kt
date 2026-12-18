@@ -13,6 +13,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.missIfCacheOnly
 import java.time.LocalDate
@@ -79,7 +80,7 @@ class Vo2ChangeSearchTest {
         today,
         DetailRange.D30,
         repo,
-        clock = { today },
+        clock = FakeClock({ today }),
     )
 
     private fun ride(date: String, precise: Double, value: Double) = MaxMetDay(

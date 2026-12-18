@@ -11,6 +11,7 @@ import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.fakeTokens
 import java.nio.file.Files
 import java.time.Instant
@@ -78,13 +79,10 @@ class ActivityDetailsNotFoundTest {
                 tokens,
                 cache,
                 SessionFence(),
-                clock = { clock },
-                zone = { ZoneOffset.UTC },
+                clock = FakeClock(millisAt = { clock }, zoneAt = { ZoneOffset.UTC }),
             ),
             cache = cache,
-            today = { today },
-            nowMillis = { clock },
-            zone = { ZoneOffset.UTC },
+            clock = FakeClock({ today }, { clock }, { ZoneOffset.UTC }),
         )
     }
 

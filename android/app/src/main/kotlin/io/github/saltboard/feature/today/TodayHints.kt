@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.components.SaltboardHintActionButton
 import io.github.saltboard.core.ui.components.SaltboardHintCard
@@ -36,7 +37,8 @@ internal fun DayHintCard(
     onToday: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dayText = PeriodTitles.day(date, LocalDate.now()).date
+    val today = LocalAppClock.current.today()
+    val dayText = PeriodTitles.day(date, today).date
     val openGarminConnect = @Composable { SaltboardOpenGarminConnectButton(onOpenGarminConnect) }
     val retry = @Composable {
         SaltboardHintActionButton(
@@ -84,7 +86,7 @@ internal fun DayHintCard(
         DayHint.Offline -> SaltboardHintCard(
             title = stringResource(R.string.hint_offline_title),
             body = stringResource(
-                if (date == LocalDate.now()) {
+                if (date == today) {
                     R.string.hint_offline_body_today
                 } else {
                     R.string.hint_offline_body_day

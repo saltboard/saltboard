@@ -14,6 +14,7 @@ import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ class TrendsViewModelPrefetchTest {
         TrendsViewModel(
             TrendsPeriod.Week,
             repo,
-            clock = { today },
+            clock = FakeClock({ today }),
             prefetcher = prefetcher,
             compute = dispatcher,
         )
@@ -76,13 +77,12 @@ class TrendsViewModelPrefetchTest {
         gate: PrefetchGate = FakeGate(),
         rules: PrefetchRules = PrefetchRules.App,
     ) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo) { today },
+        target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
         gate = gate,
         conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
         scope = backgroundScope,
         dispatcher = dispatcher,
-        today = { today },
-        clock = { testScheduler.currentTime },
+        clock = FakeClock({ today }, { testScheduler.currentTime }),
         rules = rules,
     )
 
@@ -105,7 +105,7 @@ class TrendsViewModelPrefetchTest {
         // What the real prefetcher does for the previous week (with its own comparison week).
         val weekBefore = PrefetchPlanner.shift(lastWeek, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(lastWeek, weekBefore)
-        RepositoryPrefetchTarget(repo) { today }.parts(item).forEach { it.fetch() }
+        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item).forEach { it.fetch() }
         val vm = viewModel(repo)
         advanceUntilIdle()
         assertEquals(setOf(lastWeek), vm.state.value.neighbours.keys)
@@ -153,7 +153,7 @@ class TrendsViewModelPrefetchTest {
         val month = TrendsViewModel(
             TrendsPeriod.Month,
             repo,
-            clock = { today },
+            clock = FakeClock({ today }),
             compute = dispatcher,
         )
         runCurrent()
@@ -207,7 +207,7 @@ class TrendsViewModelPrefetchTest {
             val vm = TrendsViewModel(
                 period,
                 repo,
-                clock = { today },
+                clock = FakeClock({ today }),
                 prefetcher = prefetcher(repo),
                 compute = dispatcher,
             )

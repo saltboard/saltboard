@@ -13,6 +13,7 @@ import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -61,14 +62,15 @@ class TodayViewModelPrefetchTest {
     ) = TodayViewModel(
         repo,
         initialDate = day,
-        clock = { today },
+        clock = FakeClock({ today }),
         prefetched = prefetched,
         compute = dispatcher,
     )
 
     /** What the real prefetcher does for [date]: the same calls through the repository. */
     private suspend fun prefetch(repo: FakeGarminRepository, date: LocalDate) {
-        val parts = RepositoryPrefetchTarget(repo) { today }.parts(PrefetchItem.Day(date))
+        val parts =
+            RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(PrefetchItem.Day(date))
         parts.forEach { it.fetch() }
     }
 
@@ -147,7 +149,7 @@ class TodayViewModelPrefetchTest {
         busy: Int = 0,
         rules: PrefetchRules = PrefetchRules.App,
     ) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo) { today },
+        target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
         gate = object : PrefetchGate {
             override val foregroundInFlight = MutableStateFlow(busy)
 
@@ -156,8 +158,7 @@ class TodayViewModelPrefetchTest {
         conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
         scope = backgroundScope,
         dispatcher = dispatcher,
-        today = { today },
-        clock = { testScheduler.currentTime },
+        clock = FakeClock({ today }, { testScheduler.currentTime }),
         rules = rules,
     )
 
@@ -165,7 +166,7 @@ class TodayViewModelPrefetchTest {
         TodayViewModel(
             repo,
             initialDate = day,
-            clock = { today },
+            clock = FakeClock({ today }),
             prefetcher = prefetcher,
             compute = dispatcher,
         )
@@ -230,20 +231,19 @@ class TodayViewModelPrefetchTest {
             override fun isCoolingDown() = false
         }
         val prefetcher = Prefetcher(
-            target = RepositoryPrefetchTarget(repo) { today },
+            target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
             gate = gate,
             conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
             scope = backgroundScope,
             dispatcher = dispatcher,
-            today = { today },
-            clock = { testScheduler.currentTime },
+            clock = FakeClock({ today }, { testScheduler.currentTime }),
             // No warm-up: the Day focus below queues days only.
             rules = PrefetchRules.App.copy(warmPeriods = emptySet()),
         )
         val vm = TodayViewModel(
             repo,
             initialDate = day,
-            clock = { today },
+            clock = FakeClock({ today }),
             prefetcher = prefetcher,
             compute = dispatcher,
         )

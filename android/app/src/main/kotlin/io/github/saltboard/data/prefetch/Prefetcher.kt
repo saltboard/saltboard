@@ -3,7 +3,9 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
@@ -13,7 +15,6 @@ import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -81,7 +82,7 @@ fun interface PrefetchTarget {
  */
 class RepositoryPrefetchTarget(
     private val repository: GarminRepository,
-    private val today: () -> LocalDate = { LocalDate.now() },
+    private val clock: AppClock = SystemAppClock,
 ) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
         is PrefetchItem.Day -> DayCalls.all.map { call ->
@@ -104,7 +105,7 @@ class RepositoryPrefetchTarget(
     /** [call] of [range], keyed `period/<range>/<name>`. */
     private fun periodPart(item: PrefetchItem, call: PeriodCall<*>, range: DateRange) =
         PrefetchPart(item, "period/$range/${call.name}") {
-            call.load(repository, range, today())
+            call.load(repository, range, clock.today())
         }
 }
 
@@ -122,7 +123,7 @@ class RepositoryPrefetchTarget(
  * budget, and a new focus ends that wait at once (so Week/Month are still preloaded
  * after a day prefetch).
  *
- * @param clock epoch millis (virtual time in tests).
+ * @param clock today and epoch millis (virtual time in tests).
  */
 class Prefetcher(
     private val target: PrefetchTarget,
@@ -130,8 +131,7 @@ class Prefetcher(
     private val conditions: PrefetchConditions,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher,
-    private val today: () -> LocalDate = { LocalDate.now() },
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     /** What to prefetch and how much it may spend (the app's rules; tests pass their own). */
     private val rules: PrefetchRules = PrefetchRules.App,
 ) : PrefetchFocusSink {
@@ -180,7 +180,7 @@ class Prefetcher(
     override fun focus(focus: PrefetchFocus) {
         synchronized(this) {
             val hidden = hiddenSinceMillis
-            if (hidden != null && clock() - hidden >= rules.newSessionAfterMillis) {
+            if (hidden != null && clock.nowMillis() - hidden >= rules.newSessionAfterMillis) {
                 budgets.values.forEach { it.reset() }
             }
             hiddenSinceMillis = null
@@ -189,7 +189,7 @@ class Prefetcher(
         needsQuiet = true
         val state = conditions.current()
         val parts = if (state.allowed) {
-            PrefetchPlanner.plan(focus, today(), state.metered, rules).flatMap {
+            PrefetchPlanner.plan(focus, clock.today(), state.metered, rules).flatMap {
                 target.parts(it)
             }.distinctBy { it.key }
         } else {
@@ -209,7 +209,7 @@ class Prefetcher(
         synchronized(this) {
             if (focus != null && focus != currentFocus) return
             currentFocus = null
-            if (hiddenSinceMillis == null) hiddenSinceMillis = clock()
+            if (hiddenSinceMillis == null) hiddenSinceMillis = clock.nowMillis()
         }
         queue.value = emptyList()
         focusChanges.update { it + 1 }
@@ -322,11 +322,11 @@ class Prefetcher(
                 ) {
                     throw BudgetSpent()
                 }
-                budget.waitMillis(clock(), rules.perMinuteBudget).also {
+                budget.waitMillis(clock.nowMillis(), rules.perMinuteBudget).also {
                     if (it <=
                         0L
                     ) {
-                        budget.record(clock())
+                        budget.record(clock.nowMillis())
                     }
                 }
             }

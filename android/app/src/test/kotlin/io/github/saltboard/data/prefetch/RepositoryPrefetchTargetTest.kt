@@ -12,6 +12,7 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.feature.today.Baselines
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
@@ -32,7 +33,8 @@ class RepositoryPrefetchTargetTest {
     fun prefetchedDayIsCompleteInTheCache() = runTest {
         val repo = FakeGarminRepository()
         val day = LocalDate.parse("2026-11-20")
-        val parts = RepositoryPrefetchTarget(repo) { today }.parts(PrefetchItem.Day(day))
+        val parts =
+            RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(PrefetchItem.Day(day))
         parts.forEach { it.fetch() }
         // Today reads every DayCalls part on its own (and needs the 28-day context).
         val shown = repo.cachedOnly { DayCalls.all.map { it.load(repo, day) } }
@@ -48,7 +50,7 @@ class RepositoryPrefetchTargetTest {
     fun aDayPartIsOneRequestKeyedLikeTodaysPart() = runTest {
         val repo = FakeGarminRepository()
         val day = LocalDate.parse("2026-11-20")
-        val target = RepositoryPrefetchTarget(repo) { today }
+        val target = RepositoryPrefetchTarget(repo, FakeClock({ today }))
         val parts = target.parts(PrefetchItem.DayPart(day, DayCalls.hrv))
         assertEquals(listOf("day/$day/hrv"), parts.map { it.key })
         assertTrue(parts.single().key in target.parts(PrefetchItem.Day(day)).map { it.key })
@@ -63,7 +65,7 @@ class RepositoryPrefetchTargetTest {
         val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(week, previous)
-        RepositoryPrefetchTarget(repo) { today }.parts(item).forEach { it.fetch() }
+        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item).forEach { it.fetch() }
         // Week/Month read every PeriodCalls part on its own: the period's and its comparison
         // period's own parts, the baseline and the fitness age.
         val shown = repo.cachedOnly {
@@ -82,7 +84,7 @@ class RepositoryPrefetchTargetTest {
     fun periodPartsAreKeyedByRangeAndName() {
         val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
-        val keys = RepositoryPrefetchTarget(FakeGarminRepository()) { today }
+        val keys = RepositoryPrefetchTarget(FakeGarminRepository(), FakeClock({ today }))
             .parts(PrefetchItem.Period(week, previous))
             .map { it.key }
         val own = listOf("days", "sleep", "hrv", "activities", "maxmet", "weight")

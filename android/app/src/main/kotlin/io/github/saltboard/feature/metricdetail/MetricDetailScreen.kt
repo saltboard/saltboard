@@ -147,7 +147,14 @@ fun MetricDetailScreen(
     onBack: () -> Unit,
 ) {
     val viewModel = saltboardViewModel(key = "metric-${metric.name}-$date-${range.name}") {
-        MetricDetailViewModel(metric, date, range, it.repository, prefetcher = it.prefetcher)
+        MetricDetailViewModel(
+            metric,
+            date,
+            range,
+            it.repository,
+            clock = it.clock,
+            prefetcher = it.prefetcher,
+        )
     }
     val loaded by viewModel.state.collectAsStateWithLifecycle()
     // Distance and weight in the user's units (docs/ux-units.md 4); everything below reads [state].

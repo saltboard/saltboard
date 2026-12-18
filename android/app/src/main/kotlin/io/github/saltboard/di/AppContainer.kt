@@ -6,6 +6,8 @@ package io.github.saltboard.di
 import android.content.Context
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.coroutines.AppDispatchers
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.PlatformAppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
@@ -71,6 +73,12 @@ open class AppContainer(context: Context) {
      */
     val dispatchers = AppDispatchers(io = Dispatchers.IO, compute = Dispatchers.Default)
 
+    /**
+     * The app's one clock (today, now and the time zone), chosen here only: every class below
+     * that needs the time gets it, and tests give the same classes a fake clock instead.
+     */
+    val clock: AppClock = SystemAppClock
+
     /** Lives as long as the process (session state, cache maintenance). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.compute)
 
@@ -106,7 +114,11 @@ open class AppContainer(context: Context) {
     }
 
     val tokenManager: TokenManager by lazy {
-        TokenManager(credentials, HttpTokenExchanger(baseHttpClient, io = dispatchers.io))
+        TokenManager(
+            credentials,
+            HttpTokenExchanger(baseHttpClient, clock = clock, io = dispatchers.io),
+            clock = clock,
+        )
     }
 
     /**
@@ -133,6 +145,7 @@ open class AppContainer(context: Context) {
             tokenManager,
             cache,
             sessionFence,
+            clock = clock,
             status = syncStatus,
             io = dispatchers.io,
             compute = dispatchers.compute,
@@ -147,6 +160,7 @@ open class AppContainer(context: Context) {
             api,
             executor,
             cache,
+            clock = clock,
             statusTracker = syncStatus,
             io = dispatchers.io,
         )
@@ -199,6 +213,7 @@ open class AppContainer(context: Context) {
             leftoverKeys = { defaultRepository.leftoverKeys() },
             // Share images are handed over once; never keep them (docs/ux-activity-extras.md 3.4).
             emptyDirs = listOf(ShareFiles.directory(appContext.cacheDir)),
+            clock = clock,
             io = dispatchers.io,
         )
     }
@@ -214,12 +229,13 @@ open class AppContainer(context: Context) {
             override fun isCoolingDown() = executor.isCoolingDown()
         }
         Prefetcher(
-            target = RepositoryPrefetchTarget(repository),
+            target = RepositoryPrefetchTarget(repository, clock),
             gate = gate,
             rules = PrefetchRules.App,
             conditions = prefetchConditions,
             scope = appScope,
             dispatcher = dispatchers.io.limitedParallelism(1),
+            clock = clock,
         )
     }
 
@@ -240,6 +256,7 @@ open class AppContainer(context: Context) {
             installedVersion = BuildConfig.VERSION_NAME,
             channel = BuildConfig.UPDATE_CHANNEL,
             scope = appScope,
+            clock = clock,
             devBuild = BuildConfig.DEV_BUILD,
         )
     }
@@ -278,7 +295,12 @@ open class AppContainer(context: Context) {
 
     /** The hourly background refresh that `FreshDataWorker` runs. */
     val freshDataRefresher: FreshDataRefresher by lazy {
-        FreshDataRefresher(credentials, repository, awaitAuthSignOut = session::awaitAuthSignOut)
+        FreshDataRefresher(
+            credentials,
+            repository,
+            clock = clock,
+            awaitAuthSignOut = session::awaitAuthSignOut,
+        )
     }
 }
 

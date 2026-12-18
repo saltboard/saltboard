@@ -11,6 +11,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
 import java.io.IOException
@@ -99,8 +100,7 @@ class ActivitiesFilterActionsTest {
         ActivityIndexStore(repo, File(dir, "index.json"), SessionFence(), dispatcher),
         initialFilter = initialFilter,
         storeFilter = { stored += it },
-        clock = { today },
-        nowMillis = { 0L },
+        clock = FakeClock({ today }, { 0L }),
     )
 
     @Test

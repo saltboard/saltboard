@@ -53,6 +53,7 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
@@ -74,7 +75,6 @@ import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.auth.SessionManager
 import java.time.Instant
-import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 /** Height of the Settings footer scene (docs/ux-art.md §2), without the space behind the bottom bars. */
@@ -333,7 +333,8 @@ fun SettingsScreen(
                 SegmentedGroup {
                     // CI build time (UTC in BuildConfig), shown in the phone's time zone.
                     val builtAt = Instant.ofEpochMilli(BuildConfig.BUILD_TIME_MILLIS)
-                    val built = Format.buildTime(builtAt, ZoneId.systemDefault(), is24HourClock())
+                    val zone = LocalAppClock.current.zone
+                    val built = Format.buildTime(builtAt, zone, is24HourClock())
                     SegmentedListItem(
                         shapes = ListItemDefaults.segmentedShapes(0, 7),
                         supportingContent = {

@@ -109,6 +109,7 @@ fun TrendsScreen(
         TrendsViewModel(
             period,
             it.repository,
+            clock = it.clock,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
             showWeight = it.preferences.showWeight,

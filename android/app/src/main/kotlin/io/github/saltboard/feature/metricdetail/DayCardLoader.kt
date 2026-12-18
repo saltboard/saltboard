@@ -5,26 +5,25 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.SleepCoachMath
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
  * Reads the Day card of a metric detail's day from Garmin's intraday answers, through the metric's
  * [MetricDetailViewModel.dayCall] (the same request and cache key as Today and prefetch). Hours on
- * the charts are local hours since the day's midnight in [zone]; [today] tells the Sleep coach
- * whether the night is tonight's.
+ * the charts are local hours since the day's midnight in the [clock]'s zone; its today tells the
+ * Sleep coach whether the night is tonight's.
  */
 internal class DayCardLoader(
     private val metric: DetailMetric,
     private val repository: GarminRepository,
-    private val zone: ZoneId,
-    private val today: () -> LocalDate,
+    private val clock: AppClock,
 ) {
     /** The Day card of [date]; an empty card for a metric without one. */
     suspend fun load(date: LocalDate, refresh: Boolean): DayCardData = when (metric) {
@@ -42,7 +41,7 @@ internal class DayCardLoader(
      */
     private suspend fun sleep(date: LocalDate, refresh: Boolean): DayCardData {
         val night = DayCalls.sleep.load(repository, date, refresh)
-        val coach = SleepCoachMath.of(night, isToday = date == today())
+        val coach = SleepCoachMath.of(night, isToday = date == clock.today())
         val data = night?.takeIf { it.hasData } ?: return DayCardData(null, coach)
 
         // The "Local" timestamps are already shifted to local time: read them as UTC wall-clock.
@@ -99,7 +98,7 @@ internal class DayCardLoader(
             val impact = e.bodyBatteryImpact ?: return@mapNotNull null
             val time = parseLocal(e.eventStartTimeGmt)
                 ?.atOffset(ZoneOffset.UTC)
-                ?.atZoneSameInstant(zone)
+                ?.atZoneSameInstant(clock.zone)
                 ?.toLocalTime()
             DayEvent(e.eventType ?: "", time, impact)
         }
@@ -130,9 +129,9 @@ internal class DayCardLoader(
         )
     }
 
-    /** Local hours since [date]'s midnight in [zone] of an instant in epoch millis. */
+    /** Local hours since [date]'s midnight in the clock's zone of an instant in epoch millis. */
     private fun hoursSinceMidnight(date: LocalDate): (Long) -> Double {
-        val midnight = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val midnight = date.atStartOfDay(clock.zone).toInstant().toEpochMilli()
         return { ms -> (ms - midnight) / MILLIS_PER_HOUR }
     }
 

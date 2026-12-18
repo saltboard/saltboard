@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.auth
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminEndpoints
 import java.io.IOException
@@ -26,7 +28,7 @@ fun interface TokenExchanger {
  */
 class HttpTokenExchanger(
     private val client: OkHttpClient,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     private val url: String = GarminEndpoints.TOKEN_URL,
     /** The blocking HTTP call; tests pass a test dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -42,7 +44,7 @@ class HttpTokenExchanger(
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 when (response.code) {
-                    in 200..299 -> runCatching { TokenParser.parse(body, clock()) }
+                    in 200..299 -> runCatching { TokenParser.parse(body, clock.nowMillis()) }
                         .getOrElse {
                             // The parser's message can quote the body, which holds the token: keep
                             // neither the message nor the original exception, only its type.
@@ -76,7 +78,7 @@ class HttpTokenExchanger(
 class TokenManager(
     private val credentials: CredentialStore,
     private val exchanger: TokenExchanger,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
 ) {
     private val mutex = Mutex()
 
@@ -84,11 +86,12 @@ class TokenManager(
     private var cached: AccessToken? = null
 
     /** Token currently in memory if still valid (used by the OkHttp interceptor, never blocks). */
-    fun currentToken(): String? = cached?.takeIf { it.isValidAt(clock(), marginMillis = 0) }?.value
+    fun currentToken(): String? =
+        cached?.takeIf { it.isValidAt(clock.nowMillis(), marginMillis = 0) }?.value
 
     /** Returns a valid token, exchanging the stored key if needed. Throws [GarminException]. */
     suspend fun validToken(): String = mutex.withLock {
-        val now = clock()
+        val now = clock.nowMillis()
         cached?.takeIf { it.isValidAt(now) }?.let { return@withLock it.value }
         credentials.token()?.takeIf { it.isValidAt(now) }?.let {
             cached = it

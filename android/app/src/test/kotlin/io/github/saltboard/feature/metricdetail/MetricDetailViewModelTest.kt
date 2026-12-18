@@ -21,6 +21,7 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.missIfCacheOnly
 import java.io.IOException
@@ -155,8 +156,7 @@ class MetricDetailViewModelTest {
         date,
         range,
         repo,
-        clock = { today },
-        zone = zone,
+        clock = FakeClock({ today }, zoneAt = { zone }),
     )
 
     // ------------------------------------------------------------------ Day charts
@@ -474,9 +474,13 @@ class MetricDetailViewModelTest {
         // The executor reports the lost login to SessionManager; the screen stops loading quietly.
         val repo = Repo()
         repo.historyError = GarminException.Unauthorized()
-        val vm = MetricDetailViewModel(DetailMetric.Steps, today, DetailRange.D30, repo, clock = {
-            today
-        })
+        val vm = MetricDetailViewModel(
+            DetailMetric.Steps,
+            today,
+            DetailRange.D30,
+            repo,
+            clock = FakeClock({ today }),
+        )
         advanceUntilIdle()
         assertNull(vm.state.value.error)
         assertEquals(0, vm.state.value.failedChunks)

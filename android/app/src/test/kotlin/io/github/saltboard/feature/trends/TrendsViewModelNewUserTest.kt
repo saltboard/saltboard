@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ class TrendsViewModelNewUserTest {
     private fun TestScope.viewModel(repo: FakeGarminRepository) = TrendsViewModel(
         TrendsPeriod.Week,
         repo,
-        clock = { today },
+        clock = FakeClock({ today }),
         compute = dispatcher,
     )
 

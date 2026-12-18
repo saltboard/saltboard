@@ -12,6 +12,7 @@ import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +75,7 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
         date,
         metric.defaultRange,
         repo,
-        clock = { today },
+        clock = FakeClock({ today }),
         prefetcher = prefetcher,
         prefetched = prefetched,
     )
@@ -224,7 +225,7 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
      * waiting, so its queue shows what was planned.
      */
     private fun TestScope.prefetcher(repo: FakeGarminRepository) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo) { today },
+        target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
         gate = object : PrefetchGate {
             override val foregroundInFlight = MutableStateFlow(1)
 
@@ -233,8 +234,7 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
         conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
         scope = backgroundScope,
         dispatcher = dispatcher,
-        today = { today },
-        clock = { testScheduler.currentTime },
+        clock = FakeClock({ today }, { testScheduler.currentTime }),
     )
 
     companion object {

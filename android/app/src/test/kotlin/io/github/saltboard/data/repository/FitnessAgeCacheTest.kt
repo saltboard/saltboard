@@ -8,6 +8,7 @@ import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.fakeTokens
 import java.time.Instant
 import java.time.LocalDate
@@ -59,13 +60,10 @@ class FitnessAgeCacheTest {
                 tokens,
                 cache,
                 SessionFence(),
-                clock = { clock },
-                zone = { ZoneOffset.UTC },
+                clock = FakeClock(millisAt = { clock }, zoneAt = { ZoneOffset.UTC }),
             ),
             cache = cache,
-            today = { today },
-            nowMillis = { clock },
-            zone = { ZoneOffset.UTC },
+            clock = FakeClock({ today }, { clock }, { ZoneOffset.UTC }),
         )
     }
 
