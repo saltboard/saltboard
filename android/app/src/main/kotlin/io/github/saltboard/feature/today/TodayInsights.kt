@@ -61,6 +61,7 @@ data class InsightInput(
 
 object TodayInsights {
     const val MAX_SHOWN = 2
+
     /** R3: a night under this many hours is short. */
     const val SHORT_SLEEP_HOURS = 6
 

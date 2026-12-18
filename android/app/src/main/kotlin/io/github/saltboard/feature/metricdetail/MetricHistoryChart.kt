@@ -249,7 +249,6 @@ private fun barGoal(state: MetricDetailUiState): Pair<Double?, String?> {
     }
 }
 
-
 internal fun pointTitle(p: HistoryPoint): String {
     if (p.start == p.end) return Format.date(p.start, DateSkeleton.WEEKDAY_DAY_MONTH)
     val f = Format.formatter(DateSkeleton.DAY_MONTH)
