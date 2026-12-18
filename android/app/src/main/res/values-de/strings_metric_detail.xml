@@ -22,7 +22,7 @@
     <string name="metric_empty_range_days">Keine Messwerte (%1$s) in diesen %2$d Tagen</string>
     <string name="metric_empty_range_hint">Wähle einen längeren Zeitraum, um weiter zurückzublicken.</string>
     <string name="metric_empty_range_year">Nichts im letzten Jahr</string>
-    <string name="metric_empty_range_all">Nichts in den letzten 3 Jahren</string>
+    <string name="metric_empty_range_all">Nichts in den letzten %1$s Jahren</string>
     <string name="metric_why_empty_title">Warum ist %1$s leer?</string>
     <string name="metric_why_empty_hrv">Garmin misst die HFV nachts auf Uhren, die sie unterstützen. Vor dem ersten Wert braucht es einige Nächte Schlafaufzeichnung.</string>
     <string name="metric_why_empty_spo2">Pulsoximeter-Werte erscheinen, wenn das Pulsoximeter in den Uhreinstellungen aktiviert ist und deine Uhr es unterstützt.</string>
@@ -52,13 +52,16 @@
     <string name="metric_event_nap">Nickerchen</string>
     <string name="metric_event_other">Ereignis</string>
 
-    <string name="metric_range_7d">7 T</string>
-    <string name="metric_range_30d">30 T</string>
-    <string name="metric_range_90d">90 T</string>
-    <string name="metric_range_1y">1 J</string>
-    <string name="metric_range_7d_long">Letzte 7 Tage</string>
-    <string name="metric_range_30d_long">Letzte 30 Tage</string>
-    <string name="metric_range_90d_long">Letzte 90 Tage</string>
+    <string name="metric_range_7d">%1$s T</string>
+    <string name="metric_range_30d">%1$s T</string>
+    <string name="metric_range_90d">%1$s T</string>
+    <plurals name="metric_range_1y">
+        <item quantity="one">%1$s J</item>
+        <item quantity="other">%1$s J</item>
+    </plurals>
+    <string name="metric_range_7d_long">Letzte %1$s Tage</string>
+    <string name="metric_range_30d_long">Letzte %1$s Tage</string>
+    <string name="metric_range_90d_long">Letzte %1$s Tage</string>
     <string name="metric_range_1y_long">Letztes Jahr, Wochendurchschnitte</string>
 
     <string name="metric_history_title">Verlauf</string>
@@ -69,8 +72,8 @@
     <string name="metric_show_day">Tag zeigen</string>
     <string name="metric_150_week">%1$s / Woche</string>
     <string name="metric_sleep_need">Garmin-Schlafbedarf</string>
-    <string name="metric_legend_usual_band">Der schattierte Streifen ist deine übliche Ruheherzfrequenz (28-Tage-Schnitt ± 3 S/min).</string>
-    <string name="metric_legend_hrv">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin. Die gestrichelte Linie ist der 7-Tage-Schnitt.</string>
+    <string name="metric_legend_usual_band">Der schattierte Streifen ist deine übliche Ruheherzfrequenz (%1$s-Tage-Schnitt ± %2$s S/min).</string>
+    <string name="metric_legend_hrv">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin. Die gestrichelte Linie ist der %1$s-Tage-Schnitt.</string>
     <string name="metric_legend_spo2">Die durchgezogene Linie ist der Tagesdurchschnitt, die gestrichelte der niedrigste Wert.</string>
     <string name="metric_partial">Einige Tage nicht geladen</string>
     <string name="metric_empty_range">Keine Daten für diesen Zeitraum</string>
@@ -88,12 +91,12 @@
     <string name="metric_about_title">Über diesen Wert</string>
     <string name="metric_about_heart_rate">Die Ruheherzfrequenz ist deine niedrigste typische Herzfrequenz in Ruhe, gemessen über den Tag. Das Tagesdiagramm zeigt deine Herzfrequenz über den ganzen Tag.</string>
     <string name="metric_about_hrv">Schwankung zwischen den Herzschlägen im Schlaf. Höher als üblich bedeutet meist, dass du gut erholt bist.</string>
-    <string name="metric_about_body_battery">Garmins Schätzung deiner Energiereserven von 0–100, keine medizinische Messung. Schlafzeiten, Alkohol, Krankheit, Hitze und Reisen können sie verändern. Eine neue Uhr oder ein Firmware-Update kann die Werte verschieben.</string>
-    <string name="metric_about_stress">Garmins Schätzung von 0–100, wie stark dein Körper arbeitet, basierend auf der Herzfrequenzvariabilität. 0–25 Ruhe, 26–50 niedrig, 51–75 mittel, 76–100 hoch.</string>
+    <string name="metric_about_body_battery">Garmins Schätzung deiner Energiereserven von %1$s–%2$s, keine medizinische Messung. Schlafzeiten, Alkohol, Krankheit, Hitze und Reisen können sie verändern. Eine neue Uhr oder ein Firmware-Update kann die Werte verschieben.</string>
+    <string name="metric_about_stress">Garmins Schätzung von %1$s–%2$s, wie stark dein Körper arbeitet, basierend auf der Herzfrequenzvariabilität. %1$s–%3$s Ruhe, %4$s–%5$s niedrig, %6$s–%7$s mittel, %8$s–%2$s hoch.</string>
     <string name="metric_about_spo2">Durchschnittliche Blutsauerstoff-Schätzung vom Handgelenksensor. Werte am Handgelenk schwanken, achte also eher auf den Trend als auf Einzelwerte.</string>
-    <string name="metric_about_sleep">Gesamte Schlafzeit pro Nacht, ohne Wachphasen. Die meisten Erwachsenen brauchen 7 oder mehr Stunden.</string>
+    <string name="metric_about_sleep">Gesamte Schlafzeit pro Nacht, ohne Wachphasen. Die meisten Erwachsenen brauchen %1$s oder mehr Stunden.</string>
     <string name="metric_about_steps">Von deiner Uhr gezählte Schritte pro Tag.</string>
-    <string name="metric_about_intensity">Minuten moderater Aktivität plus doppelt die intensiven Minuten. Die WHO empfiehlt mindestens 150 pro Woche.</string>
+    <string name="metric_about_intensity">Minuten moderater Aktivität plus doppelt die intensiven Minuten. Die WHO empfiehlt mindestens %1$s pro Woche.</string>
     <string name="metric_about_active_kcal">Durch Bewegung verbrannte Energie, zusätzlich zum Ruheumsatz.</string>
     <string name="metric_about_distance">Zu Fuß zurückgelegte Distanz pro Tag, inklusive Aktivitäten.</string>
     <string name="metric_about_sleep_need">Garmin-Schlafbedarf: Garmin schätzt, wie viel Schlaf du brauchst, aus Alter, Aktivität, letztem Schlaf, Nickerchen und HFV. Saltboard zeigt Garmins Zahl; sie ist keine medizinische Beratung.</string>

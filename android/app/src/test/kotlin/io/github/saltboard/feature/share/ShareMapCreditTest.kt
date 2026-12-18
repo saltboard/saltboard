@@ -32,7 +32,8 @@ class ShareMapCreditTest {
         val credit = shareMapCredit(string("share_map_credit"), string("share_map_licence"))
 
         assertEquals(
-            "© OpenFreeMap © OpenMapTiles © OpenStreetMap\nopenstreetmap.org/copyright",
+            "©\u00A0OpenFreeMap ©\u00A0OpenMapTiles ©\u00A0OpenStreetMap\n" +
+                "openstreetmap.org/copyright",
             credit,
         )
     }

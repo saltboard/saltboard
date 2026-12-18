@@ -171,12 +171,15 @@
     <!-- Insights (health.md section 4) -->
     <string name="today_insight_r1">Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day.</string>
     <string name="today_insight_r2">Your resting heart rate has been higher than usual for a few days. Too little rest, heat or a busy week can all play a part.</string>
-    <string name="today_insight_r3">You slept under 6 hours. An earlier night could help you recover.</string>
-    <string name="today_insight_r4">Several short nights this week. Most adults do best with 7+ hours.</string>
-    <string name="today_insight_r5">You\'ve hit 150 intensity minutes this week. Nice work 🤙</string>
+    <!-- %1$s = 6, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
+    <string name="today_insight_r3">You slept under %1$s hours. An earlier night could help you recover.</string>
+    <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
+    <string name="today_insight_r4">Several short nights this week. Most adults do best with %1$s+ hours.</string>
+    <!-- %1$s = 150, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
+    <string name="today_insight_r5">You\'ve hit %1$s intensity minutes this week. Nice work 🤙</string>
     <plurals name="today_insight_r6">
-        <item quantity="one">%1$d intensity minute to go to reach 150 this week.</item>
-        <item quantity="other">%1$d intensity minutes to go to reach 150 this week.</item>
+        <item quantity="one">%1$d intensity minute to go to reach %2$s this week.</item>
+        <item quantity="other">%1$d intensity minutes to go to reach %2$s this week.</item>
     </plurals>
     <string name="today_insight_r7">Your recovery signals look steady compared with your usual.</string>
     <string name="today_insight_r8">Dubai summer heat raises heart rate and effort. Early morning or evening sessions are easier. Drink well.</string>

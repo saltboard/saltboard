@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Мышцы %1$s</string>
     <string name="composition_last_weigh_in">Последнее взвешивание %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_no_trend">Для средней за 14 дней нужно 3 взвешивания за 14 дней.</string>
+    <string name="composition_legend_no_trend">Для средней за %1$s дней нужно %2$s взвешивания за %1$s дней.</string>
     <string name="composition_empty_hint">Жир, мышцы и воду измеряют весы Garmin Index. В ручных записях есть только вес.</string>
     <string name="composition_change_title">Изменение состава тела</string>
     <string name="composition_fat_mass">Жировая масса</string>
@@ -32,5 +32,5 @@
     <string name="composition_body_water">Вода</string>
     <string name="composition_body_water_value">Вода %1$s%%</string>
     <string name="composition_legend_weigh_ins">Взвешивания</string>
-    <string name="composition_legend_average">Среднее за 14 дней</string>
+    <string name="composition_legend_average">Среднее за %1$s дней</string>
 </resources>

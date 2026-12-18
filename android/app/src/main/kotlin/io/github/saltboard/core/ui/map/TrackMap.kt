@@ -14,11 +14,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -38,9 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -185,11 +182,11 @@ private data class TrackSpec(
  *   hidden until one is selected; then the track is muted ([transitColor] at 55%) under the selected lap, which gets
  *   its own start dot and end flag. No numbered markers.
  * - Uses TextureView so the map can be clipped (rounded corners) by Compose.
- * - The map data credit ([R.string.share_map_credit]) is shown as text at the bottom end, as ODbL
- *   (OpenStreetMap) and CC BY 4.0 (OpenMapTiles) require where the map is shown; MapLibre's attribution
- *   button stays at the bottom start.
+ * - The map data credit ([MapCredit]) sits at the bottom end and MapLibre's attribution button at
+ *   the bottom start, both at [MapCreditDefaults]'s margins from the map's bottom corners.
  * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
- *   code runs: [TrackMapStandIn] fills the same space.
+ *   code runs: [TrackMapStandIn] fills the same space, under the same credit, so the renders show
+ *   the credit's place and size.
  */
 @Composable
 fun TrackMap(
@@ -205,28 +202,31 @@ fun TrackMap(
     transitColor: Color = MaterialTheme.colorScheme.outline,
     runsAreLaps: Boolean = false,
 ) {
-    when (LocalMapEngine.current) {
-        MapEngine.MapLibre -> MapLibreTrackMap(
-            track = track,
-            lineColor = lineColor,
-            modifier = modifier,
-            interactive = interactive,
-            cameraPadding = cameraPadding,
-            fallbackColor = fallbackColor,
-            runs = runs,
-            selectedRun = selectedRun,
-            accentColor = accentColor,
-            transitColor = transitColor,
-            runsAreLaps = runsAreLaps,
-        )
+    Box(modifier) {
+        when (LocalMapEngine.current) {
+            MapEngine.MapLibre -> MapLibreTrackMap(
+                track = track,
+                lineColor = lineColor,
+                modifier = Modifier.matchParentSize(),
+                interactive = interactive,
+                cameraPadding = cameraPadding,
+                fallbackColor = fallbackColor,
+                runs = runs,
+                selectedRun = selectedRun,
+                accentColor = accentColor,
+                transitColor = transitColor,
+                runsAreLaps = runsAreLaps,
+            )
 
-        MapEngine.StandIn -> TrackMapStandIn(
-            track = track,
-            lineColor = lineColor,
-            modifier = modifier,
-            cameraPadding = cameraPadding,
-            backgroundColor = fallbackColor,
-        )
+            MapEngine.StandIn -> TrackMapStandIn(
+                track = track,
+                lineColor = lineColor,
+                modifier = Modifier.matchParentSize(),
+                cameraPadding = cameraPadding,
+                backgroundColor = fallbackColor,
+            )
+        }
+        MapCredit(interactive = interactive, modifier = Modifier.align(Alignment.BottomEnd))
     }
 }
 
@@ -272,10 +272,7 @@ private fun MapLibreTrackMap(
         fallbackArgb = fallbackColor.toArgb(),
         paddingPx = paddingPx,
     )
-    val attributionMargins = with(density) {
-        // Bottom start, 8 dp above the 28 dp rounded corner (design.md 6).
-        intArrayOf(16.dp.roundToPx(), 0, 0, (if (interactive) 16.dp else 36.dp).roundToPx())
-    }
+    val attributionMargins = attributionMargins(interactive)
 
     val mapView = remember {
         MapLibreSetup.ensure(context)
@@ -319,15 +316,29 @@ private fun MapLibreTrackMap(
             update = {
                 controller.show(spec)
                 controller.select(selectedRun)
+                controller.attributionMargins(attributionMargins)
             },
         )
-        MapCredit(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                // Same distance from the bottom as the attribution button (clear of the rounded corner).
-                .padding(end = 16.dp, bottom = if (interactive) 16.dp else 36.dp, start = 64.dp),
-        )
     }
+}
+
+/**
+ * Margins (left, top, right, bottom px) of MapLibre's attribution button at the bottom start: the
+ * credit's margins ([MapCreditDefaults]) on both sides, so the button mirrors in right to left,
+ * and on the [interactive] full-screen map clear of the navigation bar and display cutouts.
+ */
+@Composable
+private fun attributionMargins(interactive: Boolean): IntArray {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val insets = WindowInsets.safeDrawing.takeIf { interactive }
+    val side = with(density) { MapCreditDefaults.side.roundToPx() }
+    return intArrayOf(
+        side + (insets?.getLeft(density, layoutDirection) ?: 0),
+        0,
+        side + (insets?.getRight(density, layoutDirection) ?: 0),
+        with(density) { MapCreditDefaults.bottom.roundToPx() } + (insets?.getBottom(density) ?: 0),
+    )
 }
 
 /**
@@ -373,22 +384,6 @@ private class MapViewLifecycle(private val mapView: MapView) : LifecycleEventObs
     }
 }
 
-/** The map data credit, small and on a translucent surface so it stays readable over any tile. */
-@Composable
-private fun MapCredit(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.share_map_credit),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier
-            .background(
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-                SaltboardTheme.corners.shape(8.dp),
-            )
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
-}
-
 /** Loads the style, adds track layers and fits the camera. Falls back to a plain style if the basemap fails. */
 private class TrackMapController(private val context: Context, private val mapView: MapView) {
     private var spec: TrackSpec? = null
@@ -398,6 +393,7 @@ private class TrackMapController(private val context: Context, private val mapVi
     private var style: Style? = null
     private var styleReady = false
     private var released = false
+    private var shownAttributionMargins: IntArray? = null
 
     private val failListener = MapView.OnDidFailLoadingMapListener { showFallback() }
     private val layoutListener = View.OnLayoutChangeListener {
@@ -436,6 +432,17 @@ private class TrackMapController(private val context: Context, private val mapVi
         if (!styleReady) return
         style?.let { applySelection(it) }
         fitCamera(animate = true, durationMs = SCOPE_EASE_MS)
+    }
+
+    /** Moves the attribution button to [margins] (left, top, right, bottom px) when they change. */
+    fun attributionMargins(margins: IntArray) {
+        if (released || margins.contentEquals(shownAttributionMargins)) return
+        shownAttributionMargins = margins
+        mapView.getMapAsync { map ->
+            if (!released) {
+                map.uiSettings.setAttributionMargins(margins[0], margins[1], margins[2], margins[3])
+            }
+        }
     }
 
     fun release() {

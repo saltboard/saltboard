@@ -22,7 +22,7 @@
     <string name="metric_empty_range_days">%1$s: нет измерений за эти дни (%2$d)</string>
     <string name="metric_empty_range_hint">Выберите более длинный период, чтобы заглянуть дальше.</string>
     <string name="metric_empty_range_year">Ничего за последний год</string>
-    <string name="metric_empty_range_all">Ничего за последние 3 года</string>
+    <string name="metric_empty_range_all">Ничего за последние %1$s года</string>
     <string name="metric_why_empty_title">Почему нет данных: %1$s?</string>
     <string name="metric_why_empty_hrv">Garmin измеряет ВСР ночью на часах с этой функцией. Для первого значения нужно несколько ночей отслеживания сна.</string>
     <string name="metric_why_empty_spo2">Показания пульсоксиметра появляются, если он включён в настройках часов и часы его поддерживают.</string>
@@ -52,13 +52,18 @@
     <string name="metric_event_nap">Дневной сон</string>
     <string name="metric_event_other">Событие</string>
 
-    <string name="metric_range_7d">7 д</string>
-    <string name="metric_range_30d">30 д</string>
-    <string name="metric_range_90d">90 д</string>
-    <string name="metric_range_1y">1 г</string>
-    <string name="metric_range_7d_long">Последние 7 дней</string>
-    <string name="metric_range_30d_long">Последние 30 дней</string>
-    <string name="metric_range_90d_long">Последние 90 дней</string>
+    <string name="metric_range_7d">%1$s д</string>
+    <string name="metric_range_30d">%1$s д</string>
+    <string name="metric_range_90d">%1$s д</string>
+    <plurals name="metric_range_1y">
+        <item quantity="one">%1$s г</item>
+        <item quantity="few">%1$s г</item>
+        <item quantity="many">%1$s г</item>
+        <item quantity="other">%1$s г</item>
+    </plurals>
+    <string name="metric_range_7d_long">Последние %1$s дней</string>
+    <string name="metric_range_30d_long">Последние %1$s дней</string>
+    <string name="metric_range_90d_long">Последние %1$s дней</string>
     <string name="metric_range_1y_long">Последний год, средние за неделю</string>
 
     <string name="metric_history_title">История</string>
@@ -71,8 +76,8 @@
     <string name="metric_show_day">Показать день</string>
     <string name="metric_150_week">%1$s / нед.</string>
     <string name="metric_sleep_need">Потребность во сне по Garmin</string>
-    <string name="metric_legend_usual_band">Затенённая полоса — ваш обычный пульс покоя (среднее за 28 дней ± 3 уд/мин).</string>
-    <string name="metric_legend_hrv">Затенённая полоса — ваш сбалансированный диапазон по Garmin. Пунктир — среднее за 7 дней.</string>
+    <string name="metric_legend_usual_band">Затенённая полоса — ваш обычный пульс покоя (среднее за %1$s дней ± %2$s уд/мин).</string>
+    <string name="metric_legend_hrv">Затенённая полоса — ваш сбалансированный диапазон по Garmin. Пунктир — среднее за %1$s дней.</string>
     <string name="metric_legend_spo2">Сплошная линия — среднее за день, пунктир — минимальное значение.</string>
     <string name="metric_partial">Некоторые дни не загрузились</string>
     <string name="metric_empty_range">Нет данных за этот период</string>
@@ -90,12 +95,12 @@
     <string name="metric_about_title">Об этом показателе</string>
     <string name="metric_about_heart_rate">Пульс в покое — ваш самый низкий типичный пульс в состоянии покоя, измеренный за день. График «День» показывает пульс в течение всего дня.</string>
     <string name="metric_about_hrv">Изменчивость интервалов между ударами сердца во время сна. Значение выше обычного, как правило, означает хорошее восстановление.</string>
-    <string name="metric_about_body_battery">Оценка Garmin ваших запасов энергии от 0 до 100, а не медицинское измерение. На неё влияют время сна, алкоголь, болезнь, жара и поездки. Новые часы или обновление прошивки могут сдвинуть значения.</string>
-    <string name="metric_about_stress">Оценка Garmin от 0 до 100 того, насколько напряжённо работает организм, на основе вариабельности сердечного ритма. 0–25 отдых, 26–50 низкий, 51–75 средний, 76–100 высокий.</string>
+    <string name="metric_about_body_battery">Оценка Garmin ваших запасов энергии от %1$s до %2$s, а не медицинское измерение. На неё влияют время сна, алкоголь, болезнь, жара и поездки. Новые часы или обновление прошивки могут сдвинуть значения.</string>
+    <string name="metric_about_stress">Оценка Garmin от %1$s до %2$s того, насколько напряжённо работает организм, на основе вариабельности сердечного ритма. %1$s–%3$s отдых, %4$s–%5$s низкий, %6$s–%7$s средний, %8$s–%2$s высокий.</string>
     <string name="metric_about_spo2">Средняя оценка насыщения крови кислородом по датчику на запястье. Показания на запястье колеблются, поэтому смотрите на тренд, а не на отдельные значения.</string>
-    <string name="metric_about_sleep">Общее время сна за ночь без периодов бодрствования. Большинству взрослых лучше всего спать 7 часов и больше.</string>
+    <string name="metric_about_sleep">Общее время сна за ночь без периодов бодрствования. Большинству взрослых лучше всего спать %1$s часов и больше.</string>
     <string name="metric_about_steps">Шаги, которые часы насчитали за день.</string>
-    <string name="metric_about_intensity">Минуты умеренной активности плюс удвоенные минуты высокой интенсивности. ВОЗ рекомендует не менее 150 в неделю.</string>
+    <string name="metric_about_intensity">Минуты умеренной активности плюс удвоенные минуты высокой интенсивности. ВОЗ рекомендует не менее %1$s в неделю.</string>
     <string name="metric_about_active_kcal">Энергия, потраченная на движение, сверх расхода в покое.</string>
     <string name="metric_about_distance">Расстояние, пройденное пешком за день, включая занятия.</string>
     <string name="metric_about_sleep_need">Потребность во сне по Garmin: Garmin оценивает, сколько сна вам нужно, по возрасту, активности, недавнему сну, дневному сну и ВСР. Saltboard показывает число Garmin; это не медицинская рекомендация.</string>

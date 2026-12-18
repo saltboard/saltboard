@@ -230,7 +230,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **Map.** MapLibre Native cannot run on the JVM, so `QaContainer` sets the map engine to its stand-in
   (`architecture.md` §9 "Map"): where an activity's FIT file has a track, the activity detail's map header shows a
   tonal surface of the map's size with the track drawn on it, without a basemap. No tiles are fetched, so the images
-  carry no map data and need no map credit. `ActivityDetailMapRenderTest` renders it in every CI run.
+  carry no map data; the map credit is drawn over the stand-in as on the phone, so its place and size at every font
+  scale and in right to left show in the images. `ActivityDetailMapRenderTest` renders it in every CI run.
 - **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.

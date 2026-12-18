@@ -200,8 +200,6 @@ data class HistoryPoint(
 )
 
 object MetricDetailMath {
-    const val BASELINE_DAYS = 28
-
     /** Days shown for [range] ending on [date]. */
     fun window(date: LocalDate, range: DetailRange): DateRange =
         DateRange.lastDays(date, range.days)
@@ -215,9 +213,9 @@ object MetricDetailMath {
         if (metric ==
             DetailMetric.Vo2Max
         ) {
-            return DateRange(shown.start.minusDays(BASELINE_DAYS.toLong()), date)
+            return DateRange(shown.start.minusDays(TrendMath.BASELINE_DAYS.toLong()), date)
         }
-        val baselineStart = date.minusDays(BASELINE_DAYS.toLong())
+        val baselineStart = date.minusDays(TrendMath.BASELINE_DAYS.toLong())
         return DateRange(
             if (baselineStart.isBefore(shown.start)) baselineStart else shown.start,
             date,
@@ -330,7 +328,7 @@ object MetricDetailMath {
 
     /** 28-day mean of the days before [date]; null below 14 valid days (health.md: baseline validity). */
     fun baseline(values: Map<LocalDate, Double>, date: LocalDate): Baseline? {
-        val days = (1..BASELINE_DAYS).mapNotNull { values[date.minusDays(it.toLong())] }
+        val days = (1..TrendMath.BASELINE_DAYS).mapNotNull { values[date.minusDays(it.toLong())] }
         val mean = TrendMath.baseline(days) ?: return null
         return Baseline(mean, days.size)
     }
@@ -382,7 +380,7 @@ object MetricDetailMath {
     }
 
     /** The fixed reference line of the Sleep chart: 7 h, the adult guideline (docs/health.md). */
-    const val SLEEP_GUIDE_HOURS = 7.0
+    const val SLEEP_GUIDE_HOURS = TrendMath.SHORT_NIGHT_SECONDS / 3600.0
 
     /**
      * True when the Sleep History chart is a line over the usual band (the [TREND_BAND_RANGES]):

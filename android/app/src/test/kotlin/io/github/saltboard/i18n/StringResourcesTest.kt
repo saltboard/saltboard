@@ -25,11 +25,14 @@ import org.w3c.dom.Element
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
  *   the `values-*` folders (`values-b+zh+Hans` is `zh-Hans`) and `localeFilters`, which lists each
- *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it;
+ *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it, and the regioned Chinese folders of the
+ *   libraries ([LIBRARY_LOCALES]);
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
  * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
- *   space (U+202F) before `; : ? !` and inside « ».
+ *   space (U+202F) before `; : ? !` and inside « »;
+ * - no text writes a number itself: numbers are placeholders that the code fills through
+ *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193).
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -205,7 +208,30 @@ class StringResourcesTest {
         // is listed by its folder's qualifier: "b+pt+BR", not "pt" (PackagedLanguagesTest checks
         // the packaged resources).
         val expected = setOf("en") + translationFolders.keys.map { it.removePrefix("values-") }
-        assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
+        assertEquals("localeFilters", expected + LIBRARY_LOCALES + PSEUDO_LOCALES, filters)
+    }
+
+    @Test
+    fun numbersInTextArePlaceholders() {
+        val problems = (listOf("values") + translationFolders.keys).flatMap { folder ->
+            entries(folder).filter { it.translatable }.flatMap { e ->
+                e.items.values.filter(::hasLiteralDigit).map { "$folder: ${e.name}: $it" }
+            }
+        }
+        assertTrue(
+            "Write these numbers as placeholders and pass them through Format, so they take the " +
+                "locale's digits (docs/ux-i18n.md 3.4):\n" + problems.joinToString("\n"),
+            problems.isEmpty(),
+        )
+    }
+
+    @Test
+    fun literalDigitCheck() {
+        assertTrue(hasLiteralDigit("Garmin's 0–100 estimate"))
+        assertTrue(hasLiteralDigit("من ٠ إلى ١٠٠"))
+        assertTrue(hasLiteralDigit("最長１年"))
+        assertFalse(hasLiteralDigit("Last %1\$s days, %2\$d of %3\$.1f, %4\$s%%"))
+        assertFalse(hasLiteralDigit("VO2max, SpO2, VO2 max"))
     }
 
     @Test
@@ -243,6 +269,13 @@ class StringResourcesTest {
         assertFalse(frenchSpacingProblem("Pourquoi\u202F?"))
         assertFalse(frenchSpacingProblem("«\u202F%1\$s\u202F» à 12:30, https://example.org"))
     }
+
+    /**
+     * True when [text] writes a digit itself (any script's digits) outside its placeholders and
+     * the names [DIGIT_NAMES] (`VO2max`, `SpO2`), which keep their digit in every language.
+     */
+    private fun hasLiteralDigit(text: String): Boolean =
+        DIGIT_NAMES.replace(PLACEHOLDER.replace(text.replace("%%", ""), ""), "").any(Char::isDigit)
 
     /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
     private fun frenchSpacingProblem(text: String): Boolean = text.indices.any { i ->
@@ -301,7 +334,16 @@ class StringResourcesTest {
 
         val QUOTED = Regex("\"([^\"]+)\"")
 
+        /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
+        val DIGIT_NAMES = Regex("VO2|SpO2")
+
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
+
+        /**
+         * Regioned filters that keep only library strings: AndroidX writes Chinese only in
+         * `values-zh-rCN`, `-rTW` and `-rHK` (`PackagedLanguagesTest` checks them).
+         */
+        val LIBRARY_LOCALES = setOf("zh-rCN", "zh-rTW", "zh-rHK")
 
         /** What the header comment of every translated string file says (docs/ux-i18n.md 5). */
         const val AI_TRANSLATED = "Translated with AI"

@@ -21,7 +21,7 @@
     <string name="act_chart_description_pace">&#x200F;%1$s %2$s. المتوسط %3$s، الأسرع %4$s، الأبطأ %5$s.</string>
     <string name="act_chart_over_distance">حسب المسافة</string>
     <string name="act_chart_over_time">حسب الوقت</string>
-    <string name="act_chart_laps_legend">الأشرطة المظللة: لفة بعد لفة</string>
+    <string name="act_chart_laps_legend">الأشرطة المظللة: لفة من كل لفتين</string>
     <string name="act_chart_laps_description">الأشرطة المظللة تحدد لفة من كل لفتين.</string>
     <string name="act_chart_time_axis">د</string>
     <string name="act_chart_expand">إظهار الرسم البياني</string>
@@ -34,7 +34,7 @@
     <string name="act_zones_source_watch">نطاقات ساعتك</string>
     <string name="act_zones_source_default">نطاقات Garmin الافتراضية من أقصى نبض %1$s ن/د</string>
     <string name="act_zones_counted">محسوبة من سجلات نبض القلب</string>
-    <string name="act_zones_below">أقل من النطاق الأول: %1$s</string>
+    <string name="act_zones_below">أقل من النطاق %2$s: %1$s</string>
     <string name="act_zone_short">ن%1$d</string>
     <string name="act_zone_name">النطاق %1$d</string>
     <string name="act_zone_range">&#x200F;%1$d–%2$d ن/د</string>

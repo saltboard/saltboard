@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.UsualBand
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartLegend
@@ -108,7 +109,7 @@ internal fun SleepHistoryChart(
                     LegendMark.Band,
                     stringResource(
                         R.string.metric_legend_sleep_usual,
-                        Format.integer(MetricDetailMath.BASELINE_DAYS),
+                        Format.integer(TrendMath.BASELINE_DAYS),
                         Format.integer(UsualBand.SLEEP_HOURS * MINUTES_PER_HOUR),
                     ),
                 )

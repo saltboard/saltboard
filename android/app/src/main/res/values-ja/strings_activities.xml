@@ -36,7 +36,7 @@
     <string name="act_filter_still_reading">履歴を読み込み中のため、件数が増えることがあります。</string>
     <string name="act_filter_no_types">この期間のアクティビティはありません</string>
     <string name="act_filter_any_time">すべての期間</string>
-    <string name="act_filter_last_30_days">過去 30 日間</string>
+    <string name="act_filter_last_30_days">過去 %1$s 日間</string>
     <string name="act_filter_this_year">今年</string>
     <string name="act_filter_years">年</string>
     <string name="act_filter_custom">期間を指定…</string>

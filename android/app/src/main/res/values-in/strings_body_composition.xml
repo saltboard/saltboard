@@ -10,7 +10,7 @@
     <string name="composition_muscle_value">Otot %1$s</string>
     <string name="composition_last_weigh_in">Penimbangan terakhir %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">Garis rata-rata 14 hari memerlukan 3 penimbangan dalam 14 hari.</string>
+    <string name="composition_legend_no_trend">Garis rata-rata %1$s hari memerlukan %2$s penimbangan dalam %1$s hari.</string>
     <string name="composition_empty_hint">Lemak tubuh, otot, dan air tubuh berasal dari timbangan Garmin Index. Entri manual hanya berisi berat badan.</string>
     <string name="composition_change_title">Perubahan komposisi tubuh</string>
     <string name="composition_fat_mass">Massa lemak</string>
@@ -30,5 +30,5 @@
     <string name="composition_body_water">Air tubuh</string>
     <string name="composition_body_water_value">Air tubuh %1$s%%</string>
     <string name="composition_legend_weigh_ins">Penimbangan</string>
-    <string name="composition_legend_average">Rata-rata 14 hari</string>
+    <string name="composition_legend_average">Rata-rata %1$s hari</string>
 </resources>

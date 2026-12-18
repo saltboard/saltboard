@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Muskeln %1$s</string>
     <string name="composition_last_weigh_in">Letzte Wägung %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_no_trend">Die 14-Tage-Linie braucht 3 Wägungen innerhalb von 14 Tagen.</string>
+    <string name="composition_legend_no_trend">Die %1$s-Tage-Linie braucht %2$s Wägungen innerhalb von %1$s Tagen.</string>
     <string name="composition_empty_hint">Körperfett, Muskeln und Körperwasser kommen von einer Garmin Index Waage. Manuelle Einträge haben nur das Gewicht.</string>
     <string name="composition_change_title">Veränderung der Körperzusammensetzung</string>
     <string name="composition_fat_mass">Fettmasse</string>
@@ -30,5 +30,5 @@
     <string name="composition_body_water">Körperwasser</string>
     <string name="composition_body_water_value">Körperwasser %1$s%%</string>
     <string name="composition_legend_weigh_ins">Wägungen</string>
-    <string name="composition_legend_average">14-Tage-Schnitt</string>
+    <string name="composition_legend_average">%1$s-Tage-Schnitt</string>
 </resources>

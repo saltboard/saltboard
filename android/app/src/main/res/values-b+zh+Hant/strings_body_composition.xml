@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">肌肉 %1$s</string>
     <string name="composition_last_weigh_in">最近量體重 %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">14 天平均線需要 14 天內至少 3 次量體重。</string>
+    <string name="composition_legend_no_trend">%1$s 天平均線需要 %1$s 天內至少 %2$s 次量體重。</string>
     <string name="composition_empty_hint">體脂率、肌肉和身體水分資料來自 Garmin Index 體重計。手動紀錄只有體重。</string>
     <string name="composition_change_title">身體組成變化</string>
     <string name="composition_fat_mass">脂肪量</string>
@@ -29,5 +29,5 @@
     <string name="composition_body_water">身體水分</string>
     <string name="composition_body_water_value">身體水分 %1$s%%</string>
     <string name="composition_legend_weigh_ins">量體重</string>
-    <string name="composition_legend_average">14 天平均</string>
+    <string name="composition_legend_average">%1$s 天平均</string>
 </resources>

@@ -25,10 +25,10 @@
     <string name="fitness_change_same">%1$sでほぼ横ばい</string>
     <string name="fitness_change_same_short">ほぼ横ばい</string>
     <string name="fitness_change_this_period">前の期間と比べて %1$s</string>
-    <string name="fitness_period_30d">30 日間</string>
-    <string name="fitness_period_90d">90 日間</string>
-    <string name="fitness_period_1y">1 年間</string>
-    <string name="fitness_period_all">3 年間</string>
+    <string name="fitness_period_30d">%1$s 日間</string>
+    <string name="fitness_period_90d">%1$s 日間</string>
+    <string name="fitness_period_1y">一年間</string>
+    <string name="fitness_period_all">%1$s 年間</string>
     <string name="fitness_vo2_running_estimate">ランニングでの推定 · 最終更新 %1$s</string>
     <string name="fitness_vo2_cycling_estimate">サイクリングでの推定 · 最終更新 %1$s</string>
     <string name="fitness_vo2_none">VO2 Max の推定値はまだありません。Garmin は心拍計測ありの屋外ランニングやウォーキングの後に推定します。</string>
@@ -50,7 +50,7 @@
     <plurals name="fitness_vo2_chart_desc">
         <item quantity="other">%1$sの VO2 Max：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</item>
     </plurals>
-    <string name="fitness_about_vo2">全力運動時に体重 1 kg あたり 1 分間に体が使える酸素の最大量を Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
+    <string name="fitness_about_vo2">全力運動時に体が毎分使える酸素の最大量を、体重あたりで Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
     <string name="fitness_age_line">実年齢 %1$d · 達成可能 %2$d · Garmin の推定値</string>
     <string name="fitness_age_line_no_achievable">実年齢 %1$d · Garmin の推定値</string>
     <string name="fitness_age_line_estimate">Garmin の推定値</string>
@@ -75,5 +75,5 @@
     <string name="fitness_factor_older">以前の計測値</string>
     <string name="fitness_about_age">あなたの体力が、さまざまな年齢の人と比べてどの程度かを Garmin が推定したものです。現行のウォッチでは、VO2 Max に安静時心拍数、高強度の運動、体脂肪率または BMI を組み合わせています。Garmin は計算式を公開していないため、測定値ではなく傾向として捉えてください。</string>
     <string name="metric_range_all">すべて</string>
-    <string name="metric_range_all_long">過去 3 年間、週ごと</string>
+    <string name="metric_range_all_long">過去 %1$s 年間、週ごと</string>
 </resources>

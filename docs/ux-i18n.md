@@ -114,10 +114,12 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   `AppLocale` matches shipped tags the same way (`AppLocale.scriptOf`), so strings and formats always agree.
   `localeFilters` lists `b+zh+Hans` and `b+zh+Hant`: aapt2 compares scripts, so `zh` alone (implied Hans) keeps
   only the Simplified folders and silently drops `values-b+zh+Hant` (Taiwan then sees English);
-  `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region.
-- Digits: Chinese and Japanese use Latin digits (CLDR default numbering), so numbers written inside their
-  strings (`7 小時`, `150 分`) cannot clash with formatted values; the `%1$s` digit placeholders that Arabic
-  needs (`/%1$s m`, `%1$s / week`) are kept anyway.
+  `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region. The libraries
+  (Compose, Material, AndroidX) write Chinese only in `values-zh-rCN`, `-rTW` and `-rHK`, which a scripted filter
+  does not keep, so `localeFilters` also lists `zh-rCN`, `zh-rTW` and `zh-rHK` (they hold only library strings,
+  about 370 short strings per region).
+- Digits: Chinese and Japanese use Latin digits (CLDR default numbering). Their strings still take every number
+  as a placeholder (`%1$s 小時`, `%1$s 分`), as every language does (§3.4).
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
   `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
 
@@ -201,7 +203,11 @@ fields both ends share once, in the locale's order and with its separator: `1–
 Numbers are formatted by `NumberFormat`/`String.format` with `Format.locale()`, and java.time formatters get the
 locale's `DecimalStyle` (java.time prints Latin digits otherwise, which would put `6 ديسمبر` next to `١٢٣`).
 `Int.toString()`/string templates of numbers are not allowed in UI text; use `Format.integer`, `Format.digits`
-or a placeholder in a string resource (Android's resource formatting also writes the locale's digits).
+or a placeholder in a string resource (Android's resource formatting also writes the locale's digits). A string
+resource never writes a number itself, in any language: fixed numbers in prose (`0–100`, `7 or more hours`, the
+`150` intensity minutes, `Last 30 days`) are placeholders filled through `Format` from the constant the app
+computes with (`GuideNumbers` for the shared guide numbers), and a translation keeps the grammar that number
+needs. Only names keep their digit (`VO2max`, `SpO2`).
 
 ## 4. Plurals
 
@@ -249,8 +255,11 @@ or a placeholder in a string resource (Android's resource formatting also writes
   no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
   says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`, and a narrow no-break
   space (U+202F, written as the character) before `; : ? !` and inside « » (`Pourquoi ?`, `« Plage »`), so the
-  mark never wraps alone onto the next line; times (`12:30`) and URLs keep their colon. It does **not** require
-  complete translations (fallback to English is intended).
+  mark never wraps alone onto the next line; times (`12:30`) and URLs keep their colon; no text writes a digit
+  outside its placeholders (§3.4). It does **not** require complete translations (fallback to English is
+  intended).
+- **`AboutTextNumbersTest`** (Robolectric): the "About this metric" texts and the guide numbers in Arabic (Egypt)
+  have Arabic-Indic digits and no Latin ones, and in German Latin digits.
 - **`ZeroSpokenCountsRenderTest`** (Robolectric): spoken counts of zero in English, Portuguese and French (§4):
   "under a minute" and "no time" for heart-rate zones, "0 metros" in Portuguese, "0 mètre" in French.
 - **`CountPluralsTest`**, **`IntensityInsightPluralsRenderTest`** and **`DaysAtGoalPluralsRenderTest`**
@@ -271,7 +280,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
   `localeFilters`, and ICU date ranges in en, pl, ja and zh.
 - **`PackagedLanguagesTest`** (Robolectric, in the normal run): every tag of `AppLocale.SHIPPED` shows its own
-  folder's strings after `localeFilters`.
+  folder's strings after `localeFilters`, and the libraries' strings (Compose, Material) in its language, Chinese
+  in its own script.
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.
@@ -341,8 +351,5 @@ Garmin updates the Personal API.
 
 ## 9. Known limitations
 
-- Literal digits in longer prose (`0–100`, `7 or more hours`, `25 m`, `1 year`) are still written in each
-  translation; on an Arabic-Indic phone they show Latin digits inside Arabic text. Short labels
-  (goal lines, units, share formats, 12/24-hour, axis labels) already take the locale's digits.
 - The Open-source licences screen keeps licence names and component descriptions in English (legal text, as
   the licences themselves).

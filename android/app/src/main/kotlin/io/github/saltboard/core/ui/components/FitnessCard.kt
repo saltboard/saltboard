@@ -30,6 +30,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Tile
 import io.github.saltboard.core.stats.Change
@@ -277,19 +278,30 @@ fun FitnessChangeLine(change: Change, text: String, modifier: Modifier = Modifie
 }
 
 /**
+ * The period a fitness change or chart covers: "30 days" (7D and 30D: fitness metrics change
+ * slowly), "90 days", "a year" or "3 years", with the number through [Format].
+ */
+@Composable
+fun fitnessPeriodText(range: DetailRange): String = when (range) {
+    DetailRange.D7, DetailRange.D30 ->
+        stringResource(R.string.fitness_period_30d, Format.integer(DetailRange.D30.days))
+
+    DetailRange.D90 ->
+        stringResource(R.string.fitness_period_90d, Format.integer(DetailRange.D90.days))
+
+    DetailRange.Y1 -> stringResource(R.string.fitness_period_1y)
+
+    DetailRange.All ->
+        stringResource(R.string.fitness_period_all, Format.integer(HISTORY_YEARS))
+}
+
+/**
  * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the arrow is drawn by
  * [FitnessChangeLine]).
  */
 @Composable
 fun fitnessChangeText(change: Change, range: DetailRange): String {
-    val period = stringResource(
-        when (range) {
-            DetailRange.D7, DetailRange.D30 -> R.string.fitness_period_30d
-            DetailRange.D90 -> R.string.fitness_period_90d
-            DetailRange.Y1 -> R.string.fitness_period_1y
-            DetailRange.All -> R.string.fitness_period_all
-        },
-    )
+    val period = fitnessPeriodText(range)
     return if (change.direction == Direction.Same) {
         stringResource(R.string.fitness_change_same, period)
     } else {

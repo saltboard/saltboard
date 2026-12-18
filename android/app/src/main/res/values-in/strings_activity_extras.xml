@@ -50,12 +50,12 @@
     <string name="act_col_pace_km">Pace /km</string>
     <string name="act_col_pace_100m">Pace /%1$s m</string>
     <string name="act_col_pace">Pace</string>
-    <string name="act_col_vs_avg">vs rata2</string>
-    <string name="act_col_avg_hr">HR rata2</string>
+    <string name="act_col_vs_avg">vs rerata</string>
+    <string name="act_col_avg_hr">HR rerata</string>
     <string name="act_col_dist">Jarak</string>
     <string name="act_col_time">Waktu</string>
     <string name="act_col_kmh">km/jam</string>
-    <string name="act_col_avg_w">W rata2</string>
+    <string name="act_col_avg_w">W rerata</string>
     <string name="act_col_elev">Elev. ↑ / ↓</string>
     <string name="act_col_swolf">Swolf</string>
     <string name="act_lap_rest">Istirahat %1$s</string>

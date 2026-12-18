@@ -30,7 +30,7 @@
     <string name="act_zones_source_watch">Bereiche deiner Uhr</string>
     <string name="act_zones_source_default">Garmin-Standardbereiche ab max. Herzfrequenz %1$s S/min</string>
     <string name="act_zones_counted">Aus den Herzfrequenzdaten gezählt</string>
-    <string name="act_zones_below">Unter Bereich 1: %1$s</string>
+    <string name="act_zones_below">Unter Bereich %2$s: %1$s</string>
     <string name="act_zone_short">B%1$d</string>
     <string name="act_zone_name">Bereich %1$d</string>
     <string name="act_zone_range">%1$d–%2$d S/min</string>

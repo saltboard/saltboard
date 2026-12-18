@@ -139,11 +139,11 @@
     <string name="today_weight_latest_at">最近一次量體重 %1$s</string>
     <string name="today_insight_r1">你的靜止心率上升，HRV 低於平時。身體可能處於壓力之下，可以考慮輕鬆一天。</string>
     <string name="today_insight_r2">這幾天你的靜止心率一直高於平時。休息不足、炎熱或忙碌的一週都可能有影響。</string>
-    <string name="today_insight_r3">你的睡眠不到 6 小時。早點睡有助於恢復。</string>
-    <string name="today_insight_r4">本週有好幾晚睡得較少。大多數成年人睡 7 小時以上狀態最好。</string>
-    <string name="today_insight_r5">本週你已達到 150 分鐘熱血時間。做得好 🤙</string>
+    <string name="today_insight_r3">你的睡眠不到 %1$s 小時。早點睡有助於恢復。</string>
+    <string name="today_insight_r4">本週有好幾晚睡得較少。大多數成年人睡 %1$s 小時以上狀態最好。</string>
+    <string name="today_insight_r5">本週你已達到 %1$s 分鐘熱血時間。做得好 🤙</string>
     <plurals name="today_insight_r6">
-        <item quantity="other">還差 %1$d 分鐘熱血時間即可達到本週 150 分鐘。</item>
+        <item quantity="other">還差 %1$d 分鐘熱血時間即可達到本週 %2$s 分鐘。</item>
     </plurals>
     <string name="today_insight_r7">與平時相比，你的恢復指標保持穩定。</string>
     <string name="today_insight_r8">杜拜夏季的高溫會提高心率和費力程度。清晨或傍晚運動更輕鬆。多喝水。</string>

@@ -5,6 +5,7 @@ package io.github.saltboard.feature.trends
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -76,7 +77,7 @@ enum class TrendsPeriod {
         rangeContaining(shift(today, -page.toLong()))
 
     companion object {
-        fun minDate(today: LocalDate): LocalDate = today.minusYears(3)
+        fun minDate(today: LocalDate): LocalDate = today.minusYears(HISTORY_YEARS.toLong())
     }
 }
 

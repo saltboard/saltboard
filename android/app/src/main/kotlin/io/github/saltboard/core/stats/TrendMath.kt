@@ -37,6 +37,9 @@ object TrendMath {
     const val SHORT_NIGHT_SECONDS = 7 * 3600
     const val LONG_NIGHT_SECONDS = 9 * 3600
     const val WHO_WEEKLY_INTENSITY_MINUTES = 150
+
+    /** Days in Garmin's HRV average, the dashed line next to the nightly values. */
+    const val HRV_AVERAGE_DAYS = 7
     const val DEFAULT_STEP_GOAL = 10_000.0
 
     /** Mean of the non-null values, null when there are none. */

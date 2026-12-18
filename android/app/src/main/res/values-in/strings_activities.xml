@@ -38,7 +38,7 @@
     <string name="act_filter_still_reading">Riwayat masih dibaca, jumlahnya bisa bertambah.</string>
     <string name="act_filter_no_types">Tidak ada aktivitas dalam periode ini</string>
     <string name="act_filter_any_time">Kapan saja</string>
-    <string name="act_filter_last_30_days">30 hari terakhir</string>
+    <string name="act_filter_last_30_days">%1$s hari terakhir</string>
     <string name="act_filter_this_year">Tahun ini</string>
     <string name="act_filter_years">Tahun</string>
     <string name="act_filter_custom">Rentang khusus…</string>

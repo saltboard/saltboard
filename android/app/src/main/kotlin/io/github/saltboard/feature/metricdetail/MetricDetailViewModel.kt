@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistorySource
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
@@ -127,7 +128,7 @@ data class MetricDetailUiState(
     val canGoBack: Boolean get() = date.isAfter(oldest)
 
     /** The oldest day the screen goes back to (3 years, as Today). */
-    val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS)
+    val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS.toLong())
 
     /**
      * The page of [day] in the day pager: this state on the shown day; on another day the same
@@ -153,11 +154,6 @@ data class MetricDetailUiState(
             },
             neighbours = emptyMap(),
         )
-    }
-
-    companion object {
-        /** How far back the screen goes, in years. */
-        const val HISTORY_YEARS = 3L
     }
 }
 
@@ -286,12 +282,12 @@ class MetricDetailViewModel(
 
     /**
      * Shows [date] (a swipe, the arrows, the picker, "Show day"), within today and
-     * [MetricDetailUiState.HISTORY_YEARS] back: at once with what memory and the cache hold for
+     * [HISTORY_YEARS] back: at once with what memory and the cache hold for
      * it, then, after [settleMillis], loads what is missing or stale.
      */
     fun showDate(date: LocalDate) {
         val today = clock.today()
-        val min = today.minusYears(MetricDetailUiState.HISTORY_YEARS)
+        val min = today.minusYears(HISTORY_YEARS.toLong())
         val target = when {
             date.isAfter(today) -> today
             date.isBefore(min) -> min

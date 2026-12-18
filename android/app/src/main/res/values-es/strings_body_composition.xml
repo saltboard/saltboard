@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Músculo %1$s</string>
     <string name="composition_last_weigh_in">Último pesaje %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_no_trend">La media de 14 días necesita 3 pesajes en 14 días.</string>
+    <string name="composition_legend_no_trend">La media de %1$s días necesita %2$s pesajes en %1$s días.</string>
     <string name="composition_empty_hint">La grasa corporal, el músculo y el agua corporal vienen de una báscula Garmin Index. Las entradas manuales solo tienen el peso.</string>
     <string name="composition_change_title">Cambio de composición corporal</string>
     <string name="composition_fat_mass">Masa grasa</string>
@@ -31,5 +31,5 @@
     <string name="composition_body_water">Agua corporal</string>
     <string name="composition_body_water_value">Agua corporal %1$s%%</string>
     <string name="composition_legend_weigh_ins">Pesajes</string>
-    <string name="composition_legend_average">Media de 14 días</string>
+    <string name="composition_legend_average">Media de %1$s días</string>
 </resources>

@@ -30,7 +30,7 @@
     <string name="act_zones_source_watch">Zonas de tu reloj</string>
     <string name="act_zones_source_default">Zonas predeterminadas de Garmin con FC máx. de %1$s ppm</string>
     <string name="act_zones_counted">Calculado a partir de los registros de frecuencia cardiaca</string>
-    <string name="act_zones_below">Por debajo de la zona 1: %1$s</string>
+    <string name="act_zones_below">Por debajo de la zona %2$s: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>
     <string name="act_zone_name">Zona %1$d</string>
     <string name="act_zone_range">%1$d–%2$d ppm</string>

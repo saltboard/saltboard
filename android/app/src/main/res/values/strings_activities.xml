@@ -40,7 +40,8 @@
     <string name="act_filter_still_reading">Still reading your history, counts may grow.</string>
     <string name="act_filter_no_types">No activities in this period</string>
     <string name="act_filter_any_time">Any time</string>
-    <string name="act_filter_last_30_days">Last 30 days</string>
+    <!-- %1$s = 30, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
+    <string name="act_filter_last_30_days">Last %1$s days</string>
     <string name="act_filter_this_year">This year</string>
     <string name="act_filter_years">Years</string>
     <string name="act_filter_custom">Custom range…</string>

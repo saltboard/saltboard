@@ -26,10 +26,10 @@
     <string name="fitness_change_same">Hampir sama selama %1$s</string>
     <string name="fitness_change_same_short">Hampir sama</string>
     <string name="fitness_change_this_period">%1$s vs periode sebelumnya</string>
-    <string name="fitness_period_30d">30 hari</string>
-    <string name="fitness_period_90d">90 hari</string>
+    <string name="fitness_period_30d">%1$s hari</string>
+    <string name="fitness_period_90d">%1$s hari</string>
     <string name="fitness_period_1y">setahun</string>
-    <string name="fitness_period_all">3 tahun</string>
+    <string name="fitness_period_all">%1$s tahun</string>
 
     <string name="fitness_vo2_running_estimate">Perkiraan lari · terakhir diperbarui %1$s</string>
     <string name="fitness_vo2_cycling_estimate">Perkiraan bersepeda · terakhir diperbarui %1$s</string>
@@ -79,5 +79,5 @@
     <string name="fitness_about_age">Perkiraan Garmin tentang perbandingan kebugaran Anda dengan orang-orang dari berbagai usia. Pada jam tangan terbaru, perkiraan ini menggabungkan VO2max Anda dengan denyut jantung istirahat, aktivitas intensitas tinggi, dan lemak tubuh atau BMI. Garmin tidak memublikasikan rumusnya, jadi anggap sebagai tren, bukan hasil pengukuran.</string>
 
     <string name="metric_range_all">Semua</string>
-    <string name="metric_range_all_long">3 tahun terakhir, mingguan</string>
+    <string name="metric_range_all_long">%1$s tahun terakhir, mingguan</string>
 </resources>

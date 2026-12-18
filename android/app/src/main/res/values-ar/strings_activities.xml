@@ -49,7 +49,7 @@
     <string name="act_filter_still_reading">ما زلنا نقرأ سجلك، وقد تزداد الأعداد.</string>
     <string name="act_filter_no_types">لا توجد أنشطة في هذه الفترة</string>
     <string name="act_filter_any_time">أي وقت</string>
-    <string name="act_filter_last_30_days">آخر ثلاثين يومًا</string>
+    <string name="act_filter_last_30_days">آخر %1$s يومًا</string>
     <string name="act_filter_this_year">هذا العام</string>
     <string name="act_filter_years">السنوات</string>
     <string name="act_filter_custom">نطاق مخصص…</string>

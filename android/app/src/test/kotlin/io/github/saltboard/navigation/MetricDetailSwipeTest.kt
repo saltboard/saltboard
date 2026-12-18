@@ -18,7 +18,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.qa.QaAppSettings
 import io.github.saltboard.qa.QaContainer
@@ -191,12 +194,15 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
 
     /** The TalkBack names of every range button ("Last 30 days"...). */
     private fun rangeLabels(): Set<String> = listOf(
-        R.string.metric_range_7d_long,
-        R.string.metric_range_30d_long,
-        R.string.metric_range_90d_long,
-        R.string.metric_range_1y_long,
-        R.string.metric_range_all_long,
-    ).map { compose.activity.getString(it) }.toSet()
+        R.string.metric_range_7d_long to 7,
+        R.string.metric_range_30d_long to 30,
+        R.string.metric_range_90d_long to 90,
+        R.string.metric_range_1y_long to null,
+        R.string.metric_range_all_long to HISTORY_YEARS,
+    ).map { (id, number) ->
+        number?.let { compose.activity.getString(id, Format.integer(it)) }
+            ?: compose.activity.getString(id)
+    }.toSet()
 
     companion object {
         private const val STEP_MILLIS = 50L

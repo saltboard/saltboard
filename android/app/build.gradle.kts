@@ -159,9 +159,12 @@ android {
         // PackagedLanguagesTest checks every shipped language on the filtered resources.
         // "in" is Android's legacy resource code for Indonesian (id). en-rXA (long accented text)
         // and ar-rXB (right-to-left) are the debug pseudo-locales.
+        // zh-rCN, zh-rTW and zh-rHK keep the libraries' Chinese strings: AndroidX ships Chinese
+        // only in these regioned folders, which "b+zh+Hans" and "b+zh+Hant" do not keep. Every
+        // other shipped language has a language-only library folder (PackagedLanguagesTest).
         localeFilters += listOf(
             "en", "pl", "ar", "ru", "de", "es", "fr", "b+zh+Hans", "b+zh+Hant", "ja", "b+pt+BR",
-            "in", "en-rXA", "ar-rXB",
+            "in", "zh-rCN", "zh-rTW", "zh-rHK", "en-rXA", "ar-rXB",
         )
     }
 

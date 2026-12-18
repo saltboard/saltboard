@@ -19,8 +19,8 @@
     <string name="act_chart_description_pace">%1$s（%2$s）。平均 %3$s、最速 %4$s、最遅 %5$s。</string>
     <string name="act_chart_over_distance">距離ごと</string>
     <string name="act_chart_over_time">時間ごと</string>
-    <string name="act_chart_laps_legend">網かけ：1 ラップおき</string>
-    <string name="act_chart_laps_description">網かけは 1 ラップおきを示します。</string>
+    <string name="act_chart_laps_legend">網かけ：一つおきのラップ</string>
+    <string name="act_chart_laps_description">網かけは一つおきのラップを示します。</string>
     <string name="act_chart_time_axis">分</string>
     <string name="act_chart_expand">グラフを表示</string>
     <string name="act_chart_collapse">グラフを隠す</string>
@@ -31,7 +31,7 @@
     <string name="act_zones_source_watch">ウォッチのゾーン</string>
     <string name="act_zones_source_default">最大心拍数 %1$s bpm に基づく Garmin のデフォルトゾーン</string>
     <string name="act_zones_counted">心拍数の記録から計算</string>
-    <string name="act_zones_below">ゾーン 1 未満：%1$s</string>
+    <string name="act_zones_below">ゾーン %2$s 未満：%1$s</string>
     <string name="act_zone_short">Z%1$d</string>
     <string name="act_zone_name">ゾーン %1$d</string>
     <string name="act_zone_range">%1$d–%2$d bpm</string>

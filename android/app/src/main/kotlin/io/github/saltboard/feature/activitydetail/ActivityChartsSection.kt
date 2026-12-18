@@ -361,7 +361,11 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
             rows.asReversed().forEach { ZoneRow(it) }
             if (zones.belowSeconds >= SECONDS_PER_MINUTE) {
                 Text(
-                    stringResource(R.string.act_zones_below, Format.clock(zones.belowSeconds)),
+                    stringResource(
+                        R.string.act_zones_below,
+                        Format.clock(zones.belowSeconds),
+                        Format.integer(1),
+                    ),
                     style = MaterialTheme.typography.labelMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

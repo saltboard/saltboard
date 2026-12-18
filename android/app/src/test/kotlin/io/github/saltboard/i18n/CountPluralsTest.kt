@@ -75,5 +75,16 @@ class CountPluralsTest {
         assertEquals("Cel osiągnięty: 0 z 1 dnia", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 dzień z aktywnością", activityDays(1))
         assertEquals("3 dni z aktywnością", activityDays(3))
+        // The month's average week reads in the form of its own number (#193).
+        fun month(perWeek: Int) =
+            plural(R.plurals.trends_insight_intensity_month, perWeek, perWeek.toString(), "150")
+        assertEquals(
+            "W tym miesiącu średnio 152 minuty intensywności tygodniowo, powyżej celu 150.",
+            month(152),
+        )
+        assertEquals(
+            "W tym miesiącu średnio 160 minut intensywności tygodniowo, powyżej celu 150.",
+            month(160),
+        )
     }
 }

@@ -134,6 +134,9 @@ enum class DetailMetric(
     }
 }
 
+/** Years of history the app keeps ([DetailRange.All]; product.md history limit). */
+const val HISTORY_YEARS = 3
+
 /** History ranges of the metric detail screen; [days] counts the shown days ending on the selected date. */
 enum class DetailRange(val days: Int) {
     D7(7),
@@ -141,8 +144,8 @@ enum class DetailRange(val days: Int) {
     D90(90),
     Y1(365),
 
-    /** Everything the app keeps: 3 years (product.md history limit). */
-    All(3 * 365 + 1),
+    /** Everything the app keeps: [HISTORY_YEARS] years (product.md history limit). */
+    All(HISTORY_YEARS * 365 + 1),
     ;
 
     /** True when the chart plots weekly points (1Y and All) instead of days. */

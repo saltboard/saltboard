@@ -53,6 +53,7 @@ import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.components.fitnessPeriodText
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -387,7 +388,7 @@ private fun vo2Description(
     return pluralStringResource(
         R.plurals.fitness_vo2_chart_desc,
         values.size,
-        periodText(range),
+        fitnessPeriodText(range),
         values.size,
         Format.decimal(values.min()),
         Format.decimal(values.max()),
@@ -402,22 +403,12 @@ private fun ageDescription(values: List<Double>, range: DetailRange): String? {
     return pluralStringResource(
         R.plurals.fitness_age_chart_desc,
         values.size,
-        periodText(range),
+        fitnessPeriodText(range),
         values.size,
         Format.decimal(values.min()),
         Format.decimal(values.max()),
     )
 }
-
-@Composable
-private fun periodText(range: DetailRange): String = stringResource(
-    when (range) {
-        DetailRange.D7, DetailRange.D30 -> R.string.fitness_period_30d
-        DetailRange.D90 -> R.string.fitness_period_90d
-        DetailRange.Y1 -> R.string.fitness_period_1y
-        DetailRange.All -> R.string.fitness_period_all
-    },
-)
 
 /** The VO2max chart's [description] and, with a [band], "Usual range ‹low› to ‹high› …". */
 @Composable

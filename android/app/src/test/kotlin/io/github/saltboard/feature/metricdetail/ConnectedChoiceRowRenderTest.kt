@@ -25,6 +25,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
@@ -54,7 +55,7 @@ class ConnectedChoiceRowRenderTest {
 
     private val today = LocalDate.parse("2026-12-03")
 
-    private fun string(id: Int): String = compose.activity.getString(id)
+    private fun string(id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
 
     @Test
     @Config(qualifiers = "de-w360dp-h2000dp-mdpi")
@@ -88,11 +89,14 @@ class ConnectedChoiceRowRenderTest {
 
     private fun assertLabelsWhole(fontScale: Float) {
         renderCards(fontScale, CompositionMetric.Weight)
-        val labels = listOf(
-            R.string.metric_range_7d,
-            R.string.metric_range_30d,
-            R.string.metric_range_90d,
-            R.string.metric_range_1y,
+        val ranges = listOf(
+            string(R.string.metric_range_7d, Format.integer(7)),
+            string(R.string.metric_range_30d, Format.integer(30)),
+            string(R.string.metric_range_90d, Format.integer(90)),
+            compose.activity.resources
+                .getQuantityString(R.plurals.metric_range_1y, 1, Format.integer(1)),
+        )
+        val labels = ranges + listOf(
             R.string.trends_weight_title,
             R.string.composition_body_fat,
             R.string.composition_muscle,

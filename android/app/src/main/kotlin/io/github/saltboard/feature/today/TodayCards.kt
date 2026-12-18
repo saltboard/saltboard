@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ClockWindow
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
@@ -252,7 +253,7 @@ private val PreviewHero = HeroModel(
     stepGoal = 10000,
     stepsTrend = null,
     intensityMinutes = 95,
-    intensityGoal = 150,
+    intensityGoal = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES,
     intensityIsWeekly = true,
     bodyBattery = 62,
     distanceMeters = 6400.0,

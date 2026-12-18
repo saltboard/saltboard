@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">筋肉 %1$s</string>
     <string name="composition_last_weigh_in">最終計測 %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">14日平均線には14日間に3回の計測が必要です。</string>
+    <string name="composition_legend_no_trend">%1$s日平均線には%1$s日間に%2$s回の計測が必要です。</string>
     <string name="composition_empty_hint">体脂肪率・筋肉・体水分率は Garmin Index 体重計から取得されます。手動入力は体重のみです。</string>
     <string name="composition_change_title">体組成の変化</string>
     <string name="composition_fat_mass">脂肪量</string>
@@ -19,7 +19,7 @@
     <string name="composition_change_needs">体脂肪付きの計測が %1$s 回、%2$s 週間以上の間隔で必要です。</string>
     <string name="composition_change_caption">%1$s · 体脂肪付き計測の最初と最後の %2$s 回の平均</string>
     <string name="composition_recomposition">体重はほぼ同じで、脂肪量が減り筋肉が増えています。</string>
-    <string name="composition_about">体脂肪率・筋肉・体水分率は体重計の生体インピーダンスによる推定値です。1回の値は数ポイントずれることがあり、水分・食事・運動で変わります。同じ条件（例：朝の食事前）で測った数週間の傾向のほうが信頼できます。</string>
+    <string name="composition_about">体脂肪率・筋肉・体水分率は体重計の生体インピーダンスによる推定値です。一回の値は数ポイントずれることがあり、水分・食事・運動で変わります。同じ条件（例：朝の食事前）で測った数週間の傾向のほうが信頼できます。</string>
     <plurals name="weight_none_years">
         <item quantity="other">過去 %1$d 年間、体重の記録はありません</item>
     </plurals>
@@ -29,5 +29,5 @@
     <string name="composition_body_water">体水分率</string>
     <string name="composition_body_water_value">体水分率 %1$s%%</string>
     <string name="composition_legend_weigh_ins">計測</string>
-    <string name="composition_legend_average">14日平均</string>
+    <string name="composition_legend_average">%1$s日平均</string>
 </resources>
