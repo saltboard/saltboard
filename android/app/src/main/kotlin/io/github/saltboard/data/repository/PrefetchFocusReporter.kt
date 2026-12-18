@@ -3,9 +3,6 @@
 
 package io.github.saltboard.data.repository
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-
 /**
  * One screen's link to prefetch, used by composition in its ViewModel: only a visible screen
  * reports a focus (a load that ends after the user left must not take the focus of the screen now
@@ -19,9 +16,6 @@ class PrefetchFocusReporter(private val sink: PrefetchFocusSink?) {
 
     /** The focus this screen reported last; null before the first and after leaving. */
     private var lastFocus: PrefetchFocus? = null
-
-    /** Items prefetch has finished; none without a sink. */
-    val completed: Flow<PrefetchItem> get() = sink?.completed ?: emptyFlow()
 
     /** Gives prefetch the focus on [focus], only while the screen is visible. */
     fun report(focus: PrefetchFocus) {
