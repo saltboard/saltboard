@@ -69,7 +69,6 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEnabled
@@ -87,6 +86,7 @@ import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.di.AppContainer
+import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.activities.ActivitiesScreen
 import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activities.ActivityFilterMemory

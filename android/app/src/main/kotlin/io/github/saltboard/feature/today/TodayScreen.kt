@@ -54,11 +54,11 @@ import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
+import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 

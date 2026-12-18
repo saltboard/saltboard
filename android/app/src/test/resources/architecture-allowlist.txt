@@ -8,14 +8,3 @@
 # listed and on a line that no longer matches one: delete a line when its break is gone, never add
 # one without an issue.
 
-core/ui/SaltboardViewModel.kt -> di.AppContainer #40
-feature/activities/ActivitiesViewModel.kt -> data.activities.ActivityIndex #40
-feature/activities/ActivitiesViewModel.kt -> data.activities.ActivityIndexStore #40
-feature/activities/ActivitiesViewModel.kt -> data.cache.CachePolicy #40
-feature/activities/ActivityFacets.kt -> data.activities.IndexedActivity #40
-feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProductNames #40
-feature/activitydetail/ActivityDetailModel.kt -> data.fit.GarminProducts #40
-feature/settings/SettingsViewModel.kt -> data.prefs.AppPreferences #40
-feature/share/ShareContent.kt -> data.fit.GarminProductNames #40
-feature/share/ShareContent.kt -> data.fit.GarminProducts #40
-feature/share/ShareViewModel.kt -> data.prefs.ShareOptionsStore #40

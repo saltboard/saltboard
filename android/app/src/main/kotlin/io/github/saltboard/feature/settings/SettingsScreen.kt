@@ -67,13 +67,13 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.di.saltboardViewModel
 import java.time.Instant
 import kotlinx.coroutines.launch
 
@@ -101,14 +101,7 @@ fun SettingsScreen(
         saltboardViewModel {
             SettingsViewModel(it.preferences, it.session, it.repository, it.updates)
         }
-    val dynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-    val translucentBars by viewModel.useTranslucentBars.collectAsStateWithLifecycle()
-    val smoothCorners by viewModel.useSmoothCorners.collectAsStateWithLifecycle()
-    val surfArt by viewModel.surfArt.collectAsStateWithLifecycle()
-    val showWeight by viewModel.showWeight.collectAsStateWithLifecycle()
-    val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
-    val units by viewModel.unitSystem.collectAsStateWithLifecycle()
-    val clockFormat by viewModel.clockFormat.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
@@ -179,7 +172,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
                                 Text(stringResource(R.string.settings_units_hint))
                                 UnitSystemToggle(
-                                    units,
+                                    state.unitSystem,
                                     viewModel::setUnitSystem,
                                     Modifier.fillMaxWidth(),
                                 )
@@ -192,7 +185,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
                                 Text(stringResource(R.string.settings_clock_format_hint))
                                 ClockFormatToggle(
-                                    clockFormat,
+                                    state.clockFormat,
                                     viewModel::setClockFormat,
                                     Modifier.fillMaxWidth(),
                                 )
@@ -228,7 +221,7 @@ fun SettingsScreen(
                 SegmentedGroup {
                     // The whole row toggles, and TalkBack reads label + state as one switch.
                     SegmentedListItem(
-                        checked = dynamicColor,
+                        checked = state.useDynamicColor,
                         onCheckedChange = { checked ->
                             haptics.performHapticFeedback(
                                 if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
@@ -237,13 +230,13 @@ fun SettingsScreen(
                         },
                         shapes = ListItemDefaults.segmentedShapes(0, appearanceItems),
                         trailingContent = {
-                            Switch(checked = dynamicColor, onCheckedChange = null)
+                            Switch(checked = state.useDynamicColor, onCheckedChange = null)
                         },
                     ) { Text(stringResource(R.string.settings_dynamic_color)) }
                     ExperimentalSwitch(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
-                        checked = translucentBars,
+                        checked = state.useTranslucentBars,
                         onCheckedChange = viewModel::setUseTranslucentBars,
                         index = 1,
                         count = appearanceItems,
@@ -251,7 +244,7 @@ fun SettingsScreen(
                     ExperimentalSwitch(
                         title = R.string.settings_smooth_corners,
                         hint = R.string.settings_smooth_corners_hint,
-                        checked = smoothCorners,
+                        checked = state.useSmoothCorners,
                         onCheckedChange = viewModel::setUseSmoothCorners,
                         index = 2,
                         count = appearanceItems,
@@ -274,7 +267,7 @@ fun SettingsScreen(
                     // "Surf mode" (docs/ux-art.md §4), only with Surf art on.
                     if (surfArt) {
                         SegmentedListItem(
-                            checked = surfMode,
+                            checked = state.surfMode,
                             onCheckedChange = { checked ->
                                 val feedback = if (checked) {
                                     HapticFeedbackType.ToggleOn
@@ -289,13 +282,13 @@ fun SettingsScreen(
                                 Text(stringResource(R.string.settings_surf_mode_hint))
                             },
                             trailingContent = {
-                                Switch(checked = surfMode, onCheckedChange = null)
+                                Switch(checked = state.surfMode, onCheckedChange = null)
                             },
                         ) { Text(stringResource(R.string.surf_mode)) }
                     }
                     // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
                     SegmentedListItem(
-                        checked = showWeight,
+                        checked = state.showWeight,
                         onCheckedChange = { checked ->
                             val feedback = if (checked) {
                                 HapticFeedbackType.ToggleOn
@@ -312,16 +305,17 @@ fun SettingsScreen(
                         supportingContent = {
                             Text(stringResource(R.string.settings_show_weight_hint))
                         },
-                        trailingContent = { Switch(checked = showWeight, onCheckedChange = null) },
+                        trailingContent = {
+                            Switch(checked = state.showWeight, onCheckedChange = null)
+                        },
                     ) { Text(stringResource(R.string.settings_show_weight)) }
                 }
 
                 // Optional update check (ADR 0011, 0012), only on builds distributed through
                 // GitHub; hidden in dev builds, which never check for updates.
                 if (viewModel.updateCheckAvailable) {
-                    val updateMode by viewModel.updateCheckMode.collectAsStateWithLifecycle()
                     SectionTitle(stringResource(R.string.settings_section_updates))
-                    UpdateCheckGroup(updateMode, viewModel::setUpdateCheckMode)
+                    UpdateCheckGroup(state.updateCheckMode, viewModel::setUpdateCheckMode)
                 }
 
                 SectionTitle(stringResource(R.string.settings_section_legal))

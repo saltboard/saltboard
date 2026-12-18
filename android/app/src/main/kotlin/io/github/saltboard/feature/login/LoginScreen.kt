@@ -116,11 +116,11 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.openInBrowser
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.di.saltboardViewModel
 
 /**
  * Login: wires [LoginViewModel] to the stateless [LoginScreenContent]; after signing in it says

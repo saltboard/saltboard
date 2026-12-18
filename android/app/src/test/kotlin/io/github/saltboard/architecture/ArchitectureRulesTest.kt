@@ -18,7 +18,7 @@ import org.junit.Test
  *
  * - a feature never uses another feature;
  * - a feature uses only `core.*`, `data.repository`, `data.model`, `data.error`, `R`, `BuildConfig`
- *   and the documented public types ([FEATURE_PUBLIC_TYPES], `data.update` for Settings and Update);
+ *   and the documented public types ([FEATURE_PUBLIC_TYPES], [PACKAGE_FEATURES]);
  * - `core.*` never uses `di`, `feature` or `navigation`;
  * - `core.ui` uses no `data` package except `data.model` and `data.error`, and the pure `core`
  *   packages never use `core.ui`;
@@ -227,6 +227,11 @@ class ArchitectureRulesTest {
         assertNull(violation("feature.login", "data.auth.SessionManager"))
         assertNull(violation("feature.settings", "data.update.UpdateChecker"))
         assertNull(violation("feature.update", "data.update.UpdateNotice"))
+        assertNull(violation("feature.activities", "data.activities.ActivityIndexStore"))
+        assertNull(violation("feature.today", "di.saltboardViewModel"))
+        assertNull(violation("feature.settings", "data.prefs.AppPreferences"))
+        assertNull(violation("feature.activities", "data.cache.CachePolicy"))
+        assertNull(violation("feature.share", "data.fit.GarminProducts"))
         assertNull(violation("core.ui", "data.model.Daily"))
         assertNull(violation("core.ui", "data.error.GarminException"))
         assertNull(violation("feature.today", "data.error.GarminException"))
@@ -242,6 +247,10 @@ class ArchitectureRulesTest {
         assertNotNull(violation("feature.today", "data.network.GarminEndpoints"))
         assertNotNull(violation("feature.today", "data.auth.TokenManager"))
         assertNotNull(violation("feature.today", "data.update.UpdateChecker"))
+        assertNotNull(violation("feature.today", "data.activities.ActivityIndexStore"))
+        assertNotNull(violation("feature.today", "data.cache.ResponseCache"))
+        assertNotNull(violation("feature.share", "data.fit.FitParser"))
+        assertNotNull(violation("feature.settings", "data.prefs.DataStoreShareOptionsStore"))
         assertNotNull(violation("feature.today", "di.AppContainer"))
         assertNotNull(violation("feature.today", "navigation.Routes"))
         assertNotNull(violation("core.ui", "di.AppContainer"))
@@ -404,7 +413,7 @@ class ArchitectureRulesTest {
         )
 
         /** The one file besides `navigation/` that reads `LocalAppContainer` (#17). */
-        const val VIEW_MODEL_FACTORY = "core/ui/SaltboardViewModel.kt"
+        const val VIEW_MODEL_FACTORY = "di/SaltboardViewModel.kt"
         val LOCAL_APP_CONTAINER = Regex("""\bLocalAppContainer\b""")
 
         /** The one file that builds rounded shapes: every other file asks it (#42). */
@@ -452,11 +461,28 @@ class ArchitectureRulesTest {
         val FEATURE_ALLOWED =
             setOf("core", "data.repository", "data.model", "data.error", "R", "BuildConfig")
 
-        /** Types outside [FEATURE_ALLOWED] that every feature may use: the session API. */
-        val FEATURE_PUBLIC_TYPES = setOf("data.auth.SessionManager", "data.auth.SignOutReason")
+        /**
+         * Types outside [FEATURE_ALLOWED] that every feature may use (android/docs/architecture.md
+         * §2): the ViewModel factory, the session API, the settings and share-option stores, the
+         * cache freshness rules and the device model names of the attribution.
+         */
+        val FEATURE_PUBLIC_TYPES = setOf(
+            "di.saltboardViewModel",
+            "data.auth.SessionManager",
+            "data.auth.SignOutReason",
+            "data.prefs.AppPreferences",
+            "data.prefs.ShareOptionsStore",
+            "data.cache.CachePolicy",
+            "data.fit.GarminProductNames",
+            "data.fit.GarminProducts",
+        )
 
-        /** Features that may use the public API of `data.update`. */
-        val UPDATE_FEATURES = setOf("settings", "update")
+        /** Features that may use the public API of a data package: `data.update`, `data.activities`. */
+        val PACKAGE_FEATURES = mapOf(
+            "settings" to "data.update",
+            "update" to "data.update",
+            "activities" to "data.activities",
+        )
 
         /** Pure `core` packages: no UI. */
         val PURE_CORE =
@@ -498,7 +524,7 @@ class ArchitectureRulesTest {
             target.under("feature.$feature") -> null
             target.under("feature") -> "feature uses another feature"
             target.under(FEATURE_ALLOWED) || target.under(FEATURE_PUBLIC_TYPES) -> null
-            feature in UPDATE_FEATURES && target.under("data.update") -> null
+            PACKAGE_FEATURES[feature]?.let { target.under(it) } == true -> null
             else -> "feature uses a package outside its allowed dependencies"
         }
     }
