@@ -97,7 +97,7 @@
     <string name="trends_sleep_hot_season">暑い月は睡眠が短くなることがあります。</string>
     <string name="trends_bb_avg_high">一日の最高値の平均</string>
     <string name="trends_bb_avg_low">一日の最低値の平均</string>
-    <string name="trends_bb_high_desc">Body Battery の 一日の最高値</string>
+    <string name="trends_bb_high_desc">Body Battery の一日の最高値</string>
     <string name="trends_stress_rest">休息</string>
     <string name="trends_stress_low">低</string>
     <string name="trends_stress_medium">中</string>

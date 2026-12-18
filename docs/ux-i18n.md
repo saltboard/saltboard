@@ -118,9 +118,8 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   (Compose, Material, AndroidX) write Chinese only in `values-zh-rCN`, `-rTW` and `-rHK`, which a scripted filter
   does not keep, so `localeFilters` also lists `zh-rCN`, `zh-rTW` and `zh-rHK` (they hold only library strings,
   about 370 short strings per region).
-- Digits: Chinese and Japanese use Latin digits (CLDR default numbering), so numbers written inside their
-  strings (`7 小時`, `150 分`) cannot clash with formatted values; the `%1$s` digit placeholders that Arabic
-  needs (`/%1$s m`, `%1$s / week`) are kept anyway.
+- Digits: Chinese and Japanese use Latin digits (CLDR default numbering). Their strings still take every number
+  as a placeholder (`%1$s 小時`, `%1$s 分`), as every language does (§3.4).
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
   `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
 

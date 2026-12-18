@@ -52,7 +52,7 @@ class AboutTextNumbersTest {
         val texts = aboutTexts("ar-EG")
         val latin = texts.filter { text -> NAMES.replace(text, "").any { it in '0'..'9' } }
         assertTrue("Latin digits in Arabic text:\n${latin.joinToString("\n")}", latin.isEmpty())
-        val scales = texts.count { "٠" in it && "١٠٠" in it }
+        val scales = texts.count { "٠ إلى ١٠٠" in it }
         assertTrue("Body Battery and stress: 0–100", scales >= 2)
         assertTrue("stress bands", texts.any { "٧٦" in it && "٥١" in it && "٢٦" in it })
         assertTrue("intensity: 150 a week", texts.any { "١٥٠" in it })

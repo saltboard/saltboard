@@ -704,7 +704,7 @@ internal fun SleepCard(summary: TrendsSummary) {
             barColors = colors,
             futureFrom = summary.futureFrom,
             goal = TrendMath.SHORT_NIGHT_SECONDS / 3600.0,
-            goalLabel = stringResource(R.string.trends_sleep_7h, Format.digits(7)),
+            goalLabel = stringResource(R.string.trends_sleep_7h, GuideNumbers.sleepHours()),
         )
         Text(
             TrendsLegend.Sleep.text(),

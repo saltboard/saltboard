@@ -64,7 +64,7 @@
     <string name="metric_sleep_need">Garmin の必要睡眠時間</string>
     <string name="metric_legend_usual_band">網かけの帯は普段の安静時心拍数です（%1$s 日平均 ± %2$s bpm）。</string>
     <string name="metric_legend_hrv">網かけの帯は Garmin によるバランスの範囲です。破線は %1$s 日平均です。</string>
-    <string name="metric_legend_spo2">実線は 一日の平均、破線は最低値です。</string>
+    <string name="metric_legend_spo2">実線は一日の平均、破線は最低値です。</string>
     <string name="metric_partial">一部の日を読み込めませんでした</string>
     <string name="metric_empty_range">この期間のデータはありません</string>
     <string name="metric_min">最低</string>
@@ -83,8 +83,8 @@
     <string name="metric_about_stress">心拍変動に基づき、体にかかっている負荷を Garmin が %1$s～%2$s で推定したものです。%1$s～%3$s 休息、%4$s～%5$s 低、%6$s～%7$s 中、%8$s～%2$s 高。</string>
     <string name="metric_about_spo2">手首のセンサーによる血中酸素の平均推定値です。手首での計測値はばらつくため、個々の値ではなく傾向を見てください。</string>
     <string name="metric_about_sleep">毎晩の合計睡眠時間（覚醒時間を除く）です。多くの大人は %1$s 時間以上眠ると調子が良くなります。</string>
-    <string name="metric_about_steps">ウォッチが 一日に計測した歩数です。</string>
-    <string name="metric_about_intensity">中強度の運動時間に高強度の運動時間の 二倍を加えたものです。WHO は週 %1$s 分以上を推奨しています。</string>
+    <string name="metric_about_steps">ウォッチが一日に計測した歩数です。</string>
+    <string name="metric_about_intensity">中強度の運動時間に高強度の運動時間の二倍を加えたものです。WHO は週 %1$s 分以上を推奨しています。</string>
     <string name="metric_about_active_kcal">安静時の消費に加えて、体を動かして消費したエネルギーです。</string>
     <string name="metric_about_distance">アクティビティを含め、一日に歩いたり走ったりした距離です。</string>
     <string name="metric_about_sleep_need">Garmin の必要睡眠時間：Garmin は年齢、活動量、最近の睡眠、仮眠、HRV から必要な睡眠時間を推定します。Saltboard は Garmin の数値を表示しているだけで、医学的なアドバイスではありません。</string>
