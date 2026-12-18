@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
@@ -206,7 +207,7 @@ object TodayModelBuilder {
                 weekIntensity ?: summary?.intensityMinutes ?: if (loaded) 0 else null,
             intensityGoal =
                 summary?.intensityMinutesGoal?.positiveOrNull()
-                    ?: TodayInsights.WEEKLY_INTENSITY_TARGET,
+                    ?: TrendMath.WHO_WEEKLY_INTENSITY_MINUTES,
             intensityIsWeekly = weekIntensity != null,
             bodyBattery = summary?.bodyBatteryMostRecentValue?.nonNegativeOrNull(),
             distanceMeters = summary?.totalDistanceMeters?.toDouble() ?: if (loaded) 0.0 else null,
@@ -530,7 +531,7 @@ object TodayModelBuilder {
             stepGoal = null,
             stepsTrend = null,
             intensityMinutes = null,
-            intensityGoal = TodayInsights.WEEKLY_INTENSITY_TARGET,
+            intensityGoal = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES,
             intensityIsWeekly = true,
             bodyBattery = null,
             distanceMeters = null,

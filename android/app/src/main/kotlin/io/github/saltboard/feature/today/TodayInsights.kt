@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.stats.TrendMath
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -60,8 +61,6 @@ data class InsightInput(
 
 object TodayInsights {
     const val MAX_SHOWN = 2
-    const val WEEKLY_INTENSITY_TARGET = 150
-
     /** R3: a night under this many hours is short. */
     const val SHORT_SLEEP_HOURS = 6
 
@@ -114,19 +113,21 @@ object TodayInsights {
         }
 
         // R4: 3+ of the last 7 nights under 7 h.
-        if (input.sleepSecondsLast7.takeLast(7).count { it in 1 until 7 * 3600 } >= 3) {
+        val shortNights = input.sleepSecondsLast7.takeLast(7)
+            .count { it in 1 until TrendMath.SHORT_NIGHT_SECONDS }
+        if (shortNights >= 3) {
             add(Insight(InsightRule.R4, InsightSeverity.Info))
         }
 
         // R5 / R6: weekly intensity minutes.
         val week = input.weekIntensityMinutes
         if (week != null) {
-            if (week >= WEEKLY_INTENSITY_TARGET) {
+            if (week >= TrendMath.WHO_WEEKLY_INTENSITY_MINUTES) {
                 add(Insight(InsightRule.R5, InsightSeverity.Positive))
             } else {
                 val dow = input.date.dayOfWeek
                 val daysLeft = DayOfWeek.SUNDAY.value - dow.value + 1 // including the day itself
-                val toGo = WEEKLY_INTENSITY_TARGET - week
+                val toGo = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES - week
                 if (dow.value >= DayOfWeek.THURSDAY.value && week < 75 &&
                     toGo <= daysLeft * REACHABLE_MINUTES_PER_DAY
                 ) {
