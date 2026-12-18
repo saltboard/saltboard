@@ -14,10 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What the Developer options screen shows. */
-data class DeveloperOptionsUiState(
-    val enabled: Boolean = false,
-    val extended: Boolean = false,
-)
+data class DeveloperOptionsUiState(val enabled: Boolean = false, val extended: Boolean = false)
 
 /** Developer options (#224): the on/off switch, the extended level and the way to the log. */
 class DeveloperOptionsViewModel(private val options: DeveloperOptions) : ViewModel() {
