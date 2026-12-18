@@ -59,7 +59,7 @@ class ActivityRunsStore(
 
     /**
      * The parsed FIT extras of [activityId]: from the cache unless [refresh], else downloaded and
-     * parsed. Throws [io.github.saltboard.data.network.GarminException] when the download fails
+     * parsed. Throws [io.github.saltboard.data.error.GarminException] when the download fails
      * (offline, 429, 404, ...), so the screen can say why and offer Retry.
      */
     suspend fun load(activityId: Long, refresh: Boolean = false): FitFileResult = mutex.withLock {

@@ -8,8 +8,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 
 - Kotlin + Jetpack Compose, single module `:app`, package `io.github.saltboard`, manual DI (`AppContainer`),
   no Hilt/KSP/Room. Architecture, packages, data flow, cache policy and the prefetch spec:
-  `android/docs/architecture.md`. Layering: `feature.*` → `core.*` and `data.repository`/`data.model`, never
-  `data.network` internals or another feature; `core.ui` never touches data.
+  `android/docs/architecture.md`. Layering: `feature.*` → `core.*` and `data.repository`/`data.model`/
+  `data.error`, never `data.network` internals or another feature; `core.ui` touches no data package but
+  `data.model` and `data.error`.
 - Versions only in `gradle/libs.versions.toml`. A new dependency needs a reason in the PR, a licence entry
   (`NOTICE` + `core/legal/OpenSourceNotices.kt`) and a security-audit pass (no tracking/analytics/ads).
 

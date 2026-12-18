@@ -4,7 +4,7 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.ActivityFileDownload
 import java.io.File
 import java.nio.file.Files

@@ -3,8 +3,8 @@
 
 package io.github.saltboard.data.auth
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminEndpoints
-import io.github.saltboard.data.network.GarminException
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

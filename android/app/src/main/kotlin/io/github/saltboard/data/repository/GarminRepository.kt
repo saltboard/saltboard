@@ -35,9 +35,9 @@ import kotlinx.coroutines.withContext
  * The only entry point of feature code into Garmin data.
  *
  * - Every function is main-safe (`suspend`, switches to IO internally) and throws only
- *   [io.github.saltboard.data.network.GarminException].
+ *   [io.github.saltboard.data.error.GarminException].
  * - `null` / empty list = Garmin has no data for that day/period.
- * - Range functions accept any length; they split the range to respect [io.github.saltboard.data.network.GarminLimits]
+ * - Range functions accept any length; they split the range to respect [GarminLimits]
  *   and merge the results (sorted by date, oldest first). Ranges are clipped to today.
  * - Results are cached (memory + disk). `refresh = true` bypasses the cache lookup (pull-to-refresh).
  */

@@ -4,7 +4,7 @@
 package io.github.saltboard.core.ui
 
 import io.github.saltboard.R
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

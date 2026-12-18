@@ -3,10 +3,10 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.Part
 import java.io.IOException

@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 
 /**
  * The one hint card of a Week or Month page (docs/ux-empty-states.md section 5), shown under the

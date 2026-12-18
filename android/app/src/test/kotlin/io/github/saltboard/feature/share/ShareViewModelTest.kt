@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
@@ -12,7 +13,6 @@ import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository

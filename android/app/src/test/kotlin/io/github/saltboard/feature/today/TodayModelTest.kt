@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.DailySleep
@@ -15,7 +16,6 @@ import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepNeed
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate

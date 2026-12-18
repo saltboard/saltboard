@@ -4,7 +4,7 @@
 package io.github.saltboard.data.sync
 
 import io.github.saltboard.data.auth.CredentialStore
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository

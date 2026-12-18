@@ -9,6 +9,7 @@ import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.CachedResponse
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
 import io.github.saltboard.data.repository.CacheOnlyRequest

@@ -6,8 +6,8 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException

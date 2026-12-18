@@ -5,7 +5,7 @@ package io.github.saltboard.core.ui
 
 import androidx.annotation.StringRes
 import io.github.saltboard.R
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 
 /**
  * Standard screen state. [data] stays on screen while refreshing or after an error

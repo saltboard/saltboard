@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.today
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.ZoneId

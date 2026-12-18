@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
@@ -11,7 +12,6 @@ import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.CacheOnlyRequest

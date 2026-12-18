@@ -7,9 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.prefetch.PrefetchFocus
 import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchRules

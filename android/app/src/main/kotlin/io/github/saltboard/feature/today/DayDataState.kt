@@ -3,9 +3,9 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit

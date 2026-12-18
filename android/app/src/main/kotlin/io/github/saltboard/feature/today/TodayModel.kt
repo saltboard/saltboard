@@ -3,19 +3,19 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek

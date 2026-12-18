@@ -16,11 +16,11 @@ import org.junit.Test
  * qualified reference) in `src/main/kotlin`:
  *
  * - a feature never uses another feature;
- * - a feature uses only `core.*`, `data.repository`, `data.model`, `R`, `BuildConfig` and the
- *   documented public types ([FEATURE_PUBLIC_TYPES], `data.update` for Settings and Update);
+ * - a feature uses only `core.*`, `data.repository`, `data.model`, `data.error`, `R`, `BuildConfig`
+ *   and the documented public types ([FEATURE_PUBLIC_TYPES], `data.update` for Settings and Update);
  * - `core.*` never uses `di`, `feature` or `navigation`;
- * - `core.ui` uses no `data` package except `data.model`, and the pure `core` packages never use
- *   `core.ui`;
+ * - `core.ui` uses no `data` package except `data.model` and `data.error`, and the pure `core`
+ *   packages never use `core.ui`;
  * - `data.*` never uses `core.ui`, `feature` or `navigation`;
  * - `di` never uses `feature` or `navigation`.
  *
@@ -200,6 +200,10 @@ class ArchitectureRulesTest {
         assertNull(violation("feature.settings", "data.update.UpdateChecker"))
         assertNull(violation("feature.update", "data.update.UpdateNotice"))
         assertNull(violation("core.ui", "data.model.Daily"))
+        assertNull(violation("core.ui", "data.error.GarminException"))
+        assertNull(violation("feature.today", "data.error.GarminException"))
+        assertNull(violation("feature.activities", "data.repository.GarminLimits"))
+        assertNull(violation("core.ui.theme", "core.metric.ActivityGroup"))
         assertNull(violation("core.ui.chart", "core.metric.DetailMetric"))
         assertNull(violation("core.metric", "data.model.Daily"))
         assertNull(violation("data.repository", "core.time.DateRange"))
@@ -207,7 +211,7 @@ class ArchitectureRulesTest {
         assertNull(violation("navigation", "feature.today.TodayScreen"))
         // Broken.
         assertNotNull(violation("feature.today", "feature.trends.TrendsScreen"))
-        assertNotNull(violation("feature.today", "data.network.GarminException"))
+        assertNotNull(violation("feature.today", "data.network.GarminEndpoints"))
         assertNotNull(violation("feature.today", "data.auth.TokenManager"))
         assertNotNull(violation("feature.today", "data.update.UpdateChecker"))
         assertNotNull(violation("feature.today", "di.AppContainer"))
@@ -215,8 +219,8 @@ class ArchitectureRulesTest {
         assertNotNull(violation("core.ui", "di.AppContainer"))
         assertNotNull(violation("core.time", "feature.today.TodayModel"))
         assertNotNull(violation("core.legal", "navigation.Routes"))
-        assertNotNull(violation("core.ui.components", "data.network.GarminException"))
-        assertNotNull(violation("core.metric", "core.ui.theme.ActivityGroup"))
+        assertNotNull(violation("core.ui.components", "data.network.GarminApi"))
+        assertNotNull(violation("core.metric", "core.ui.theme.SaltboardColors"))
         assertNotNull(violation("data.prefs", "core.ui.Format"))
         assertNotNull(violation("data.sync", "feature.today.TodayModel"))
         assertNotNull(violation("data.cache", "navigation.Routes"))
@@ -403,7 +407,8 @@ class ArchitectureRulesTest {
             """.trimIndent()
 
         /** Packages and generated classes every feature may use. */
-        val FEATURE_ALLOWED = setOf("core", "data.repository", "data.model", "R", "BuildConfig")
+        val FEATURE_ALLOWED =
+            setOf("core", "data.repository", "data.model", "data.error", "R", "BuildConfig")
 
         /** Types outside [FEATURE_ALLOWED] that every feature may use: the session API. */
         val FEATURE_PUBLIC_TYPES = setOf("data.auth.SessionManager", "data.auth.SignOutReason")
@@ -426,7 +431,7 @@ class ArchitectureRulesTest {
                 "core.ui uses data",
                 listOf("core.ui"),
                 listOf("data"),
-                except = listOf("data.model"),
+                except = listOf("data.model", "data.error"),
             ),
             Rule("pure core uses core.ui", PURE_CORE, listOf("core.ui")),
             Rule(

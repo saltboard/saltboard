@@ -155,7 +155,6 @@ import io.github.saltboard.core.ui.openActivityInGarminConnect
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing

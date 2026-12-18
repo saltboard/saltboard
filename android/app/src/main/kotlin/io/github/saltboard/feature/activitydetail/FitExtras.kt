@@ -5,7 +5,7 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.annotation.StringRes
 import io.github.saltboard.R
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 
 /**
  * Where the activity's FIT file stands. Runs (waves), laps/splits and the recording watch model

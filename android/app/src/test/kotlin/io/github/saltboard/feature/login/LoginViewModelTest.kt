@@ -9,7 +9,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenExchanger
 import io.github.saltboard.data.auth.TokenManager
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -10,12 +10,12 @@ import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part

@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.SignOutReason
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

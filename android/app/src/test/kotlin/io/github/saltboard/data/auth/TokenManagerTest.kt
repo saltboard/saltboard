@@ -3,7 +3,7 @@
 
 package io.github.saltboard.data.auth
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking

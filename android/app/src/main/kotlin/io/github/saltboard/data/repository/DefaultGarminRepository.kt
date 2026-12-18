@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
@@ -33,8 +34,6 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.network.GarminLimits
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

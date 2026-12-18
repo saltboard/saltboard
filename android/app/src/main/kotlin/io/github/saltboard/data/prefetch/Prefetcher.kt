@@ -4,7 +4,7 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository

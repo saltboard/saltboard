@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.activities
 
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.metric.ActivityGroup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
