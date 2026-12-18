@@ -53,6 +53,10 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 - The "Translucent bars" look is an experimental theme on top of M3E, on by default; M3E stays the reference design
   and must look complete with it off (`docs/translucent-bars.md`). Visual state that draws a screen's content into shared chrome is keyed to its
   NavHost destination (`LocalTranslucentScope`), never kept across navigation (`docs/design.md` §11).
+- Floating tab bar: a tab label shows only whole, at rest and while the bar resizes (never ellipsized or
+  abbreviated; a label that does not fit leaves the tab its icon, named by the label), and the bar's size changes
+  without overshoot on `FloatingTabBarDefaults.resizeSpec`; the lens keeps its springs for tab changes
+  (`docs/translucent-bars.md` §2).
 
 ## Security on Android
 

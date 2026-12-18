@@ -3,23 +3,53 @@
 
 package io.github.saltboard.navigation
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.typographyFor
+import io.github.saltboard.qa.QaRequest
 import java.io.File
+import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.abs
-import kotlin.math.ceil
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,18 +60,23 @@ import org.robolectric.annotation.GraphicsMode
 import org.w3c.dom.Element
 
 /**
- * Every shipped language's tab labels fit their inset box on a 360 dp phone: measured in the app's
- * emphasized label style (Roboto Flex, native graphics) at 100 % and 200 % font, and stretched to
- * pseudo-locale length (+40 %), each label laid out in its tab minus the inset of
- * [FloatingTabBarDefaults.labelInset] on both sides stays within that width on one line whose
- * height is not cut. A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten",
- * "Aujourd’hui"). The labels are read from each `values*` folder's `strings*.xml`. The same holds
- * with "Smooth corners" (#42): a pill's short sides leave no room for smoothing, so its ends stay
+ * The floating tab bar's labels on a 360 dp phone (#231), rendered with native graphics in every
+ * shipped language in its own type scale ([typographyFor]: Roboto Flex, or the system font for
+ * Arabic, Chinese and Japanese), Arabic right to left, at 100 % and 200 % font (linear, larger
+ * than Android 14's non-linear scale), with Today and with Activities selected: frame by frame
+ * while the bar minimises and expands, and at rest, no label is ever ellipsized or cut, and every
+ * tab is named by its whole label, shown or as its content description (a label that does not fit
+ * whole leaves the tab its icon). The labels are read from each `values*` folder's `strings*.xml`.
+ * With "Smooth corners" (#42) a pill's short sides leave no room for smoothing, so its ends stay
  * circular where the label sits and the label keeps the same room (within a quarter dp).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [31], application = android.app.Application::class)
+@Config(
+    sdk = [31],
+    application = android.app.Application::class,
+    qualifiers = "w360dp-h4000dp-mdpi",
+)
 class FloatingTabBarLabelsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -57,19 +92,159 @@ class FloatingTabBarLabelsRenderTest {
         override fun toString() = "$name: inset $inset, room $room, laid out ${layout.size}"
     }
 
+    /** One rendered bar: its [language] at [fontScale] with [selected] as the current tab. */
+    private class Bar(
+        val language: String,
+        val fontScale: Float,
+        val selected: TopLevelDestination,
+        val locale: Locale,
+        val labels: List<String>,
+    ) {
+        override fun toString() = "$language at ${fontScale}x, ${selected.name} selected"
+    }
+
+    private var minimized by mutableStateOf(false)
+
     @Test
-    fun eachLabelFitsItsInsetBoxOnOneLine() {
-        val shipped = shippedLabels()
-        // Pseudo-locale length: about 40 % longer than the real label.
-        val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
-        val outside = fitAll(shipped + stretched, listOf(1f, 2f), CORNERS).filter {
-            val layout = it.layout
-            it.room <= 0f ||
-                layout.lineCount != 1 ||
-                layout.size.height < layout.multiParagraph.height ||
-                layout.size.width > it.room
+    fun labelsAreWholeWhileTheBarMinimisesAndExpandsAndAtRest() {
+        val english = labelsIn(Locale.ENGLISH)
+        val bars = AppLocale.SHIPPED.flatMap { language ->
+            val locale = QaRequest.systemLocale(language)
+            val labels = labelsIn(locale)
+            if (language != "en") {
+                // The strings really are the language's own, not the English fallback.
+                assertTrue("$language has its own labels", labels != english)
+            }
+            FONT_SCALES.flatMap { fontScale ->
+                SELECTED.map { Bar(language, fontScale, it, locale, labels) }
+            }
         }
-        assertTrue("Outside the inset box: $outside", outside.isEmpty())
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Column {
+                    bars.forEachIndexed { index, bar -> LocalizedBar(bar, index) }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val shown = assertAtRest(bars)
+        compose.mainClock.autoAdvance = false
+        minimized = true
+        repeat(FRAMES) {
+            compose.mainClock.advanceTimeByFrame()
+            assertNoCutLabel(bars, "minimising, frame $it")
+        }
+        minimized = false
+        repeat(FRAMES) {
+            compose.mainClock.advanceTimeByFrame()
+            assertNoCutLabel(bars, "expanding, frame $it")
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals("the same labels after expanding", shown, assertAtRest(bars))
+        // Room for every label in English at 100 % font on 360 dp (CompactNavRenderTest).
+        val englishAt100 = bars.indexOfFirst { it.language == "en" && it.fontScale == 1f }
+        assertEquals(english, shown[englishAt100])
+        // Shown in the test log: which labels each language shows at rest.
+        println("Floating tab bar labels at rest on 360 dp:")
+        bars.zip(shown).forEach { (bar, labels) -> println("  $bar: $labels") }
+    }
+
+    /** [bar] in its language, direction and font scale, tagged `bar<index>`. */
+    @Composable
+    private fun LocalizedBar(bar: Bar, index: Int) {
+        val context = LocalContext.current
+        val configuration = remember {
+            Configuration(context.resources.configuration).apply { setLocale(bar.locale) }
+        }
+        val localized = remember { context.createConfigurationContext(configuration) }
+        val direction = if (bar.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+        CompositionLocalProvider(
+            LocalContext provides localized,
+            LocalConfiguration provides configuration,
+            LocalLayoutDirection provides direction,
+            LocalDensity provides Density(LocalDensity.current.density, bar.fontScale),
+        ) {
+            MaterialTheme(
+                colorScheme = MaterialTheme.colorScheme,
+                shapes = MaterialTheme.shapes,
+                typography = typographyFor(bar.locale),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(BAR_SLOT_DP.dp)
+                        .testTag("bar$index"),
+                ) {
+                    FloatingTabBar(
+                        current = bar.selected,
+                        minimized = minimized,
+                        onSelect = {},
+                        onExpand = {},
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Every label in every bar at rest is whole, and every tab is named by its whole label.
+     * Returns the labels each bar shows.
+     */
+    private fun assertAtRest(bars: List<Bar>): List<List<String>> {
+        assertNoCutLabel(bars, "at rest")
+        return bars.mapIndexed { index, bar ->
+            val tabs = compose.onAllNodes(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and
+                    hasAnyAncestor(hasTestTag("bar$index")),
+            ).fetchSemanticsNodes()
+            assertEquals("$bar: four tabs", bar.labels.size, tabs.size)
+            tabs.forEachIndexed { tab, node ->
+                val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty()
+                    .map { it.text }
+                val description =
+                    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+                assertEquals("$bar: tab $tab named", listOf(bar.labels[tab]), text + description)
+            }
+            labelNodes(index).map { it.config[SemanticsProperties.Text].single().text }
+        }
+    }
+
+    /** No label in [bars] is ellipsized, cut or wrapped ([phase] names the moment). */
+    private fun assertNoCutLabel(bars: List<Bar>, phase: String) {
+        bars.indices.forEach { index ->
+            labelNodes(index).forEach { node ->
+                val layout = layoutOf(node)
+                val text = layout.layoutInput.text.text
+                val what = "${bars[index]}, $phase: \"$text\""
+                assertEquals("$what on one line", 1, layout.lineCount)
+                assertFalse("$what ellipsized", layout.isLineEllipsized(0))
+                assertFalse("$what wider than its room", layout.didOverflowWidth)
+                assertEquals("$what cut", text.length, layout.getLineEnd(0))
+            }
+        }
+    }
+
+    /** The label texts drawn in bar [index]. */
+    private fun labelNodes(index: Int): List<SemanticsNode> = compose.onAllNodes(
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and
+            hasAnyAncestor(hasTestTag("bar$index")),
+        useUnmergedTree = true,
+    ).fetchSemanticsNodes()
+
+    private fun layoutOf(node: SemanticsNode): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        assertEquals("one text layout", 1, results.size)
+        return results.single()
+    }
+
+    /** The tab labels in [locale], in tab order. */
+    private fun labelsIn(locale: Locale): List<String> {
+        val configuration = Configuration(compose.activity.resources.configuration)
+        configuration.setLocale(locale)
+        val context: Context = compose.activity.createConfigurationContext(configuration)
+        return TopLevelDestination.entries.map { context.getString(it.label) }
     }
 
     @Test
@@ -164,7 +339,10 @@ class FloatingTabBarLabelsRenderTest {
 
     private companion object {
         const val WIDTH_DP = 360f
-        const val STRETCH = 0.4
+        const val BAR_SLOT_DP = 80
+        const val FRAMES = 60
+        val FONT_SCALES = listOf(1f, 2f)
+        val SELECTED = listOf(TopLevelDestination.Today, TopLevelDestination.Activities)
         const val EPSILON = 0.25f
         val CORNERS = listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth)
         val SHIPPED_FOLDERS = setOf(

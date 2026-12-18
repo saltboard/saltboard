@@ -3,22 +3,15 @@
 
 package io.github.saltboard.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -28,21 +21,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,13 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,14 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -94,8 +71,6 @@ import io.github.saltboard.core.ui.translucent.TranslucentMaterial
 import io.github.saltboard.core.ui.translucent.TranslucentStyle
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.abs
-import kotlin.math.sqrt
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** Sizes of the floating tab bar (docs/translucent-bars.md). */
@@ -230,6 +205,36 @@ internal object FloatingTabBarDefaults {
 
     /** Room screens keep free above the navigation bar: bar + gap below + gap above. */
     val Clearance = Height + BottomGap + 8.dp
+
+    /**
+     * The motion of the bar's size when it minimises and expands (#233): the bar's height, the
+     * tabs' widths, the label's height and both edges of the lens move together on one critically
+     * damped spring ([Spring.DampingRatioNoBouncy]: no overshoot) at the stiffness of [motion]'s
+     * default spatial spring, so the capsule keeps the scheme's tempo without settling past its
+     * size. Tab changes keep the lens's bouncy springs ([LensSpecs]). With animations removed
+     * ([reduceMotion]) the size snaps.
+     */
+    fun <T> resizeSpec(motion: MotionScheme, reduceMotion: Boolean): FiniteAnimationSpec<T> {
+        if (reduceMotion) return snap()
+        val spatial = motion.defaultSpatialSpec<T>() as? SpringSpec<*>
+        return spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = spatial?.stiffness ?: Spring.StiffnessMediumLow,
+        )
+    }
+
+    /**
+     * Which tabs show their label at rest (#231): a label shows only whole, never cut or
+     * abbreviated. [fits] says for each tab whether its whole label fits its tab between the label
+     * insets. The [selected] tab shows its label when it fits; the other tabs show theirs only
+     * when [roomForAll] ([CompactLayout.showAllNavLabels]) and every label fits, so they are
+     * labelled all alike. A tab without its label shows its icon, named by the label for
+     * accessibility services.
+     */
+    fun shownLabels(fits: List<Boolean>, selected: Int, roomForAll: Boolean): List<Boolean> {
+        val all = roomForAll && fits.all { it }
+        return fits.mapIndexed { index, fit -> fit && (all || index == selected) }
+    }
 }
 
 /**
@@ -248,9 +253,14 @@ internal object FloatingTabBarDefaults {
  * so exactly one tab ever looks selected. A horizontal drag across the bar moves the lens with the
  * finger, with one click at each tab it crosses ([SaltboardHaptic.TabCrossing]); releasing ticks
  * ([SaltboardHaptic.TabRelease]), selects the nearest tab and the lens springs there with the
- * finger's velocity, at least [SelectionLens.ReleaseMinSpeed]. Minimising and expanding move both
- * edges with the bar, without stretch. With animations removed (reduced motion) the lens jumps. In
- * RTL the lens is mirrored both when drawn and when dragged.
+ * finger's velocity, at least [SelectionLens.ReleaseMinSpeed]. Minimising and expanding move the
+ * bar, the tabs and both edges of the lens on one motion without overshoot or stretch
+ * ([FloatingTabBarDefaults.resizeSpec]). With animations removed (reduced motion) the lens jumps
+ * and the size snaps. In RTL the lens is mirrored both when drawn and when dragged.
+ *
+ * A label shows only whole, at rest and while the bar resizes: one that does not fit its tab
+ * leaves the tab its icon, named by the label ([FloatingTabBarDefaults.shownLabels],
+ * [TranslucentTab]).
  *
  * Accessibility matches the M3E bar: a selectable group of `Role.Tab` items with their labels (the
  * lens and the drag are decorative); the caller keeps it expanded while TalkBack is on.
@@ -279,7 +289,7 @@ internal fun FloatingTabBar(
     val lensFill = colors.secondaryContainer.copy(alpha = TranslucentMaterial.LENS_ALPHA)
     val dark = colors.surface.luminance() < 0.5f
     // Narrow phones and large fonts (android/docs/design.md §4.1): a slimmer side inset, and only
-    // the selected tab keeps its label.
+    // the selected tab keeps its label, if it fits whole.
     val windowWidth = windowWidthDp()
     val fontScale = currentFontScale()
     val sideInset = CompactLayout.floatingTabBarSideInsetDp(windowWidth).dp
@@ -301,21 +311,27 @@ internal fun FloatingTabBar(
         val itemWidth = FloatingTabBarDefaults.itemWidth(maxWidth, entries.size)
         val targetHeight =
             if (minimized) FloatingTabBarDefaults.MinimizedHeight else FloatingTabBarDefaults.Height
-        val height by animateDpAsState(
-            targetHeight,
-            motion.defaultSpatialSpec(),
-            label = "tabBarHeight",
-        )
+        // One motion for the bar's size (height, tab widths, lens): no overshoot (#233).
+        val resize = FloatingTabBarDefaults.resizeSpec<Dp>(motion, reduceMotion)
+        val height by animateDpAsState(targetHeight, resize, label = "tabBarHeight")
         // Lens geometry in px, from the start of the first tab.
         val itemPx = with(density) { itemWidth.toPx() }
         val minimizedPx = with(density) { FloatingTabBarDefaults.MinimizedItemWidth.toPx() }
-        // The least room between a tab's end and its label: how far the lens may overshoot.
+        // Each label's inset and whether it fits its tab whole, in the emphasized style (the wider
+        // one), so a label never appears or goes when its tab is selected.
         val labels = entries.map { stringResource(it.label) }
         val labelStyle = MaterialTheme.typography.labelMediumEmphasized
         val measurer = rememberTextMeasurer()
-        val labelInset = remember(labels, labelStyle, measurer, density, corners, itemWidth) {
-            labels.minOf { density.labelInsetOf(it, labelStyle, measurer, corners, itemWidth) }
+        val tabLabels = remember(labels, labelStyle, measurer, density, corners, itemWidth) {
+            labels.map { density.tabLabelOf(it, labelStyle, measurer, corners, itemWidth) }
         }
+        val shownLabels = FloatingTabBarDefaults.shownLabels(
+            fits = tabLabels.map { it.fits },
+            selected = selectedIndex,
+            roomForAll = CompactLayout.showAllNavLabels(windowWidth, fontScale, entries.size),
+        )
+        // The least room between a tab's end and its label: how far the lens may overshoot.
+        val labelInset = tabLabels.minOf { it.inset }
         val limits = with(density) {
             LensLimits(
                 itemPx = itemWidth.toPx(),
@@ -327,8 +343,11 @@ internal fun FloatingTabBar(
                 releaseMinSpeed = SelectionLens.ReleaseMinSpeed.toPx(),
             )
         }
-        val travelLead = motion.fastSpatialSpec<Float>()
-        val travelTrail = motion.defaultSpatialSpec<Float>()
+        val lensSpecs = LensSpecs(
+            lead = motion.fastSpatialSpec(),
+            trail = motion.defaultSpatialSpec(),
+            resize = FloatingTabBarDefaults.resizeSpec(motion, reduceMotion),
+        )
         val target = when {
             selectedIndex < 0 -> null
             minimized -> LensSpan(0f, minimizedPx)
@@ -352,7 +371,7 @@ internal fun FloatingTabBar(
             }
             // Launched outside the effect, so a new target interrupts the running springs through
             // Animatable (keeping their velocity) instead of cancelling them (which zeroes it).
-            scope.launch { lens.moveTo(target, move, limits, travelLead, travelTrail) }
+            scope.launch { lens.moveTo(target, move, limits, lensSpecs) }
         }
         // The one tab that looks selected: the tab under the lens's centre (recomposes only when it
         // changes, not every frame of the slide).
@@ -449,7 +468,7 @@ internal fun FloatingTabBar(
                             selected -> FloatingTabBarDefaults.MinimizedItemWidth
                             else -> 0.dp
                         },
-                        motion.defaultSpatialSpec(),
+                        resize,
                         label = "tabWidth",
                     )
                     if (width > 0.dp) {
@@ -458,276 +477,16 @@ internal fun FloatingTabBar(
                             selected = selected,
                             // Minimised, only the selected tab is left, under the lens.
                             underLens = if (minimized) selected else index == highlighted,
-                            showLabel = !minimized &&
-                                CompactLayout.showNavLabel(
-                                    selected,
-                                    windowWidth,
-                                    fontScale,
-                                    entries.size,
-                                ),
+                            showLabel = !minimized && shownLabels[index],
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
-                            lensWidth = itemWidth,
+                            restingWidth = itemWidth,
+                            labelInset = tabLabels[index].inset,
+                            reduceMotion = reduceMotion,
                             modifier = Modifier.width(width).fillMaxHeight(),
                         )
                     }
                 }
             }
         }
-    }
-}
-
-/**
- * Limits of the lens's motion in px: the bar's [count] tabs of [itemPx], the least room between a
- * tab's end and its label ([labelInset]), [SelectionLens.EndOvershootCap],
- * [SelectionLens.ShortStretchCap], [SelectionLens.LongStretchCap] and
- * [SelectionLens.ReleaseMinSpeed] (px/s).
- */
-@Immutable
-private data class LensLimits(
-    val itemPx: Float,
-    val count: Int,
-    val labelInset: Float,
-    val endOvershootCap: Float,
-    val shortStretchCap: Float,
-    val longStretchCap: Float,
-    val releaseMinSpeed: Float,
-)
-
-/** What the lens's width follows: the bar minimised or not, and the tab width in px. */
-private data class LensLayout(val minimized: Boolean, val itemPx: Float)
-
-/** How the lens gets to a new target. */
-private enum class LensMove {
-    /** Reduced motion: it jumps. */
-    Snap,
-
-    /**
-     * The bar minimises, expands or resizes: both edges on `defaultSpatialSpec`, as the tab widths
-     * and the bar height, and drawn as they are, so the lens stays on its tab.
-     */
-    Resize,
-
-    /** A tab change: the leading edge springs ahead, drawn through [SelectionLens.shaped]. */
-    Travel,
-}
-
-/**
- * The selection lens's motion: one [Animatable] per edge, in px along the bar's start axis.
- *
- * A [LensMove.Travel] puts the leading edge (in the direction of travel) on the fast spatial
- * spring and the trailing edge on the default one; the difference in stiffness makes the trailing
- * edge lag, with no delay, so a new target mid-flight continues from the current position and
- * velocity. [drawn] gives the lens as drawn, with the overshoot and stretch limits of
- * [SelectionLens.shaped] while travelling.
- */
-@Stable
-private class LensMotion(initial: LensSpan, private var layout: LensLayout) {
-    private val start = Animatable(initial.start)
-    private val end = Animatable(initial.end)
-    private var target by mutableStateOf(initial)
-    private var direction by mutableIntStateOf(0)
-    private var shaping by mutableStateOf(false)
-    private var overshootCap by mutableFloatStateOf(0f)
-    private var maxStretch by mutableFloatStateOf(0f)
-    private var releaseVelocity = Float.NaN
-
-    /** The lens as drawn now, in start/end px. */
-    fun drawn(): LensSpan {
-        val raw = LensSpan(start.value, end.value)
-        if (!shaping) return raw
-        return SelectionLens.shaped(raw, target, direction, overshootCap, maxStretch)
-    }
-
-    /** Records [next]; true when it differs from the last one (the next move is a resize). */
-    fun relayout(next: LensLayout): Boolean {
-        val changed = next != layout
-        layout = next
-        return changed
-    }
-
-    /** Finger velocity at the end of a drag (px/s along the start axis) for the next move. */
-    fun release(velocity: Float) {
-        releaseVelocity = velocity
-    }
-
-    /** Moves to [to] as [move] says; [lead] and [trail] are the springs of a [LensMove.Travel]. */
-    suspend fun moveTo(
-        to: LensSpan,
-        move: LensMove,
-        limits: LensLimits,
-        lead: FiniteAnimationSpec<Float>,
-        trail: FiniteAnimationSpec<Float>,
-    ) {
-        val from = drawn()
-        val travel = SelectionLens.travelDirection(from, to)
-        val fling = releaseVelocity
-        releaseVelocity = Float.NaN
-        val released = SelectionLens.releaseVelocity(fling, travel, limits.releaseMinSpeed)
-        val startVelocity = if (fling.isNaN()) start.velocity else released
-        val endVelocity = if (fling.isNaN()) end.velocity else released
-        // Continue from what is drawn, so a new target or a new kind of move never jumps.
-        start.snapTo(if (move == LensMove.Snap) to.start else from.start)
-        end.snapTo(if (move == LensMove.Snap) to.end else from.end)
-        target = to
-        direction = travel
-        overshootCap = SelectionLens.overshootCap(
-            SelectionLens.nearestTab(to.center, limits.itemPx, limits.count),
-            limits.count,
-            travel,
-            limits.labelInset,
-            limits.endOvershootCap,
-        )
-        maxStretch = SelectionLens.maxStretch(
-            to.width,
-            SelectionLens.jumpTabs(from, to, limits.itemPx),
-            limits.shortStretchCap,
-            limits.longStretchCap,
-        )
-        shaping = move == LensMove.Travel
-        if (move == LensMove.Snap) return
-        val endLeads = direction >= 0
-        val startSpec = if (move == LensMove.Travel && !endLeads) lead else trail
-        val endSpec = if (move == LensMove.Travel && endLeads) lead else trail
-        coroutineScope {
-            launch { start.animateTo(to.start, startSpec, startVelocity) }
-            launch { end.animateTo(to.end, endSpec, endVelocity) }
-        }
-    }
-
-    /** Jumps to [span] under the finger (a drag moves the lens 1:1, drawn as it is). */
-    suspend fun follow(span: LensSpan) {
-        shaping = false
-        start.snapTo(span.start)
-        end.snapTo(span.end)
-    }
-}
-
-/**
- * [FloatingTabBarDefaults.labelInset] of the tab labelled [label] in [style]: the icon and label
- * are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2 from the pill's centre
- * line.
- */
-private fun Density.labelInsetOf(
-    label: String,
-    style: TextStyle,
-    measurer: TextMeasurer,
-    corners: SaltboardCorners,
-    lensWidth: Dp,
-): Dp {
-    val height = measurer.measure(label, style, maxLines = 1).size.height.toDp()
-    return FloatingTabBarDefaults.labelInset(
-        radius = FloatingTabBarDefaults.LensHeight / 2,
-        labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
-        labelHeight = height,
-        corners = corners,
-        width = lensWidth,
-    )
-}
-
-/**
- * The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide, with
- * the app's [corners].
- */
-private fun DrawScope.drawLensCapsule(
-    start: Float,
-    width: Float,
-    fill: Color,
-    corners: SaltboardCorners,
-) {
-    if (width <= 0f) return
-    val lensSize = Size(width, size.height)
-    val radius = minOf(lensSize.width, lensSize.height) / 2
-    corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
-}
-
-/**
- * One tab. [selected] is the navigation state (semantics); [underLens] is the look (filled icon,
- * `onSecondaryContainer` on the lens with the emphasized label style), switched at once with the
- * lens, never crossfaded, so only one tab looks selected. Other tabs use full-strength `onSurface`
- * (vibrancy). TranslucentMaterialTest checks both against the glass and the lens. Only the press
- * ripple is clipped to the pill's capsule; the icon and label are not, so at large fonts a label
- * may sit slightly over the curve ([FloatingTabBarDefaults.LabelMaxInset]) but its glyphs are never
- * cut.
- */
-@Composable
-private fun TranslucentTab(
-    destination: TopLevelDestination,
-    selected: Boolean,
-    underLens: Boolean,
-    showLabel: Boolean,
-    onClick: () -> Unit,
-    lensWidth: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val motion = MaterialTheme.motionScheme
-    val corners = SaltboardTheme.corners
-    val label = stringResource(destination.label)
-    val emphasized = MaterialTheme.typography.labelMediumEmphasized
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val labelInset = remember(label, emphasized, measurer, density, corners, lensWidth) {
-        density.labelInsetOf(label, emphasized, measurer, corners, lensWidth)
-    }
-    val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
-    val interactions = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            // The tab's own rectangle: content never spills into a neighbour while the bar
-            // minimises (tab widths shrink to 0).
-            .clipToBounds()
-            .selectable(
-                selected = selected,
-                interactionSource = interactions,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            )
-            // Minimised, the label is hidden: keep the tab's name for screen readers and Switch
-            // Access.
-            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                if (underLens) destination.selectedIcon else destination.icon,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(FloatingTabBarDefaults.IconSize),
-            )
-            AnimatedVisibility(
-                visible = showLabel,
-                enter =
-                    fadeIn(motion.defaultEffectsSpec()) +
-                        expandVertically(motion.defaultSpatialSpec()),
-                exit =
-                    fadeOut(motion.defaultEffectsSpec()) +
-                        shrinkVertically(motion.defaultSpatialSpec()),
-            ) {
-                Text(
-                    label,
-                    style = if (underLens) {
-                        emphasized
-                    } else {
-                        MaterialTheme.typography.labelMedium
-                    },
-                    color = content,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    // Only the label is inset: the icon sits in the pill's straight middle.
-                    modifier = Modifier.padding(horizontal = labelInset),
-                )
-            }
-        }
-        // The press ripple, alone clipped to the pill's capsule.
-        Box(
-            Modifier
-                .matchParentSize()
-                .clip(corners.capsule)
-                .indication(interactions, LocalIndication.current),
-        )
     }
 }
