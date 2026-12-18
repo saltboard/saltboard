@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.login
 
+import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.AccessToken
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.SessionFence
@@ -63,7 +65,12 @@ class LoginViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(clipboard: KeyClipboard, exchanger: TokenExchanger): LoginViewModel {
+    private fun viewModel(
+        clipboard: KeyClipboard,
+        saveUnitSystem: suspend (UnitSystem) -> Unit = {},
+        saveClockFormat: suspend (ClockFormat) -> Unit = {},
+        exchanger: TokenExchanger,
+    ): LoginViewModel {
         val store = FakeStore()
         val session = SessionManager(
             store,
@@ -72,7 +79,7 @@ class LoginViewModelTest {
             SessionFence(),
             emptyList(),
         )
-        return LoginViewModel(session, clipboard)
+        return LoginViewModel(session, clipboard, saveUnitSystem, saveClockFormat)
     }
 
     @Test
@@ -125,5 +132,20 @@ class LoginViewModelTest {
         assertFalse(clipHoldsKey("abcd", "abc"))
         assertFalse(clipHoldsKey(null, "abc"))
         assertFalse(clipHoldsKey("  ", " "))
+    }
+
+    @Test
+    fun unitsAndTimeFormatAreStoredWhenTapped() {
+        val units = mutableListOf<UnitSystem>()
+        val formats = mutableListOf<ClockFormat>()
+        val vm = viewModel(
+            FakeClipboard(null),
+            saveUnitSystem = { units += it },
+            saveClockFormat = { formats += it },
+        ) { AccessToken("t", Long.MAX_VALUE) }
+        vm.setUnitSystem(UnitSystem.Imperial)
+        vm.setClockFormat(ClockFormat.TwentyFourHour)
+        assertEquals(listOf(UnitSystem.Imperial), units)
+        assertEquals(listOf(ClockFormat.TwentyFourHour), formats)
     }
 }

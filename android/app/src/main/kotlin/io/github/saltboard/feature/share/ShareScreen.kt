@@ -97,7 +97,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
@@ -119,12 +119,9 @@ import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
 /**
- * SHARE ACTIVITY (docs/ux-activity-extras.md 3): a live preview of the image, format, style, map and privacy
- * choices, and "Save image" / "Share…". The image is rendered on the phone from the same composable as the preview
- * and handed to the Android share sheet as a file; nothing is uploaded. The only network use is the map snapshot
- * from the tile host the app already uses.
+ * SHARE ACTIVITY (docs/ux-activity-extras.md 3): wires [ShareViewModel] to the stateless
+ * [ShareScreenContent].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareScreen(activityId: Long, onClose: () -> Unit) {
     val viewModel = saltboardViewModel(key = "share-$activityId") {
@@ -135,15 +132,46 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
             it.activityRuns,
             it.shareOptions,
             it.shareExporter,
-            it.preferences.unitSystem,
+            unitSystem = it.preferences.unitSystem,
+            surfMode = it.preferences.surfMode,
+            saveSurfMode = it.preferences::setSurfMode,
+            showBrand = it.preferences.shareShowBrand,
+            saveShowBrand = it.preferences::setShareShowBrand,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val preferences = LocalAppContainer.current.preferences
-    val surfArt by preferences.surfArt.collectAsStateWithLifecycle(initialValue = true)
-    val surfMode by preferences.surfMode.collectAsStateWithLifecycle(initialValue = false)
-    val showBrand by preferences.shareShowBrand.collectAsStateWithLifecycle(initialValue = true)
-    val scope = rememberCoroutineScope()
+    ShareScreenContent(
+        state = state,
+        onClose = onClose,
+        onOptions = viewModel::update,
+        onSwapMetric = viewModel::swapMetric,
+        onSurfMode = viewModel::setSurfMode,
+        onShowBrand = viewModel::setShowBrand,
+        onExport = viewModel::export,
+        onExportHandled = viewModel::exportHandled,
+    )
+}
+
+/**
+ * The share screen from [state], without a ViewModel (previews and Compose tests): a live preview
+ * of the image, format, style, map and privacy choices, and "Save image" / "Share…". The image is
+ * rendered on the phone from the same composable as the preview and handed to the Android share
+ * sheet as a file ([onExport]); nothing is uploaded. The only network use is the map snapshot from
+ * the tile host the app already uses. "Surf art" comes from [LocalSurfArt].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShareScreenContent(
+    state: ShareUiState,
+    onClose: () -> Unit,
+    onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
+    onSwapMetric: (Int) -> Unit,
+    onSurfMode: (Boolean) -> Unit,
+    onShowBrand: (Boolean) -> Unit,
+    onExport: (Bitmap, ShareTarget) -> Unit,
+    onExportHandled: () -> Unit,
+) {
+    val surfArt = LocalSurfArt.current
     val snackbar = remember { SnackbarHostState() }
 
     Scaffold(
@@ -169,15 +197,15 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
                     content = content,
                     state = state,
                     surfArt = surfArt,
-                    surfMode = surfMode,
-                    onSurfMode = { on -> scope.launch { preferences.setSurfMode(on) } },
-                    showBrand = showBrand,
-                    onShowBrand = { on -> scope.launch { preferences.setShareShowBrand(on) } },
+                    surfMode = state.surfMode,
+                    onSurfMode = onSurfMode,
+                    showBrand = state.showBrand,
+                    onShowBrand = onShowBrand,
                     snackbar = snackbar,
-                    onOptions = viewModel::update,
-                    onSwapMetric = viewModel::swapMetric,
-                    onExport = viewModel::export,
-                    onExportHandled = viewModel::exportHandled,
+                    onOptions = onOptions,
+                    onSwapMetric = onSwapMetric,
+                    onExport = onExport,
+                    onExportHandled = onExportHandled,
                 )
 
                 state.failed -> Text(

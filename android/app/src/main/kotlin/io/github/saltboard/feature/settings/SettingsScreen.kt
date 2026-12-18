@@ -51,10 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
@@ -85,7 +85,8 @@ private const val RELEASES_URL = "https://github.com/saltboard/saltboard/release
 /**
  * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
- * about, log out. [onOpenLanguage] opens the language picker.
+ * about, log out. [onOpenLanguage] opens the language picker; [appLanguage] is the app language
+ * the Language section shows.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
@@ -94,6 +95,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenLanguage: () -> Unit,
+    appLanguage: AppLanguage,
 ) {
     val viewModel =
         saltboardViewModel {
@@ -202,7 +204,7 @@ fun SettingsScreen(
                 // The app language (docs/ux-i18n.md 1.1), the AI note and the link to report a
                 // mistake (1), which names only the shipped language of the strings and the
                 // version.
-                val language = LocalAppContainer.current.appLanguage
+                val language = appLanguage
                 val stringsTag = remember { AppLocale.stringsTag() }
                 SectionTitle(stringResource(R.string.settings_section_language))
                 LanguageGroup(

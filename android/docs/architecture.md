@@ -308,8 +308,15 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
    "Per-card loading").
    Never sign out on an error: a `requiresLogin` error is already routed to the session (§3, "Auth and
    session"); just stop that load without an error card.
-3. Screen: `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has
-   arguments), `collectAsStateWithLifecycle()`, `Scaffold` + `SaltboardTopAppBar` (channel badge), `PullToRefreshBox`.
+3. Screen: `XScreen(args, callbacks)` wires the ViewModel:
+   `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has arguments),
+   `collectAsStateWithLifecycle()`, then a stateless `XScreenContent(state, callbacks)` draws it
+   (`Scaffold` + `SaltboardTopAppBar` (channel badge), `PullToRefreshBox`), so previews and Compose tests
+   need no container (Login, Share and Activity detail). App settings reach the screen through
+   composition locals (`LocalSurfArt`, `LocalUnitSystem`, …) or the ViewModel, which gets their flows and
+   setters from the container (`it.preferences.surfMode`, `it.preferences::setSurfMode`); a composable never
+   writes a setting itself. `LocalAppContainer` is read only in `core/ui/SaltboardViewModel.kt` and
+   `navigation/` (`ArchitectureRulesTest`).
 4. Text: all in `res/values/strings.xml` (English) plus the same key in every shipped language
    (`docs/ux-i18n.md`). Numbers/dates via `core/ui/Format` (the formatting locale, `AppLocale`).
    Measured values (distance, pace, speed, weight, volume, temperature, elevation) only through `Format` with
@@ -319,7 +326,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
    `tabularNumbers()`/`metricNumber()`); charts only through `core/ui/chart`, maps only through `core/ui/map`.
    Experimental APIs: wrap them in one `core/ui` file each.
 
-Planned structural changes (Route/Screen split, one clock, file splits) are tracked as GitHub issues.
+Planned structural changes are tracked as GitHub issues.
 
 ## 6. Testing
 
@@ -401,8 +408,10 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   `gradle spotlessApply` before pushing.
 - Everything in English (code, comments, commits, the source UI strings); translations in `values-<lang>/`.
 - Never log the API key or the token; never put them in exceptions or `toString()`.
-- One public composable screen + one ViewModel per feature package; private sub-composables in the same file
-  until a file passes ~400 lines, then split by card (`TodaySleepCard.kt`, …).
+- One screen (`XScreen`, with its stateless `XScreenContent` where it has one, §5) + one ViewModel per
+  feature package; sub-composables in the same file until a file passes ~400 lines, then split by section or
+  card (`TodaySleepCard.kt`, `ScopeBar.kt`, `MetricHistoryCard.kt`, …); ~600 lines is the upper limit;
+  a declaration used by another file of the package becomes `internal`.
 - Prefer computing display values in the ViewModel (pure functions, testable) over logic in composables.
 
 ## 9. Feature notes

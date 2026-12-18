@@ -60,7 +60,7 @@ class LanguagePickerTest {
     private val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 
     private fun show(language: FakeAppLanguage = FakeAppLanguage()) = compose.setContent {
-        MaterialTheme { LanguagePicker(language, onBack = {}) }
+        MaterialTheme { LanguagePickerScreen(language, onBack = {}) }
     }
 
     /** The texts of the radio rows, top to bottom, without the bidi isolates. */

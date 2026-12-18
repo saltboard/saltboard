@@ -28,7 +28,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLanguage
-import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.chosenTag
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -38,20 +37,13 @@ import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 
 /**
  * Settings → Language → App language (docs/ux-i18n.md 1.1, ADR 0014): Automatic, then every
- * shipped language in its own name ([LanguageNames.ORDERED]), as one radio list.
- */
-@Composable
-fun LanguagePickerScreen(onBack: () -> Unit) {
-    LanguagePicker(LocalAppContainer.current.appLanguage, onBack)
-}
-
-/**
- * The picker over [language]. A tap sets the platform per-app language at once; the platform
+ * shipped language in its own name ([LanguageNames.ORDERED]), as one radio list over [language].
+ * A tap sets the platform per-app language at once; the platform
  * then recreates the activity in the new language, and the back stack keeps this screen open,
  * so it reappears in that language with the new choice checked (read again from [language]).
  */
 @Composable
-internal fun LanguagePicker(language: AppLanguage, onBack: () -> Unit) {
+fun LanguagePickerScreen(language: AppLanguage, onBack: () -> Unit) {
     // Null = Automatic, also for a language the app no longer ships.
     var selected by remember(language) { mutableStateOf(language.chosenTag()) }
     val select: (String?) -> Unit = { tag ->

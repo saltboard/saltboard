@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -542,6 +543,18 @@ class ActivityDetailViewModelTest {
         )
         assertEquals(UnitSystem.Imperial, imperial.ui.units)
         assertEquals(loads, repo.activityRefreshes.size)
+    }
+
+    /** "Surf mode" comes from the setting and follows its changes. */
+    @Test
+    fun surfModeFollowsTheSetting() = runTest(dispatcher) {
+        val setting = MutableStateFlow(false)
+        val vm = ActivityDetailViewModel(7L, DetailRepository(), surfMode = setting)
+        val seen = mutableListOf<Boolean>()
+        val job = launch { vm.surfMode.collect { seen += it } }
+        setting.value = true
+        assertEquals(listOf(false, true), seen)
+        job.cancel()
     }
 
     /** The FIT extras come from the extras repository alone: the screen never downloads a file. */
