@@ -5,11 +5,9 @@ package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
-import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
-import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
@@ -21,7 +19,6 @@ import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset

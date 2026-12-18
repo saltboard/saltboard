@@ -5,6 +5,7 @@ package io.github.saltboard.architecture
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -40,6 +41,10 @@ import org.junit.Test
  * MapLibre is used only in [MAPLIBRE_FILES] (#234), which check `LocalMapEngine` or
  * `AppContainer.mapEngine` first: anywhere else a MapLibre call would crash the JVM renders and
  * tests, where its native library does not load.
+ *
+ * `LocalAppContainer` is read only in [VIEW_MODEL_FACTORY] and `navigation/` (#17): a screen gets
+ * its ViewModel from `saltboardViewModel` and everything else as parameters, so it can be previewed
+ * and Compose-tested without a container.
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -175,6 +180,29 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun appContainerOnlyInTheViewModelFactoryAndNavigation() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }.mapNotNull { file ->
+            val path = file.relativeTo(root).invariantSeparatorsPath
+            path.takeIf { containerViolation(it, file.readText()) }
+        }.toList()
+        assertTrue(
+            "Read LocalAppContainer only in $VIEW_MODEL_FACTORY and navigation/; pass what a " +
+                "screen needs through its ViewModel or parameters (android/AGENTS.md):\n" +
+                found.joinToString("\n"),
+            found.isEmpty(),
+        )
+    }
+
+    @Test
+    fun containerRuleSkipsCommentsAndAllowedFiles() {
+        val code = "val c = LocalAppContainer.current"
+        assertTrue(containerViolation("feature/x/AScreen.kt", code))
+        assertFalse(containerViolation("feature/x/AScreen.kt", "/** Not [LocalAppContainer]. */"))
+        assertFalse(containerViolation("navigation/SaltboardApp.kt", code))
+        assertFalse(containerViolation(VIEW_MODEL_FACTORY, code))
+    }
+
+    @Test
     fun scannerFindsImportsAndQualifiedReferences() {
         val deps = dependencies()
         assertTrue("no sources found under $root", deps.isNotEmpty())
@@ -260,6 +288,16 @@ class ArchitectureRulesTest {
                 else -> null
             }
             problem?.let { "$path:${index + 1} $it" }
+        }
+    }
+
+    /** True when the file at [path] with [text] reads `LocalAppContainer` where it must not. */
+    private fun containerViolation(path: String, text: String): Boolean {
+        if (path == VIEW_MODEL_FACTORY || path.startsWith("navigation/")) return false
+        return text.lines().any { raw ->
+            val line = raw.trim()
+            val comment = line.startsWith("*") || line.startsWith("/")
+            !comment && LOCAL_APP_CONTAINER.containsMatchIn(line)
         }
     }
 
@@ -364,6 +402,10 @@ class ArchitectureRulesTest {
             """^import org\.maplibre\.|\bMapLibreSetup\.ensure\(""",
             RegexOption.MULTILINE,
         )
+
+        /** The one file besides `navigation/` that reads `LocalAppContainer` (#17). */
+        const val VIEW_MODEL_FACTORY = "core/ui/SaltboardViewModel.kt"
+        val LOCAL_APP_CONTAINER = Regex("""\bLocalAppContainer\b""")
 
         /** The one file that builds rounded shapes: every other file asks it (#42). */
         const val CORNER_SOURCE = "core/ui/theme/SaltboardCorners.kt"

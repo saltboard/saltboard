@@ -36,6 +36,10 @@ data class ShareUiState(
     val failed: Boolean = false,
     /** Where the last "Save image" or "Share…" stands; the screen reports the result once. */
     val export: ShareExport = ShareExport.Idle,
+    /** "Surf mode" (docs/ux-art.md §4): the tropical scene wherever the activity was. */
+    val surfMode: Boolean = false,
+    /** "Show Saltboard" on the image. */
+    val showBrand: Boolean = true,
 )
 
 /** Where the rendered image goes: a copy in Pictures, or the Android share sheet. */
@@ -68,7 +72,8 @@ sealed interface ShareExport {
  * Loads one activity for sharing from the same caches as the detail screen (summary, details for the track, the
  * parsed FIT file for the device model and runs) and keeps the options, remembered per sport. The screen renders
  * the image; [export] hands it over through [exporter] in [viewModelScope], so a rotation does not cancel a save.
- * Nothing is uploaded.
+ * Nothing is uploaded. "Surf mode" and "Show Saltboard" are app settings: read from their flows
+ * into the state and written through their setters.
  */
 class ShareViewModel(
     private val activityId: Long,
@@ -79,11 +84,25 @@ class ShareViewModel(
     private val exporter: ShareExporter,
     /** The units setting: the image uses the value at the time it is built (docs/ux-units.md 5). */
     private val unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),
+    /** The "Surf mode" setting (docs/ux-art.md §4). */
+    surfMode: Flow<Boolean> = flowOf(false),
+    /** Stores "Surf mode". */
+    private val saveSurfMode: suspend (Boolean) -> Unit = {},
+    /** The "Show Saltboard" setting of the image. */
+    showBrand: Flow<Boolean> = flowOf(true),
+    /** Stores "Show Saltboard". */
+    private val saveShowBrand: suspend (Boolean) -> Unit = {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(ShareUiState())
     val state: StateFlow<ShareUiState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            surfMode.collect { on -> _state.update { it.copy(surfMode = on) } }
+        }
+        viewModelScope.launch {
+            showBrand.collect { on -> _state.update { it.copy(showBrand = on) } }
+        }
         viewModelScope.launch {
             val activityJob = async { loadPart { repository.activity(activityId) } }
             val detailsJob = async { loadPart { repository.activityDetails(activityId) } }
@@ -158,6 +177,16 @@ class ShareViewModel(
         _state.update { it.copy(options = next) }
         val key = ShareOptionsPolicy.storeKey(content.typeKey)
         viewModelScope.launch { suspendRunCatching { optionsStore.save(key, next.encode()) } }
+    }
+
+    /** Turns "Surf mode" on or off (an app setting, also in Settings). */
+    fun setSurfMode(on: Boolean) {
+        viewModelScope.launch { saveSurfMode(on) }
+    }
+
+    /** Shows or hides "Saltboard" on the image (remembered for the next image). */
+    fun setShowBrand(on: Boolean) {
+        viewModelScope.launch { saveShowBrand(on) }
     }
 
     /** Replaces the secondary metric in [slot] (0..2) with the next metric that is not shown yet. */

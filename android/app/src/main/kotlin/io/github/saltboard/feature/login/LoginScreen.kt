@@ -66,7 +66,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -99,7 +98,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.SurfEntrance
@@ -120,26 +118,28 @@ import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
-import kotlinx.coroutines.launch
 
 /**
- * Login (docs/ux-art.md §5): a full-bleed sunset scene with the app icon, wordmark and tagline in its text-safe
- * zone, and the form on a `surface` sheet below. With the keyboard open the scene collapses to a 250 dp header; in
- * landscape or from 600 dp wide the scene and the form are two panes. One entrance animation, none with
- * "Remove animations".
- *
- * Security (PRIVACY.md, docs/ux-art.md §5.4): the window is `FLAG_SECURE` while Login is shown, the key field asks
- * the keyboard not to learn it, and after signing in the clipboard is cleared if it still holds the key.
+ * Login: wires [LoginViewModel] to the stateless [LoginScreenContent]; after signing in it says
+ * when the clipboard was cleared and calls [onSignedIn].
  */
 @Composable
 fun LoginScreen(onSignedIn: () -> Unit) {
     val context = LocalContext.current
-    val viewModel = saltboardViewModel { LoginViewModel(it.session, AndroidKeyClipboard(context)) }
+    val viewModel = saltboardViewModel {
+        LoginViewModel(
+            it.session,
+            AndroidKeyClipboard(context),
+            saveUnitSystem = it.preferences::setUnitSystem,
+            saveClockFormat = it.preferences::setClockFormat,
+        )
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val clearedText = stringResource(R.string.login_clipboard_cleared)
 
-    SecureWindowEffect()
     LaunchedEffect(state.signedIn) {
         if (state.signedIn) {
             if (state.clipboardCleared) {
@@ -153,8 +153,42 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         }
     }
 
+    LoginScreenContent(
+        state = state,
+        onKeyChange = viewModel::onKeyChange,
+        onPaste = viewModel::pasteFromClipboard,
+        onSignIn = viewModel::signIn,
+        onUnitSystem = viewModel::setUnitSystem,
+        onClockFormat = viewModel::setClockFormat,
+    )
+}
+
+/**
+ * Login from [state], without a ViewModel (previews and Compose tests) (docs/ux-art.md §5): a
+ * full-bleed sunset scene with the app icon, wordmark and tagline in its text-safe zone, and the
+ * form on a `surface` sheet below. With the keyboard open the scene collapses to a 250 dp header;
+ * in landscape or from 600 dp wide the scene and the form are two panes. One entrance animation,
+ * none with "Remove animations". The units and time toggles show [LocalUnitSystem] and
+ * [LocalClockFormat] and report a tap to [onUnitSystem] and [onClockFormat].
+ *
+ * Security (PRIVACY.md, docs/ux-art.md §5.4): the window is `FLAG_SECURE` while Login is shown,
+ * the key field asks the keyboard not to learn it, and after signing in the clipboard is cleared if
+ * it still holds the key.
+ */
+@Composable
+fun LoginScreenContent(
+    state: LoginUiState,
+    onKeyChange: (String) -> Unit,
+    onPaste: () -> Unit,
+    onSignIn: () -> Unit,
+    onUnitSystem: (UnitSystem) -> Unit,
+    onClockFormat: (ClockFormat) -> Unit,
+) {
+    SecureWindowEffect()
     val entrance = rememberSurfEntrance()
-    val form: @Composable ColumnScope.() -> Unit = { LoginForm(state, viewModel) }
+    val form: @Composable ColumnScope.() -> Unit = {
+        LoginForm(state, onKeyChange, onPaste, onSignIn, onUnitSystem, onClockFormat)
+    }
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth >= TWO_PANE_MIN_WIDTH || maxWidth > maxHeight) {
@@ -410,7 +444,14 @@ private fun LoginHeader(compact: Boolean, onTextBottom: (Float) -> Unit) {
  * one shake + `Reject` haptic on error, the loading indicator next to the Sign in label.
  */
 @Composable
-private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel) {
+private fun ColumnScope.LoginForm(
+    state: LoginUiState,
+    onKeyChange: (String) -> Unit,
+    onPaste: () -> Unit,
+    onSignIn: () -> Unit,
+    onUnitSystem: (UnitSystem) -> Unit,
+    onClockFormat: (ClockFormat) -> Unit,
+) {
     val context = LocalContext.current
     var keyVisible by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -432,7 +473,7 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
     NoPersonalizedLearning {
         OutlinedTextField(
             value = state.key,
-            onValueChange = viewModel::onKeyChange,
+            onValueChange = onKeyChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { translationX = shake.value.dp.toPx() },
@@ -446,11 +487,11 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
                 imeAction = ImeAction.Done,
                 autoCorrectEnabled = false,
             ),
-            keyboardActions = KeyboardActions(onDone = { viewModel.signIn() }),
+            keyboardActions = KeyboardActions(onDone = { onSignIn() }),
             trailingIcon = {
                 Row {
                     IconButton(
-                        onClick = viewModel::pasteFromClipboard,
+                        onClick = onPaste,
                         shapes = saltboardIconButtonShapes(),
                     ) {
                         Icon(
@@ -475,7 +516,7 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
     }
 
     Button(
-        onClick = viewModel::signIn,
+        onClick = onSignIn,
         shapes = saltboardButtonShapes(),
         enabled = !state.isSigningIn,
         modifier = Modifier.fillMaxWidth(),
@@ -498,8 +539,8 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
             modifier = Modifier.padding(start = SaltboardSpacing.xs),
         )
     }
-    UnitsRow()
-    ClockFormatRow()
+    UnitsRow(onUnitSystem)
+    ClockFormatRow(onClockFormat)
     for (note in listOf(
         R.string.login_note,
         R.string.login_clipboard_note,
@@ -514,14 +555,12 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
 }
 
 /**
- * "Units [Metric | Imperial]" (docs/ux-units.md 3): preselected from the phone's region, saved
- * as soon as it is tapped, so the first screen after sign-in already uses it. Settings changes it
- * later.
+ * "Units [Metric | Imperial]" (docs/ux-units.md 3): preselected from the phone's region; a tap
+ * goes to [onSelect], which saves it at once, so the first screen after sign-in already uses it.
+ * Settings changes it later.
  */
 @Composable
-private fun UnitsRow() {
-    val preferences = LocalAppContainer.current.preferences
-    val scope = rememberCoroutineScope()
+private fun UnitsRow(onSelect: (UnitSystem) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -534,7 +573,7 @@ private fun UnitsRow() {
         )
         UnitSystemToggle(
             selected = LocalUnitSystem.current,
-            onSelect = { units -> scope.launch { preferences.setUnitSystem(units) } },
+            onSelect = onSelect,
             modifier = Modifier.weight(1f),
         )
     }
@@ -542,12 +581,10 @@ private fun UnitsRow() {
 
 /**
  * "Time [System | 12-hour | 24-hour]" (docs/ux-units.md 6): System preselected (the phone's own
- * setting), saved as soon as it is tapped. Settings changes it later.
+ * setting); a tap goes to [onSelect], which saves it at once. Settings changes it later.
  */
 @Composable
-private fun ClockFormatRow() {
-    val preferences = LocalAppContainer.current.preferences
-    val scope = rememberCoroutineScope()
+private fun ClockFormatRow(onSelect: (ClockFormat) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -560,7 +597,7 @@ private fun ClockFormatRow() {
         )
         ClockFormatToggle(
             selected = LocalClockFormat.current,
-            onSelect = { format -> scope.launch { preferences.setClockFormat(format) } },
+            onSelect = onSelect,
             modifier = Modifier.weight(1f),
         )
     }

@@ -24,6 +24,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
@@ -147,6 +148,34 @@ class ShareViewModelTest {
         assertEquals(ShareSport.WaterSport, content.sport)
         assertEquals(ShareMapMode.Map, s.options.mapMode)
         assertFalse(s.failed)
+    }
+
+    /** "Surf mode" and "Show Saltboard" are app settings: read into the state, stored on a tap. */
+    @Test
+    fun surfModeAndBrandFollowTheSettingsAndAreStored() = test {
+        val surfMode = MutableStateFlow(false)
+        val showBrand = MutableStateFlow(true)
+        val vm = ShareViewModel(
+            activityId = 7L,
+            repository = ShareRepository(wakesurf, track),
+            runsStore = FakeActivityExtras(),
+            optionsStore = store,
+            exporter = FakeShareExporter(),
+            surfMode = surfMode,
+            saveSurfMode = { surfMode.value = it },
+            showBrand = showBrand,
+            saveShowBrand = { showBrand.value = it },
+        ).also { created += it }
+        assertFalse(vm.loaded().surfMode)
+        assertTrue(vm.state.value.showBrand)
+
+        vm.setSurfMode(true)
+        vm.setShowBrand(false)
+        advanceUntilIdle()
+        assertTrue(surfMode.value)
+        assertFalse(showBrand.value)
+        assertTrue(vm.state.value.surfMode)
+        assertFalse(vm.state.value.showBrand)
     }
 
     @Test

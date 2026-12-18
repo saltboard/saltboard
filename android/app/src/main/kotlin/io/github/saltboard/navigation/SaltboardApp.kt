@@ -599,10 +599,14 @@ private fun SaltboardNavHost(
                         onBack = { navController.popBackStack() },
                         onOpenLicenses = { navController.navigate(LicensesRoute) },
                         onOpenLanguage = { navController.navigate(LanguageRoute) },
+                        appLanguage = LocalAppContainer.current.appLanguage,
                     )
                 }
                 destination<LanguageRoute>(controller) {
-                    LanguagePickerScreen(onBack = { navController.popBackStack() })
+                    LanguagePickerScreen(
+                        language = LocalAppContainer.current.appLanguage,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
                 destination<LicensesRoute>(controller) {
                     LicensesScreen(

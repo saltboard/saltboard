@@ -3,38 +3,6 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import androidx.annotation.StringRes
-import io.github.saltboard.R
-import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.metric.ActivityTotals
-import io.github.saltboard.core.metric.HotSeason
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.Measure
-import io.github.saltboard.core.ui.art.Comparison
-import io.github.saltboard.core.ui.art.ComparisonUnit
-import io.github.saltboard.core.ui.art.SceneClassifier
-import io.github.saltboard.core.ui.art.SceneSetting
-import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.map.TrackRun
-import io.github.saltboard.core.units.MeasureUnit
-import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.GarminProductNames
-import io.github.saltboard.data.fit.GarminProducts
-import io.github.saltboard.data.model.Activity
-import io.github.saltboard.data.model.ActivityDetails
-import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.ActivityRun
-import io.github.saltboard.data.model.ActivityRuns
-import io.github.saltboard.data.model.ActivitySummary
-import io.github.saltboard.data.model.GeoPoint
-import io.github.saltboard.data.model.parseGarminLocalDateTime
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
-import kotlin.math.roundToLong
-
 /**
  * Where the details (track and series) hold a place on screen, from what the summary promises
  * ([ActivityDetailUi.expectsTrack] and the charts) and where the details stand. Pure, so the screen

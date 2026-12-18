@@ -3,79 +3,37 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,100 +43,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AutoRefreshEffect
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalAppContainer
-import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.Measure
-import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.ui.art.CardDecorationStrategy
+import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SportHeaderCard
 import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
-import io.github.saltboard.core.ui.chart.SaltboardLineChart
-import io.github.saltboard.core.ui.components.ActivityGlyph
-import io.github.saltboard.core.ui.components.ChannelBadge
-import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.FullScreenState
 import io.github.saltboard.core.ui.components.GarminSourceLabel
-import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.SaltboardHintActionButton
-import io.github.saltboard.core.ui.components.SaltboardHintCard
-import io.github.saltboard.core.ui.components.SaltboardHintTone
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
-import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.components.SkeletonCards
-import io.github.saltboard.core.ui.components.SkeletonText
-import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
-import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
-import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapDefaults
-import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.ui.messageRes
-import io.github.saltboard.core.ui.motion.edgeSpring
-import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.openActivityInGarminConnect
 import io.github.saltboard.core.ui.saltboardViewModel
-import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenValue
-import io.github.saltboard.core.ui.theme.SaltboardCorners
-import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.activityTypeIcon
-import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.units.UnitSystem
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.min
 import kotlinx.coroutines.launch
 
 /**
- * ACTIVITY DETAIL (product.md 5, design.md 4 "Activity detail").
- * Collapsing map header (40% of the height, 28 dp bottom corners, parallax 0.5x) with the GPS track,
- * or a type banner without GPS; per-type stats grid; HR and speed charts; full-screen map on tap.
+ * ACTIVITY DETAIL (product.md 5, design.md 4 "Activity detail"): wires [ActivityDetailViewModel]
+ * to the stateless [ActivityDetailScreenContent] and retries or reloads when the screen is shown
+ * again ([AutoRefreshEffect]).
  */
 @Composable
 fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> Unit)? = null) {
     val context = LocalContext.current
-    // "Surf art" (docs/ux-art.md §4): playful comparisons on or off; the numbers always stay.
-    val surfArt by LocalAppContainer.current.preferences.surfArt.collectAsStateWithLifecycle(
-        initialValue = true,
-    )
     val viewModel = saltboardViewModel(key = "activity-$activityId") {
         ActivityDetailViewModel(
             activityId,
@@ -186,12 +94,48 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
             it.activityRuns,
             clock = it.clock,
             unitSystem = it.preferences.unitSystem,
+            surfMode = it.preferences.surfMode,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val revalidating by viewModel.revalidating.collectAsStateWithLifecycle()
+    val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
     // Back on screen: retry what failed and reload a live (today's) activity once it is stale.
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
+    ActivityDetailScreenContent(
+        state = state,
+        revalidating = revalidating,
+        surfMode = surfMode,
+        onBack = onBack,
+        onShare = onShare,
+        onOpenInConnect = { openActivityInGarminConnect(context, activityId) },
+        onRefresh = viewModel::refresh,
+        onRetryDetails = viewModel::retryDetails,
+        onRetryFit = viewModel::retryFit,
+    )
+}
+
+/**
+ * The activity detail from [state], without a ViewModel (previews and Compose tests).
+ * Collapsing map header (40% of the height, 28 dp bottom corners, parallax 0.5x) with the GPS
+ * track, or a type banner without GPS; per-type stats grid; HR and speed charts; full-screen map on
+ * tap. [revalidating] = an automatic refresh runs behind the content; [surfMode] keeps the tropical
+ * scene wherever the activity was (docs/ux-art.md §4); "Surf art" comes from [LocalSurfArt].
+ */
+@Composable
+fun ActivityDetailScreenContent(
+    state: UiState<ActivityDetailData>,
+    revalidating: Boolean,
+    surfMode: Boolean,
+    onBack: () -> Unit,
+    onShare: (() -> Unit)?,
+    onOpenInConnect: () -> Unit,
+    onRefresh: () -> Unit,
+    onRetryDetails: () -> Unit,
+    onRetryFit: () -> Unit,
+) {
+    // "Surf art" (docs/ux-art.md §4): playful comparisons on or off; the numbers always stay.
+    val surfArt = LocalSurfArt.current
     val data = state.data
     val snackbar = remember { SnackbarHostState() }
     val errorText = state.error?.let { stringResource(it.messageRes()) }
@@ -202,7 +146,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
             if (result ==
                 androidx.compose.material3.SnackbarResult.ActionPerformed
             ) {
-                viewModel.refresh()
+                onRefresh()
             }
         }
     }
@@ -220,7 +164,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                         solidness = 1f,
                         onBack = onBack,
                         onOpenMap = null,
-                        onOpenInConnect = { openActivityInGarminConnect(context, activityId) },
+                        onOpenInConnect = onOpenInConnect,
                         onShare = null,
                     )
                     val error = state.error
@@ -229,7 +173,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                             icon = error.stateIcon(),
                             text = stringResource(error.fullScreenMessageRes()),
                             actionLabel = retry,
-                            onAction = viewModel::refresh,
+                            onAction = onRefresh,
                         )
                     } else {
                         SkeletonCards(Modifier.padding(SaltboardSpacing.gutter))
@@ -246,15 +190,16 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
                         trackPending = data.fit == FitExtrasState.Loading,
                     ),
                     detailsNotice = data.detailsNotice,
-                    onRetryDetails = viewModel::retryDetails,
+                    onRetryDetails = onRetryDetails,
                     isRefreshing = state.isRefreshing,
                     revalidating = revalidating,
-                    onRefresh = viewModel::refresh,
-                    onRetryFit = viewModel::retryFit,
+                    onRefresh = onRefresh,
+                    onRetryFit = onRetryFit,
                     onBack = onBack,
-                    onOpenInConnect = { openActivityInGarminConnect(context, activityId) },
+                    onOpenInConnect = onOpenInConnect,
                     onShare = onShare,
                     surfArt = surfArt,
+                    surfMode = surfMode,
                 )
             }
         }
@@ -282,6 +227,7 @@ private fun DetailContent(
     onOpenInConnect: () -> Unit,
     onShare: (() -> Unit)?,
     surfArt: Boolean,
+    surfMode: Boolean,
 ) {
     val density = LocalDensity.current
     val scroll = rememberScrollState()
@@ -318,9 +264,6 @@ private fun DetailContent(
     // illustrated header card; a water sport with GPS gets the wave in the stats card; every other
     // sport keeps a plain stats card. One art element per screen.
     val motif = remember(ui.typeKey) { SportMotif.fromTypeKey(ui.typeKey) }
-    // "Surf mode" keeps the tropical scene wherever the activity was (docs/ux-art.md §4).
-    val surfMode by LocalAppContainer.current.preferences.surfMode
-        .collectAsStateWithLifecycle(initialValue = false)
     // The map header keeps its place while the details load, and after they failed, when the
     // summary promises a track: no layout jump when the track arrives.
     val hasHeader = layout.hasHeader

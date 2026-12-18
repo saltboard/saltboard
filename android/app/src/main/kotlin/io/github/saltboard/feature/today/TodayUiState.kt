@@ -3,46 +3,10 @@
 
 package io.github.saltboard.feature.today
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.FitnessCardModel
-import io.github.saltboard.core.time.AppClock
-import io.github.saltboard.core.time.SystemAppClock
-import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
-import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
-import io.github.saltboard.data.repository.PrefetchFocus
-import io.github.saltboard.data.repository.PrefetchFocusReporter
-import io.github.saltboard.data.repository.PrefetchFocusSink
-import io.github.saltboard.data.repository.PrefetchItem
-import io.github.saltboard.data.repository.QuietWeighInSearch
-import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.consumeEach
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Today screen state: the selected [date] and its [TodayModel].

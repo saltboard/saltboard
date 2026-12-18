@@ -28,9 +28,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -159,9 +161,15 @@ class ActivityDetailViewModel(
     private val clock: AppClock = SystemAppClock,
     /** The units setting; every change rebuilds the shown stats without reloading anything. */
     unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),
+    /** The "Surf mode" setting (docs/ux-art.md §4). */
+    surfMode: Flow<Boolean> = flowOf(false),
 ) : ViewModel() {
     private val _state = MutableStateFlow(UiState<ActivityDetailData>(isLoading = true))
     val state: StateFlow<UiState<ActivityDetailData>> = _state.asStateFlow()
+
+    /** "Surf mode": the header card keeps the tropical scene wherever the activity was. */
+    val surfMode: StateFlow<Boolean> =
+        surfMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _revalidating = MutableStateFlow(false)
 
