@@ -114,7 +114,10 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   `AppLocale` matches shipped tags the same way (`AppLocale.scriptOf`), so strings and formats always agree.
   `localeFilters` lists `b+zh+Hans` and `b+zh+Hant`: aapt2 compares scripts, so `zh` alone (implied Hans) keeps
   only the Simplified folders and silently drops `values-b+zh+Hant` (Taiwan then sees English);
-  `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region.
+  `CjkResourcesTest` (Robolectric, on the filtered resources) checks the resolution per region. The libraries
+  (Compose, Material, AndroidX) write Chinese only in `values-zh-rCN`, `-rTW` and `-rHK`, which a scripted filter
+  does not keep, so `localeFilters` also lists `zh-rCN`, `zh-rTW` and `zh-rHK` (they hold only library strings,
+  about 370 short strings per region).
 - Digits: Chinese and Japanese use Latin digits (CLDR default numbering), so numbers written inside their
   strings (`7 小時`, `150 分`) cannot clash with formatted values; the `%1$s` digit placeholders that Arabic
   needs (`/%1$s m`, `%1$s / week`) are kept anyway.
@@ -271,7 +274,8 @@ or a placeholder in a string resource (Android's resource formatting also writes
 - **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
   `localeFilters`, and ICU date ranges in en, pl, ja and zh.
 - **`PackagedLanguagesTest`** (Robolectric, in the normal run): every tag of `AppLocale.SHIPPED` shows its own
-  folder's strings after `localeFilters`.
+  folder's strings after `localeFilters`, and the libraries' strings (Compose, Material) in its language, Chinese
+  in its own script.
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.

@@ -8,6 +8,7 @@ import io.github.saltboard.core.ui.AppLocale
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,11 @@ import org.w3c.dom.Element
  * For each tag of [AppLocale.SHIPPED] (regioned `pt-BR`, scripted `zh-Hans`/`zh-Hant`, legacy
  * `in`), the app's `login_paste` under that locale must be the text of the tag's own `values-*`
  * folder. `StringResourcesTest` checks the same rule on the build script without a build.
+ *
+ * The libraries' own strings (Compose, Material) reach every shipped language too: AndroidX writes
+ * Chinese only in `values-zh-rCN`, `-rTW` and `-rHK`, which the scripted app filters do not keep,
+ * so `localeFilters` lists those three as well (#168). A library string is the language's own, not
+ * English, in every shipped language, and Simplified in zh-Hans, Traditional in zh-Hant.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -79,7 +85,52 @@ class PackagedLanguagesTest {
         RuntimeEnvironment.getApplication().getString(R.string.login_paste),
     )
 
+    /** The library string [name] (merged into the app's resources) under [qualifiers]. */
+    private fun libraryText(name: String, qualifiers: String): String {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        val app = RuntimeEnvironment.getApplication()
+        val id = app.resources.getIdentifier(name, "string", app.packageName)
+        assertNotEquals("$name is a library string of the packaged app", 0, id)
+        return app.getString(id)
+    }
+
+    @Test
+    fun everyShippedLanguageShowsTheLibrariesStrings() {
+        val wrong = LIBRARY_STRINGS.flatMap { name ->
+            val english = libraryText(name, "en")
+            AppLocale.SHIPPED.drop(1).mapNotNull { tag ->
+                val got = libraryText(name, resourceQualifier(tag))
+                if (got == english) "$tag: $name is the English \"$got\"" else null
+            }
+        }
+        val message = "Library strings missing from the packaged app:\n" + wrong.joinToString("\n")
+        assertTrue(message, wrong.isEmpty())
+    }
+
+    @Test
+    fun chineseGetsTheLibrariesStringsInItsOwnScript() {
+        for (name in LIBRARY_STRINGS) {
+            val simplified = libraryText(name, "b+zh+Hans")
+            val traditional = libraryText(name, "b+zh+Hant")
+            assertTrue("$name in zh-Hans is Chinese: $simplified", simplified.any(::isHan))
+            assertTrue("$name in zh-Hant is Chinese: $traditional", traditional.any(::isHan))
+            assertNotEquals("$name: zh-Hant has its own script", simplified, traditional)
+            assertEquals("$name: mainland China", simplified, libraryText(name, "zh-rCN"))
+            val taiwan = libraryText(name, "zh-rTW")
+            assertNotEquals("$name: Taiwan reads Traditional", simplified, taiwan)
+        }
+    }
+
     private companion object {
+        /**
+         * Library strings, each with a different text in every shipped language: Compose UI's
+         * drawer action and Material 3's snackbar action.
+         */
+        val LIBRARY_STRINGS = listOf("close_drawer", "m3c_snackbar_dismiss")
+
+        fun isHan(c: Char): Boolean =
+            Character.UnicodeScript.of(c.code) == Character.UnicodeScript.HAN
+
         /**
          * A string every translation has, with a text that differs from English in every language
          * (checked), so a folder that no filter keeps shows up as English.

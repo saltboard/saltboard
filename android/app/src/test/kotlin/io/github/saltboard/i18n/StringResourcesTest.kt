@@ -25,7 +25,8 @@ import org.w3c.dom.Element
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
  *   the `values-*` folders (`values-b+zh+Hans` is `zh-Hans`) and `localeFilters`, which lists each
- *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it;
+ *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it, and the regioned Chinese folders of the
+ *   libraries ([LIBRARY_LOCALES]);
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
  * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
@@ -205,7 +206,7 @@ class StringResourcesTest {
         // is listed by its folder's qualifier: "b+pt+BR", not "pt" (PackagedLanguagesTest checks
         // the packaged resources).
         val expected = setOf("en") + translationFolders.keys.map { it.removePrefix("values-") }
-        assertEquals("localeFilters", expected + PSEUDO_LOCALES, filters)
+        assertEquals("localeFilters", expected + LIBRARY_LOCALES + PSEUDO_LOCALES, filters)
     }
 
     @Test
@@ -302,6 +303,12 @@ class StringResourcesTest {
         val QUOTED = Regex("\"([^\"]+)\"")
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
+
+        /**
+         * Regioned filters that keep only library strings: AndroidX writes Chinese only in
+         * `values-zh-rCN`, `-rTW` and `-rHK` (`PackagedLanguagesTest` checks them).
+         */
+        val LIBRARY_LOCALES = setOf("zh-rCN", "zh-rTW", "zh-rHK")
 
         /** What the header comment of every translated string file says (docs/ux-i18n.md 5). */
         const val AI_TRANSLATED = "Translated with AI"
