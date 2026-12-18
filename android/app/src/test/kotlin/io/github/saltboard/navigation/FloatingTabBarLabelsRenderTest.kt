@@ -193,6 +193,7 @@ class FloatingTabBarLabelsRenderTest {
      */
     private fun assertAtRest(bars: List<Bar>): List<List<String>> {
         assertNoCutLabel(bars, "at rest")
+        assertNotClipped(bars)
         return bars.mapIndexed { index, bar ->
             val tabs = compose.onAllNodes(
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and
@@ -224,6 +225,24 @@ class FloatingTabBarLabelsRenderTest {
                 val box = layout.size.width
                 assertTrue("$what: line $line px in a $box px box", line <= box + 1f)
                 assertEquals("$what cut", text.length, layout.getLineEnd(0))
+            }
+        }
+    }
+
+    /**
+     * At rest no label in [bars] is clipped by its tab or the bar: its bounds in the root, which
+     * every ancestor clips, keep its whole laid-out size (within a px of rounding). The tab clips
+     * its content only while its width animates.
+     */
+    private fun assertNotClipped(bars: List<Bar>) {
+        bars.indices.forEach { index ->
+            labelNodes(index).forEach { node ->
+                val text = node.config[SemanticsProperties.Text].single().text
+                val visible = node.boundsInRoot
+                val laidOut = node.size
+                val what = "${bars[index]}, at rest: \"$text\" shows $visible of $laidOut px"
+                assertTrue("$what (width)", visible.width >= laidOut.width - 1f)
+                assertTrue("$what (height)", visible.height >= laidOut.height - 1f)
             }
         }
     }
