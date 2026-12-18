@@ -58,7 +58,9 @@
     <string name="metric_range_7d">%1$s hr</string>
     <string name="metric_range_30d">%1$s hr</string>
     <string name="metric_range_90d">%1$s hr</string>
-    <string name="metric_range_1y">%1$s thn</string>
+    <plurals name="metric_range_1y">
+        <item quantity="other">%1$s thn</item>
+    </plurals>
     <string name="metric_range_7d_long">%1$s hari terakhir</string>
     <string name="metric_range_30d_long">%1$s hari terakhir</string>
     <string name="metric_range_90d_long">%1$s hari terakhir</string>

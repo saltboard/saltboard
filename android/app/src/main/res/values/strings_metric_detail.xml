@@ -26,6 +26,7 @@
     <string name="metric_empty_range_days">No %1$s readings in these %2$d days</string>
     <string name="metric_empty_range_hint">Pick a longer range to look further back.</string>
     <string name="metric_empty_range_year">Nothing in the last year</string>
+    <!-- %1$s = 3, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_empty_range_all">Nothing in the last %1$s years</string>
     <string name="metric_why_empty_title">Why is %1$s empty?</string>
     <string name="metric_why_empty_hrv">Garmin measures HRV overnight on watches that support it. It needs a few nights of sleep tracking before the first value.</string>
@@ -58,12 +59,21 @@
     <string name="metric_event_other">Event</string>
 
     <!-- Range -->
+    <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_7d">%1$sD</string>
+    <!-- %1$s = 30, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_30d">%1$sD</string>
+    <!-- %1$s = 90, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_90d">%1$sD</string>
-    <string name="metric_range_1y">%1$sY</string>
+    <plurals name="metric_range_1y">
+        <item quantity="one">%1$sY</item>
+        <item quantity="other">%1$sY</item>
+    </plurals>
+    <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_7d_long">Last %1$s days</string>
+    <!-- %1$s = 30, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_30d_long">Last %1$s days</string>
+    <!-- %1$s = 90, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_90d_long">Last %1$s days</string>
     <string name="metric_range_1y_long">Last year, weekly averages</string>
 
@@ -77,7 +87,9 @@
     <string name="metric_show_day">Show day</string>
     <string name="metric_150_week">%1$s / week</string>
     <string name="metric_sleep_need">Garmin sleep need</string>
+    <!-- %1$s = 28 and %2$s = 3, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_legend_usual_band">The shaded band is your usual resting heart rate (%1$s-day average ± %2$s bpm).</string>
+    <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_legend_hrv">The shaded band is your balanced range from Garmin. The dashed line is the %1$s-day average.</string>
     <string name="metric_legend_spo2">The solid line is the daily average, the dashed line the lowest reading.</string>
     <string name="metric_partial">Some days couldn\'t load</string>
@@ -101,8 +113,10 @@
     <string name="metric_about_body_battery">Garmin\'s %1$s–%2$s estimate of your energy reserves, not a medical measurement. Sleep timing, alcohol, illness, heat and travel can move it. A new watch or a firmware update can shift the values.</string>
     <string name="metric_about_stress">Garmin\'s %1$s–%2$s estimate of how hard your body is working, based on heart-rate variability. %1$s–%3$s rest, %4$s–%5$s low, %6$s–%7$s medium, %8$s–%2$s high.</string>
     <string name="metric_about_spo2">Average blood-oxygen estimate from the wrist sensor. Wrist readings vary, so look at the trend rather than single values.</string>
+    <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_about_sleep">Total time asleep each night, excluding awake time. Most adults do best with %1$s or more hours.</string>
     <string name="metric_about_steps">Steps counted by your watch each day.</string>
+    <!-- %1$s = 150, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_about_intensity">Minutes of moderate activity plus double the vigorous minutes. The WHO suggests at least %1$s a week.</string>
     <string name="metric_about_active_kcal">Energy burned through movement, on top of your resting burn.</string>
     <string name="metric_about_distance">Distance covered on foot each day, including activities.</string>

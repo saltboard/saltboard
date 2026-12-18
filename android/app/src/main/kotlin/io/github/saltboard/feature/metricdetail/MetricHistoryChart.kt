@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
@@ -16,8 +17,10 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistoryChart
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
@@ -46,33 +49,36 @@ internal fun RangeSelector(
 }
 
 /**
- * The number a range's labels name, through [Format]: its days ("30D"), one year ("1Y") or the
- * years of history ("Last 3 years"); null for the short "All".
+ * The range button's label, its number through [Format]: "7D", "30D", "90D", "1Y" (a plural, so
+ * a language can write one year as a word: Arabic "سنة"), "All".
  */
-private fun DetailRange.labelNumber(short: Boolean): String? = when (this) {
-    DetailRange.D7, DetailRange.D30, DetailRange.D90 -> Format.integer(days)
-    DetailRange.Y1 -> Format.integer(1).takeIf { short }
-    DetailRange.All -> Format.integer(HISTORY_YEARS).takeIf { !short }
-}
-
-/** The range button's label: "7D", "30D", "90D", "1Y", "All". */
 @Composable
-private fun DetailRange.shortLabel(): String =
-    labelNumber(short = true)?.let { stringResource(shortRes(), it) } ?: stringResource(shortRes())
+private fun DetailRange.shortLabel(): String = when (this) {
+    DetailRange.D7 -> stringResource(R.string.metric_range_7d, Format.integer(days))
+
+    DetailRange.D30 -> stringResource(R.string.metric_range_30d, Format.integer(days))
+
+    DetailRange.D90 -> stringResource(R.string.metric_range_90d, Format.integer(days))
+
+    DetailRange.Y1 ->
+        pluralStringResource(R.plurals.metric_range_1y, ONE_YEAR, Format.integer(ONE_YEAR))
+
+    DetailRange.All -> stringResource(R.string.metric_range_all)
+}
 
 /** The range's TalkBack name: "Last 30 days", "Last year, weekly averages". */
 @Composable
-private fun DetailRange.longLabel(): String =
-    labelNumber(short = false)?.let { stringResource(longRes(), it) } ?: stringResource(longRes())
+private fun DetailRange.longLabel(): String = when (this) {
+    DetailRange.D7, DetailRange.D30, DetailRange.D90 ->
+        stringResource(longRes(), Format.integer(days))
 
-@StringRes
-private fun DetailRange.shortRes(): Int = when (this) {
-    DetailRange.D7 -> R.string.metric_range_7d
-    DetailRange.D30 -> R.string.metric_range_30d
-    DetailRange.D90 -> R.string.metric_range_90d
-    DetailRange.Y1 -> R.string.metric_range_1y
-    DetailRange.All -> R.string.metric_range_all
+    DetailRange.Y1 -> stringResource(longRes())
+
+    DetailRange.All -> stringResource(longRes(), Format.integer(HISTORY_YEARS))
 }
+
+/** The years of the 1Y range. */
+private const val ONE_YEAR = 1
 
 @StringRes
 private fun DetailRange.longRes(): Int = when (this) {
@@ -229,24 +235,20 @@ private fun barGoal(state: MetricDetailUiState): Pair<Double?, String?> {
     val long = state.range.isLong
     return when (state.metric) {
         DetailMetric.Steps -> {
-            val goal = if (long) null else state.history.goal[state.date] ?: STEP_GOAL_DEFAULT
+            val dayGoal = state.history.goal[state.date] ?: TrendMath.DEFAULT_STEP_GOAL
+            val goal = if (long) null else dayGoal
             goal to stringResource(R.string.trends_goal)
         }
 
         DetailMetric.Intensity -> {
-            val goal = if (long) WEEKLY_INTENSITY_GOAL else null
-            goal to stringResource(R.string.metric_150_week, Format.integer(WEEKLY_INTENSITY_GOAL))
+            val goal = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES.toDouble().takeIf { long }
+            goal to stringResource(R.string.metric_150_week, GuideNumbers.weeklyIntensityMinutes())
         }
 
         else -> null to null
     }
 }
 
-/** The steps goal line when Garmin sent no goal for the day. */
-private const val STEP_GOAL_DEFAULT = 10_000.0
-
-/** The intensity minutes a week the 1Y line marks (docs/health.md). */
-private const val WEEKLY_INTENSITY_GOAL = 150.0
 
 internal fun pointTitle(p: HistoryPoint): String {
     if (p.start == p.end) return Format.date(p.start, DateSkeleton.WEEKDAY_DAY_MONTH)

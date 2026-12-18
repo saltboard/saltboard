@@ -192,7 +192,14 @@
         <item quantity="many">بقي %1$d من دقائق الشدة لبلوغ %2$s دقيقة هذا الأسبوع.</item>
         <item quantity="other">بقي %1$d من دقائق الشدة لبلوغ %2$s دقيقة هذا الأسبوع.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="zero">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+        <item quantity="one">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+        <item quantity="two">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+        <item quantity="few">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+        <item quantity="many">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+        <item quantity="other">كان متوسط دقائق الشدة %1$s أسبوعيًا هذا الشهر، فوق هدف %2$s دقيقة.</item>
+    </plurals>
     <string name="trends_insight_short_nights">عدة ليالٍ قصيرة في هذه الفترة. يكون معظم البالغين في أفضل حال مع %1$s ساعات أو أكثر.</string>
     <string name="trends_insight_vo2max_up">تحسّن تقدير VO2max لديك مقارنة بما قبل هذه الفترة.</string>
 

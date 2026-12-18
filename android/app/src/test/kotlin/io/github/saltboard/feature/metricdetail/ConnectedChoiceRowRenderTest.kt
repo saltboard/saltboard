@@ -93,7 +93,8 @@ class ConnectedChoiceRowRenderTest {
             string(R.string.metric_range_7d, Format.integer(7)),
             string(R.string.metric_range_30d, Format.integer(30)),
             string(R.string.metric_range_90d, Format.integer(90)),
-            string(R.string.metric_range_1y, Format.integer(1)),
+            compose.activity.resources
+                .getQuantityString(R.plurals.metric_range_1y, 1, Format.integer(1)),
         )
         val labels = ranges + listOf(
             R.string.trends_weight_title,

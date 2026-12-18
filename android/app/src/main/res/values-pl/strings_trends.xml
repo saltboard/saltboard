@@ -163,7 +163,12 @@
         <item quantity="many">Jeszcze %1$d minut intensywności do %2$s w tym tygodniu.</item>
         <item quantity="other">Jeszcze %1$d minuty intensywności do %2$s w tym tygodniu.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">W tym miesiącu średnio %1$s minut intensywności tygodniowo, powyżej celu %2$s.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">W tym miesiącu średnio %1$s minuta intensywności tygodniowo, powyżej celu %2$s.</item>
+        <item quantity="few">W tym miesiącu średnio %1$s minuty intensywności tygodniowo, powyżej celu %2$s.</item>
+        <item quantity="many">W tym miesiącu średnio %1$s minut intensywności tygodniowo, powyżej celu %2$s.</item>
+        <item quantity="other">W tym miesiącu średnio %1$s minuty intensywności tygodniowo, powyżej celu %2$s.</item>
+    </plurals>
     <string name="trends_insight_short_nights">Kilka krótkich nocy w tym okresie. Większości dorosłych najlepiej służy %1$s+ godzin snu.</string>
     <string name="trends_insight_vo2max_up">Szacowany VO2max poprawił się w porównaniu z okresem wcześniejszym.</string>
     <!-- Chart descriptions for TalkBack -->

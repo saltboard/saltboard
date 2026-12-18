@@ -159,7 +159,12 @@
         <item quantity="many">Осталось %1$d минут интенсивности до %2$s на этой неделе.</item>
         <item quantity="other">Осталось %1$d минуты интенсивности до %2$s на этой неделе.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">В этом месяце в среднем %1$s минут интенсивности в неделю — выше цели %2$s.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">В этом месяце в среднем %1$s минута интенсивности в неделю — выше цели %2$s.</item>
+        <item quantity="few">В этом месяце в среднем %1$s минуты интенсивности в неделю — выше цели %2$s.</item>
+        <item quantity="many">В этом месяце в среднем %1$s минут интенсивности в неделю — выше цели %2$s.</item>
+        <item quantity="other">В этом месяце в среднем %1$s минуты интенсивности в неделю — выше цели %2$s.</item>
+    </plurals>
     <string name="trends_insight_short_nights">Несколько коротких ночей за период. Большинству взрослых лучше всего спать %1$s+ часов.</string>
     <string name="trends_insight_vo2max_up">Оценка VO2max улучшилась по сравнению с началом периода.</string>
 

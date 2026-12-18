@@ -148,8 +148,9 @@ private fun insightText(insight: TrendInsight): String = when (insight) {
         GuideNumbers.weeklyIntensityMinutes(),
     )
 
-    is TrendInsight.IntensityMonthAverageReached -> stringResource(
-        R.string.trends_insight_intensity_month,
+    is TrendInsight.IntensityMonthAverageReached -> pluralStringResource(
+        R.plurals.trends_insight_intensity_month,
+        insight.perWeek,
         Format.integer(insight.perWeek),
         GuideNumbers.weeklyIntensityMinutes(),
     )

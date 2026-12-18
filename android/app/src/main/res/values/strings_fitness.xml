@@ -27,9 +27,12 @@
     <string name="fitness_change_same">About the same over %1$s</string>
     <string name="fitness_change_same_short">About the same</string>
     <string name="fitness_change_this_period">%1$s vs the previous period</string>
+    <!-- %1$s = 30, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="fitness_period_30d">%1$s days</string>
+    <!-- %1$s = 90, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="fitness_period_90d">%1$s days</string>
     <string name="fitness_period_1y">a year</string>
+    <!-- %1$s = 3, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="fitness_period_all">%1$s years</string>
 
     <!-- VO2max detail -->
@@ -87,5 +90,6 @@
 
     <!-- Range selector: All -->
     <string name="metric_range_all">All</string>
+    <!-- %1$s = 3, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_range_all_long">Last %1$s years, weekly</string>
 </resources>

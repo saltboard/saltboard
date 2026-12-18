@@ -62,7 +62,14 @@
     <string name="metric_range_7d">&#x200F;%1$s أيام</string>
     <string name="metric_range_30d">&#x200F;%1$s يومًا</string>
     <string name="metric_range_90d">&#x200F;%1$s يومًا</string>
-    <string name="metric_range_1y">&#x200F;%1$s سنة</string>
+    <plurals name="metric_range_1y">
+        <item quantity="zero">&#x200F;%1$s سنة</item>
+        <item quantity="one">سنة</item>
+        <item quantity="two">سنتان</item>
+        <item quantity="few">&#x200F;%1$s سنوات</item>
+        <item quantity="many">&#x200F;%1$s سنة</item>
+        <item quantity="other">&#x200F;%1$s سنة</item>
+    </plurals>
     <string name="metric_range_7d_long">آخر %1$s أيام</string>
     <string name="metric_range_30d_long">آخر %1$s يومًا</string>
     <string name="metric_range_90d_long">آخر %1$s يومًا</string>

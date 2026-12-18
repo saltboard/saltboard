@@ -141,7 +141,10 @@
         <item quantity="one">Noch %1$d Intensitätsminute bis %2$s diese Woche.</item>
         <item quantity="other">Noch %1$d Intensitätsminuten bis %2$s diese Woche.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">Diesen Monat im Schnitt %1$s Intensitätsminuten pro Woche, über dem Ziel von %2$s.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">Diesen Monat im Schnitt %1$s Intensitätsminuten pro Woche, über dem Ziel von %2$s.</item>
+        <item quantity="other">Diesen Monat im Schnitt %1$s Intensitätsminuten pro Woche, über dem Ziel von %2$s.</item>
+    </plurals>
     <string name="trends_insight_short_nights">Mehrere kurze Nächte in diesem Zeitraum. Die meisten Erwachsenen brauchen %1$s+ Stunden.</string>
     <string name="trends_insight_vo2max_up">Deine VO2max-Schätzung hat sich gegenüber der Zeit vor diesem Zeitraum verbessert.</string>
 

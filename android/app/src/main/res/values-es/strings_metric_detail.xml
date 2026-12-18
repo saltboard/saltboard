@@ -55,7 +55,11 @@
     <string name="metric_range_7d">%1$s d</string>
     <string name="metric_range_30d">%1$s d</string>
     <string name="metric_range_90d">%1$s d</string>
-    <string name="metric_range_1y">%1$s a</string>
+    <plurals name="metric_range_1y">
+        <item quantity="one">%1$s a</item>
+        <item quantity="many">%1$s a</item>
+        <item quantity="other">%1$s a</item>
+    </plurals>
     <string name="metric_range_7d_long">Últimos %1$s días</string>
     <string name="metric_range_30d_long">Últimos %1$s días</string>
     <string name="metric_range_90d_long">Últimos %1$s días</string>

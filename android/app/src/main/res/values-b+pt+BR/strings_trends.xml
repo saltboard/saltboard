@@ -152,7 +152,11 @@
         <item quantity="many">Faltam %1$d de minutos de intensidade para chegar a %2$s nesta semana.</item>
         <item quantity="other">Faltam %1$d minutos de intensidade para chegar a %2$s nesta semana.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
+        <item quantity="many">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
+        <item quantity="other">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
+    </plurals>
     <string name="trends_insight_short_nights">Várias noites curtas neste período. A maioria dos adultos fica melhor com %1$s horas ou mais.</string>
     <string name="trends_insight_vo2max_up">Sua estimativa de VO2 máximo melhorou em relação ao período anterior.</string>
 

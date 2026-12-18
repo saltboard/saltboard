@@ -150,7 +150,11 @@
         <item quantity="many">Encore %1$d de minutes intensives pour atteindre %2$s cette semaine.</item>
         <item quantity="other">Encore %1$d minutes intensives pour atteindre %2$s cette semaine.</item>
     </plurals>
-    <string name="trends_insight_intensity_month">Ce mois-ci, vous avez fait en moyenne %1$s minutes intensives par semaine, au-dessus de l’objectif de %2$s.</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">Ce mois-ci, vous avez fait en moyenne %1$s minutes intensives par semaine, au-dessus de l’objectif de %2$s.</item>
+        <item quantity="many">Ce mois-ci, vous avez fait en moyenne %1$s minutes intensives par semaine, au-dessus de l’objectif de %2$s.</item>
+        <item quantity="other">Ce mois-ci, vous avez fait en moyenne %1$s minutes intensives par semaine, au-dessus de l’objectif de %2$s.</item>
+    </plurals>
     <string name="trends_insight_short_nights">Plusieurs nuits courtes sur cette période. La plupart des adultes se portent mieux avec %1$s heures ou plus.</string>
     <string name="trends_insight_vo2max_up">Votre estimation de VO2 max. s’est améliorée par rapport à avant cette période.</string>
 
