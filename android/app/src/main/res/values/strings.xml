@@ -13,7 +13,8 @@
     <string name="channel_canary" translatable="false">CANARY</string>
     <string name="channel_dev" translatable="false">DEV</string>
 
-    <!-- Navigation -->
+    <!-- Navigation. Tab labels: the full word, the term Garmin Connect uses; never abbreviate. A label
+         that does not fit its tab is hidden (the tab shows its icon), not cut. -->
     <string name="nav_today">Today</string>
     <string name="nav_week">Week</string>
     <string name="nav_month">Month</string>
