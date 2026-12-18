@@ -164,7 +164,7 @@ internal fun formatValue(metric: DetailMetric, value: Double): String = when (me
     else -> Format.integer(value)
 }
 
-private fun signed(delta: Double, magnitude: String): String = when {
+internal fun signed(delta: Double, magnitude: String): String = when {
     delta > 0 -> "+$magnitude"
     delta < 0 -> "−$magnitude"
     else -> magnitude
