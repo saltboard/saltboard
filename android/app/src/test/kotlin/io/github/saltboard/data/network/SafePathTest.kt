@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.network
 
+import io.github.saltboard.data.error.GarminException
 import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

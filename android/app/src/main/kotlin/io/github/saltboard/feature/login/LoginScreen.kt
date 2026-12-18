@@ -120,7 +120,7 @@ import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.data.network.GarminEndpoints
+import io.github.saltboard.data.auth.SessionManager
 import kotlinx.coroutines.launch
 
 /**
@@ -488,7 +488,7 @@ private fun ColumnScope.LoginForm(state: LoginUiState, viewModel: LoginViewModel
         Text(stringResource(R.string.login_sign_in))
     }
     OutlinedButton(
-        onClick = { openInBrowser(context, GarminEndpoints.CREATE_KEY_URL) },
+        onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
         shapes = saltboardButtonShapes(),
         modifier = Modifier.fillMaxWidth(),
     ) {

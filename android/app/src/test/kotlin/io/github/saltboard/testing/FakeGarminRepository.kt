@@ -4,6 +4,7 @@
 package io.github.saltboard.testing
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
@@ -25,7 +26,6 @@ import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.CacheOnlyRequest

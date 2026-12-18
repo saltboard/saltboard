@@ -4,8 +4,8 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 

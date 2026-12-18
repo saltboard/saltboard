@@ -63,6 +63,7 @@ import androidx.navigation.toRoute
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.saltboard.core.legal.OssLicense
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
@@ -74,7 +75,6 @@ import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEna
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBottomBarClearance

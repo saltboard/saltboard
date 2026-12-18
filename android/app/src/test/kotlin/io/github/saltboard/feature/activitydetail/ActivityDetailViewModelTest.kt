@@ -7,6 +7,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
@@ -15,7 +16,6 @@ import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository

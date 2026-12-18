@@ -40,12 +40,14 @@ io.github.saltboard
 ├── core/
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today))
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
-│   ├── metric/                          pure health rules: activity totals, body composition, fitness, Sleep Coach, DetailMetric
+│   ├── metric/                          pure health rules: activity groups, activity totals, body composition, fitness,
+│   │                                    Sleep Coach, DetailMetric
 │   ├── units/                           UnitSystem, ClockFormat
 │   ├── coroutines/                      suspendRunCatching (cancellation-safe runCatching), AppDispatchers (io, compute)
 │   ├── legal/OpenSourceNotices          the in-app licence screen's data
 │   └── ui/                              shared UI only (no data access)
-│       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity colors), Type, Spacing, Theme, ActivityIcons
+│       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity group colors), Type, Spacing,
+│       │                                Theme, ActivityIcons
 │       ├── components/                  SaltboardTopAppBar (+channel badge), SaltboardStateView, SaltboardCard, numbers
 │       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
@@ -58,7 +60,8 @@ io.github.saltboard
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
 │   │                                    SessionFence + LocalDataWiper (sign-out wipe, no late writes)
 │   ├── network/                         GarminApi (Retrofit, all endpoints), GarminApiExecutor (auth, 204, 401, 429, cache),
-│   │                                    HttpClients, GarminException, GarminEndpoints, GarminLimits
+│   │                                    HttpClients, GarminEndpoints, SafePath (redacted request paths)
+│   ├── error/GarminException            the one error type of the data layer, mapped to messages by core.ui and features
 │   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
 │   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
 │   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline)
@@ -71,7 +74,8 @@ io.github.saltboard
 │   │                                    (today + yesterday, today's 28-day context)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
-│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part
+│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
+│                                        GarminLimits (days per request, activity page sizes)
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -87,12 +91,14 @@ io.github.saltboard
 
 Rules:
 
-- `feature.*` may depend on `core.*`, `data.repository`, `data.model` and the session API
-  (`data.auth.SessionManager` with its `SignOutReason`), never on `data.network` internals or another feature.
+- `feature.*` may depend on `core.*`, `data.repository`, `data.model`, `data.error` and the session API
+  (`data.auth.SessionManager` with its `SignOutReason` and `CREATE_KEY_URL`), never on `data.network` internals or
+  another feature.
   `feature.update` and `feature.settings` also use the public API of `data.update`; Today gets its update card
   as a slot from `navigation`.
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
-  `data.model`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units` never use `core.ui`.
+  `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
+  never use `core.ui`.
 - `data.*` never depends on `core.ui`, `feature` or `navigation`; `di` never on `feature` or `navigation`.
 
 `ArchitectureRulesTest` checks these rules on every import and fully qualified reference in `app/src/main`.

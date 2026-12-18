@@ -4,10 +4,10 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 import java.time.LocalTime

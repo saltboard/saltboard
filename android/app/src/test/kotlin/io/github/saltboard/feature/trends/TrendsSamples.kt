@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.BodyBatteryEventV2
@@ -25,7 +26,6 @@ import io.github.saltboard.data.model.SleepScores
 import io.github.saltboard.data.model.StressV2
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.ScreenRequests
 import java.io.IOException

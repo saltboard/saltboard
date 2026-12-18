@@ -72,7 +72,7 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.network.GarminEndpoints
+import io.github.saltboard.data.auth.SessionManager
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -154,7 +154,7 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_key_note))
                     }
                     SegmentedListItem(
-                        onClick = { openInBrowser(context, GarminEndpoints.CREATE_KEY_URL) },
+                        onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
                         shapes = ListItemDefaults.segmentedShapes(1, 3),
                         trailingContent = openIcon,
                     ) { Text(stringResource(R.string.login_create_key)) }

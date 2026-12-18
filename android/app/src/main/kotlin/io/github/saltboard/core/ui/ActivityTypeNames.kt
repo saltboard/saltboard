@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.normalizedTypeKey
 import java.util.Locale
 
 /*
@@ -61,12 +62,6 @@ private val TYPE_NAMES: Map<String, Int> = mapOf(
     "multi_sport" to R.string.act_type_multi_sport,
     "other" to R.string.act_type_other,
 )
-
-/** `wakeboarding_v2`, `resort_skiing_snowboarding_ws`: Garmin's version suffixes. */
-private val VERSION_SUFFIX = Regex("(_v\\d+|_ws)$")
-
-/** [typeKey] in lower case without Garmin's version suffix. */
-fun normalizedTypeKey(typeKey: String): String = typeKey.lowercase().replace(VERSION_SUFFIX, "")
 
 /** The string resource naming [typeKey]; null for a type the app has no name for. */
 @StringRes

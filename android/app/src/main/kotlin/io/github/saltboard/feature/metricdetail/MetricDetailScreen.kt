@@ -124,7 +124,7 @@ import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.core.ui.unitWord
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -85,7 +86,6 @@ import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.saltboardViewModel
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers

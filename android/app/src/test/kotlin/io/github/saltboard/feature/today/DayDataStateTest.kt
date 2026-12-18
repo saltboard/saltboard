@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
 import io.github.saltboard.data.model.DailySummary
@@ -11,7 +12,6 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate

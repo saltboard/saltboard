@@ -8,8 +8,8 @@ import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.DiskResponseCache
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.fakeTokens
 import java.nio.file.Files

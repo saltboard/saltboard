@@ -7,7 +7,7 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.network.GarminLimits
+import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File

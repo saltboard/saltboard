@@ -6,10 +6,10 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate

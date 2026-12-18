@@ -10,8 +10,9 @@ You keep the codebase simple, testable and consistent.
 
 ## You check
 
-- Layering (`android/docs/architecture.md`): `feature.*` → `core.*`, `data.repository`/`data.model`; no
-  feature reaching into `data.network` internals or another feature; `core.ui` never touches data.
+- Layering (`android/docs/architecture.md`): `feature.*` → `core.*`, `data.repository`/`data.model`/`data.error`;
+  no feature reaching into `data.network` internals or another feature; `core.ui` touches no data package but
+  `data.model` and `data.error`.
 - Pure logic out of composables, in unit-tested functions; fakes over mocks; synthetic fixtures in
   `fixtures/`.
 - Cache policy and API respect: settled days cached forever, 429 backoff, prefetch rules, deduplication.

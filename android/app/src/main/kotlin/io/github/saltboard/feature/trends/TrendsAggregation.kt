@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.FitnessMath
@@ -17,7 +18,7 @@ import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
@@ -25,7 +26,6 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.DayOfWeek
 import java.time.LocalDate

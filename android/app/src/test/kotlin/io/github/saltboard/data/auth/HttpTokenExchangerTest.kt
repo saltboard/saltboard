@@ -3,7 +3,7 @@
 
 package io.github.saltboard.data.auth
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import java.io.IOException
 import java.util.Base64
 import kotlinx.coroutines.runBlocking

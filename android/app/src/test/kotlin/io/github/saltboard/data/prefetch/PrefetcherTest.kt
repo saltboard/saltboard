@@ -7,8 +7,8 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.network.QuietRequest
 import io.github.saltboard.testing.fakeTokens

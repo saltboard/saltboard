@@ -13,7 +13,8 @@ import androidx.compose.material.icons.filled.Rowing
 import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.material.icons.filled.Surfing
 import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.saltboard.core.ui.normalizedTypeKey
+import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.normalizedTypeKey
 
 /** Icon of an activity group (design.md 2.1 "Activity colors"; always shown with the group color). */
 fun ActivityGroup.icon(): ImageVector = when (this) {

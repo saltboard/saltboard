@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.data.network
+package io.github.saltboard.data.error
+
+import io.github.saltboard.data.network.SafePath
 
 /**
  * Every failure of the data layer is one of these. ViewModels map them to UI messages (see

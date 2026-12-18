@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount

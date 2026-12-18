@@ -5,14 +5,14 @@ package io.github.saltboard.feature.activities
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.cache.CachePolicy
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.network.GarminLimits
 import io.github.saltboard.data.repository.Fetched
+import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException

@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeGarminRepository

@@ -5,8 +5,8 @@ package io.github.saltboard.data.auth
 
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async

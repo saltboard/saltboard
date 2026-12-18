@@ -11,6 +11,7 @@ import io.github.saltboard.data.cache.CachedResponse
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.DataAgeCollector
 import io.github.saltboard.data.repository.SyncStatusTracker

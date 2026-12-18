@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

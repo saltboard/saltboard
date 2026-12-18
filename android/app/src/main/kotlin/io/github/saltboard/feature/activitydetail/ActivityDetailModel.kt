@@ -5,6 +5,7 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.annotation.StringRes
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.ui.Format
@@ -15,7 +16,6 @@ import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.map.TrackRun
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.ActivityRun

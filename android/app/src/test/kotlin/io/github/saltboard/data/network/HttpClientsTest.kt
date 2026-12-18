@@ -4,6 +4,7 @@
 package io.github.saltboard.data.network
 
 import io.github.saltboard.data.auth.HttpTokenExchanger
+import io.github.saltboard.data.error.GarminException
 import java.io.File
 import java.io.IOException
 import java.net.InetAddress
