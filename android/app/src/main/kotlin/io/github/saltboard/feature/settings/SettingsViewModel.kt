@@ -21,15 +21,14 @@ import kotlinx.coroutines.launch
 
 /**
  * Everything the Settings screen shows that can change: the stored settings and the update check.
- * Before the settings are read it holds their defaults.
+ * Before the settings are read it holds their defaults. "Surf art" is not here: the screen reads
+ * it from `LocalSurfArt`, like every other screen.
  */
 data class SettingsUiState(
     val useDynamicColor: Boolean = true,
     val useTranslucentBars: Boolean = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
     /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
     val useSmoothCorners: Boolean = AppPreferences.DEFAULT_SMOOTH_CORNERS,
-    /** "Surf art": background scenes and playful comparisons (docs/ux-art.md §4). */
-    val surfArt: Boolean = true,
     /** "Surf mode": always the tropical surf scenes (docs/ux-art.md §4). */
     val surfMode: Boolean = false,
     /** "Show weight": off hides every weigh-in in the app (docs/product.md §3 Settings). */
@@ -58,10 +57,9 @@ class SettingsViewModel(
             preferences.useDynamicColor,
             preferences.useTranslucentBars,
             preferences.useSmoothCorners,
-            preferences.surfArt,
             preferences.surfMode,
-        ) { dynamicColor, translucentBars, smoothCorners, surfArt, surfMode ->
-            SettingsUiState(dynamicColor, translucentBars, smoothCorners, surfArt, surfMode)
+        ) { dynamicColor, translucentBars, smoothCorners, surfMode ->
+            SettingsUiState(dynamicColor, translucentBars, smoothCorners, surfMode)
         },
         preferences.showWeight,
         preferences.unitSystem,

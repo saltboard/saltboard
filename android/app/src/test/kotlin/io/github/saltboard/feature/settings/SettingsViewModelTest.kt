@@ -95,7 +95,6 @@ class SettingsViewModelTest {
             useDynamicColor = false,
             useTranslucentBars = false,
             useSmoothCorners = false,
-            surfArt = false,
             surfMode = true,
             showWeight = false,
             unitSystem = UnitSystem.Metric,
@@ -105,6 +104,7 @@ class SettingsViewModelTest {
         assertFalse(preferences.useDynamicColor.first())
         assertFalse(preferences.useTranslucentBars.first())
         assertFalse(preferences.useSmoothCorners.first())
+        assertFalse(preferences.surfArt.first())
         assertEquals(ClockFormat.TwentyFourHour, preferences.clockFormat.first())
     }
 
