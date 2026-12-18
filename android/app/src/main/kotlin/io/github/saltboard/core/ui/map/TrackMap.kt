@@ -393,7 +393,7 @@ private class TrackMapController(private val context: Context, private val mapVi
     private var style: Style? = null
     private var styleReady = false
     private var released = false
-    private var attributionMargins: IntArray? = null
+    private var shownAttributionMargins: IntArray? = null
 
     private val failListener = MapView.OnDidFailLoadingMapListener { showFallback() }
     private val layoutListener = View.OnLayoutChangeListener {
@@ -436,8 +436,8 @@ private class TrackMapController(private val context: Context, private val mapVi
 
     /** Moves the attribution button to [margins] (left, top, right, bottom px) when they change. */
     fun attributionMargins(margins: IntArray) {
-        if (released || margins.contentEquals(attributionMargins)) return
-        attributionMargins = margins
+        if (released || margins.contentEquals(shownAttributionMargins)) return
+        shownAttributionMargins = margins
         mapView.getMapAsync { map ->
             if (!released) {
                 map.uiSettings.setAttributionMargins(margins[0], margins[1], margins[2], margins[3])
