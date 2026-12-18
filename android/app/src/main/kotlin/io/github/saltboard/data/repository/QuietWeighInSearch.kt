@@ -14,10 +14,7 @@ import java.time.LocalDate
  * cache keys, so opening one screen after another costs no new request. The callers run it in
  * its own job, so nothing else waits for it.
  */
-class QuietWeighInSearch(
-    private val repository: GarminRepository,
-    private val clock: AppClock,
-) {
+class QuietWeighInSearch(private val repository: GarminRepository, private val clock: AppClock) {
     /**
      * The latest weigh-in before the 28-day bucket that holds [day] ([WeighInSearch.endBefore]:
      * the request of [day] or of a period starting on [day] covers the days after it, with
