@@ -64,18 +64,23 @@ io.github.saltboard
 │   ├── error/GarminException            the one error type of the data layer, mapped to messages by core.ui and features
 │   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
 │   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
-│   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline)
+│   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline),
+│   │                                    ActivityExtras (the FIT extras: runs, laps, streams, HR zones; FitFileResult)
 │   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning
 │   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters)
-│   ├── fit/                             FitParser and the FIT extras: runs, laps, streams, HR zones, device; ActivityRunsStore
+│   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
+│   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
 │   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport)
+│   ├── share/                           ShareFiles (share PNG, FileProvider chooser, Pictures copy), AndroidShareExporter
 │   ├── sync/                            FreshDataWorker (hourly, WorkManager) runs FreshDataRefresher
 │   │                                    (today + yesterday, today's 28-day context)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
-│                                        GarminLimits (days per request, activity page sizes)
+│                                        GarminLimits (days per request, activity page sizes), the interfaces features
+│                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
+│                                        ShareExporter (share image)
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -83,7 +88,8 @@ io.github.saltboard
     ├── activities/   paging list with filters and the activity index
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
-    ├── share/        share image of an activity
+    ├── share/        share image of an activity: the screen renders it, ShareViewModel.export hands it
+    │                 to the ShareExporter (progress, success and failure as state)
     ├── settings/     settings, licences, the app language picker (+ Updates: UpdateCheckGroup)
     └── update/       UpdateGate (updateGateContent, pure) + "Update required" screen (wraps the app in
                       SaltboardRoot), Today's update card
@@ -475,8 +481,10 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out skips the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
-  developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore` downloads an activity's original
-  file once, parses it and caches the result as JSON (cleared on sign-out); the cache format has a `FORMAT_VERSION`.
+  developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore`, the app's
+  `ActivityExtrasRepository`, downloads an activity's original file once, parses it into the `data.model` types
+  (`ActivityRuns` and its parts) and caches the result as JSON (cleared on sign-out); the cache format has a
+  `FORMAT_VERSION`. Activity detail and Share take the interface, and their tests a fake.
   The download and its unzipped `.fit` entry are read within `FitLimits` (32 MiB of FIT content, 16 zip entries,
   no entry name that leaves its folder); a file over a limit is shown as unreadable.
   One parse yields:

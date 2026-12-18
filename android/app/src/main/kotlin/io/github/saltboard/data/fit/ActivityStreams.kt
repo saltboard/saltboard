@@ -15,6 +15,9 @@ import kotlin.math.roundToInt
 object FitStreams {
     const val MESG_EVENT = 21
 
+    /** No records for longer than this (s) is a pause ([ActivityStreams.MAX_GAP_S]). */
+    private const val MAX_GAP_S = ActivityStreams.MAX_GAP_S
+
     // event fields and values (FIT profile `event`, `event_type`)
     private const val EVENT_EVENT = 0
     private const val EVENT_TYPE = 1
@@ -106,7 +109,7 @@ object FitStreams {
                 .averageOrNull()
         }
         if (seconds.size < 2) return null
-        val gap = (ActivityStreams.MAX_GAP_S + step).toInt()
+        val gap = (MAX_GAP_S + step).toInt()
         return ActivityStreams(
             startEpochSeconds = t0 + FitRuns.FIT_EPOCH_OFFSET,
             stepSeconds = step,
@@ -125,7 +128,7 @@ object FitStreams {
 
     /**
      * Speed (m/s) of each sample: the watch's own when recorded, else the distance change since
-     * the previous sample over at most [ActivityStreams.MAX_GAP_S]. Null when neither is known or above
+     * the previous sample over at most [MAX_GAP_S]. Null when neither is known or above
      * [MAX_SPEED_MPS].
      */
     internal fun rawSpeeds(samples: List<FitLaps.Sample>): List<Double?> =
@@ -135,7 +138,7 @@ object FitStreams {
                 val dt = s.ts - p.ts
                 val d0 = p.distance
                 val d1 = s.distance
-                if (dt in 1..ActivityStreams.MAX_GAP_S && d0 != null && d1 != null &&
+                if (dt in 1..MAX_GAP_S && d0 != null && d1 != null &&
                     d1 >= d0
                 ) {
                     (d1 - d0) / dt

@@ -9,7 +9,6 @@
 # one without an issue.
 
 core/ui/SaltboardViewModel.kt -> di.AppContainer #40
-di/AppContainer.kt -> feature.share.ShareFiles #16
 feature/activities/ActivitiesViewModel.kt -> data.activities.ActivityIndex #40
 feature/activities/ActivitiesViewModel.kt -> data.activities.ActivityIndexStore #40
 feature/activities/ActivitiesViewModel.kt -> data.cache.CachePolicy #40

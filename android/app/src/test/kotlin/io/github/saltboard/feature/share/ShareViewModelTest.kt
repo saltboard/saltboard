@@ -17,6 +17,7 @@ import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeShareExporter
 import io.github.saltboard.testing.TestContext
 import io.github.saltboard.testing.finish
 import kotlinx.coroutines.CompletableDeferred
@@ -131,6 +132,7 @@ class ShareViewModelTest {
         repository = repo,
         runsStore = FakeActivityExtras(),
         optionsStore = store,
+        exporter = FakeShareExporter(),
     ).also { created += it }
 
     private suspend fun ShareViewModel.loaded(): ShareUiState =
@@ -178,6 +180,7 @@ class ShareViewModelTest {
             repository = repo,
             runsStore = FakeActivityExtras(),
             optionsStore = store,
+            exporter = FakeShareExporter(),
         ).also { created += it }
         advanceUntilIdle()
         assertNull(vm.state.value.content)
@@ -212,6 +215,7 @@ class ShareViewModelTest {
             repository = repo,
             runsStore = FakeActivityExtras(),
             optionsStore = options,
+            exporter = FakeShareExporter(),
         ).also { created += it }
         advanceUntilIdle()
         assertTrue(options.loading.isCompleted)

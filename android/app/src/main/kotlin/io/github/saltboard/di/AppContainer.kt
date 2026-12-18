@@ -38,12 +38,14 @@ import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.ShareExporter
 import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.share.AndroidShareExporter
+import io.github.saltboard.data.share.ShareFiles
 import io.github.saltboard.data.sync.FreshDataRefresher
 import io.github.saltboard.data.update.DataStoreUpdateStore
 import io.github.saltboard.data.update.OkHttpUpdateHttp
 import io.github.saltboard.data.update.UpdateChecker
-import io.github.saltboard.feature.share.ShareFiles
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -175,6 +177,9 @@ open class AppContainer(context: Context) {
             io = dispatchers.io,
         )
     }
+
+    /** Saves or shares the Share screen's image (Pictures, or the share sheet). */
+    val shareExporter: ShareExporter by lazy { AndroidShareExporter(appContext, dispatchers.io) }
 
     /** The Share screen's choices per sport. */
     val shareOptions: ShareOptionsStore by lazy {

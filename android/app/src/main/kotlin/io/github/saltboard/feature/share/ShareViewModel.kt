@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.share
 
+import android.content.Intent
+import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.coroutines.suspendRunCatching
@@ -10,7 +12,9 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.ShareExporter
 import io.github.saltboard.data.repository.loadPart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,18 +34,49 @@ data class ShareUiState(
     val options: ShareOptions = ShareOptions(),
     val metricOrder: List<Int> = listOf(0, 1, 2),
     val failed: Boolean = false,
+    /** Where the last "Save image" or "Share…" stands; the screen reports the result once. */
+    val export: ShareExport = ShareExport.Idle,
 )
+
+/** Where the rendered image goes: a copy in Pictures, or the Android share sheet. */
+sealed interface ShareTarget {
+    data object Pictures : ShareTarget
+
+    /** The share sheet titled [chooserTitle], with the text [summary] apps may use as alt text. */
+    data class Sheet(val summary: String, val chooserTitle: String) : ShareTarget
+}
+
+/** The state of an export ([ShareViewModel.export]). */
+sealed interface ShareExport {
+    /** Nothing running or left to report. */
+    data object Idle : ShareExport
+
+    /** Writing the image; another tap is ignored meanwhile. */
+    data object Running : ShareExport
+
+    /** Saved to Pictures: the screen says so. */
+    data object Saved : ShareExport
+
+    /** The share file is written: the screen starts [chooser]. */
+    data class Ready(val chooser: Intent) : ShareExport
+
+    /** The image could not be written: the screen says so. */
+    data object Failed : ShareExport
+}
 
 /**
  * Loads one activity for sharing from the same caches as the detail screen (summary, details for the track, the
- * parsed FIT file for the device model and runs) and keeps the options, remembered per sport. Nothing here sends
- * data anywhere: the image is rendered and handed over by the screen.
+ * parsed FIT file for the device model and runs) and keeps the options, remembered per sport. The screen renders
+ * the image; [export] hands it over through [exporter] in [viewModelScope], so a rotation does not cancel a save.
+ * Nothing is uploaded.
  */
 class ShareViewModel(
     private val activityId: Long,
     private val repository: GarminRepository,
     private val runsStore: ActivityExtrasRepository,
     private val optionsStore: ShareOptionsStore,
+    /** Writes the rendered image to Pictures or the share file. */
+    private val exporter: ShareExporter,
     /** The units setting: the image uses the value at the time it is built (docs/ux-units.md 5). */
     private val unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),
 ) : ViewModel() {
@@ -75,6 +110,44 @@ class ShareViewModel(
             // Without GPS there is no map to choose (3.1).
             if (!content.hasTrack) options = options.copy(mapMode = ShareMapMode.None)
             _state.update { it.copy(content = content, options = options) }
+        }
+    }
+
+    private var exportJob: Job? = null
+
+    /**
+     * Hands [bitmap] to [target]: [ShareUiState.export] goes [ShareExport.Running], then
+     * [ShareExport.Saved] or [ShareExport.Ready], or [ShareExport.Failed] when it could not be
+     * written. A tap while an export runs is ignored: queuing it would save a duplicate or open a
+     * second share sheet. Closing the screen cancels the export without reporting a failure.
+     */
+    fun export(bitmap: Bitmap, target: ShareTarget) {
+        val content = _state.value.content ?: return
+        if (exportJob?.isActive == true) return
+        val name = shareFileName(content.typeKey, content.date)
+        _state.update { it.copy(export = ShareExport.Running) }
+        exportJob = viewModelScope.launch {
+            val result = suspendRunCatching {
+                when (target) {
+                    ShareTarget.Pictures -> if (exporter.saveToPictures(bitmap, name)) {
+                        ShareExport.Saved
+                    } else {
+                        ShareExport.Failed
+                    }
+
+                    is ShareTarget.Sheet -> ShareExport.Ready(
+                        exporter.share(bitmap, name, target.summary, target.chooserTitle),
+                    )
+                }
+            }.getOrDefault(ShareExport.Failed)
+            _state.update { it.copy(export = result) }
+        }
+    }
+
+    /** The screen has shown the export's result: back to [ShareExport.Idle]. */
+    fun exportHandled() {
+        _state.update {
+            if (it.export == ShareExport.Running) it else it.copy(export = ShareExport.Idle)
         }
     }
 
