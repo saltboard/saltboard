@@ -219,7 +219,10 @@ class FloatingTabBarLabelsRenderTest {
                 val what = "${bars[index]}, $phase: \"$text\""
                 assertEquals("$what on one line", 1, layout.lineCount)
                 assertFalse("$what ellipsized", layout.isLineEllipsized(0))
-                assertFalse("$what wider than its room", layout.didOverflowWidth)
+                // The whole line fits the box it is drawn in (within a px of rounding).
+                val line = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+                val box = layout.size.width
+                assertTrue("$what: line $line px in a $box px box", line <= box + 1f)
                 assertEquals("$what cut", text.length, layout.getLineEnd(0))
             }
         }
