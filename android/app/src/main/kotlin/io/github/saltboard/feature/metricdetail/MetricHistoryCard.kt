@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistoryChart
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
@@ -259,7 +260,7 @@ private fun emptyRangeText(metric: DetailMetric, range: DetailRange): String = w
     DetailRange.Y1 -> stringResource(R.string.metric_empty_range_year)
 
     DetailRange.All ->
-        stringResource(R.string.metric_empty_range_all, Format.integer(DetailRange.HISTORY_YEARS))
+        stringResource(R.string.metric_empty_range_all, Format.integer(HISTORY_YEARS))
 
     else -> stringResource(
         R.string.metric_empty_range_days,

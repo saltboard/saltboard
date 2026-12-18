@@ -30,6 +30,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Tile
 import io.github.saltboard.core.stats.Change
@@ -291,7 +292,7 @@ fun fitnessPeriodText(range: DetailRange): String = when (range) {
     DetailRange.Y1 -> stringResource(R.string.fitness_period_1y)
 
     DetailRange.All ->
-        stringResource(R.string.fitness_period_all, Format.integer(DetailRange.HISTORY_YEARS))
+        stringResource(R.string.fitness_period_all, Format.integer(HISTORY_YEARS))
 }
 
 /**

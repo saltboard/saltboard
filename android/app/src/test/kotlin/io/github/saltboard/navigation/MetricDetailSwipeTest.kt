@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.FormatSymbols
@@ -197,7 +198,7 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         R.string.metric_range_30d_long to 30,
         R.string.metric_range_90d_long to 90,
         R.string.metric_range_1y_long to null,
-        R.string.metric_range_all_long to DetailRange.HISTORY_YEARS,
+        R.string.metric_range_all_long to HISTORY_YEARS,
     ).map { (id, number) ->
         number?.let { compose.activity.getString(id, Format.integer(it)) }
             ?: compose.activity.getString(id)

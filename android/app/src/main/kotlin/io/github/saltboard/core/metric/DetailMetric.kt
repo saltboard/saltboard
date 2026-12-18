@@ -134,6 +134,9 @@ enum class DetailMetric(
     }
 }
 
+/** Years of history the app keeps ([DetailRange.All]; product.md history limit). */
+const val HISTORY_YEARS = 3
+
 /** History ranges of the metric detail screen; [days] counts the shown days ending on the selected date. */
 enum class DetailRange(val days: Int) {
     D7(7),
@@ -149,9 +152,6 @@ enum class DetailRange(val days: Int) {
     val isLong: Boolean get() = this == Y1 || this == All
 
     companion object {
-        /** Years of history the app keeps ([All]). */
-        const val HISTORY_YEARS = 3
-
         fun fromName(name: String?): DetailRange = entries.firstOrNull { it.name == name } ?: D30
     }
 }

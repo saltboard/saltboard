@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistoryChart
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -51,7 +52,7 @@ internal fun RangeSelector(
 private fun DetailRange.labelNumber(short: Boolean): String? = when (this) {
     DetailRange.D7, DetailRange.D30, DetailRange.D90 -> Format.integer(days)
     DetailRange.Y1 -> Format.integer(1).takeIf { short }
-    DetailRange.All -> Format.integer(DetailRange.HISTORY_YEARS).takeIf { !short }
+    DetailRange.All -> Format.integer(HISTORY_YEARS).takeIf { !short }
 }
 
 /** The range button's label: "7D", "30D", "90D", "1Y", "All". */
