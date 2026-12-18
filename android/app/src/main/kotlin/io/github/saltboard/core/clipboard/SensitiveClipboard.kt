@@ -43,18 +43,13 @@ class SensitiveClipboard(context: Context) {
      * Android shows no "pasted from your clipboard" notice for someone else's clip.
      */
     fun clearIf(label: String? = null, holds: (text: CharSequence?) -> Boolean): Boolean {
-        val manager = manager ?: return false
-        if (!manager.hasPrimaryClip()) return false
-        if (label != null &&
-            manager.primaryClipDescription?.label?.toString() != label
-        ) {
-            return false
-        }
-        val clip = manager.primaryClip ?: return false
-        val text = if (clip.itemCount > 0) clip.getItemAt(0).coerceToText(appContext) else null
-        if (!holds(text)) return false
-        manager.clearPrimaryClip()
-        return true
+        val manager = manager?.takeIf { it.hasPrimaryClip() } ?: return false
+        val labelled = label == null || manager.primaryClipDescription?.label?.toString() == label
+        // Read the clip itself only when the label matched.
+        val clip = if (labelled) manager.primaryClip?.takeIf { it.itemCount > 0 } else null
+        val ours = clip != null && holds(clip.getItemAt(0).coerceToText(appContext))
+        if (ours) manager.clearPrimaryClip()
+        return ours
     }
 
     companion object {
