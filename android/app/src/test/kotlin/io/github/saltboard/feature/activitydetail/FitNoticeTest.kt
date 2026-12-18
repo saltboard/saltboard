@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

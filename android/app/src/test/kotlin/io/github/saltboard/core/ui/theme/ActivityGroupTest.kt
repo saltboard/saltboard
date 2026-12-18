@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Rowing
 import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.material.icons.filled.Surfing
+import io.github.saltboard.core.metric.ActivityGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

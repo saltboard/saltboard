@@ -63,18 +63,18 @@ import androidx.navigation.toRoute
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.saltboard.core.legal.OssLicense
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.CompactLayout
-import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEnabled
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBottomBarClearance
@@ -86,6 +86,7 @@ import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.di.AppContainer
+import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.activities.ActivitiesScreen
 import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activities.ActivityFilterMemory
@@ -524,10 +525,11 @@ private fun SaltboardNavHost(
                 }
                 destination<DayRoute>(controller) { entry ->
                     val route = entry.toRoute<DayRoute>()
+                    val clock = LocalAppClock.current
                     val date =
                         remember(route.date) {
                             runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: LocalDate.now()
+                                ?: clock.today()
                         }
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
@@ -568,7 +570,7 @@ private fun SaltboardNavHost(
                         metric = DetailMetric.fromName(route.metric),
                         date =
                             runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: LocalDate.now(),
+                                ?: LocalAppClock.current.today(),
                         range = DetailRange.fromName(route.range),
                         onBack = { navController.popBackStack() },
                     )
@@ -597,10 +599,14 @@ private fun SaltboardNavHost(
                         onBack = { navController.popBackStack() },
                         onOpenLicenses = { navController.navigate(LicensesRoute) },
                         onOpenLanguage = { navController.navigate(LanguageRoute) },
+                        appLanguage = LocalAppContainer.current.appLanguage,
                     )
                 }
                 destination<LanguageRoute>(controller) {
-                    LanguagePickerScreen(onBack = { navController.popBackStack() })
+                    LanguagePickerScreen(
+                        language = LocalAppContainer.current.appLanguage,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
                 destination<LicensesRoute>(controller) {
                     LicensesScreen(

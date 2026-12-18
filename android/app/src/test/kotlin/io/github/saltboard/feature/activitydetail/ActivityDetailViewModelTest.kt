@@ -7,17 +7,20 @@ import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
 import java.io.IOException
@@ -27,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -539,6 +543,31 @@ class ActivityDetailViewModelTest {
         )
         assertEquals(UnitSystem.Imperial, imperial.ui.units)
         assertEquals(loads, repo.activityRefreshes.size)
+    }
+
+    /** "Surf mode" comes from the setting and follows its changes. */
+    @Test
+    fun surfModeFollowsTheSetting() = runTest(dispatcher) {
+        val setting = MutableStateFlow(false)
+        val vm = ActivityDetailViewModel(7L, DetailRepository(), surfMode = setting)
+        val seen = mutableListOf<Boolean>()
+        val job = launch { vm.surfMode.collect { seen += it } }
+        setting.value = true
+        assertEquals(listOf(false, true), seen)
+        job.cancel()
+    }
+
+    /** The FIT extras come from the extras repository alone: the screen never downloads a file. */
+    @Test
+    fun fitExtrasComeFromTheExtrasRepository() = runTest(dispatcher) {
+        val repo = DetailRepository()
+        val runs = ActivityRuns(activeSeconds = 600.0)
+        val extras = FakeActivityExtras { FitFileResult.Loaded(runs) }
+        val vm = ActivityDetailViewModel(7L, repo, extras)
+        val data = vm.awaitFit { it == FitExtrasState.Loaded }
+        assertEquals(runs, data.runs)
+        assertEquals(listOf(7L to false), extras.loads)
+        assertEquals(0, repo.downloads)
     }
 
     private companion object {

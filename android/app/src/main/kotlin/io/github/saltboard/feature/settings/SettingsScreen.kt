@@ -51,9 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
@@ -66,15 +67,14 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.network.GarminEndpoints
+import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.di.saltboardViewModel
 import java.time.Instant
-import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 /** Height of the Settings footer scene (docs/ux-art.md §2), without the space behind the bottom bars. */
@@ -85,7 +85,8 @@ private const val RELEASES_URL = "https://github.com/saltboard/saltboard/release
 /**
  * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
- * about, log out. [onOpenLanguage] opens the language picker.
+ * about, log out. [onOpenLanguage] opens the language picker; [appLanguage] is the app language
+ * the Language section shows.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
@@ -94,19 +95,13 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenLanguage: () -> Unit,
+    appLanguage: AppLanguage,
 ) {
     val viewModel =
         saltboardViewModel {
             SettingsViewModel(it.preferences, it.session, it.repository, it.updates)
         }
-    val dynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-    val translucentBars by viewModel.useTranslucentBars.collectAsStateWithLifecycle()
-    val smoothCorners by viewModel.useSmoothCorners.collectAsStateWithLifecycle()
-    val surfArt by viewModel.surfArt.collectAsStateWithLifecycle()
-    val showWeight by viewModel.showWeight.collectAsStateWithLifecycle()
-    val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
-    val units by viewModel.unitSystem.collectAsStateWithLifecycle()
-    val clockFormat by viewModel.clockFormat.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
@@ -154,7 +149,7 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_key_note))
                     }
                     SegmentedListItem(
-                        onClick = { openInBrowser(context, GarminEndpoints.CREATE_KEY_URL) },
+                        onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
                         shapes = ListItemDefaults.segmentedShapes(1, 3),
                         trailingContent = openIcon,
                     ) { Text(stringResource(R.string.login_create_key)) }
@@ -177,7 +172,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
                                 Text(stringResource(R.string.settings_units_hint))
                                 UnitSystemToggle(
-                                    units,
+                                    state.unitSystem,
                                     viewModel::setUnitSystem,
                                     Modifier.fillMaxWidth(),
                                 )
@@ -190,7 +185,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
                                 Text(stringResource(R.string.settings_clock_format_hint))
                                 ClockFormatToggle(
-                                    clockFormat,
+                                    state.clockFormat,
                                     viewModel::setClockFormat,
                                     Modifier.fillMaxWidth(),
                                 )
@@ -202,7 +197,7 @@ fun SettingsScreen(
                 // The app language (docs/ux-i18n.md 1.1), the AI note and the link to report a
                 // mistake (1), which names only the shipped language of the strings and the
                 // version.
-                val language = LocalAppContainer.current.appLanguage
+                val language = appLanguage
                 val stringsTag = remember { AppLocale.stringsTag() }
                 SectionTitle(stringResource(R.string.settings_section_language))
                 LanguageGroup(
@@ -226,7 +221,7 @@ fun SettingsScreen(
                 SegmentedGroup {
                     // The whole row toggles, and TalkBack reads label + state as one switch.
                     SegmentedListItem(
-                        checked = dynamicColor,
+                        checked = state.useDynamicColor,
                         onCheckedChange = { checked ->
                             haptics.performHapticFeedback(
                                 if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
@@ -235,13 +230,13 @@ fun SettingsScreen(
                         },
                         shapes = ListItemDefaults.segmentedShapes(0, appearanceItems),
                         trailingContent = {
-                            Switch(checked = dynamicColor, onCheckedChange = null)
+                            Switch(checked = state.useDynamicColor, onCheckedChange = null)
                         },
                     ) { Text(stringResource(R.string.settings_dynamic_color)) }
                     ExperimentalSwitch(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
-                        checked = translucentBars,
+                        checked = state.useTranslucentBars,
                         onCheckedChange = viewModel::setUseTranslucentBars,
                         index = 1,
                         count = appearanceItems,
@@ -249,7 +244,7 @@ fun SettingsScreen(
                     ExperimentalSwitch(
                         title = R.string.settings_smooth_corners,
                         hint = R.string.settings_smooth_corners_hint,
-                        checked = smoothCorners,
+                        checked = state.useSmoothCorners,
                         onCheckedChange = viewModel::setUseSmoothCorners,
                         index = 2,
                         count = appearanceItems,
@@ -272,7 +267,7 @@ fun SettingsScreen(
                     // "Surf mode" (docs/ux-art.md §4), only with Surf art on.
                     if (surfArt) {
                         SegmentedListItem(
-                            checked = surfMode,
+                            checked = state.surfMode,
                             onCheckedChange = { checked ->
                                 val feedback = if (checked) {
                                     HapticFeedbackType.ToggleOn
@@ -287,13 +282,13 @@ fun SettingsScreen(
                                 Text(stringResource(R.string.settings_surf_mode_hint))
                             },
                             trailingContent = {
-                                Switch(checked = surfMode, onCheckedChange = null)
+                                Switch(checked = state.surfMode, onCheckedChange = null)
                             },
                         ) { Text(stringResource(R.string.surf_mode)) }
                     }
                     // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
                     SegmentedListItem(
-                        checked = showWeight,
+                        checked = state.showWeight,
                         onCheckedChange = { checked ->
                             val feedback = if (checked) {
                                 HapticFeedbackType.ToggleOn
@@ -310,16 +305,17 @@ fun SettingsScreen(
                         supportingContent = {
                             Text(stringResource(R.string.settings_show_weight_hint))
                         },
-                        trailingContent = { Switch(checked = showWeight, onCheckedChange = null) },
+                        trailingContent = {
+                            Switch(checked = state.showWeight, onCheckedChange = null)
+                        },
                     ) { Text(stringResource(R.string.settings_show_weight)) }
                 }
 
                 // Optional update check (ADR 0011, 0012), only on builds distributed through
                 // GitHub; hidden in dev builds, which never check for updates.
                 if (viewModel.updateCheckAvailable) {
-                    val updateMode by viewModel.updateCheckMode.collectAsStateWithLifecycle()
                     SectionTitle(stringResource(R.string.settings_section_updates))
-                    UpdateCheckGroup(updateMode, viewModel::setUpdateCheckMode)
+                    UpdateCheckGroup(state.updateCheckMode, viewModel::setUpdateCheckMode)
                 }
 
                 SectionTitle(stringResource(R.string.settings_section_legal))
@@ -333,7 +329,8 @@ fun SettingsScreen(
                 SegmentedGroup {
                     // CI build time (UTC in BuildConfig), shown in the phone's time zone.
                     val builtAt = Instant.ofEpochMilli(BuildConfig.BUILD_TIME_MILLIS)
-                    val built = Format.buildTime(builtAt, ZoneId.systemDefault(), is24HourClock())
+                    val zone = LocalAppClock.current.zone
+                    val built = Format.buildTime(builtAt, zone, is24HourClock())
                     SegmentedListItem(
                         shapes = ListItemDefaults.segmentedShapes(0, 7),
                         supportingContent = {

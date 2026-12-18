@@ -5,7 +5,7 @@ package io.github.saltboard.data.activities
 
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.network.GarminLimits
+import io.github.saltboard.data.repository.GarminLimits
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 

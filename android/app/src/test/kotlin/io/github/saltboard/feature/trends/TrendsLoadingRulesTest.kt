@@ -4,10 +4,10 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.feature.trends.TrendsSamples.closedMonth
 import io.github.saltboard.feature.trends.TrendsSamples.closedWeek

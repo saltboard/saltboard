@@ -5,10 +5,10 @@ package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.ComparisonUnit
-import io.github.saltboard.data.fit.ActivityLap
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.model.Activity
+import io.github.saltboard.data.model.ActivityLap
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import java.util.Locale

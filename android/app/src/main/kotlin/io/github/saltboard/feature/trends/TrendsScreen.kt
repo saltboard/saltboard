@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
@@ -78,14 +79,13 @@ import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
-import io.github.saltboard.core.ui.saltboardViewModel
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -109,6 +109,7 @@ fun TrendsScreen(
         TrendsViewModel(
             period,
             it.repository,
+            clock = it.clock,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
             showWeight = it.preferences.showWeight,

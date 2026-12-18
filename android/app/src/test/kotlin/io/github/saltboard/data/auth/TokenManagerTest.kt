@@ -3,7 +3,8 @@
 
 package io.github.saltboard.data.auth
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.testing.FakeClock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -54,7 +55,7 @@ class TokenManagerTest {
                 return AccessToken("t$exchanges", Long.MAX_VALUE)
             }
         }
-        val manager = TokenManager(FakeStore(), exchanger, clock = { 0L })
+        val manager = TokenManager(FakeStore(), exchanger, clock = FakeClock(millisAt = { 0L }))
         val stale = manager.validToken()
         assertEquals(1, exchanges)
         // Three calls failed with the same (stale) token: only the first invalidation drops it.
@@ -69,7 +70,7 @@ class TokenManagerTest {
     @Test
     fun aValidStoredTokenIsUsedWithoutAnExchange() = runBlocking {
         val store = FakeStore().apply { stored = AccessToken("stored", now + DAY) }
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         assertNull(manager.currentToken())
         assertEquals("stored", manager.validToken())
         assertEquals("stored", manager.currentToken())
@@ -80,7 +81,7 @@ class TokenManagerTest {
     fun aTokenAboutToExpireIsExchangedAndStored() = runBlocking {
         // Four minutes left: under the five-minute margin.
         val store = FakeStore().apply { stored = AccessToken("old", now + 4 * MINUTE) }
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         assertEquals("fresh-1-for-key", manager.validToken())
         assertEquals("fresh-1-for-key", store.stored?.value)
         assertEquals("fresh-1-for-key", manager.validToken())
@@ -89,7 +90,7 @@ class TokenManagerTest {
 
     @Test
     fun aTokenInMemoryExpiresWithTheClock() = runBlocking {
-        val manager = TokenManager(FakeStore(), exchanger, clock = { now })
+        val manager = TokenManager(FakeStore(), exchanger, clock = FakeClock(millisAt = { now }))
         manager.validToken()
         now += DAY
         assertNull(manager.currentToken())
@@ -98,7 +99,8 @@ class TokenManagerTest {
 
     @Test
     fun withoutAKeyThereIsNoToken() = runBlocking {
-        val manager = TokenManager(FakeStore().apply { key = null }, exchanger, clock = { now })
+        val store = FakeStore().apply { key = null }
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         try {
             manager.validToken()
             fail("Expected NoApiKey")
@@ -111,7 +113,7 @@ class TokenManagerTest {
     @Test
     fun invalidateWithoutATokenDropsWhateverIsHeld() = runBlocking {
         val store = FakeStore()
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         manager.validToken()
         manager.invalidate()
         assertNull(manager.currentToken())
@@ -122,7 +124,7 @@ class TokenManagerTest {
     @Test
     fun signInStoresTheTrimmedKeyAndItsToken() = runBlocking {
         val store = FakeStore().apply { key = null }
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         manager.signIn("  new-key \n")
         assertEquals("new-key", store.key)
         assertEquals("fresh-1-for-new-key", store.stored?.value)
@@ -132,7 +134,7 @@ class TokenManagerTest {
     @Test
     fun aRejectedSignInStoresNothing() = runBlocking {
         val store = FakeStore().apply { key = null }
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         exchangeError = GarminException.InvalidApiKey(401)
         try {
             manager.signIn("wrong-key")
@@ -148,7 +150,7 @@ class TokenManagerTest {
     @Test
     fun signOutWipesKeyAndToken() = runBlocking {
         val store = FakeStore()
-        val manager = TokenManager(store, exchanger, clock = { now })
+        val manager = TokenManager(store, exchanger, clock = FakeClock(millisAt = { now }))
         manager.validToken()
         manager.signOut()
         assertNull(manager.currentToken())

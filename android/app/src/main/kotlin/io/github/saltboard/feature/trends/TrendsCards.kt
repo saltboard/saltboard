@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.UsualSleepTimes
@@ -63,7 +64,6 @@ import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme

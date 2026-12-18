@@ -8,8 +8,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 
 - Kotlin + Jetpack Compose, single module `:app`, package `io.github.saltboard`, manual DI (`AppContainer`),
   no Hilt/KSP/Room. Architecture, packages, data flow, cache policy and the prefetch spec:
-  `android/docs/architecture.md`. Layering: `feature.*` → `core.*` and `data.repository`/`data.model`, never
-  `data.network` internals or another feature; `core.ui` never touches data.
+  `android/docs/architecture.md`. Layering: `feature.*` → `core.*`, `data.repository`/`data.model`/
+  `data.error` and the public types listed in §2, never `data.network` internals or another feature; `core.ui` touches no data package but
+  `data.model` and `data.error`.
 - Versions only in `gradle/libs.versions.toml`. A new dependency needs a reason in the PR, a licence entry
   (`NOTICE` + `core/legal/OpenSourceNotices.kt`) and a security-audit pass (no tracking/analytics/ads).
 
@@ -25,8 +26,14 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   "Documentation" section: a summary fragment first, `[Symbol]` links, units and ranges for numbers, and
   *why* for non-obvious decisions. Composables document their parameters when they are not obvious.
 - Pure logic (models, aggregation, formatting, policies) stays out of composables, in testable functions.
+- Screens: `XScreen` wires the ViewModel and passes its state to a stateless `XScreenContent`; settings are
+  read and written through the ViewModel or composition locals, and `LocalAppContainer` is read only in
+  `di/SaltboardViewModel.kt` and `navigation/` (`ArchitectureRulesTest`; `android/docs/architecture.md` §5).
+  A file past ~400 lines is split by section or card; ~600 lines is the upper limit (§8).
 - ViewModels load, refresh and fail per card, never awaiting all parts before the first state
   (`android/docs/architecture.md` §3 "Per-card loading").
+- Time only through `core.time.AppClock` (`AppContainer.clock`, `LocalAppClock` in composables, `FakeClock` in
+  tests): never `LocalDate.now()`, `System.currentTimeMillis()` or `ZoneId.systemDefault()` elsewhere.
 
 ## Material 3 Expressive
 

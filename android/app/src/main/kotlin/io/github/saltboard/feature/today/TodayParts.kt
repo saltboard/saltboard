@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
@@ -11,7 +12,6 @@ import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched

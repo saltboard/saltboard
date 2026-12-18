@@ -3,10 +3,10 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.SummaryActivity
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.activities.IndexedActivity
 import java.time.LocalDate
 

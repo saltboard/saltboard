@@ -5,6 +5,7 @@ package io.github.saltboard.architecture
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -16,11 +17,11 @@ import org.junit.Test
  * qualified reference) in `src/main/kotlin`:
  *
  * - a feature never uses another feature;
- * - a feature uses only `core.*`, `data.repository`, `data.model`, `R`, `BuildConfig` and the
- *   documented public types ([FEATURE_PUBLIC_TYPES], `data.update` for Settings and Update);
+ * - a feature uses only `core.*`, `data.repository`, `data.model`, `data.error`, `R`, `BuildConfig`
+ *   and the documented public types ([FEATURE_PUBLIC_TYPES], [PACKAGE_FEATURES]);
  * - `core.*` never uses `di`, `feature` or `navigation`;
- * - `core.ui` uses no `data` package except `data.model`, and the pure `core` packages never use
- *   `core.ui`;
+ * - `core.ui` uses no `data` package except `data.model` and `data.error`, and the pure `core`
+ *   packages never use `core.ui`;
  * - `data.*` never uses `core.ui`, `feature` or `navigation`;
  * - `di` never uses `feature` or `navigation`.
  *
@@ -40,6 +41,10 @@ import org.junit.Test
  * MapLibre is used only in [MAPLIBRE_FILES] (#234), which check `LocalMapEngine` or
  * `AppContainer.mapEngine` first: anywhere else a MapLibre call would crash the JVM renders and
  * tests, where its native library does not load.
+ *
+ * `LocalAppContainer` is read only in [VIEW_MODEL_FACTORY] and `navigation/` (#17): a screen gets
+ * its ViewModel from `saltboardViewModel` and everything else as parameters, so it can be previewed
+ * and Compose-tested without a container.
  */
 class ArchitectureRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -175,6 +180,29 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun appContainerOnlyInTheViewModelFactoryAndNavigation() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }.mapNotNull { file ->
+            val path = file.relativeTo(root).invariantSeparatorsPath
+            path.takeIf { containerViolation(it, file.readText()) }
+        }.toList()
+        assertTrue(
+            "Read LocalAppContainer only in $VIEW_MODEL_FACTORY and navigation/; pass what a " +
+                "screen needs through its ViewModel or parameters (android/AGENTS.md):\n" +
+                found.joinToString("\n"),
+            found.isEmpty(),
+        )
+    }
+
+    @Test
+    fun containerRuleSkipsCommentsAndAllowedFiles() {
+        val code = "val c = LocalAppContainer.current"
+        assertTrue(containerViolation("feature/x/AScreen.kt", code))
+        assertFalse(containerViolation("feature/x/AScreen.kt", "/** Not [LocalAppContainer]. */"))
+        assertFalse(containerViolation("navigation/SaltboardApp.kt", code))
+        assertFalse(containerViolation(VIEW_MODEL_FACTORY, code))
+    }
+
+    @Test
     fun scannerFindsImportsAndQualifiedReferences() {
         val deps = dependencies()
         assertTrue("no sources found under $root", deps.isNotEmpty())
@@ -199,7 +227,16 @@ class ArchitectureRulesTest {
         assertNull(violation("feature.login", "data.auth.SessionManager"))
         assertNull(violation("feature.settings", "data.update.UpdateChecker"))
         assertNull(violation("feature.update", "data.update.UpdateNotice"))
+        assertNull(violation("feature.activities", "data.activities.ActivityIndexStore"))
+        assertNull(violation("feature.today", "di.saltboardViewModel"))
+        assertNull(violation("feature.settings", "data.prefs.AppPreferences"))
+        assertNull(violation("feature.activities", "data.cache.CachePolicy"))
+        assertNull(violation("feature.share", "data.fit.GarminProducts"))
         assertNull(violation("core.ui", "data.model.Daily"))
+        assertNull(violation("core.ui", "data.error.GarminException"))
+        assertNull(violation("feature.today", "data.error.GarminException"))
+        assertNull(violation("feature.activities", "data.repository.GarminLimits"))
+        assertNull(violation("core.ui.theme", "core.metric.ActivityGroup"))
         assertNull(violation("core.ui.chart", "core.metric.DetailMetric"))
         assertNull(violation("core.metric", "data.model.Daily"))
         assertNull(violation("data.repository", "core.time.DateRange"))
@@ -207,16 +244,20 @@ class ArchitectureRulesTest {
         assertNull(violation("navigation", "feature.today.TodayScreen"))
         // Broken.
         assertNotNull(violation("feature.today", "feature.trends.TrendsScreen"))
-        assertNotNull(violation("feature.today", "data.network.GarminException"))
+        assertNotNull(violation("feature.today", "data.network.GarminEndpoints"))
         assertNotNull(violation("feature.today", "data.auth.TokenManager"))
         assertNotNull(violation("feature.today", "data.update.UpdateChecker"))
+        assertNotNull(violation("feature.today", "data.activities.ActivityIndexStore"))
+        assertNotNull(violation("feature.today", "data.cache.ResponseCache"))
+        assertNotNull(violation("feature.share", "data.fit.FitParser"))
+        assertNotNull(violation("feature.settings", "data.prefs.DataStoreShareOptionsStore"))
         assertNotNull(violation("feature.today", "di.AppContainer"))
         assertNotNull(violation("feature.today", "navigation.Routes"))
         assertNotNull(violation("core.ui", "di.AppContainer"))
         assertNotNull(violation("core.time", "feature.today.TodayModel"))
         assertNotNull(violation("core.legal", "navigation.Routes"))
-        assertNotNull(violation("core.ui.components", "data.network.GarminException"))
-        assertNotNull(violation("core.metric", "core.ui.theme.ActivityGroup"))
+        assertNotNull(violation("core.ui.components", "data.network.GarminApi"))
+        assertNotNull(violation("core.metric", "core.ui.theme.SaltboardColors"))
         assertNotNull(violation("data.prefs", "core.ui.Format"))
         assertNotNull(violation("data.sync", "feature.today.TodayModel"))
         assertNotNull(violation("data.cache", "navigation.Routes"))
@@ -256,6 +297,16 @@ class ArchitectureRulesTest {
                 else -> null
             }
             problem?.let { "$path:${index + 1} $it" }
+        }
+    }
+
+    /** True when the file at [path] with [text] reads `LocalAppContainer` where it must not. */
+    private fun containerViolation(path: String, text: String): Boolean {
+        if (path == VIEW_MODEL_FACTORY || path.startsWith("navigation/")) return false
+        return text.lines().any { raw ->
+            val line = raw.trim()
+            val comment = line.startsWith("*") || line.startsWith("/")
+            !comment && LOCAL_APP_CONTAINER.containsMatchIn(line)
         }
     }
 
@@ -361,6 +412,10 @@ class ArchitectureRulesTest {
             RegexOption.MULTILINE,
         )
 
+        /** The one file besides `navigation/` that reads `LocalAppContainer` (#17). */
+        const val VIEW_MODEL_FACTORY = "di/SaltboardViewModel.kt"
+        val LOCAL_APP_CONTAINER = Regex("""\bLocalAppContainer\b""")
+
         /** The one file that builds rounded shapes: every other file asks it (#42). */
         const val CORNER_SOURCE = "core/ui/theme/SaltboardCorners.kt"
         val ROUNDED_SHAPE = Regex(
@@ -403,13 +458,31 @@ class ArchitectureRulesTest {
             """.trimIndent()
 
         /** Packages and generated classes every feature may use. */
-        val FEATURE_ALLOWED = setOf("core", "data.repository", "data.model", "R", "BuildConfig")
+        val FEATURE_ALLOWED =
+            setOf("core", "data.repository", "data.model", "data.error", "R", "BuildConfig")
 
-        /** Types outside [FEATURE_ALLOWED] that every feature may use: the session API. */
-        val FEATURE_PUBLIC_TYPES = setOf("data.auth.SessionManager", "data.auth.SignOutReason")
+        /**
+         * Types outside [FEATURE_ALLOWED] that every feature may use (android/docs/architecture.md
+         * §2): the ViewModel factory, the session API, the settings and share-option stores, the
+         * cache freshness rules and the device model names of the attribution.
+         */
+        val FEATURE_PUBLIC_TYPES = setOf(
+            "di.saltboardViewModel",
+            "data.auth.SessionManager",
+            "data.auth.SignOutReason",
+            "data.prefs.AppPreferences",
+            "data.prefs.ShareOptionsStore",
+            "data.cache.CachePolicy",
+            "data.fit.GarminProductNames",
+            "data.fit.GarminProducts",
+        )
 
-        /** Features that may use the public API of `data.update`. */
-        val UPDATE_FEATURES = setOf("settings", "update")
+        /** Features that may use the public API of a data package: `data.update`, `data.activities`. */
+        val PACKAGE_FEATURES = mapOf(
+            "settings" to "data.update",
+            "update" to "data.update",
+            "activities" to "data.activities",
+        )
 
         /** Pure `core` packages: no UI. */
         val PURE_CORE =
@@ -426,7 +499,7 @@ class ArchitectureRulesTest {
                 "core.ui uses data",
                 listOf("core.ui"),
                 listOf("data"),
-                except = listOf("data.model"),
+                except = listOf("data.model", "data.error"),
             ),
             Rule("pure core uses core.ui", PURE_CORE, listOf("core.ui")),
             Rule(
@@ -451,7 +524,7 @@ class ArchitectureRulesTest {
             target.under("feature.$feature") -> null
             target.under("feature") -> "feature uses another feature"
             target.under(FEATURE_ALLOWED) || target.under(FEATURE_PUBLIC_TYPES) -> null
-            feature in UPDATE_FEATURES && target.under("data.update") -> null
+            PACKAGE_FEATURES[feature]?.let { target.under(it) } == true -> null
             else -> "feature uses a package outside its allowed dependencies"
         }
     }

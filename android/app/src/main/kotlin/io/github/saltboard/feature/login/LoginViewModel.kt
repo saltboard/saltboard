@@ -5,9 +5,11 @@ package io.github.saltboard.feature.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.SignOutReason
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,10 +39,16 @@ enum class LoginError { Empty, Rejected, Offline, RateLimited, Other, SessionExp
 
 /**
  * Signs in with a Personal API key. [clipboard] is used for the Paste button and, after a successful sign-in, to clear
- * the clipboard when it still holds the key.
+ * the clipboard when it still holds the key. The units and time format chosen on Login are stored
+ * as soon as they are tapped (docs/ux-units.md 3, 6), through [saveUnitSystem] and
+ * [saveClockFormat].
  */
-class LoginViewModel(private val session: SessionManager, private val clipboard: KeyClipboard) :
-    ViewModel() {
+class LoginViewModel(
+    private val session: SessionManager,
+    private val clipboard: KeyClipboard,
+    private val saveUnitSystem: suspend (UnitSystem) -> Unit = {},
+    private val saveClockFormat: suspend (ClockFormat) -> Unit = {},
+) : ViewModel() {
     private val _state = MutableStateFlow(
         LoginUiState(
             error = if (session.signOutReason.value ==
@@ -55,6 +63,16 @@ class LoginViewModel(private val session: SessionManager, private val clipboard:
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
     fun onKeyChange(value: String) = _state.update { it.copy(key = value, error = null) }
+
+    /** "Units": saved at once, so the first screen after sign-in already uses it. */
+    fun setUnitSystem(units: UnitSystem) {
+        viewModelScope.launch { saveUnitSystem(units) }
+    }
+
+    /** "Time": saved at once. */
+    fun setClockFormat(format: ClockFormat) {
+        viewModelScope.launch { saveClockFormat(format) }
+    }
 
     /** The Paste button: puts the clipboard text into the field (nothing happens when the clipboard is empty). */
     fun pasteFromClipboard() {

@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.data.repository.PeriodKind
+
 /**
  * What prefetch loads and how much it may spend (android/docs/architecture.md section 10.1): the
  * single place to change the prefetch scope. Not a user setting. [App] is what the app uses; tests
@@ -67,13 +69,6 @@ data class PrefetchRules(
     val sessionBudget: Int? = null,
     /** Prefetch requests per rolling minute and budget kind, or null for no cap (the default). */
     val perMinuteBudget: Int? = null,
-    /**
-     * How long a swiped-to page must stay before it loads (Today's day pager, Week/Month): the
-     * "limit" for fast scrolling. Swiping quickly through pages loads none of the pages passed
-     * over, only the one the user stops on, and only then does the prefetch focus move there (its
-     * neighbours and, on Today, the warm-up).
-     */
-    val settleMillis: Long = 300L,
     /**
      * Quiet time after the focused screen's own load (and after foreground traffic) before prefetch
      * starts.

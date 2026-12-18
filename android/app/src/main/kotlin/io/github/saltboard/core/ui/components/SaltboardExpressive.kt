@@ -70,12 +70,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.SurfWave
 import io.github.saltboard.core.ui.art.SurfWaveStyle
 import io.github.saltboard.core.ui.art.drawGlyphAccent
 import io.github.saltboard.core.ui.art.typeIcon
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon

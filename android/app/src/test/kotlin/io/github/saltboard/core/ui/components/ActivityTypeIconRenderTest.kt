@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon

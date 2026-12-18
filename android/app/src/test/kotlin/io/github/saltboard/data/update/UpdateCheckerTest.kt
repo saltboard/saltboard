@@ -4,6 +4,7 @@
 package io.github.saltboard.data.update
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeUpdateStore
 import java.io.File
 import java.nio.file.Files
@@ -53,7 +54,15 @@ class UpdateCheckerTest {
         installed: String = "0.2.0",
         channel: String = UpdateChecker.CHANNEL_GITHUB,
         devBuild: Boolean = false,
-    ) = UpdateChecker(store, http, installed, channel, this, clock = { now }, devBuild = devBuild)
+    ) = UpdateChecker(
+        store,
+        http,
+        installed,
+        channel,
+        this,
+        clock = FakeClock(millisAt = { now }),
+        devBuild = devBuild,
+    )
 
     private fun canary(version: String) =
         """{ "tag_name": "canary", "prerelease": true, "draft": false,

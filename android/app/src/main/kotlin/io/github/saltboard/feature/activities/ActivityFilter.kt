@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -71,7 +71,7 @@ data class ActivityFilter(
     fun matchesType(typeKey: String): Boolean =
         !hasTypes || typeKey in types || ActivityGroup.fromTypeKey(typeKey) in groups
 
-    fun matches(item: ActivityListItem, today: LocalDate = LocalDate.now()): Boolean {
+    fun matches(item: ActivityListItem, today: LocalDate): Boolean {
         if (!matchesType(item.typeKey)) return false
         val range = range(today) ?: return true
         val day = item.startLocalDateTime?.toLocalDate() ?: return true // the server already filtered by date
@@ -84,7 +84,7 @@ data class ActivityFilter(
      */
     fun apply(
         items: List<ActivityListItem>,
-        today: LocalDate = LocalDate.now(),
+        today: LocalDate,
     ): List<ActivityListItem> =
         items.filter { it.activityId > 0 && (isEmpty || matches(it, today)) }
 

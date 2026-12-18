@@ -5,16 +5,17 @@ package io.github.saltboard.feature.activities
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.cache.CachePolicy
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.network.GarminLimits
 import io.github.saltboard.data.repository.Fetched
+import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,8 +93,8 @@ class ActivitiesViewModel(
     private val indexStore: ActivityIndexStore,
     initialFilter: ActivityFilter? = null,
     private val storeFilter: suspend (ActivityFilter) -> Unit = {},
-    private val clock: () -> LocalDate = LocalDate::now,
-    private val nowMillis: () -> Long = System::currentTimeMillis,
+    /** Today's date and now (a fake clock in tests). */
+    private val clock: AppClock = SystemAppClock,
 ) : ViewModel() {
     private val remembers = initialFilter == null
     private val _state = MutableStateFlow(
@@ -157,8 +158,8 @@ class ActivitiesViewModel(
             loadFirstPage(refresh = false) // retry a failed first load quietly
             return
         }
-        if (nowMillis() - lastCheckMillis >= CachePolicy.LIST_MAX_AGE_MILLIS) {
-            lastCheckMillis = nowMillis()
+        if (clock.nowMillis() - lastCheckMillis >= CachePolicy.LIST_MAX_AGE_MILLIS) {
+            lastCheckMillis = clock.nowMillis()
             syncIndex(refresh = false)
         }
         if (listIsStale()) topUp()
@@ -172,13 +173,13 @@ class ActivitiesViewModel(
     private fun listIsStale(): Boolean {
         val request = loadedRange as? RequestRange.Range ?: return false
         val range = request.range
-            ?: return nowMillis() - (listFetchedAt ?: 0L) > CachePolicy.LIST_MAX_AGE_MILLIS
+            ?: return clock.nowMillis() - (listFetchedAt ?: 0L) > CachePolicy.LIST_MAX_AGE_MILLIS
         return repository.isStale(listUpdatedAt, range.endInclusive)
     }
 
     private fun remember(fetched: Fetched<*>) {
         listUpdatedAt = fetched.updatedAtMillis
-        listFetchedAt = fetched.fetchedAtMillis ?: nowMillis()
+        listFetchedAt = fetched.fetchedAtMillis ?: clock.nowMillis()
     }
 
     // ---------------------------------------------------------------- filter
@@ -195,7 +196,7 @@ class ActivitiesViewModel(
             ActivityFilterMemory.last = filter
             viewModelScope.launch { storeFilter(filter) }
         }
-        val today = clock()
+        val today = clock.today()
         // Show what the loaded rows already allow at once; the reload below completes it.
         _state.update {
             it.copy(
@@ -208,11 +209,11 @@ class ActivitiesViewModel(
     }
 
     private fun facetsOf(index: ActivityIndex?, filter: ActivityFilter): ActivityFacets? =
-        index?.let { buildFacets(it.entries, it.complete, filter, clock()) }
+        index?.let { buildFacets(it.entries, it.complete, filter, clock.today()) }
 
     private fun currentRequest(filter: ActivityFilter): RequestRange {
         val index = indexStore.index.value
-        return requestRange(filter, index?.entries, index?.complete == true, clock())
+        return requestRange(filter, index?.entries, index?.complete == true, clock.today())
     }
 
     // ---------------------------------------------------------------- index
@@ -252,7 +253,7 @@ class ActivitiesViewModel(
             )
         }
         bypassCache = refresh
-        if (refresh) lastCheckMillis = nowMillis()
+        if (refresh) lastCheckMillis = clock.nowMillis()
         pageJob?.cancel()
         pageJob = viewModelScope.launch {
             try {
@@ -281,10 +282,10 @@ class ActivitiesViewModel(
                 raw = loaded
                 loadedRange = request
                 remember(fetched)
-                if (!refresh && lastCheckMillis == 0L) lastCheckMillis = nowMillis()
+                if (!refresh && lastCheckMillis == 0L) lastCheckMillis = clock.nowMillis()
                 _state.update {
                     it.copy(
-                        items = it.filter.apply(loaded, clock()),
+                        items = it.filter.apply(loaded, clock.today()),
                         isLoading = false,
                         isRefreshing = false,
                         isLoadingMore = false,
@@ -320,7 +321,7 @@ class ActivitiesViewModel(
                 raw = loaded
                 _state.update {
                     it.copy(
-                        items = it.filter.apply(loaded, clock()),
+                        items = it.filter.apply(loaded, clock.today()),
                         isLoadingMore = false,
                         endReached = end,
                     )
@@ -355,7 +356,7 @@ class ActivitiesViewModel(
                 val merged = first + raw.filter { it.activityId !in firstIds }
                 if (merged != raw) {
                     raw = merged
-                    _state.update { it.copy(items = it.filter.apply(merged, clock())) }
+                    _state.update { it.copy(items = it.filter.apply(merged, clock.today())) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -380,7 +381,7 @@ class ActivitiesViewModel(
         refresh: Boolean,
         onPartial: (List<ActivityListItem>) -> Unit,
     ): Pair<List<ActivityListItem>, Boolean> {
-        val today = clock()
+        val today = clock.today()
         val wanted = filter.apply(before, today).size + GarminLimits.ACTIVITY_PAGE
         var all = before
         var pages = 0
@@ -410,7 +411,7 @@ class ActivitiesViewModel(
      */
     private fun showPartial(loaded: List<ActivityListItem>, request: RequestRange.Range) {
         val current = _state.value
-        val items = current.filter.apply(loaded, clock())
+        val items = current.filter.apply(loaded, clock.today())
         if (items.isEmpty() || items.size < current.items.size) return
         raw = loaded
         loadedRange = request

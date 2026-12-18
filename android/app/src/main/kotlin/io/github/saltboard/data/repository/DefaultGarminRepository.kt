@@ -3,10 +3,13 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
@@ -33,15 +36,12 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.network.GarminLimits
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -55,10 +55,8 @@ class DefaultGarminRepository(
     private val api: GarminApi,
     private val executor: GarminApiExecutor,
     private val cache: ResponseCache,
-    private val today: () -> LocalDate = { LocalDate.now() },
+    private val clock: AppClock = SystemAppClock,
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
-    private val nowMillis: () -> Long = System::currentTimeMillis,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
     /** Where the activity file is written to disk; tests pass their own dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : GarminRepository {
@@ -189,7 +187,7 @@ class DefaultGarminRepository(
         dateOf: (T) -> String?,
         call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
     ): List<T> {
-        val clipped = range.clipTo(today()) ?: return emptyList()
+        val clipped = range.clipTo(clock.today()) ?: return emptyList()
         val first = clipped.start.toString()
         val last = clipped.endInclusive.toString()
         return rangedResponses(name, clipped, maxDays, refresh, deserializer, call)
@@ -209,7 +207,7 @@ class DefaultGarminRepository(
         deserializer: DeserializationStrategy<R>,
         call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
     ): List<R?> {
-        val today = today()
+        val today = clock.today()
         val clipped = range.clipTo(today) ?: return emptyList()
         // Epoch-aligned buckets give stable cache keys: swiping Today by one day reuses the same
         // chunks instead of refetching a shifted 28-day window. Settled buckets
@@ -388,7 +386,7 @@ class DefaultGarminRepository(
         weightHistory(range, refresh).entries
 
     override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
-        val clipped = range.clipTo(today()) ?: return WeightHistory(emptyList(), null)
+        val clipped = range.clipTo(clock.today()) ?: return WeightHistory(emptyList(), null)
         val responses = rangedResponses(
             RANGE_WEIGHT,
             clipped,
@@ -413,7 +411,7 @@ class DefaultGarminRepository(
     }
 
     override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
-        val clipped = block.clipTo(today()) ?: return emptyList()
+        val clipped = block.clipTo(clock.today()) ?: return emptyList()
         require(clipped.dayCount <= GarminLimits.WEIGHT_DAYS) { "Range too long for weight" }
         // Settled blocks are cached forever (Freshness.Days); a 404 is cached as an empty block.
         val response = executor.getOrEmpty(
@@ -427,7 +425,7 @@ class DefaultGarminRepository(
     }
 
     override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? {
-        val clipped = range.clipTo(today()) ?: return null
+        val clipped = range.clipTo(clock.today()) ?: return null
         require(clipped.dayCount <= GarminLimits.WELLNESS_ACTIVITIES_DAYS) {
             "Range too long for wellness activities"
         }
@@ -546,7 +544,7 @@ class DefaultGarminRepository(
     override suspend fun clearCache() = cache.clear()
 
     /** [leftoverKeys] for today: what the cache janitor drops at app start. */
-    fun leftoverKeys(): List<String> = leftoverKeys(today())
+    fun leftoverKeys(): List<String> = leftoverKeys(clock.today())
 
     // ---------------------------------------------------------------- freshness
 
@@ -560,7 +558,12 @@ class DefaultGarminRepository(
 
     override fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean =
         updatedAtMillis != null &&
-            !CachePolicy.isFresh(updatedAtMillis, Freshness.Days(lastDate), nowMillis(), zone())
+            !CachePolicy.isFresh(
+                updatedAtMillis,
+                Freshness.Days(lastDate),
+                clock.nowMillis(),
+                clock.zone,
+            )
 }
 
 /**

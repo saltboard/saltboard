@@ -3,100 +3,10 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.data.model.ActivityLap
+import io.github.saltboard.data.model.ElevationProfile
+import io.github.saltboard.data.model.SwimLength
 import kotlin.math.abs
-import kotlinx.serialization.Serializable
-
-/**
- * One pool length inside a lap (FIT `length`, docs/ux-activity-extras.md 2.1). [active] = false is an idle
- * length (rest at the wall). Units: seconds; [stroke] is the FIT `swim_stroke` enum (0 freestyle, 1 backstroke,
- * 2 breaststroke, 3 butterfly, 4 drill, 5 mixed, 6 IM).
- */
-@Serializable
-data class SwimLength(
-    val number: Int,
-    val active: Boolean = true,
-    val timerSeconds: Double? = null,
-    val strokes: Int? = null,
-    val stroke: Int? = null,
-) {
-    /** SWOLF = seconds (rounded) + strokes, Garmin's swim efficiency score; null without both values. */
-    val swolf: Int?
-        get() {
-            val seconds = timerSeconds ?: return null
-            val count = strokes ?: return null
-            return Math.round(seconds).toInt() + count
-        }
-}
-
-/**
- * A lap of an activity: a FIT `lap` message, or a per-km split computed from the `record` stream
- * ([ActivityRuns.kmSplits]). Units: seconds, meters, m/s, bpm, W, kcal; times are Unix epoch seconds.
- *
- * [trigger] is the FIT `lap_trigger` (0 manual, 1 time, 2 distance, 3..6 position, 7 session end) and
- * [intensity] the FIT `intensity` (0 active, 1 rest, 2 warm-up, 3 cool-down, 4 recovery, 5 interval).
- * [stepIndex]/[stepName] link the lap to its structured-workout step (FIT `workout_step`).
- * [lats]/[lons] are the lap's track from the FIT `record` positions (parallel lists, may be empty).
- */
-@Serializable
-data class ActivityLap(
-    val number: Int,
-    val startEpochSeconds: Long? = null,
-    val endEpochSeconds: Long? = null,
-    val elapsedSeconds: Double? = null,
-    val timerSeconds: Double? = null,
-    val distanceMeters: Double? = null,
-    val avgSpeed: Double? = null,
-    val maxSpeed: Double? = null,
-    val avgHr: Int? = null,
-    val maxHr: Int? = null,
-    val ascentMeters: Int? = null,
-    val descentMeters: Int? = null,
-    val avgCadence: Int? = null,
-    val avgPower: Int? = null,
-    val calories: Int? = null,
-    val trigger: Int? = null,
-    val intensity: Int? = null,
-    val stepIndex: Int? = null,
-    val stepName: String? = null,
-    val stroke: Int? = null,
-    val lengths: List<SwimLength> = emptyList(),
-    val lats: List<Double> = emptyList(),
-    val lons: List<Double> = emptyList(),
-) {
-    /** Moving time of the lap (timer time, falling back to elapsed). */
-    val durationSeconds: Double? get() = timerSeconds ?: elapsedSeconds
-
-    /** Average speed (m/s): the recorded one, else distance / time; null without both. */
-    val speed: Double?
-        get() = avgSpeed?.takeIf { it > 0.0 } ?: run {
-            val d = distanceMeters ?: return null
-            val t = durationSeconds ?: return null
-            if (d > 0.0 && t > 0.0) d / t else null
-        }
-
-    /** Active lengths in this lap (pool swims). */
-    val activeLengths: List<SwimLength> get() = lengths.filter { it.active }
-
-    /** Average SWOLF of the active lengths; null when no length has both time and strokes. */
-    val swolf: Int?
-        get() = activeLengths.mapNotNull {
-            it.swolf
-        }.takeIf { it.isNotEmpty() }?.let { Math.round(it.average()).toInt() }
-}
-
-/**
- * Altitude against distance along the activity, downsampled for the lap chart's background (hike, trail run).
- * Parallel lists: meters from the start and meters above sea level.
- */
-@Serializable
-data class ElevationProfile(
-    val distanceMeters: List<Double> = emptyList(),
-    val altitudeMeters: List<Double> = emptyList(),
-) {
-    val isUsable: Boolean
-        get() = distanceMeters.size >= 2 &&
-            (altitudeMeters.maxOrNull() ?: 0.0) - (altitudeMeters.minOrNull() ?: 0.0) > 0.0
-}
 
 /**
  * Laps, pool lengths, workout steps, computed per-km splits and the elevation profile from the FIT messages

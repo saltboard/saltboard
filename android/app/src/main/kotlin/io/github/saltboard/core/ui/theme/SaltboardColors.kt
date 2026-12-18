@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import io.github.saltboard.core.ui.normalizedTypeKey
+import io.github.saltboard.core.metric.ActivityGroup
 
 /**
  * Semantic colors that are NOT part of the Material ColorScheme (design.md 2.1):
@@ -93,64 +93,3 @@ val SaltboardDarkExtendedColors = SaltboardColors(
 )
 
 val LocalSaltboardColors = staticCompositionLocalOf { SaltboardLightExtendedColors }
-
-/** Activity type groups of design.md (one color + one icon each). */
-enum class ActivityGroup {
-    Run,
-    Bike,
-    Swim,
-    WaterSports,
-    Walk,
-    StrengthCardio,
-    Other,
-    ;
-
-    companion object {
-        /**
-         * Garmin's indoor cardio machines. They are matched by exact key, before the substring
-         * rules, because their keys can hold the words of other groups.
-         */
-        private val INDOOR_CARDIO_KEYS = setOf("indoor_rowing", "elliptical", "stair_climbing")
-
-        /**
-         * Maps a Garmin `typeKey` (e.g. `open_water_swimming`, `rowing_v2`) to its group. Indoor
-         * cardio machines go to [StrengthCardio]; `rowing` (on the water) is a water sport.
-         */
-        fun fromTypeKey(typeKey: String?): ActivityGroup {
-            val key = normalizedTypeKey(typeKey.orEmpty())
-            return when {
-                key in INDOOR_CARDIO_KEYS -> StrengthCardio
-
-                "run" in key -> Run
-
-                "cycl" in key || "bik" in key || "ride" in key -> Bike
-
-                "swim" in key -> Swim
-
-                isWaterSport(key) -> WaterSports
-
-                "walk" in key || "hik" in key -> Walk
-
-                "strength" in key || "cardio" in key || "hiit" in key || "fitness" in key ||
-                    "yoga" in key ||
-                    "pilates" in key -> StrengthCardio
-
-                else -> Other
-            }
-        }
-
-        /** Words of Garmin's board, boat and sail keys (`kiteboarding_v2`, `wing_foiling`). */
-        private val WATER_SPORT_WORDS = listOf("surf", "wake", "kite", "foil", "kayak", "sail")
-
-        /**
-         * A water sport by its normalized [key]: `rowing` on the water exactly (not every key
-         * holding "row"), paddling but not paddle tennis, water skiing but not snow skiing.
-         */
-        private fun isWaterSport(key: String): Boolean = when {
-            key == "rowing" || key == "sup" -> true
-            WATER_SPORT_WORDS.any { it in key } -> true
-            "paddl" in key -> "tennis" !in key
-            else -> "water" in key && "ski" in key
-        }
-    }
-}

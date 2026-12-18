@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.today
 
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.core.metric.ActivityGroup
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime

@@ -80,7 +80,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlin.math.roundToInt
 
 /**

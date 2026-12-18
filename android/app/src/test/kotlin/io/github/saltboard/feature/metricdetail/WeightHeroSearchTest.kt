@@ -6,14 +6,14 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,8 +71,7 @@ class WeightHeroSearchTest {
         date,
         DetailRange.D30,
         repo,
-        clock = { today },
-        zone = ZoneOffset.UTC,
+        clock = FakeClock({ today }),
     )
 
     /** The Weight hero's line for the state as the screen draws it. */

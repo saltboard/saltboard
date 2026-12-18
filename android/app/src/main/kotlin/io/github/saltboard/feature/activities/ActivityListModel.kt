@@ -3,9 +3,9 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.YearMonth

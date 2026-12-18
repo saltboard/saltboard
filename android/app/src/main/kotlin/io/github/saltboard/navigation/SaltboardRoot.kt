@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
@@ -21,6 +21,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.di.AppContainer
+import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.update.UpdateGate
 
 /**
@@ -61,6 +62,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
     )
     CompositionLocalProvider(
         LocalAppContainer provides container,
+        LocalAppClock provides container.clock,
         LocalClockFormat provides clockFormat,
         LocalSystemIs24Hour provides rememberSystemIs24Hour(),
         LocalSurfArt provides surfArt,

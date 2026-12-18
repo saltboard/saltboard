@@ -3,14 +3,15 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
 import java.io.IOException
@@ -99,8 +100,7 @@ class ActivitiesFilterActionsTest {
         ActivityIndexStore(repo, File(dir, "index.json"), SessionFence(), dispatcher),
         initialFilter = initialFilter,
         storeFilter = { stored += it },
-        clock = { today },
-        nowMillis = { 0L },
+        clock = FakeClock({ today }, { 0L }),
     )
 
     @Test

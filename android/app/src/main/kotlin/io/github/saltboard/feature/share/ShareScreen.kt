@@ -97,7 +97,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalAppContainer
+import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
@@ -111,22 +111,17 @@ import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
- * SHARE ACTIVITY (docs/ux-activity-extras.md 3): a live preview of the image, format, style, map and privacy
- * choices, and "Save image" / "Share…". The image is rendered on the phone from the same composable as the preview
- * and handed to the Android share sheet as a file; nothing is uploaded. The only network use is the map snapshot
- * from the tile host the app already uses.
+ * SHARE ACTIVITY (docs/ux-activity-extras.md 3): wires [ShareViewModel] to the stateless
+ * [ShareScreenContent].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareScreen(activityId: Long, onClose: () -> Unit) {
     val viewModel = saltboardViewModel(key = "share-$activityId") {
@@ -136,15 +131,47 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
             it.repository,
             it.activityRuns,
             it.shareOptions,
-            it.preferences.unitSystem,
+            it.shareExporter,
+            unitSystem = it.preferences.unitSystem,
+            surfMode = it.preferences.surfMode,
+            saveSurfMode = it.preferences::setSurfMode,
+            showBrand = it.preferences.shareShowBrand,
+            saveShowBrand = it.preferences::setShareShowBrand,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val preferences = LocalAppContainer.current.preferences
-    val surfArt by preferences.surfArt.collectAsStateWithLifecycle(initialValue = true)
-    val surfMode by preferences.surfMode.collectAsStateWithLifecycle(initialValue = false)
-    val showBrand by preferences.shareShowBrand.collectAsStateWithLifecycle(initialValue = true)
-    val scope = rememberCoroutineScope()
+    ShareScreenContent(
+        state = state,
+        onClose = onClose,
+        onOptions = viewModel::update,
+        onSwapMetric = viewModel::swapMetric,
+        onSurfMode = viewModel::setSurfMode,
+        onShowBrand = viewModel::setShowBrand,
+        onExport = viewModel::export,
+        onExportHandled = viewModel::exportHandled,
+    )
+}
+
+/**
+ * The share screen from [state], without a ViewModel (previews and Compose tests): a live preview
+ * of the image, format, style, map and privacy choices, and "Save image" / "Share…". The image is
+ * rendered on the phone from the same composable as the preview and handed to the Android share
+ * sheet as a file ([onExport]); nothing is uploaded. The only network use is the map snapshot from
+ * the tile host the app already uses. "Surf art" comes from [LocalSurfArt].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShareScreenContent(
+    state: ShareUiState,
+    onClose: () -> Unit,
+    onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
+    onSwapMetric: (Int) -> Unit,
+    onSurfMode: (Boolean) -> Unit,
+    onShowBrand: (Boolean) -> Unit,
+    onExport: (Bitmap, ShareTarget) -> Unit,
+    onExportHandled: () -> Unit,
+) {
+    val surfArt = LocalSurfArt.current
     val snackbar = remember { SnackbarHostState() }
 
     Scaffold(
@@ -170,13 +197,15 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
                     content = content,
                     state = state,
                     surfArt = surfArt,
-                    surfMode = surfMode,
-                    onSurfMode = { on -> scope.launch { preferences.setSurfMode(on) } },
-                    showBrand = showBrand,
-                    onShowBrand = { on -> scope.launch { preferences.setShareShowBrand(on) } },
+                    surfMode = state.surfMode,
+                    onSurfMode = onSurfMode,
+                    showBrand = state.showBrand,
+                    onShowBrand = onShowBrand,
                     snackbar = snackbar,
-                    onOptions = viewModel::update,
-                    onSwapMetric = viewModel::swapMetric,
+                    onOptions = onOptions,
+                    onSwapMetric = onSwapMetric,
+                    onExport = onExport,
+                    onExportHandled = onExportHandled,
                 )
 
                 state.failed -> Text(
@@ -204,6 +233,8 @@ private fun ShareBody(
     snackbar: SnackbarHostState,
     onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
     onSwapMetric: (Int) -> Unit,
+    onExport: (Bitmap, ShareTarget) -> Unit,
+    onExportHandled: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -266,7 +297,6 @@ private fun ShareBody(
     )
     val layer = rememberGraphicsLayer()
     val summary = shareSummary(content)
-    val fileName = shareFileName(content.typeKey, content.date)
     val chooserTitle = stringResource(R.string.share_chooser_title)
     val savedText = stringResource(R.string.share_saved)
     val failedText = stringResource(R.string.share_failed)
@@ -284,6 +314,41 @@ private fun ShareBody(
             Bitmap.createScaledBitmap(soft, f.widthPx, f.heightPx, true)
         }
     }.getOrNull()
+
+    // The export's result, reported once: a snackbar or the share sheet.
+    val exportHandled by rememberUpdatedState(onExportHandled)
+    LaunchedEffect(state.export) {
+        val text = when (val export = state.export) {
+            ShareExport.Saved -> savedText
+
+            ShareExport.Failed -> failedText
+
+            is ShareExport.Ready -> try {
+                context.startActivity(export.chooser)
+                null
+            } catch (e: ActivityNotFoundException) {
+                failedText
+            }
+
+            ShareExport.Idle, ShareExport.Running -> return@LaunchedEffect
+        }
+        exportHandled()
+        // Outside this effect, which the state change above restarts.
+        text?.let { scope.launch { snackbar.showSnackbar(it) } }
+    }
+
+    // The image is drawn from the preview's layer, then handed over; a tap while the image is
+    // drawn or written is ignored.
+    var rendering by remember { mutableStateOf(false) }
+    fun export(target: ShareTarget) {
+        if (rendering || state.export == ShareExport.Running) return
+        rendering = true
+        scope.launch {
+            val bitmap = render()
+            rendering = false
+            if (bitmap == null) snackbar.showSnackbar(failedText) else onExport(bitmap, target)
+        }
+    }
 
     val formatLabels = listOf(
         stringResource(R.string.share_format_story, ratio(9, 16)),
@@ -416,44 +481,12 @@ private fun ShareBody(
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            val bitmap = render()
-                            val ok =
-                                bitmap != null &&
-                                    withContext(Dispatchers.IO) {
-                                        ShareFiles.saveToPictures(context, bitmap, fileName)
-                                    }
-                            snackbar.showSnackbar(if (ok) savedText else failedText)
-                        }
-                    },
+                    onClick = { export(ShareTarget.Pictures) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.share_save)) }
                 Button(
-                    onClick = {
-                        scope.launch {
-                            val bitmap = render()
-                            val file = bitmap?.let { b ->
-                                withContext(Dispatchers.IO) {
-                                    runCatching {
-                                        ShareFiles.writePng(context, b, fileName)
-                                    }.getOrNull()
-                                }
-                            }
-                            if (file == null) {
-                                snackbar.showSnackbar(failedText)
-                                return@launch
-                            }
-                            try {
-                                context.startActivity(
-                                    ShareFiles.chooser(context, file, summary, chooserTitle),
-                                )
-                            } catch (e: ActivityNotFoundException) {
-                                snackbar.showSnackbar(failedText)
-                            }
-                        }
-                    },
+                    onClick = { export(ShareTarget.Sheet(summary, chooserTitle)) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1.4f),
                 ) { Text(stringResource(R.string.share_share)) }

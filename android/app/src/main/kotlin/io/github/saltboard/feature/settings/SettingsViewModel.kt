@@ -12,11 +12,34 @@ import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.update.UpdateCheckMode
 import io.github.saltboard.data.update.UpdateChecker
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/**
+ * Everything the Settings screen shows that can change: the stored settings and the update check.
+ * Before the settings are read it holds their defaults. "Surf art" is not here: the screen reads
+ * it from `LocalSurfArt`, like every other screen.
+ */
+data class SettingsUiState(
+    val useDynamicColor: Boolean = true,
+    val useTranslucentBars: Boolean = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
+    /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
+    val useSmoothCorners: Boolean = AppPreferences.DEFAULT_SMOOTH_CORNERS,
+    /** "Surf mode": always the tropical surf scenes (docs/ux-art.md §4). */
+    val surfMode: Boolean = false,
+    /** "Show weight": off hides every weigh-in in the app (docs/product.md §3 Settings). */
+    val showWeight: Boolean = true,
+    /** Units of every number shown (docs/ux-units.md); the region default until the user picks. */
+    val unitSystem: UnitSystem = UnitSystem.Metric,
+    /** "Time format" (docs/ux-units.md 6): System, 12-hour or 24-hour. */
+    val clockFormat: ClockFormat = ClockFormat.System,
+    /** The optional update check (update channel): Off (default), Stable, Nightly or Canary. */
+    val updateCheckMode: UpdateCheckMode = UpdateCheckMode.Off,
+)
 
 class SettingsViewModel(
     private val preferences: AppPreferences,
@@ -28,96 +51,65 @@ class SettingsViewModel(
     /** True when Settings shows "Updates": only builds distributed through GitHub. */
     val updateCheckAvailable: Boolean = updates?.updateCheckAvailable == true
 
-    /** The optional update check (update channel): Off (default), Stable, Nightly or Canary. */
-    val updateCheckMode: StateFlow<UpdateCheckMode> =
-        updates?.mode?.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            UpdateCheckMode.Off,
-        ) ?: MutableStateFlow(UpdateCheckMode.Off)
+    /** The settings, combined from their flows into one state. */
+    val state: StateFlow<SettingsUiState> = combine(
+        combine(
+            preferences.useDynamicColor,
+            preferences.useTranslucentBars,
+            preferences.useSmoothCorners,
+            preferences.surfMode,
+        ) { dynamicColor, translucentBars, smoothCorners, surfMode ->
+            SettingsUiState(dynamicColor, translucentBars, smoothCorners, surfMode)
+        },
+        preferences.showWeight,
+        preferences.unitSystem,
+        preferences.clockFormat,
+        updates?.mode ?: flowOf(UpdateCheckMode.Off),
+    ) { look, showWeight, unitSystem, clockFormat, updateCheckMode ->
+        look.copy(
+            showWeight = showWeight,
+            unitSystem = unitSystem,
+            clockFormat = clockFormat,
+            updateCheckMode = updateCheckMode,
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        SettingsUiState(unitSystem = preferences.defaultUnitSystem()),
+    )
 
     /** Stores [mode]; turning the check on checks right away (then at most once a day). */
     fun setUpdateCheckMode(mode: UpdateCheckMode) {
         updates?.setMode(mode)
     }
 
-    val useDynamicColor: StateFlow<Boolean> =
-        preferences.useDynamicColor.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            true,
-        )
-
     fun setUseDynamicColor(enabled: Boolean) {
         viewModelScope.launch { preferences.setUseDynamicColor(enabled) }
     }
-
-    val useTranslucentBars: StateFlow<Boolean> =
-        preferences.useTranslucentBars.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            AppPreferences.DEFAULT_TRANSLUCENT_BARS,
-        )
 
     fun setUseTranslucentBars(enabled: Boolean) {
         viewModelScope.launch { preferences.setUseTranslucentBars(enabled) }
     }
 
-    /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
-    val useSmoothCorners: StateFlow<Boolean> =
-        preferences.useSmoothCorners.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            AppPreferences.DEFAULT_SMOOTH_CORNERS,
-        )
-
     fun setUseSmoothCorners(enabled: Boolean) {
         viewModelScope.launch { preferences.setUseSmoothCorners(enabled) }
     }
-
-    /** "Surf art": background scenes and playful comparisons (docs/ux-art.md §4). */
-    val surfArt: StateFlow<Boolean> =
-        preferences.surfArt.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     fun setSurfArt(enabled: Boolean) {
         viewModelScope.launch { preferences.setSurfArt(enabled) }
     }
 
-    /** "Show weight": off hides every weigh-in in the app (docs/product.md §3 Settings). */
-    val showWeight: StateFlow<Boolean> =
-        preferences.showWeight.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-
     fun setShowWeight(enabled: Boolean) {
         viewModelScope.launch { preferences.setShowWeight(enabled) }
     }
-
-    /** "Surf mode": always the tropical surf scenes (docs/ux-art.md §4). */
-    val surfMode: StateFlow<Boolean> =
-        preferences.surfMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun setSurfMode(enabled: Boolean) {
         viewModelScope.launch { preferences.setSurfMode(enabled) }
     }
 
-    /** Units of every number shown (docs/ux-units.md); the region default until the user picks. */
-    val unitSystem: StateFlow<UnitSystem> =
-        preferences.unitSystem.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            preferences.defaultUnitSystem(),
-        )
-
     fun setUnitSystem(units: UnitSystem) {
         viewModelScope.launch { preferences.setUnitSystem(units) }
     }
-
-    /** "Time format" (docs/ux-units.md 6): System, 12-hour or 24-hour. */
-    val clockFormat: StateFlow<ClockFormat> =
-        preferences.clockFormat.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            ClockFormat.System,
-        )
 
     fun setClockFormat(format: ClockFormat) {
         viewModelScope.launch { preferences.setClockFormat(format) }

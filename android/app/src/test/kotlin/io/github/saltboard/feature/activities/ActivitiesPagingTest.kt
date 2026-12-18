@@ -6,11 +6,12 @@ package io.github.saltboard.feature.activities
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.data.network.GarminException
-import io.github.saltboard.data.network.GarminLimits
+import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
 import java.io.IOException
@@ -113,8 +114,7 @@ class ActivitiesPagingTest {
             search,
             ActivityIndexStore(search, File(dir, "index.json"), SessionFence(), dispatcher),
             initialFilter = filter,
-            clock = { today },
-            nowMillis = { now },
+            clock = FakeClock({ today }, { now }),
         )
 
     private val ActivitiesViewModel.ids get() = state.value.items.map { it.activityId }
@@ -390,8 +390,7 @@ class ActivitiesPagingTest {
             search,
             ActivityIndexStore(search, File(dir, "index.json"), SessionFence(), dispatcher),
             initialFilter = ActivityFilter(),
-            clock = { today },
-            nowMillis = { now },
+            clock = FakeClock({ today }, { now }),
         )
         advanceUntilIdle()
         search.failNext = GarminException.Unauthorized()

@@ -4,10 +4,10 @@
 package io.github.saltboard.feature.activities
 
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.activityTypeNameRes
 import io.github.saltboard.core.ui.humanizedTypeKey
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.activities.IndexedActivity
 import java.time.LocalDate
 import org.junit.Assert.assertEquals

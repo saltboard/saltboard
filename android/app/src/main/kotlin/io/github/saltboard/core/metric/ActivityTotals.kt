@@ -3,7 +3,6 @@
 
 package io.github.saltboard.core.metric
 
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.data.model.ActivityListItem
 
 /*

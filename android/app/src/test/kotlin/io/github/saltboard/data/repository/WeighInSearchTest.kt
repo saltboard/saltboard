@@ -4,8 +4,8 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import java.time.ZoneOffset

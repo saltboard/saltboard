@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.data.model.FitFileResult
+
 /**
  * Size limits for an activity's original FIT file, so a huge or malformed answer (for example a
  * ZIP bomb) cannot fill the phone's storage or exhaust memory (#8). Anything over a limit is

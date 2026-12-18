@@ -6,10 +6,11 @@ package io.github.saltboard.data.repository
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.RecordingDispatcher
 import io.github.saltboard.testing.fakeTokens
 import java.io.ByteArrayOutputStream
@@ -90,13 +91,10 @@ class DefaultGarminRepositoryTest {
                 tokens,
                 cache,
                 SessionFence(),
-                clock = { clock },
-                zone = { zone },
+                clock = FakeClock(millisAt = { clock }, zoneAt = { zone }),
             ),
             cache = cache,
-            today = { today },
-            nowMillis = { clock },
-            zone = { zone },
+            clock = FakeClock({ today }, { clock }, { zone }),
             io = io,
         )
     }

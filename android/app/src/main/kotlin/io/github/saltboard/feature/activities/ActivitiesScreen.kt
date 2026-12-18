@@ -58,9 +58,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.CardDecorationStrategy
@@ -84,8 +86,6 @@ import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
-import io.github.saltboard.core.ui.saltboardViewModel
-import io.github.saltboard.core.ui.theme.ActivityGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -94,7 +94,7 @@ import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.model.ActivityListItem
-import java.time.LocalDate
+import io.github.saltboard.di.saltboardViewModel
 import java.time.YearMonth
 
 /**
@@ -121,6 +121,7 @@ fun ActivitiesScreen(
             storeFilter = { f ->
                 it.preferences.setActivitiesFilter(ActivityFilterPersistence.encode(f))
             },
+            clock = it.clock,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -361,7 +362,8 @@ fun ActivitiesScreen(
     if (customRange) {
         CustomRangeDialog(
             current = (state.filter.period as? ActivityPeriod.Custom)?.dates,
-            minYear = state.facets?.years?.minOfOrNull { it.year } ?: LocalDate.now().year,
+            minYear = state.facets?.years?.minOfOrNull { it.year }
+                ?: LocalAppClock.current.today().year,
             onPick = { range ->
                 customRange = false
                 viewModel.setPeriod(ActivityPeriod.Custom(range))

@@ -3,7 +3,7 @@
 
 package io.github.saltboard.data.repository
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import kotlinx.coroutines.CancellationException
 
 /** Result of loading one part of a screen: the data (null = no data) or the failure. */

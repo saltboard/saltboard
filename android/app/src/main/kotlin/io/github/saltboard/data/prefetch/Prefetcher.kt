@@ -3,14 +3,18 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.core.time.SystemAppClock
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.PeriodCall
 import io.github.saltboard.data.repository.PeriodCalls
-import java.time.LocalDate
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchFocusSink
+import io.github.saltboard.data.repository.PrefetchItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -78,7 +82,7 @@ fun interface PrefetchTarget {
  */
 class RepositoryPrefetchTarget(
     private val repository: GarminRepository,
-    private val today: () -> LocalDate = { LocalDate.now() },
+    private val clock: AppClock = SystemAppClock,
 ) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
         is PrefetchItem.Day -> DayCalls.all.map { call ->
@@ -101,7 +105,7 @@ class RepositoryPrefetchTarget(
     /** [call] of [range], keyed `period/<range>/<name>`. */
     private fun periodPart(item: PrefetchItem, call: PeriodCall<*>, range: DateRange) =
         PrefetchPart(item, "period/$range/${call.name}") {
-            call.load(repository, range, today())
+            call.load(repository, range, clock.today())
         }
 }
 
@@ -119,7 +123,7 @@ class RepositoryPrefetchTarget(
  * budget, and a new focus ends that wait at once (so Week/Month are still preloaded
  * after a day prefetch).
  *
- * @param clock epoch millis (virtual time in tests).
+ * @param clock today and epoch millis (virtual time in tests).
  */
 class Prefetcher(
     private val target: PrefetchTarget,
@@ -127,11 +131,10 @@ class Prefetcher(
     private val conditions: PrefetchConditions,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher,
-    private val today: () -> LocalDate = { LocalDate.now() },
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     /** What to prefetch and how much it may spend (the app's rules; tests pass their own). */
     private val rules: PrefetchRules = PrefetchRules.App,
-) {
+) : PrefetchFocusSink {
     private val queue = MutableStateFlow<List<PrefetchPart>>(emptyList())
 
     private val completedItems = MutableSharedFlow<PrefetchItem>(
@@ -143,7 +146,7 @@ class Prefetcher(
      * Items whose last part has just finished (fetched or already cached). Screens peek the cache
      * for them then, so the neighbouring page is drawn with data before the user swipes to it.
      */
-    val completed: SharedFlow<PrefetchItem> = completedItems.asSharedFlow()
+    override val completed: SharedFlow<PrefetchItem> = completedItems.asSharedFlow()
 
     /** Wait a quiet period before the next part: set by a new focus and by foreground traffic. */
     @Volatile
@@ -174,10 +177,10 @@ class Prefetcher(
      * The user now looks at [focus] (after the screen's own load): plan again and drop the old
      * queue.
      */
-    fun focus(focus: PrefetchFocus) {
+    override fun focus(focus: PrefetchFocus) {
         synchronized(this) {
             val hidden = hiddenSinceMillis
-            if (hidden != null && clock() - hidden >= rules.newSessionAfterMillis) {
+            if (hidden != null && clock.nowMillis() - hidden >= rules.newSessionAfterMillis) {
                 budgets.values.forEach { it.reset() }
             }
             hiddenSinceMillis = null
@@ -186,7 +189,7 @@ class Prefetcher(
         needsQuiet = true
         val state = conditions.current()
         val parts = if (state.allowed) {
-            PrefetchPlanner.plan(focus, today(), state.metered, rules).flatMap {
+            PrefetchPlanner.plan(focus, clock.today(), state.metered, rules).flatMap {
                 target.parts(it)
             }.distinctBy { it.key }
         } else {
@@ -202,11 +205,11 @@ class Prefetcher(
      * the background. A screen leaving after another one already took the focus (tab switch
      * animations) changes nothing.
      */
-    fun clearFocus(focus: PrefetchFocus? = null) {
+    override fun clearFocus(focus: PrefetchFocus?) {
         synchronized(this) {
             if (focus != null && focus != currentFocus) return
             currentFocus = null
-            if (hiddenSinceMillis == null) hiddenSinceMillis = clock()
+            if (hiddenSinceMillis == null) hiddenSinceMillis = clock.nowMillis()
         }
         queue.value = emptyList()
         focusChanges.update { it + 1 }
@@ -217,7 +220,7 @@ class Prefetcher(
      * queue at once, so nothing is prefetched around a page the user is leaving. The next [focus]
      * (after the new page has settled and loaded) plans again; the part in flight finishes.
      */
-    fun pause() {
+    override fun pause() {
         queue.value = emptyList()
         focusChanges.update { it + 1 }
     }
@@ -319,11 +322,11 @@ class Prefetcher(
                 ) {
                     throw BudgetSpent()
                 }
-                budget.waitMillis(clock(), rules.perMinuteBudget).also {
+                budget.waitMillis(clock.nowMillis(), rules.perMinuteBudget).also {
                     if (it <=
                         0L
                     ) {
-                        budget.record(clock())
+                        budget.record(clock.nowMillis())
                     }
                 }
             }

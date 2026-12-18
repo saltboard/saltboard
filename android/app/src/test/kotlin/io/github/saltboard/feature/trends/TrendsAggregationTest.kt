@@ -3,12 +3,13 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.theme.ActivityGroup
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.BodyBatteryV2
@@ -24,7 +25,6 @@ import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.GarminException
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 import org.junit.Assert.assertEquals

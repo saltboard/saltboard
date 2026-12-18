@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
@@ -52,7 +53,6 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.Instant
-import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /**
@@ -245,17 +245,18 @@ fun SaltboardRateLimitedHintCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val clock = LocalAppClock.current
+    var now by remember { mutableLongStateOf(clock.nowMillis()) }
     LaunchedEffect(untilMillis) {
-        val wait = (untilMillis ?: 0L) - System.currentTimeMillis()
+        val wait = (untilMillis ?: 0L) - clock.nowMillis()
         if (wait > 0) delay(wait)
-        now = System.currentTimeMillis()
+        now = clock.nowMillis()
     }
     val waiting = untilMillis != null && now < untilMillis
     val body = if (untilMillis != null && waiting) {
         // "Saltboard tries again at 14:05" / "2:05 PM", in the user's time format.
         val time = Format.timeOfDay(
-            Instant.ofEpochMilli(untilMillis).atZone(ZoneId.systemDefault()).toLocalTime(),
+            Instant.ofEpochMilli(untilMillis).atZone(clock.zone).toLocalTime(),
             is24HourClock(),
         )
         stringResource(R.string.hint_rate_limited_body, time)

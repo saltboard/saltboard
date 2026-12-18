@@ -3,6 +3,9 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.HrZoneSource
+import io.github.saltboard.data.model.HrZones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -128,10 +131,10 @@ class FitHrZonesTest {
     @Test
     fun zoneOfBoundaries() {
         val lows = listOf(100, 120, 140, 160, 175)
-        assertEquals(0, FitHrZones.zoneOf(99, lows))
-        assertEquals(1, FitHrZones.zoneOf(100, lows))
-        assertEquals(1, FitHrZones.zoneOf(119.9, lows))
-        assertEquals(4, FitHrZones.zoneOf(174, lows))
-        assertEquals(5, FitHrZones.zoneOf(220, lows))
+        assertEquals(0, HrZones.zoneOf(99, lows))
+        assertEquals(1, HrZones.zoneOf(100, lows))
+        assertEquals(1, HrZones.zoneOf(119.9, lows))
+        assertEquals(4, HrZones.zoneOf(174, lows))
+        assertEquals(5, HrZones.zoneOf(220, lows))
     }
 }

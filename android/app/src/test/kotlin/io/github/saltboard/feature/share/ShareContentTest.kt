@@ -4,16 +4,16 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityLap
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
-import io.github.saltboard.data.fit.SwimLength
 import io.github.saltboard.data.model.Activity
+import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityMetadata
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.SwimLength
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.After

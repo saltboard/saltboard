@@ -4,7 +4,9 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.repository.DayCall
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchItem
 import java.time.LocalDate
 
 /*
@@ -12,40 +14,6 @@ import java.time.LocalDate
  * the next day, or opening the Week tab, shows data at once. Pure planning here, by PrefetchRules (unit-tested
  * in PrefetchPlannerTest); the queue, budget and gates live in Prefetcher.
  */
-
-/** What the user looks at. Screens report it; ViewModels never prefetch themselves. */
-sealed interface PrefetchFocus {
-    /** The Today pager shows [date]. */
-    data class Day(val date: LocalDate) : PrefetchFocus
-
-    /** Week or Month shows [range]; [kind] says how to step to the neighbours. */
-    data class Period(val range: DateRange, val kind: PeriodKind) : PrefetchFocus
-
-    /**
-     * A metric detail shows [date]; [call] is the request of that day its page needs beyond the
-     * history it has loaded (the Day card's, or the fitness age of the day).
-     */
-    data class MetricDay(val date: LocalDate, val call: DayCall<*>) : PrefetchFocus
-}
-
-enum class PeriodKind { Week, Month }
-
-/** One unit of prefetch work; its parts are the repository calls a screen makes for it. */
-sealed interface PrefetchItem {
-    /**
-     * The per-day parts of `day(date)` (the 28-day context buckets are shared and usually cached).
-     */
-    data class Day(val date: LocalDate) : PrefetchItem
-
-    /**
-     * The `PeriodCalls` parts of [range] and of its comparison period [previous], plus the
-     * baseline and the fitness age of [range] (Week/Month load all of them).
-     */
-    data class Period(val range: DateRange, val previous: DateRange) : PrefetchItem
-
-    /** One request of a day, [call] of [date] (a metric detail's neighbouring day). */
-    data class DayPart(val date: LocalDate, val call: DayCall<*>) : PrefetchItem
-}
 
 object PrefetchPlanner {
     /**

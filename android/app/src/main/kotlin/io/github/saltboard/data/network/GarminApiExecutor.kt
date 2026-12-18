@@ -3,20 +3,21 @@
 
 package io.github.saltboard.data.network
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.CachedResponse
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.DataAgeCollector
 import io.github.saltboard.data.repository.SyncStatusTracker
 import java.io.IOException
-import java.time.ZoneId
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +27,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import okhttp3.ResponseBody
@@ -55,9 +54,8 @@ class GarminApiExecutor(
     private val cache: ResponseCache,
     /** The session fence; the generation is captured when a request starts. */
     private val fence: SessionFence,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     private val maxRateLimitRetries: Int = 3,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val status: SyncStatusTracker = SyncStatusTracker(),
     /** Where requests run and backoffs wait; tests pass a test dispatcher (virtual time). */
     private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -69,8 +67,8 @@ class GarminApiExecutor(
      */
     private val onAuthFailure: (GarminException) -> Unit = {},
 ) {
-    /** One lock per cache key: the second caller waits for the first and reuses its response. Keys are few (hundreds). */
-    private val locks = ConcurrentHashMap<String, Mutex>()
+    /** One lock per cache key: the second caller waits for the first and reuses its response. */
+    private val locks = KeyedLocks()
 
     /** After a 429, no request starts before this time (epoch millis). */
     @Volatile
@@ -86,7 +84,7 @@ class GarminApiExecutor(
     val foregroundInFlight: StateFlow<Int> = foregroundRequests.asStateFlow()
 
     /** True while a 429 cooldown is running: prefetch does not start then (rule 5). */
-    fun isCoolingDown(): Boolean = cooldownUntilMillis > clock()
+    fun isCoolingDown(): Boolean = cooldownUntilMillis > clock.nowMillis()
 
     /**
      * Fetches and decodes. Returns null when Garmin has no data.
@@ -172,13 +170,12 @@ class GarminApiExecutor(
             }
             return served(entry, freshness)
         }
-        val requestedAt = clock()
+        val requestedAt = clock.nowMillis()
         val session = fence.generation()
         if (!refresh) {
             cachedOrNull(cacheKey)?.let { if (isFresh(it, freshness)) return served(it, freshness) }
         }
-        val lock = locks.getOrPut(cacheKey) { Mutex() }
-        return lock.withLock {
+        return locks.withLock(cacheKey) {
             val cached = cachedOrNull(cacheKey)
             // Dedupe: a request for this key finished while we waited for the lock; reuse its response.
             if (cached != null &&
@@ -199,7 +196,7 @@ class GarminApiExecutor(
                 if (unreachable && cached != null) return@withLock served(cached, freshness)
                 throw e
             }
-            val now = clock()
+            val now = clock.nowMillis()
             // Cache writes are best effort: never fail a fetch because the disk is full. A response
             // to a request that started before a sign-out is not stored (the caller still gets it).
             try {
@@ -215,7 +212,7 @@ class GarminApiExecutor(
     }
 
     private fun isFresh(entry: CachedResponse, freshness: Freshness) =
-        CachePolicy.isFresh(entry, freshness, clock(), zone())
+        CachePolicy.isFresh(entry, freshness, clock.nowMillis(), clock.zone)
 
     private suspend fun cachedOrNull(key: String): CachedResponse? = try {
         cache.get(key)
@@ -235,7 +232,7 @@ class GarminApiExecutor(
         val collector = currentCoroutineContext()[DataAgeCollector] ?: return
         collector.reportFetch(storedAtMillis)
         if (freshness !is Freshness.Days ||
-            CachePolicy.isFinal(storedAtMillis, freshness, zone())
+            CachePolicy.isFinal(storedAtMillis, freshness, clock.zone)
         ) {
             return
         }
@@ -260,9 +257,13 @@ class GarminApiExecutor(
         val context = currentCoroutineContext()
         val prefetch = context[PrefetchRequest]
         when {
-            prefetch != null -> executeOnce(name, call, onSuccess, prefetch::recordNetworkRequest)
-            context[QuietRequest] != null -> asForeground { executeOnce(name, call, onSuccess) {} }
-            else -> asForeground { executeWithRetries(name, call, onSuccess) }
+            prefetch != null ->
+                send(name, call, onSuccess, shown = false, prefetch::recordNetworkRequest)
+
+            context[QuietRequest] != null ->
+                asForeground { send(name, call, onSuccess, shown = false) }
+
+            else -> asForeground { send(name, call, onSuccess, shown = true) }
         }
     } catch (e: GarminException) {
         // The one place that routes a lost login to the session (no screen does it itself).
@@ -281,85 +282,23 @@ class GarminApiExecutor(
     }
 
     /**
-     * A prefetch request or a quiet read (architecture.md section 10.2): no 429 retry and no waiting
-     * out a cooldown (both fail at once; a 429 starts the shared cooldown), one re-exchange on 401
-     * like any request, and no sync-status updates, so neither shows. [onNetworkRequest] runs right
-     * before a request is sent.
+     * Sends one request; the status handling is the same for every request, only a 429 and the
+     * sync status depend on [shown]:
+     * - a screen's request ([shown]) waits out a short cooldown, retries a 429 with backoff, starts
+     *   the shared cooldown when it gives up and updates the sync status;
+     * - a prefetch request or a quiet read (architecture.md section 10.2) fails at once on a
+     *   cooldown or a 429 (which starts the shared cooldown) and never updates the sync status, so
+     *   neither shows.
+     *
+     * Every request re-exchanges the token once on a 401. [onNetworkRequest] runs right before a
+     * request is sent.
      */
-    private suspend fun <R> executeOnce(
+    private suspend fun <R> send(
         name: String,
         call: suspend () -> Response<ResponseBody>,
         onSuccess: (Response<ResponseBody>) -> R?,
-        onNetworkRequest: suspend () -> Unit,
-    ): R? = withContext(io) {
-        var reauthenticated = false
-        while (true) {
-            val cooldown = cooldownUntilMillis - clock()
-            if (cooldown > 0) throw GarminException.RateLimited((cooldown + 999) / 1000)
-            val usedToken = try {
-                tokens.validToken()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: GarminException) {
-                throw e
-            } catch (e: Exception) {
-                throw GarminException.Unexpected(e)
-            }
-            onNetworkRequest()
-            val response = try {
-                call()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                throw GarminException.Network(e)
-            }
-            val code = response.code()
-            when {
-                code == 204 -> return@withContext null
-
-                response.isSuccessful -> return@withContext onSuccess(response)
-
-                code == 401 && !reauthenticated -> {
-                    response.errorBody()?.close()
-                    tokens.invalidate(usedToken)
-                    reauthenticated = true
-                }
-
-                code == 401 -> {
-                    response.errorBody()?.close()
-                    throw GarminException.Unauthorized()
-                }
-
-                code == 429 -> {
-                    response.errorBody()?.close()
-                    val retryAfter = response.headers()["Retry-After"]?.trim()?.toLongOrNull()
-                    // The shared cooldown, but not the sync status: prefetch stays invisible (rule 8).
-                    val until =
-                        clock() +
-                            (retryAfter ?: PREFETCH_COOLDOWN_SECONDS).coerceIn(1, 15 * 60) * 1000
-                    if (until > cooldownUntilMillis) cooldownUntilMillis = until
-                    throw GarminException.RateLimited(retryAfter)
-                }
-
-                code == 404 -> {
-                    response.errorBody()?.close()
-                    throw GarminException.NotFound(name)
-                }
-
-                else -> {
-                    response.errorBody()?.close()
-                    throw GarminException.Http(code, name)
-                }
-            }
-        }
-        @Suppress("UNREACHABLE_CODE")
-        null
-    }
-
-    private suspend fun <R> executeWithRetries(
-        name: String,
-        call: suspend () -> Response<ResponseBody>,
-        onSuccess: (Response<ResponseBody>) -> R?,
+        shown: Boolean,
+        onNetworkRequest: suspend () -> Unit = {},
     ): R? = withContext(io) {
         var reauthenticated = false
         var rateLimitRetries = 0
@@ -368,99 +307,132 @@ class GarminApiExecutor(
         // another.
         var waitedMillis = 0L
         while (true) {
-            val cooldown = cooldownUntilMillis - clock()
-            if (cooldown > 0) {
-                // Short waits are absorbed here; a long cooldown fails fast (callers fall back to the cache).
-                if (cooldown > MAX_INLINE_WAIT_MILLIS ||
-                    waitedMillis + cooldown > MAX_TOTAL_WAIT_MILLIS
-                ) {
-                    throw GarminException.RateLimited((cooldown + 999) / 1000)
-                }
-                delay(cooldown)
-                waitedMillis += cooldown
-            }
-            val usedToken = try {
-                tokens.validToken()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: GarminException) {
-                throw e
-            } catch (e: Exception) {
-                throw GarminException.Unexpected(e) // e.g. Keystore failure while saving the token
-            }
-            val response = try {
-                call()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                status.onOffline()
-                throw GarminException.Network(e)
-            }
-            status.onReachedGarmin()
+            waitedMillis += awaitCooldown(shown, waitedMillis)
+            val usedToken = validToken()
+            onNetworkRequest()
+            val response = response(call, shown)
             val code = response.code()
+            if (code == HTTP_NO_CONTENT) return@withContext null
+            if (response.isSuccessful) return@withContext onSuccess(response)
+            response.errorBody()?.close()
             when {
-                code == 204 -> return@withContext null
-
-                response.isSuccessful -> return@withContext onSuccess(response)
-
-                code == 401 && !reauthenticated -> {
-                    response.errorBody()?.close()
+                code == HTTP_UNAUTHORIZED && !reauthenticated -> {
                     // Invalidate only the token that failed, so parallel 401s cause one exchange.
                     tokens.invalidate(usedToken)
                     reauthenticated = true
                 }
 
-                code == 401 -> {
-                    response.errorBody()?.close()
-                    throw GarminException.Unauthorized()
-                }
-
-                code == 429 -> {
-                    response.errorBody()?.close()
+                code == HTTP_TOO_MANY_REQUESTS -> {
                     val retryAfter = response.headers()["Retry-After"]?.trim()?.toLongOrNull()
-                    // Garmin asks for a longer pause than a request may wait: retrying after the
-                    // capped wait would only hit the limit again, so give up and start the cooldown.
-                    val pauseTooLong =
-                        retryAfter != null && retryAfter * 1000 > MAX_INLINE_WAIT_MILLIS
-                    val waitSeconds = (retryAfter ?: (2L shl rateLimitRetries)).coerceIn(1, 60)
-                    val waitedTooLong = waitedMillis + waitSeconds * 1000 > MAX_TOTAL_WAIT_MILLIS
-                    if (rateLimitRetries >= maxRateLimitRetries || pauseTooLong || waitedTooLong) {
-                        // Back off for everyone: automatic refreshes serve the cache until the cooldown ends.
-                        startCooldown(
-                            (retryAfter ?: GIVE_UP_COOLDOWN_SECONDS).coerceIn(60, 15 * 60) * 1000,
-                        )
-                        throw GarminException.RateLimited(retryAfter)
-                    }
+                    val wait = rateLimitWait(retryAfter, shown, rateLimitRetries, waitedMillis)
+                        ?: throw GarminException.RateLimited(retryAfter)
                     rateLimitRetries++
-                    startCooldown(waitSeconds * 1000)
-                    delay(waitSeconds * 1000)
-                    waitedMillis += waitSeconds * 1000
+                    delay(wait)
+                    waitedMillis += wait
                 }
 
-                code == 404 -> {
-                    response.errorBody()?.close()
-                    throw GarminException.NotFound(name)
-                }
-
-                else -> {
-                    response.errorBody()?.close()
-                    throw GarminException.Http(code, name)
-                }
+                else -> throw failure(code, name)
             }
         }
         @Suppress("UNREACHABLE_CODE")
         null
     }
 
+    /**
+     * Waits out a running shared cooldown when a screen's request ([shown]) may (short, and within
+     * its total wait after [waitedMillis]) and returns the time waited; otherwise fails fast, and
+     * the caller falls back to the cache.
+     */
+    private suspend fun awaitCooldown(shown: Boolean, waitedMillis: Long): Long {
+        val cooldown = cooldownUntilMillis - clock.nowMillis()
+        if (cooldown <= 0) return 0
+        if (!shown || cooldown > MAX_INLINE_WAIT_MILLIS ||
+            waitedMillis + cooldown > MAX_TOTAL_WAIT_MILLIS
+        ) {
+            throw GarminException.RateLimited((cooldown + 999) / 1000)
+        }
+        delay(cooldown)
+        return cooldown
+    }
+
+    /** A valid bearer token; a failure other than a [GarminException] is wrapped. */
+    private suspend fun validToken(): String = try {
+        tokens.validToken()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: GarminException) {
+        throw e
+    } catch (e: Exception) {
+        throw GarminException.Unexpected(e) // e.g. Keystore failure while saving the token
+    }
+
+    /**
+     * The response of [call]; no connection is a [GarminException.Network]. A screen's request
+     * ([shown]) tells the sync status whether Garmin was reached.
+     */
+    private suspend fun response(
+        call: suspend () -> Response<ResponseBody>,
+        shown: Boolean,
+    ): Response<ResponseBody> = try {
+        call().also { if (shown) status.onReachedGarmin() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        if (shown) status.onOffline()
+        throw GarminException.Network(e)
+    }
+
+    /** The error of a failed response with [code] (a 401 after the re-exchange) to [name]. */
+    private fun failure(code: Int, name: String): GarminException = when (code) {
+        HTTP_UNAUTHORIZED -> GarminException.Unauthorized()
+        HTTP_NOT_FOUND -> GarminException.NotFound(name)
+        else -> GarminException.Http(code, name)
+    }
+
+    /**
+     * How long a request waits before it retries a 429, or null when it gives up. A prefetch
+     * request or a quiet read never retries: it starts the shared cooldown but not the sync status,
+     * so prefetch stays invisible (rule 8). A screen's request retries with backoff ([retries]
+     * retries so far, [waitedMillis] waited in total), with the shared cooldown started for the
+     * wait, and gives up with the longer give-up cooldown.
+     */
+    private fun rateLimitWait(
+        retryAfter: Long?,
+        shown: Boolean,
+        retries: Int,
+        waitedMillis: Long,
+    ): Long? {
+        if (!shown) {
+            val until = clock.nowMillis() +
+                (retryAfter ?: PREFETCH_COOLDOWN_SECONDS).coerceIn(1, 15 * 60) * 1000
+            if (until > cooldownUntilMillis) cooldownUntilMillis = until
+            return null
+        }
+        // Garmin asks for a longer pause than a request may wait: retrying after the capped wait
+        // would only hit the limit again, so give up and start the cooldown.
+        val pauseTooLong = retryAfter != null && retryAfter * 1000 > MAX_INLINE_WAIT_MILLIS
+        val waitSeconds = (retryAfter ?: (2L shl retries)).coerceIn(1, 60)
+        val waitedTooLong = waitedMillis + waitSeconds * 1000 > MAX_TOTAL_WAIT_MILLIS
+        if (retries >= maxRateLimitRetries || pauseTooLong || waitedTooLong) {
+            // Back off for everyone: automatic refreshes serve the cache until the cooldown ends.
+            startCooldown((retryAfter ?: GIVE_UP_COOLDOWN_SECONDS).coerceIn(60, 15 * 60) * 1000)
+            return null
+        }
+        startCooldown(waitSeconds * 1000)
+        return waitSeconds * 1000
+    }
+
     private fun startCooldown(millis: Long) {
-        val until = clock() + millis
+        val until = clock.nowMillis() + millis
         if (until > cooldownUntilMillis) cooldownUntilMillis = until
         status.onRateLimited(until)
     }
 
     private companion object {
-        const val HTTP_NOT_FOUND = 404
         const val HTTP_NO_CONTENT = 204
+        const val HTTP_UNAUTHORIZED = 401
+        const val HTTP_NOT_FOUND = 404
+        const val HTTP_TOO_MANY_REQUESTS = 429
 
         /** A cooldown shorter than this is waited out inside the request (like the 429 retries). */
         const val MAX_INLINE_WAIT_MILLIS = 60_000L

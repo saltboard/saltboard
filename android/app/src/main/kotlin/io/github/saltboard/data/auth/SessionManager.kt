@@ -3,7 +3,7 @@
 
 package io.github.saltboard.data.auth
 
-import io.github.saltboard.data.network.GarminException
+import io.github.saltboard.data.error.GarminException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -131,5 +131,13 @@ class SessionManager(
      */
     suspend fun awaitAuthSignOut() {
         authSignOut?.join()
+    }
+
+    companion object {
+        /**
+         * The Garmin Connect page where the user creates a Personal API key. Login and Settings
+         * open it in the browser; the app itself never calls it.
+         */
+        const val CREATE_KEY_URL = "https://connect.garmin.com/app/settings/personalApiToken"
     }
 }
