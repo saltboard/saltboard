@@ -10,10 +10,7 @@ package io.github.saltboard.core.ui
  * [capacity] is dropped and handed to [onEvict]. Not thread-safe: ViewModels use it on the main
  * thread.
  */
-class PageCache<K, V>(
-    private val capacity: Int,
-    private val onEvict: (K) -> Unit = {},
-) {
+class PageCache<K, V>(private val capacity: Int, private val onEvict: (K) -> Unit = {}) {
     private val entries = LinkedHashMap<K, V>()
 
     operator fun get(key: K): V? = entries[key]

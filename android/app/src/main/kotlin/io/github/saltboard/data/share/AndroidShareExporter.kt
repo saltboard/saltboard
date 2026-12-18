@@ -11,10 +11,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /** The app's [ShareExporter]: [ShareFiles] in [context], writing and copying files on [io]. */
-class AndroidShareExporter(
-    private val context: Context,
-    private val io: CoroutineDispatcher,
-) : ShareExporter {
+class AndroidShareExporter(private val context: Context, private val io: CoroutineDispatcher) :
+    ShareExporter {
     override suspend fun saveToPictures(bitmap: Bitmap, name: String): Boolean =
         withContext(io) { ShareFiles.saveToPictures(context, bitmap, name) }
 
