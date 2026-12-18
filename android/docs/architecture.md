@@ -547,7 +547,6 @@ defaults there and this table, together:
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | Week/Month kinds that prefetch their previous/next period (on metered: the previous one only) |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
-| `settleMillis` | 300 ms | how long a swiped-to page must stay before it loads (rule 3): fast scrolling loads only the page the user stops on |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
 | `historyYears` | 3 | no day older than this is prefetched |
@@ -577,17 +576,18 @@ Week/Month), because mobile data costs the user money.
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
    429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
-   `settleMillis` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
+   `PrefetchFocusSink.SETTLE_MILLIS` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
    over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
-   Today, the warm-up). Navigation starts by dropping the queue at once (`Prefetcher.pause()`). Screens report
-   focus changes (`prefetcher.focus(Focus.Day(date))`) after the settled page's own load. A new focus **drops
+   Today, the warm-up). Navigation starts by dropping the queue at once (`PrefetchFocusSink.pause()`). Screens
+   report focus changes (`PrefetchFocusReporter.report(PrefetchFocus.Day(date))`) after the settled page's own
+   load. A new focus **drops
    the queue** and plans again; items still wanted keep their place.
    The single in-flight request is allowed to finish (its response is cached; cancelling it saves Garmin
    nothing), the rest of that item's parts are dropped. A part still waiting for the per-minute budget (rule 6)
    has sent nothing: a new focus ends that wait at once, and so does a foreground request (it may need the same
-   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears focus,
-   and only a **visible** screen reports focus: a load that finishes after the user left the tab must not take
-   the focus of the screen now shown.
+   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears the
+   focus that screen reported (never another screen's), and only a **visible** screen reports focus: a load
+   that finishes after the user left the tab must not take the focus of the screen now shown.
 4. **Deduplicated.** Prefetch goes through the normal `GarminApiExecutor`, so its per-key lock joins a running
    foreground request for the same key instead of sending a second one, and a foreground request for a key that
    prefetch is fetching waits for that response. Queue items are unique by cache key.
@@ -622,7 +622,7 @@ Week/Month), because mobile data costs the user money.
    hero says "Couldn't load weigh-ins" with
    Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
-   (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
+   (`PrefetchFocusSink.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
    from the cache on its own, so the peek shows every cached part, and only a part missing from the cache
    shows its own placeholder (§3 "Per-card loading"); a fitness age Garmin has none for (404) is cached as no
@@ -645,6 +645,11 @@ Week/Month), because mobile data costs the user money.
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
   focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
   tests run the real `Prefetcher` over the fake repository).
+- `data/repository/PrefetchFocus` — the public side features use: `PrefetchFocus`, `PrefetchItem`, `PeriodKind`
+  and `PrefetchFocusSink` (focus, clear, pause, completed items, `SETTLE_MILLIS`), which `Prefetcher` implements;
+  `PrefetchFocusReporter` holds a screen's visibility and last focus (only a visible screen reports, leaving
+  clears only its own focus; `PrefetchFocusReporterTest`). Features never import `data.prefetch`.
 - Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus), `MetricDetailViewModel` (metric
-  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`). ViewModels only report focus;
-  they never prefetch themselves.
+  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), each with a `PrefetchFocusReporter` and a
+  `core.ui.PageCache` of the pages it has built (bounded, newest last) for the pager's neighbours. ViewModels
+  only report focus; they never prefetch themselves.

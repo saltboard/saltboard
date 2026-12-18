@@ -11,12 +11,12 @@ import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.prefetch.PeriodKind
-import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate

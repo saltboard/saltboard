@@ -6,18 +6,18 @@ package io.github.saltboard.feature.trends
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.prefetch.PeriodKind
-import io.github.saltboard.data.prefetch.PrefetchFocus
-import io.github.saltboard.data.prefetch.PrefetchItem
-import io.github.saltboard.data.prefetch.PrefetchRules
-import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchFocusReporter
+import io.github.saltboard.data.repository.PrefetchFocusSink
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.orShown
-import java.io.IOException
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -142,16 +142,17 @@ class TrendsViewModel(
     private val repository: GarminRepository,
     private val clock: () -> LocalDate = { LocalDate.now() },
     /** Prefetches the previous/next period once a period has loaded; null in tests. */
-    private val prefetcher: Prefetcher? = null,
+    prefetcher: PrefetchFocusSink? = null,
     /** Periods prefetch has finished: the neighbours among them are read from the cache at once. */
     private val prefetched: Flow<PrefetchItem> = prefetcher?.completed ?: emptyFlow(),
     /** Where the summaries are built (the test dispatcher in tests). */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     /**
-     * How long a swiped-to page must stay before it loads ([PrefetchRules.settleMillis]): pages swiped past
-     * quickly cost no requests, and the prefetch focus moves only to the page the user stops on.
+     * How long a swiped-to page must stay before it loads ([PrefetchFocusSink.SETTLE_MILLIS]):
+     * pages swiped past quickly cost no requests, and the prefetch focus moves only to the page the
+     * user stops on.
      */
-    private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
     /**
      * The "Show weight" setting (on by default): while it is off, the Weight card's backwards
      * search never runs.
@@ -164,11 +165,8 @@ class TrendsViewModel(
     private var loadJob: Job? = null
     private var neighboursJob: Job? = null
 
-    /**
-     * Whether the screen is visible. Only a visible screen reports focus: a load that ends after the user left
-     * the tab must not take the prefetch focus from the screen now shown (nor prefetch from the background).
-     */
-    private var visible = true
+    /** Reports the shown period to prefetch while the screen is visible. */
+    private val focus = PrefetchFocusReporter(prefetcher)
 
     /**
      * The parts of each period in memory: the one copy that loads and cache peeks merge into (on
@@ -177,10 +175,13 @@ class TrendsViewModel(
     private val parts = HashMap<DateRange, TrendsParts>()
 
     /**
-     * Summaries built from [parts], newest last, so swiping to a period shows it at once: periods
-     * shown before and the neighbours of the shown one read from the cache.
+     * Summaries built from [parts], so swiping to a period shows it at once: periods shown before
+     * and the neighbours of the shown one read from the cache. A period dropped from it loses its
+     * parts too, unless it is the period on screen.
      */
-    private val recent = LinkedHashMap<DateRange, TrendsSummary>()
+    private val recent = PageCache<DateRange, TrendsSummary>(MAX_RECENT) { oldest ->
+        if (oldest != _state.value.range) parts.remove(oldest)
+    }
 
     /**
      * The Weight card's backwards search ([searchWeighIn]), the period it runs for and whether it
@@ -285,7 +286,7 @@ class TrendsViewModel(
         publishNeighbours()
         // Moving on: nothing is prefetched around the period being left (or the ones swiped past); the focus
         // moves to the new period once it has settled and loaded.
-        if (visible) prefetcher?.pause()
+        focus.pause()
         load(refresh = false, debounce = true)
     }
 
@@ -335,7 +336,7 @@ class TrendsViewModel(
             }
             recent[range]?.let { checkNewUser(range, it, refresh) }
             preloadNeighbours(range)
-            reportFocus(prefetchFocus(range))
+            focus.report(prefetchFocus(range))
         }
     }
 
@@ -486,16 +487,9 @@ class TrendsViewModel(
         return repository.isStale(updatedAt, lastDate)
     }
 
-    /** Keeps [summary] of [range] in [recent] (newest last, at most [MAX_RECENT]); pager too. */
+    /** Keeps [summary] of [range] in [recent]; updates the pager. */
     private fun remember(range: DateRange, summary: TrendsSummary) {
-        recent.remove(range)
         recent[range] = summary
-        while (recent.size > MAX_RECENT) {
-            val oldest = recent.keys.first()
-            recent.remove(oldest)
-            // Its parts go too, unless it is the period on screen.
-            if (oldest != _state.value.range) parts.remove(oldest)
-        }
         publishNeighbours()
     }
 
@@ -508,8 +502,7 @@ class TrendsViewModel(
     /** Puts the summaries of the periods next to the shown one into the state, for the pager. */
     private fun publishNeighbours() {
         _state.update { s ->
-            val neighbours =
-                neighboursOf(s.range).mapNotNull { r -> recent[r]?.let { r to it } }.toMap()
+            val neighbours = recent.pick(neighboursOf(s.range))
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }
@@ -541,35 +534,17 @@ class TrendsViewModel(
 
     /** The screen is visible again: prefetch around the shown period if it is loaded. */
     fun onVisible() {
-        visible = true
+        focus.onVisible()
         val s = _state.value
-        if (s.content.data != null && !s.content.isRefreshing) reportFocus(prefetchFocus(s.range))
+        if (s.content.data != null && !s.content.isRefreshing) focus.report(prefetchFocus(s.range))
     }
 
     /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() {
-        visible = false
-        prefetcher?.clearFocus(lastFocus)
-    }
-
-    /** The focus this screen reported last, so leaving it never clears another screen's prefetch. */
-    private var lastFocus: PrefetchFocus? = null
-
-    private fun reportFocus(focus: PrefetchFocus) {
-        if (!visible) return
-        lastFocus = focus
-        prefetcher?.focus(focus)
-    }
+    fun onHidden() = focus.onHidden()
 
     /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
-    private fun unreachableError(): GarminException? {
-        val status = repository.syncStatus.value
-        return when {
-            status.offline -> GarminException.Network(IOException("Garmin not reachable"))
-            status.isRateLimited(System.currentTimeMillis()) -> GarminException.RateLimited(null)
-            else -> null
-        }
-    }
+    private fun unreachableError(): GarminException? =
+        repository.syncStatus.value.unreachableError(System.currentTimeMillis())
 
     private companion object {
         /** Periods kept in memory: the shown one, its two neighbours and a few seen before. */

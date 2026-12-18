@@ -12,17 +12,18 @@ import io.github.saltboard.core.metric.HistorySource
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.prefetch.PrefetchFocus
-import io.github.saltboard.data.prefetch.PrefetchItem
-import io.github.saltboard.data.prefetch.PrefetchRules
-import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchFocusReporter
+import io.github.saltboard.data.repository.PrefetchFocusSink
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.data.repository.loadPart
@@ -192,14 +193,14 @@ class MetricDetailViewModel(
     private val clock: () -> LocalDate = { LocalDate.now() },
     private val zone: ZoneId = ZoneId.systemDefault(),
     /** Prefetches the neighbouring days' request once a day has loaded; null in tests. */
-    private val prefetcher: Prefetcher? = null,
+    prefetcher: PrefetchFocusSink? = null,
     /** Items prefetch has finished: the neighbouring days among them are read from the cache. */
     private val prefetched: Flow<PrefetchItem> = prefetcher?.completed ?: emptyFlow(),
     /**
-     * How long a day must stay before it loads ([PrefetchRules.settleMillis]): days swiped past
-     * quickly cost no requests.
+     * How long a day must stay before it loads ([PrefetchFocusSink.SETTLE_MILLIS]): days swiped
+     * past quickly cost no requests.
      */
-    private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         MetricDetailUiState(
@@ -244,21 +245,18 @@ class MetricDetailViewModel(
     /** Reads the Day card of a day (the screen's and prefetch's request). */
     private val dayCards = DayCardLoader(metric, repository, zone, clock)
 
-    /** The Day cards of days seen or read from the cache, newest last ([MAX_RECENT] at most). */
-    private val recentDays = LinkedHashMap<LocalDate, Fetched<DayCardData>>()
+    /** The Day cards of days seen or read from the cache ([MAX_RECENT] at most). */
+    private val recentDays = PageCache<LocalDate, Fetched<DayCardData>>(MAX_RECENT)
 
     /** A day change waiting for [settleMillis] before its history loads. */
     private var settleJob: Job? = null
     private var neighboursJob: Job? = null
 
     /**
-     * The screen is visible: only then does it report a prefetch focus. A new screen is shown, so
-     * its first load reports one; [onHidden] and [onVisible] follow it from there.
+     * Reports the shown day to prefetch while the screen is visible. A new screen is shown, so its
+     * first load reports one; [onHidden] and [onVisible] follow it from there.
      */
-    private var visible = true
-
-    /** The focus this screen reported last, so leaving it never clears another screen's. */
-    private var lastFocus: PrefetchFocus? = null
+    private val focus = PrefetchFocusReporter(prefetcher)
 
     init {
         loadDay(refresh = false)
@@ -319,7 +317,7 @@ class MetricDetailViewModel(
         publishNeighbours()
         // Moving on: nothing is prefetched around the day being left (or the days swiped past);
         // the focus moves to the new day once it has settled and loaded.
-        if (visible) prefetcher?.pause()
+        focus.pause()
         loadDay(refresh = false, settle = true)
         settleJob?.cancel()
         settleJob = viewModelScope.launch {
@@ -335,16 +333,13 @@ class MetricDetailViewModel(
 
     /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
     fun onVisible() {
-        visible = true
+        focus.onVisible()
         val s = _state.value
         if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
     }
 
     /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() {
-        visible = false
-        lastFocus?.let { prefetcher?.clearFocus(it) }
-    }
+    fun onHidden() = focus.onHidden()
 
     /**
      * Gives prefetch the focus on [date] (its neighbours' request of this metric), only while the
@@ -352,10 +347,7 @@ class MetricDetailViewModel(
      */
     private fun reportFocus(date: LocalDate) {
         val call = dayCall(metric) ?: return
-        if (!visible) return
-        val focus = PrefetchFocus.MetricDay(date, call)
-        lastFocus = focus
-        prefetcher?.focus(focus)
+        focus.report(PrefetchFocus.MetricDay(date, call))
     }
 
     /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
@@ -848,11 +840,9 @@ class MetricDetailViewModel(
         reportFocus(date)
     }
 
-    /** Keeps the Day card of [date] (newest last, at most [MAX_RECENT]) and updates the pager. */
+    /** Keeps the Day card of [date] and updates the pager. */
     private fun rememberDay(date: LocalDate, day: Fetched<DayCardData>) {
-        recentDays.remove(date)
         recentDays[date] = day
-        while (recentDays.size > MAX_RECENT) recentDays.remove(recentDays.keys.first())
         publishNeighbours()
     }
 
@@ -860,7 +850,7 @@ class MetricDetailViewModel(
     private fun publishNeighbours() {
         _state.update { s ->
             val days = listOf(s.date.minusDays(1), s.date.plusDays(1))
-            val neighbours = days.mapNotNull { d -> recentDays[d]?.let { d to it.value } }.toMap()
+            val neighbours = recentDays.pick(days).mapValues { it.value.value }
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }

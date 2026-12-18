@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.data.error.GarminException
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -58,6 +60,16 @@ data class SyncStatus(
     val rateLimitedUntilMillis: Long = 0,
 ) {
     fun isRateLimited(nowMillis: Long): Boolean = nowMillis < rateLimitedUntilMillis
+
+    /**
+     * Why a pull at [nowMillis] was answered from the cache: Garmin unreachable or in its 429
+     * cool-down, so the screen still tells the user; null when neither.
+     */
+    fun unreachableError(nowMillis: Long): GarminException? = when {
+        offline -> GarminException.Network(IOException("Garmin not reachable"))
+        isRateLimited(nowMillis) -> GarminException.RateLimited(null)
+        else -> null
+    }
 }
 
 /** Written by the network layer, read by screens through [GarminRepository.syncStatus]. */

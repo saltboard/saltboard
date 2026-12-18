@@ -4,15 +4,15 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.prefetch.PeriodKind
 import io.github.saltboard.data.prefetch.PrefetchConditions
-import io.github.saltboard.data.prefetch.PrefetchFocus
 import io.github.saltboard.data.prefetch.PrefetchGate
-import io.github.saltboard.data.prefetch.PrefetchItem
 import io.github.saltboard.data.prefetch.PrefetchRules
 import io.github.saltboard.data.prefetch.PrefetchState
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers

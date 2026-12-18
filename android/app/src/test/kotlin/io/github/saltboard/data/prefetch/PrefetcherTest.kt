@@ -11,6 +11,9 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.network.QuietRequest
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.fakeTokens
 import java.io.IOException
 import java.time.LocalDate

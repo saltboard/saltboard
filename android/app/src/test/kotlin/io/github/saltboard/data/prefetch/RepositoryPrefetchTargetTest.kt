@@ -7,6 +7,8 @@ import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.PeriodCalls
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.feature.today.Baselines

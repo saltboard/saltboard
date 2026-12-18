@@ -5,6 +5,9 @@ package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
+import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchItem
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
