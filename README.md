@@ -107,6 +107,7 @@ or keys: tests use synthetic fixtures (`fixtures/`).
 
 - [Product](docs/product.md) · [Privacy](PRIVACY.md) · [Security reports](SECURITY.md) ·
   [Changes](CHANGELOG.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+- Troubleshooting on your phone: [developer options and the network log](docs/developer-options.md)
 - Everything else (health rules, architecture, design, decisions, repository layout):
   [documentation index](docs/README.md)
 

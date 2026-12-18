@@ -56,7 +56,10 @@ body:
     id: extra
     attributes:
       label: Screenshots or anything else
-      description: Redacted screenshots only. No logs with personal data.
+      description: >-
+        Redacted screenshots only. No logs with personal data. A basic network log helps (Settings → tap the
+        version 7 times → Developer options → Network log; docs/developer-options.md); never paste an extended
+        log, which holds health data.
   - type: checkboxes
     id: privacy
     attributes:

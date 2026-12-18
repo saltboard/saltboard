@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (in). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Opsi developer</string>
+    <string name="dev_options_hint">Log jaringan untuk mencari masalah</string>
+    <string name="dev_options_turned_on">Opsi developer aktif</string>
+    <string name="dev_options_already_on">Opsi developer sudah aktif</string>
+    <string name="dev_options_switch">Gunakan opsi developer</string>
+    <string name="dev_options_switch_hint">Menonaktifkannya akan menyembunyikannya lagi dan mengosongkan log jaringan.</string>
+    <string name="dev_log_title">Log jaringan</string>
+    <string name="dev_log_open_hint">Permintaan ke Garmin, terbaru di atas</string>
+    <string name="dev_log_extended">Log lengkap</string>
+    <string name="dev_log_extended_hint">Juga menyimpan alamat lengkap setiap permintaan dan seluruh jawaban Garmin. Kunci dan token Anda selalu disembunyikan.</string>
+    <string name="dev_log_extended_warning">Log lengkap berisi data kesehatan pribadi Anda. Log ini untuk mencari masalah Anda sendiri: periksa yang Anda salin sebelum membagikannya.</string>
+    <string name="dev_log_privacy_note">Log hanya ada di memori ponsel ini. Log dikosongkan saat aplikasi ditutup, saat Anda keluar, dan saat Anda menonaktifkan opsi developer, dan hanya keluar dari ponsel jika Anda menyalinnya.</string>
+    <string name="dev_log_copy_all">Salin semua</string>
+    <string name="dev_log_clear">Kosongkan</string>
+    <string name="dev_log_empty">Belum ada yang dicatat. Gunakan aplikasi, lalu kembali ke sini.</string>
+    <string name="dev_log_copied">Disalin</string>
+    <string name="dev_log_cleared">Log dikosongkan</string>
+    <string name="dev_log_status_success">Berhasil</string>
+    <string name="dev_log_status_warning">Peringatan</string>
+    <string name="dev_log_status_error">Galat</string>
+    <string name="dev_log_status_cache">Cache</string>
+    <string name="dev_log_no_answer">Tidak ada jawaban</string>
+    <string name="dev_log_cache_fresh">Data cache terbaru digunakan</string>
+    <string name="dev_log_cache_shared">Jawaban permintaan yang sama digunakan lagi</string>
+    <string name="dev_log_cache_stale">Garmin tidak dapat dijangkau: data cache lama digunakan</string>
+    <string name="dev_log_load_failed">Gagal memuat</string>
+    <string name="dev_log_entry_title">Entri log</string>
+    <string name="dev_log_copy">Salin</string>
+    <string name="dev_log_response">Jawaban</string>
+    <string name="dev_log_body_truncated">Dipersingkat: hanya bagian awal yang disimpan.</string>
+    <string name="dev_log_body_hidden">Tidak disimpan: berisi token.</string>
+    <string name="dev_log_body_binary">Bukan teks, jadi tidak disimpan.</string>
+    <string name="dev_log_body_empty">Jawaban kosong.</string>
+    <string name="dev_log_body_basic">Log dasar tidak menyimpan jawaban. Aktifkan log lengkap untuk melihatnya.</string>
+</resources>

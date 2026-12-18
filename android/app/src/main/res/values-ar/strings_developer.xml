@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">خيارات المطوّرين</string>
+    <string name="dev_options_hint">سجل الشبكة لاكتشاف المشكلات</string>
+    <string name="dev_options_turned_on">خيارات المطوّرين مفعّلة</string>
+    <string name="dev_options_already_on">خيارات المطوّرين مفعّلة بالفعل</string>
+    <string name="dev_options_switch">استخدام خيارات المطوّرين</string>
+    <string name="dev_options_switch_hint">يؤدي إيقافها إلى إخفائها مجددًا وتفريغ سجل الشبكة.</string>
+    <string name="dev_log_title">سجل الشبكة</string>
+    <string name="dev_log_open_hint">الطلبات إلى Garmin، الأحدث أولًا</string>
+    <string name="dev_log_extended">السجلات الموسّعة</string>
+    <string name="dev_log_extended_hint">تحفظ أيضًا العنوان الكامل لكل طلب ورد Garmin كاملًا. يبقى مفتاحك ورمزك مخفيين دائمًا.</string>
+    <string name="dev_log_extended_warning">تحتوي السجلات الموسّعة على بياناتك الصحية الشخصية. إنها مخصّصة لاكتشاف مشكلاتك بنفسك: راجع ما تنسخه قبل مشاركته.</string>
+    <string name="dev_log_privacy_note">يبقى السجل في ذاكرة هذا الهاتف فقط. يُفرَّغ عند إغلاق التطبيق وعند تسجيل الخروج وعند إيقاف خيارات المطوّرين، ولا يغادر الهاتف إلا إذا نسخته.</string>
+    <string name="dev_log_copy_all">نسخ الكل</string>
+    <string name="dev_log_clear">مسح</string>
+    <string name="dev_log_empty">لم يُسجَّل شيء بعد. استخدم التطبيق ثم عد إلى هنا.</string>
+    <string name="dev_log_copied">تم النسخ</string>
+    <string name="dev_log_cleared">تم مسح السجل</string>
+    <string name="dev_log_status_success">نجاح</string>
+    <string name="dev_log_status_warning">تحذير</string>
+    <string name="dev_log_status_error">خطأ</string>
+    <string name="dev_log_status_cache">ذاكرة التخزين المؤقت</string>
+    <string name="dev_log_no_answer">لا يوجد رد</string>
+    <string name="dev_log_cache_fresh">استُخدمت بيانات حديثة من ذاكرة التخزين المؤقت</string>
+    <string name="dev_log_cache_shared">أُعيد استخدام رد الطلب نفسه</string>
+    <string name="dev_log_cache_stale">تعذّر الوصول إلى Garmin: استُخدمت بيانات أقدم من ذاكرة التخزين المؤقت</string>
+    <string name="dev_log_load_failed">تعذّر التحميل</string>
+    <string name="dev_log_entry_title">إدخال السجل</string>
+    <string name="dev_log_copy">نسخ</string>
+    <string name="dev_log_response">الرد</string>
+    <string name="dev_log_body_truncated">مختصر: يُحفظ البداية فقط.</string>
+    <string name="dev_log_body_hidden">لم يُحفظ: يحتوي على الرمز.</string>
+    <string name="dev_log_body_binary">ليس نصًا، لذا لم يُحفظ.</string>
+    <string name="dev_log_body_empty">رد فارغ.</string>
+    <string name="dev_log_body_basic">لا تحفظ السجلات الأساسية الرد. فعّل السجلات الموسّعة لرؤيته.</string>
+</resources>

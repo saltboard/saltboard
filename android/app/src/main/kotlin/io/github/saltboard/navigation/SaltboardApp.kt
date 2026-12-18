@@ -53,10 +53,8 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -599,6 +597,7 @@ private fun SaltboardNavHost(
                         onBack = { navController.popBackStack() },
                         onOpenLicenses = { navController.navigate(LicensesRoute) },
                         onOpenLanguage = { navController.navigate(LanguageRoute) },
+                        onOpenDeveloperOptions = { navController.navigate(DeveloperOptionsRoute) },
                         appLanguage = LocalAppContainer.current.appLanguage,
                     )
                 }
@@ -628,15 +627,8 @@ private fun SaltboardNavHost(
                         )
                     }
                 }
+                developerOptionsDestinations(controller, navController)
             }
         }
     }
-}
-
-/** A `composable<T>` destination inside [SaltboardDestinationFrame] (predictive-back card, shared-element scope). */
-private inline fun <reified T : Any> NavGraphBuilder.destination(
-    controller: PredictiveBackController,
-    noinline content: @Composable (NavBackStackEntry) -> Unit,
-) {
-    composable<T> { entry -> SaltboardDestinationFrame(entry, controller) { content(entry) } }
 }

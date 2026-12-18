@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Options pour les développeurs</string>
+    <string name="dev_options_hint">Journal réseau pour le dépannage</string>
+    <string name="dev_options_turned_on">Les options pour les développeurs sont activées</string>
+    <string name="dev_options_already_on">Les options pour les développeurs sont déjà activées</string>
+    <string name="dev_options_switch">Utiliser les options pour les développeurs</string>
+    <string name="dev_options_switch_hint">Les désactiver les masque à nouveau et vide le journal réseau.</string>
+    <string name="dev_log_title">Journal réseau</string>
+    <string name="dev_log_open_hint">Requêtes vers Garmin, les plus récentes en premier</string>
+    <string name="dev_log_extended">Journaux détaillés</string>
+    <string name="dev_log_extended_hint">Conserve aussi l’adresse complète de chaque requête et toute la réponse de Garmin. Votre clé et votre jeton sont toujours masqués.</string>
+    <string name="dev_log_extended_warning">Les journaux détaillés contiennent vos données de santé personnelles. Ils servent à votre propre dépannage : vérifiez ce que vous copiez avant de le partager.</string>
+    <string name="dev_log_privacy_note">Le journal reste uniquement dans la mémoire de ce téléphone. Il est vidé quand l’app se ferme, quand vous vous déconnectez et quand vous désactivez les options pour les développeurs, et il ne quitte le téléphone que si vous le copiez.</string>
+    <string name="dev_log_copy_all">Tout copier</string>
+    <string name="dev_log_clear">Vider</string>
+    <string name="dev_log_empty">Rien n’est encore enregistré. Utilisez l’app, puis revenez ici.</string>
+    <string name="dev_log_copied">Copié</string>
+    <string name="dev_log_cleared">Journal vidé</string>
+    <string name="dev_log_status_success">Réussite</string>
+    <string name="dev_log_status_warning">Avertissement</string>
+    <string name="dev_log_status_error">Erreur</string>
+    <string name="dev_log_status_cache">Cache</string>
+    <string name="dev_log_no_answer">Pas de réponse</string>
+    <string name="dev_log_cache_fresh">Données récentes du cache utilisées</string>
+    <string name="dev_log_cache_shared">Réponse de la même requête réutilisée</string>
+    <string name="dev_log_cache_stale">Garmin injoignable : données plus anciennes du cache utilisées</string>
+    <string name="dev_log_load_failed">Échec du chargement</string>
+    <string name="dev_log_entry_title">Entrée du journal</string>
+    <string name="dev_log_copy">Copier</string>
+    <string name="dev_log_response">Réponse</string>
+    <string name="dev_log_body_truncated">Raccourcie : seul le début est conservé.</string>
+    <string name="dev_log_body_hidden">Non conservée : elle contient le jeton.</string>
+    <string name="dev_log_body_binary">Pas du texte, donc non conservée.</string>
+    <string name="dev_log_body_empty">Réponse vide.</string>
+    <string name="dev_log_body_basic">Les journaux de base ne conservent pas la réponse. Activez les journaux détaillés pour la voir.</string>
+</resources>

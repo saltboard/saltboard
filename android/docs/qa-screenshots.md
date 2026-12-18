@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `activities`, `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `login` | `today` |
+| `screen` | The screen: `today`, `week`, `month`, `activities`, `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
@@ -77,6 +77,12 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `wakesurf-session` | The newest activity is a wakesurf session |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
+
+**Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
+(#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):
+basic entries with every status (2xx, 404, 429, 5xx, a network error, cache decisions, a failed load), then
+extended ones, the newest an activity details 404 with a short made-up body, which `network-log-entry` opens. The
+data set and state do not change these screens.
 
 ### States
 

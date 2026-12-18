@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Opcje programisty</string>
+    <string name="dev_options_hint">Dziennik sieci do diagnozowania problemów</string>
+    <string name="dev_options_turned_on">Opcje programisty są włączone</string>
+    <string name="dev_options_already_on">Opcje programisty są już włączone</string>
+    <string name="dev_options_switch">Używaj opcji programisty</string>
+    <string name="dev_options_switch_hint">Wyłączenie ich ponownie je ukrywa i czyści dziennik sieci.</string>
+    <string name="dev_log_title">Dziennik sieci</string>
+    <string name="dev_log_open_hint">Zapytania do Garmin, najnowsze na górze</string>
+    <string name="dev_log_extended">Rozszerzone logi</string>
+    <string name="dev_log_extended_hint">Zapisuje też pełny adres każdego zapytania i całą odpowiedź Garmin. Twój klucz i token są zawsze ukryte.</string>
+    <string name="dev_log_extended_warning">Rozszerzone logi zawierają Twoje osobiste dane o zdrowiu. Służą do diagnozowania własnych problemów: sprawdź, co kopiujesz, zanim to udostępnisz.</string>
+    <string name="dev_log_privacy_note">Dziennik jest tylko w pamięci tego telefonu. Czyści się po zamknięciu aplikacji, po wylogowaniu i po wyłączeniu opcji programisty, a opuszcza telefon tylko wtedy, gdy go skopiujesz.</string>
+    <string name="dev_log_copy_all">Kopiuj wszystko</string>
+    <string name="dev_log_clear">Wyczyść</string>
+    <string name="dev_log_empty">Na razie nic nie zapisano. Użyj aplikacji i wróć tutaj.</string>
+    <string name="dev_log_copied">Skopiowano</string>
+    <string name="dev_log_cleared">Dziennik wyczyszczony</string>
+    <string name="dev_log_status_success">Sukces</string>
+    <string name="dev_log_status_warning">Ostrzeżenie</string>
+    <string name="dev_log_status_error">Błąd</string>
+    <string name="dev_log_status_cache">Pamięć podręczna</string>
+    <string name="dev_log_no_answer">Brak odpowiedzi</string>
+    <string name="dev_log_cache_fresh">Użyto aktualnych danych z pamięci podręcznej</string>
+    <string name="dev_log_cache_shared">Użyto odpowiedzi tego samego zapytania</string>
+    <string name="dev_log_cache_stale">Garmin niedostępny: użyto starszych danych z pamięci podręcznej</string>
+    <string name="dev_log_load_failed">Wczytywanie nie powiodło się</string>
+    <string name="dev_log_entry_title">Wpis dziennika</string>
+    <string name="dev_log_copy">Kopiuj</string>
+    <string name="dev_log_response">Odpowiedź</string>
+    <string name="dev_log_body_truncated">Skrócono: zapisano tylko początek.</string>
+    <string name="dev_log_body_hidden">Nie zapisano: zawiera token.</string>
+    <string name="dev_log_body_binary">To nie tekst, więc nie zapisano.</string>
+    <string name="dev_log_body_empty">Pusta odpowiedź.</string>
+    <string name="dev_log_body_basic">Podstawowe logi nie zapisują odpowiedzi. Włącz rozszerzone logi, aby ją zobaczyć.</string>
+</resources>

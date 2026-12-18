@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">开发者选项</string>
+    <string name="dev_options_hint">用于排查问题的网络日志</string>
+    <string name="dev_options_turned_on">开发者选项已开启</string>
+    <string name="dev_options_already_on">开发者选项已经开启</string>
+    <string name="dev_options_switch">使用开发者选项</string>
+    <string name="dev_options_switch_hint">关闭后会再次隐藏，并清空网络日志。</string>
+    <string name="dev_log_title">网络日志</string>
+    <string name="dev_log_open_hint">发往 Garmin 的请求，最新的在前</string>
+    <string name="dev_log_extended">详细日志</string>
+    <string name="dev_log_extended_hint">还会保存每个请求的完整地址和 Garmin 的完整回复。你的密钥和令牌始终隐藏。</string>
+    <string name="dev_log_extended_warning">详细日志包含你的个人健康数据，仅供你自己排查问题：分享前请检查你复制的内容。</string>
+    <string name="dev_log_privacy_note">日志只保存在这部手机的内存中。关闭应用、退出登录或关闭开发者选项时会清空；只有你复制它时，它才会离开手机。</string>
+    <string name="dev_log_copy_all">全部复制</string>
+    <string name="dev_log_clear">清空</string>
+    <string name="dev_log_empty">还没有记录。先使用应用，再回到这里。</string>
+    <string name="dev_log_copied">已复制</string>
+    <string name="dev_log_cleared">日志已清空</string>
+    <string name="dev_log_status_success">成功</string>
+    <string name="dev_log_status_warning">警告</string>
+    <string name="dev_log_status_error">错误</string>
+    <string name="dev_log_status_cache">缓存</string>
+    <string name="dev_log_no_answer">无回复</string>
+    <string name="dev_log_cache_fresh">使用了较新的缓存数据</string>
+    <string name="dev_log_cache_shared">复用了同一请求的回复</string>
+    <string name="dev_log_cache_stale">无法连接 Garmin：使用了较旧的缓存数据</string>
+    <string name="dev_log_load_failed">加载失败</string>
+    <string name="dev_log_entry_title">日志条目</string>
+    <string name="dev_log_copy">复制</string>
+    <string name="dev_log_response">回复</string>
+    <string name="dev_log_body_truncated">已截短：只保存开头部分。</string>
+    <string name="dev_log_body_hidden">未保存：其中包含令牌。</string>
+    <string name="dev_log_body_binary">不是文本，因此未保存。</string>
+    <string name="dev_log_body_empty">空回复。</string>
+    <string name="dev_log_body_basic">基本日志不保存回复。开启详细日志即可查看。</string>
+</resources>

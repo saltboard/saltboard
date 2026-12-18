@@ -6,6 +6,7 @@ package io.github.saltboard.data.network
 import android.util.Log
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.data.auth.TokenManager
+import io.github.saltboard.data.devlog.NetworkLog
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.Dispatcher
@@ -30,12 +31,14 @@ object HttpClients {
      * [GarminEndpoints.HOST], the Garmin host in `privacy/hosts.txt`): [HostGuardInterceptor]
      * refuses any other host before a connection is opened, and redirects are not followed, so a
      * 3xx reaches the caller as an HTTP error instead of sending the app (and the key or token)
-     * to another host. The token and data clients build on it.
+     * to another host. The token and data clients build on it. With a [networkLog], every request
+     * is added to the developer options' log while it is on ([NetworkLogInterceptor]).
      */
     fun base(
         userAgent: String,
         debugLogging: Boolean,
         host: String = GarminEndpoints.HOST,
+        networkLog: NetworkLog? = null,
     ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -50,8 +53,10 @@ object HttpClients {
                     .build(),
             )
         }
-        // Request logging exists only in debug builds; release (nightly) builds never log requests.
+        // Logcat request logging exists only in debug builds; release builds never log requests.
         .apply { if (debugLogging) addInterceptor(SafeLoggingInterceptor()) }
+        // The in-memory log of the developer options, in every build, only while it is on.
+        .apply { if (networkLog != null) addInterceptor(NetworkLogInterceptor(networkLog)) }
         .build()
 
     /**

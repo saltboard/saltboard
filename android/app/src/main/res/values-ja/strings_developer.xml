@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">開発者向けオプション</string>
+    <string name="dev_options_hint">問題調査用のネットワークログ</string>
+    <string name="dev_options_turned_on">開発者向けオプションをオンにしました</string>
+    <string name="dev_options_already_on">開発者向けオプションはすでにオンです</string>
+    <string name="dev_options_switch">開発者向けオプションを使用</string>
+    <string name="dev_options_switch_hint">オフにすると再び非表示になり、ネットワークログは消去されます。</string>
+    <string name="dev_log_title">ネットワークログ</string>
+    <string name="dev_log_open_hint">Garmin へのリクエスト（新しい順）</string>
+    <string name="dev_log_extended">詳細ログ</string>
+    <string name="dev_log_extended_hint">各リクエストの完全なアドレスと Garmin の応答全体も記録します。キーとトークンは常に隠されます。</string>
+    <string name="dev_log_extended_warning">詳細ログには個人の健康データが含まれます。ご自身の問題調査のためのものです。共有する前に、コピーした内容を確認してください。</string>
+    <string name="dev_log_privacy_note">ログはこのスマートフォンのメモリにのみ保存されます。アプリを閉じたとき、ログアウトしたとき、開発者向けオプションをオフにしたときに消去され、コピーしない限りスマートフォンの外に出ることはありません。</string>
+    <string name="dev_log_copy_all">すべてコピー</string>
+    <string name="dev_log_clear">消去</string>
+    <string name="dev_log_empty">まだ記録はありません。アプリを使ってから、ここに戻ってください。</string>
+    <string name="dev_log_copied">コピーしました</string>
+    <string name="dev_log_cleared">ログを消去しました</string>
+    <string name="dev_log_status_success">成功</string>
+    <string name="dev_log_status_warning">警告</string>
+    <string name="dev_log_status_error">エラー</string>
+    <string name="dev_log_status_cache">キャッシュ</string>
+    <string name="dev_log_no_answer">応答なし</string>
+    <string name="dev_log_cache_fresh">新しいキャッシュデータを使用</string>
+    <string name="dev_log_cache_shared">同じリクエストの応答を再利用</string>
+    <string name="dev_log_cache_stale">Garmin に接続できません：古いキャッシュデータを使用</string>
+    <string name="dev_log_load_failed">読み込みに失敗しました</string>
+    <string name="dev_log_entry_title">ログの項目</string>
+    <string name="dev_log_copy">コピー</string>
+    <string name="dev_log_response">応答</string>
+    <string name="dev_log_body_truncated">短縮：先頭のみ記録しています。</string>
+    <string name="dev_log_body_hidden">記録していません：トークンが含まれます。</string>
+    <string name="dev_log_body_binary">テキストではないため記録していません。</string>
+    <string name="dev_log_body_empty">空の応答です。</string>
+    <string name="dev_log_body_basic">基本ログには応答は記録されません。表示するには詳細ログをオンにしてください。</string>
+</resources>

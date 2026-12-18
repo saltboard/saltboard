@@ -11,6 +11,10 @@ import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.cache.CachedResponse
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.devlog.NetworkLog
+import io.github.saltboard.data.devlog.NetworkLogEntry.Kind
+import io.github.saltboard.data.devlog.loadFailed
+import io.github.saltboard.data.devlog.logName
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
@@ -66,6 +70,8 @@ class GarminApiExecutor(
      * at once (the session signs out in its own scope).
      */
     private val onAuthFailure: (GarminException) -> Unit = {},
+    /** The developer options' log: cache decisions and failed loads (#224); null logs nothing. */
+    private val log: NetworkLog? = null,
 ) {
     /** One lock per cache key: the second caller waits for the first and reuses its response. */
     private val locks = KeyedLocks()
@@ -104,7 +110,7 @@ class GarminApiExecutor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw GarminException.Parse(cacheKey, e)
+            throw GarminException.Parse(cacheKey, e).also { log?.loadFailed(cacheKey, it) }
         }
     }
 
@@ -173,7 +179,9 @@ class GarminApiExecutor(
         val requestedAt = clock.nowMillis()
         val session = fence.generation()
         if (!refresh) {
-            cachedOrNull(cacheKey)?.let { if (isFresh(it, freshness)) return served(it, freshness) }
+            cachedOrNull(cacheKey)?.let {
+                if (isFresh(it, freshness)) return served(it, freshness, cacheKey, Kind.CacheFresh)
+            }
         }
         return locks.withLock(cacheKey) {
             val cached = cachedOrNull(cacheKey)
@@ -181,19 +189,23 @@ class GarminApiExecutor(
             if (cached != null &&
                 cached.storedAtMillis >= requestedAt
             ) {
-                return@withLock served(cached, freshness)
+                return@withLock served(cached, freshness, cacheKey, Kind.CacheShared)
             }
             if (!refresh && cached != null &&
                 isFresh(cached, freshness)
             ) {
-                return@withLock served(cached, freshness)
+                return@withLock served(cached, freshness, cacheKey, Kind.CacheFresh)
             }
             val body = try {
                 fetch(cacheKey, call)
             } catch (e: GarminException) {
                 // Stale-while-revalidate: keep showing what we have when Garmin cannot be reached.
                 val unreachable = e is GarminException.Network || e is GarminException.RateLimited
-                if (unreachable && cached != null) return@withLock served(cached, freshness)
+                if (unreachable && cached != null) {
+                    log?.event(Kind.CacheStale, cacheKey, e.logName())
+                    return@withLock served(cached, freshness)
+                }
+                log?.loadFailed(cacheKey, e)
                 throw e
             }
             val now = clock.nowMillis()
@@ -222,7 +234,14 @@ class GarminApiExecutor(
         null
     }
 
-    private suspend fun served(entry: CachedResponse, freshness: Freshness): String? {
+    /** [entry]'s body, recorded in the developer options' log as [kind] of [key] when given. */
+    private suspend fun served(
+        entry: CachedResponse,
+        freshness: Freshness,
+        key: String? = null,
+        kind: Kind? = null,
+    ): String? {
+        if (key != null && kind != null) log?.event(kind, key)
         reportAge(entry.storedAtMillis, freshness)
         return entry.body
     }

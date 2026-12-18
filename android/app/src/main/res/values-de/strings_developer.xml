@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Entwickleroptionen</string>
+    <string name="dev_options_hint">Netzwerkprotokoll zur Fehlersuche</string>
+    <string name="dev_options_turned_on">Entwickleroptionen sind an</string>
+    <string name="dev_options_already_on">Entwickleroptionen sind bereits an</string>
+    <string name="dev_options_switch">Entwickleroptionen verwenden</string>
+    <string name="dev_options_switch_hint">Ausschalten blendet sie wieder aus und leert das Netzwerkprotokoll.</string>
+    <string name="dev_log_title">Netzwerkprotokoll</string>
+    <string name="dev_log_open_hint">Anfragen an Garmin, neueste zuerst</string>
+    <string name="dev_log_extended">Erweiterte Protokolle</string>
+    <string name="dev_log_extended_hint">Speichert auch die vollständige Adresse jeder Anfrage und die ganze Antwort von Garmin. Dein Schlüssel und dein Token sind immer verborgen.</string>
+    <string name="dev_log_extended_warning">Erweiterte Protokolle enthalten deine persönlichen Gesundheitsdaten. Sie sind für deine eigene Fehlersuche gedacht: Prüfe, was du kopierst, bevor du es teilst.</string>
+    <string name="dev_log_privacy_note">Das Protokoll liegt nur im Speicher dieses Telefons. Es wird geleert, wenn die App geschlossen wird, wenn du dich abmeldest und wenn du die Entwickleroptionen ausschaltest, und es verlässt das Telefon nur, wenn du es kopierst.</string>
+    <string name="dev_log_copy_all">Alles kopieren</string>
+    <string name="dev_log_clear">Leeren</string>
+    <string name="dev_log_empty">Noch nichts protokolliert. Nutze die App und komm dann hierher zurück.</string>
+    <string name="dev_log_copied">Kopiert</string>
+    <string name="dev_log_cleared">Protokoll geleert</string>
+    <string name="dev_log_status_success">Erfolg</string>
+    <string name="dev_log_status_warning">Warnung</string>
+    <string name="dev_log_status_error">Fehler</string>
+    <string name="dev_log_status_cache">Cache</string>
+    <string name="dev_log_no_answer">Keine Antwort</string>
+    <string name="dev_log_cache_fresh">Aktuelle Daten aus dem Cache verwendet</string>
+    <string name="dev_log_cache_shared">Antwort derselben Anfrage wiederverwendet</string>
+    <string name="dev_log_cache_stale">Garmin nicht erreichbar: ältere Daten aus dem Cache verwendet</string>
+    <string name="dev_log_load_failed">Laden fehlgeschlagen</string>
+    <string name="dev_log_entry_title">Protokolleintrag</string>
+    <string name="dev_log_copy">Kopieren</string>
+    <string name="dev_log_response">Antwort</string>
+    <string name="dev_log_body_truncated">Gekürzt: Nur der Anfang wird gespeichert.</string>
+    <string name="dev_log_body_hidden">Nicht gespeichert: enthält das Token.</string>
+    <string name="dev_log_body_binary">Kein Text, daher nicht gespeichert.</string>
+    <string name="dev_log_body_empty">Leere Antwort.</string>
+    <string name="dev_log_body_basic">Einfache Protokolle speichern keine Antwort. Schalte erweiterte Protokolle ein, um sie zu sehen.</string>
+</resources>

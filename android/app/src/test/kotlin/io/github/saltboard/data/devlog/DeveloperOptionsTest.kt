@@ -1,0 +1,118 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.data.devlog
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.data.devlog.NetworkLogEntry.Body
+import io.github.saltboard.data.devlog.NetworkLogEntry.Kind
+import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.InMemoryCredentialStore
+import io.github.saltboard.testing.fakeTokens
+import java.io.File
+import java.nio.file.Files
+import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The developer options (#224): off by default, on and off through the stored setting, the
+ * extended level only while on and never stored, and sign-out empties the log and ends the
+ * extended level.
+ */
+class DeveloperOptionsTest {
+    private val dir: File = Files.createTempDirectory("saltboard-devoptions").toFile()
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val preferences = AppPreferences(
+        PreferenceDataStoreFactory.create(scope = scope) { File(dir, "prefs.preferences_pb") },
+    ) { "US" }
+    private val log = NetworkLog(FakeClock(LocalDate.of(2026, 12, 18)))
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+        dir.deleteRecursively()
+    }
+
+    private fun options() = DeveloperOptions(preferences, log, scope)
+
+    private fun awaitLevel(level: NetworkLogLevel) = runBlocking {
+        withTimeout(5_000) { log.level.first { it == level } }
+    }
+
+    private fun extendedEntry() = NetworkLogEntry(
+        level = NetworkLogLevel.Extended,
+        kind = Kind.Request,
+        method = "GET",
+        target = "/hrv-service/hrv/2026-12-01",
+        status = 200,
+        body = Body.Text("{\"lastNightAvg\":48}", truncated = false),
+    )
+
+    @Test
+    fun offByDefault() = runBlocking {
+        val options = options()
+        options.start()
+        assertFalse(preferences.developerOptions.first())
+        assertEquals(NetworkLogLevel.Off, log.level.value)
+        options.setExtended(true)
+        assertEquals("extended needs the options on", NetworkLogLevel.Off, log.level.value)
+    }
+
+    @Test
+    fun aStoredChoiceStartsTheLogAtTheBasicLevel() {
+        runBlocking { preferences.setDeveloperOptions(true) }
+        options().start()
+        awaitLevel(NetworkLogLevel.Basic)
+    }
+
+    @Test
+    fun turningOnAndOff() = runBlocking {
+        val options = options()
+        options.setEnabled(true)
+        assertTrue(preferences.developerOptions.first())
+        awaitLevel(NetworkLogLevel.Basic)
+        options.setExtended(true)
+        assertEquals(NetworkLogLevel.Extended, log.level.value)
+        log.add(extendedEntry())
+        assertEquals(1, log.entries.value.size)
+
+        options.setEnabled(false)
+        assertFalse(preferences.developerOptions.first())
+        awaitLevel(NetworkLogLevel.Off)
+        assertTrue(log.entries.value.isEmpty())
+    }
+
+    @Test
+    fun signOutEmptiesTheLogAndEndsTheExtendedLevel() = runBlocking {
+        val options = options()
+        options.setEnabled(true)
+        options.setExtended(true)
+        log.add(extendedEntry())
+        val session = SessionManager(
+            InMemoryCredentialStore(),
+            fakeTokens(),
+            scope,
+            SessionFence(),
+            listOf(options),
+        )
+
+        session.signOut()
+
+        assertTrue(log.entries.value.isEmpty())
+        assertEquals(NetworkLogLevel.Basic, log.level.value)
+    }
+}

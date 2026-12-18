@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-18.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -19,18 +19,21 @@ This page describes the Android app as built from this repository. It is checked
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
 | Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
+| The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token are always hidden. Emptied when the app closes, when you sign out and when you turn the options off ([how-to](docs/developer-options.md)) |
 
 - **Android backup and device-to-device transfer are off** for all of Saltboard's data
   (`allowBackup="false"` and data-extraction rules that exclude everything). Nothing goes to Google Drive or a
   new phone.
 - The key and token are **never logged**, never written to plain files, never put in URLs or notifications.
-  Release builds do not log network requests at all; debug builds log only redacted request paths (no ids,
-  dates, keys or tokens).
+  Release builds do not log network requests to the system log at all; debug builds log only redacted request
+  paths (no ids, dates, keys or tokens). The hidden developer options keep their own network log in the app's
+  memory only; it leaves the phone only if you copy it yourself, the copied text is marked as sensitive so
+  Android 13 and later show no preview of it, and the log screens block screenshots and screen recording.
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
 - **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, share images, and
-  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, and sets the app's
-  language back to Automatic.
+  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, empties the network log
+  of the developer options and sets the app's language back to Automatic.
 - Uninstalling the app deletes everything above.
 
 ## Network connections

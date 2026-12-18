@@ -149,6 +149,7 @@ private val BuildChannel.descriptionRes: Int
  * `nestedScrollConnection` to the screen's `Modifier.nestedScroll`) it is the M3 Expressive
  * `MediumFlexibleTopAppBar`: a large title at the top that collapses to a small bar on scroll, with
  * [subtitle] (e.g. a count) and the channel badge on the subtitle line. Without one it is a small pinned bar.
+ * [extraActions] are icon buttons of the screen (the network log's Copy and Clear), before the gear.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,6 +159,7 @@ fun SaltboardTopAppBar(
     onSettings: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     subtitle: String? = null,
+    extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
@@ -170,6 +172,7 @@ fun SaltboardTopAppBar(
         }
     }
     val actions: @Composable RowScope.() -> Unit = {
+        extraActions()
         if (onSettings != null) {
             IconButton(onClick = onSettings, shapes = saltboardIconButtonShapes()) {
                 Icon(

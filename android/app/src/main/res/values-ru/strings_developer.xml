@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Параметры разработчика</string>
+    <string name="dev_options_hint">Сетевой журнал для поиска проблем</string>
+    <string name="dev_options_turned_on">Параметры разработчика включены</string>
+    <string name="dev_options_already_on">Параметры разработчика уже включены</string>
+    <string name="dev_options_switch">Использовать параметры разработчика</string>
+    <string name="dev_options_switch_hint">Если их выключить, они снова скроются, а сетевой журнал очистится.</string>
+    <string name="dev_log_title">Сетевой журнал</string>
+    <string name="dev_log_open_hint">Запросы к Garmin, сначала новые</string>
+    <string name="dev_log_extended">Подробные журналы</string>
+    <string name="dev_log_extended_hint">Также сохраняет полный адрес каждого запроса и весь ответ Garmin. Ваш ключ и токен всегда скрыты.</string>
+    <string name="dev_log_extended_warning">Подробные журналы содержат ваши личные данные о здоровье. Они нужны для поиска ваших собственных проблем: проверьте, что копируете, прежде чем делиться.</string>
+    <string name="dev_log_privacy_note">Журнал хранится только в памяти этого телефона. Он очищается при закрытии приложения, при выходе из аккаунта и при выключении параметров разработчика и покидает телефон, только если вы его скопируете.</string>
+    <string name="dev_log_copy_all">Копировать всё</string>
+    <string name="dev_log_clear">Очистить</string>
+    <string name="dev_log_empty">Пока ничего не записано. Пользуйтесь приложением и вернитесь сюда.</string>
+    <string name="dev_log_copied">Скопировано</string>
+    <string name="dev_log_cleared">Журнал очищен</string>
+    <string name="dev_log_status_success">Успешно</string>
+    <string name="dev_log_status_warning">Предупреждение</string>
+    <string name="dev_log_status_error">Ошибка</string>
+    <string name="dev_log_status_cache">Кеш</string>
+    <string name="dev_log_no_answer">Нет ответа</string>
+    <string name="dev_log_cache_fresh">Использованы свежие данные из кеша</string>
+    <string name="dev_log_cache_shared">Повторно использован ответ того же запроса</string>
+    <string name="dev_log_cache_stale">Garmin недоступен: использованы более старые данные из кеша</string>
+    <string name="dev_log_load_failed">Не удалось загрузить</string>
+    <string name="dev_log_entry_title">Запись журнала</string>
+    <string name="dev_log_copy">Копировать</string>
+    <string name="dev_log_response">Ответ</string>
+    <string name="dev_log_body_truncated">Сокращено: сохранено только начало.</string>
+    <string name="dev_log_body_hidden">Не сохранено: содержит токен.</string>
+    <string name="dev_log_body_binary">Это не текст, поэтому не сохранено.</string>
+    <string name="dev_log_body_empty">Пустой ответ.</string>
+    <string name="dev_log_body_basic">Базовые журналы не сохраняют ответ. Включите подробные журналы, чтобы его увидеть.</string>
+</resources>

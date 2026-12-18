@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
+import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.update.UpdateCheckMode
@@ -39,6 +40,8 @@ data class SettingsUiState(
     val clockFormat: ClockFormat = ClockFormat.System,
     /** The optional update check (update channel): Off (default), Stable, Nightly or Canary. */
     val updateCheckMode: UpdateCheckMode = UpdateCheckMode.Off,
+    /** The hidden developer options are on (#224): Settings shows their row. */
+    val developerOptions: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -47,7 +50,11 @@ class SettingsViewModel(
     private val repository: GarminRepository,
     /** Settings → Updates (ADR 0011); null hides the section (tests, store builds). */
     private val updates: UpdateChecker? = null,
+    /** The hidden developer options (#224); null: the version taps do nothing (tests). */
+    private val developerOptions: DeveloperOptions? = null,
 ) : ViewModel() {
+    private val versionTaps = VersionTaps()
+
     /** True when Settings shows "Updates": only builds distributed through GitHub. */
     val updateCheckAvailable: Boolean = updates?.updateCheckAvailable == true
 
@@ -72,11 +79,24 @@ class SettingsViewModel(
             clockFormat = clockFormat,
             updateCheckMode = updateCheckMode,
         )
+    }.combine(developerOptions?.enabled ?: flowOf(false)) { settings, developer ->
+        settings.copy(developerOptions = developer)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         SettingsUiState(unitSystem = preferences.defaultUnitSystem()),
     )
+
+    /**
+     * Counts a tap on the version; the 7th turns the developer options on (#224). Settings shows
+     * a short message for [VersionTap.TurnedOn] and [VersionTap.AlreadyOn].
+     */
+    fun tapVersion(): VersionTap {
+        val options = developerOptions ?: return VersionTap.Counted
+        val tap = versionTaps.tap(alreadyOn = options.enabled.value)
+        if (tap == VersionTap.TurnedOn) viewModelScope.launch { options.setEnabled(true) }
+        return tap
+    }
 
     /** Stores [mode]; turning the check on checks right away (then at most once a day). */
     fun setUpdateCheckMode(mode: UpdateCheckMode) {
