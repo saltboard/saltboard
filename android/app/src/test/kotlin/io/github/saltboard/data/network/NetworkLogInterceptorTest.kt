@@ -26,8 +26,8 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -197,11 +197,8 @@ class NetworkLogInterceptorTest {
         signIn()
         log.setLevel(NetworkLogLevel.Extended)
         val failing = Interceptor { throw SocketTimeoutException("timeout to $API_KEY") }
-        try {
+        assertThrows(IOException::class.java) {
             get(dataClient(failing), "hrv-service/hrv/2026-12-01")
-            fail("Expected an IOException")
-        } catch (e: IOException) {
-            // expected
         }
         val entry = log.entries.value.single()
         assertEquals(null, entry.status)

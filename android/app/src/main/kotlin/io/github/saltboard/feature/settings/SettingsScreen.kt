@@ -331,12 +331,8 @@ fun SettingsScreen(
                 SectionTitle(stringResource(R.string.settings_section_about))
                 AboutGroup(
                     onVersionTap = {
-                        val message = when (viewModel.tapVersion()) {
-                            VersionTap.TurnedOn -> turnedOn
-                            VersionTap.AlreadyOn -> alreadyOn
-                            VersionTap.Counted -> null
-                        }
-                        message?.let { scope.launch { snackbar.showSnackbar(it) } }
+                        versionTapMessage(viewModel.tapVersion(), turnedOn, alreadyOn)
+                            ?.let { scope.launch { snackbar.showSnackbar(it) } }
                     },
                     onClearCache = {
                         viewModel.clearCache { scope.launch { snackbar.showSnackbar(clearedText) } }
@@ -344,10 +340,7 @@ fun SettingsScreen(
                 )
 
                 // Hidden until the version is tapped 7 times (#224, docs/developer-options.md).
-                if (state.developerOptions) {
-                    SectionTitle(stringResource(R.string.dev_options_title))
-                    DeveloperOptionsGroup(onOpenDeveloperOptions)
-                }
+                DeveloperOptionsSection(state.developerOptions, onOpenDeveloperOptions)
 
                 OutlinedButton(
                     onClick = { confirmSignOut = true },
@@ -454,8 +447,17 @@ internal fun SegmentedGroup(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+/** The snackbar text after a tap on the version: [turnedOn], [alreadyOn] or none. */
+private fun versionTapMessage(tap: VersionTap, turnedOn: String, alreadyOn: String): String? =
+    when (tap) {
+        VersionTap.TurnedOn -> turnedOn
+        VersionTap.AlreadyOn -> alreadyOn
+        VersionTap.Counted -> null
+    }
+
+/** The title of a Settings section, a heading for TalkBack. */
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,

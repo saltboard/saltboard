@@ -88,9 +88,14 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
     }
 }
 
-/** Settings → Developer options (#224), shown once they are on: opens their screen. */
+/**
+ * Settings → Developer options (#224): the section title and the row that opens their screen,
+ * only when [shown] (the options are on).
+ */
 @Composable
-internal fun DeveloperOptionsGroup(onOpen: () -> Unit) {
+internal fun DeveloperOptionsSection(shown: Boolean, onOpen: () -> Unit) {
+    if (!shown) return
+    SectionTitle(stringResource(R.string.dev_options_title))
     SegmentedGroup {
         SegmentedListItem(
             onClick = onOpen,
