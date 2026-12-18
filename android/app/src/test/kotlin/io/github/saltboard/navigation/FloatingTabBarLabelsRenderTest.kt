@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -66,7 +67,8 @@ import org.w3c.dom.Element
  * than Android 14's non-linear scale), with Today and with Activities selected: frame by frame
  * while the bar minimises and expands, and at rest, no label is ever ellipsized or cut, and every
  * tab is named by its whole label, shown or as its content description (a label that does not fit
- * whole leaves the tab its icon). The labels are read from each `values*` folder's `strings*.xml`.
+ * whole leaves the tab its icon), is a `Role.Tab`, and only the current tab is selected. The labels
+ * are read from each `values*` folder's `strings*.xml`.
  * With "Smooth corners" (#42) a pill's short sides leave no room for smoothing, so its ends stay
  * circular where the label sits and the label keeps the same room (within a quarter dp).
  */
@@ -206,6 +208,13 @@ class FloatingTabBarLabelsRenderTest {
                 val description =
                     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
                 assertEquals("$bar: tab $tab named", listOf(bar.labels[tab]), text + description)
+                assertEquals("$bar: tab $tab role", Role.Tab, node.config[SemanticsProperties.Role])
+                val selected = TopLevelDestination.entries[tab] == bar.selected
+                assertEquals(
+                    "$bar: tab $tab selected",
+                    selected,
+                    node.config[SemanticsProperties.Selected],
+                )
             }
             labelNodes(index).map { it.config[SemanticsProperties.Text].single().text }
         }

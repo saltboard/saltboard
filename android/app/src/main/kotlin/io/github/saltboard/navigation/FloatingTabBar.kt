@@ -116,7 +116,8 @@ internal object FloatingTabBarDefaults {
      * farther from the pill's centre line — `r − sqrt(r² − d²)` for circular ends, the smooth
      * outline's depth with [SaltboardCorners.Smooth] (#42), the whole radius when that edge is at
      * or past the pill's top or bottom — kept between [LabelMinInset] and [LabelMaxInset]. A label
-     * that does not fit in the rest of the tab ellipsizes; it never widens the pill.
+     * that does not fit in the rest of the tab leaves the tab its icon ([shownLabels]); it never
+     * widens the pill.
      *
      * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
      *   below it).

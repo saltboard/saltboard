@@ -154,8 +154,10 @@ internal fun TranslucentTab(
                         MaterialTheme.typography.labelMedium
                     },
                     color = content,
+                    // Shown only when it fits whole (shownLabels): one line, never ellipsized.
+                    softWrap = false,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Clip,
                     // Only the label is inset: the icon sits in the pill's straight middle.
                     modifier = Modifier.padding(horizontal = labelInset),
                 )
