@@ -39,7 +39,8 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * surface the size [modifier] gives (so the screen lays out exactly as with the real map), with
  * the track drawn on it in plain Compose as [TrackMap] draws it (cased [lineColor] line, green
  * start dot), fitted inside [cameraPadding]. No basemap, no tiles, no network: the image carries
- * no map data, so it needs no map credit. Decorative, like the map: the screen labels it.
+ * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
+ * and how large the phone shows it. Decorative, like the map: the screen labels it.
  */
 @Composable
 fun TrackMapStandIn(

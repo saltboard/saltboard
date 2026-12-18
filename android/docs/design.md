@@ -437,7 +437,11 @@ no line ends inside a word (`ChoiceLabelFit`), and a title is whole or ellipsize
 ## 6. Map (MapLibre)
 
 - **Tiles:** OpenFreeMap vector styles, `liberty` for light and `dark` for dark mode. Choose the style with `isSystemInDarkTheme()`.
-  Show attribution with the MapLibre attribution button at the bottom start, 8 dp above the rounded corner.
+  Show attribution with the MapLibre attribution button at the bottom start and the credit "© OpenFreeMap ©
+  OpenMapTiles © OpenStreetMap" at the bottom end, both 8 dp above the map's bottom edge and 16 dp from its side
+  edges (plus the navigation bar and cutouts on the full-screen map), so they stay at the bottom at every font size.
+  The credit is laid out left to right in every language, follows the font scale up to 150 % (at most two lines on
+  360 dp) and grows upwards and towards the start (`MapCredit`).
 - **Track:** the activity color at 5 dp width, with a 7 dp casing underneath (white in light mode, `#0F1514` in dark).
   Joins and caps are round. Skip `valid == false` points.
 - **Markers:** start is a 14 dp circle filled `#1A6B3C` (`trendGood`) with a 2 dp white ring.
