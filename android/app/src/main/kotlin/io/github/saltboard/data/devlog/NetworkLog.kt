@@ -94,9 +94,6 @@ class NetworkLog(
         add(NetworkLogEntry(level = level, kind = kind, target = target, detail = detail))
     }
 
-    /** The entry with [id], or null when it is gone (cleared, pushed out or a new process). */
-    fun entry(id: Long): NetworkLogEntry? = _entries.value.firstOrNull { it.id == id }
-
     /** The text "Copy" puts on the clipboard for [entries], masked once more. */
     fun copyText(entries: List<NetworkLogEntry>): String =
         LogMasking.mask(NetworkLogText.format(entries, clock.zone), secrets())

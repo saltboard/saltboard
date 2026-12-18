@@ -52,10 +52,15 @@ class DeveloperOptions(
         else -> log.level.value
     }
 
-    /** Turns the developer options on (basic level) or off (the log stops and is emptied). */
+    /**
+     * Turns the developer options on (basic level) or off (the log stops and is emptied). The log
+     * follows at once, before anything suspends, and the choice is stored in [scope], so a caller
+     * that is cancelled right away (Developer options closes as it turns them off) still ends the
+     * log and stores the choice.
+     */
     suspend fun setEnabled(on: Boolean) {
-        preferences.setDeveloperOptions(on)
         log.setLevel(levelFor(on))
+        scope.launch { preferences.setDeveloperOptions(on) }.join()
     }
 
     /**

@@ -16,10 +16,12 @@ import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -94,6 +96,23 @@ class DeveloperOptionsTest {
         assertFalse(preferences.developerOptions.first())
         awaitLevel(NetworkLogLevel.Off)
         assertTrue(log.entries.value.isEmpty())
+    }
+
+    @Test
+    fun turningOffStopsTheLogAtOnceAndOutlivesACancelledCaller() = runBlocking {
+        val options = options()
+        options.setEnabled(true)
+        options.setExtended(true)
+        log.add(extendedEntry())
+
+        // Developer options closes as it turns them off, which cancels the screen's scope.
+        val caller = launch(start = CoroutineStart.UNDISPATCHED) { options.setEnabled(false) }
+        caller.cancel()
+
+        assertEquals(NetworkLogLevel.Off, log.level.value)
+        assertTrue(log.entries.value.isEmpty())
+        withTimeout(5_000) { preferences.developerOptions.first { !it } }
+        assertFalse(preferences.developerOptions.first())
     }
 
     @Test

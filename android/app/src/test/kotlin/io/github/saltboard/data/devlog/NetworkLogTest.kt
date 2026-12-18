@@ -10,7 +10,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -52,8 +51,6 @@ class NetworkLogTest {
         assertEquals(listOf("/5", "/4", "/3"), log.entries.value.map { it.target })
         assertEquals(listOf(5L, 4L, 3L), log.entries.value.map { it.id })
         assertEquals(5_000L, log.entries.value.first().atMillis)
-        assertEquals("/4", log.entry(4)?.target)
-        assertNull(log.entry(1))
     }
 
     @Test

@@ -17,8 +17,6 @@ import kotlinx.coroutines.launch
 data class DeveloperOptionsUiState(
     val enabled: Boolean = false,
     val extended: Boolean = false,
-    /** Entries in the network log now. */
-    val entryCount: Int = 0,
 )
 
 /** Developer options (#224): the on/off switch, the extended level and the way to the log. */
@@ -26,17 +24,12 @@ class DeveloperOptionsViewModel(private val options: DeveloperOptions) : ViewMod
     val state: StateFlow<DeveloperOptionsUiState> = combine(
         options.enabled,
         options.extended,
-        options.log.entries,
-    ) { enabled, extended, entries ->
-        DeveloperOptionsUiState(enabled, extended, entries.size)
+    ) { enabled, extended ->
+        DeveloperOptionsUiState(enabled, extended)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        DeveloperOptionsUiState(
-            options.enabled.value,
-            options.extended.value,
-            options.log.entries.value.size,
-        ),
+        DeveloperOptionsUiState(options.enabled.value, options.extended.value),
     )
 
     /** Turns the developer options on or off; off stops and empties the log. */
@@ -52,9 +45,6 @@ class DeveloperOptionsViewModel(private val options: DeveloperOptions) : ViewMod
 class NetworkLogViewModel(private val options: DeveloperOptions) : ViewModel() {
     /** The entries, newest first. */
     val entries: StateFlow<List<NetworkLogEntry>> = options.log.entries
-
-    /** The entry with [id], or null when it is gone (cleared, or the process was restarted). */
-    fun entry(id: Long): NetworkLogEntry? = options.log.entry(id)
 
     /** The masked text "Copy" puts on the clipboard for [entries]. */
     fun copyText(entries: List<NetworkLogEntry>): String = options.log.copyText(entries)
