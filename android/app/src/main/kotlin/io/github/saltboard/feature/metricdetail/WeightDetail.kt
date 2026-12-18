@@ -330,13 +330,20 @@ private fun WeightLegend(hasTrend: Boolean) {
             ),
             ChartLegendItem(
                 LegendMark.Line,
-                stringResource(R.string.composition_legend_average),
+                stringResource(
+                    R.string.composition_legend_average,
+                    Format.integer(BodyCompositionMath.TREND_DAYS),
+                ),
             ).takeIf { hasTrend },
         ),
     )
     if (!hasTrend) {
         Text(
-            stringResource(R.string.composition_legend_no_trend),
+            stringResource(
+                R.string.composition_legend_no_trend,
+                Format.integer(BodyCompositionMath.TREND_DAYS),
+                Format.integer(BodyCompositionMath.TREND_MIN_WEIGH_INS),
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

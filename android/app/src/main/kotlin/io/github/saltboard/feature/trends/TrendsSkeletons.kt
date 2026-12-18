@@ -30,12 +30,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
 
 /*
@@ -61,9 +63,9 @@ internal data class CardShape(
     /** The two "usual (28 days)" lines under the chart (steps, resting HR, stress). */
     val usual: Boolean = false,
     /** The legend under the chart (sleep, HRV). */
-    @StringRes val legend: Int? = null,
+    val legend: TrendsLegend? = null,
     /** The usual band's legend under the "usual" lines (resting HR), when the band can show. */
-    @StringRes val bandLegend: Int? = null,
+    val bandLegend: TrendsLegend? = null,
     /** The overnight charge's "label  value" and change lines under the chart (Body Battery). */
     val chargeLines: Boolean = false,
 ) {
@@ -86,17 +88,17 @@ internal data class CardShape(
             secondChange = true,
             hotSeasonNote = R.string.trends_sleep_hot_season,
             changeSummary = true,
-            legend = R.string.trends_sleep_legend,
+            legend = TrendsLegend.Sleep,
         )
         val RestingHr = CardShape(
             hotSeasonNote = R.string.trends_rhr_hot_season,
             usual = true,
-            bandLegend = R.string.metric_legend_usual_band,
+            bandLegend = TrendsLegend.RestingHrBand,
         )
         val Hrv = CardShape(
             heroSummary = true,
             statLine = true,
-            legend = R.string.trends_hrv_band_legend,
+            legend = TrendsLegend.HrvBand,
         )
         val BodyBattery = CardShape(chargeLines = true)
         val Stress = CardShape(usual = true)
@@ -131,8 +133,8 @@ internal fun TrendCardSkeleton(
             ChangeLinePlaceholder(reference)
         }
         if (shape.usual) UsualLinePlaceholder()
-        shape.bandLegend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
-        shape.legend?.let { SkeletonText(stringResource(it), typography.labelSmall) }
+        shape.bandLegend?.let { SkeletonText(it.text(), typography.labelSmall) }
+        shape.legend?.let { SkeletonText(it.text(), typography.labelSmall) }
     }
 }
 
@@ -294,3 +296,23 @@ private fun HeroSkeleton(block: Color, large: Boolean, label: Boolean) {
 private val SHARE_BAR_HEIGHT = 8.dp
 
 private const val DAYS_PER_WEEK = 7
+
+/** A legend line under a Trends chart, the same text in the card and in its skeleton. */
+internal enum class TrendsLegend {
+    /** Sleep: what the bar shades and the 7-hour line mean. */
+    Sleep,
+
+    /** HRV: Garmin's balanced range. */
+    HrvBand,
+
+    /** Resting HR: the usual band (28-day average ± 3 bpm). */
+    RestingHrBand,
+    ;
+
+    @Composable
+    fun text(): String = when (this) {
+        Sleep -> stringResource(R.string.trends_sleep_legend, GuideNumbers.sleepHours())
+        HrvBand -> stringResource(R.string.trends_hrv_band_legend)
+        RestingHrBand -> usualBandLegend()
+    }
+}

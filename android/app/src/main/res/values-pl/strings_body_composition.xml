@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Mięśnie %1$s</string>
     <string name="composition_last_weigh_in">Ostatnie ważenie %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">Linia średniej z 14 dni wymaga 3 ważeń w ciągu 14 dni.</string>
+    <string name="composition_legend_no_trend">Linia średniej z %1$s dni wymaga %2$s ważeń w ciągu %1$s dni.</string>
     <string name="composition_empty_hint">Tkanka tłuszczowa, mięśnie i woda w organizmie pochodzą z wagi Garmin Index. Wpisy ręczne mają tylko wagę.</string>
     <string name="composition_change_title">Zmiana składu ciała</string>
     <string name="composition_fat_mass">Masa tłuszczu</string>
@@ -32,5 +32,5 @@
     <string name="composition_body_water">Woda w organizmie</string>
     <string name="composition_body_water_value">Woda w organizmie %1$s%%</string>
     <string name="composition_legend_weigh_ins">Ważenia</string>
-    <string name="composition_legend_average">Średnia z 14 dni</string>
+    <string name="composition_legend_average">Średnia z %1$s dni</string>
 </resources>

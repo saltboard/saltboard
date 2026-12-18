@@ -25,6 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
@@ -71,17 +73,33 @@ internal fun InsightsCard(insights: List<Insight>) {
 @Composable
 private fun insightText(insight: Insight): String = when (insight.rule) {
     InsightRule.R1 -> stringResource(R.string.today_insight_r1)
+
     InsightRule.R2 -> stringResource(R.string.today_insight_r2)
-    InsightRule.R3 -> stringResource(R.string.today_insight_r3)
-    InsightRule.R4 -> stringResource(R.string.today_insight_r4)
-    InsightRule.R5 -> stringResource(R.string.today_insight_r5)
+
+    InsightRule.R3 ->
+        stringResource(R.string.today_insight_r3, Format.integer(TodayInsights.SHORT_SLEEP_HOURS))
+
+    InsightRule.R4 -> stringResource(R.string.today_insight_r4, GuideNumbers.sleepHours())
+
+    InsightRule.R5 ->
+        stringResource(R.string.today_insight_r5, GuideNumbers.weeklyIntensityMinutes())
+
+
     InsightRule.R6 -> minutesToGoText(insight.minutesToGo ?: 0)
+
     InsightRule.R7 -> stringResource(R.string.today_insight_r7)
+
     InsightRule.R8 -> stringResource(R.string.today_insight_r8)
+
     InsightRule.R10 -> stringResource(R.string.today_insight_r10)
 }
 
 /** "12 intensity minutes to go …", in the plural form of [minutes]. */
 @Composable
 private fun minutesToGoText(minutes: Int): String =
-    pluralStringResource(R.plurals.today_insight_r6, minutes, minutes)
+    pluralStringResource(
+        R.plurals.today_insight_r6,
+        minutes,
+        minutes,
+        GuideNumbers.weeklyIntensityMinutes(),
+    )

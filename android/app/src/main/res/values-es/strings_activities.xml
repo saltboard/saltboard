@@ -40,7 +40,7 @@
     <string name="act_filter_still_reading">Aún leyendo tu historial; los recuentos pueden crecer.</string>
     <string name="act_filter_no_types">No hay actividades en este periodo</string>
     <string name="act_filter_any_time">Cualquier fecha</string>
-    <string name="act_filter_last_30_days">Últimos 30 días</string>
+    <string name="act_filter_last_30_days">Últimos %1$s días</string>
     <string name="act_filter_this_year">Este año</string>
     <string name="act_filter_years">Años</string>
     <string name="act_filter_custom">Rango personalizado…</string>

@@ -30,7 +30,7 @@
     <string name="act_zones_source_watch">Зоны ваших часов</string>
     <string name="act_zones_source_default">Стандартные зоны Garmin от макс. пульса %1$s уд/мин</string>
     <string name="act_zones_counted">Рассчитано по записям пульса</string>
-    <string name="act_zones_below">Ниже зоны 1: %1$s</string>
+    <string name="act_zones_below">Ниже зоны %2$s: %1$s</string>
     <string name="act_zone_short">З%1$d</string>
     <string name="act_zone_name">Зона %1$d</string>
     <string name="act_zone_range">%1$d–%2$d уд/мин</string>

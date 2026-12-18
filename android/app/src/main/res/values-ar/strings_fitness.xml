@@ -32,10 +32,10 @@
     <string name="fitness_change_same">دون تغيير تقريبًا خلال %1$s</string>
     <string name="fitness_change_same_short">دون تغيير تقريبًا</string>
     <string name="fitness_change_this_period">&#x200F;%1$s مقارنة بالفترة السابقة</string>
-    <string name="fitness_period_30d">ثلاثين يومًا</string>
-    <string name="fitness_period_90d">تسعين يومًا</string>
+    <string name="fitness_period_30d">&#x200F;%1$s يومًا</string>
+    <string name="fitness_period_90d">&#x200F;%1$s يومًا</string>
     <string name="fitness_period_1y">عام</string>
-    <string name="fitness_period_all">ثلاث سنوات</string>
+    <string name="fitness_period_all">&#x200F;%1$s سنوات</string>
 
     <!-- VO2max detail -->
     <string name="fitness_vo2_running_estimate">تقدير الجري · آخر تحديث %1$s</string>
@@ -98,5 +98,5 @@
 
     <!-- Range selector: All -->
     <string name="metric_range_all">الكل</string>
-    <string name="metric_range_all_long">آخر ثلاث سنوات، أسبوعيًا</string>
+    <string name="metric_range_all_long">آخر %1$s سنوات، أسبوعيًا</string>
 </resources>

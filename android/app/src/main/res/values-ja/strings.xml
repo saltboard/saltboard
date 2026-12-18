@@ -15,7 +15,7 @@
     <string name="card_failed">%1$sを読み込めませんでした</string>
     <string name="error_offline">オフライン · 保存済みのデータを表示中</string>
     <string name="error_offline_no_data">オフラインです。インターネットに接続して、もう一度お試しください。</string>
-    <string name="error_rate_limited">Garmin が混み合っています。1 分後にもう一度お試しください。</string>
+    <string name="error_rate_limited">Garmin が混み合っています。少し時間をおいてもう一度お試しください。</string>
     <string name="error_key_rejected">キーが拒否されたか、有効期限が切れています</string>
     <string name="error_not_available">このアカウントでは利用できません</string>
     <string name="error_unexpected_response">Saltboard がまだ読み取れないデータが Garmin から届きました</string>
@@ -27,7 +27,7 @@
     <string name="login_hide_key">キーを隠す</string>
     <string name="login_sign_in">サインイン</string>
     <string name="login_create_key">キーを作成</string>
-    <string name="login_note">キーはこのスマートフォンにのみ保存されます。キーの有効期限は作成時に選んだ期間です（最長 1 年）。</string>
+    <string name="login_note">キーはこのスマートフォンにのみ保存されます。キーの有効期限は作成時に選んだ期間です（最長一年）。</string>
     <string name="login_error_empty">Personal API キーを貼り付けてください</string>
     <string name="login_error_rejected">Garmin がこのキーを拒否しました。キーを確認するか、新しいキーを作成してください。</string>
     <string name="login_error_other">サインインできませんでした。もう一度お試しください。</string>
@@ -56,7 +56,7 @@
     <string name="hrv_building">ベースライン作成中</string>
     <string name="settings_title">設定</string>
     <string name="settings_section_key">API キー</string>
-    <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長 1 年）。期限が切れる前に新しいキーを作成してください。</string>
+    <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長一年）。期限が切れる前に新しいキーを作成してください。</string>
     <string name="settings_replace_key">キーを置き換える</string>
     <string name="settings_replace_key_hint">現在のキーを削除してサインイン画面を開きます</string>
     <string name="settings_section_appearance">外観</string>

@@ -33,7 +33,7 @@
     <string name="act_zones_source_watch">Your watch\'s zones</string>
     <string name="act_zones_source_default">Garmin default zones from max heart rate %1$s bpm</string>
     <string name="act_zones_counted">Counted from the heart rate records</string>
-    <string name="act_zones_below">Below zone 1: %1$s</string>
+    <string name="act_zones_below">Below zone %2$s: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>
     <string name="act_zone_name">Zone %1$d</string>
     <string name="act_zone_range">%1$d–%2$d bpm</string>

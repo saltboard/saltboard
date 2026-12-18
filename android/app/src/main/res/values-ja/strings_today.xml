@@ -25,8 +25,8 @@
     <string name="today_hero_distance">距離</string>
     <string name="today_ring_unit_steps">歩</string>
     <string name="today_ring_unit_min">分</string>
-    <string name="today_ring_bb_end_of_day">1日の終わり</string>
-    <string name="today_ring_bb_end_of_day_spoken">1 日の終わり</string>
+    <string name="today_ring_bb_end_of_day">一日の終わり</string>
+    <string name="today_ring_bb_end_of_day_spoken">一日の終わり</string>
     <string name="today_ring_intensity_sub_week">今週 · 目標 %1$s</string>
     <string name="today_ring_intensity_sub_day">今日 · 目標 %1$s</string>
     <string name="today_ring_bb_high_low">最高 %1$s · 最低 %2$s</string>
@@ -129,7 +129,7 @@
     <string name="today_hr_title">心拍数</string>
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
-    <string name="today_hr_a11y">1 日の心拍数：最低 %1$s、最高 %2$s 拍/分</string>
+    <string name="today_hr_a11y">一日の心拍数：最低 %1$s、最高 %2$s 拍/分</string>
     <string name="today_activities_title">アクティビティ</string>
     <string name="today_activities_newest_first">新しい順</string>
     <string name="today_latest_activity">最新のアクティビティ</string>
@@ -138,12 +138,12 @@
     <string name="today_weight_bmi">BMI %1$s</string>
     <string name="today_weight_latest_at">最新の計測 %1$s</string>
     <string name="today_insight_r1">安静時心拍数が上がり、HRV が普段より低くなっています。体に負担がかかっているかもしれないので、軽めの日にすることを検討してください。</string>
-    <string name="today_insight_r2">ここ数日、安静時心拍数が普段より高めです。休息不足、暑さ、忙しい 1 週間などが影響している可能性があります。</string>
-    <string name="today_insight_r3">睡眠が 6 時間未満でした。早めに寝ると回復に役立ちます。</string>
-    <string name="today_insight_r4">今週は睡眠の短い夜が何度かありました。多くの大人は 7 時間以上眠ると調子が良くなります。</string>
-    <string name="today_insight_r5">今週、強度の高い運動時間が 150 分に達しました。お見事 🤙</string>
+    <string name="today_insight_r2">ここ数日、安静時心拍数が普段より高めです。休息不足、暑さ、忙しい一週間などが影響している可能性があります。</string>
+    <string name="today_insight_r3">睡眠が %1$s 時間未満でした。早めに寝ると回復に役立ちます。</string>
+    <string name="today_insight_r4">今週は睡眠の短い夜が何度かありました。多くの大人は %1$s 時間以上眠ると調子が良くなります。</string>
+    <string name="today_insight_r5">今週、強度の高い運動時間が %1$s 分に達しました。お見事 🤙</string>
     <plurals name="today_insight_r6">
-        <item quantity="other">今週の強度の高い運動時間 150 分まで、あと %1$d 分です。</item>
+        <item quantity="other">今週の強度の高い運動時間 %2$s 分まで、あと %1$d 分です。</item>
     </plurals>
     <string name="today_insight_r7">回復の指標は普段と比べて安定しています。</string>
     <string name="today_insight_r8">ドバイの夏の暑さは心拍数と負荷を上げます。早朝や夕方のセッションの方が楽です。しっかり水分をとってください。</string>

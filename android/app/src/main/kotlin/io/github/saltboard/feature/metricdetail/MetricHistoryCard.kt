@@ -39,6 +39,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HistoryChart
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
@@ -50,6 +51,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
 
 /**
@@ -256,7 +258,8 @@ private const val EMPTY_CHART_GRID_LINES = 4
 private fun emptyRangeText(metric: DetailMetric, range: DetailRange): String = when (range) {
     DetailRange.Y1 -> stringResource(R.string.metric_empty_range_year)
 
-    DetailRange.All -> stringResource(R.string.metric_empty_range_all)
+    DetailRange.All ->
+        stringResource(R.string.metric_empty_range_all, Format.integer(DetailRange.HISTORY_YEARS))
 
     else -> stringResource(
         R.string.metric_empty_range_days,
@@ -348,13 +351,15 @@ internal fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
  * [ChartLegend] ([SleepHistoryChart]).
  */
 @Composable
-private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? =
-    when (metric) {
-        DetailMetric.HeartRate -> band?.let { stringResource(R.string.metric_legend_usual_band) }
-        DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv)
+private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? {
+    val hrvDays = GuideNumbers.hrvAverageDays()
+    return when (metric) {
+        DetailMetric.HeartRate -> band?.let { usualBandLegend() }
+        DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv, hrvDays)
         DetailMetric.Spo2 -> stringResource(R.string.metric_legend_spo2)
         else -> null
     }
+}
 
 /**
  * TalkBack summary of the History chart, with the usual [band] when one is drawn; [seriesName]

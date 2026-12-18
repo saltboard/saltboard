@@ -37,12 +37,32 @@ internal fun RangeSelector(
     ConnectedChoiceRow(
         options = ranges,
         selected = selected,
-        label = { stringResource(it.shortRes()) },
+        label = { it.shortLabel() },
         onSelect = onSelect,
-        description = { stringResource(it.longRes()) },
+        description = { it.longLabel() },
         maxLines = 1,
     )
 }
+
+/**
+ * The number a range's labels name, through [Format]: its days ("30D"), one year ("1Y") or the
+ * years of history ("Last 3 years"); null for the short "All".
+ */
+private fun DetailRange.labelNumber(short: Boolean): String? = when (this) {
+    DetailRange.D7, DetailRange.D30, DetailRange.D90 -> Format.integer(days)
+    DetailRange.Y1 -> Format.integer(1).takeIf { short }
+    DetailRange.All -> Format.integer(DetailRange.HISTORY_YEARS).takeIf { !short }
+}
+
+/** The range button's label: "7D", "30D", "90D", "1Y", "All". */
+@Composable
+private fun DetailRange.shortLabel(): String =
+    labelNumber(short = true)?.let { stringResource(shortRes(), it) } ?: stringResource(shortRes())
+
+/** The range's TalkBack name: "Last 30 days", "Last year, weekly averages". */
+@Composable
+private fun DetailRange.longLabel(): String =
+    labelNumber(short = false)?.let { stringResource(longRes(), it) } ?: stringResource(longRes())
 
 @StringRes
 private fun DetailRange.shortRes(): Int = when (this) {

@@ -30,7 +30,7 @@
     <string name="act_zones_source_watch">Zones de votre montre</string>
     <string name="act_zones_source_default">Zones Garmin par défaut, FC max. %1$s bpm</string>
     <string name="act_zones_counted">Calculé à partir des mesures de fréquence cardiaque</string>
-    <string name="act_zones_below">Sous la zone 1 : %1$s</string>
+    <string name="act_zones_below">Sous la zone %2$s : %1$s</string>
     <string name="act_zone_short">Z%1$d</string>
     <string name="act_zone_name">Zone %1$d</string>
     <string name="act_zone_range">%1$d–%2$d bpm</string>

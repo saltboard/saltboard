@@ -28,10 +28,10 @@
     <string name="fitness_change_same">Почти без изменений за %1$s</string>
     <string name="fitness_change_same_short">Почти без изменений</string>
     <string name="fitness_change_this_period">%1$s к предыдущему периоду</string>
-    <string name="fitness_period_30d">30 дней</string>
-    <string name="fitness_period_90d">90 дней</string>
+    <string name="fitness_period_30d">%1$s дней</string>
+    <string name="fitness_period_90d">%1$s дней</string>
     <string name="fitness_period_1y">год</string>
-    <string name="fitness_period_all">3 года</string>
+    <string name="fitness_period_all">%1$s года</string>
 
     <string name="fitness_vo2_running_estimate">Оценка для бега · обновлено %1$s</string>
     <string name="fitness_vo2_cycling_estimate">Оценка для велосипеда · обновлено %1$s</string>
@@ -87,5 +87,5 @@
     <string name="fitness_about_age">Оценка Garmin того, как ваша форма соотносится с людьми разного возраста. На современных часах она объединяет VO2max с пульсом в покое, интенсивной активностью и процентом жира или ИМТ. Garmin не раскрывает формулу, поэтому воспринимайте её как тренд, а не измерение.</string>
 
     <string name="metric_range_all">Всё</string>
-    <string name="metric_range_all_long">Последние 3 года, понедельно</string>
+    <string name="metric_range_all_long">Последние %1$s года, понедельно</string>
 </resources>

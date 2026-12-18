@@ -62,6 +62,9 @@ object TodayInsights {
     const val MAX_SHOWN = 2
     const val WEEKLY_INTENSITY_TARGET = 150
 
+    /** R3: a night under this many hours is short. */
+    const val SHORT_SLEEP_HOURS = 6
+
     /** Upper bound used for "150 is still reachable" (R6): a realistic daily maximum. */
     private const val REACHABLE_MINUTES_PER_DAY = 90
 
@@ -105,7 +108,7 @@ object TodayInsights {
         // R3: under 6 h last night.
         val sleep = input.sleepSecondsLastNight
         if (sleep != null && sleep > 0 &&
-            sleep < 6 * 3600
+            sleep < SHORT_SLEEP_HOURS * 3600
         ) {
             add(Insight(InsightRule.R3, InsightSeverity.Attention))
         }

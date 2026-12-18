@@ -28,10 +28,10 @@
     <string name="fitness_change_same">Praticamente igual em %1$s</string>
     <string name="fitness_change_same_short">Praticamente igual</string>
     <string name="fitness_change_this_period">%1$s vs. o período anterior</string>
-    <string name="fitness_period_30d">30 dias</string>
-    <string name="fitness_period_90d">90 dias</string>
+    <string name="fitness_period_30d">%1$s dias</string>
+    <string name="fitness_period_90d">%1$s dias</string>
     <string name="fitness_period_1y">um ano</string>
-    <string name="fitness_period_all">3 anos</string>
+    <string name="fitness_period_all">%1$s anos</string>
 
     <string name="fitness_vo2_running_estimate">Estimativa de corrida · atualizada em %1$s</string>
     <string name="fitness_vo2_cycling_estimate">Estimativa de ciclismo · atualizada em %1$s</string>
@@ -85,5 +85,5 @@
     <string name="fitness_about_age">Estimativa da Garmin de como o seu condicionamento se compara com o de pessoas de diferentes idades. Nos relógios atuais, ela combina o VO2 máximo com a frequência cardíaca em repouso, a atividade vigorosa e a gordura corporal ou o IMC. A Garmin não publica a fórmula, então trate-a como tendência, não como medição.</string>
 
     <string name="metric_range_all">Tudo</string>
-    <string name="metric_range_all_long">Últimos 3 anos, semanal</string>
+    <string name="metric_range_all_long">Últimos %1$s anos, semanal</string>
 </resources>

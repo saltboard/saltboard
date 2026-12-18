@@ -22,7 +22,7 @@
     <string name="metric_empty_range_days">Aucune mesure (%1$s) sur ces %2$d jours</string>
     <string name="metric_empty_range_hint">Choisissez une période plus longue pour remonter plus loin.</string>
     <string name="metric_empty_range_year">Rien sur la dernière année</string>
-    <string name="metric_empty_range_all">Rien sur les 3 dernières années</string>
+    <string name="metric_empty_range_all">Rien sur les %1$s dernières années</string>
     <string name="metric_why_empty_title">Pourquoi %1$s est vide ?</string>
     <string name="metric_why_empty_hrv">Garmin mesure la VFC la nuit sur les montres compatibles. Il faut quelques nuits de suivi du sommeil avant la première valeur.</string>
     <string name="metric_why_empty_spo2">Les mesures d’oxymètre de pouls s’affichent quand l’oxymètre est activé dans les réglages de la montre et que celle-ci le prend en charge.</string>
@@ -52,13 +52,13 @@
     <string name="metric_event_nap">Sieste</string>
     <string name="metric_event_other">Événement</string>
 
-    <string name="metric_range_7d">7 j</string>
-    <string name="metric_range_30d">30 j</string>
-    <string name="metric_range_90d">90 j</string>
-    <string name="metric_range_1y">1 an</string>
-    <string name="metric_range_7d_long">7 derniers jours</string>
-    <string name="metric_range_30d_long">30 derniers jours</string>
-    <string name="metric_range_90d_long">90 derniers jours</string>
+    <string name="metric_range_7d">%1$s j</string>
+    <string name="metric_range_30d">%1$s j</string>
+    <string name="metric_range_90d">%1$s j</string>
+    <string name="metric_range_1y">%1$s an</string>
+    <string name="metric_range_7d_long">%1$s derniers jours</string>
+    <string name="metric_range_30d_long">%1$s derniers jours</string>
+    <string name="metric_range_90d_long">%1$s derniers jours</string>
     <string name="metric_range_1y_long">Dernière année, moyennes hebdomadaires</string>
 
     <string name="metric_history_title">Historique</string>
@@ -70,8 +70,8 @@
     <string name="metric_show_day">Voir le jour</string>
     <string name="metric_150_week">%1$s / semaine</string>
     <string name="metric_sleep_need">Besoin de sommeil Garmin</string>
-    <string name="metric_legend_usual_band">La bande ombrée est votre FC au repos habituelle (moyenne sur 28 jours ± 3 bpm).</string>
-    <string name="metric_legend_hrv">La bande ombrée est votre plage équilibrée selon Garmin. La ligne pointillée est la moyenne sur 7 jours.</string>
+    <string name="metric_legend_usual_band">La bande ombrée est votre FC au repos habituelle (moyenne sur %1$s jours ± %2$s bpm).</string>
+    <string name="metric_legend_hrv">La bande ombrée est votre plage équilibrée selon Garmin. La ligne pointillée est la moyenne sur %1$s jours.</string>
     <string name="metric_legend_spo2">La ligne pleine est la moyenne du jour, la ligne pointillée la mesure la plus basse.</string>
     <string name="metric_partial">Certains jours n’ont pas pu être chargés</string>
     <string name="metric_empty_range">Aucune donnée sur cette période</string>
@@ -89,12 +89,12 @@
     <string name="metric_about_title">À propos de cette mesure</string>
     <string name="metric_about_heart_rate">La FC au repos est votre fréquence cardiaque typique la plus basse au repos, mesurée sur la journée. Le graphique Jour montre votre fréquence cardiaque sur toute la journée.</string>
     <string name="metric_about_hrv">Variation entre les battements du cœur pendant le sommeil. Plus élevée que d’habitude, elle indique généralement une bonne récupération.</string>
-    <string name="metric_about_body_battery">Estimation par Garmin de vos réserves d’énergie, de 0 à 100, et non une mesure médicale. Les horaires de sommeil, l’alcool, une maladie, la chaleur et les voyages peuvent la faire varier. Une nouvelle montre ou une mise à jour du firmware peut décaler les valeurs.</string>
-    <string name="metric_about_stress">Estimation par Garmin, de 0 à 100, de l’effort fourni par votre corps, d’après la variabilité de la fréquence cardiaque. 0–25 repos, 26–50 faible, 51–75 moyen, 76–100 élevé.</string>
+    <string name="metric_about_body_battery">Estimation par Garmin de vos réserves d’énergie, de %1$s à %2$s, et non une mesure médicale. Les horaires de sommeil, l’alcool, une maladie, la chaleur et les voyages peuvent la faire varier. Une nouvelle montre ou une mise à jour du firmware peut décaler les valeurs.</string>
+    <string name="metric_about_stress">Estimation par Garmin, de %1$s à %2$s, de l’effort fourni par votre corps, d’après la variabilité de la fréquence cardiaque. %1$s–%3$s repos, %4$s–%5$s faible, %6$s–%7$s moyen, %8$s–%2$s élevé.</string>
     <string name="metric_about_spo2">Estimation moyenne de l’oxygène sanguin par le capteur au poignet. Les mesures au poignet varient : regardez la tendance plutôt que des valeurs isolées.</string>
-    <string name="metric_about_sleep">Temps de sommeil total par nuit, hors temps d’éveil. La plupart des adultes se portent mieux avec 7 heures ou plus.</string>
+    <string name="metric_about_sleep">Temps de sommeil total par nuit, hors temps d’éveil. La plupart des adultes se portent mieux avec %1$s heures ou plus.</string>
     <string name="metric_about_steps">Pas comptés par votre montre chaque jour.</string>
-    <string name="metric_about_intensity">Minutes d’activité modérée plus le double des minutes d’activité intense. L’OMS recommande au moins 150 par semaine.</string>
+    <string name="metric_about_intensity">Minutes d’activité modérée plus le double des minutes d’activité intense. L’OMS recommande au moins %1$s par semaine.</string>
     <string name="metric_about_active_kcal">Énergie dépensée par le mouvement, en plus de la dépense au repos.</string>
     <string name="metric_about_distance">Distance parcourue à pied chaque jour, activités comprises.</string>
     <string name="metric_about_sleep_need">Besoin de sommeil Garmin : Garmin estime le sommeil dont vous avez besoin selon votre âge, votre activité, votre sommeil récent, vos siestes et votre VFC. Saltboard affiche le chiffre de Garmin ; ce n’est pas un avis médical.</string>

@@ -31,7 +31,7 @@
     <string name="act_zones_source_watch">你手表上的区间</string>
     <string name="act_zones_source_default">Garmin 默认区间，基于最大心率 %1$s 次/分</string>
     <string name="act_zones_counted">根据心率记录计算</string>
-    <string name="act_zones_below">低于区间 1：%1$s</string>
+    <string name="act_zones_below">低于区间 %2$s：%1$s</string>
     <string name="act_zone_short">Z%1$d</string>
     <string name="act_zone_name">区间 %1$d</string>
     <string name="act_zone_range">%1$d–%2$d 次/分</string>

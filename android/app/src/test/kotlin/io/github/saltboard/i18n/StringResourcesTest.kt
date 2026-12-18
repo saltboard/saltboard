@@ -30,7 +30,9 @@ import org.w3c.dom.Element
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
  * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
- *   space (U+202F) before `; : ? !` and inside « ».
+ *   space (U+202F) before `; : ? !` and inside « »;
+ * - no text writes a number itself: numbers are placeholders that the code fills through
+ *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193).
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -210,6 +212,29 @@ class StringResourcesTest {
     }
 
     @Test
+    fun numbersInTextArePlaceholders() {
+        val problems = (listOf("values") + translationFolders.keys).flatMap { folder ->
+            entries(folder).filter { it.translatable }.flatMap { e ->
+                e.items.values.filter(::hasLiteralDigit).map { "$folder: ${e.name}: $it" }
+            }
+        }
+        assertTrue(
+            "Write these numbers as placeholders and pass them through Format, so they take the " +
+                "locale's digits (docs/ux-i18n.md 3.4):\n" + problems.joinToString("\n"),
+            problems.isEmpty(),
+        )
+    }
+
+    @Test
+    fun literalDigitCheck() {
+        assertTrue(hasLiteralDigit("Garmin's 0–100 estimate"))
+        assertTrue(hasLiteralDigit("من ٠ إلى ١٠٠"))
+        assertTrue(hasLiteralDigit("最長１年"))
+        assertFalse(hasLiteralDigit("Last %1\$s days, %2\$d of %3\$.1f, %4\$s%%"))
+        assertFalse(hasLiteralDigit("VO2max, SpO2, VO2 max"))
+    }
+
+    @Test
     fun frenchUsesTypographicApostrophes() {
         val straight = entries("values-fr")
             .filter { e -> e.items.values.any { '\'' in it } }
@@ -246,6 +271,13 @@ class StringResourcesTest {
     }
 
     /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
+    /**
+     * True when [text] writes a digit itself (any script's digits) outside its placeholders and
+     * the names [DIGIT_NAMES] (`VO2max`, `SpO2`), which keep their digit in every language.
+     */
+    private fun hasLiteralDigit(text: String): Boolean =
+        DIGIT_NAMES.replace(PLACEHOLDER.replace(text.replace("%%", ""), ""), "").any(Char::isDigit)
+
     private fun frenchSpacingProblem(text: String): Boolean = text.indices.any { i ->
         val before = text.getOrNull(i - 1)
         val after = text.getOrNull(i + 1)
@@ -301,6 +333,9 @@ class StringResourcesTest {
         val PLACEHOLDER = Regex("""%(?:(\d+)\$)?([-#+ 0,(]*\d*(?:\.\d+)?[sdfx])""")
 
         val QUOTED = Regex("\"([^\"]+)\"")
+
+        /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
+        val DIGIT_NAMES = Regex("VO2|SpO2")
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
 

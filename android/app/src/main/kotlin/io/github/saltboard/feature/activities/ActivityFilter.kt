@@ -22,7 +22,10 @@ sealed interface ActivityPeriod {
     }
 
     data object Last30Days : ActivityPeriod {
-        override fun range(today: LocalDate) = DateRange.lastDays(today, 30)
+        /** The days the period covers, today included. */
+        const val DAYS = 30
+
+        override fun range(today: LocalDate) = DateRange.lastDays(today, DAYS)
     }
 
     data object ThisYear : ActivityPeriod {

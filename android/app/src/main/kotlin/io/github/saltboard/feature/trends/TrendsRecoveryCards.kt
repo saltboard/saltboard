@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.trends
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +16,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.chart.TrendLineChart
 import io.github.saltboard.core.ui.chart.TrendRangeBarChart
@@ -79,10 +79,10 @@ internal fun RestingHrCard(summary: TrendsSummary) {
         // The legend keeps its place while the baseline loads, so the card does not grow.
         if (summary.restingHrBandFits) {
             if (band != null) {
-                BandLegend(R.string.metric_legend_usual_band)
+                BandLegend(TrendsLegend.RestingHrBand)
             } else {
                 SkeletonText(
-                    stringResource(R.string.metric_legend_usual_band),
+                    TrendsLegend.RestingHrBand.text(),
                     MaterialTheme.typography.labelSmall,
                 )
             }
@@ -106,15 +106,11 @@ internal fun HrvCard(summary: TrendsSummary) {
             HeroValue(
                 Format.integer(hrv.latestWeeklyAverage ?: mean.rounded()),
                 unit = ms,
-                label = stringResource(
-                    if (hrv.latestWeeklyAverage !=
-                        null
-                    ) {
-                        R.string.trends_hrv_weekly_avg
-                    } else {
-                        R.string.trends_average
-                    },
-                ),
+                label = if (hrv.latestWeeklyAverage != null) {
+                    stringResource(R.string.trends_hrv_weekly_avg, GuideNumbers.hrvAverageDays())
+                } else {
+                    stringResource(R.string.trends_average)
+                },
             )
             HrvStatus(hrv.latestStatus)
         }
@@ -158,15 +154,15 @@ internal fun HrvCard(summary: TrendsSummary) {
             highlightIndex = summary.todayIndex(),
             futureFrom = summary.futureFrom,
         )
-        if (hrv.bandLow.any { it != null }) BandLegend(R.string.trends_hrv_band_legend)
+        if (hrv.bandLow.any { it != null }) BandLegend(TrendsLegend.HrvBand)
     }
 }
 
 /** What the shaded band of a recovery chart is, under the chart. */
 @Composable
-private fun BandLegend(@StringRes text: Int) {
+private fun BandLegend(legend: TrendsLegend) {
     Text(
-        stringResource(text),
+        legend.text(),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

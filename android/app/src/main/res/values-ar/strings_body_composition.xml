@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">العضلات %1$s</string>
     <string name="composition_last_weigh_in">آخر وزن %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">خط متوسط 14 يومًا يحتاج إلى 3 قياسات خلال 14 يومًا.</string>
+    <string name="composition_legend_no_trend">خط متوسط %1$s يومًا يحتاج إلى %2$s قياسات خلال %1$s يومًا.</string>
     <string name="composition_empty_hint">تأتي دهون الجسم والعضلات وماء الجسم من ميزان Garmin Index. الإدخالات اليدوية تحتوي على الوزن فقط.</string>
     <string name="composition_change_title">تغيّر تركيب الجسم</string>
     <string name="composition_fat_mass">كتلة الدهون</string>
@@ -34,5 +34,5 @@
     <string name="composition_body_water">ماء الجسم</string>
     <string name="composition_body_water_value">ماء الجسم %1$s%%</string>
     <string name="composition_legend_weigh_ins">القياسات</string>
-    <string name="composition_legend_average">متوسط 14 يومًا</string>
+    <string name="composition_legend_average">متوسط %1$s يومًا</string>
 </resources>

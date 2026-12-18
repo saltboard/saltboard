@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.feature.trends.TrendsSamples.without
 import java.time.LocalDate
@@ -138,7 +139,11 @@ class TrendsSkeletonRenderTest {
             }
         }
         val legend = compose.activity.getString(R.string.trends_hrv_band_legend)
-        val usualBand = compose.activity.getString(R.string.metric_legend_usual_band)
+        val usualBand = compose.activity.getString(
+            R.string.metric_legend_usual_band,
+            GuideNumbers.baselineDays(),
+            GuideNumbers.restingHrBand(),
+        )
         // The merged tree is what TalkBack reads: cleared semantics leave no node there (the
         // unmerged test tree still lists the cleared children).
         for (text in listOf(HIGHER, legend, usualBand)) {

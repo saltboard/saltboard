@@ -29,7 +29,7 @@
     <string name="login_hide_key">Schlüssel verbergen</string>
     <string name="login_sign_in">Anmelden</string>
     <string name="login_create_key">Schlüssel erstellen</string>
-    <string name="login_note">Der Schlüssel bleibt auf diesem Telefon. Schlüssel laufen nach dem beim Erstellen gewählten Zeitraum ab (höchstens 1 Jahr).</string>
+    <string name="login_note">Der Schlüssel bleibt auf diesem Telefon. Schlüssel laufen nach dem beim Erstellen gewählten Zeitraum ab (höchstens ein Jahr).</string>
     <string name="login_error_empty">Füge deinen Personal-API-Schlüssel ein</string>
     <string name="login_error_rejected">Garmin hat diesen Schlüssel abgelehnt. Prüfe ihn oder erstelle einen neuen.</string>
     <string name="login_error_other">Anmeldung fehlgeschlagen. Versuche es erneut.</string>
@@ -64,7 +64,7 @@
 
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_key">API-Schlüssel</string>
-    <string name="settings_key_note">Personal-API-Schlüssel gelten für den beim Erstellen gewählten Zeitraum (höchstens 1 Jahr). Erstelle rechtzeitig einen neuen.</string>
+    <string name="settings_key_note">Personal-API-Schlüssel gelten für den beim Erstellen gewählten Zeitraum (höchstens ein Jahr). Erstelle rechtzeitig einen neuen.</string>
     <string name="settings_replace_key">Schlüssel ersetzen</string>
     <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel und öffnet die Anmeldung</string>
     <string name="settings_section_appearance">Darstellung</string>

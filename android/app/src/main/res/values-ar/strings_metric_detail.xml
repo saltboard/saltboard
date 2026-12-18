@@ -27,7 +27,7 @@
     <string name="metric_empty_range_days">لا توجد قراءات %1$s خلال هذه الأيام (%2$d)</string>
     <string name="metric_empty_range_hint">النطاق الأطول يعود إلى الوراء أكثر.</string>
     <string name="metric_empty_range_year">لا شيء في العام الماضي</string>
-    <string name="metric_empty_range_all">لا شيء في آخر ثلاث سنوات</string>
+    <string name="metric_empty_range_all">لا شيء في آخر %1$s سنوات</string>
     <string name="metric_why_empty_title">لماذا %1$s فارغ؟</string>
     <string name="metric_why_empty_hrv">تقيس Garmin تقلب نبض القلب ليلًا في الساعات التي تدعمه. يحتاج إلى بضع ليالٍ من تتبع النوم قبل ظهور أول قيمة.</string>
     <string name="metric_why_empty_spo2">تظهر قراءات Pulse Ox عند تشغيل Pulse Ox في إعدادات ساعتك إذا كانت تدعمه.</string>
@@ -59,13 +59,13 @@
     <string name="metric_event_other">حدث</string>
 
     <!-- Range -->
-    <string name="metric_range_7d">أسبوع</string>
-    <string name="metric_range_30d">شهر</string>
-    <string name="metric_range_90d">ربع سنة</string>
-    <string name="metric_range_1y">سنة</string>
-    <string name="metric_range_7d_long">آخر سبعة أيام</string>
-    <string name="metric_range_30d_long">آخر ثلاثين يومًا</string>
-    <string name="metric_range_90d_long">آخر تسعين يومًا</string>
+    <string name="metric_range_7d">&#x200F;%1$s أيام</string>
+    <string name="metric_range_30d">&#x200F;%1$s يومًا</string>
+    <string name="metric_range_90d">&#x200F;%1$s يومًا</string>
+    <string name="metric_range_1y">&#x200F;%1$s سنة</string>
+    <string name="metric_range_7d_long">آخر %1$s أيام</string>
+    <string name="metric_range_30d_long">آخر %1$s يومًا</string>
+    <string name="metric_range_90d_long">آخر %1$s يومًا</string>
     <string name="metric_range_1y_long">العام الماضي، متوسطات أسبوعية</string>
 
     <!-- History -->
@@ -81,8 +81,8 @@
     <string name="metric_show_day">عرض اليوم</string>
     <string name="metric_150_week">&#x200F;%1$s / أسبوع</string>
     <string name="metric_sleep_need">احتياج النوم من Garmin</string>
-    <string name="metric_legend_usual_band">الشريط المظلل هو نبض قلبك المعتاد أثناء الراحة (متوسط ثمانية وعشرين يومًا ± ثلاث نبضات في الدقيقة).</string>
-    <string name="metric_legend_hrv">الشريط المظلل هو نطاقك المتوازن من Garmin. الخط المتقطع هو متوسط سبعة أيام.</string>
+    <string name="metric_legend_usual_band">الشريط المظلل هو نبض قلبك المعتاد أثناء الراحة (متوسط %1$s يومًا ± %2$s نبضات في الدقيقة).</string>
+    <string name="metric_legend_hrv">الشريط المظلل هو نطاقك المتوازن من Garmin. الخط المتقطع هو متوسط %1$s أيام.</string>
     <string name="metric_legend_spo2">الخط المتصل هو المتوسط اليومي، والخط المتقطع أدنى قراءة.</string>
     <string name="metric_partial">تعذّر تحميل بعض الأيام</string>
     <string name="metric_empty_range">لا توجد بيانات لهذا النطاق</string>
@@ -102,12 +102,12 @@
     <string name="metric_about_title">حول هذا المقياس</string>
     <string name="metric_about_heart_rate">نبض القلب أثناء الراحة هو أدنى نبض معتاد لديك في الراحة، ويُقاس على مدار اليوم. يعرض رسم اليوم نبض قلبك طوال اليوم.</string>
     <string name="metric_about_hrv">التباين بين نبضات القلب أثناء نومك. القيمة الأعلى من المعتاد تعني عمومًا أنك متعافٍ جيدًا.</string>
-    <string name="metric_about_body_battery">تقدير Garmin لاحتياطي طاقتك من 0 إلى 100، وليس قياسًا طبيًا. يمكن أن يتأثر بتوقيت النوم والكحول والمرض والحرارة والسفر. قد تُغيّر ساعة جديدة أو تحديث للبرنامج الثابت القيم.</string>
-    <string name="metric_about_stress">تقدير Garmin من 0 إلى 100 لمدى إجهاد جسمك، استنادًا إلى تقلب نبض القلب. 0–25 راحة، 26–50 منخفض، 51–75 متوسط، 76–100 مرتفع.</string>
+    <string name="metric_about_body_battery">تقدير Garmin لاحتياطي طاقتك من %1$s إلى %2$s، وليس قياسًا طبيًا. يمكن أن يتأثر بتوقيت النوم والكحول والمرض والحرارة والسفر. قد تُغيّر ساعة جديدة أو تحديث للبرنامج الثابت القيم.</string>
+    <string name="metric_about_stress">تقدير Garmin من %1$s إلى %2$s لمدى إجهاد جسمك، استنادًا إلى تقلب نبض القلب. %1$s–%3$s راحة، %4$s–%5$s منخفض، %6$s–%7$s متوسط، %8$s–%2$s مرتفع.</string>
     <string name="metric_about_spo2">متوسط تقدير أكسجين الدم من مستشعر المعصم. تتفاوت قراءات المعصم، لذا فالاتجاه أهم من القيم المفردة.</string>
-    <string name="metric_about_sleep">إجمالي وقت النوم كل ليلة دون وقت الاستيقاظ. يكون معظم البالغين في أفضل حال مع سبع ساعات أو أكثر.</string>
+    <string name="metric_about_sleep">إجمالي وقت النوم كل ليلة دون وقت الاستيقاظ. يكون معظم البالغين في أفضل حال مع %1$s ساعات أو أكثر.</string>
     <string name="metric_about_steps">الخطوات التي تحسبها ساعتك كل يوم.</string>
-    <string name="metric_about_intensity">دقائق النشاط المعتدل مضافًا إليها ضعف دقائق النشاط القوي. توصي منظمة الصحة العالمية بمئة وخمسين دقيقة على الأقل أسبوعيًا.</string>
+    <string name="metric_about_intensity">دقائق النشاط المعتدل مضافًا إليها ضعف دقائق النشاط القوي. توصي منظمة الصحة العالمية بما لا يقل عن %1$s دقيقة أسبوعيًا.</string>
     <string name="metric_about_active_kcal">الطاقة المحروقة بالحركة، إضافة إلى ما يحرقه جسمك أثناء الراحة.</string>
     <string name="metric_about_distance">المسافة المقطوعة سيرًا على الأقدام كل يوم، بما في ذلك الأنشطة.</string>
     <string name="metric_about_sleep_need">احتياج النوم من Garmin: تقدّر Garmin احتياجك من النوم بناءً على عمرك ونشاطك ونومك الأخير والقيلولات وتقلب نبض القلب. يعرض Saltboard رقم Garmin؛ وهو ليس نصيحة طبية.</string>

@@ -25,9 +25,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
 import org.junit.Assert.assertTrue
@@ -151,7 +153,10 @@ class HistoryChartsRenderTest {
             }
         }
         compose.onNodeWithText(string(R.string.composition_legend_weigh_ins)).assertExists()
-        compose.onNodeWithText(string(R.string.composition_legend_average)).assertExists()
+        compose.onNodeWithText(string(
+                R.string.composition_legend_average,
+                Format.integer(BodyCompositionMath.TREND_DAYS),
+            )).assertExists()
         compose.onNodeWithText(string(R.string.composition_body_water)).performClick()
         compose.waitForIdle()
         assertTrue(chosen == CompositionMetric.BodyWater)

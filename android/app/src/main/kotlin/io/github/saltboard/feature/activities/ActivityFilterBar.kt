@@ -223,11 +223,14 @@ private fun typeChipText(filter: ActivityFilter): String? {
     }
 }
 
+/** The number of days of [ActivityPeriod.Last30Days], through [Format]. */
+private fun last30Days(): String = Format.integer(ActivityPeriod.Last30Days.DAYS)
+
 @Composable
 internal fun periodLabel(period: ActivityPeriod): String = when (period) {
     ActivityPeriod.ThisWeek -> stringResource(R.string.period_this_week)
     ActivityPeriod.ThisMonth -> stringResource(R.string.period_this_month)
-    ActivityPeriod.Last30Days -> stringResource(R.string.act_filter_last_30_days)
+    ActivityPeriod.Last30Days -> stringResource(R.string.act_filter_last_30_days, last30Days())
     ActivityPeriod.ThisYear -> stringResource(R.string.act_filter_this_year)
     is ActivityPeriod.Year -> Format.digits(period.year.toLong())
     is ActivityPeriod.Custom -> rangeLabel(period.dates)

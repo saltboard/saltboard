@@ -44,7 +44,7 @@
     <string name="act_filter_still_reading">Ainda lendo seu histórico, as contagens podem aumentar.</string>
     <string name="act_filter_no_types">Nenhuma atividade neste período</string>
     <string name="act_filter_any_time">Qualquer data</string>
-    <string name="act_filter_last_30_days">Últimos 30 dias</string>
+    <string name="act_filter_last_30_days">Últimos %1$s dias</string>
     <string name="act_filter_this_year">Este ano</string>
     <string name="act_filter_years">Anos</string>
     <string name="act_filter_custom">Intervalo personalizado…</string>

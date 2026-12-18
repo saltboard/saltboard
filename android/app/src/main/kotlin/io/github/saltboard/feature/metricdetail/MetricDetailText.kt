@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -47,7 +48,7 @@ internal fun AboutCard(metric: DetailMetric) {
                 stringResource(R.string.metric_about_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(stringResource(metric.aboutRes()), style = MaterialTheme.typography.bodyMedium)
+            Text(aboutText(metric), style = MaterialTheme.typography.bodyMedium)
             if (metric == DetailMetric.Sleep) {
                 Text(
                     stringResource(R.string.metric_about_sleep_need),
@@ -124,6 +125,32 @@ private fun DetailMetric.aboutRes(): Int = when (this) {
     DetailMetric.Vo2Max -> R.string.fitness_about_vo2
     DetailMetric.FitnessAge -> R.string.fitness_about_age
 }
+
+/**
+ * What [metric] is, with the numbers its text names (scales, bands, guidelines) written by
+ * [Format] in the locale's digits.
+ */
+@Composable
+private fun aboutText(metric: DetailMetric): String {
+    val res = metric.aboutRes()
+    fun n(value: Int) = Format.integer(value)
+    return when (metric) {
+        DetailMetric.BodyBattery -> stringResource(res, n(0), n(SCALE_MAX))
+
+        // Garmin's stress bands (health.md): 0–25 rest, 26–50 low, 51–75 medium, 76–100 high
+        DetailMetric.Stress ->
+            stringResource(res, n(0), n(SCALE_MAX), n(25), n(26), n(50), n(51), n(75), n(76))
+
+        DetailMetric.Sleep -> stringResource(res, GuideNumbers.sleepHours())
+
+        DetailMetric.Intensity -> stringResource(res, GuideNumbers.weeklyIntensityMinutes())
+
+        else -> stringResource(res)
+    }
+}
+
+/** Top of Garmin's 0–100 scales (Body Battery, stress). */
+private const val SCALE_MAX = 100
 
 @Composable
 internal fun unitOf(metric: DetailMetric): String? = when (metric) {

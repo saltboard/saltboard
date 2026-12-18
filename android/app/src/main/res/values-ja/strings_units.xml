@@ -66,8 +66,8 @@
     <plurals name="unit_spoken_mph">
         <item quantity="other">時速 %1$s マイル</item>
     </plurals>
-    <string name="unit_spoken_per_km">1 キロメートルあたり %1$s</string>
-    <string name="unit_spoken_per_mi">1 マイルあたり %1$s</string>
+    <string name="unit_spoken_per_km">キロメートルあたり %1$s</string>
+    <string name="unit_spoken_per_mi">マイルあたり %1$s</string>
     <plurals name="unit_spoken_kg">
         <item quantity="other">%1$s キログラム</item>
     </plurals>
@@ -89,7 +89,7 @@
     <string name="unit_word_mi">マイル</string>
     <string name="unit_word_lb">ポンド</string>
     <string name="unit_word_mph">マイル毎時</string>
-    <string name="act_splits_per_mi">1 マイルごと</string>
+    <string name="act_splits_per_mi">マイルごと</string>
     <string name="act_laps_tap_mi">マイルをタップ</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">ペース /mi</string>

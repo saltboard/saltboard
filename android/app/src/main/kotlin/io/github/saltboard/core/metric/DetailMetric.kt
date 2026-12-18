@@ -141,14 +141,17 @@ enum class DetailRange(val days: Int) {
     D90(90),
     Y1(365),
 
-    /** Everything the app keeps: 3 years (product.md history limit). */
-    All(3 * 365 + 1),
+    /** Everything the app keeps: [HISTORY_YEARS] years (product.md history limit). */
+    All(HISTORY_YEARS * 365 + 1),
     ;
 
     /** True when the chart plots weekly points (1Y and All) instead of days. */
     val isLong: Boolean get() = this == Y1 || this == All
 
     companion object {
+        /** Years of history the app keeps ([All]). */
+        const val HISTORY_YEARS = 3
+
         fun fromName(name: String?): DetailRange = entries.firstOrNull { it.name == name } ?: D30
     }
 }

@@ -40,7 +40,7 @@
     <string name="act_filter_still_reading">Lecture de l’historique en cours, les nombres peuvent augmenter.</string>
     <string name="act_filter_no_types">Aucune activité sur cette période</string>
     <string name="act_filter_any_time">Toutes les dates</string>
-    <string name="act_filter_last_30_days">30 derniers jours</string>
+    <string name="act_filter_last_30_days">%1$s derniers jours</string>
     <string name="act_filter_this_year">Cette année</string>
     <string name="act_filter_years">Années</string>
     <string name="act_filter_custom">Période personnalisée…</string>

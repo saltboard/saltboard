@@ -152,11 +152,11 @@
 
     <string name="today_insight_r1">Denyut jantung istirahat Anda naik dan HRV di bawah biasanya. Tubuh Anda mungkin sedang terbebani, jadi pertimbangkan hari yang ringan.</string>
     <string name="today_insight_r2">Denyut jantung istirahat Anda lebih tinggi dari biasanya dalam beberapa hari terakhir. Kurang istirahat, panas, atau minggu yang sibuk bisa berpengaruh.</string>
-    <string name="today_insight_r3">Anda tidur kurang dari 6 jam. Tidur lebih awal malam ini dapat membantu pemulihan.</string>
-    <string name="today_insight_r4">Beberapa malam dengan tidur singkat minggu ini. Sebagian besar orang dewasa paling bugar dengan tidur 7 jam atau lebih.</string>
-    <string name="today_insight_r5">Anda sudah mencapai 150 menit intensitas minggu ini. Kerja bagus 🤙</string>
+    <string name="today_insight_r3">Anda tidur kurang dari %1$s jam. Tidur lebih awal malam ini dapat membantu pemulihan.</string>
+    <string name="today_insight_r4">Beberapa malam dengan tidur singkat minggu ini. Sebagian besar orang dewasa paling bugar dengan tidur %1$s jam atau lebih.</string>
+    <string name="today_insight_r5">Anda sudah mencapai %1$s menit intensitas minggu ini. Kerja bagus 🤙</string>
     <plurals name="today_insight_r6">
-        <item quantity="other">%1$d menit intensitas lagi untuk mencapai 150 minggu ini.</item>
+        <item quantity="other">%1$d menit intensitas lagi untuk mencapai %2$s minggu ini.</item>
     </plurals>
     <string name="today_insight_r7">Sinyal pemulihan Anda terlihat stabil dibandingkan biasanya.</string>
     <string name="today_insight_r8">Panas musim panas Dubai menaikkan denyut jantung dan membuat latihan terasa lebih berat. Sesi pagi-pagi sekali atau malam hari lebih ringan. Minumlah yang cukup.</string>

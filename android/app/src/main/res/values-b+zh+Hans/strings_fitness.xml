@@ -25,10 +25,10 @@
     <string name="fitness_change_same">%1$s内基本不变</string>
     <string name="fitness_change_same_short">基本不变</string>
     <string name="fitness_change_this_period">与上一时段相比 %1$s</string>
-    <string name="fitness_period_30d">30 天</string>
-    <string name="fitness_period_90d">90 天</string>
+    <string name="fitness_period_30d">%1$s 天</string>
+    <string name="fitness_period_90d">%1$s 天</string>
     <string name="fitness_period_1y">一年</string>
-    <string name="fitness_period_all">3 年</string>
+    <string name="fitness_period_all">%1$s 年</string>
     <string name="fitness_vo2_running_estimate">跑步估算 · 最近更新于 %1$s</string>
     <string name="fitness_vo2_cycling_estimate">骑行估算 · 最近更新于 %1$s</string>
     <string name="fitness_vo2_none">还没有最大摄氧量估算。Garmin 会在佩戴心率进行户外跑步或步行后估算。</string>
@@ -75,5 +75,5 @@
     <string name="fitness_factor_older">较早的读数</string>
     <string name="fitness_about_age">Garmin 对你的体能与不同年龄人群相比的估算。在当前手表上，它结合了最大摄氧量、静息心率、高强度活动以及体脂率或 BMI。Garmin 未公开计算公式，因此请把它当作趋势，而非测量值。</string>
     <string name="metric_range_all">全部</string>
-    <string name="metric_range_all_long">近 3 年，每周</string>
+    <string name="metric_range_all_long">近 %1$s 年，每周</string>
 </resources>

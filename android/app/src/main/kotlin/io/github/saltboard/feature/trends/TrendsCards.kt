@@ -48,6 +48,7 @@ import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.chart.CalendarHeatGrid
 import io.github.saltboard.core.ui.chart.ShareBar
@@ -137,18 +138,24 @@ private fun severityLabel(severity: InsightSeverity): String = stringResource(
 private fun insightText(insight: TrendInsight): String = when (insight) {
     is TrendInsight.IntensityGoalReached -> stringResource(
         R.string.trends_insight_intensity_reached,
+        GuideNumbers.weeklyIntensityMinutes(),
     )
 
     is TrendInsight.IntensityToGo -> pluralStringResource(
         R.plurals.trends_insight_intensity_to_go,
         insight.minutesToGo,
         insight.minutesToGo,
+        GuideNumbers.weeklyIntensityMinutes(),
     )
 
-    is TrendInsight.IntensityMonthAverageReached ->
-        stringResource(R.string.trends_insight_intensity_month, Format.integer(insight.perWeek))
+    is TrendInsight.IntensityMonthAverageReached -> stringResource(
+        R.string.trends_insight_intensity_month,
+        Format.integer(insight.perWeek),
+        GuideNumbers.weeklyIntensityMinutes(),
+    )
 
-    is TrendInsight.ShortNights -> stringResource(R.string.trends_insight_short_nights)
+    is TrendInsight.ShortNights ->
+        stringResource(R.string.trends_insight_short_nights, GuideNumbers.sleepHours())
 
     is TrendInsight.Vo2MaxUp -> stringResource(R.string.trends_insight_vo2max_up)
 }
@@ -599,7 +606,7 @@ internal fun UsualLine(
         if (pending) UsualLinePlaceholder()
         return
     }
-    StatLine(stringResource(R.string.trends_usual_28d), usual)
+    StatLine(stringResource(R.string.trends_usual_28d, GuideNumbers.baselineDays()), usual)
     ChangeLine(change, Reference.Usual, formatDelta = formatDelta)
 }
 
@@ -644,6 +651,7 @@ internal fun SleepCard(summary: TrendsSummary) {
             sleep.shortNights,
             sleep.shortNights,
             sleep.nights,
+            GuideNumbers.sleepHours(),
         ),
         metric = DetailMetric.Sleep,
     ) {
@@ -699,7 +707,7 @@ internal fun SleepCard(summary: TrendsSummary) {
             goalLabel = stringResource(R.string.trends_sleep_7h, Format.digits(7)),
         )
         Text(
-            stringResource(R.string.trends_sleep_legend),
+            TrendsLegend.Sleep.text(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
