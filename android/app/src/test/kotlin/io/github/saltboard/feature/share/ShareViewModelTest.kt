@@ -6,7 +6,6 @@ package io.github.saltboard.feature.share
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
 import io.github.saltboard.data.model.Activity
@@ -16,11 +15,10 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.TestContext
 import io.github.saltboard.testing.finish
-import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,18 +48,15 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShareViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
-    private lateinit var dir: File
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-share").toFile()
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
-        dir.deleteRecursively()
     }
 
     private fun fixture(name: String): String =
@@ -134,7 +129,7 @@ class ShareViewModelTest {
     private fun TestScope.viewModel(repo: ShareRepository) = ShareViewModel(
         activityId = 7L,
         repository = repo,
-        runsStore = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
+        runsStore = FakeActivityExtras(),
         optionsStore = store,
     ).also { created += it }
 
@@ -181,7 +176,7 @@ class ShareViewModelTest {
         val vm = ShareViewModel(
             activityId = 7L,
             repository = repo,
-            runsStore = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
+            runsStore = FakeActivityExtras(),
             optionsStore = store,
         ).also { created += it }
         advanceUntilIdle()
@@ -215,7 +210,7 @@ class ShareViewModelTest {
         val vm = ShareViewModel(
             activityId = 7L,
             repository = repo,
-            runsStore = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
+            runsStore = FakeActivityExtras(),
             optionsStore = options,
         ).also { created += it }
         advanceUntilIdle()

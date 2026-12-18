@@ -4,10 +4,10 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityLap
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.data.model.ActivityLap
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

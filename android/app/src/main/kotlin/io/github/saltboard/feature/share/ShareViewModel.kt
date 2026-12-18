@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
+import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.loadPart
 import kotlinx.coroutines.async
@@ -40,7 +40,7 @@ data class ShareUiState(
 class ShareViewModel(
     private val activityId: Long,
     private val repository: GarminRepository,
-    private val runsStore: ActivityRunsStore,
+    private val runsStore: ActivityExtrasRepository,
     private val optionsStore: ShareOptionsStore,
     /** The units setting: the image uses the value at the time it is built (docs/ux-units.md 5). */
     private val unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),

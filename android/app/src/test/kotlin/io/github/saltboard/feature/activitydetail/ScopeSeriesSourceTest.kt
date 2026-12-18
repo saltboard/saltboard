@@ -3,10 +3,10 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
-import io.github.saltboard.data.fit.ActivityStreams
 import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivityStreams
 import io.github.saltboard.data.model.MetricDescriptor
 import io.github.saltboard.data.model.MetricRow
 import org.junit.Assert.assertEquals

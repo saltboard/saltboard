@@ -3,68 +3,10 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.data.model.ActivityStreams
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import kotlinx.serialization.Serializable
-
-/**
- * The activity's per-second `record` stream, cleaned and thinned for the activity charts
- * (docs/ux-activity-extras.md 5): pace or speed, elevation, heart rate and cadence. The Personal
- * API has no such streams; the FIT file has.
- *
- * Parallel lists, one entry per point; a null is "no value here" (never zero). Points are
- * [stepSeconds] apart in wall-clock time; paused stretches (the watch's timer stopped, or no
- * records for more than [FitStreams.MAX_GAP_S]) have no points, so a time axis shows them as
- * gaps. Units: seconds since [startEpochSeconds], meters, m/s, bpm; [cadence] is the FIT cadence
- * (revolutions per minute; one foot's strides for running and walking, so steps per minute is
- * twice it).
- *
- * Speed has GPS spikes removed and is smoothed; altitude has invalid stretches removed
- * ([FitLaps.checkAltitude]) and is lightly smoothed; heart rate is kept as recorded.
- */
-@Serializable
-data class ActivityStreams(
-    val startEpochSeconds: Long,
-    val stepSeconds: Int = 1,
-    val seconds: List<Int> = emptyList(),
-    val distanceMeters: List<Double?> = emptyList(),
-    val speedMps: List<Double?> = emptyList(),
-    val altitudeMeters: List<Double?> = emptyList(),
-    val heartRate: List<Int?> = emptyList(),
-    val cadence: List<Double?> = emptyList(),
-) {
-    val size: Int get() = seconds.size
-
-    /** Distance at wall-clock [epochSeconds] (m), linearly interpolated; null without distance. */
-    fun distanceAt(epochSeconds: Long): Double? {
-        val t = (epochSeconds - startEpochSeconds).toDouble()
-        val points = seconds.indices.filter { distanceMeters[it] != null }
-        if (points.isEmpty()) return null
-        if (t <= seconds[points.first()]) return distanceMeters[points.first()]
-        if (t >= seconds[points.last()]) return distanceMeters[points.last()]
-        val after = points.first { seconds[it] >= t }
-        val before = points.last { seconds[it] <= t }
-        if (after == before) return distanceMeters[after]
-        val f = (t - seconds[before]) / (seconds[after] - seconds[before])
-        return distanceMeters[before]!! + f * (distanceMeters[after]!! - distanceMeters[before]!!)
-    }
-
-    /** The points from [fromEpoch] to [toEpoch] (inclusive), with the same start; empty when none. */
-    fun window(fromEpoch: Long, toEpoch: Long): ActivityStreams {
-        val from = fromEpoch - startEpochSeconds
-        val to = toEpoch - startEpochSeconds
-        val keep = seconds.indices.filter { seconds[it] in from..to }
-        return copy(
-            seconds = keep.map { seconds[it] },
-            distanceMeters = keep.map { distanceMeters[it] },
-            speedMps = keep.map { speedMps[it] },
-            altitudeMeters = keep.map { altitudeMeters[it] },
-            heartRate = keep.map { heartRate[it] },
-            cadence = keep.map { cadence[it] },
-        )
-    }
-}
 
 /**
  * Builds [ActivityStreams] from the FIT records and timer events: pauses, spike removal,
@@ -82,9 +24,6 @@ object FitStreams {
 
     /** At most this many points are kept (a 2 h run at 1 s becomes 500 points of 15 s). */
     const val MAX_POINTS = 500
-
-    /** No records for longer than this (s) is a pause (auto pause, signal loss). */
-    const val MAX_GAP_S = 10L
 
     /**
      * Speeds above this (m/s, 162 km/h) are never real for anything the watch records under its
@@ -167,7 +106,7 @@ object FitStreams {
                 .averageOrNull()
         }
         if (seconds.size < 2) return null
-        val gap = (MAX_GAP_S + step).toInt()
+        val gap = (ActivityStreams.MAX_GAP_S + step).toInt()
         return ActivityStreams(
             startEpochSeconds = t0 + FitRuns.FIT_EPOCH_OFFSET,
             stepSeconds = step,
@@ -186,7 +125,7 @@ object FitStreams {
 
     /**
      * Speed (m/s) of each sample: the watch's own when recorded, else the distance change since
-     * the previous sample over at most [MAX_GAP_S]. Null when neither is known or above
+     * the previous sample over at most [ActivityStreams.MAX_GAP_S]. Null when neither is known or above
      * [MAX_SPEED_MPS].
      */
     internal fun rawSpeeds(samples: List<FitLaps.Sample>): List<Double?> =
@@ -196,7 +135,7 @@ object FitStreams {
                 val dt = s.ts - p.ts
                 val d0 = p.distance
                 val d1 = s.distance
-                if (dt in 1..MAX_GAP_S && d0 != null && d1 != null &&
+                if (dt in 1..ActivityStreams.MAX_GAP_S && d0 != null && d1 != null &&
                     d1 >= d0
                 ) {
                     (d1 - d0) / dt

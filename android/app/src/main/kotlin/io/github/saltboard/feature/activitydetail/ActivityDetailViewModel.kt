@@ -11,11 +11,11 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.fit.ActivityRuns
-import io.github.saltboard.data.fit.ActivityRunsStore
-import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.FitFileResult
+import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
@@ -152,7 +152,7 @@ data class DetailsNotice(
 class ActivityDetailViewModel(
     private val activityId: Long,
     private val repository: GarminRepository,
-    private val runsStore: ActivityRunsStore? = null,
+    private val runsStore: ActivityExtrasRepository? = null,
     private val nowMillis: () -> Long = System::currentTimeMillis,
     /** The units setting; every change rebuilds the shown stats without reloading anything. */
     unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),

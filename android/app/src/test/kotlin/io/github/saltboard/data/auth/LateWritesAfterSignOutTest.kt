@@ -10,8 +10,8 @@ import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.TwoLevelResponseCache
 import io.github.saltboard.data.fit.ActivityRunsStore
-import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository

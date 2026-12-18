@@ -3,44 +3,9 @@
 
 package io.github.saltboard.data.fit
 
-import kotlinx.serialization.Serializable
-
-/** Where an activity's heart-rate zones come from. */
-@Serializable
-enum class HrZoneSource {
-    /** The zones the watch used for this activity (FIT `time_in_zone` or `hr_zone`). */
-    Watch,
-
-    /**
-     * Garmin's default zones (50, 60, 70, 80 and 90 % of the max heart rate) from the max heart
-     * rate the watch had set; used when the file names no zones of its own.
-     */
-    MaxHrDefault,
-}
-
-/**
- * The heart-rate zones of an activity and the time spent in them (docs/ux-activity-extras.md 5.4).
- *
- * [lowBpm] = the lower bound of zones 1 to 5 (5 values, ascending); a heart rate in
- * `lowBpm[k]..<lowBpm[k + 1]` is zone k + 1, at or above `lowBpm[4]` zone 5, below `lowBpm[0]`
- * "below zone 1". [maxBpm] = the top of zone 5 (the max heart rate setting), when known.
- *
- * [seconds] = timer seconds (pauses excluded) in zones 1 to 5 and [belowSeconds] below zone 1:
- * the watch's own totals ([fromWatchTotals], the same numbers Garmin Connect shows) or counted
- * from the records.
- */
-@Serializable
-data class HrZones(
-    val lowBpm: List<Int>,
-    val maxBpm: Int? = null,
-    val source: HrZoneSource = HrZoneSource.Watch,
-    val seconds: List<Double> = emptyList(),
-    val belowSeconds: Double = 0.0,
-    val fromWatchTotals: Boolean = false,
-) {
-    /** Timer seconds in zones 1 to 5 together. */
-    val totalSeconds: Double get() = seconds.sum()
-}
+import io.github.saltboard.data.model.ActivityStreams
+import io.github.saltboard.data.model.HrZoneSource
+import io.github.saltboard.data.model.HrZones
 
 /**
  * Heart-rate zones from the FIT messages: `time_in_zone` (216) of the session, else the `hr_zone`
@@ -73,7 +38,7 @@ object FitHrZones {
     private val PLAUSIBLE_BPM = 30..250
 
     /** Records further apart than this (s) do not count towards a zone (a pause or lost signal). */
-    private const val MAX_GAP_S = FitStreams.MAX_GAP_S
+    private const val MAX_GAP_S = ActivityStreams.MAX_GAP_S
 
     /** Every message type [fromMessages] reads. */
     val MESSAGES = setOf(MESG_USER_PROFILE, MESG_ZONES_TARGET, MESG_HR_ZONE, MESG_TIME_IN_ZONE)
@@ -172,15 +137,8 @@ object FitHrZones {
             val dt = samples[i + 1].ts - a.ts
             if (dt <= 0 || dt > MAX_GAP_S) continue
             if (pauses.any { a.ts >= it.first && a.ts < it.last }) continue
-            out[zoneOf(hr, lowBpm)] += dt.toDouble()
+            out[HrZones.zoneOf(hr, lowBpm)] += dt.toDouble()
         }
         return out.toList()
-    }
-
-    /** Zone (1 to 5) of [bpm], or 0 below zone 1. */
-    fun zoneOf(bpm: Number, lowBpm: List<Int>): Int {
-        val v = bpm.toDouble()
-        val above = lowBpm.indexOfLast { v >= it }
-        return above + 1
     }
 }

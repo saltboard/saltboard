@@ -54,7 +54,7 @@ import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.data.fit.HrZoneSource
+import io.github.saltboard.data.model.HrZoneSource
 import kotlin.math.roundToInt
 
 /*

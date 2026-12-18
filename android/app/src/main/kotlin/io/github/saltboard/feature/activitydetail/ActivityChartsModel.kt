@@ -4,12 +4,10 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityStreams
-import io.github.saltboard.data.fit.FitHrZones
-import io.github.saltboard.data.fit.FitStreams
-import io.github.saltboard.data.fit.HrZoneSource
-import io.github.saltboard.data.fit.HrZones
 import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivityStreams
+import io.github.saltboard.data.model.HrZoneSource
+import io.github.saltboard.data.model.HrZones
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -291,7 +289,7 @@ object ActivityCharts {
         }
         val gap = when (axis) {
             ChartXAxis.Distance -> units.distance(DISTANCE_GAP_M)
-            ChartXAxis.Time -> (FitStreams.MAX_GAP_S + streams.stepSeconds) / 60.0
+            ChartXAxis.Time -> (ActivityStreams.MAX_GAP_S + streams.stepSeconds) / 60.0
         }
         val minSpeed = if (plan.footCadence) MIN_FOOT_SPEED_MPS else MIN_BIKE_SPEED_MPS
         var hidden = false
@@ -468,7 +466,7 @@ object ActivityCharts {
                 (next - streams.seconds[i]).coerceAtMost(streams.stepSeconds)
             }
             if (dt <= 0) continue
-            out[FitHrZones.zoneOf(hr, lowBpm)] += dt.toDouble()
+            out[HrZones.zoneOf(hr, lowBpm)] += dt.toDouble()
         }
         return out.toList()
     }
