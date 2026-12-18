@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (es). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Opciones de desarrollador</string>
+    <string name="dev_options_hint">Registro de red para resolver problemas</string>
+    <string name="dev_options_turned_on">Las opciones de desarrollador están activadas</string>
+    <string name="dev_options_already_on">Las opciones de desarrollador ya están activadas</string>
+    <string name="dev_options_switch">Usar opciones de desarrollador</string>
+    <string name="dev_options_switch_hint">Al desactivarlas se vuelven a ocultar y se vacía el registro de red.</string>
+    <string name="dev_log_title">Registro de red</string>
+    <string name="dev_log_open_hint">Solicitudes a Garmin, las más recientes primero</string>
+    <string name="dev_log_extended">Registros ampliados</string>
+    <string name="dev_log_extended_hint">También guarda la dirección completa de cada solicitud y la respuesta entera de Garmin. Tu clave y tu token siempre se ocultan.</string>
+    <string name="dev_log_extended_warning">Los registros ampliados contienen tus datos personales de salud. Son para resolver tus propios problemas: revisa lo que copias antes de compartirlo.</string>
+    <string name="dev_log_privacy_note">El registro solo está en la memoria de este teléfono hasta que lo vacíes, desactives los registros ampliados o las opciones de desarrollador, cierres sesión o Android cierre la app. Al copiarlo pasa al portapapeles de Android, donde tu teclado o una función de sincronización del portapapeles pueden guardarlo o sincronizarlo; Saltboard borra su copia cuando cierras sesión o desactivas los registros ampliados o las opciones de desarrollador.</string>
+    <string name="dev_log_copy_all">Copiar todo</string>
+    <string name="dev_log_clear">Vaciar</string>
+    <string name="dev_log_empty">Aún no hay nada registrado. Usa la app y vuelve aquí.</string>
+    <string name="dev_log_copied">Copiado</string>
+    <string name="dev_log_cleared">Registro vaciado</string>
+    <string name="dev_log_status_success">Correcto</string>
+    <string name="dev_log_status_warning">Aviso</string>
+    <string name="dev_log_status_error">Error</string>
+    <string name="dev_log_status_cache">Caché</string>
+    <string name="dev_log_no_answer">Sin respuesta</string>
+    <string name="dev_log_cache_fresh">Se usaron datos recientes de la caché</string>
+    <string name="dev_log_cache_shared">Se reutilizó la respuesta de la misma solicitud</string>
+    <string name="dev_log_cache_stale">Garmin no está disponible: se usaron datos anteriores de la caché</string>
+    <string name="dev_log_load_failed">Error al cargar</string>
+    <string name="dev_log_entry_title">Entrada del registro</string>
+    <string name="dev_log_copy">Copiar</string>
+    <string name="dev_log_response">Respuesta</string>
+    <string name="dev_log_body_truncated">Acortada: solo se guarda el principio.</string>
+    <string name="dev_log_body_hidden">No se guarda: contiene el token.</string>
+    <string name="dev_log_body_binary">No es texto, así que no se guarda.</string>
+    <string name="dev_log_body_empty">Respuesta vacía.</string>
+    <string name="dev_log_body_basic">Los registros básicos no guardan la respuesta. Activa los registros ampliados para verla.</string>
+</resources>

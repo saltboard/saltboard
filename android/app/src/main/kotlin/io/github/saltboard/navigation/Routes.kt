@@ -80,6 +80,21 @@ data object LicensesRoute
 @Serializable
 data class LicenseTextRoute(val license: String)
 
+/** The hidden developer options (#224), pushed from Settings once they are on. */
+@Serializable
+data object DeveloperOptionsRoute
+
+/** The developer options' network log, pushed from Developer options. */
+@Serializable
+data object NetworkLogRoute
+
+/**
+ * One network log entry in full; [entryId] is its id in the in-memory log, so after a restart
+ * (the log does not survive the process) the screen finds nothing and goes back.
+ */
+@Serializable
+data class NetworkLogEntryRoute(val entryId: Long)
+
 /**
  * Destinations of the navigation bar/rail (product.md: Today, Week, Month, Activities).
  * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,

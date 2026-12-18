@@ -26,6 +26,9 @@ import io.github.saltboard.data.cache.DiskResponseCache
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.cache.TwoLevelResponseCache
+import io.github.saltboard.data.devlog.AndroidLogClipboard
+import io.github.saltboard.data.devlog.DeveloperOptions
+import io.github.saltboard.data.devlog.NetworkLog
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
@@ -106,10 +109,24 @@ open class AppContainer(context: Context) {
     /** MapLibre's HTTP client: OpenFreeMap only, with [userAgent] ([HttpClients.map]). */
     val mapHttpClient by lazy { HttpClients.map(userAgent) }
 
+    /**
+     * The developer options' in-memory network log (#224): off until they are turned on, never
+     * written anywhere; masks the token held in memory in every entry.
+     */
+    val networkLog: NetworkLog by lazy {
+        NetworkLog(clock, secrets = { listOfNotNull(tokenManager.currentToken()) })
+    }
+
+    /** The hidden developer options (Settings, version tapped 7 times) and their log level. */
+    val developerOptions: DeveloperOptions by lazy {
+        DeveloperOptions(preferences, networkLog, appScope, AndroidLogClipboard(appContext))
+    }
+
     private val baseHttpClient by lazy {
         HttpClients.base(
             userAgent = userAgent,
             debugLogging = BuildConfig.DEBUG,
+            networkLog = networkLog,
         )
     }
 
@@ -151,6 +168,7 @@ open class AppContainer(context: Context) {
             compute = dispatchers.compute,
             // Every lost login goes to the session once (it signs out and Login explains why).
             onAuthFailure = { session.reportAuthFailure(it) },
+            log = networkLog,
         )
     }
 
@@ -278,6 +296,8 @@ open class AppContainer(context: Context) {
             // No MapLibre without its native library, so no tile cache either.
             LocalDataWiper { if (mapEngine == MapEngine.MapLibre) clearMapTileCache(appContext) },
             shareOptions,
+            // The network log (memory only) and its extended level.
+            developerOptions,
         )
     }
 

@@ -14,9 +14,12 @@ import androidx.compose.ui.test.onRoot
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.ActivityDetailRoute
+import io.github.saltboard.navigation.DeveloperOptionsRoute
 import io.github.saltboard.navigation.LanguageRoute
 import io.github.saltboard.navigation.LicensesRoute
 import io.github.saltboard.navigation.MetricDetailRoute
+import io.github.saltboard.navigation.NetworkLogEntryRoute
+import io.github.saltboard.navigation.NetworkLogRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.SettingsRoute
 import io.github.saltboard.navigation.TopLevelDestination
@@ -81,6 +84,11 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             dir = Files.createTempDirectory("qa-prefs").toFile(),
         )
         runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
+        if (request.screen.kind in DEVELOPER_SCREENS) {
+            runBlocking {
+                SyntheticNetworkLog.prepare(container.developerOptions, request.screen.kind)
+            }
+        }
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
         val route = launchRoute(request.screen, account)
@@ -153,6 +161,13 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         /** The Samsung "Reduce transparency and blur" flag the translucent bars look reads. */
         private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
 
+        /** The developer options' screens: the options on, the log filled (SyntheticNetworkLog). */
+        private val DEVELOPER_SCREENS = setOf(
+            QaScreen.Kind.DeveloperOptions,
+            QaScreen.Kind.NetworkLog,
+            QaScreen.Kind.NetworkLogEntry,
+        )
+
         /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */
         internal val INPUTS =
             listOf("screen", "data_set", "state", "app_settings", "languages", "system")
@@ -222,6 +237,13 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             QaScreen.Kind.Language -> LanguageRoute
 
             QaScreen.Kind.Licences -> LicensesRoute
+
+            QaScreen.Kind.DeveloperOptions -> DeveloperOptionsRoute
+
+            QaScreen.Kind.NetworkLog -> NetworkLogRoute
+
+            // The newest synthetic entry: the extended 404 of an activity's details.
+            QaScreen.Kind.NetworkLogEntry -> NetworkLogEntryRoute(SyntheticNetworkLog.NEWEST_ID)
 
             else -> null
         }

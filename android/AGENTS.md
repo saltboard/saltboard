@@ -64,6 +64,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   available) and `CredentialStore`. `allowBackup="false"` and the data-extraction rules stay.
 - Logging: only `SafeLoggingInterceptor` in debug builds (redacted path templates). No `Log` calls with
   data values in release code; no `printStackTrace`.
+- The developer options' network log (#224) is memory only (`data.devlog.NetworkLog`): requests reach it only
+  through `NetworkLogInterceptor` and cache decisions only through `GarminApiExecutor`; every entry and the
+  copied text go through `LogMasking`. Never write it to disk, logcat, saved state or a navigation argument.
 - Manifest: only the launcher activity is exported; any new exported component, deep link, permission,
   `PendingIntent` (must be `FLAG_IMMUTABLE`), WebView or `<queries>` entry needs a security review.
 

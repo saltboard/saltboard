@@ -3,11 +3,9 @@
 
 package io.github.saltboard.feature.login
 
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -59,7 +57,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -100,6 +97,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.SecureWindowEffect
 import io.github.saltboard.core.ui.art.SurfEntrance
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
@@ -600,19 +598,6 @@ private fun ClockFormatRow(onSelect: (ClockFormat) -> Unit) {
             onSelect = onSelect,
             modifier = Modifier.weight(1f),
         )
-    }
-}
-
-/**
- * Sets `FLAG_SECURE` on the window while Login is composed: the key never appears in
- * screenshots, screen recordings, casting or the recents thumbnail, also with "Show key" on.
- */
-@Composable
-private fun SecureWindowEffect() {
-    val window = LocalActivity.current?.window
-    DisposableEffect(window) {
-        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
 

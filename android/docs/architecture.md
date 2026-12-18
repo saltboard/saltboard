@@ -39,6 +39,7 @@ io.github.saltboard
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
 │                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
+│   ├── clipboard/                       SensitiveClipboard: the one clipboard access for sensitive text (Login's key, the copied log)
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
 │   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
@@ -62,7 +63,10 @@ io.github.saltboard
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
 │   │                                    SessionFence + LocalDataWiper (sign-out wipe, no late writes)
 │   ├── network/                         GarminApi (Retrofit, all endpoints), GarminApiExecutor (auth, 204, 401, 429, cache),
-│   │                                    HttpClients, GarminEndpoints, SafePath (redacted request paths)
+│   │                                    HttpClients, GarminEndpoints, SafePath (redacted request paths),
+│   │                                    NetworkLogInterceptor (the one way requests reach the NetworkLog)
+│   ├── devlog/                          NetworkLog (in-memory ring buffer, developer options, #224), LogMasking,
+│   │                                    NetworkLogText (copy text), DeveloperOptions (on/off, basic/extended)
 │   ├── error/GarminException            the one error type of the data layer, mapped to messages by core.ui and features
 │   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
 │   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
@@ -93,6 +97,7 @@ io.github.saltboard
     ├── share/        share image of an activity: the screen renders it, ShareViewModel.export hands it
     │                 to the ShareExporter (progress, success and failure as state)
     ├── settings/     settings, licences, the app language picker (+ Updates: UpdateCheckGroup)
+    ├── devoptions/   the hidden developer options, the network log and one entry of it (#224)
     └── update/       UpdateGate (updateGateContent, pure) + "Update required" screen (wraps the app in
                       SaltboardRoot), Today's update card
 ```
@@ -108,8 +113,9 @@ Rules:
   - `data.cache.CachePolicy`, the freshness rules a screen's auto-refresh follows;
   - `data.fit.GarminProducts` (a `GarminProductNames`), the device model names of the attribution line.
   `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
-  of `data.activities` (the activity index behind its filters); Today gets its update card as a slot from
-  `navigation`.
+  of `data.activities` (the activity index behind its filters); `feature.settings` and `feature.devoptions` use
+  the public API of `data.devlog` (the developer options and their network log); Today gets its update card as a
+  slot from `navigation`.
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
   `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
   never use `core.ui`.

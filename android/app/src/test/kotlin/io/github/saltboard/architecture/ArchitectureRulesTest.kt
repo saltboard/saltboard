@@ -228,6 +228,8 @@ class ArchitectureRulesTest {
         assertNull(violation("feature.settings", "data.update.UpdateChecker"))
         assertNull(violation("feature.update", "data.update.UpdateNotice"))
         assertNull(violation("feature.activities", "data.activities.ActivityIndexStore"))
+        assertNull(violation("feature.settings", "data.devlog.DeveloperOptions"))
+        assertNull(violation("feature.devoptions", "data.devlog.NetworkLogEntry"))
         assertNull(violation("feature.today", "di.saltboardViewModel"))
         assertNull(violation("feature.settings", "data.prefs.AppPreferences"))
         assertNull(violation("feature.activities", "data.cache.CachePolicy"))
@@ -248,6 +250,8 @@ class ArchitectureRulesTest {
         assertNotNull(violation("feature.today", "data.auth.TokenManager"))
         assertNotNull(violation("feature.today", "data.update.UpdateChecker"))
         assertNotNull(violation("feature.today", "data.activities.ActivityIndexStore"))
+        assertNotNull(violation("feature.today", "data.devlog.NetworkLog"))
+        assertNotNull(violation("feature.devoptions", "data.network.NetworkLogInterceptor"))
         assertNotNull(violation("feature.today", "data.cache.ResponseCache"))
         assertNotNull(violation("feature.share", "data.fit.FitParser"))
         assertNotNull(violation("feature.settings", "data.prefs.DataStoreShareOptionsStore"))
@@ -477,11 +481,15 @@ class ArchitectureRulesTest {
             "data.fit.GarminProducts",
         )
 
-        /** Features that may use the public API of a data package: `data.update`, `data.activities`. */
+        /**
+         * Features that may use the public API of data packages: `data.update`, `data.activities`
+         * and the developer options' `data.devlog` (#224).
+         */
         val PACKAGE_FEATURES = mapOf(
-            "settings" to "data.update",
-            "update" to "data.update",
-            "activities" to "data.activities",
+            "settings" to listOf("data.update", "data.devlog"),
+            "update" to listOf("data.update"),
+            "activities" to listOf("data.activities"),
+            "devoptions" to listOf("data.devlog"),
         )
 
         /** Pure `core` packages: no UI. */

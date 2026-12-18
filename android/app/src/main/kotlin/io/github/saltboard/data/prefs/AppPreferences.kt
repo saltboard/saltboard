@@ -133,6 +133,16 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * "Developer options" (#224, docs/developer-options.md): hidden until the version in Settings
+     * is tapped 7 times; while on, the in-memory network log runs. Off by default.
+     */
+    val developerOptions: Flow<Boolean> = store.data.map { it[KEY_DEVELOPER_OPTIONS] ?: false }
+
+    suspend fun setDeveloperOptions(enabled: Boolean) {
+        store.edit { it[KEY_DEVELOPER_OPTIONS] = enabled }
+    }
+
+    /**
      * The tab shown last (a `TopLevelDestination` name), opened again on the next cold start
      * (docs/ux-period-navigation.md 6). Null until a tab has been shown; an unknown name means
      * Today.
@@ -190,5 +200,6 @@ class AppPreferences internal constructor(
         val KEY_LAST_TAB = stringPreferencesKey("last_tab")
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
+        val KEY_DEVELOPER_OPTIONS = booleanPreferencesKey("developer_options")
     }
 }

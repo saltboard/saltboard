@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant). Translated with AI (rules: docs/ux-i18n.md). Keep placeholders exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">開發人員選項</string>
+    <string name="dev_options_hint">用於排解問題的網路記錄</string>
+    <string name="dev_options_turned_on">開發人員選項已開啟</string>
+    <string name="dev_options_already_on">開發人員選項已經開啟</string>
+    <string name="dev_options_switch">使用開發人員選項</string>
+    <string name="dev_options_switch_hint">關閉後會再次隱藏，並清空網路記錄。</string>
+    <string name="dev_log_title">網路記錄</string>
+    <string name="dev_log_open_hint">傳送至 Garmin 的要求，最新的在前</string>
+    <string name="dev_log_extended">詳細記錄</string>
+    <string name="dev_log_extended_hint">也會保存每個要求的完整位址和 Garmin 的完整回應。你的金鑰和權杖一律隱藏。</string>
+    <string name="dev_log_extended_warning">詳細記錄包含你的個人健康資料，僅供你自己排解問題：分享前請檢查你複製的內容。</string>
+    <string name="dev_log_privacy_note">記錄只保存在這支手機的記憶體中，直到你清空它、關閉詳細記錄或開發人員選項、登出，或 Android 關閉 App。複製會把它放到 Android 剪貼簿上，你的鍵盤或剪貼簿同步功能可能會保留或同步它；當你登出或關閉詳細記錄或開發人員選項時，Saltboard 會清除它複製的內容。</string>
+    <string name="dev_log_copy_all">全部複製</string>
+    <string name="dev_log_clear">清空</string>
+    <string name="dev_log_empty">目前尚無記錄。先使用 App，再回到這裡。</string>
+    <string name="dev_log_copied">已複製</string>
+    <string name="dev_log_cleared">記錄已清空</string>
+    <string name="dev_log_status_success">成功</string>
+    <string name="dev_log_status_warning">警告</string>
+    <string name="dev_log_status_error">錯誤</string>
+    <string name="dev_log_status_cache">快取</string>
+    <string name="dev_log_no_answer">沒有回應</string>
+    <string name="dev_log_cache_fresh">使用了較新的快取資料</string>
+    <string name="dev_log_cache_shared">重複使用了同一要求的回應</string>
+    <string name="dev_log_cache_stale">無法連線至 Garmin：使用了較舊的快取資料</string>
+    <string name="dev_log_load_failed">載入失敗</string>
+    <string name="dev_log_entry_title">記錄項目</string>
+    <string name="dev_log_copy">複製</string>
+    <string name="dev_log_response">回應</string>
+    <string name="dev_log_body_truncated">已截短：只保存開頭部分。</string>
+    <string name="dev_log_body_hidden">未保存：其中包含權杖。</string>
+    <string name="dev_log_body_binary">不是文字，因此未保存。</string>
+    <string name="dev_log_body_empty">空白回應。</string>
+    <string name="dev_log_body_basic">基本記錄不保存回應。開啟詳細記錄即可查看。</string>
+</resources>

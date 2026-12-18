@@ -21,6 +21,9 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null) {
         Language("language"),
         Licences("licences"),
         Login("login"),
+        DeveloperOptions("developer-options"),
+        NetworkLog("network-log"),
+        NetworkLogEntry("network-log-entry"),
     }
 
     /** The workflow's name for the screen: the kind, or `metric-<metric>` for a metric detail. */

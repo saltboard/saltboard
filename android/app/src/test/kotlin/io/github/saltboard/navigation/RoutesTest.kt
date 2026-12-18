@@ -35,6 +35,8 @@ class RoutesTest {
         assertNotSame(filtered, back)
         val license = LicenseTextRoute(license = "Apache2")
         assertEquals(license, roundTrip(LicenseTextRoute.serializer(), license))
+        val logEntry = NetworkLogEntryRoute(entryId = 12L)
+        assertEquals(logEntry, roundTrip(NetworkLogEntryRoute.serializer(), logEntry))
     }
 
     @Test
@@ -47,6 +49,11 @@ class RoutesTest {
         assertEquals(SettingsRoute, roundTrip(SettingsRoute.serializer(), SettingsRoute))
         assertEquals(LicensesRoute, roundTrip(LicensesRoute.serializer(), LicensesRoute))
         assertEquals(LanguageRoute, roundTrip(LanguageRoute.serializer(), LanguageRoute))
+        assertEquals(
+            DeveloperOptionsRoute,
+            roundTrip(DeveloperOptionsRoute.serializer(), DeveloperOptionsRoute),
+        )
+        assertEquals(NetworkLogRoute, roundTrip(NetworkLogRoute.serializer(), NetworkLogRoute))
     }
 
     @Test

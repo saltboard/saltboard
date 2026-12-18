@@ -45,6 +45,9 @@ on:
           - language
           - licences
           - login
+          - developer-options
+          - network-log
+          - network-log-entry
       data_set:
         description: Synthetic data set
         type: choice

@@ -20,6 +20,8 @@ class SaltboardApplication : Application() {
         container = AppContainer(this)
         // Maps reach only OpenFreeMap, with the app's User-Agent (HttpClients.map).
         MapLibreSetup.httpClient = { container.mapHttpClient }
+        // The developer options' network log runs from the start when they are on (#224).
+        container.developerOptions.start()
         // Bounded cache: leftovers, size budgets, abandoned temp files and old share images. A few
         // seconds after launch, so it never competes with the first screen's requests.
         container.appScope.launch {

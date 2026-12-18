@@ -53,8 +53,6 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
@@ -63,8 +61,6 @@ import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.UnitSystemToggle
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -74,19 +70,17 @@ import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.di.saltboardViewModel
-import java.time.Instant
 import kotlinx.coroutines.launch
 
 /** Height of the Settings footer scene (docs/ux-art.md §2), without the space behind the bottom bars. */
 private val SETTINGS_FOOTER_HEIGHT = 130.dp
 
-private const val RELEASES_URL = "https://github.com/saltboard/saltboard/releases"
-
 /**
  * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
- * about, log out. [onOpenLanguage] opens the language picker; [appLanguage] is the app language
- * the Language section shows.
+ * about, the hidden developer options (once on), log out. [onOpenLanguage] opens the language
+ * picker, [onOpenDeveloperOptions] the developer options; [appLanguage] is the app language the
+ * Language section shows.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
@@ -95,11 +89,18 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenLanguage: () -> Unit,
+    onOpenDeveloperOptions: () -> Unit,
     appLanguage: AppLanguage,
 ) {
     val viewModel =
         saltboardViewModel {
-            SettingsViewModel(it.preferences, it.session, it.repository, it.updates)
+            SettingsViewModel(
+                it.preferences,
+                it.session,
+                it.repository,
+                it.updates,
+                it.developerOptions,
+            )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -108,6 +109,8 @@ fun SettingsScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clearedText = stringResource(R.string.settings_cache_cleared)
+    val turnedOn = stringResource(R.string.dev_options_turned_on)
+    val alreadyOn = stringResource(R.string.dev_options_already_on)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val openIcon: @Composable () -> Unit = {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
@@ -326,59 +329,18 @@ fun SettingsScreen(
                 )
 
                 SectionTitle(stringResource(R.string.settings_section_about))
-                SegmentedGroup {
-                    // CI build time (UTC in BuildConfig), shown in the phone's time zone.
-                    val builtAt = Instant.ofEpochMilli(BuildConfig.BUILD_TIME_MILLIS)
-                    val zone = LocalAppClock.current.zone
-                    val built = Format.buildTime(builtAt, zone, is24HourClock())
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(0, 7),
-                        supportingContent = {
-                            Text(
-                                stringResource(R.string.settings_build, built, BuildConfig.GIT_SHA),
-                            )
-                        },
-                    ) {
-                        Text(
-                            stringResource(
-                                R.string.settings_version,
-                                BuildConfig.VERSION_NAME,
-                                BuildConfig.VERSION_CODE,
-                            ),
-                        )
-                    }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(1, 7),
-                    ) { Text(stringResource(R.string.settings_made_by, AboutLinks.AUTHOR_NAME)) }
-                    SegmentedListItem(
-                        onClick = { openInBrowser(context, AboutLinks.CONTRIBUTORS_URL) },
-                        shapes = ListItemDefaults.segmentedShapes(2, 7),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.settings_contributors)) }
-                    SegmentedListItem(
-                        onClick = { openInBrowser(context, AboutLinks.CONTACT_URL) },
-                        shapes = ListItemDefaults.segmentedShapes(3, 7),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.settings_contact)) }
-                    SegmentedListItem(
-                        onClick = { openEmail(context, AboutLinks.CONTACT_EMAIL) },
-                        shapes = ListItemDefaults.segmentedShapes(4, 7),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.settings_email)) }
-                    SegmentedListItem(
-                        onClick = { openInBrowser(context, RELEASES_URL) },
-                        shapes = ListItemDefaults.segmentedShapes(5, 7),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.settings_releases)) }
-                    SegmentedListItem(
-                        onClick = {
-                            viewModel.clearCache {
-                                scope.launch { snackbar.showSnackbar(clearedText) }
-                            }
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(6, 7),
-                    ) { Text(stringResource(R.string.settings_clear_cache)) }
-                }
+                AboutGroup(
+                    onVersionTap = {
+                        versionTapMessage(viewModel.tapVersion(), turnedOn, alreadyOn)
+                            ?.let { scope.launch { snackbar.showSnackbar(it) } }
+                    },
+                    onClearCache = {
+                        viewModel.clearCache { scope.launch { snackbar.showSnackbar(clearedText) } }
+                    },
+                )
+
+                // Hidden until the version is tapped 7 times (#224, docs/developer-options.md).
+                DeveloperOptionsSection(state.developerOptions, onOpenDeveloperOptions)
 
                 OutlinedButton(
                     onClick = { confirmSignOut = true },
@@ -477,7 +439,7 @@ internal fun ExperimentalSwitch(
 
 /** One segmented list group: items 2 dp apart (M3 Expressive spacing between segments). */
 @Composable
-private fun SegmentedGroup(content: @Composable ColumnScope.() -> Unit) {
+internal fun SegmentedGroup(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -485,8 +447,17 @@ private fun SegmentedGroup(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+/** The snackbar text after a tap on the version: [turnedOn], [alreadyOn] or none. */
+private fun versionTapMessage(tap: VersionTap, turnedOn: String, alreadyOn: String): String? =
+    when (tap) {
+        VersionTap.TurnedOn -> turnedOn
+        VersionTap.AlreadyOn -> alreadyOn
+        VersionTap.Counted -> null
+    }
+
+/** The title of a Settings section, a heading for TalkBack. */
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
