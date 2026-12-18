@@ -79,13 +79,13 @@ import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 

@@ -33,8 +33,6 @@
     <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable internal fun FitnessHistoryCard( state: MetricDetailUiState, onRange: (DetailRange) -&gt; Unit, onSport: (Vo2Sport) -&gt; Unit, onShowDay: (LocalDate) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable private fun FactorRow(factor: FitnessAgeFactor)</ID>
     <ID>CyclomaticComplexMethod:FloatingTabBar.kt$@Composable internal fun FloatingTabBar( current: TopLevelDestination?, minimized: Boolean, onSelect: (TopLevelDestination) -&gt; Unit, onExpand: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeOnce( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, onNetworkRequest: suspend () -&gt; Unit, ): R?</ID>
-    <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeWithRetries( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, ): R?</ID>
     <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
     <ID>CyclomaticComplexMethod:GitHubReleases.kt$GitHubReleases$private fun versionOf( tag: String, preRelease: Boolean, title: String?, ): Pair&lt;ReleaseChannel, SemVer&gt;?</ID>
     <ID>CyclomaticComplexMethod:HistoryMappers.kt$HistoryMappers$fun fromDailySummaries(metric: DetailMetric, days: List&lt;DailySummaryV2&gt;): HistoryData</ID>
@@ -92,7 +90,6 @@
     <ID>LongMethod:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
     <ID>LongMethod:FitParserSyntheticTest.kt$FitParserSyntheticTest$@Test fun everyNumericBaseTypeAndItsInvalidValue()</ID>
     <ID>LongMethod:FitRuns.kt$FitRuns$private fun withRuns(base: ActivityRuns, messages: List&lt;FitParser.Message&gt;): ActivityRuns</ID>
-    <ID>LongMethod:GarminApiExecutor.kt$GarminApiExecutor$private suspend fun &lt;R&gt; executeWithRetries( name: String, call: suspend () -&gt; Response&lt;ResponseBody&gt;, onSuccess: (Response&lt;ResponseBody&gt;) -&gt; R?, ): R?</ID>
     <ID>LongMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
     <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>

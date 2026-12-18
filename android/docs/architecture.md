@@ -34,7 +34,8 @@ no schema to migrate. Revisit if queries over many days become slow.
 ```text
 io.github.saltboard
 ├── SaltboardApplication, MainActivity          app entry; edge-to-edge; draws navigation/SaltboardRoot
-├── di/AppContainer                      manual DI: one instance of everything per process
+├── di/                                  manual DI: AppContainer (one instance of everything per process),
+│                                        SaltboardViewModel (LocalAppContainer, saltboardViewModel { container -> VM })
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
 │                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
@@ -54,7 +55,7 @@ io.github.saltboard
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── map/TrackMap                 MapLibre track map, map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
 │       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
-│       ├── UiState, Format, Browser, SaltboardViewModel (saltboardViewModel { container -> VM })
+│       ├── UiState, Format, Browser
 │       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
 ├── data/
 │   ├── auth/                            CredentialStore (encrypted DataStore), KeystoreCipher, AccessToken/TokenParser,
@@ -98,21 +99,26 @@ io.github.saltboard
 
 Rules:
 
-- `feature.*` may depend on `core.*`, `data.repository`, `data.model`, `data.error` and the session API
-  (`data.auth.SessionManager` with its `SignOutReason` and `CREATE_KEY_URL`), never on `data.network` internals or
-  another feature.
-  `feature.update` and `feature.settings` also use the public API of `data.update`; Today gets its update card
-  as a slot from `navigation`.
+- `feature.*` may depend on `core.*`, `data.repository`, `data.model`, `data.error` and these public types,
+  never on `data.network` internals or another feature:
+  - `di.saltboardViewModel`, the ViewModel factory every `XScreen` uses (§5);
+  - the session API: `data.auth.SessionManager` with its `SignOutReason` and `CREATE_KEY_URL`;
+  - the settings: `data.prefs.AppPreferences` (Settings reads and writes them; other screens get their flows as
+    ViewModel parameters) and `data.prefs.ShareOptionsStore` (Share's choices per sport);
+  - `data.cache.CachePolicy`, the freshness rules a screen's auto-refresh follows;
+  - `data.fit.GarminProducts` (a `GarminProductNames`), the device model names of the attribution line.
+  `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
+  of `data.activities` (the activity index behind its filters); Today gets its update card as a slot from
+  `navigation`.
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
   `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
   never use `core.ui`.
 - `data.*` never depends on `core.ui`, `feature` or `navigation`; `di` never on `feature` or `navigation`.
 
 `ArchitectureRulesTest` checks these rules on every import and fully qualified reference in `app/src/main`.
-The code does not fully follow them yet: today's breaks are listed in
-`app/src/test/resources/architecture-allowlist.txt`, one line per file and referenced declaration, each with the
-issue that removes it. The test fails on a break that is not listed and on a line that no longer matches a
-break, so the list only shrinks: a change that removes a break deletes its line, and a new line needs an issue.
+The code follows them: `app/src/test/resources/architecture-allowlist.txt` lists no break. A break that cannot be
+removed in the same change is listed there, one line per file and referenced declaration, with the issue that
+removes it; the test fails on a break that is not listed and on a line that no longer matches a break.
 
 ## 3. Data flow
 
@@ -163,7 +169,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   shared cooldown (Retry-After, else 60 s; 1 s–15 min) without touching the sync status, so prefetch stops and
   the screens keep working.
   Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
-  cache key are deduplicated (one lock per key; the waiter reuses the response).
+  cache key are deduplicated (one lock per key, `KeyedLocks`, kept only while a request holds or waits for it; the
+  waiter reuses the response). Every request handles the status codes in one place; only the 429 policy and the
+  sync status differ between a screen's request and a prefetch request or quiet read.
 - **Time.** Today's date, now and the time zone come only from `core.time.AppClock`: `AppContainer.clock`
   (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
@@ -315,7 +323,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
    need no container (Login, Share and Activity detail). App settings reach the screen through
    composition locals (`LocalSurfArt`, `LocalUnitSystem`, …) or the ViewModel, which gets their flows and
    setters from the container (`it.preferences.surfMode`, `it.preferences::setSurfMode`); a composable never
-   writes a setting itself. `LocalAppContainer` is read only in `core/ui/SaltboardViewModel.kt` and
+   writes a setting itself. `LocalAppContainer` is read only in `di/SaltboardViewModel.kt` and
    `navigation/` (`ArchitectureRulesTest`).
 4. Text: all in `res/values/strings.xml` (English) plus the same key in every shipped language
    (`docs/ux-i18n.md`). Numbers/dates via `core/ui/Format` (the formatting locale, `AppLocale`).

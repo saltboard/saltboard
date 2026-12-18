@@ -73,9 +73,9 @@ import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapDefaults
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openActivityInGarminConnect
-import io.github.saltboard.core.ui.saltboardViewModel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.di.saltboardViewModel
 import kotlin.math.min
 import kotlinx.coroutines.launch
 

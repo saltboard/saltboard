@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.testing.FakeGarminRepository
@@ -31,7 +32,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Settings: every switch reads and writes the preferences; Clear cache and Sign out act at once. */
+/**
+ * Settings: one state combines every setting, each switch writes its preference; Clear cache and
+ * Sign out act at once.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
@@ -73,30 +77,35 @@ class SettingsViewModelTest {
                 it
         }
 
-        assertTrue(vm.useDynamicColor.first())
-        assertTrue(vm.useTranslucentBars.first())
-        assertTrue(vm.useSmoothCorners.first())
-        assertTrue(vm.surfArt.first())
-        assertFalse(vm.surfMode.first())
         // The phone's region decides the units until the user picks.
-        assertEquals(UnitSystem.Imperial, vm.unitSystem.first())
+        val defaults = SettingsUiState(unitSystem = UnitSystem.Imperial)
+        assertEquals(defaults, vm.state.value)
+        assertEquals(defaults, vm.state.first { it == defaults })
 
         vm.setUseDynamicColor(false)
         vm.setUseTranslucentBars(false)
         vm.setUseSmoothCorners(false)
         vm.setSurfArt(false)
         vm.setSurfMode(true)
+        vm.setShowWeight(false)
         vm.setUnitSystem(UnitSystem.Metric)
+        vm.setClockFormat(ClockFormat.TwentyFourHour)
 
-        assertFalse(vm.useDynamicColor.first { !it })
-        assertFalse(vm.useTranslucentBars.first { !it })
-        assertFalse(vm.useSmoothCorners.first { !it })
-        assertFalse(vm.surfArt.first { !it })
-        assertTrue(vm.surfMode.first { it })
-        assertEquals(UnitSystem.Metric, vm.unitSystem.first { it == UnitSystem.Metric })
+        val saved = SettingsUiState(
+            useDynamicColor = false,
+            useTranslucentBars = false,
+            useSmoothCorners = false,
+            surfArt = false,
+            surfMode = true,
+            showWeight = false,
+            unitSystem = UnitSystem.Metric,
+            clockFormat = ClockFormat.TwentyFourHour,
+        )
+        assertEquals(saved, vm.state.first { it == saved })
         assertFalse(preferences.useDynamicColor.first())
         assertFalse(preferences.useTranslucentBars.first())
         assertFalse(preferences.useSmoothCorners.first())
+        assertEquals(ClockFormat.TwentyFourHour, preferences.clockFormat.first())
     }
 
     @Test

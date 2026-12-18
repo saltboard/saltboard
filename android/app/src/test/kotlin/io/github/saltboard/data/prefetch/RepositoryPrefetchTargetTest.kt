@@ -24,7 +24,7 @@ import org.junit.Test
 /**
  * Prefetch asks for exactly what the screens load (regression: Week/Month's fitness age and baseline
  * must be prefetched too, or a swipe shows a skeleton): after the parts of an item ran, the screen's own calls
- * are all answered from the cache.
+ * are all answered from the cache, and prefetch sent no request the screen would not send.
  */
 class RepositoryPrefetchTargetTest {
     private val today = LocalDate.parse("2026-12-03")
@@ -40,6 +40,10 @@ class RepositoryPrefetchTargetTest {
         val shown = repo.cachedOnly { DayCalls.all.map { it.load(repo, day) } }
         assertNotNull("misses: ${repo.misses}", shown)
         assertTrue(repo.misses.isEmpty())
+        // Nothing more either: prefetch asks for exactly the keys the screen asks for.
+        val screen = FakeGarminRepository()
+        DayCalls.all.forEach { it.load(screen, day) }
+        assertEquals(screen.network.toSet(), repo.network.toSet())
     }
 
     /**
@@ -77,6 +81,12 @@ class RepositoryPrefetchTargetTest {
         }
         assertNotNull("misses: ${repo.misses}", shown)
         assertTrue(repo.misses.isEmpty())
+        // Nothing more either: prefetch asks for exactly the keys the screen asks for.
+        val screen = FakeGarminRepository()
+        PeriodCalls.own.forEach { it.load(screen, week, today) }
+        PeriodCalls.own.forEach { it.load(screen, previous, today) }
+        PeriodCalls.context.forEach { it.load(screen, week, today) }
+        assertEquals(screen.network.toSet(), repo.network.toSet())
     }
 
     /** The prefetch keys of a period: one per PeriodCalls part, its comparison period too. */
