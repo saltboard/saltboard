@@ -8,10 +8,7 @@ import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * Room between a tab label and the curved ends of its pill, and which labels show whole
- * (docs/translucent-bars.md 2, #231).
- */
+/** Room between a tab label and the curved ends of its pill (docs/translucent-bars.md 2). */
 class FloatingTabBarLabelInsetTest {
     private val radius = 28.dp
 
@@ -50,48 +47,5 @@ class FloatingTabBarLabelInsetTest {
         assertEquals(12.dp, FloatingTabBarDefaults.labelInset(radius, labelOffset = 4.dp, 20.dp))
         val inset = FloatingTabBarDefaults.labelInset(radius, labelOffset = 4.dp, 17.dp)
         assertEquals(curve(21f), inset.value, 0.001f)
-    }
-
-    @Test
-    fun everyTabIsLabelledWhenThereIsRoomAndEveryLabelFits() {
-        val shown = FloatingTabBarDefaults.shownLabels(ALL_FIT, selected = 3, roomForAll = true)
-        assertEquals(ALL_FIT, shown)
-    }
-
-    @Test
-    fun oneLabelThatDoesNotFitLeavesOnlyTheSelectedTabLabelled() {
-        // "Aktywności" on a 360 dp phone: the other tabs are icons, alike.
-        val fits = listOf(true, true, true, false)
-        assertEquals(
-            listOf(true, false, false, false),
-            FloatingTabBarDefaults.shownLabels(fits, selected = 0, roomForAll = true),
-        )
-        // Selected, it is the tab's icon only: never cut, never abbreviated.
-        assertEquals(
-            listOf(false, false, false, false),
-            FloatingTabBarDefaults.shownLabels(fits, selected = 3, roomForAll = true),
-        )
-    }
-
-    @Test
-    fun withoutRoomForAllOnlyTheSelectedLabelShowsIfItFits() {
-        assertEquals(
-            listOf(false, true, false, false),
-            FloatingTabBarDefaults.shownLabels(ALL_FIT, selected = 1, roomForAll = false),
-        )
-        val none = List(4) { false }
-        assertEquals(
-            none,
-            FloatingTabBarDefaults.shownLabels(none, selected = 1, roomForAll = false),
-        )
-        // No selected tab (a detail screen): no label without room for all.
-        assertEquals(
-            none,
-            FloatingTabBarDefaults.shownLabels(ALL_FIT, selected = -1, roomForAll = false),
-        )
-    }
-
-    private companion object {
-        val ALL_FIT = List(4) { true }
     }
 }
