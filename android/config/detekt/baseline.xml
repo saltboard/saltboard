@@ -66,7 +66,7 @@
     <ID>CyclomaticComplexMethod:TodayHeroCard.kt$@Composable internal fun HeroCard( hero: HeroModel, isToday: Boolean = true, animateFill: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, missing: MissingReason = if (isToday) MissingReason.NotSynced else MissingReason.NoReading, caloriesCaption: CaloriesCaption? = null, zeroDay: Boolean = false, stepsSyncing: Boolean = false, countUp: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:TodayHeroCard.kt$@Composable private fun RingMetric( icon: ImageVector, label: String, unit: String, subLine: String?, value: Int?, goal: Int?, color: Color, description: String, modifier: Modifier = Modifier, missingUnit: String = unit, animateFill: Boolean = false, countUp: Boolean = false, showGoal: Boolean = true, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
-    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel</ID>
+    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId): TodayModel</ID>
     <ID>CyclomaticComplexMethod:TodayScreen.kt$@Composable private fun DayCards( model: TodayModel, state: TodayUiState, dayState: DayDataState, now: LocalTime, animateFill: Boolean, countUp: Boolean, listState: LazyListState, onOpen: (DetailMetric) -&gt; Unit, onRefresh: () -&gt; Unit, onOpenActivity: (Long) -&gt; Unit, onToday: () -&gt; Unit, updateBanner: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TodaySleepCard.kt$@Composable internal fun SleepCard( sleep: SleepModel, showTonight: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:TodayViewModel.kt$TodayViewModel$private fun startStepsSync(date: LocalDate, activityId: Long, behind: Boolean)</ID>
@@ -99,7 +99,7 @@
     <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:ShareContent.kt$fun buildShareContent( activity: Activity, details: ActivityDetails?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ShareContent</ID>
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
-    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel</ID>
+    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId): TodayModel</ID>
     <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary</ID>
     <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, )</ID>
