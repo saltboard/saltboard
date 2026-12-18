@@ -395,7 +395,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. The floating tab bar shows a label only whole: one that does not fit its tab is never ellipsized or abbreviated, the tab shows its icon instead (and the other tabs are icons too), named by the label (`FloatingTabBarDefaults.shownLabels`, translucent-bars.md §2). |
+| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. |
 | Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
@@ -778,9 +778,8 @@ top bars that content scrolls under. M3E stays the reference design underneath a
   edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
   next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft
   limit of `cap × tanh(excess / cap)`, the cap being the room between a tab's end and its label (about 8 dp at 100 %
-  font, at least 4 dp) and 4 dp past the first or last tab. Minimise/expand: the bar's height, the tab widths and both
-  lens edges on one critically damped spring (damping ratio 1) at `defaultSpatialSpec`'s stiffness, no overshoot or
-  stretch; labels keep their resting layout and are clipped, never ellipsized (`FloatingTabBarDefaults.resizeSpec`). Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
+  font, at least 4 dp) and 4 dp past the first or last tab. Minimise/expand: both edges on `defaultSpatialSpec`, no
+  stretch. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
   least 400 dp/s towards the tab, so the settle always shows a bounce. "Remove animations" snaps.
 - **Shadow.** The floating capsule casts a soft drop shadow all around it, as M3's floating elements (floating
   toolbar, FAB: elevation level 3) pair a wide ambient and a tight key shadow: ambient blur 24 dp, 4 dp down, black at
@@ -797,7 +796,7 @@ top bars that content scrolls under. M3E stays the reference design underneath a
   belongs to, never kept in the shell across navigation.
 - **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
 - **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; translucent-bars parts live in `core/ui/translucent/` and
-  `navigation/FloatingTabBar*.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
+  `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
 
 ## 12. Material 3 Expressive: verified APIs and rules
 
