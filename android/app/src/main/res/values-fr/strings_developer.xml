@@ -14,7 +14,7 @@
     <string name="dev_log_extended">Journaux détaillés</string>
     <string name="dev_log_extended_hint">Conserve aussi l’adresse complète de chaque requête et toute la réponse de Garmin. Votre clé et votre jeton sont toujours masqués.</string>
     <string name="dev_log_extended_warning">Les journaux détaillés contiennent vos données de santé personnelles. Ils servent à votre propre dépannage : vérifiez ce que vous copiez avant de le partager.</string>
-    <string name="dev_log_privacy_note">Le journal reste uniquement dans la mémoire de ce téléphone. Il est vidé quand l’app se ferme, quand vous vous déconnectez et quand vous désactivez les options pour les développeurs, et il ne quitte le téléphone que si vous le copiez.</string>
+    <string name="dev_log_privacy_note">Le journal reste uniquement dans la mémoire de ce téléphone, jusqu’à ce que vous le vidiez, désactiviez les journaux détaillés ou les options pour les développeurs, vous déconnectiez ou qu’Android ferme l’app. Le copier le place dans le presse-papiers d’Android, où votre clavier ou une fonction de synchronisation du presse-papiers peut le conserver ou le synchroniser ; Saltboard efface sa copie quand vous vous déconnectez ou désactivez les journaux détaillés ou les options pour les développeurs.</string>
     <string name="dev_log_copy_all">Tout copier</string>
     <string name="dev_log_clear">Vider</string>
     <string name="dev_log_empty">Rien n’est encore enregistré. Utilisez l’app, puis revenez ici.</string>

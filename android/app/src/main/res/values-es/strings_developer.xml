@@ -14,7 +14,7 @@
     <string name="dev_log_extended">Registros ampliados</string>
     <string name="dev_log_extended_hint">También guarda la dirección completa de cada solicitud y la respuesta entera de Garmin. Tu clave y tu token siempre se ocultan.</string>
     <string name="dev_log_extended_warning">Los registros ampliados contienen tus datos personales de salud. Son para resolver tus propios problemas: revisa lo que copias antes de compartirlo.</string>
-    <string name="dev_log_privacy_note">El registro solo está en la memoria de este teléfono. Se vacía al cerrar la app, al cerrar sesión y al desactivar las opciones de desarrollador, y solo sale del teléfono si lo copias.</string>
+    <string name="dev_log_privacy_note">El registro solo está en la memoria de este teléfono hasta que lo vacíes, desactives los registros ampliados o las opciones de desarrollador, cierres sesión o Android cierre la app. Al copiarlo pasa al portapapeles de Android, donde tu teclado o una función de sincronización del portapapeles pueden guardarlo o sincronizarlo; Saltboard borra su copia cuando cierras sesión o desactivas los registros ampliados o las opciones de desarrollador.</string>
     <string name="dev_log_copy_all">Copiar todo</string>
     <string name="dev_log_clear">Vaciar</string>
     <string name="dev_log_empty">Aún no hay nada registrado. Usa la app y vuelve aquí.</string>

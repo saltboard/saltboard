@@ -30,7 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,10 +60,8 @@ fun NetworkLogEntryScreen(entryId: Long, onBack: () -> Unit) {
     val viewModel = saltboardViewModel { NetworkLogViewModel(it.developerOptions) }
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == entryId }
-    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val label = stringResource(R.string.dev_log_entry_title)
     val copied = stringResource(R.string.dev_log_copied)
     SecureWindowEffect()
     if (entry == null) {
@@ -76,7 +73,7 @@ fun NetworkLogEntryScreen(entryId: Long, onBack: () -> Unit) {
         snackbar = snackbar,
         onBack = onBack,
         onCopy = {
-            copyLogToClipboard(context, label, viewModel.copyText(listOf(entry)))
+            viewModel.copy(listOf(entry))
             scope.launch { snackbar.showSnackbar(copied) }
         },
     )

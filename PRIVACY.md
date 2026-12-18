@@ -19,7 +19,7 @@ This page describes the Android app as built from this repository. It is checked
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
 | Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
-| The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token are always hidden. Emptied when the app closes, when you sign out and when you turn the options off ([how-to](docs/developer-options.md)) |
+| The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token are always hidden. Kept until you clear it, turn extended logs or the options off, sign out, or Android closes the app ([how-to](docs/developer-options.md)) |
 
 - **Android backup and device-to-device transfer are off** for all of Saltboard's data
   (`allowBackup="false"` and data-extraction rules that exclude everything). Nothing goes to Google Drive or a
@@ -27,8 +27,10 @@ This page describes the Android app as built from this repository. It is checked
 - The key and token are **never logged**, never written to plain files, never put in URLs or notifications.
   Release builds do not log network requests to the system log at all; debug builds log only redacted request
   paths (no ids, dates, keys or tokens). The hidden developer options keep their own network log in the app's
-  memory only; it leaves the phone only if you copy it yourself, the copied text is marked as sensitive so
-  Android 13 and later show no preview of it, and the log screens block screenshots and screen recording.
+  memory only, and the log screens block screenshots and screen recording. If you copy the log, it goes on
+  Android's clipboard, where your keyboard or a clipboard-sync feature may keep or sync it, and an extended log
+  holds health data. The copy is marked as sensitive, so Android 13 and later show no preview of it, and Saltboard
+  clears the clipboard if it still holds that copy when you sign out or turn extended logs or the options off.
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
 - **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, share images, and

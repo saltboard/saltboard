@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.devoptions
 
-import android.content.ClipboardManager
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -39,8 +38,7 @@ import org.robolectric.annotation.Config
  * The network log screens on Robolectric (#224): each row shows its status as a word and the code
  * (never colour alone) and is one TalkBack node with one action; Copy all and Clear are labelled
  * buttons, only shown with entries; an entry shows Garmin's answer or why there is none; the
- * window is `FLAG_SECURE` while a log screen shows, also across the hand-over between two of them;
- * the copied text is marked sensitive.
+ * window is `FLAG_SECURE` while a log screen shows, also across the hand-over between two of them.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -170,14 +168,5 @@ class NetworkLogScreenTest {
         second = false
         compose.waitForIdle()
         assertEquals(0, flags() and WindowManager.LayoutParams.FLAG_SECURE)
-    }
-
-    @Test
-    fun theCopiedTextIsMarkedSensitive() {
-        val context = RuntimeEnvironment.getApplication()
-        copyLogToClipboard(context, "Network log", "GET /x -> 200")
-        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip!!
-        assertEquals("GET /x -> 200", clip.getItemAt(0).text.toString())
-        assertTrue(clip.description.extras.getBoolean(EXTRA_IS_SENSITIVE))
     }
 }

@@ -10,6 +10,7 @@ import io.github.saltboard.data.devlog.NetworkLogEntry.Body
 import io.github.saltboard.data.devlog.NetworkLogEntry.Kind
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.FakeLogClipboard
 import io.github.saltboard.testing.InMemoryCredentialStore
 import io.github.saltboard.testing.fakeTokens
 import java.io.File
@@ -49,7 +50,9 @@ class DeveloperOptionsTest {
         dir.deleteRecursively()
     }
 
-    private fun options() = DeveloperOptions(preferences, log, scope)
+    private val clipboard = FakeLogClipboard()
+
+    private fun options() = DeveloperOptions(preferences, log, scope, clipboard)
 
     private fun awaitLevel(level: NetworkLogLevel) = runBlocking {
         withTimeout(5_000) { log.level.first { it == level } }
@@ -133,5 +136,25 @@ class DeveloperOptionsTest {
 
         assertTrue(log.entries.value.isEmpty())
         assertEquals(NetworkLogLevel.Basic, log.level.value)
+        assertEquals("sign-out clears a copied log", 1, clipboard.clears)
+    }
+
+    @Test
+    fun theCopiedLogIsMaskedAndClearedWithTheExtendedEntries() = runBlocking {
+        val options = options()
+        options.setEnabled(true)
+        options.setExtended(false)
+        assertEquals("leaving basic for basic clears nothing", 0, clipboard.clears)
+        options.setExtended(true)
+        log.add(extendedEntry().copy(target = "/x?token=synthetic-token-0123456789"))
+        options.copy(log.entries.value)
+        val copied = clipboard.copies.single()
+        assertTrue(copied, copied.contains("/x?token=***"))
+        assertFalse(copied, copied.contains("synthetic-token-0123456789"))
+
+        options.setExtended(false)
+        assertEquals("leaving extended clears the copy", 1, clipboard.clears)
+        options.setEnabled(false)
+        assertEquals("turning the options off clears the copy", 2, clipboard.clears)
     }
 }

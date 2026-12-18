@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
@@ -50,10 +49,8 @@ import kotlinx.coroutines.launch
 fun NetworkLogScreen(onBack: () -> Unit, onOpenEntry: (Long) -> Unit) {
     val viewModel = saltboardViewModel { NetworkLogViewModel(it.developerOptions) }
     val entries by viewModel.entries.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val label = stringResource(R.string.dev_log_title)
     val copied = stringResource(R.string.dev_log_copied)
     val cleared = stringResource(R.string.dev_log_cleared)
     SecureWindowEffect()
@@ -63,7 +60,7 @@ fun NetworkLogScreen(onBack: () -> Unit, onOpenEntry: (Long) -> Unit) {
         onBack = onBack,
         onOpenEntry = onOpenEntry,
         onCopyAll = {
-            copyLogToClipboard(context, label, viewModel.copyText(entries))
+            viewModel.copy(entries)
             scope.launch { snackbar.showSnackbar(copied) }
         },
         onClear = {

@@ -14,7 +14,7 @@
     <string name="dev_log_extended">Erweiterte Protokolle</string>
     <string name="dev_log_extended_hint">Speichert auch die vollständige Adresse jeder Anfrage und die ganze Antwort von Garmin. Dein Schlüssel und dein Token sind immer verborgen.</string>
     <string name="dev_log_extended_warning">Erweiterte Protokolle enthalten deine persönlichen Gesundheitsdaten. Sie sind für deine eigene Fehlersuche gedacht: Prüfe, was du kopierst, bevor du es teilst.</string>
-    <string name="dev_log_privacy_note">Das Protokoll liegt nur im Speicher dieses Telefons. Es wird geleert, wenn die App geschlossen wird, wenn du dich abmeldest und wenn du die Entwickleroptionen ausschaltest, und es verlässt das Telefon nur, wenn du es kopierst.</string>
+    <string name="dev_log_privacy_note">Das Protokoll liegt nur im Speicher dieses Telefons, bis du es leerst, erweiterte Protokolle oder die Entwickleroptionen ausschaltest, dich abmeldest oder Android die App beendet. Beim Kopieren landet es in der Zwischenablage von Android, wo deine Tastatur oder eine Synchronisierung der Zwischenablage es behalten oder synchronisieren kann; Saltboard löscht seine Kopie, wenn du dich abmeldest oder erweiterte Protokolle oder die Entwickleroptionen ausschaltest.</string>
     <string name="dev_log_copy_all">Alles kopieren</string>
     <string name="dev_log_clear">Leeren</string>
     <string name="dev_log_empty">Noch nichts protokolliert. Nutze die App und komm dann hierher zurück.</string>

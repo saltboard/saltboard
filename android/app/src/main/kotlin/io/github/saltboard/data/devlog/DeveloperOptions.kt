@@ -28,6 +28,8 @@ class DeveloperOptions(
     /** The network log the options control. */
     val log: NetworkLog,
     private val scope: CoroutineScope,
+    /** Where "Copy" puts the log; its copy is cleared whenever the log is emptied for privacy. */
+    private val clipboard: LogClipboard,
 ) : LocalDataWiper {
     /** True while the developer options are on. */
     val enabled: StateFlow<Boolean> =
@@ -60,6 +62,7 @@ class DeveloperOptions(
      */
     suspend fun setEnabled(on: Boolean) {
         log.setLevel(levelFor(on))
+        if (!on) clipboard.clearOwnCopy()
         scope.launch { preferences.setDeveloperOptions(on) }.join()
     }
 
@@ -68,13 +71,23 @@ class DeveloperOptions(
      * extended level empties the log ([NetworkLog.setLevel]).
      */
     fun setExtended(on: Boolean) {
-        if (log.level.value == NetworkLogLevel.Off) return
+        val level = log.level.value
+        if (level == NetworkLogLevel.Off) return
         log.setLevel(if (on) NetworkLogLevel.Extended else NetworkLogLevel.Basic)
+        // A copied extended log holds health data: it goes with the entries.
+        if (!on && level == NetworkLogLevel.Extended) clipboard.clearOwnCopy()
     }
 
-    /** Sign-out: empties the log and goes back to the basic level. */
+    /** Copies [entries] (masked, [NetworkLog.copyText]) to the clipboard. */
+    fun copy(entries: List<NetworkLogEntry>) = clipboard.copy(log.copyText(entries))
+
+    /**
+     * Sign-out: empties the log, goes back to the basic level and clears the clipboard if it still
+     * holds a copied log.
+     */
     override suspend fun wipe() {
         if (log.level.value == NetworkLogLevel.Extended) log.setLevel(NetworkLogLevel.Basic)
         log.clear()
+        clipboard.clearOwnCopy()
     }
 }

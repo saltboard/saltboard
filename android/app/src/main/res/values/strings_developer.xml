@@ -15,7 +15,7 @@
     <string name="dev_log_extended">Extended logs</string>
     <string name="dev_log_extended_hint">Also keeps the full address of each request and Garmin\'s whole answer. Your key and token are always hidden.</string>
     <string name="dev_log_extended_warning">Extended logs contain your personal health data. They are meant for your own troubleshooting: check what you copy before you share it.</string>
-    <string name="dev_log_privacy_note">The log stays in this phone\'s memory only. It is emptied when the app closes, when you sign out and when you turn developer options off, and it leaves the phone only if you copy it.</string>
+    <string name="dev_log_privacy_note">The log is kept in this phone\'s memory only, until you clear it, turn extended logs or developer options off, sign out, or Android closes the app. Copying puts it on Android\'s clipboard, where your keyboard or a clipboard-sync feature may keep or sync it; Saltboard clears its copy when you sign out or turn extended logs or developer options off.</string>
     <string name="dev_log_copy_all">Copy all</string>
     <string name="dev_log_clear">Clear</string>
     <string name="dev_log_empty">Nothing logged yet. Use the app, then come back here.</string>

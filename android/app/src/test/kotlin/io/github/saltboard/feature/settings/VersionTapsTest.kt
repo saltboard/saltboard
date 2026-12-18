@@ -10,6 +10,7 @@ import io.github.saltboard.data.devlog.NetworkLogLevel
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeLogClipboard
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
 import java.io.File
@@ -44,7 +45,7 @@ class VersionTapsTest {
         PreferenceDataStoreFactory.create(scope = storeScope) { File(dir, "p.preferences_pb") },
     ) { "US" }
     private val log = NetworkLog(FakeClock(LocalDate.of(2026, 12, 18)))
-    private val options = DeveloperOptions(preferences, log, storeScope)
+    private val options = DeveloperOptions(preferences, log, storeScope, FakeLogClipboard())
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

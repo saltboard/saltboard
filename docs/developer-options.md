@@ -23,7 +23,7 @@ to see which request failed, without a computer. It works in every build, includ
    - a storage sign, "Cache": the app used data already on the phone and asked Garmin nothing.
 3. Tap a row to see it in full.
 
-The log starts empty when the app starts and keeps the last 300 entries.
+The log is empty when the app starts and keeps the last 300 entries.
 
 ## Basic and extended logs
 
@@ -42,7 +42,10 @@ of the key exchange is never kept.
 
 - **Copy all** (the copy icon at the top of the log) copies every entry; **Copy** on an entry copies that one.
   The text is plain, one line per entry. Android 13 and later show no preview of it, because it is marked as
-  sensitive. Check what you copied before you paste it anywhere: an extended log holds health data.
+  sensitive. Copying puts it on Android's clipboard, where your keyboard or a clipboard-sync feature may keep or
+  sync it; an extended log holds health data, so check what you copied before you paste it anywhere. Saltboard
+  clears the clipboard if it still holds its copy when you sign out or turn extended logs or developer options
+  off.
 - **Clear** (the sweep icon at the top of the log) empties the log.
 
 ## Turn them off
@@ -53,8 +56,9 @@ Settings and the log is emptied. Tap the version 7 times to turn them on again.
 ## Where the log is kept
 
 Only in the app's memory on your phone. It is never written to storage, never in a backup and never sent
-anywhere; it disappears when the app closes, when you sign out and when you turn the developer options off. The
-log screens cannot be captured in screenshots, screen recordings or the recent apps view. It leaves the phone
-only when you copy it yourself. See [PRIVACY.md](../PRIVACY.md).
+anywhere by Saltboard. It is kept until you clear it, turn extended logs or developer options off, sign out, or
+Android closes the app. The log screens cannot be captured in screenshots, screen recordings or the recent apps
+view. If you copy it, it is on Android's clipboard, where your keyboard or a clipboard-sync feature may keep or
+sync it (see [Copy and clear](#copy-and-clear)). See [PRIVACY.md](../PRIVACY.md).
 
 When you report a bug, a **basic** log is usually enough: copy the rows of the failing requests into the issue.

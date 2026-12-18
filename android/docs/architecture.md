@@ -39,6 +39,7 @@ io.github.saltboard
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
 │                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
+│   ├── clipboard/                       SensitiveClipboard: the one clipboard access for sensitive text (Login's key, the copied log)
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
 │   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)

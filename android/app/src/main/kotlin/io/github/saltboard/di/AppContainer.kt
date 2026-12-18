@@ -26,6 +26,7 @@ import io.github.saltboard.data.cache.DiskResponseCache
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.cache.TwoLevelResponseCache
+import io.github.saltboard.data.devlog.AndroidLogClipboard
 import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.devlog.NetworkLog
 import io.github.saltboard.data.fit.ActivityRunsStore
@@ -118,7 +119,7 @@ open class AppContainer(context: Context) {
 
     /** The hidden developer options (Settings, version tapped 7 times) and their log level. */
     val developerOptions: DeveloperOptions by lazy {
-        DeveloperOptions(preferences, networkLog, appScope)
+        DeveloperOptions(preferences, networkLog, appScope, AndroidLogClipboard(appContext))
     }
 
     private val baseHttpClient by lazy {

@@ -14,7 +14,7 @@
     <string name="dev_log_extended">详细日志</string>
     <string name="dev_log_extended_hint">还会保存每个请求的完整地址和 Garmin 的完整回复。你的密钥和令牌始终隐藏。</string>
     <string name="dev_log_extended_warning">详细日志包含你的个人健康数据，仅供你自己排查问题：分享前请检查你复制的内容。</string>
-    <string name="dev_log_privacy_note">日志只保存在这部手机的内存中。关闭应用、退出登录或关闭开发者选项时会清空；只有你复制它时，它才会离开手机。</string>
+    <string name="dev_log_privacy_note">日志只保存在这部手机的内存中，直到你清空它、关闭详细日志或开发者选项、退出登录，或 Android 关闭应用。复制会把它放到 Android 剪贴板上，你的键盘或剪贴板同步功能可能会保留或同步它；当你退出登录或关闭详细日志或开发者选项时，Saltboard 会清除它复制的内容。</string>
     <string name="dev_log_copy_all">全部复制</string>
     <string name="dev_log_clear">清空</string>
     <string name="dev_log_empty">还没有记录。先使用应用，再回到这里。</string>

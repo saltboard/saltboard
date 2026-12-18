@@ -84,8 +84,10 @@ internal class NetworkLogInterceptor(
         if (request.url.encodedPath == tokenPath) return NetworkLogEntry.Body.Hidden
         val length = response.body.contentLength().takeIf { it >= 0 }
         // A body without a type that does not decode to text (a FIT file) is not kept either.
-        val peeked = if (isText(response.body.contentType())) {
-            runCatching { response.peekBody(MAX_BODY_BYTES).string() }.getOrNull()
+        val type = response.body.contentType()
+        val peeked = if (isText(type)) {
+            runCatching { response.peekBody(MAX_BODY_BYTES).bytes() }.getOrNull()
+                ?.let { decode(it, type) }
                 ?.takeUnless { text -> text.any { it == '\u0000' || it == '\uFFFD' } }
         } else {
             null
@@ -94,6 +96,17 @@ internal class NetworkLogInterceptor(
         val truncated = peeked.length > NetworkLog.MAX_BODY_CHARS ||
             (length?.let { it > MAX_BODY_BYTES } ?: (peeked.length >= MAX_BODY_BYTES))
         return NetworkLogEntry.Body.Text(peeked.take(NetworkLog.MAX_BODY_CHARS), truncated)
+    }
+
+    /**
+     * [bytes] as text in [type]'s charset (UTF-8 when it names none). The read stops after
+     * [MAX_BODY_BYTES], which can cut a UTF-8 character in two: that incomplete last character is
+     * dropped, so a cut text answer is not mistaken for binary.
+     */
+    private fun decode(bytes: ByteArray, type: MediaType?): String {
+        val charset = type?.charset() ?: Charsets.UTF_8
+        val whole = if (charset == Charsets.UTF_8) dropIncompleteUtf8Tail(bytes) else bytes
+        return String(whole, charset)
     }
 
     /** JSON, XML or any `text/…`; a body without a type counts as text (Garmin's errors). */
@@ -111,3 +124,29 @@ internal class NetworkLogInterceptor(
         const val NANOS_PER_MILLI = 1_000_000L
     }
 }
+
+/**
+ * [bytes] without a UTF-8 sequence cut off at its end (a lead byte whose continuation bytes are
+ * missing); complete or non-UTF-8 endings are kept as they are.
+ */
+internal fun dropIncompleteUtf8Tail(bytes: ByteArray): ByteArray {
+    var lead = bytes.size - 1
+    // At most 3 continuation bytes (10xxxxxx) follow a lead byte.
+    while (lead >= 0 && bytes.size - lead <= MAX_UTF8_CONTINUATIONS &&
+        (bytes[lead].toInt() and 0xC0) == 0x80
+    ) {
+        lead--
+    }
+    if (lead < 0) return bytes
+    val b = bytes[lead].toInt() and 0xFF
+    val length = when {
+        b < 0x80 -> 1
+        b shr 5 == 0x06 -> 2
+        b shr 4 == 0x0E -> 3
+        b shr 3 == 0x1E -> 4
+        else -> return bytes
+    }
+    return if (bytes.size - lead < length) bytes.copyOf(lead) else bytes
+}
+
+private const val MAX_UTF8_CONTINUATIONS = 3

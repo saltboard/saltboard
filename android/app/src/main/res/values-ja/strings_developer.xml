@@ -14,7 +14,7 @@
     <string name="dev_log_extended">詳細ログ</string>
     <string name="dev_log_extended_hint">各リクエストの完全なアドレスと Garmin の応答全体も記録します。キーとトークンは常に隠されます。</string>
     <string name="dev_log_extended_warning">詳細ログには個人の健康データが含まれます。ご自身の問題調査のためのものです。共有する前に、コピーした内容を確認してください。</string>
-    <string name="dev_log_privacy_note">ログはこのスマートフォンのメモリにのみ保存されます。アプリを閉じたとき、ログアウトしたとき、開発者向けオプションをオフにしたときに消去され、コピーしない限りスマートフォンの外に出ることはありません。</string>
+    <string name="dev_log_privacy_note">ログはこのスマートフォンのメモリにのみ保存され、消去したとき、詳細ログまたは開発者向けオプションをオフにしたとき、ログアウトしたとき、または Android がアプリを終了したときまで残ります。コピーすると Android のクリップボードに入り、キーボードやクリップボードの同期機能がそれを保持または同期することがあります。ログアウトしたとき、または詳細ログや開発者向けオプションをオフにしたとき、Saltboard は自分のコピーを消去します。</string>
     <string name="dev_log_copy_all">すべてコピー</string>
     <string name="dev_log_clear">消去</string>
     <string name="dev_log_empty">まだ記録はありません。アプリを使ってから、ここに戻ってください。</string>

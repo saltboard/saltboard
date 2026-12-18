@@ -14,7 +14,7 @@
     <string name="dev_log_extended">Rozszerzone logi</string>
     <string name="dev_log_extended_hint">Zapisuje też pełny adres każdego zapytania i całą odpowiedź Garmin. Twój klucz i token są zawsze ukryte.</string>
     <string name="dev_log_extended_warning">Rozszerzone logi zawierają Twoje osobiste dane o zdrowiu. Służą do diagnozowania własnych problemów: sprawdź, co kopiujesz, zanim to udostępnisz.</string>
-    <string name="dev_log_privacy_note">Dziennik jest tylko w pamięci tego telefonu. Czyści się po zamknięciu aplikacji, po wylogowaniu i po wyłączeniu opcji programisty, a opuszcza telefon tylko wtedy, gdy go skopiujesz.</string>
+    <string name="dev_log_privacy_note">Dziennik jest tylko w pamięci tego telefonu, dopóki go nie wyczyścisz, nie wyłączysz rozszerzonych logów lub opcji programisty, nie wylogujesz się albo Android nie zamknie aplikacji. Kopiowanie umieszcza go w schowku Androida, gdzie klawiatura lub funkcja synchronizacji schowka może go zachować lub zsynchronizować; Saltboard czyści swoją kopię, gdy się wylogujesz lub wyłączysz rozszerzone logi albo opcje programisty.</string>
     <string name="dev_log_copy_all">Kopiuj wszystko</string>
     <string name="dev_log_clear">Wyczyść</string>
     <string name="dev_log_empty">Na razie nic nie zapisano. Użyj aplikacji i wróć tutaj.</string>

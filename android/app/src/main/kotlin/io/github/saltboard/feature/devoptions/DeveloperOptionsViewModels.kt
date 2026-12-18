@@ -43,8 +43,8 @@ class NetworkLogViewModel(private val options: DeveloperOptions) : ViewModel() {
     /** The entries, newest first. */
     val entries: StateFlow<List<NetworkLogEntry>> = options.log.entries
 
-    /** The masked text "Copy" puts on the clipboard for [entries]. */
-    fun copyText(entries: List<NetworkLogEntry>): String = options.log.copyText(entries)
+    /** Copies [entries], masked and marked sensitive, to the clipboard. */
+    fun copy(entries: List<NetworkLogEntry>) = options.copy(entries)
 
     /** Empties the log. */
     fun clear() = options.log.clear()

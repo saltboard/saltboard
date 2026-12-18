@@ -234,6 +234,20 @@ class NetworkLogInterceptorTest {
         assertEquals(NetworkLog.MAX_BODY_CHARS, body.value.length)
     }
 
+    @Test
+    fun aCharacterCutAtTheReadLimitKeepsTheAnswerText() {
+        signIn()
+        log.setLevel(NetworkLogLevel.Extended)
+        // 1 + 2 bytes per "ą": the 64 KiB read ends in the middle of one.
+        val answer = "a" + "ą".repeat(40_000)
+        get(dataClient(transport(mutableListOf(), 200, answer, "application/json")), "x")
+
+        val body = log.entries.value.single().body as Body.Text
+        assertTrue(body.truncated)
+        assertTrue(body.value.startsWith("aąą"))
+        assertFalse(body.value.contains('\uFFFD'))
+    }
+
     private companion object {
         const val API_KEY = "synthetic-api-key-0123456789abcdef"
         const val TOKEN = "synthetictokenabcdefghijklmnop"

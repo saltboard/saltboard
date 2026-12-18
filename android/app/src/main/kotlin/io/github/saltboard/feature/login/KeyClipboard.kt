@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.login
 
-import android.content.ClipboardManager
 import android.content.Context
+import io.github.saltboard.core.clipboard.SensitiveClipboard
 
 /**
  * The clipboard as far as the key is concerned. Abstracted so [LoginViewModel] can be tested
@@ -25,30 +25,14 @@ fun clipHoldsKey(clipText: CharSequence?, key: String): Boolean {
 }
 
 /**
- * [KeyClipboard] on [ClipboardManager]. Reading the clip happens only on the Paste tap and once after a successful
+ * [KeyClipboard] on [SensitiveClipboard]. Reading the clip happens only on the Paste tap and once after a successful
  * sign-in (Android may show its "pasted from your clipboard" notice then); the key is never copied by the app.
  */
 class AndroidKeyClipboard(context: Context) : KeyClipboard {
-    private val appContext = context.applicationContext
-    private val clipboard: ClipboardManager? get() = appContext.getSystemService(
-        ClipboardManager::class.java,
-    )
+    private val clipboard = SensitiveClipboard(context)
 
-    override fun readText(): String? {
-        val clip = clipboard?.primaryClip ?: return null
-        if (clip.itemCount == 0) return null
-        return clip.getItemAt(0).coerceToText(appContext)?.toString()?.trim()?.takeIf {
-            it.isNotEmpty()
-        }
-    }
+    override fun readText(): String? = clipboard.readText()
 
-    override fun clearIfHolds(key: String): Boolean {
-        val manager = clipboard ?: return false
-        if (!manager.hasPrimaryClip()) return false
-        val clip = manager.primaryClip ?: return false
-        val text = if (clip.itemCount > 0) clip.getItemAt(0).coerceToText(appContext) else null
-        if (!clipHoldsKey(text, key)) return false
-        manager.clearPrimaryClip()
-        return true
-    }
+    override fun clearIfHolds(key: String): Boolean =
+        clipboard.clearIf { text -> clipHoldsKey(text, key) }
 }

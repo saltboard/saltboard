@@ -14,7 +14,7 @@
     <string name="dev_log_extended">Registros detalhados</string>
     <string name="dev_log_extended_hint">Também guarda o endereço completo de cada solicitação e a resposta inteira do Garmin. Sua chave e seu token ficam sempre ocultos.</string>
     <string name="dev_log_extended_warning">Os registros detalhados contêm seus dados pessoais de saúde. Eles servem para resolver seus próprios problemas: confira o que você copia antes de compartilhar.</string>
-    <string name="dev_log_privacy_note">O registro fica só na memória deste celular. Ele é esvaziado quando o app fecha, quando você sai da conta e quando desativa as opções do desenvolvedor, e só sai do celular se você o copiar.</string>
+    <string name="dev_log_privacy_note">O registro fica só na memória deste celular, até você limpá-lo, desativar os registros detalhados ou as opções do desenvolvedor, sair da conta ou o Android fechar o app. Copiar coloca o registro na área de transferência do Android, onde o teclado ou um recurso de sincronização da área de transferência pode guardá-lo ou sincronizá-lo; o Saltboard apaga a cópia dele quando você sai da conta ou desativa os registros detalhados ou as opções do desenvolvedor.</string>
     <string name="dev_log_copy_all">Copiar tudo</string>
     <string name="dev_log_clear">Limpar</string>
     <string name="dev_log_empty">Nada registrado ainda. Use o app e volte aqui.</string>

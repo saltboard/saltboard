@@ -14,7 +14,7 @@
     <string name="dev_log_extended">詳細記錄</string>
     <string name="dev_log_extended_hint">也會保存每個要求的完整位址和 Garmin 的完整回應。你的金鑰和權杖一律隱藏。</string>
     <string name="dev_log_extended_warning">詳細記錄包含你的個人健康資料，僅供你自己排解問題：分享前請檢查你複製的內容。</string>
-    <string name="dev_log_privacy_note">記錄只保存在這支手機的記憶體中。關閉 App、登出或關閉開發人員選項時會清空；只有你複製時，它才會離開手機。</string>
+    <string name="dev_log_privacy_note">記錄只保存在這支手機的記憶體中，直到你清空它、關閉詳細記錄或開發人員選項、登出，或 Android 關閉 App。複製會把它放到 Android 剪貼簿上，你的鍵盤或剪貼簿同步功能可能會保留或同步它；當你登出或關閉詳細記錄或開發人員選項時，Saltboard 會清除它複製的內容。</string>
     <string name="dev_log_copy_all">全部複製</string>
     <string name="dev_log_clear">清空</string>
     <string name="dev_log_empty">目前尚無記錄。先使用 App，再回到這裡。</string>
