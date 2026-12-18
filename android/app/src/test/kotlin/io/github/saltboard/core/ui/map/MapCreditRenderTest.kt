@@ -5,8 +5,8 @@ package io.github.saltboard.core.ui.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -40,8 +40,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The map credit over the map's stand-in on a 360 dp window (#109), with native text layout, in
- * English and Arabic at 100 % and 200 % font: it sits [MapCreditDefaults.bottom] above the map's
+ * The map credit over the map's stand-in (#109), with native text layout at the QA renders'
+ * density (xxhdpi), on the activity header map's full width of a 360 dp window and of the
+ * narrowest window the app supports (320 dp), in English and Arabic at 100 % and 200 % font: it sits [MapCreditDefaults.bottom] above the map's
  * bottom edge and [MapCreditDefaults.side] from its end edge (the right in English, the left in
  * Arabic), reads "© OpenFreeMap © OpenMapTiles © OpenStreetMap" left to right in both languages,
  * takes at most two lines and follows the font scale up to [MapCreditDefaults.MAX_FONT_SCALE].
@@ -51,20 +52,23 @@ import org.robolectric.annotation.GraphicsMode
 @Config(
     sdk = [35],
     application = android.app.Application::class,
-    qualifiers = "w360dp-h2000dp-mdpi",
+    qualifiers = "w360dp-h2000dp-xxhdpi",
 )
 class MapCreditRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** One map: its [language] (Arabic is right to left) at [fontScale]. */
-    private data class Case(val language: String, val fontScale: Float) {
+    /** One map [widthDp] wide: its [language] (Arabic is right to left) at [fontScale]. */
+    private data class Case(val language: String, val fontScale: Float, val widthDp: Int) {
         val rtl: Boolean get() = language == "ar"
     }
 
     private val cases = listOf("en", "ar").flatMap { language ->
-        listOf(1f, 2f).map { Case(language, it) }
+        MAP_WIDTHS.flatMap { width -> listOf(1f, 2f).map { Case(language, it, width) } }
     }
+
+    /** Pixels per dp of the window. */
+    private var density = 1f
 
     @Test
     fun theCreditSitsAtTheBottomEndReadsLeftToRightAndStaysLegible() {
@@ -73,9 +77,10 @@ class MapCreditRenderTest {
                 Column {
                     cases.forEachIndexed { index, case ->
                         val direction = if (case.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                        density = LocalDensity.current.density
                         CompositionLocalProvider(
                             LocalLayoutDirection provides direction,
-                            LocalDensity provides Density(1f, case.fontScale),
+                            LocalDensity provides Density(density, case.fontScale),
                         ) {
                             MaterialTheme(
                                 colorScheme = MaterialTheme.colorScheme,
@@ -86,7 +91,7 @@ class MapCreditRenderTest {
                                     track = TRACK,
                                     lineColor = Color(0xFF00897B),
                                     modifier = Modifier
-                                        .fillMaxWidth()
+                                        .width(case.widthDp.dp)
                                         .height(MAP_HEIGHT.dp)
                                         .testTag("map$index"),
                                 )
@@ -99,10 +104,10 @@ class MapCreditRenderTest {
         compose.waitForIdle()
         val heights = cases.mapIndexed { index, case -> case to check(index, case) }.toMap()
         // Larger text makes a larger credit, up to the cap.
-        for (language in listOf("en", "ar")) {
-            val small = heights.getValue(Case(language, 1f))
-            val large = heights.getValue(Case(language, 2f))
-            assertTrue("$language: the credit grows ($small → $large)", large > small)
+        for (case in cases.filter { it.fontScale == 1f }) {
+            val small = heights.getValue(case)
+            val large = heights.getValue(case.copy(fontScale = 2f))
+            assertTrue("$case: the credit grows ($small → $large)", large > small)
         }
     }
 
@@ -113,7 +118,7 @@ class MapCreditRenderTest {
             hasTestTag(MAP_CREDIT_TAG) and hasAnyAncestor(hasTestTag("map$index")),
         ).fetchSemanticsNode()
         val credit = node.boundsInRoot
-        val bottom = map.bottom - credit.bottom
+        val bottom = (map.bottom - credit.bottom) / density
         assertNear("$case: bottom margin", MapCreditDefaults.bottom.value, bottom)
         assertEndMargin(case, map, credit)
 
@@ -141,7 +146,7 @@ class MapCreditRenderTest {
     }
 
     private fun assertEndMargin(case: Case, map: Rect, credit: Rect) {
-        val margin = if (case.rtl) credit.left - map.left else map.right - credit.right
+        val margin = (if (case.rtl) credit.left - map.left else map.right - credit.right) / density
         assertNear("$case: end margin", MapCreditDefaults.side.value, margin)
     }
 
@@ -151,6 +156,9 @@ class MapCreditRenderTest {
     private companion object {
         /** Height of each map (dp): about the activity detail's header on a small phone. */
         const val MAP_HEIGHT = 240
+
+        /** The header map's full width on a 360 dp window and on the narrowest one (dp). */
+        val MAP_WIDTHS = listOf(360, 320)
 
         val TRACK = listOf(
             GeoPoint(lat = -33.060, lon = 68.250),

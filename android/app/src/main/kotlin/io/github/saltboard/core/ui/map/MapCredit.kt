@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
@@ -41,15 +42,19 @@ object MapCreditDefaults {
     /** Space between the map's end edge and the credit, and its start edge and the button. */
     val side = 16.dp
 
-    /** Room at the start kept for the attribution button, so the credit never covers it. */
-    val buttonRoom = 64.dp
+    /**
+     * Room at the start kept for the attribution button (16 dp margin, about 24 dp button, a
+     * 16 dp gap), so the credit never covers it.
+     */
+    val buttonRoom = 56.dp
 
     /**
      * Largest font scale the credit follows. It is legal attribution, not reading content: at
-     * 150 % it stays at most two lines on a 360 dp window and does not cover the track, and it
-     * is still larger than at the default size.
+     * 130 % it stays at most two lines on the narrowest map the app draws (a 320 dp window, the
+     * header map's full width) and does not cover the track, and it is still larger than at the
+     * default size.
      */
-    const val MAX_FONT_SCALE = 1.5f
+    const val MAX_FONT_SCALE = 1.3f
 }
 
 /**
@@ -78,7 +83,11 @@ fun MapCredit(interactive: Boolean, modifier: Modifier = Modifier) {
     CompositionLocalProvider(LocalDensity provides capped) {
         Text(
             text = stringResource(R.string.share_map_credit),
-            style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+            // No letter spacing: the names are short and wide, and every dp keeps it on two lines.
+            style = MaterialTheme.typography.labelSmall.copy(
+                textDirection = TextDirection.Ltr,
+                letterSpacing = 0.sp,
+            ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = modifier
                 .windowInsetsPadding(insets)
