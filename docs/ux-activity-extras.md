@@ -104,7 +104,7 @@ in `design/icons/metrics/` and is generated into `MetricIcons.kt` with the metri
 ### 2.1 Data
 
 The Personal API has **no splits or laps** . The original FIT file has them, and the app
-already downloads and parses it for wakesurf runs (`data/fit/ActivityRuns.kt`, FIT `split` messages). Extend the same
+already downloads and parses it for wakesurf runs (`data/fit/FitRuns.kt`, FIT `split` messages). Extend the same
 pipeline, which parses once per activity, caches the result as JSON next to the runs and bumps `FORMAT_VERSION`:
 
 | FIT message | Used for | Key fields |

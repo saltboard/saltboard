@@ -496,7 +496,7 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   One parse yields:
   - **Runs** (`FitRuns`): Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
     windsurf_active 23, ski_run_split 30) plus a `split_summary`; the Personal API JSON lacks them.
-  - **Laps and streams** (`ActivityLaps`, `ActivityStreams`): timer pauses from `event`, 1 s speed spikes removed by a
+  - **Laps and streams** (`FitLaps`, `FitStreams`): timer pauses from `event`, 1 s speed spikes removed by a
     Hampel filter, resampled to ≤ 500 points and smoothed (`docs/ux-activity-extras.md` §2, §5).
   - **HR zones** (`FitHrZones`): `time_in_zone`, else `hr_zone`, else Garmin's default %-of-max zones.
   - **Recording device** (`FitDevice`): `file_id` manufacturer/product, else the creator `device_info`, named by
