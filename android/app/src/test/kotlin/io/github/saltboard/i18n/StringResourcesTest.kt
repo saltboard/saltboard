@@ -270,7 +270,6 @@ class StringResourcesTest {
         assertFalse(frenchSpacingProblem("«\u202F%1\$s\u202F» à 12:30, https://example.org"))
     }
 
-    /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
     /**
      * True when [text] writes a digit itself (any script's digits) outside its placeholders and
      * the names [DIGIT_NAMES] (`VO2max`, `SpO2`), which keep their digit in every language.
@@ -278,6 +277,7 @@ class StringResourcesTest {
     private fun hasLiteralDigit(text: String): Boolean =
         DIGIT_NAMES.replace(PLACEHOLDER.replace(text.replace("%%", ""), ""), "").any(Char::isDigit)
 
+    /** Whether French [text] lacks U+202F before `; : ? !` or inside « ». */
     private fun frenchSpacingProblem(text: String): Boolean = text.indices.any { i ->
         val before = text.getOrNull(i - 1)
         val after = text.getOrNull(i + 1)
