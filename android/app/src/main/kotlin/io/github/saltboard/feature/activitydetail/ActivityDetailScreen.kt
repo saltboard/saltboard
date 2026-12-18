@@ -184,6 +184,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
             activityId,
             it.repository,
             it.activityRuns,
+            clock = it.clock,
             unitSystem = it.preferences.unitSystem,
         )
     }

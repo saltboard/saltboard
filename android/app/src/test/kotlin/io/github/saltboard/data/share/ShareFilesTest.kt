@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.share
+package io.github.saltboard.data.share
 
 import io.github.saltboard.testing.TestContext
 import java.io.File

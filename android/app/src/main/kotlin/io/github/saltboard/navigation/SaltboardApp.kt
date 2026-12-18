@@ -68,6 +68,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalAppContainer
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
@@ -524,10 +525,11 @@ private fun SaltboardNavHost(
                 }
                 destination<DayRoute>(controller) { entry ->
                     val route = entry.toRoute<DayRoute>()
+                    val clock = LocalAppClock.current
                     val date =
                         remember(route.date) {
                             runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: LocalDate.now()
+                                ?: clock.today()
                         }
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
@@ -568,7 +570,7 @@ private fun SaltboardNavHost(
                         metric = DetailMetric.fromName(route.metric),
                         date =
                             runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: LocalDate.now(),
+                                ?: LocalAppClock.current.today(),
                         range = DetailRange.fromName(route.range),
                         onBack = { navController.popBackStack() },
                     )

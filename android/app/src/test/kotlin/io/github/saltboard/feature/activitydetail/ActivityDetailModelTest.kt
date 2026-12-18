@@ -5,11 +5,11 @@ package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import java.time.LocalDate

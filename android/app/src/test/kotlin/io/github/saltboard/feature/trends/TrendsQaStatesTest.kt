@@ -8,6 +8,7 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.FakeClock
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +47,7 @@ class TrendsQaStatesTest {
     private fun viewModel(period: TrendsPeriod, state: QaState, set: QaDataSet) = TrendsViewModel(
         period,
         SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state),
-        clock = { today },
+        clock = FakeClock({ today }),
         compute = dispatcher,
     )
 

@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.cache
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,7 +30,7 @@ class CacheJanitor(
     private val fitExtrasDir: File,
     private val leftoverKeys: () -> Collection<String>,
     private val emptyDirs: List<File> = emptyList(),
-    private val nowMillis: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     /** File deletion; tests pass a test dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -46,7 +48,7 @@ class CacheJanitor(
             cache.remove(keys)
             keys.size
         }
-        val now = nowMillis()
+        val now = clock.nowMillis()
         val responseFiles = step {
             responses.trim(
                 CachePruning.RESPONSES_MAX_BYTES,

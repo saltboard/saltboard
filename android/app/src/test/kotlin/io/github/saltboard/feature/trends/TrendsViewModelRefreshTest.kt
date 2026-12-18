@@ -8,6 +8,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.IOException
 import java.time.LocalDate
@@ -64,7 +65,7 @@ class TrendsViewModelRefreshTest {
     ) = TrendsViewModel(
         period,
         repo,
-        clock = { now },
+        clock = FakeClock({ now }),
         compute = dispatcher,
     )
 

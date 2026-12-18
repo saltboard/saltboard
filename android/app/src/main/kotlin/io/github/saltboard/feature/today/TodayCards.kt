@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.cardDecorationInset
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -354,7 +355,7 @@ private fun PreviewNotSynced(dark: Boolean = false) {
             )
             DayHintCard(
                 hint = DayHint.NotSynced,
-                date = java.time.LocalDate.now(),
+                date = LocalAppClock.current.today(),
                 rateLimitedUntilMillis = null,
                 onOpenGarminConnect = {},
                 onRetry = {},

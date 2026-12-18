@@ -7,15 +7,17 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.R
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.fit.ActivityRuns
-import io.github.saltboard.data.fit.ActivityRunsStore
-import io.github.saltboard.data.fit.FitFileResult
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.FitFileResult
+import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
@@ -152,8 +154,9 @@ data class DetailsNotice(
 class ActivityDetailViewModel(
     private val activityId: Long,
     private val repository: GarminRepository,
-    private val runsStore: ActivityRunsStore? = null,
-    private val nowMillis: () -> Long = System::currentTimeMillis,
+    private val runsStore: ActivityExtrasRepository? = null,
+    /** Now, for the age of what is shown (a fake clock in tests). */
+    private val clock: AppClock = SystemAppClock,
     /** The units setting; every change rebuilds the shown stats without reloading anything. */
     unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),
 ) : ViewModel() {
@@ -315,7 +318,7 @@ class ActivityDetailViewModel(
         // The executor already told SessionManager, which signs out and shows Login.
         if (error?.requiresLogin == true) return null
         val summary = fetched.value.valueOrNull
-        if (summary != null) fetchedAtMillis = fetched.fetchedAtMillis ?: nowMillis()
+        if (summary != null) fetchedAtMillis = fetched.fetchedAtMillis ?: clock.nowMillis()
         val previous = _state.value.data
         val data =
             summary?.let {
@@ -360,7 +363,7 @@ class ActivityDetailViewModel(
         if (error?.requiresLogin == true) return
         if (error == null) {
             // The shown data is as old as its oldest part.
-            val at = fetched.fetchedAtMillis ?: nowMillis()
+            val at = fetched.fetchedAtMillis ?: clock.nowMillis()
             fetchedAtMillis = listOfNotNull(fetchedAtMillis, at).min()
         }
         _state.update { state ->

@@ -5,6 +5,9 @@ package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.FitFileResult
+import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
@@ -15,25 +18,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** What reading an activity's FIT file gave ([ActivityRunsStore.load]). */
-sealed interface FitFileResult {
-    /** Parsed (from the cache or a fresh download). */
-    data class Loaded(val runs: ActivityRuns) : FitFileResult
-
-    /** Garmin answered without a file (204 / empty body). */
-    data object NoFile : FitFileResult
-
-    /**
-     * The download is not a FIT file (or a zip without one) that the parser can read, or it is
-     * larger than the limits of [FitLimits].
-     */
-    data object Unreadable : FitFileResult
-}
-
 /**
- * Runs and recording device of an activity, read from its original FIT file (downloaded through
- * [GarminRepository.downloadActivityFile]). The parsed result is cached as JSON in [dir] forever (a
- * recorded activity never changes). One instance per process (`AppContainer.activityRuns`). Sign-out
+ * The app's [ActivityExtrasRepository]: the FIT extras of an activity, read from its original FIT
+ * file (downloaded through [GarminRepository.downloadActivityFile]). The parsed result is cached as
+ * JSON in [dir] forever (a recorded activity never changes). One instance per process (`AppContainer.activityRuns`). Sign-out
  * deletes [dir] ([wipe]); a download that started before the sign-out is not cached afterwards
  * ([fence]). The cache janitor keeps [dir] within its size budget
  * (`CachePruning.FIT_EXTRAS_MAX_BYTES`); an evicted activity is simply downloaded again when
@@ -47,22 +35,11 @@ class ActivityRunsStore(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** Unzipping and parsing. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
-) : LocalDataWiper {
+) : ActivityExtrasRepository,
+    LocalDataWiper {
     private val mutex = Mutex()
 
-    /**
-     * Like [load], with "no file" and "unreadable" both as null (the share image does not tell them
-     * apart).
-     */
-    suspend fun runs(activityId: Long, refresh: Boolean = false): ActivityRuns? =
-        (load(activityId, refresh) as? FitFileResult.Loaded)?.runs
-
-    /**
-     * The parsed FIT extras of [activityId]: from the cache unless [refresh], else downloaded and
-     * parsed. Throws [io.github.saltboard.data.error.GarminException] when the download fails
-     * (offline, 429, 404, ...), so the screen can say why and offer Retry.
-     */
-    suspend fun load(activityId: Long, refresh: Boolean = false): FitFileResult = mutex.withLock {
+    override suspend fun load(activityId: Long, refresh: Boolean): FitFileResult = mutex.withLock {
         val session = fence.generation()
         val cached = File(dir, "$activityId.json")
         if (!refresh) {

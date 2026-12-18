@@ -28,6 +28,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 - Pure logic (models, aggregation, formatting, policies) stays out of composables, in testable functions.
 - ViewModels load, refresh and fail per card, never awaiting all parts before the first state
   (`android/docs/architecture.md` §3 "Per-card loading").
+- Time only through `core.time.AppClock` (`AppContainer.clock`, `LocalAppClock` in composables, `FakeClock` in
+  tests): never `LocalDate.now()`, `System.currentTimeMillis()` or `ZoneId.systemDefault()` elsewhere.
 
 ## Material 3 Expressive
 

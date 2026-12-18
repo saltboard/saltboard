@@ -4,6 +4,7 @@
 package io.github.saltboard.data.auth
 
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.testing.FakeClock
 import java.io.IOException
 import java.util.Base64
 import kotlinx.coroutines.runBlocking
@@ -35,7 +36,7 @@ class HttpTokenExchangerTest {
                 respond(chain.request())
             }
             .build()
-        return HttpTokenExchanger(client, clock = { now }, url = URL)
+        return HttpTokenExchanger(client, clock = FakeClock(millisAt = { now }), url = URL)
     }
 
     private fun answer(

@@ -4,9 +4,9 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityLap
-import io.github.saltboard.data.fit.ActivityRuns
-import io.github.saltboard.data.fit.ElevationProfile
+import io.github.saltboard.data.model.ActivityLap
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ElevationProfile
 import kotlin.math.abs
 import kotlin.math.ceil
 

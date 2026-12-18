@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.update
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +36,7 @@ import kotlinx.coroutines.sync.withLock
  * @param installedVersion `BuildConfig.VERSION_NAME`.
  * @param channel the distribution channel (`BuildConfig.UPDATE_CHANNEL`).
  * @param devBuild `BuildConfig.DEV_BUILD`.
- * @param clock epoch milliseconds.
+ * @param clock the app clock (now, in epoch milliseconds).
  */
 class UpdateChecker(
     private val store: UpdateStore,
@@ -42,7 +44,7 @@ class UpdateChecker(
     private val installedVersion: String,
     private val channel: String,
     private val scope: CoroutineScope,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     private val devBuild: Boolean = false,
 ) {
     /**
@@ -125,7 +127,7 @@ class UpdateChecker(
     }
 
     private suspend fun checkVersions() {
-        val now = clock()
+        val now = clock.nowMillis()
         val record = store.record.first()
         if (!UpdatePolicy.isDue(record.versionsCheckedAt, record.versionsAttemptAt, now)) return
         store.update { it.copy(versionsAttemptAt = now) }
@@ -139,7 +141,7 @@ class UpdateChecker(
         val mode = store.mode.first()
         val installed = SemVer.parse(installedVersion)
         if (!updateCheckAvailable || mode == UpdateCheckMode.Off || installed == null) return
-        val now = clock()
+        val now = clock.nowMillis()
         val record = store.record.first()
         val sameMode = record.releasesMode == mode.key
         val due = UpdatePolicy.isDue(record.releasesCheckedAt, record.releasesAttemptAt, now)

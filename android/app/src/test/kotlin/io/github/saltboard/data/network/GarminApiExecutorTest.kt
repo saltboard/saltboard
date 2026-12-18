@@ -16,11 +16,11 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.DataAgeCollector
 import io.github.saltboard.data.repository.SyncStatusTracker
 import io.github.saltboard.data.repository.runCacheOnly
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.RecordingDispatcher
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -120,9 +120,8 @@ class GarminApiExecutorTest {
         tokens = tokens,
         cache = cache,
         fence = SessionFence(),
-        clock = { START + testScheduler.currentTime },
+        clock = FakeClock(millisAt = { START + testScheduler.currentTime }),
         maxRateLimitRetries = maxRetries,
-        zone = { ZoneOffset.UTC },
         status = status,
         io = StandardTestDispatcher(testScheduler),
         compute = compute,

@@ -4,11 +4,11 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityRuns
-import io.github.saltboard.data.fit.ActivityStreams
 import io.github.saltboard.data.fit.FitRuns
-import io.github.saltboard.data.fit.HrZoneSource
-import io.github.saltboard.data.fit.HrZones
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivityStreams
+import io.github.saltboard.data.model.HrZoneSource
+import io.github.saltboard.data.model.HrZones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

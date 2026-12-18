@@ -116,9 +116,7 @@ import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * SHARE ACTIVITY (docs/ux-activity-extras.md 3): a live preview of the image, format, style, map and privacy
@@ -136,6 +134,7 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
             it.repository,
             it.activityRuns,
             it.shareOptions,
+            it.shareExporter,
             it.preferences.unitSystem,
         )
     }
@@ -177,6 +176,8 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
                     snackbar = snackbar,
                     onOptions = viewModel::update,
                     onSwapMetric = viewModel::swapMetric,
+                    onExport = viewModel::export,
+                    onExportHandled = viewModel::exportHandled,
                 )
 
                 state.failed -> Text(
@@ -204,6 +205,8 @@ private fun ShareBody(
     snackbar: SnackbarHostState,
     onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
     onSwapMetric: (Int) -> Unit,
+    onExport: (Bitmap, ShareTarget) -> Unit,
+    onExportHandled: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -266,7 +269,6 @@ private fun ShareBody(
     )
     val layer = rememberGraphicsLayer()
     val summary = shareSummary(content)
-    val fileName = shareFileName(content.typeKey, content.date)
     val chooserTitle = stringResource(R.string.share_chooser_title)
     val savedText = stringResource(R.string.share_saved)
     val failedText = stringResource(R.string.share_failed)
@@ -284,6 +286,41 @@ private fun ShareBody(
             Bitmap.createScaledBitmap(soft, f.widthPx, f.heightPx, true)
         }
     }.getOrNull()
+
+    // The export's result, reported once: a snackbar or the share sheet.
+    val exportHandled by rememberUpdatedState(onExportHandled)
+    LaunchedEffect(state.export) {
+        val text = when (val export = state.export) {
+            ShareExport.Saved -> savedText
+
+            ShareExport.Failed -> failedText
+
+            is ShareExport.Ready -> try {
+                context.startActivity(export.chooser)
+                null
+            } catch (e: ActivityNotFoundException) {
+                failedText
+            }
+
+            ShareExport.Idle, ShareExport.Running -> return@LaunchedEffect
+        }
+        exportHandled()
+        // Outside this effect, which the state change above restarts.
+        text?.let { scope.launch { snackbar.showSnackbar(it) } }
+    }
+
+    // The image is drawn from the preview's layer, then handed over; a tap while the image is
+    // drawn or written is ignored.
+    var rendering by remember { mutableStateOf(false) }
+    fun export(target: ShareTarget) {
+        if (rendering || state.export == ShareExport.Running) return
+        rendering = true
+        scope.launch {
+            val bitmap = render()
+            rendering = false
+            if (bitmap == null) snackbar.showSnackbar(failedText) else onExport(bitmap, target)
+        }
+    }
 
     val formatLabels = listOf(
         stringResource(R.string.share_format_story, ratio(9, 16)),
@@ -416,44 +453,12 @@ private fun ShareBody(
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            val bitmap = render()
-                            val ok =
-                                bitmap != null &&
-                                    withContext(Dispatchers.IO) {
-                                        ShareFiles.saveToPictures(context, bitmap, fileName)
-                                    }
-                            snackbar.showSnackbar(if (ok) savedText else failedText)
-                        }
-                    },
+                    onClick = { export(ShareTarget.Pictures) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.share_save)) }
                 Button(
-                    onClick = {
-                        scope.launch {
-                            val bitmap = render()
-                            val file = bitmap?.let { b ->
-                                withContext(Dispatchers.IO) {
-                                    runCatching {
-                                        ShareFiles.writePng(context, b, fileName)
-                                    }.getOrNull()
-                                }
-                            }
-                            if (file == null) {
-                                snackbar.showSnackbar(failedText)
-                                return@launch
-                            }
-                            try {
-                                context.startActivity(
-                                    ShareFiles.chooser(context, file, summary, chooserTitle),
-                                )
-                            } catch (e: ActivityNotFoundException) {
-                                snackbar.showSnackbar(failedText)
-                            }
-                        }
-                    },
+                    onClick = { export(ShareTarget.Sheet(summary, chooserTitle)) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1.4f),
                 ) { Text(stringResource(R.string.share_share)) }

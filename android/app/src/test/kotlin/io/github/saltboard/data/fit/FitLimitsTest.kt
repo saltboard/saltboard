@@ -4,6 +4,7 @@
 package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository

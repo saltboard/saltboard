@@ -60,6 +60,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
@@ -246,8 +247,9 @@ internal fun groupLabel(group: ActivityGroup): String = stringResource(
 )
 
 /** "1 – 7 Dec" for an ISO week, "December" for a calendar month, otherwise a plain date range. */
+@Composable
 internal fun rangeLabel(range: DateRange): String {
-    val today = LocalDate.now()
+    val today = LocalAppClock.current.today()
     return when {
         range == DateRange.month(
             range.start,
@@ -423,7 +425,7 @@ internal fun PeriodFilterSheet(
             sheetState.hide()
         }.invokeOnCompletion { if (!sheetState.isVisible) onDismiss() }
     }
-    val currentYear = LocalDate.now().year
+    val currentYear = LocalAppClock.current.today().year
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -506,7 +508,7 @@ internal fun CustomRangeDialog(
     onPick: (DateRange) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val today = LocalDate.now()
+    val today = LocalAppClock.current.today()
     fun millis(date: LocalDate) = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     fun date(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
     val maxMillis = millis(today)

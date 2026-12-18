@@ -38,7 +38,8 @@ io.github.saltboard
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
 │                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
 ├── core/
-│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today))
+│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
+│   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
 │   ├── metric/                          pure health rules: activity groups, activity totals, body composition, fitness,
 │   │                                    Sleep Coach, DetailMetric
@@ -64,18 +65,23 @@ io.github.saltboard
 │   ├── error/GarminException            the one error type of the data layer, mapped to messages by core.ui and features
 │   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
 │   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
-│   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline)
+│   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline),
+│   │                                    ActivityExtras (the FIT extras: runs, laps, streams, HR zones; FitFileResult)
 │   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning
 │   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters)
-│   ├── fit/                             FitParser and the FIT extras: runs, laps, streams, HR zones, device; ActivityRunsStore
+│   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
+│   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
 │   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport)
+│   ├── share/                           ShareFiles (share PNG, FileProvider chooser, Pictures copy), AndroidShareExporter
 │   ├── sync/                            FreshDataWorker (hourly, WorkManager) runs FreshDataRefresher
 │   │                                    (today + yesterday, today's 28-day context)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
-│                                        GarminLimits (days per request, activity page sizes)
+│                                        GarminLimits (days per request, activity page sizes), the interfaces features
+│                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
+│                                        ShareExporter (share image)
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -83,7 +89,8 @@ io.github.saltboard
     ├── activities/   paging list with filters and the activity index
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
-    ├── share/        share image of an activity
+    ├── share/        share image of an activity: the screen renders it, ShareViewModel.export hands it
+    │                 to the ShareExporter (progress, success and failure as state)
     ├── settings/     settings, licences, the app language picker (+ Updates: UpdateCheckGroup)
     └── update/       UpdateGate (updateGateContent, pure) + "Update required" screen (wraps the app in
                       SaltboardRoot), Today's update card
@@ -157,6 +164,10 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   the screens keep working.
   Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
   cache key are deduplicated (one lock per key; the waiter reuses the response).
+- **Time.** Today's date, now and the time zone come only from `core.time.AppClock`: `AppContainer.clock`
+  (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
+  composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
+  midnight.
 - **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
   sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
   activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
@@ -337,8 +348,9 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   never commit captured values, ids, timestamps or positions.
 - `DateRangeTest` (chunking, ISO week, month, clipping), `TokenParserTest`, `CachePolicyTest` (staleness policy),
   `RequestRangesTest` (buckets + live tail), `FreshnessLabelTest`.
-- ViewModels take the `GarminRepository` interface, so they can be tested with a fake repository
-  (`testing/FakeGarminRepository`, `FakeSession`).
+- ViewModels take the `GarminRepository` interface and the other `data.repository` interfaces, so they can be
+  tested with fakes (`testing/FakeGarminRepository`, `FakeActivityExtras`, `FakeShareExporter`, `FakeSession`)
+  and a `FakeClock`.
 - A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the share-image and
   RTL previews (`-PsharePreviews`, `docs/code-quality-tooling.md`).
 - No instrumented tests yet (no emulator in CI).
@@ -475,14 +487,16 @@ Planned structural changes (Route/Screen split, one clock, file splits) are trac
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out skips the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
-  developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore` downloads an activity's original
-  file once, parses it and caches the result as JSON (cleared on sign-out); the cache format has a `FORMAT_VERSION`.
+  developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore`, the app's
+  `ActivityExtrasRepository`, downloads an activity's original file once, parses it into the `data.model` types
+  (`ActivityRuns` and its parts) and caches the result as JSON (cleared on sign-out); the cache format has a
+  `FORMAT_VERSION`. Activity detail and Share take the interface, and their tests a fake.
   The download and its unzipped `.fit` entry are read within `FitLimits` (32 MiB of FIT content, 16 zip entries,
   no entry name that leaves its folder); a file over a limit is shown as unreadable.
   One parse yields:
   - **Runs** (`FitRuns`): Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
     windsurf_active 23, ski_run_split 30) plus a `split_summary`; the Personal API JSON lacks them.
-  - **Laps and streams** (`ActivityLaps`, `ActivityStreams`): timer pauses from `event`, 1 s speed spikes removed by a
+  - **Laps and streams** (`FitLaps`, `FitStreams`): timer pauses from `event`, 1 s speed spikes removed by a
     Hampel filter, resampled to ≤ 500 points and smoothed (`docs/ux-activity-extras.md` §2, §5).
   - **HR zones** (`FitHrZones`): `time_in_zone`, else `hr_zone`, else Garmin's default %-of-max zones.
   - **Recording device** (`FitDevice`): `file_id` manufacturer/product, else the creator `device_info`, named by
@@ -539,7 +553,6 @@ defaults there and this table, together:
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | Week/Month kinds that prefetch their previous/next period (on metered: the previous one only) |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
-| `settleMillis` | 300 ms | how long a swiped-to page must stay before it loads (rule 3): fast scrolling loads only the page the user stops on |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
 | `historyYears` | 3 | no day older than this is prefetched |
@@ -569,17 +582,18 @@ Week/Month), because mobile data costs the user money.
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
    429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
-   `settleMillis` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
+   `PrefetchFocusSink.SETTLE_MILLIS` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
    over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
-   Today, the warm-up). Navigation starts by dropping the queue at once (`Prefetcher.pause()`). Screens report
-   focus changes (`prefetcher.focus(Focus.Day(date))`) after the settled page's own load. A new focus **drops
+   Today, the warm-up). Navigation starts by dropping the queue at once (`PrefetchFocusSink.pause()`). Screens
+   report focus changes (`PrefetchFocusReporter.report(PrefetchFocus.Day(date))`) after the settled page's own
+   load. A new focus **drops
    the queue** and plans again; items still wanted keep their place.
    The single in-flight request is allowed to finish (its response is cached; cancelling it saves Garmin
    nothing), the rest of that item's parts are dropped. A part still waiting for the per-minute budget (rule 6)
    has sent nothing: a new focus ends that wait at once, and so does a foreground request (it may need the same
-   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears focus,
-   and only a **visible** screen reports focus: a load that finishes after the user left the tab must not take
-   the focus of the screen now shown.
+   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears the
+   focus that screen reported (never another screen's), and only a **visible** screen reports focus: a load
+   that finishes after the user left the tab must not take the focus of the screen now shown.
 4. **Deduplicated.** Prefetch goes through the normal `GarminApiExecutor`, so its per-key lock joins a running
    foreground request for the same key instead of sending a second one, and a foreground request for a key that
    prefetch is fetching waits for that response. Queue items are unique by cache key.
@@ -614,7 +628,7 @@ Week/Month), because mobile data costs the user money.
    hero says "Couldn't load weigh-ins" with
    Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
-   (`Prefetcher.completed`), the screen builds the neighbouring pages from the cache alone
+   (`PrefetchFocusSink.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read
    from the cache on its own, so the peek shows every cached part, and only a part missing from the cache
    shows its own placeholder (§3 "Per-card loading"); a fitness age Garmin has none for (404) is cached as no
@@ -637,6 +651,11 @@ Week/Month), because mobile data costs the user money.
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
   focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
   tests run the real `Prefetcher` over the fake repository).
+- `data/repository/PrefetchFocus` — the public side features use: `PrefetchFocus`, `PrefetchItem`, `PeriodKind`
+  and `PrefetchFocusSink` (focus, clear, pause, completed items, `SETTLE_MILLIS`), which `Prefetcher` implements;
+  `PrefetchFocusReporter` holds a screen's visibility and last focus (only a visible screen reports, leaving
+  clears only its own focus; `PrefetchFocusReporterTest`). Features never import `data.prefetch`.
 - Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus), `MetricDetailViewModel` (metric
-  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`). ViewModels only report focus;
-  they never prefetch themselves.
+  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), each with a `PrefetchFocusReporter` and a
+  `core.ui.PageCache` of the pages it has built (bounded, newest last) for the pager's neighbours. ViewModels
+  only report focus; they never prefetch themselves.

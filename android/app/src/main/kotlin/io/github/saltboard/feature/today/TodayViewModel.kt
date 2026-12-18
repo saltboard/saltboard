@@ -6,19 +6,21 @@ package io.github.saltboard.feature.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
+import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.prefetch.PrefetchFocus
-import io.github.saltboard.data.prefetch.PrefetchItem
-import io.github.saltboard.data.prefetch.PrefetchRules
-import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchFocusReporter
+import io.github.saltboard.data.repository.PrefetchFocusSink
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.orShown
-import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.CoroutineDispatcher
@@ -44,11 +46,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * Today screen state: the selected [date] and its [TodayModel].
- * [today] is captured when the state is created and refreshed on every load (the app may stay open past midnight).
+ * [today] is read from the app clock when the state is created and on every load (the app may stay
+ * open past midnight).
  */
 data class TodayUiState(
-    val date: LocalDate = LocalDate.now(),
-    val today: LocalDate = LocalDate.now(),
+    val date: LocalDate,
+    val today: LocalDate,
     val content: UiState<TodayModel> = UiState(isLoading = true),
     /**
      * True while a refresh the user asked for (pull, Retry) runs: the screen then shows only the pull-to-refresh
@@ -143,18 +146,20 @@ class TodayViewModel(
     private val repository: GarminRepository,
     /** The day to open (pushed Day screen from the Month calendar); null = today. Clamped to today. */
     initialDate: LocalDate? = null,
-    private val clock: () -> LocalDate = { LocalDate.now() },
+    /** Today's date, now and the time zone (a fake clock in tests). */
+    private val clock: AppClock = SystemAppClock,
     /** Prefetches the neighbouring days once a day has loaded; null in tests. */
-    private val prefetcher: Prefetcher? = null,
+    prefetcher: PrefetchFocusSink? = null,
     /** Days prefetch has finished: the neighbours among them are read from the cache at once. */
     private val prefetched: Flow<PrefetchItem> = prefetcher?.completed ?: emptyFlow(),
     /** Where the models are built (the test dispatcher in tests). */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     /**
-     * How long a swiped-to page must stay before it loads ([PrefetchRules.settleMillis]): pages swiped past
-     * quickly cost no requests, and the prefetch focus moves only to the page the user stops on.
+     * How long a swiped-to page must stay before it loads ([PrefetchFocusSink.SETTLE_MILLIS]):
+     * pages swiped past quickly cost no requests, and the prefetch focus moves only to the page the
+     * user stops on.
      */
-    private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
     /**
      * The "Show weight" setting (on by default): while it is off, the Weight card's backwards
      * search never runs.
@@ -164,9 +169,9 @@ class TodayViewModel(
     private val _state = MutableStateFlow(
         TodayUiState(
             date = initialDate?.takeIf {
-                !it.isAfter(clock())
-            } ?: clock(),
-            today = clock(),
+                !it.isAfter(clock.today())
+            } ?: clock.today(),
+            today = clock.today(),
         ),
     )
     val state: StateFlow<TodayUiState> = _state.asStateFlow()
@@ -180,14 +185,20 @@ class TodayViewModel(
     private val parts = HashMap<LocalDate, TodayParts>()
 
     /**
-     * Models built from [parts], newest last, so swiping to a day shows it at once: days shown
-     * before and the neighbours of the shown day read from the cache.
+     * Models built from [parts], so swiping to a day shows it at once: days shown before and the
+     * neighbours of the shown day read from the cache. A day dropped from it loses its parts too,
+     * unless it is the day on screen.
      */
-    private val recent = LinkedHashMap<LocalDate, TodayModel>()
+    private val recent = PageCache<LocalDate, TodayModel>(MAX_RECENT) { oldest ->
+        if (oldest != _state.value.date) parts.remove(oldest)
+    }
 
     /** The Fitness card's loader and its cards by date, so a swipe back shows one at once. */
     private val fitness = TodayFitness(repository)
-    private val fitnessByDate = HashMap<LocalDate, Section<FitnessCardModel>>()
+    private val fitnessByDate = PageCache<LocalDate, Section<FitnessCardModel>>(MAX_RECENT)
+
+    /** Reports the shown day to prefetch while the screen is visible. */
+    private val focus = PrefetchFocusReporter(prefetcher)
     private var fitnessJob: Job? = null
 
     /**
@@ -211,9 +222,6 @@ class TodayViewModel(
 
     /** Today's activities at the last load, to notice a new one; null before the first load. */
     private var todayActivities: List<ActivityListItem>? = null
-
-    /** Whether the screen is visible: the re-fetch never runs in the background. */
-    private var visible = true
 
     init {
         load(refresh = false)
@@ -252,7 +260,7 @@ class TodayViewModel(
      */
     fun refreshIfStale() {
         val current = _state.value
-        val today = clock()
+        val today = clock.today()
         if (current.isToday && current.today != today) {
             showDate(today)
             return
@@ -275,7 +283,7 @@ class TodayViewModel(
             fitnessByDate[date] is Section.Failed
 
     fun showDate(date: LocalDate) {
-        val today = clock()
+        val today = clock.today()
         val clamped = if (date.isAfter(today)) today else date
         if (clamped == _state.value.date) return
         val cached = recent[clamped]
@@ -294,13 +302,13 @@ class TodayViewModel(
         publishNeighbours()
         // Moving on: nothing is prefetched around the day being left (or the days swiped past); the focus
         // moves to the new day once it has settled and loaded.
-        if (visible) prefetcher?.pause()
+        focus.pause()
         load(refresh = false)
     }
 
     fun previousDay() = showDate(_state.value.date.minusDays(1))
     fun nextDay() = showDate(_state.value.date.plusDays(1))
-    fun goToToday() = showDate(clock())
+    fun goToToday() = showDate(clock.today())
 
     private fun load(refresh: Boolean, debounce: Boolean = !refresh) {
         loadJob?.cancel()
@@ -314,7 +322,7 @@ class TodayViewModel(
             // (a cached neighbour, a settled day) is re-read from the cache without an indicator.
             val stale = it.content.data != null && needsRefresh(date, it.updatedAtMillis)
             it.copy(
-                today = clock(),
+                today = clock.today(),
                 content = it.content.copy(isRefreshing = refresh || stale, error = null),
                 isUserRefresh = refresh,
             )
@@ -348,10 +356,10 @@ class TodayViewModel(
                     )
                 }
             }
-            if (date == clock()) onTodayLoaded(date, loaded)
+            if (date == clock.today()) onTodayLoaded(date, loaded)
             preloadNeighbours(date)
             // The focused day has loaded: prefetch its neighbours (architecture.md section 10).
-            reportFocus(PrefetchFocus.Day(date))
+            focus.report(PrefetchFocus.Day(date))
         }
     }
 
@@ -408,7 +416,7 @@ class TodayViewModel(
     private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
         val built = partsOf(date)
         if (!built.anyArrived) return
-        val model = withContext(compute) { TodayModelBuilder.build(built) }
+        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone) }
         if (parts[date] !== built) return
         remember(date, model)
         val updatedAt = built.updatedAtMillis
@@ -451,24 +459,16 @@ class TodayViewModel(
         rebuild(date, fromCache = true)
     }
 
-    /** Keeps [model] of [date] in [recent] (newest last, at most [MAX_RECENT]); updates the pager. */
+    /** Keeps [model] of [date] in [recent]; updates the pager. */
     private fun remember(date: LocalDate, model: TodayModel) {
-        recent.remove(date)
         recent[date] = model
-        while (recent.size > MAX_RECENT) {
-            val oldest = recent.keys.first()
-            recent.remove(oldest)
-            // Its parts go too, unless it is the day on screen.
-            if (oldest != _state.value.date) parts.remove(oldest)
-        }
         publishNeighbours()
     }
 
     /** Puts the models of the days next to the shown one into the state, for the pager. */
     private fun publishNeighbours() {
         _state.update { s ->
-            val days = listOf(s.date.minusDays(1), s.date.plusDays(1))
-            val neighbours = days.mapNotNull { d -> recent[d]?.let { d to it } }.toMap()
+            val neighbours = recent.pick(listOf(s.date.minusDays(1), s.date.plusDays(1)))
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }
@@ -478,7 +478,7 @@ class TodayViewModel(
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
             for (day in listOf(date.minusDays(1), date.plusDays(1))) {
-                if (!day.isAfter(clock()) && !complete(day)) peekInto(day)
+                if (!day.isAfter(clock.today()) && !complete(day)) peekInto(day)
             }
         }
     }
@@ -496,7 +496,7 @@ class TodayViewModel(
      */
     private fun onActivities(date: LocalDate, refresh: Boolean) {
         val activities = partsOf(date).activities?.valueOrNull ?: return
-        if (date == clock() && activities.isEmpty()) lookUpLatestActivity(date, refresh)
+        if (date == clock.today() && activities.isEmpty()) lookUpLatestActivity(date, refresh)
     }
 
     /**
@@ -540,10 +540,10 @@ class TodayViewModel(
             for (minute in StepsSyncCheck.REFETCH_AFTER_MINUTES) {
                 delay((minute - waited) * MILLIS_PER_MINUTE)
                 waited = minute
-                if (clock() != date) break
+                if (clock.today() != date) break
                 val status = repository.syncStatus.value
-                val blocked = status.offline || status.isRateLimited(System.currentTimeMillis())
-                if (!visible || blocked || _state.value.date != date) continue
+                val blocked = status.offline || status.isRateLimited(clock.nowMillis())
+                if (!focus.visible || blocked || _state.value.date != date) continue
                 val fetched = TodayRequests.summary.load(repository, date, refresh = true)
                 val error = fetched.value.errorOrNull
                 // A lost login: SessionManager signs out (reported by the executor).
@@ -569,33 +569,15 @@ class TodayViewModel(
 
     /** The screen is visible again: prefetch around the shown day if it is loaded. */
     fun onVisible() {
-        visible = true
+        focus.onVisible()
         val s = _state.value
-        if (s.content.data != null &&
-            !s.content.isRefreshing
-        ) {
-            reportFocus(PrefetchFocus.Day(s.date))
+        if (s.content.data != null && !s.content.isRefreshing) {
+            focus.report(PrefetchFocus.Day(s.date))
         }
     }
 
     /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() {
-        visible = false
-        prefetcher?.clearFocus(lastFocus)
-    }
-
-    /** The focus this screen reported last, so leaving it never clears another screen's prefetch. */
-    private var lastFocus: PrefetchFocus? = null
-
-    /**
-     * Only a visible screen reports focus: a load that ends after the user switched to Week or Month must not
-     * take their prefetch focus (nor prefetch from the background).
-     */
-    private fun reportFocus(focus: PrefetchFocus) {
-        if (!visible) return
-        lastFocus = focus
-        prefetcher?.focus(focus)
-    }
+    fun onHidden() = focus.onHidden()
 
     /**
      * The newest activity of any day (`activities/search`, `limit=1`) for today without
@@ -704,14 +686,8 @@ class TodayViewModel(
     }
 
     /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
-    private fun unreachableError(): GarminException? {
-        val status = repository.syncStatus.value
-        return when {
-            status.offline -> GarminException.Network(IOException("Garmin not reachable"))
-            status.isRateLimited(System.currentTimeMillis()) -> GarminException.RateLimited(null)
-            else -> null
-        }
-    }
+    private fun unreachableError(): GarminException? =
+        repository.syncStatus.value.unreachableError(clock.nowMillis())
 
     private companion object {
         /** Days kept in memory: the shown day, its two neighbours and a few seen before. */

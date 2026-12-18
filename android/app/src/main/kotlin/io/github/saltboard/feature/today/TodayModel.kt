@@ -281,7 +281,7 @@ object TodayModelBuilder {
      * and, without a weigh-in in it, the backwards search ([weight]). Insights wait for summary,
      * sleep, HRV, heart rate, activities and context.
      */
-    fun build(parts: TodayParts, zone: ZoneId = ZoneId.systemDefault()): TodayModel {
+    fun build(parts: TodayParts, zone: ZoneId): TodayModel {
         val date = parts.date
         val summaryPart = parts.summary
         val summary = summaryPart?.valueOrNull

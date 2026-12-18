@@ -18,13 +18,13 @@ import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.ActivityRun
-import io.github.saltboard.data.fit.ActivityRuns
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.ActivityRun
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.parseGarminLocalDateTime

@@ -56,9 +56,10 @@ sealed interface FreshnessLabel {
 /** "Updated 3 min ago" / "Offline · updated 14:05" for the period top bar; ticks every 30 s. Null = nothing to show. */
 @Composable
 fun freshnessText(updatedAtMillis: Long?, offline: Boolean): String? {
-    val now by produceState(System.currentTimeMillis(), updatedAtMillis, offline) {
+    val clock = LocalAppClock.current
+    val now by produceState(clock.nowMillis(), updatedAtMillis, offline) {
         while (true) {
-            value = System.currentTimeMillis()
+            value = clock.nowMillis()
             delay(30_000)
         }
     }
@@ -67,7 +68,7 @@ fun freshnessText(updatedAtMillis: Long?, offline: Boolean): String? {
             updatedAtMillis,
             now,
             offline,
-            ZoneId.systemDefault(),
+            clock.zone,
         )
     ) {
         null -> null

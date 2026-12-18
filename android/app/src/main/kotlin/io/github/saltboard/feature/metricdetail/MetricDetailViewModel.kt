@@ -11,24 +11,26 @@ import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HistorySource
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.SystemAppClock
+import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.prefetch.PrefetchFocus
-import io.github.saltboard.data.prefetch.PrefetchItem
-import io.github.saltboard.data.prefetch.PrefetchRules
-import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PrefetchFocus
+import io.github.saltboard.data.repository.PrefetchFocusReporter
+import io.github.saltboard.data.repository.PrefetchFocusSink
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -189,23 +191,23 @@ class MetricDetailViewModel(
     initialDate: LocalDate,
     initialRange: DetailRange,
     private val repository: GarminRepository,
-    private val clock: () -> LocalDate = { LocalDate.now() },
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    /** Today's date, now and the time zone of the Day charts (a fake clock in tests). */
+    private val clock: AppClock = SystemAppClock,
     /** Prefetches the neighbouring days' request once a day has loaded; null in tests. */
-    private val prefetcher: Prefetcher? = null,
+    prefetcher: PrefetchFocusSink? = null,
     /** Items prefetch has finished: the neighbouring days among them are read from the cache. */
     private val prefetched: Flow<PrefetchItem> = prefetcher?.completed ?: emptyFlow(),
     /**
-     * How long a day must stay before it loads ([PrefetchRules.settleMillis]): days swiped past
-     * quickly cost no requests.
+     * How long a day must stay before it loads ([PrefetchFocusSink.SETTLE_MILLIS]): days swiped
+     * past quickly cost no requests.
      */
-    private val settleMillis: Long = PrefetchRules.App.settleMillis,
+    private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         MetricDetailUiState(
             metric = metric,
-            date = if (initialDate.isAfter(clock())) clock() else initialDate,
-            today = clock(),
+            date = if (initialDate.isAfter(clock.today())) clock.today() else initialDate,
+            today = clock.today(),
             range = metric.coerceRange(initialRange),
         ),
     )
@@ -242,23 +244,20 @@ class MetricDetailViewModel(
     private var quietDay = false
 
     /** Reads the Day card of a day (the screen's and prefetch's request). */
-    private val dayCards = DayCardLoader(metric, repository, zone, clock)
+    private val dayCards = DayCardLoader(metric, repository, clock)
 
-    /** The Day cards of days seen or read from the cache, newest last ([MAX_RECENT] at most). */
-    private val recentDays = LinkedHashMap<LocalDate, Fetched<DayCardData>>()
+    /** The Day cards of days seen or read from the cache ([MAX_RECENT] at most). */
+    private val recentDays = PageCache<LocalDate, Fetched<DayCardData>>(MAX_RECENT)
 
     /** A day change waiting for [settleMillis] before its history loads. */
     private var settleJob: Job? = null
     private var neighboursJob: Job? = null
 
     /**
-     * The screen is visible: only then does it report a prefetch focus. A new screen is shown, so
-     * its first load reports one; [onHidden] and [onVisible] follow it from there.
+     * Reports the shown day to prefetch while the screen is visible. A new screen is shown, so its
+     * first load reports one; [onHidden] and [onVisible] follow it from there.
      */
-    private var visible = true
-
-    /** The focus this screen reported last, so leaving it never clears another screen's. */
-    private var lastFocus: PrefetchFocus? = null
+    private val focus = PrefetchFocusReporter(prefetcher)
 
     init {
         loadDay(refresh = false)
@@ -291,7 +290,7 @@ class MetricDetailViewModel(
      * it, then, after [settleMillis], loads what is missing or stale.
      */
     fun showDate(date: LocalDate) {
-        val today = clock()
+        val today = clock.today()
         val min = today.minusYears(MetricDetailUiState.HISTORY_YEARS)
         val target = when {
             date.isAfter(today) -> today
@@ -319,7 +318,7 @@ class MetricDetailViewModel(
         publishNeighbours()
         // Moving on: nothing is prefetched around the day being left (or the days swiped past);
         // the focus moves to the new day once it has settled and loaded.
-        if (visible) prefetcher?.pause()
+        focus.pause()
         loadDay(refresh = false, settle = true)
         settleJob?.cancel()
         settleJob = viewModelScope.launch {
@@ -331,20 +330,17 @@ class MetricDetailViewModel(
 
     fun previousDay() = showDate(_state.value.date.minusDays(1))
     fun nextDay() = showDate(_state.value.date.plusDays(1))
-    fun goToToday() = showDate(clock())
+    fun goToToday() = showDate(clock.today())
 
     /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
     fun onVisible() {
-        visible = true
+        focus.onVisible()
         val s = _state.value
         if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
     }
 
     /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() {
-        visible = false
-        lastFocus?.let { prefetcher?.clearFocus(it) }
-    }
+    fun onHidden() = focus.onHidden()
 
     /**
      * Gives prefetch the focus on [date] (its neighbours' request of this metric), only while the
@@ -352,10 +348,7 @@ class MetricDetailViewModel(
      */
     private fun reportFocus(date: LocalDate) {
         val call = dayCall(metric) ?: return
-        if (!visible) return
-        val focus = PrefetchFocus.MetricDay(date, call)
-        lastFocus = focus
-        prefetcher?.focus(focus)
+        focus.report(PrefetchFocus.MetricDay(date, call))
     }
 
     /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
@@ -383,7 +376,7 @@ class MetricDetailViewModel(
         val s = _state.value
         if (s.historyLoading || s.dayLoading || quietHistory || quietDay) return
         if (dayJob?.isActive == true) return
-        val today = clock()
+        val today = clock.today()
         if (today != s.today) _state.update { it.copy(today = today) }
         val staleChunks = chunkAges
             .filter { (chunk, age) -> repository.isStale(age, chunk.endInclusive) }
@@ -418,7 +411,7 @@ class MetricDetailViewModel(
         }
         historyJob?.cancel()
         val s = _state.value
-        val today = clock()
+        val today = clock.today()
         val window = MetricDetailMath.fetchWindow(s.date, s.range, metric)
         val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
         val chunks = allChunks.filter { refresh || it !in loadedChunks }
@@ -501,7 +494,8 @@ class MetricDetailViewModel(
         _state.update { it.copy(weighInSearch = WeighInSearchState.Searching) }
         searchJob = viewModelScope.launch {
             val found = repository.quietly {
-                WeighInSearch(repository).latestUpTo(end, coverFrom = key.second, today = clock())
+                WeighInSearch(repository)
+                    .latestUpTo(end, coverFrom = key.second, today = clock.today())
             }
             when (found) {
                 is WeighInLookup.Found -> {
@@ -565,14 +559,14 @@ class MetricDetailViewModel(
         val loadedFrom = MetricDetailMath.chunks(
             MetricDetailMath.fetchWindow(s.date, s.range, metric),
             metric.source.chunkDays,
-            clock(),
+            clock.today(),
         ).minOfOrNull { it.start } ?: return
         val from = s.date.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
         if (!from.isBefore(loadedFrom) || !needsVo2Search()) return
         val older = MetricDetailMath.chunks(
             DateRange(from, loadedFrom.minusDays(1)),
             metric.source.chunkDays,
-            clock(),
+            clock.today(),
         )
         searchJob = viewModelScope.launch {
             var rest = older.filter { it !in loadedChunks }
@@ -623,7 +617,7 @@ class MetricDetailViewModel(
     private fun loadFitnessAgeSamples(refresh: Boolean, quiet: Boolean) {
         historyJob?.cancel()
         val s = _state.value
-        val today = clock()
+        val today = clock.today()
         val dates = FitnessMath.weeklySampleDates(MetricDetailMath.window(s.date, s.range))
             .filter { !it.isAfter(today) && (refresh || it !in loadedSamples) }
         if (dates.isEmpty()) {
@@ -848,11 +842,9 @@ class MetricDetailViewModel(
         reportFocus(date)
     }
 
-    /** Keeps the Day card of [date] (newest last, at most [MAX_RECENT]) and updates the pager. */
+    /** Keeps the Day card of [date] and updates the pager. */
     private fun rememberDay(date: LocalDate, day: Fetched<DayCardData>) {
-        recentDays.remove(date)
         recentDays[date] = day
-        while (recentDays.size > MAX_RECENT) recentDays.remove(recentDays.keys.first())
         publishNeighbours()
     }
 
@@ -860,7 +852,7 @@ class MetricDetailViewModel(
     private fun publishNeighbours() {
         _state.update { s ->
             val days = listOf(s.date.minusDays(1), s.date.plusDays(1))
-            val neighbours = days.mapNotNull { d -> recentDays[d]?.let { d to it.value } }.toMap()
+            val neighbours = recentDays.pick(days).mapValues { it.value.value }
             if (neighbours == s.neighbours) s else s.copy(neighbours = neighbours)
         }
     }
@@ -873,8 +865,9 @@ class MetricDetailViewModel(
     private fun preloadNeighbours(date: LocalDate) {
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
+            val today = clock.today()
             for (day in listOf(date.minusDays(1), date.plusDays(1))) {
-                if (!day.isAfter(clock()) && !day.isBefore(_state.value.oldest)) peekNeighbour(day)
+                if (!day.isAfter(today) && !day.isBefore(_state.value.oldest)) peekNeighbour(day)
             }
         }
     }
@@ -915,7 +908,7 @@ class MetricDetailViewModel(
     private suspend fun peekHistory(date: LocalDate) {
         if (metric.source == HistorySource.FitnessAgeWeekly) return
         val window = MetricDetailMath.fetchWindow(date, _state.value.range, metric)
-        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, clock())
+        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, clock.today())
         for (chunk in chunks.filter { it !in loadedChunks }) {
             val fetched = repository.withDataAge {
                 repository.cachedOnly { fetchChunk(chunk, refresh = false) }

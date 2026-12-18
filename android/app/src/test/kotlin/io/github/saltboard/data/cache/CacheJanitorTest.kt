@@ -4,6 +4,7 @@
 package io.github.saltboard.data.cache
 
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.testing.FakeClock
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
@@ -45,7 +46,7 @@ class CacheJanitorTest {
                 fitExtrasDir = fit,
                 leftoverKeys = { listOf("steps/range/2026-11-26/2026-11-30") },
                 emptyDirs = listOf(share),
-                nowMillis = { now },
+                clock = FakeClock(millisAt = { now }),
             )
             val report = janitor.run()
 
@@ -73,7 +74,7 @@ class CacheJanitorTest {
                 fitExtrasDir = File(root, "missing"),
                 leftoverKeys = { error("boom") },
                 emptyDirs = listOf(share),
-                nowMillis = { now },
+                clock = FakeClock(millisAt = { now }),
             )
             assertEquals(CacheJanitor.Report(0, 0, 0, 1), janitor.run())
         } finally {

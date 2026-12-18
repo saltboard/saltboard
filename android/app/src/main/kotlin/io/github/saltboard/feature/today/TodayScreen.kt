@@ -39,9 +39,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.time.localTime
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
@@ -106,6 +108,7 @@ fun TodayScreen(
         TodayViewModel(
             it.repository,
             initialDate = initialDate,
+            clock = it.clock,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
             showWeight = it.preferences.showWeight,
@@ -325,7 +328,7 @@ private fun DayContent(
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
     // Re-read on every composition: the morning card and the evening line depend on the wall clock.
-    val now = LocalTime.now()
+    val now = LocalAppClock.current.localTime()
     val dayState = state.dayState(now)
     // Never an empty screen (docs/ux-empty-states.md section 1): the page skeleton until the first
     // part arrives, then the day's full layout with a skeleton per card still loading; an error

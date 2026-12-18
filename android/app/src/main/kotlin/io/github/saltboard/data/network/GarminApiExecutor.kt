@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.network
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.cache.CachePolicy
@@ -16,7 +18,6 @@ import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.DataAgeCollector
 import io.github.saltboard.data.repository.SyncStatusTracker
 import java.io.IOException
-import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -56,9 +57,8 @@ class GarminApiExecutor(
     private val cache: ResponseCache,
     /** The session fence; the generation is captured when a request starts. */
     private val fence: SessionFence,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: AppClock = SystemAppClock,
     private val maxRateLimitRetries: Int = 3,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val status: SyncStatusTracker = SyncStatusTracker(),
     /** Where requests run and backoffs wait; tests pass a test dispatcher (virtual time). */
     private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -87,7 +87,7 @@ class GarminApiExecutor(
     val foregroundInFlight: StateFlow<Int> = foregroundRequests.asStateFlow()
 
     /** True while a 429 cooldown is running: prefetch does not start then (rule 5). */
-    fun isCoolingDown(): Boolean = cooldownUntilMillis > clock()
+    fun isCoolingDown(): Boolean = cooldownUntilMillis > clock.nowMillis()
 
     /**
      * Fetches and decodes. Returns null when Garmin has no data.
@@ -173,7 +173,7 @@ class GarminApiExecutor(
             }
             return served(entry, freshness)
         }
-        val requestedAt = clock()
+        val requestedAt = clock.nowMillis()
         val session = fence.generation()
         if (!refresh) {
             cachedOrNull(cacheKey)?.let { if (isFresh(it, freshness)) return served(it, freshness) }
@@ -200,7 +200,7 @@ class GarminApiExecutor(
                 if (unreachable && cached != null) return@withLock served(cached, freshness)
                 throw e
             }
-            val now = clock()
+            val now = clock.nowMillis()
             // Cache writes are best effort: never fail a fetch because the disk is full. A response
             // to a request that started before a sign-out is not stored (the caller still gets it).
             try {
@@ -216,7 +216,7 @@ class GarminApiExecutor(
     }
 
     private fun isFresh(entry: CachedResponse, freshness: Freshness) =
-        CachePolicy.isFresh(entry, freshness, clock(), zone())
+        CachePolicy.isFresh(entry, freshness, clock.nowMillis(), clock.zone)
 
     private suspend fun cachedOrNull(key: String): CachedResponse? = try {
         cache.get(key)
@@ -236,7 +236,7 @@ class GarminApiExecutor(
         val collector = currentCoroutineContext()[DataAgeCollector] ?: return
         collector.reportFetch(storedAtMillis)
         if (freshness !is Freshness.Days ||
-            CachePolicy.isFinal(storedAtMillis, freshness, zone())
+            CachePolicy.isFinal(storedAtMillis, freshness, clock.zone)
         ) {
             return
         }
@@ -295,7 +295,7 @@ class GarminApiExecutor(
     ): R? = withContext(io) {
         var reauthenticated = false
         while (true) {
-            val cooldown = cooldownUntilMillis - clock()
+            val cooldown = cooldownUntilMillis - clock.nowMillis()
             if (cooldown > 0) throw GarminException.RateLimited((cooldown + 999) / 1000)
             val usedToken = try {
                 tokens.validToken()
@@ -336,7 +336,7 @@ class GarminApiExecutor(
                     val retryAfter = response.headers()["Retry-After"]?.trim()?.toLongOrNull()
                     // The shared cooldown, but not the sync status: prefetch stays invisible (rule 8).
                     val until =
-                        clock() +
+                        clock.nowMillis() +
                             (retryAfter ?: PREFETCH_COOLDOWN_SECONDS).coerceIn(1, 15 * 60) * 1000
                     if (until > cooldownUntilMillis) cooldownUntilMillis = until
                     throw GarminException.RateLimited(retryAfter)
@@ -369,7 +369,7 @@ class GarminApiExecutor(
         // another.
         var waitedMillis = 0L
         while (true) {
-            val cooldown = cooldownUntilMillis - clock()
+            val cooldown = cooldownUntilMillis - clock.nowMillis()
             if (cooldown > 0) {
                 // Short waits are absorbed here; a long cooldown fails fast (callers fall back to the cache).
                 if (cooldown > MAX_INLINE_WAIT_MILLIS ||
@@ -454,7 +454,7 @@ class GarminApiExecutor(
     }
 
     private fun startCooldown(millis: Long) {
-        val until = clock() + millis
+        val until = clock.nowMillis() + millis
         if (until > cooldownUntilMillis) cooldownUntilMillis = until
         status.onRateLimited(until)
     }

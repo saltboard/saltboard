@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.sync
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.DayCall
@@ -22,13 +24,13 @@ import kotlinx.coroutines.flow.first
  *
  * @param awaitAuthSignOut waits for the sign-out that a lost login started
  *   (`SessionManager.awaitAuthSignOut`).
- * @param clock today's date.
+ * @param clock the app clock (today's date).
  */
 class FreshDataRefresher(
     private val credentials: CredentialStore,
     private val repository: GarminRepository,
     private val awaitAuthSignOut: suspend () -> Unit,
-    private val clock: () -> LocalDate = { LocalDate.now() },
+    private val clock: AppClock = SystemAppClock,
 ) {
     /** What the worker tells WorkManager after a refresh. */
     enum class Outcome {
@@ -49,7 +51,7 @@ class FreshDataRefresher(
     suspend fun refresh(): Outcome {
         if (!credentials.hasApiKey.first()) return Outcome.Done
         val errors: List<GarminException> = coroutineScope {
-            requests(clock()).map { (call, date) ->
+            requests(clock.today()).map { (call, date) ->
                 async { loadPart { call.load(repository, date) }.errorOrNull }
             }.awaitAll().filterNotNull()
         }

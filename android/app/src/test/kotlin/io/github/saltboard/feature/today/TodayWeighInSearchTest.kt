@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.feature.metricdetail.MetricDetailMath
 import io.github.saltboard.feature.metricdetail.MetricDetailViewModel
+import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -90,7 +91,7 @@ class TodayWeighInSearchTest {
     ) = TodayViewModel(
         repo,
         initialDate = date,
-        clock = { today },
+        clock = FakeClock({ today }),
         compute = dispatcher,
         showWeight = showWeight,
     )
@@ -181,8 +182,7 @@ class TodayWeighInSearchTest {
             today,
             DetailRange.D30,
             repo,
-            clock = { today },
-            zone = ZoneOffset.UTC,
+            clock = FakeClock({ today }),
         )
         advanceUntilIdle()
         val hero = MetricDetailMath.heroWeighIn(detail.state.value.weighIns, today)
@@ -199,8 +199,7 @@ class TodayWeighInSearchTest {
             today,
             DetailRange.D30,
             repo,
-            clock = { today },
-            zone = ZoneOffset.UTC,
+            clock = FakeClock({ today }),
         )
         advanceUntilIdle()
         val searched = repo.blockRequests()
