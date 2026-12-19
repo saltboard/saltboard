@@ -8,8 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,41 +19,19 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.rememberDateRangePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.time.DateRange
@@ -64,23 +40,13 @@ import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ActivityTotalsLine
-import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
-import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.components.saltboardToggleButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
-import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.translucent.saltboardSheetShape
-import java.time.Instant
-import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneOffset
-import kotlinx.coroutines.launch
 
 /*
  * Smart filters of the Activities list: a chip row under the top bar (Type, Period, Clear), a
@@ -262,310 +228,10 @@ internal fun rangeLabel(range: DateRange): String {
     }
 }
 
-// ---------------------------------------------------------------- sheets
-
-/** Hides [state] with its animation, then calls [onHidden]. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun rememberHide(state: SheetState, onHidden: () -> Unit): () -> Unit {
-    val scope = rememberCoroutineScope()
-    return {
-        scope.launch { state.hide() }.invokeOnCompletion { if (!state.isVisible) onHidden() }
-    }
-}
-
-/**
- * Type sheet: multi-select `FilterChip`s with counts for the chosen period. Groups that bundle several of his types
- * first, then his types (most frequent first); types with fewer than 3 activities wait under "More".
- * Changes apply at once; "Done" closes.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun TypeFilterSheet(
-    filter: ActivityFilter,
-    facets: ActivityFacets?,
-    onToggleGroup: (ActivityGroup) -> Unit,
-    onToggleType: (String) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val hide = rememberHide(sheetState, onDismiss)
-    val haptics = LocalHapticFeedback.current
-    fun tick(selected: Boolean) = haptics.performHapticFeedback(
-        if (selected) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
-    )
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
-    ) {
-        SheetColumn(title = stringResource(R.string.act_filter_type)) {
-            when {
-                facets == null -> Reading()
-
-                facets.groups.isEmpty() && facets.types.isEmpty() && facets.moreTypes.isEmpty() ->
-                    Text(
-                        stringResource(R.string.act_filter_no_types),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                else -> {
-                    if (facets.groups.isNotEmpty()) {
-                        SectionTitle(R.string.act_filter_groups)
-                        ChipFlow {
-                            facets.groups.forEach { option ->
-                                val selected = option.group in filter.groups
-                                CountChip(
-                                    label = groupLabel(option.group),
-                                    count = option.count,
-                                    icon = option.group.icon(),
-                                    selected = selected,
-                                    onClick = {
-                                        tick(selected)
-                                        onToggleGroup(option.group)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (facets.types.isNotEmpty()) {
-                        SectionTitle(R.string.act_filter_types)
-                        ChipFlow {
-                            facets.types.forEach { option ->
-                                val selected = option.type in filter.types
-                                CountChip(
-                                    activityTypeLabel(
-                                        option.type,
-                                    ),
-                                    option.count,
-                                    activityTypeIcon(option.type),
-                                    selected,
-                                    onClick = {
-                                        tick(selected)
-                                        onToggleType(option.type)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (facets.moreTypes.isNotEmpty()) {
-                        var showMore by rememberSaveable { mutableStateOf(false) }
-                        TextButton(
-                            onClick = { showMore = !showMore },
-                            shapes = saltboardButtonShapes(),
-                        ) {
-                            Text(
-                                if (showMore) {
-                                    stringResource(R.string.act_filter_less)
-                                } else {
-                                    stringResource(R.string.act_filter_more, facets.moreTypes.size)
-                                },
-                            )
-                        }
-                        if (showMore) {
-                            ChipFlow {
-                                facets.moreTypes.forEach { option ->
-                                    val selected = option.type in filter.types
-                                    CountChip(
-                                        activityTypeLabel(
-                                            option.type,
-                                        ),
-                                        option.count,
-                                        activityTypeIcon(option.type),
-                                        selected,
-                                        onClick = {
-                                            tick(selected)
-                                            onToggleType(option.type)
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (!facets.complete) StillReading()
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = SaltboardSpacing.m),
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs, Alignment.End),
-            ) {
-                if (filter.hasTypes) {
-                    TextButton(onClick = onClear, shapes = saltboardButtonShapes()) {
-                        Text(stringResource(R.string.act_filter_clear_all))
-                    }
-                }
-                Button(onClick = hide, shapes = saltboardButtonShapes()) {
-                    Text(stringResource(R.string.act_filter_done))
-                }
-            }
-        }
-    }
-}
-
-/**
- * Period sheet: M3E `ToggleButton`s (the checked one morphs) for Any time, the quick periods and every year he has
- * data for (with counts for the selected types), plus "Custom range…". A choice applies and closes.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun PeriodFilterSheet(
-    filter: ActivityFilter,
-    facets: ActivityFacets?,
-    onPick: (ActivityPeriod?) -> Unit,
-    onCustom: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    fun pick(period: ActivityPeriod?) {
-        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        onPick(period)
-        scope.launch {
-            sheetState.hide()
-        }.invokeOnCompletion { if (!sheetState.isVisible) onDismiss() }
-    }
-    val currentYear = LocalAppClock.current.today().year
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
-    ) {
-        SheetColumn(title = stringResource(R.string.act_filter_period)) {
-            ChipFlow {
-                PeriodToggle(stringResource(R.string.act_filter_any_time), filter.period == null) {
-                    pick(null)
-                }
-                ActivityPeriod.quick.forEach { period ->
-                    PeriodToggle(periodLabel(period), filter.period == period) { pick(period) }
-                }
-            }
-            val years = facets?.years.orEmpty().filter { it.year != currentYear }
-            if (years.isNotEmpty()) {
-                SectionTitle(R.string.act_filter_years)
-                ChipFlow {
-                    years.forEach { option ->
-                        val checked = filter.period == ActivityPeriod.Year(option.year)
-                        val label =
-                            stringResource(
-                                R.string.act_filter_option,
-                                Format.digits(option.year.toLong()),
-                                Format.integer(option.count),
-                            )
-                        val cd =
-                            pluralStringResource(
-                                R.plurals.act_filter_option_cd,
-                                option.count,
-                                Format.digits(option.year.toLong()),
-                                option.count,
-                            )
-                        PeriodToggle(label, checked, description = cd) {
-                            pick(ActivityPeriod.Year(option.year))
-                        }
-                    }
-                }
-            } else if (facets == null) {
-                Reading()
-            }
-            val custom = filter.period as? ActivityPeriod.Custom
-            OutlinedButton(
-                onClick = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            onDismiss()
-                            onCustom()
-                        }
-                    }
-                },
-                shapes = saltboardButtonShapes(),
-                modifier = Modifier.padding(top = SaltboardSpacing.m),
-            ) {
-                Icon(
-                    Icons.Filled.DateRange,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                )
-                Text(
-                    custom?.let { rangeLabel(it.dates) }
-                        ?: stringResource(R.string.act_filter_custom),
-                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
-                )
-            }
-        }
-    }
-}
-
-/**
- * Custom period: the M3 date range picker in a dialog, days up to today. Opens on [current] (or the last 30 days
- * shown from this month); the earliest selectable year is [minYear] (his first activity).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun CustomRangeDialog(
-    current: DateRange?,
-    minYear: Int,
-    onPick: (DateRange) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val today = LocalAppClock.current.today()
-    fun millis(date: LocalDate) = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    fun date(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-    val maxMillis = millis(today)
-    val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = current?.let { millis(it.start) },
-        initialSelectedEndDateMillis = current?.let { millis(it.endInclusive) },
-        yearRange = minOf(minYear, today.year)..today.year,
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= maxMillis
-            override fun isSelectableYear(year: Int): Boolean = year <= today.year
-        },
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val start = state.selectedStartDateMillis
-                    val end = state.selectedEndDateMillis ?: start
-                    if (start == null ||
-                        end == null
-                    ) {
-                        onDismiss()
-                    } else {
-                        onPick(DateRange(date(start), date(maxOf(start, end))))
-                    }
-                },
-                enabled = state.selectedStartDateMillis != null,
-                shapes = saltboardButtonShapes(),
-            ) { Text(stringResource(R.string.period_ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = saltboardButtonShapes()) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
-    ) {
-        DateRangePicker(
-            state = state,
-            title = {
-                Text(
-                    stringResource(R.string.act_filter_custom_title),
-                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp),
-                )
-            },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
 // ---------------------------------------------------------------- pieces
 
 @Composable
-private fun SheetColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun SheetColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -587,102 +253,11 @@ private fun SheetColumn(title: String, content: @Composable ColumnScope.() -> Un
 }
 
 @Composable
-private fun SectionTitle(@StringRes text: Int) {
+internal fun SectionTitle(@StringRes text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = SaltboardSpacing.s).semantics { heading() },
-    )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipFlow(content: @Composable () -> Unit) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-    ) {
-        content()
-    }
-}
-
-/**
- * "Wakesurf · 142" with [icon] (the group's, or the type's own from `activityTypeIcon`); TalkBack
- * reads "Wakesurf, 142 activities".
- */
-@Composable
-private fun CountChip(
-    label: String,
-    count: Int,
-    icon: ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val text = stringResource(R.string.act_filter_option, label, Format.integer(count))
-    val cd = pluralStringResource(R.plurals.act_filter_option_cd, count, label, count)
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Text(text, style = MaterialTheme.typography.labelLarge.tabularNumbers(), maxLines = 1)
-        },
-        leadingIcon = {
-            Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-        },
-        modifier = Modifier.semantics { contentDescription = cd },
-    )
-}
-
-/** M3E toggle button: round when unchecked, morphs when checked. */
-@Composable
-private fun PeriodToggle(
-    label: String,
-    checked: Boolean,
-    description: String? = null,
-    onClick: () -> Unit,
-) {
-    ToggleButton(
-        checked = checked,
-        onCheckedChange = { onClick() },
-        shapes = saltboardToggleButtonShapes(),
-        modifier = if (description !=
-            null
-        ) {
-            Modifier.semantics { contentDescription = description }
-        } else {
-            Modifier
-        },
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.tabularNumbers(), maxLines = 1)
-    }
-}
-
-@Composable
-private fun Reading() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-    ) {
-        SaltboardContainedLoadingIndicator(Modifier.size(40.dp))
-        Text(
-            stringResource(R.string.act_filter_reading),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun StillReading() {
-    Text(
-        stringResource(R.string.act_filter_still_reading),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = SaltboardSpacing.xs),
     )
 }
