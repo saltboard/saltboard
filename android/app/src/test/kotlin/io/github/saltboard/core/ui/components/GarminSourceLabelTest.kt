@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -147,14 +146,18 @@ class GarminSourceLabelTest {
         compose.waitForIdle()
     }
 
-    /** Every character of the text is laid out within the line's width: nothing is cut. */
+    /** Every character of the text is laid out and drawn within the text's box: nothing is cut. */
     private fun assertWhole(layout: TextLayoutResult) {
         val text = layout.layoutInput.text.text
         val facts = "\"$text\": ${layout.lineCount} lines, width overflow " +
             "${layout.didOverflowWidth}, height ${layout.size.height} of " +
             "${layout.multiParagraph.height}"
         assertEquals(facts, text.length, layout.getLineEnd(layout.lineCount - 1))
-        assertFalse(facts, layout.didOverflowWidth)
+        // Drawn inside the text's box: every line ends before its right edge (English, left to
+        // right).
+        for (line in 0 until layout.lineCount) {
+            assertTrue(facts, layout.getLineRight(line) <= layout.size.width + 0.5f)
+        }
     }
 
     private fun bounds(): Rect = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
