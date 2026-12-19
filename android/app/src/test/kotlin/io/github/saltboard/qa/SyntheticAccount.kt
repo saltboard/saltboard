@@ -492,8 +492,7 @@ class SyntheticAccount(
         val distance = when (kind) {
             SyntheticActivityKind.Strength -> null
             SyntheticActivityKind.LapSwimming -> 1_500.0
-            // 4 m/s: a split of 2:05 /500 m.
-            SyntheticActivityKind.IndoorRowing -> duration * 4.0
+            SyntheticActivityKind.IndoorRowing -> duration * 4.0 // 4 m/s: a 2:05 /500 m split
             else -> duration * 2.6
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
