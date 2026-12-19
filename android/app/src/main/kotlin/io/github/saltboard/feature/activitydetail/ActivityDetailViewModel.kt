@@ -3,10 +3,8 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.saltboard.R
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -72,75 +70,12 @@ data class ActivityDetailData(
      */
     val detailsPending: Boolean get() = detailsState == DetailsState.Loading
 
-    /** The card in place of the map and charts when the details failed; null = nothing to say. */
-    val detailsNotice: DetailsNotice? by lazy { DetailsNotice.of(detailsState, ui) }
-}
-
-/**
- * Where the activity's details (GPS track and metric series) stand. They are the largest download
- * of the screen and load on their own, after or alongside the summary.
- */
-sealed interface DetailsState {
-    /** The first request is in flight and nothing is cached: placeholders. */
-    data object Loading : DetailsState
-
     /**
-     * Loaded (possibly empty: no GPS, no series, or none on Garmin at all); also a refresh that
-     * keeps the shown details.
+     * The card in place of the map and charts when the details failed and the FIT file did not
+     * stand in for them; null = nothing to say.
      */
-    data object Loaded : DetailsState
-
-    /**
-     * The request failed and no details are shown ([error]); Retry or coming back tries again.
-     * [retrying] = a new attempt is running (the notice stays, its Retry is disabled).
-     */
-    data class Failed(val error: GarminException, val retrying: Boolean = false) : DetailsState
-}
-
-/**
- * The hint card in place of the map and charts after the details failed: [reason] picks the
- * sentence, [withMap] = the summary promises a track, so the card names the map as well as the
- * charts; [retrying] disables Retry while a new attempt runs.
- */
-data class DetailsNotice(
-    val reason: FitReason,
-    val withMap: Boolean,
-    val retrying: Boolean = false,
-) {
-    /** Title of the hint card ("Map and charts didn't load", "Charts didn't load"). */
-    @get:StringRes
-    val titleRes: Int get() =
-        if (withMap) R.string.act_details_title else R.string.act_details_title_charts
-
-    /** The reason sentence (body of the card). */
-    @get:StringRes
-    val bodyRes: Int get() = when (reason) {
-        FitReason.Offline ->
-            if (withMap) R.string.act_details_offline else R.string.act_details_offline_charts
-
-        FitReason.RateLimited -> R.string.error_rate_limited
-
-        else -> if (withMap) R.string.act_details_failed else R.string.act_details_failed_charts
-    }
-
-    companion object {
-        /**
-         * The notice for [state], or null when there is nothing to say: loading, loaded, a lost
-         * login (the app shows Login), or an activity whose summary promises no track and no
-         * details chart ([ActivityDetailUi.expectsTrack], [ActivityDetailUi.expectsHeartRate],
-         * [ActivityDetailUi.expectsSpeed]), so nothing on screen is missing.
-         */
-        fun of(state: DetailsState, ui: ActivityDetailUi): DetailsNotice? {
-            val failed = state as? DetailsState.Failed ?: return null
-            if (failed.error.requiresLogin) return null
-            if (!ui.expectsTrack && !ui.expectsHeartRate && !ui.expectsSpeed) return null
-            val reason = when (failed.error) {
-                is GarminException.Network -> FitReason.Offline
-                is GarminException.RateLimited -> FitReason.RateLimited
-                else -> FitReason.Failed
-            }
-            return DetailsNotice(reason, withMap = ui.expectsTrack, retrying = failed.retrying)
-        }
+    val detailsNotice: DetailsNotice? by lazy {
+        DetailsNotice.of(detailsState, ui, fitPending = fit == FitExtrasState.Loading)
     }
 }
 

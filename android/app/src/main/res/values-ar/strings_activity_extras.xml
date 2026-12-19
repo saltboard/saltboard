@@ -191,4 +191,7 @@
     <string name="act_details_title_charts">لم يتم تحميل المخططات</string>
     <string name="act_details_offline_charts">أنت غير متصل. تُحمَّل المخططات عند عودة الاتصال.</string>
     <string name="act_details_failed_charts">لم يُرسل Garmin المخططات. يُرجى المحاولة مرة أخرى بعد قليل.</string>
+    <string name="act_details_title_map">لم يتم تحميل الخريطة</string>
+    <string name="act_details_offline_map">أنت غير متصل. تُحمَّل الخريطة عند عودة الاتصال.</string>
+    <string name="act_details_failed_map">لم يُرسل Garmin الخريطة. يُرجى المحاولة مرة أخرى بعد قليل.</string>
 </resources>

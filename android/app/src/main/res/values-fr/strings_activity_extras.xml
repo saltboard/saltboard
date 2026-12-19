@@ -151,4 +151,7 @@
     <string name="act_details_title_charts">Graphiques non chargés</string>
     <string name="act_details_offline_charts">Vous êtes hors ligne. Les graphiques se chargent dès votre retour en ligne.</string>
     <string name="act_details_failed_charts">Garmin n’a pas envoyé les graphiques. Réessayez dans un instant.</string>
+    <string name="act_details_title_map">Carte non chargée</string>
+    <string name="act_details_offline_map">Vous êtes hors ligne. La carte se charge dès votre retour en ligne.</string>
+    <string name="act_details_failed_map">Garmin n’a pas envoyé la carte. Réessayez dans un instant.</string>
 </resources>

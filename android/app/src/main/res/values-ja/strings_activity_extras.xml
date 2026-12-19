@@ -133,4 +133,7 @@
     <string name="act_details_title_charts">グラフを読み込めませんでした</string>
     <string name="act_details_offline_charts">オフラインです。接続が戻るとグラフを読み込みます。</string>
     <string name="act_details_failed_charts">Garmin からグラフが届きませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="act_details_title_map">地図を読み込めませんでした</string>
+    <string name="act_details_offline_map">オフラインです。接続が戻ると地図を読み込みます。</string>
+    <string name="act_details_failed_map">Garmin から地図が届きませんでした。しばらくしてからもう一度お試しください。</string>
 </resources>

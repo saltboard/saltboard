@@ -151,4 +151,7 @@
     <string name="act_details_title_charts">No se cargaron los gráficos</string>
     <string name="act_details_offline_charts">Estás sin conexión. Los gráficos se cargan cuando vuelvas a tener conexión.</string>
     <string name="act_details_failed_charts">Garmin no envió los gráficos. Inténtalo de nuevo en un momento.</string>
+    <string name="act_details_title_map">No se cargó el mapa</string>
+    <string name="act_details_offline_map">Estás sin conexión. El mapa se carga cuando vuelvas a tener conexión.</string>
+    <string name="act_details_failed_map">Garmin no envió el mapa. Inténtalo de nuevo en un momento.</string>
 </resources>

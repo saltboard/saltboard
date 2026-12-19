@@ -243,10 +243,11 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
   file (404, 204) or it cannot be read. The activity details (track and series) load on their own after the
-  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`ActivityDetailViewModel.kt`). A failure
-  with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
-  didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
-  any details request runs. A failed pull keeps shown details and reports the error in the snackbar. No details on
+  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`DetailsState.kt`). A failure leaves the
+  stats on screen and, once the FIT file has loaded, names in a hint card only what the summary promises and
+  neither the details nor the FIT file brought ("Map and charts didn't load", "Map didn't load" or "Charts didn't
+  load"; no card when the FIT file stood in for all of it); its Retry asks only for the details, and is disabled
+  while any details request runs. A failed pull keeps shown details and reports the error in the snackbar. No details on
   Garmin (404, cached as no details, "No data" above) is not a failure and shows nothing, not even on a pull:
   the map then draws the FIT file's positions, and the heart-rate and speed charts, the run and lap windows of
   them and the run bands on the session charts use the FIT streams.

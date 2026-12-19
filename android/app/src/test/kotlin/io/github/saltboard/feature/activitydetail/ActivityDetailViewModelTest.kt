@@ -354,6 +354,27 @@ class ActivityDetailViewModelTest {
     }
 
     @Test
+    fun failedDetailsWithAFitTrackNeverSayTheMapDidNotLoad() = runTest(dispatcher) {
+        // Offline with no details cached while the FIT file has the positions (#226).
+        val repo = DetailRepository().apply {
+            withGpsAndHeartRate()
+            download = { target ->
+                target.writeBytes(fixture("fit_wakesurf_synthetic.zip"))
+                true
+            }
+            detailsError = GarminException.Network(IOException("offline"))
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val data = vm.awaitFit { it == FitExtrasState.Loaded }
+        assertTrue(data.detailsState is DetailsState.Failed)
+        assertTrue("the map draws the FIT track", data.ui.hasTrack)
+        assertFalse("the card never names the shown map", data.detailsNotice?.withMap == true)
+        val layout = DetailsLayout.of(data.ui, pending = false, failed = data.detailsNotice != null)
+        assertFalse(layout.mapFailed)
+    }
+
+    @Test
     fun detailsMissingOnGarminDrawTheFitTrackAndAPullSaysNothing() = runTest(dispatcher) {
         // Garmin answers the details with 404 while the FIT file has the positions (#221); the
         // repository returns that as no details (#225), so nothing is a failure.

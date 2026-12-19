@@ -32,4 +32,6 @@
     <string name="act_details_failed">A Garmin não enviou o mapa e os gráficos. Tente novamente daqui a pouco.</string>
     <string name="act_details_offline_charts">Está offline. Os gráficos carregam quando voltar a estar online.</string>
     <string name="act_details_failed_charts">A Garmin não enviou os gráficos. Tente novamente daqui a pouco.</string>
+    <string name="act_details_offline_map">Está offline. O mapa carrega quando voltar a estar online.</string>
+    <string name="act_details_failed_map">A Garmin não enviou o mapa. Tente novamente daqui a pouco.</string>
 </resources>
