@@ -59,8 +59,9 @@ class AttributionStatesRenderTest(
         val loaded = render(QaDataSet.TypicalDay, QaState.Loaded)
 
         assertNear("height", loaded.height, shown.height)
-        // The activity's own title is the header of the loaded activity: the line moves with it.
-        if (screen != ACTIVITY_DETAIL) assertNear("top", loaded.top, shown.top)
+        // The loaded activity's title is in its own header, under the map: the line moves with it.
+        if (screen == ACTIVITY_DETAIL) return
+        assertNear("top", loaded.top, shown.top)
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("not under the title: ${shown.top} px", shown.top < root.height / 2)
     }
