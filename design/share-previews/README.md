@@ -13,7 +13,7 @@ every sport's scene sits next to the map, the text panel and the attribution pil
 | `night.png` | Post 4:5 without a map, Night style |
 
 The map is a flat stand-in drawn by the test, not a MapLibre snapshot (no network in the test). The data is synthetic
-("Lagoon Bay", a made-up loop); the sports and metrics are in `SharePreviewRenderTest` (`PreviewSport`).
+("Lagoon Bay", a made-up loop); the sports and metrics are in `SharePreviewSports.kt` (`PreviewSport`).
 
 ## How they are made
 
