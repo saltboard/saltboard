@@ -128,7 +128,8 @@ PAL = {
         under='#06345E',
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
         hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', mtn='#6E8FB4', mtn2='#4C6F96', snow='#FFFFFF',
-        road='#3E5566', path='#DDA66A', dash='#FFC24B', palm='#0F5C55', trunk='#9A6A3A', tile='#BDEFF0',
+        road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#0F5C55', trunk='#9A6A3A', tile='#BDEFF0',
+        shadow='#06121F',  # the small shadow under a figure (Scene.shadow)
     ),
     'dark': dict(
         sky=[(0, '#06121F', 1), (0.55, '#0B2A44', 1), (1, '#3A3352', 1)],
@@ -144,8 +145,14 @@ PAL = {
         sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
         hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', mtn='#2C4766', mtn2='#203752', snow='#D7E9F2',
         road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', trunk='#6B4A2E', tile='#1D5D6E',
+        shadow='#06121F',
     ),
 }
+
+
+# The opacity of a person in the scene ink (light, dark): every scene script paints figures with it, and
+# gen_local_kt.py writes it for the contrast test of a figure on the road.
+FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
 
 
 class Scene:
@@ -176,6 +183,17 @@ class Scene:
     def addp(self, g, key, a=1.0, a_dark=None):
         """Paint from the palette key (same key in light and dark)."""
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
+
+    def shadow(self, g):
+        """The small flat shadow under a figure (figures.runner_shadow, bike_shadow): part of the subject, painted
+        before the figure. A fixed deep blue rather than the ink, which is light in the dark theme."""
+        self.addp(g, 'shadow', 0.22, 0.40)
+        self.mark(g)
+
+    def figure(self, g):
+        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the subject group."""
+        self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
+        self.mark(g)
 
 
 def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True, mark_sun=False):

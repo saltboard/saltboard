@@ -7,6 +7,7 @@
 - Water sports: per (sport, water palette) only the paints of the environment layers that change (layer index ->
   light and dark paint); the app applies them to the tropical scene, so no geometry is duplicated.
 - The ground and header-sea colours of every setting, for the contrast tests and the header card.
+- The road colour of every setting and the figure ink, for the contrast test of a person on the road.
 
     python3 gen_local_kt.py
 """
@@ -16,7 +17,7 @@ import re
 
 import scenes
 import settings
-from art import PAL
+from art import FIGURE_ALPHA, PAL
 from out import kt_paint, kt_scene, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -38,6 +39,7 @@ MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kite
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}
 WATER = {'cool': 'Cool', 'cold': 'Cold'}
+SETTING_ALL = dict(SETTING, tropical='Tropical')
 
 
 def water_overrides(motif, water):
@@ -97,6 +99,12 @@ def main():
             cols = [c for _, c, _ in p['ground']] + [p['ground2']]
             grounds.append('        SceneSetting.%s to %s -> listOf(%s)' % (
                 SETTING[k], 'true' if theme == 'dark' else 'false', ', '.join(argb(c) for c in cols)))
+    roads = []
+    for k in ['tropical'] + settings.SETTINGS:
+        for theme in ('light', 'dark'):
+            roads.append('        SceneSetting.%s to %s -> %s' % (
+                SETTING_ALL[k], 'true' if theme == 'dark' else 'false', argb(settings.pal(k, theme)['road'])))
+    inks = ['0x%02X%sL' % (round(FIGURE_ALPHA[t] * 255), PAL[t]['ink'].lstrip('#').upper()) for t in ('dark', 'light')]
     seas = []
     for w, src in settings.WATER.items():
         seas.append('    SceneWater.%s -> if (dark) %s else %s' % (
@@ -131,12 +139,22 @@ internal fun sceneGroundColors(setting: SceneSetting, dark: Boolean): List<Long>
     else -> emptyList()
 }
 
+/** The road colour of [setting] (run and cycling scenes, the promenade), opaque ARGB: the contrast test reads it. */
+internal fun sceneRoadColor(setting: SceneSetting, dark: Boolean): Long = when (setting to dark) {
+%s
+    else -> error("No road for $setting")
+}
+
+/** The scene ink a person is painted in, ARGB with its opacity: the contrast test lays it over the road. */
+internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
+
 /** The nearest sea band (`w4`) of [water]: the header card continues it under its text. */
 internal fun sceneWaterSea(water: SceneWater, dark: Boolean): Long = when (water) {
 %s
 }
 
-''' % ('\n'.join(land_when), '\n'.join(water_when), '\n'.join(grounds), '\n'.join(seas)) + '\n'.join(parts)
+''' % ('\n'.join(land_when), '\n'.join(water_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1],
+       '\n'.join(seas)) + '\n'.join(parts)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

@@ -97,6 +97,22 @@ class LocalSceneArtTest {
     }
 
     @Test
+    fun figureInkKeepsThreeToOneOnTheRoadInEverySetting() {
+        // A runner or cyclist on the road (#249): the ink, at its opacity, over the road colour
+        // must reach the 3:1 of a graphical object in both themes.
+        SceneSetting.entries.forEach { setting ->
+            listOf(false, true).forEach { dark ->
+                val road = sceneRoadColor(setting, dark).toInt()
+                val ink = sceneFigureInk(dark).toInt()
+                val alpha = ((ink ushr 24) and 0xFF) / 255f
+                val painted = blendArgb(road, ink, alpha)
+                val ratio = contrastRatio(painted, road)
+                assertTrue("$setting dark=$dark $ratio", ratio >= 3.0)
+            }
+        }
+    }
+
+    @Test
     fun headerCardInkKeepsSevenToOneOnEveryWaterPalette() {
         SceneWater.entries.forEach { water ->
             listOf(false, true).forEach { dark ->

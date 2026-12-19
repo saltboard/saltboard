@@ -3,8 +3,8 @@
 
 """Small flat rider figures shared by the sport scenes (scenes.py) and the card bands (design/card-bands).
 
-A rider is a one-colour silhouette built from capsules (limbs, torso) and a circle (head), posed by a few joints:
-the hip, the neck, the two feet and the two hands. Knees and elbows are solved with two-bone IK, so the limbs always
+A rider is a one-colour silhouette built from tapered capsules (limbs), a capsule (torso) and a circle (head), posed by
+a few joints: the hip, the neck, the two feet and the two hands. Knees and elbows are solved with two-bone IK, so the limbs always
 connect whatever the pose, and the proportions stay the same in every scene. Coordinates are screen coordinates
 (y grows down). Drawn for Saltboard: no third-party art.
 """
@@ -17,6 +17,11 @@ from shapely.ops import unary_union
 
 def _cap(a, b, w):
     return LineString([a, b]).buffer(w / 2, quad_segs=10)
+
+
+def _taper(a, b, ra, rb):
+    """A tapered capsule: the convex hull of a circle of radius ra at a and one of radius rb at b."""
+    return Point(a).buffer(ra, quad_segs=10).union(Point(b).buffer(rb, quad_segs=10)).convex_hull
 
 
 def _ik(root, end, l1, l2, bend):
@@ -33,13 +38,20 @@ def _ik(root, end, l1, l2, bend):
     return root[0] + l1 * math.cos(ang), root[1] + l1 * math.sin(ang)
 
 
-def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=0.0, build=1.0):
+def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=0.0, build=1.0,
+          toes=None):
     """A rider silhouette.
 
-    hip, neck: torso joints; feet, hands: two points each (front first). h: standing height (feet to the top of the
-    head), which sets the limb lengths and widths. knee_bend / elbow_bend: IK side per limb. head_tilt: degrees the
-    head leans from the neck->hip line (positive = towards +x). build: thickness of the limbs and torso (1 = the
-    sturdy silhouette of the small figures; lower for big ones such as the cyclist).
+    hip, neck: torso joints; feet, hands: two points each (front first); the feet are the ankles. h: standing height
+    (feet to the top of the head), which sets the limb lengths and widths. knee_bend / elbow_bend: IK side per limb.
+    head_tilt: degrees the head leans from the neck->hip line (positive = towards +x). build: thickness of the limbs
+    and torso (1 = the sturdy silhouette of the small figures; lower for big ones such as the cyclist). toes: two toe
+    points (front first) for a figure whose feet show, such as the runner: a foot capsule from each ankle to its toe;
+    without them the shin ends in its rounded end.
+
+    Limbs are tapered capsules, wide at the body and narrow at the hands and feet (radii as fractions of the limb's
+    width): thigh 0.5 -> 0.42, shin 0.5 -> 0.34, upper arm 0.5 -> 0.42, forearm 0.42 -> 0.36. A closing pass rounds
+    the joints, so the outline has no lumps where the parts meet.
     """
     thigh, shin = 0.25 * h, 0.25 * h
     upper, fore = 0.17 * h, 0.16 * h
@@ -49,7 +61,7 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     # torso: a capsule from the hip to the neck, a little wider at the chest
     parts.append(_cap(hip, neck, w_torso))
     chest = (hip[0] + (neck[0] - hip[0]) * 0.7, hip[1] + (neck[1] - hip[1]) * 0.7)
-    parts.append(Point(chest).buffer(w_torso * 0.58, quad_segs=12))
+    parts.append(Point(chest).buffer(w_torso * 0.5, quad_segs=12))
     # head above the neck, along the spine
     sx, sy = neck[0] - hip[0], neck[1] - hip[1]
     sl = math.hypot(sx, sy) or 1.0
@@ -58,19 +70,20 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     parts.append(Point(hc).buffer(head_r, quad_segs=16))
     parts.append(_cap(neck, hc, w_arm * 1.1))
     # legs
-    for foot, bend in zip(feet, knee_bend):
+    for i, (foot, bend) in enumerate(zip(feet, knee_bend)):
         knee = _ik(hip, foot, thigh, shin, bend)
-        parts.append(_cap(hip, knee, w_leg))
-        parts.append(_cap(knee, foot, w_shin))
-        parts.append(Point(foot).buffer(w_shin * 0.6, quad_segs=8))
+        parts.append(_taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
+        parts.append(_taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
+        if toes is not None:
+            parts.append(_cap(foot, toes[i], 0.8 * w_shin))
     # arms from the shoulder (just below the neck)
     shoulder = (neck[0] - sx / sl * w_torso * 0.25, neck[1] - sy / sl * w_torso * 0.25)
     for hand, bend in zip(hands, elbow_bend):
         elbow = _ik(shoulder, hand, upper, fore, bend)
-        parts.append(_cap(shoulder, elbow, w_arm))
-        parts.append(_cap(elbow, hand, w_arm * 0.9))
-        parts.append(Point(hand).buffer(w_arm * 0.62, quad_segs=8))
-    return unary_union(parts).buffer(0.15, quad_segs=6).buffer(-0.15, quad_segs=6)
+        parts.append(_taper(shoulder, elbow, 0.5 * w_arm, 0.42 * w_arm))
+        parts.append(_taper(elbow, hand, 0.42 * w_arm, 0.36 * w_arm))
+    g = unary_union(parts).buffer(0.6, quad_segs=8).buffer(-0.6, quad_segs=8)
+    return g.buffer(0.15, quad_segs=6).buffer(-0.15, quad_segs=6)
 
 
 def along(origin, rot_deg, dx, dy=0.0):
@@ -121,13 +134,38 @@ def _mirror(g, x, facing):
 
 
 def runner(x, y, h, facing=1):
-    """A runner mid-stride, feet on the ground line y (x = under the hips), facing right (+1) or left: a slight
-    forward lean, the front foot landing under the body, the back foot kicking up, arms bent about 90 degrees."""
-    g = rider(hip=(x, y - 0.49 * h), neck=(x + 0.09 * h, y - 0.81 * h),
-              feet=((x + 0.12 * h, y - 0.02 * h), (x - 0.12 * h, y - 0.3 * h)),
-              hands=((x + 0.2 * h, y - 0.6 * h), (x - 0.1 * h, y - 0.5 * h)), h=h,
-              knee_bend=(-1, 1), elbow_bend=(1, -1))
+    """A runner mid-stride, feet at the ground line y (x = under the hips), facing right (+1) or left: the body
+    leaning 10 degrees forward, the front foot reaching ahead of the hips, the back foot pushing off with its toe on
+    the ground, the arms bent and swinging opposite the legs. A lean build (0.8) with visible feet. Pose in units of
+    a 46-unit-tall runner, scaled by h."""
+    k = h / 46.0
+
+    def P(dx, dy):
+        return (x + dx * k, y + dy * k)
+
+    g = rider(hip=P(0, -21.6), neck=P(2.6, -36.6), feet=(P(5.8, -3.1), P(-15.2, -5.1)),
+              hands=(P(12.9, -32.9), P(-5.3, -23.3)), h=h, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=4,
+              build=0.8, toes=(P(10.4, -2.7), P(-14.7, -0.4)))
     return _mirror(g, x, facing)
+
+
+def runner_shadow(x, y, h, facing=1):
+    """The small flat shadow under a `runner` with the same arguments: an ellipse on the ground line."""
+    k = h / 46.0
+    return ground_shadow(x - 2.0 * k * facing, y + 0.4 * k, 10.0 * k, 1.4 * k)
+
+
+def ground_shadow(cx, cy, rx, ry):
+    """A flat elliptical shadow centred at (cx, cy) with radii rx and ry."""
+    return affinity.scale(Point(cx, cy).buffer(1.0, quad_segs=24), rx, ry)
+
+
+def bike_shadow(x0, gy, r, wheel=0.67, base=0.99):
+    """The small flat shadow under the wheels of a bike with its rear hub at x0, tyres on the ground line gy and wheel
+    radius r: `road_bike`, `gravel_bike` and `trainer_bike` with their defaults; `mtb` with wheel=0.74, base=1.2
+    (wheel diameter and wheelbase in metres)."""
+    m = 2 * r / wheel
+    return ground_shadow(x0 + base / 2 * m, gy + 0.4, base / 2 * m + 0.9 * r, 1.4)
 
 
 def walker(x, y, h, facing=1, lean=0.02):
