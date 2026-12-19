@@ -91,6 +91,15 @@ internal fun StageLegend(items: List<Triple<String, List<String>, Color>>) {
  * keeps together on one line when they fit.
  */
 internal fun stageDurationParts(seconds: Int): List<String> {
+    val (hours, minutes) = sleepHoursMinutes(seconds)
+    return Format.hoursMinutesParts(hours, minutes)
+}
+
+/**
+ * [seconds] rounded to whole minutes and split into hours and minutes: the one rounding of the
+ * Sleep card's durations, so the legend and the TalkBack text always show the same value.
+ */
+internal fun sleepHoursMinutes(seconds: Int): Pair<Long, Long> {
     val totalMinutes = (seconds / 60.0).roundToInt()
-    return Format.hoursMinutesParts(totalMinutes / 60L, totalMinutes % 60L)
+    return totalMinutes / 60L to totalMinutes % 60L
 }

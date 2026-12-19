@@ -49,14 +49,20 @@ class TrackCameraTest {
     @Test
     fun thePaddingStaysWhenTheMapIsLarge() {
         val padding = intArrayOf(144, 144, 144, 168)
-        assertEquals(listOf(144, 144, 144, 168), fitPadding(padding, width = 1080, height = 1200))
+        assertEquals(
+            FitPadding(left = 144, top = 144, right = 144, bottom = 168),
+            fitPadding(padding, width = 1080, height = 1200),
+        )
     }
 
     @Test
     fun thePaddingNeverEatsASmallMap() {
         val padding = intArrayOf(144, 300, 144, 168)
         // Sides at most a third of the width, top half and bottom a quarter of the height.
-        assertEquals(listOf(100, 200, 100, 100), fitPadding(padding, width = 300, height = 400))
+        assertEquals(
+            FitPadding(left = 100, top = 200, right = 100, bottom = 100),
+            fitPadding(padding, width = 300, height = 400),
+        )
     }
 
     @Test

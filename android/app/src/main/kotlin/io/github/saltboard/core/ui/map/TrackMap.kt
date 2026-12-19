@@ -620,10 +620,10 @@ private class TrackMapController(private val context: Context, private val mapVi
         val update = runCatching {
             CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds.from(b.north, b.east, b.south, b.west),
-                padding[0],
-                padding[1],
-                padding[2],
-                padding[3],
+                padding.left,
+                padding.top,
+                padding.right,
+                padding.bottom,
             )
         }.getOrNull() ?: return
         if (animate) map.animateCamera(update, durationMs) else map.moveCamera(update)

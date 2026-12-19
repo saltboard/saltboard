@@ -89,16 +89,19 @@ internal fun cameraBounds(
     return run?.takeIf { it.points.size >= 2 }?.bounds ?: geometry.bounds
 }
 
+/** Camera padding of a map, one value per side (px). */
+internal data class FitPadding(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
 /**
- * The camera padding (left, top, right, bottom px) on a map [width] × [height] px: [paddingPx],
+ * The camera padding on a map [width] × [height] px: [paddingPx] (left, top, right, bottom px),
  * each side at most a third of the width, the top at most half and the bottom at most a quarter of
  * the height, so the padding never eats the whole view (small maps, landscape).
  */
-internal fun fitPadding(paddingPx: IntArray, width: Int, height: Int): List<Int> = listOf(
-    paddingPx[0].coerceAtMost(width / 3),
-    paddingPx[1].coerceAtMost(height / 2),
-    paddingPx[2].coerceAtMost(width / 3),
-    paddingPx[3].coerceAtMost(height / 4),
+internal fun fitPadding(paddingPx: IntArray, width: Int, height: Int): FitPadding = FitPadding(
+    left = paddingPx[0].coerceAtMost(width / 3),
+    top = paddingPx[1].coerceAtMost(height / 2),
+    right = paddingPx[2].coerceAtMost(width / 3),
+    bottom = paddingPx[3].coerceAtMost(height / 4),
 )
 
 /** A minimal style with only a background: used when the basemap cannot be loaded. */

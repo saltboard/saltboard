@@ -47,7 +47,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import kotlin.math.roundToInt
 
 /**
  * Sleep card (docs/ux-home.md section 5.3): bed–wake times in the header, the duration with Garmin's sleep-need
@@ -337,8 +336,8 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
 
 /** Plain `7h 20m` for lines and the TalkBack text. */
 private fun shortDuration(seconds: Int): String {
-    val totalMinutes = (seconds / 60.0).roundToInt()
-    return Format.hoursMinutesText(totalMinutes / 60L, totalMinutes % 60L)
+    val (hours, minutes) = sleepHoursMinutes(seconds)
+    return Format.hoursMinutesText(hours, minutes)
 }
 
 private fun minutesText(minutes: Int): String = shortDuration(minutes * 60)

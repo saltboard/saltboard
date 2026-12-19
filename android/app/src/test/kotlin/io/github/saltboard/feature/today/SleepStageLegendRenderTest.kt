@@ -94,6 +94,14 @@ class SleepStageLegendRenderTest {
         assertEquals(listOf("3h", "46m"), stageDurationParts(13_560))
     }
 
+    @Test
+    fun durationsRoundToTheNearestMinuteOnce() {
+        assertEquals(1L to 11L, sleepHoursMinutes(4_260))
+        assertEquals(1L to 0L, sleepHoursMinutes(3_570))
+        assertEquals(0L to 1L, sleepHoursMinutes(89))
+        assertEquals(0L to 0L, sleepHoursMinutes(29))
+    }
+
     @After
     fun tearDown() {
         FormatSymbols.use()
