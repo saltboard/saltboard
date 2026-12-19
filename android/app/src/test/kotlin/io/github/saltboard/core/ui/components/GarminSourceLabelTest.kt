@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -115,56 +116,6 @@ class GarminSourceLabelTest {
         assertWhole(layout(TAG))
     }
 
-    @Test
-    fun probeWidthsTemporary() {
-        compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                val density = LocalDensity.current.density
-                CompositionLocalProvider(LocalDensity provides Density(density, FONT_SCALE)) {
-                    Column {
-                        GarminSourceLabel(
-                            Modifier.width(LINE_WIDTH_DP.dp).testTag(TAG),
-                            deviceModel = model,
-                        )
-                        val textWidth = LINE_WIDTH_DP.dp - ICON_DP.dp - SaltboardSpacing.xxs
-                        Column(Modifier.width(textWidth)) {
-                            Text(
-                                GENERIC,
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.testTag(PROBE),
-                            )
-                            Text(
-                                GENERIC,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                minLines = 1,
-                                modifier = Modifier.testTag("probe2"),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        compose.waitForIdle()
-        val out = StringBuilder()
-        fun facts(tag: String, phase: String) {
-            val l = layout(tag)
-            val node = textNode(tag)
-            out.appendLine(
-                "PROBE $phase $tag '${l.layoutInput.text.text}' size=${l.size} " +
-                    "mpWidth=${l.multiParagraph.width} " +
-                    "maxIntr=${l.multiParagraph.intrinsics.maxIntrinsicWidth} " +
-                    "constraints=${l.layoutInput.constraints} node=${node.size} " +
-                    "overflowW=${l.didOverflowWidth} right0=${l.getLineRight(0)}",
-            )
-        }
-        for (t in listOf(TAG, PROBE, "probe2")) facts(t, "before")
-        model = LONG_MODEL
-        compose.waitForIdle()
-        for (t in listOf(TAG, PROBE, "probe2")) facts(t, "after")
-        org.junit.Assert.fail(out.toString())
-    }
-
     /**
      * The label [widthDp] wide at 200 % font, and under it [probe] as plain text in the label's
      * style and text width, to show how many lines that text takes unconstrained.
@@ -196,12 +147,21 @@ class GarminSourceLabelTest {
         compose.waitForIdle()
     }
 
-    /** Every character of the text is laid out and drawn within the text's box: nothing is cut. */
+    /**
+     * Every character of the text is laid out and drawn within the text's box: nothing is cut.
+     *
+     * [layout] comes from the semantics action, which lays the text out again at the full
+     * maximum width of its constraints, while the node draws it at its own width (for "Data from
+     * Garmin" on a 328 dp line: 924 px against 623 px). Its width overflow is therefore true for
+     * any text narrower than its constraints, a plain [Text] included, and says nothing about a
+     * cut; the line breaks and the height are the drawn ones, so its height overflow, the last
+     * line's end and every line's right edge against the drawn width do.
+     */
     private fun assertWhole(layout: TextLayoutResult) {
         val text = layout.layoutInput.text.text
-        val facts = "\"$text\": ${layout.lineCount} lines, width overflow " +
-            "${layout.didOverflowWidth}, height ${layout.size.height} of " +
-            "${layout.multiParagraph.height}"
+        val facts = "\"$text\": ${layout.lineCount} lines, width ${layout.size.width}, " +
+            "height ${layout.size.height} of ${layout.multiParagraph.height}"
+        assertFalse(facts, layout.didOverflowHeight)
         assertEquals(facts, text.length, layout.getLineEnd(layout.lineCount - 1))
         // Drawn inside the text's box: every line ends before its right edge (English, left to
         // right).
