@@ -49,10 +49,7 @@ internal class DetailRepository(val fake: FakeGarminRepository = FakeGarminRepos
     /** The sessions' same-day list waits for this gate (a slow sessions request). */
     var sessionsGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun activitiesIn(
-        range: DateRange,
-        refresh: Boolean,
-    ): List<ActivityListItem> {
+    override suspend fun activitiesIn(range: DateRange, refresh: Boolean): List<ActivityListItem> {
         sessionsGate?.await()
         return fake.activitiesIn(range, refresh)
     }

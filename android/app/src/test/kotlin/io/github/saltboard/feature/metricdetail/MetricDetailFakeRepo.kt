@@ -72,10 +72,7 @@ internal class MetricDetailFakeRepo(val fake: FakeGarminRepository = FakeGarminR
 
     override suspend fun sleep(date: LocalDate, refresh: Boolean) = day(night)
 
-    override suspend fun dailySummaries(
-        range: DateRange,
-        refresh: Boolean,
-    ): List<DailySummaryV2> {
+    override suspend fun dailySummaries(range: DateRange, refresh: Boolean): List<DailySummaryV2> {
         missIfCacheOnly()
         historyCalls += range
         historyError?.let { throw it }

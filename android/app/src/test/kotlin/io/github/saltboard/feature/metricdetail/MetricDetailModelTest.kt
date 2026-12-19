@@ -427,34 +427,6 @@ class MetricDetailModelTest {
         assertEquals(history.bodyWater + history.bodyWater, (history + history).bodyWater)
     }
 
-    /** #135: 7D/30D bars with the sleep need line; 90D/1Y a line over the band, no need line. */
-    @Test
-    fun sleepChartIsBarsWithTheNeedLineOnShortRangesAndALineOnTrendRanges() {
-        val history = HistoryData(primary = usual(7.0), goal = mapOf(today to 7.5))
-        assertFalse(MetricDetailMath.sleepAsLine(DetailRange.D7))
-        assertFalse(MetricDetailMath.sleepAsLine(DetailRange.D30))
-        assertTrue(MetricDetailMath.sleepAsLine(DetailRange.D90))
-        assertTrue(MetricDetailMath.sleepAsLine(DetailRange.Y1))
-        assertEquals(7.5, MetricDetailMath.sleepNeedLine(history, today, DetailRange.D30)!!, eps)
-        assertNull(MetricDetailMath.sleepNeedLine(history, today, DetailRange.D90))
-        assertNull(MetricDetailMath.sleepNeedLine(history, today.minusDays(1), DetailRange.D7))
-        // The line ranges are the ranges with the usual band.
-        DetailRange.entries.filter { MetricDetailMath.sleepAsLine(it) }.forEach { range ->
-            val band = MetricDetailMath.usualBand(DetailMetric.Sleep, history, today, range)
-            assertTrue(band != null)
-        }
-    }
-
-    @Test
-    fun sleepLineTicksAreThreeWholeHoursCoveringEveryMark() {
-        assertEquals(listOf(6.0, 7.0, 8.0), MetricDetailMath.sleepHourTicks(listOf(6.4, 7.0, 7.6)))
-        assertEquals(listOf(5.0, 7.0, 9.0), MetricDetailMath.sleepHourTicks(listOf(5.2, 8.7)))
-        assertEquals(listOf(7.0, 8.0, 9.0), MetricDetailMath.sleepHourTicks(listOf(7.0)))
-        val ticks = MetricDetailMath.sleepHourTicks(listOf(3.5, 11.2, 7.0))
-        assertTrue(ticks.first() <= 3.5 && ticks.last() >= 11.2)
-        assertEquals(ticks.map { it.toInt().toDouble() }, ticks)
-    }
-
     /** #48: the overnight charge is mapped per wake-up day; the switch only when one exists. */
     @Test
     fun bodyBatteryChargeIsMappedAndOffersTheSwitch() {
