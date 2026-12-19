@@ -82,11 +82,12 @@ The **QA screenshots** workflow uses the same rendering for whole screens of the
 (`ScreenshotRenderTest`, run with `-PqaScreenshots`): [qa-screenshots.md](qa-screenshots.md).
 
 **Android framework jars.** Robolectric runs the tests on its instrumented Android framework jars
-(`org.robolectric:android-all-instrumented`, one per SDK level in `@Config(sdk = …)`: 31, 33 and 35). Gradle resolves
-them (configuration `robolectricAndroidAll` in `app/build.gradle.kts`, versions in `gradle/libs.versions.toml`), so
-dependency verification checks their SHA-256 like every other artifact (CONTRIBUTING.md "Dependency verification"),
-and the `robolectricJars` task copies them into `app/build/robolectric-android-all`, which every test task hands to
-Robolectric as `robolectric.dependency.dir`. Robolectric then never downloads a jar itself (#209); `RobolectricJarsTest`
-fails if the property is missing. A test on another SDK level fails with "Path is not a file" until its jar is added.
-The jar versions belong to the Robolectric version (its `AndroidSdk.kt`): a Robolectric update that changes them
-updates the catalog entries and their checksums in the same pull request; Dependabot leaves the jars alone.
+(`org.robolectric:android-all-instrumented`, one per SDK level in `@Config(sdk = …)`: 31, 33 and 35). Gradle
+resolves them, one configuration per level (`robolectricAndroidAll<level>` in `app/build.gradle.kts`, since one
+configuration keeps only the highest version of a module; versions in `gradle/libs.versions.toml`), so dependency
+verification checks their SHA-256 like every other artifact (CONTRIBUTING.md "Dependency verification"). The
+`robolectricJars` task copies them into `app/build/robolectric-android-all`, which every test task hands to
+Robolectric as `robolectric.dependency.dir`, so Robolectric never downloads a jar itself (#209). `RobolectricJarsTest`
+fails when the property is missing or an SDK level used in the tests has no jar. The jar versions belong to the
+Robolectric version (its `AndroidSdk.kt`): a Robolectric update that changes them updates the catalog entries and
+their checksums in the same pull request; Dependabot leaves the jars alone.

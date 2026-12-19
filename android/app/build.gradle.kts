@@ -290,12 +290,18 @@ dependencies {
 // their SHA-256 (CONTRIBUTING.md "Dependency verification"), and handed to Robolectric as a local
 // directory (robolectric.dependency.dir), so it never downloads them itself. A test on an SDK level
 // that is not listed here fails with "Path is not a file": add its jar to the version catalog.
-val robolectricAndroidAll: Configuration by configurations.creating { isTransitive = false }
-dependencies {
-    robolectricAndroidAll(libs.android.all.instrumented.sdk31)
-    robolectricAndroidAll(libs.android.all.instrumented.sdk33)
-    robolectricAndroidAll(libs.android.all.instrumented.sdk35)
-}
+// One configuration per SDK level: in one configuration Gradle would keep only the highest version
+// of the module.
+val robolectricAndroidAll: List<Configuration> =
+    mapOf(
+        31 to libs.android.all.instrumented.sdk31,
+        33 to libs.android.all.instrumented.sdk33,
+        35 to libs.android.all.instrumented.sdk35,
+    ).map { (sdk, jar) ->
+        configurations.create("robolectricAndroidAll$sdk") { isTransitive = false }.also {
+            dependencies.add(it.name, jar)
+        }
+    }
 val robolectricJarDir = layout.buildDirectory.dir("robolectric-android-all")
 val robolectricJars = tasks.register<Sync>("robolectricJars") {
     from(robolectricAndroidAll)
