@@ -112,6 +112,22 @@ class I18nFormatTest {
     }
 
     @Test
+    fun hoursAndMinutesSplitIntoPartsThatJoinToTheDuration() {
+        use("ja-JP")
+        FormatSymbols.use(FormatSymbols(hour = "時間", minute = "分"))
+        assertEquals(listOf("1時間", "11分"), Format.hoursMinutesParts(1, 11))
+        assertEquals("1時間 11分", Format.hoursMinutesText(1, 11))
+        assertEquals(listOf("42分"), Format.hoursMinutesParts(0, 42))
+        use("ar-EG")
+        FormatSymbols.use(FormatSymbols(hour = "س", minute = "د"))
+        // Each part is one isolate, so the hours stay first (at the right) in Arabic.
+        assertEquals(
+            listOf("${Bidi.FSI}١س${Bidi.PDI}", "${Bidi.FSI}٠٥د${Bidi.PDI}"),
+            Format.hoursMinutesParts(1, 5),
+        )
+    }
+
+    @Test
     fun unitSymbolsFollowTheLoadedTable() {
         assertEquals("km", MeasureUnit.Kilometer.symbol)
         UnitSymbols.use(mapOf(MeasureUnit.Kilometer to "км"))

@@ -198,7 +198,9 @@ A row under the rings, inside the hero card, with 16 dp above it:
   `· bed 12:50–1:10 AM` when Garmin's window is sane (12/24-hour per the phone; `ux-sleep-coach.md` §4).
 - **Stage bar:** unchanged colours (deep = `seriesSteps`, REM and light = lighter tones of it, awake = `seriesBattery`),
   12 dp, 2 dp gaps, ordered deep → light → REM → awake (totals, not chronology). **Legend:** four equal columns with
-  the word on top and the duration below (one line each), so it never wraps unevenly. At 200% it becomes 2 × 2.
+  the word on top and the duration below, so it never wraps unevenly. A duration whose hours and minutes do not fit
+  its column on one line (Japanese "1時間 11分" in a quarter row) puts the minutes on a second line, never cuts them.
+  At 200% it becomes 2 × 2.
 - **Stage timeline:** blocked (§3). Do not draw bed→wake as a time axis under the totals bar: it would look like a timeline
   and mislead.
 - **Tap:** opens `DetailMetric.Sleep` at 30D (its Day chart already shows the stage bar and the bed–wake range).

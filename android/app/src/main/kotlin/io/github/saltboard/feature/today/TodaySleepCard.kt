@@ -3,9 +3,7 @@
 
 package io.github.saltboard.feature.today
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,18 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.art.LocalSurfArt
@@ -49,13 +42,11 @@ import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
-import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.roundToInt
 
 /**
@@ -241,7 +232,9 @@ internal fun SleepCard(
                         SaltboardStackSegment(it.second.toDouble(), it.third)
                     },
                 )
-                StageLegend(stages.map { Triple(it.first, shortDuration(it.second), it.third) })
+                StageLegend(
+                    stages.map { Triple(it.first, stageDurationParts(it.second), it.third) },
+                )
             }
             if (tonight != null) {
                 Row(
@@ -279,52 +272,6 @@ private fun sleepQualifier(key: String?): String? = when (key?.uppercase()) {
     "FAIR" -> stringResource(R.string.today_sleep_fair)
     "POOR" -> stringResource(R.string.today_sleep_poor)
     else -> null
-}
-
-/**
- * Stage legend: equal columns, the word over the duration (4 × 1; 2 × 2 at large font scales and
- * on narrow phones, [CompactLayout.gridColumns]).
- */
-@Composable
-private fun StageLegend(items: List<Triple<String, String, Color>>) {
-    val perRow = CompactLayout.gridColumns(4, windowWidthDp(), currentFontScale())
-    val labelStyle = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto)
-    Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-        items.chunked(perRow).forEach { row ->
-            Row(Modifier.fillMaxWidth()) {
-                row.forEach { (label, value, color) ->
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier.size(
-                                    8.dp,
-                                ).clip(MaterialTheme.shapes.extraSmall).background(color),
-                            )
-                            Spacer(Modifier.width(SaltboardSpacing.xs))
-                            // Wraps (hyphenated) before it ellipsizes: "Бодрствование" in a quarter row.
-                            Text(
-                                label,
-                                style = labelStyle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Text(
-                            value,
-                            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-                            modifier = Modifier.padding(
-                                start =
-                                    SaltboardSpacing.s + SaltboardSpacing.xxs,
-                            ),
-                            maxLines = 1,
-                        )
-                    }
-                }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
 }
 
 /**
@@ -388,7 +335,7 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
     }
 }
 
-/** Plain `7h 20m` for legends and lines. */
+/** Plain `7h 20m` for lines and the TalkBack text. */
 private fun shortDuration(seconds: Int): String {
     val totalMinutes = (seconds / 60.0).roundToInt()
     return Format.hoursMinutesText(totalMinutes / 60L, totalMinutes % 60L)
