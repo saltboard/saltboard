@@ -35,7 +35,7 @@ sealed class QaScroll(val name: String?) {
         const val MAX_POSITIONS = 10
 
         private val WORD = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
-        private val OFFSET = Regex("([0-9]{1,5})(?:dp)?")
+        private val OFFSET = Regex("([0-9]+)(?:dp)?")
         private const val MAX_KEY = 32
 
         /** The positions of `scroll_to`, in input order without repeats; empty = the top. */
@@ -52,21 +52,16 @@ sealed class QaScroll(val name: String?) {
 
         fun parse(text: String): QaScroll {
             val value = text.trim()
-            val offset = OFFSET.matchEntire(value)?.groupValues?.get(1)?.toInt()
+            // Digits are always an offset, never a card key: a wrong offset fails as one.
+            val offset = OFFSET.matchEntire(value)?.groupValues?.get(1)
             return when {
                 value == "top" -> Top
 
                 value == "end" -> End
 
-                offset != null -> when (offset) {
-                    0 -> Top
-
-                    in 1..MAX_OFFSET -> Offset(offset)
-
-                    else -> throw QaInputException(
-                        "scroll_to=$value: an offset is 1 to $MAX_OFFSET dp.",
-                    )
-                }
+                offset != null -> offset.toIntOrNull()?.takeIf { it in 1..MAX_OFFSET }
+                    ?.let(::Offset)
+                    ?: throw QaInputException("scroll_to=$value: an offset is 1 to $MAX_OFFSET dp.")
 
                 WORD.matches(value) && value.length <= MAX_KEY -> Item(value)
 

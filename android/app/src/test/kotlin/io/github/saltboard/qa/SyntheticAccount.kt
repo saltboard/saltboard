@@ -6,8 +6,6 @@ package io.github.saltboard.qa
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.ActivitySummary
-import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.BodyBatteryDescriptor
 import io.github.saltboard.data.model.BodyBatteryEventV2
@@ -22,7 +20,6 @@ import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.HeartRateZones
-import io.github.saltboard.data.model.HrvBaseline
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.HydrationDay
@@ -39,7 +36,6 @@ import io.github.saltboard.data.model.StepsDay
 import io.github.saltboard.data.model.StressDay
 import io.github.saltboard.data.model.StressDayValues
 import io.github.saltboard.data.model.StressV2
-import io.github.saltboard.data.model.TimeZoneUnit
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.ValueStatsV2
 import io.github.saltboard.data.model.WeightEntry
@@ -119,9 +115,12 @@ class SyntheticAccount(
     private val restingHrWeekAverage: Int =
         values.int(QaValue.RestingHr) ?: (profile.baseRestingHr + 1)
 
-    /** The day's highest heart rate: never below the resting heart rate plus [MIN_HR_RESERVE]. */
+    /**
+     * The day's highest heart rate: never below the highest awake sample of [heartRate] (the
+     * resting heart rate plus [MAX_AWAKE_RISE]), so a given `resting_hr` keeps the order.
+     */
     private fun maxHr(date: LocalDate, usual: Int): Int =
-        maxOf(usual, restingHr(date) + MIN_HR_RESERVE)
+        maxOf(usual, restingHr(date) + MAX_AWAKE_RISE)
 
     fun sleepSeconds(date: LocalDate): Int = values.int(QaValue.SleepMinutes)?.let { it * 60 }
         ?: (profile.baseSleepSeconds + SLEEP_SPREAD * noise(date, 3)).roundToInt()
@@ -242,8 +241,8 @@ class SyntheticAccount(
                 sleepEndTimestampLocal = end.toInstant(ZoneOffset.UTC).toEpochMilli(),
                 avgHeartRate = restingHr(date) + 4.0,
                 avgSleepStress = 14.0,
-                averageSpO2Value = 95.0,
-                lowestSpO2Value = 90,
+                averageSpO2Value = spo2Average - 1,
+                lowestSpO2Value = spo2Lowest - 1,
                 averageRespirationValue = 13.5,
                 sleepScores = SleepScores(
                     overall = SleepScore(value = score, qualifierKey = qualifier(score)),
@@ -257,18 +256,14 @@ class SyntheticAccount(
     private fun hrvSummary(date: LocalDate): HrvSummary? = date.takeIf(::hasDay)
         ?.takeIf { dataSet != QaDataSet.PartlyLoadedPeriod }
         ?.let {
+            val weekly = values.int(QaValue.HrvMs) ?: (profile.baseHrvMs + HRV_SPREAD / 2)
             HrvSummary(
                 calendarDate = "$date",
-                weeklyAvg = values.int(QaValue.HrvMs) ?: (profile.baseHrvMs + HRV_SPREAD / 2),
+                weeklyAvg = weekly,
                 lastNightAvg = hrvMs(date),
                 lastNight5MinHigh = hrvMs(date) + 15,
-                status = "BALANCED",
-                // The baseline band around the usual HRV: 38, 42 and 60 ms around 44.
-                baseline = HrvBaseline(
-                    lowUpper = profile.baseHrvMs - 6,
-                    balancedLow = profile.baseHrvMs - 2,
-                    balancedUpper = profile.baseHrvMs + 16,
-                ),
+                status = profile.hrvStatus(weekly),
+                baseline = profile.hrvBaseline,
             )
         }
 
@@ -277,7 +272,17 @@ class SyntheticAccount(
             val time = date.atStartOfDay().plusMinutes(i * SAMPLE_MINUTES)
             val awake = time.hour in 7..22
             val bpm =
-                restingHr(date) + if (awake) 20 + (25 * noise(date, 100 + i)).roundToInt() else 2
+                restingHr(date) +
+                    if (awake) {
+                        AWAKE_RISE + (
+                            AWAKE_SPREAD * noise(
+                                date,
+                                100 + i,
+                            )
+                            ).roundToInt()
+                    } else {
+                        2
+                    }
             JsonArray(listOf(JsonPrimitive(epochMillis(time)), JsonPrimitive(bpm)))
         }
         HeartRateDay(
@@ -461,40 +466,6 @@ class SyntheticAccount(
 
     // ------------------------------------------------------------------ activities
 
-    /**
-     * One made-up activity. No start position and no details with GPS: the map draws the made-up
-     * track of its synthetic FIT file ([ActivityKind.fitFixture]), where that file has one.
-     */
-    data class SyntheticActivity(
-        val id: Long,
-        val type: ActivityKind,
-        val start: LocalDateTime,
-        val durationSeconds: Double,
-        val distanceMeters: Double?,
-    )
-
-    /** The sports of the data sets, each with a synthetic FIT file of the test fixtures. */
-    enum class ActivityKind(
-        val typeKey: String,
-        val typeId: Int,
-        val title: String,
-        val fitFixture: String,
-        val parentTypeId: Int? = null,
-    ) {
-        Running("running", 1, "Morning run", "fit_run_laps_synthetic.zip"),
-        Walking("walking", 9, "Evening walk", "fit_walk_laps_synthetic.zip"),
-        Wakesurfing(
-            "wakesurfing",
-            244,
-            "Wakesurf",
-            "fit_wakesurf_synthetic.zip",
-            parentTypeId = 228,
-        ),
-        LapSwimming("lap_swimming", 27, "Pool swim", "fit_pool_synthetic.zip"),
-        Strength("strength_training", 13, "Strength", "fit_workout_synthetic.zip"),
-        Hiking("hiking", 3, "Hike", "fit_hike_synthetic.zip"),
-    }
-
     /** Every activity, newest first. */
     val activities: List<SyntheticActivity> by lazy {
         generateSequence(today) { it.minusDays(1) }
@@ -513,14 +484,14 @@ class SyntheticAccount(
         val skipped = date.isAfter(newestActivityDay) || (!newest && date.toEpochDay() % 2 != 0L)
         if (!hasDay(date) || skipped) return null
         val kind = when {
-            newest && dataSet == QaDataSet.RunWithLaps -> ActivityKind.Running
-            newest && dataSet == QaDataSet.WakesurfSession -> ActivityKind.Wakesurfing
-            else -> ActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
+            newest && dataSet == QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
+            newest && dataSet == QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
+            else -> SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
         }
         val duration = 1_800.0 + 3_600 * noise(date, 19)
         val distance = when (kind) {
-            ActivityKind.Strength -> null
-            ActivityKind.LapSwimming -> 1_500.0
+            SyntheticActivityKind.Strength -> null
+            SyntheticActivityKind.LapSwimming -> 1_500.0
             else -> duration * 2.6
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
@@ -529,78 +500,14 @@ class SyntheticAccount(
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }
 
-    fun listItem(activity: SyntheticActivity): ActivityListItem = with(activity) {
-        ActivityListItem(
-            activityId = id,
-            activityName = type.title,
-            activityType = ActivityType(type.typeKey, type.typeId, type.parentTypeId),
-            startTimeLocal = start.format(GARMIN_LOCAL),
-            startTimeGMT = start.atZone(
-                zone,
-            ).withZoneSameInstant(ZoneOffset.UTC).format(GARMIN_LOCAL),
-            beginTimestamp = epochMillis(start),
-            duration = durationSeconds,
-            elapsedDuration = durationSeconds + 120,
-            movingDuration = durationSeconds - 60,
-            distance = distanceMeters,
-            calories = durationSeconds / 6,
-            averageHR = 138.0,
-            maxHR = 171.0,
-            averageSpeed = distanceMeters?.let { it / durationSeconds },
-            maxSpeed = distanceMeters?.let { 1.6 * it / durationSeconds },
-            elevationGain = distanceMeters?.let { 40.0 },
-            elevationLoss = distanceMeters?.let { 38.0 },
-            aerobicTrainingEffect = 3.1,
-            anaerobicTrainingEffect = 1.2,
-            moderateIntensityMinutes = 20,
-            vigorousIntensityMinutes = 15,
-        )
-    }
+    fun listItem(activity: SyntheticActivity): ActivityListItem = activity.listItem(zone)
 
-    fun activityModel(activity: SyntheticActivity): Activity = with(listItem(activity)) {
-        Activity(
-            activityId = activityId,
-            activityName = activityName,
-            activityTypeDTO = activityType,
-            timeZoneUnitDTO = TimeZoneUnit(zone.id),
-            summaryDTO = ActivitySummary(
-                startTimeLocal = startTimeLocal,
-                startTimeGMT = startTimeGMT,
-                distance = distance,
-                duration = duration,
-                movingDuration = movingDuration,
-                elapsedDuration = elapsedDuration,
-                elevationGain = elevationGain,
-                elevationLoss = elevationLoss,
-                averageSpeed = averageSpeed,
-                averageMovingSpeed = averageSpeed,
-                maxSpeed = maxSpeed,
-                calories = calories,
-                averageHR = averageHR,
-                maxHR = maxHR,
-                minHR = 92.0,
-                trainingEffect = aerobicTrainingEffect,
-                anaerobicTrainingEffect = anaerobicTrainingEffect,
-                moderateIntensityMinutes = moderateIntensityMinutes,
-                vigorousIntensityMinutes = vigorousIntensityMinutes,
-            ),
-        )
-    }
+    fun activityModel(activity: SyntheticActivity): Activity = activity.model(zone)
 
     // ------------------------------------------------------------------ profile
 
-    val heartRateZones: List<HeartRateZones> = listOf(
-        HeartRateZones(
-            sport = "DEFAULT",
-            trainingMethod = "HR_MAX",
-            maxHeartRateUsed = 186,
-            zone1Floor = 93,
-            zone2Floor = 112,
-            zone3Floor = 130,
-            zone4Floor = 149,
-            zone5Floor = 167,
-        ),
-    )
+    /** The heart rate zones of every account ([SYNTHETIC_HEART_RATE_ZONES]). */
+    val heartRateZones: List<HeartRateZones> = SYNTHETIC_HEART_RATE_ZONES
 
     val userSettings: UserSettings = UserSettings(
         measurementSystem = "metric",
@@ -627,7 +534,7 @@ class SyntheticAccount(
         /** Activity ids start here: small, obviously made-up numbers. */
         const val FIRST_ACTIVITY_ID = 1_000L
 
-        private val KINDS = ActivityKind.entries.size
+        private val KINDS = SyntheticActivityKind.entries.size
         private const val HISTORY_YEARS = 3L
         private const val SECONDS_PER_DAY = 86_400.0
         private const val WEEKEND = 6
@@ -652,7 +559,9 @@ class SyntheticAccount(
         private const val WEIGH_IN_YEARS_BACK_DAYS = 912L
 
         private const val GRAMS_PER_KG = 1_000.0
-        private const val MIN_HR_RESERVE = 20
+        private const val AWAKE_RISE = 20
+        private const val AWAKE_SPREAD = 25
+        private const val MAX_AWAKE_RISE = AWAKE_RISE + AWAKE_SPREAD
         private const val MAX_LEVEL = 100
 
         /** Today's latest Body Battery, inside the day's lowest and highest. */
@@ -663,7 +572,6 @@ class SyntheticAccount(
         private val BEDTIME: LocalTime = LocalTime.of(22, 50)
         private val WEIGH_IN_TIME: LocalTime = LocalTime.of(7, 10)
         private val ACTIVITY_START: LocalTime = LocalTime.of(7, 30)
-        private val GARMIN_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         private val GARMIN_GMT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.0")
         private const val MIX_A = 6_364_136_223_846_793_005L
         private const val MIX_B = 1_442_695_040_888_963_407L

@@ -111,7 +111,12 @@ class QaScrollRenderTest {
     @Test
     fun thePastDayOpensWithItsCards() {
         render("day")
-        assertTrue(onScreen(compose.activity.getString(R.string.source_garmin), substring = true))
+        val strings = compose.activity
+        assertTrue("title", onScreen(strings.getString(R.string.period_yesterday)))
+        assertTrue("attribution", onScreen(strings.getString(R.string.source_garmin), true))
+        // The rings of the hero card and the sleep card, as on Today.
+        assertTrue("steps ring", onScreen(strings.getString(R.string.metric_steps)))
+        assertTrue("sleep card", onScreen(strings.getString(R.string.today_sleep_title)))
     }
 
     @Test
@@ -123,7 +128,10 @@ class QaScrollRenderTest {
     @Test
     fun theLicenceTextOpens() {
         render("licence-text")
-        assertTrue(onScreen(OssLicense.Apache2.title))
+        assertTrue("title", onScreen(OssLicense.Apache2.title))
+        // The licence's own text from the app's asset, from its first lines on.
+        listOf("Version 2.0, January 2004", "TERMS AND CONDITIONS FOR USE", "1. Definitions.")
+            .forEach { assertTrue(it, startsOnScreen(it)) }
     }
 
     /** Draws [screen] with the typical day, loaded, as the job does; returns its account. */
@@ -162,6 +170,14 @@ class QaScrollRenderTest {
         return compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes()
             .map { it.boundsInRoot }
             .any { it.height > 1f && it.top >= window.top && it.bottom <= window.bottom }
+    }
+
+    /** Whether a node holding [text] starts inside the window (a long text runs on below it). */
+    private fun startsOnScreen(text: String): Boolean {
+        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        return compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes()
+            .map { it.boundsInRoot }
+            .any { it.height > 1f && it.top >= window.top && it.top < window.bottom }
     }
 
     /** How far the screen's vertical scroller is scrolled, in px. */

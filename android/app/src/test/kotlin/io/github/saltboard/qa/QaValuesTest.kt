@@ -79,8 +79,11 @@ class QaValuesTest {
             ),
             QaScroll.parseList("top, body-battery end,1800dp, end"),
         )
-        assertEquals(QaScroll.Top, QaScroll.parse("0"))
-        assertTrue(failure { QaScroll.parse("20001") }.contains("1 to 20000 dp"))
+        assertEquals(QaScroll.Offset(20_000), QaScroll.parse("20000dp"))
+        // Digits are always an offset: out of range fails as an offset, never as a card key.
+        listOf("0", "20001", "123456", "99999999999", "0dp").forEach {
+            assertTrue(it, failure { QaScroll.parse(it) }.contains("an offset is 1 to 20000 dp"))
+        }
         assertTrue(failure { QaScroll.parse("Body_Battery") }.contains("lower case with hyphens"))
         val many = (1..11).joinToString(",") { "${it}00" }
         assertTrue(failure { QaScroll.parseList(many) }.contains("at most 10"))

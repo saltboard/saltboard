@@ -3,6 +3,8 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.data.model.HrvBaseline
+
 /**
  * A value of the synthetic data that the `values` input can set (android/docs/qa-screenshots.md):
  * its [key], its [unit] and the [range] Garmin's API can return for it. An explicit value may go
@@ -179,6 +181,23 @@ data class SyntheticProfile(
     val vo2Max: Double,
     val weightGrams: Double,
 ) {
+    /** The HRV baseline band around the usual HRV: 38, 42 and 60 ms around 44. */
+    val hrvBaseline: HrvBaseline = HrvBaseline(
+        lowUpper = baseHrvMs - 6,
+        balancedLow = baseHrvMs - 2,
+        balancedUpper = baseHrvMs + 16,
+    )
+
+    /**
+     * Garmin's HRV status of a [weekly] average against [hrvBaseline]: below the band LOW, inside
+     * its balanced part BALANCED, else UNBALANCED; so a given `hrv_ms` gets the status it means.
+     */
+    fun hrvStatus(weekly: Int): String = when {
+        weekly < baseHrvMs - 6 -> "LOW"
+        weekly in baseHrvMs - 2..baseHrvMs + 16 -> "BALANCED"
+        else -> "UNBALANCED"
+    }
+
     companion object {
         val DEFAULT = SyntheticProfile(6_000, 52, 23_400, 44, 47.0, 78_000.0)
 

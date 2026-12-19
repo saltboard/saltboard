@@ -112,6 +112,90 @@ class SyntheticProfileTest {
     }
 
     @Test
+    fun explicitValuesKeepTheRelationsAtBothEndsOfTheirRanges() {
+        val ends = QaValue.entries.flatMap { value ->
+            listOf(value.range.start, value.range.endInclusive).map {
+                "${value.key}=${it.toLong()}"
+            }
+        } + listOf(
+            "body_battery_high=0, body_battery_low=0",
+            "body_battery_high=100, body_battery_low=100",
+            "resting_hr=200, hrv_ms=300, spo2=50, stress=100",
+        )
+        ends.forEach { values ->
+            val account = account(values = values)
+            assertConsistent(account, today, values)
+            assertConsistent(account, today.minusDays(1), values)
+        }
+    }
+
+    @Test
+    fun theHrvStatusFollowsAGivenValue() {
+        // The default band is 38 (low upper), 42 and 60 ms (balanced).
+        mapOf(10 to "LOW", 40 to "UNBALANCED", 50 to "BALANCED", 120 to "UNBALANCED")
+            .forEach { (ms, status) ->
+                val hrv = checkNotNull(account(values = "hrv_ms=$ms").hrv(today)?.hrvSummary)
+                assertEquals("hrv_ms=$ms", status, hrv.status)
+                assertEquals(ms, hrv.weeklyAvg)
+            }
+        assertEquals("BALANCED", account().hrv(today)?.hrvSummary?.status)
+    }
+
+    @Test
+    fun aGivenSpo2ReachesTheSleepCard() {
+        val account = account(values = "spo2=80")
+        val sleep = checkNotNull(account.sleep(today))
+        val day = checkNotNull(account.dailySummary(today))
+        assertEquals(79.0, sleep.averageSpO2Value!!, 0.0)
+        assertTrue(checkNotNull(sleep.lowestSpO2Value) <= sleep.averageSpO2Value!!)
+        assertTrue(checkNotNull(day.lowestSpo2) <= day.averageSpo2!!)
+        val default = checkNotNull(account().sleep(today))
+        assertEquals(95.0, default.averageSpO2Value!!, 0.0)
+        assertEquals(90, default.lowestSpO2Value)
+    }
+
+    /** The relations that hold for any accepted value, however extreme. */
+    private fun assertConsistent(account: SyntheticAccount, date: LocalDate, what: String) {
+        val day = checkNotNull(account.dailySummary(date))
+        val sleep = checkNotNull(account.sleep(date))
+        val resting = checkNotNull(day.restingHeartRate)
+        assertTrue(what, checkNotNull(day.minHeartRate) < resting)
+        assertTrue(what, checkNotNull(sleep.avgHeartRate) > resting)
+        val samples = checkNotNull(account.heartRate(date)?.heartRateValues)
+            .map { it[1].toString().toInt() }
+        assertTrue(what, samples.isNotEmpty())
+        assertTrue(what, samples.max() <= checkNotNull(account.heartRate(date)?.maxHeartRate))
+        assertTrue(what, samples.max() <= checkNotNull(day.maxHeartRate))
+        val asleep = checkNotNull(sleep.sleepTimeSeconds)
+        assertEquals(
+            what,
+            asleep,
+            checkNotNull(sleep.deepSleepSeconds) + checkNotNull(sleep.lightSleepSeconds) +
+                checkNotNull(sleep.remSleepSeconds),
+        )
+        val low = checkNotNull(day.bodyBatteryLowestValue)
+        val high = checkNotNull(day.bodyBatteryHighestValue)
+        assertTrue(what, low <= high)
+        if (date ==
+            today
+        ) {
+            assertTrue(what, checkNotNull(day.bodyBatteryMostRecentValue) in low..high)
+        }
+        assertTrue(what, checkNotNull(day.maxStressLevel) in day.averageStressLevel!!..100)
+        assertTrue(what, checkNotNull(day.lowestSpo2) <= day.averageSpo2!!)
+        assertTrue(what, checkNotNull(sleep.lowestSpO2Value) <= sleep.averageSpO2Value!!)
+        val hrv = checkNotNull(account.hrv(date)?.hrvSummary)
+        val band = checkNotNull(hrv.baseline)
+        val weekly = checkNotNull(hrv.weeklyAvg)
+        val expected = when {
+            weekly < band.lowUpper!! -> "LOW"
+            weekly in band.balancedLow!!..band.balancedUpper!! -> "BALANCED"
+            else -> "UNBALANCED"
+        }
+        assertEquals(what, expected, hrv.status)
+    }
+
+    @Test
     fun explicitValuesReplaceEveryDay() {
         val account = account(
             values = "steps=123456, resting_hr=38, sleep_score=0, sleep_minutes=0, stress=100, " +

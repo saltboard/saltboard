@@ -133,8 +133,12 @@ given. A value may go outside the plausible ranges above, but never outside what
 | `weight_kg` | kg, decimals allowed | 20 to 350 |
 
 Whole numbers only, except where decimals are allowed. An unknown key fails the run with the list of keys and the
-closest one (`rest_hr` → `resting_hr`). Values that follow from others follow the given value (distance from steps,
-minimum heart rate from the resting heart rate, the sleep stages from the sleep time).
+closest one (`rest_hr` → `resting_hr`). Values that follow from others follow the given value, so the relations above
+hold for any accepted value: the distance follows the steps; the minimum, the asleep average, the awake samples and
+the day's maximum heart rate follow `resting_hr` (the maximum stays above every awake sample); the sleep stages follow
+the sleep time; the HRV status follows `hrv_ms` against the baseline band (below it `LOW`, inside its balanced part
+`BALANCED`, else `UNBALANCED`); the day's and the night's SpO2 lowest values follow `spo2`, below its average. A
+combination that cannot be made consistent (`body_battery_low` above `body_battery_high`) fails the run.
 
 ### Scroll positions
 
@@ -146,7 +150,7 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - `top`: the screen as it opens (the default, and the image without `scroll_to`);
 - `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
   end of Settings);
-- an offset in dp, `1` to `20000`, e.g. `1800`: scrolled as far as a finger would move, so a collapsing title bar
+- an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `sleep`, `vitals`, `activities`, `insights`, `hr`, `bb-stress`, `fitness`,
