@@ -11,13 +11,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,11 +71,19 @@ class GarminSourceLabelTest {
                 }
             }
         }
-        val connect = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
         compose.onAllNodesWithText("Data via Garmin Connect").assertCountEquals(1)
-        // Wrapped, never cut to the height of the shorter generic line.
-        val oneLine = with(compose.density) { 16.dp.toPx() * 2f }
-        assertTrue("one line only: ${connect.height} px", connect.height > oneLine)
+        // Wrapped, never cut to the lines of the shorter generic text.
+        val layout = textLayout("Data via Garmin Connect")
+        assertTrue("one line only", layout.lineCount > 1)
+        assertFalse("cut", layout.isLineEllipsized(layout.lineCount - 1))
+    }
+
+    /** The text layout of the attribution's own text node (not the merged TalkBack node). */
+    private fun textLayout(text: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single()
     }
 
     private companion object {
