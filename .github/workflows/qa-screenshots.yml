@@ -26,7 +26,9 @@ on:
           - today
           - week
           - month
+          - day
           - activities
+          - activities-filtered
           - activity-detail
           - metric-heart-rate
           - metric-hrv
@@ -44,6 +46,7 @@ on:
           - settings
           - language
           - licences
+          - licence-text
           - login
           - developer-options
           - network-log
@@ -84,6 +87,18 @@ on:
         description: "Phone: font_scale, screen (WxH dp), density, theme, battery_saver, reduce_transparency (lists by commas)"
         type: string
         default: font_scale=1.0 screen=411x914 density=xxhdpi theme=light
+      seed:
+        description: "Seed of the synthetic values: empty = from the date, random, or a number (0 to 999999999)"
+        type: string
+        default: ""
+      values:
+        description: "Explicit values, key=value by commas (e.g. steps=123456, resting_hr=38, sleep_score=0)"
+        type: string
+        default: ""
+      scroll_to:
+        description: "Scroll positions, one image each: top, end, an offset in dp or a card key (e.g. weight, end)"
+        type: string
+        default: ""
       publish:
         description: Also push the PNGs to a new branch qa-screenshots/<name>
         type: boolean
@@ -125,9 +140,11 @@ jobs:
       # One JSON object of strings; toJSON quotes and escapes each value, and an input left out of a REST dispatch
       # (null) becomes "". QaWorkflowTest checks that every settings key is here.
       settings: >-
-        ${{ format('{{"screen":{0},"data_set":{1},"state":{2},"app_settings":{3},"languages":{4},"system":{5}}}',
+        ${{ format('{{"screen":{0},"data_set":{1},"state":{2},"app_settings":{3},"languages":{4},"system":{5},
+        "seed":{6},"values":{7},"scroll_to":{8}}}',
         toJSON(inputs.screen || ''), toJSON(inputs.data_set || ''), toJSON(inputs.state || ''),
-        toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || '')) }}
+        toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || ''),
+        toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
 
   publish:

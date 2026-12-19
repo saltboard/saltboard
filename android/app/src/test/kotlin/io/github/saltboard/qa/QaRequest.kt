@@ -112,7 +112,7 @@ data class QaWindow(val width: Int, val height: Int) {
 
 /**
  * One screenshot: the screen, data set and state of the run in one [language] (an
- * [AppLocale.SHIPPED] tag or a pseudo-locale), [fontScale], [window] and theme.
+ * [AppLocale.SHIPPED] tag or a pseudo-locale), [fontScale], [window], theme and [scroll] position.
  */
 data class QaCase(
     val request: QaRequest,
@@ -120,18 +120,25 @@ data class QaCase(
     val fontScale: Float,
     val window: QaWindow,
     val dark: Boolean,
+    val scroll: QaScroll = QaScroll.Top,
 ) {
-    /** `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order. */
+    /**
+     * `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order; a
+     * position other than the top adds `_at-<position>` (`…_dark_at-weight.png`).
+     */
     val fileName: String
-        get() = listOf(
-            request.screen.key,
-            request.dataSet.key,
-            request.state.key,
-            language,
-            "fs" + Math.round(fontScale * PERCENT),
-            window.toString(),
-            if (dark) "dark" else "light",
-        ).joinToString("_") + ".png"
+        get() {
+            val parts = listOf(
+                request.screen.key,
+                request.dataSet.key,
+                request.state.key,
+                language,
+                "fs" + Math.round(fontScale * PERCENT),
+                window.toString(),
+                if (dark) "dark" else "light",
+            ) + listOfNotNull(scroll.name?.let { "at-$it" })
+            return parts.joinToString("_") + ".png"
+        }
 
     override fun toString(): String = fileName
 
@@ -151,12 +158,17 @@ data class QaRequest(
     val appSettings: QaAppSettings,
     val languages: List<String>,
     val system: QaSystemSettings,
+    val seed: Long = 0,
+    val values: QaValues = QaValues.NONE,
+    val scrolls: List<QaScroll> = listOf(QaScroll.Top),
 ) {
-    /** One case per language × font scale × window × theme. */
+    /** One case per language × font scale × window × theme × scroll position. */
     fun cases(): List<QaCase> = languages.flatMap { language ->
         system.fontScales.flatMap { font ->
             system.screens.flatMap { window ->
-                system.darkThemes.map { dark -> QaCase(this, language, font, window, dark) }
+                system.darkThemes.flatMap { dark ->
+                    scrolls.map { scroll -> QaCase(this, language, font, window, dark, scroll) }
+                }
             }
         }
     }
@@ -173,7 +185,8 @@ data class QaRequest(
 
         /**
          * Reads the inputs by name (`screen`, `data_set`, `state`, `app_settings`, `languages`,
-         * `system`); a missing or blank one takes the workflow's default.
+         * `system`, `seed`, `values`, `scroll_to`); a missing or blank one takes the workflow's
+         * default.
          */
         fun parse(inputs: Map<String, String>): QaRequest {
             fun input(name: String, default: String) =
@@ -185,12 +198,15 @@ data class QaRequest(
                 appSettings = QaAppSettings.parse(input("app_settings", "")),
                 languages = languages(input("languages", "all")),
                 system = QaSystemSettings.parse(input("system", "")),
+                seed = QaSeed.parse(input("seed", "")),
+                values = QaValues.parse(input("values", "")),
+                scrolls = QaScroll.parseList(input("scroll_to", "")),
             )
             val count = request.cases().size
             if (count > MAX_CASES) {
                 throw QaInputException(
                     "$count screenshots asked for; at most $MAX_CASES per run. Choose fewer " +
-                        "languages, font scales, screens or themes.",
+                        "languages, font scales, screens, themes or scroll positions.",
                 )
             }
             return request

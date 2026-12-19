@@ -11,11 +11,16 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import io.github.saltboard.core.legal.OssLicense
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.ActivityDetailRoute
+import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
+import io.github.saltboard.navigation.FilteredActivitiesRoute
 import io.github.saltboard.navigation.LanguageRoute
+import io.github.saltboard.navigation.LicenseTextRoute
 import io.github.saltboard.navigation.LicensesRoute
 import io.github.saltboard.navigation.MetricDetailRoute
 import io.github.saltboard.navigation.NetworkLogEntryRoute
@@ -25,8 +30,11 @@ import io.github.saltboard.navigation.SettingsRoute
 import io.github.saltboard.navigation.TopLevelDestination
 import java.io.File
 import java.nio.file.Files
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
@@ -48,10 +56,10 @@ import org.robolectric.shadows.ShadowLooper
 /**
  * Renders the screen the "QA screenshots" workflow asked for (android/docs/qa-screenshots.md):
  * the whole app as the phone shows it ([SaltboardRoot]) with a [SyntheticAccount], in every
- * combination of language, font scale, window and theme ([QaRequest.cases]), one PNG each in
- * `app/build/qa-screenshots/`. On the JVM with Robolectric's native graphics, like the share
- * previews. Run on request only, with the inputs in `QA_SCREENSHOT_*` environment variables:
- * `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
+ * combination of language, font scale, window, theme and scroll position ([QaRequest.cases]),
+ * one PNG each in `app/build/qa-screenshots/`. On the JVM with Robolectric's native graphics,
+ * like the share previews. Run on request only, with the inputs in `QA_SCREENSHOT_*` environment
+ * variables: `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
  *
  * The parameter is the case's index (the request is read again inside the test), so nothing
  * crosses from the runner's class loader into Robolectric's.
@@ -75,7 +83,13 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
-        val account = SyntheticAccount(request.dataSet, LocalDateTime.now(), ZoneId.systemDefault())
+        val account = SyntheticAccount(
+            request.dataSet,
+            LocalDateTime.now(),
+            ZoneId.systemDefault(),
+            seed = request.seed,
+            values = request.values,
+        )
         val container = QaContainer(
             compose.activity,
             SyntheticGarminRepository(account, request.state),
@@ -95,6 +109,13 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
         settle()
+        try {
+            QaScroller(compose, ::settle).scrollTo(case.scroll)
+        } catch (e: QaInputException) {
+            File(checkNotNull(out)).apply { mkdirs() }.resolve("error.txt")
+                .writeText(e.message.orEmpty())
+            throw e
+        }
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {
@@ -108,8 +129,8 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
      * (skeletons, the refresh bar) never keep the test busy. Delayed work on the main thread
      * (prefetch settling) runs as the looper's clock moves on.
      */
-    private fun settle() {
-        repeat(SETTLE_STEPS) {
+    private fun settle(steps: Int = SETTLE_STEPS) {
+        repeat(steps) {
             Thread.sleep(STEP_MILLIS)
             ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
             compose.mainClock.advanceTimeBy(STEP_MILLIS)
@@ -169,8 +190,17 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         )
 
         /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */
-        internal val INPUTS =
-            listOf("screen", "data_set", "state", "app_settings", "languages", "system")
+        internal val INPUTS = listOf(
+            "screen",
+            "data_set",
+            "state",
+            "app_settings",
+            "languages",
+            "system",
+            "seed",
+            "values",
+            "scroll_to",
+        )
 
         fun request(): QaRequest = QaRequest.parse(
             INPUTS.associateWith {
@@ -214,8 +244,8 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
 
         /** The tab a cold start opens on: the screen's own tab, or the one it is pushed on. */
         fun startTab(screen: QaScreen): String = when (screen.kind) {
-            QaScreen.Kind.Week -> TopLevelDestination.Week
-            QaScreen.Kind.Month -> TopLevelDestination.Month
+            QaScreen.Kind.Week, QaScreen.Kind.ActivitiesFiltered -> TopLevelDestination.Week
+            QaScreen.Kind.Month, QaScreen.Kind.Day -> TopLevelDestination.Month
             QaScreen.Kind.Activities, QaScreen.Kind.ActivityDetail -> TopLevelDestination.Activities
             else -> TopLevelDestination.Today
         }.name
@@ -228,24 +258,45 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
                 ),
             )
 
+            // Yesterday, as the Month calendar pushes it.
+            QaScreen.Kind.Day -> DayRoute("${account.today.minusDays(1)}")
+
+            QaScreen.Kind.ActivitiesFiltered -> filteredActivities(account)
+
             QaScreen.Kind.Metric -> checkNotNull(screen.metric).let {
                 MetricDetailRoute(it.name, "${account.today}", it.defaultRange.name)
             }
 
-            QaScreen.Kind.Settings -> SettingsRoute
-
-            QaScreen.Kind.Language -> LanguageRoute
-
-            QaScreen.Kind.Licences -> LicensesRoute
-
-            QaScreen.Kind.DeveloperOptions -> DeveloperOptionsRoute
-
-            QaScreen.Kind.NetworkLog -> NetworkLogRoute
+            // The app's own licence, the longest text.
+            QaScreen.Kind.LicenceText -> LicenseTextRoute(OssLicense.Apache2.name)
 
             // The newest synthetic entry: the extended 404 of an activity's details.
             QaScreen.Kind.NetworkLogEntry -> NetworkLogEntryRoute(SyntheticNetworkLog.NEWEST_ID)
 
-            else -> null
+            else -> PUSHED_SCREENS[screen.kind]
+        }
+
+        /** The screens pushed without arguments, by their kind. */
+        private val PUSHED_SCREENS: Map<QaScreen.Kind, Any> = mapOf(
+            QaScreen.Kind.Settings to SettingsRoute,
+            QaScreen.Kind.Language to LanguageRoute,
+            QaScreen.Kind.Licences to LicensesRoute,
+            QaScreen.Kind.DeveloperOptions to DeveloperOptionsRoute,
+            QaScreen.Kind.NetworkLog to NetworkLogRoute,
+        )
+
+        /**
+         * The Activities list as Week's "Activities by type" pushes it: the type group of the
+         * newest activity (running without any) in the week (Monday to Sunday) of that activity,
+         * or of today, so the list shows rows.
+         */
+        fun filteredActivities(account: SyntheticAccount): FilteredActivitiesRoute {
+            val newest = account.activities.firstOrNull()
+            val day: LocalDate = newest?.start?.toLocalDate() ?: account.today
+            val start = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val group = newest?.let { ActivityGroup.fromTypeKey(it.type.typeKey) }
+                ?: ActivityGroup.Run
+            return FilteredActivitiesRoute(group.name, "$start", "${start.plusDays(6)}")
         }
     }
 }

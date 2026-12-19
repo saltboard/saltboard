@@ -141,14 +141,11 @@ class QaJobInStepTest {
 
         /**
          * Routes the job does not render, each with the reason. A route listed here is a known
-         * gap (#189; the share image #184); once the job renders it, it leaves this list
+         * gap (the share image, #184); once the job renders it, it leaves this list
          * (`routesNotRenderedAreStillGaps`).
          */
         val NOT_RENDERED = mapOf(
             "ShareRoute" to "the Share previews workflow renders the share image",
-            "DayRoute" to "a past day pushed from Month; Today shows the same cards",
-            "FilteredActivitiesRoute" to "the Activities list with a filter from Week or Month",
-            "LicenseTextRoute" to "the text of one licence, pushed from the licences screen",
         )
 
         /** Stores of preference keys that are not app settings, with the reason. */
