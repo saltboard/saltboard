@@ -276,7 +276,12 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   with a script only for a filter of that script (`zh` implies Hans), so `pt` alone would drop `values-b+pt+PT`
   and Portugal would read Brazilian (`PackagedLanguagesTest` checks every shipped language on the packaged
   resources). `b+pt+PT` also keeps the libraries' `values-pt-rPT` (Compose and Material in European Portuguese);
-  their `values-pt` is Brazilian, like ours. `localeFilters` also drops other languages' library strings (Compose, Material), so an English
+  AndroidX's `values-pt` is Brazilian, like ours. MapLibre ships Portuguese only as `values-pt-rPT`, so a Brazilian
+  or bare `pt` phone would read its compass and attribution labels, map description and no-browser error in
+  European Portuguese: the app's `values-pt/library_maplibre.xml` defines those keys in Brazilian Portuguese (an
+  app resource replaces the library's of the same name), and `values-b+pt+PT/library_maplibre.xml` corrects the
+  two whose European text is wrong. These files hold library keys, so they are not named `strings*` and are
+  not in `values/` (`PackagedLanguagesTest` checks the three variants). `localeFilters` also drops other languages' library strings (Compose, Material), so an English
   screen never shows a German "Abbrechen".
 - `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit, the
   language names `language_name_*` of the picker, §1.1).

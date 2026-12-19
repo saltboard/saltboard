@@ -156,8 +156,10 @@ android {
         // with a script keeps only that script. A language-only folder of the same language and
         // script stays too, so "b+pt+PT" keeps the libraries' values-pt-rPT and values-pt.
         // Portuguese is the Brazilian base "pt" (values-pt, as CLDR's default content of pt)
-        // plus the European overrides "b+pt+PT"; the libraries' values-pt is Brazilian too, so
-        // their values-pt-rBR is not needed (docs/ux-i18n.md 1.2).
+        // plus the European overrides "b+pt+PT". AndroidX's values-pt is Brazilian too, so its
+        // values-pt-rBR is not needed. MapLibre ships Portuguese only as values-pt-rPT, which
+        // "b+pt+PT" keeps: the app's values-pt/library_maplibre.xml gives Brazil those strings
+        // in Brazilian Portuguese (docs/ux-i18n.md 1.2, 5).
         // PackagedLanguagesTest checks every shipped language on the filtered resources.
         // "in" is Android's legacy resource code for Indonesian (id). en-rXA (long accented text)
         // and ar-rXB (right-to-left) are the debug pseudo-locales.

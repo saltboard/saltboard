@@ -10,4 +10,5 @@
     <string name="metric_icon_speed">Prancha de surf com linhas de velocidade</string>
     <string name="metric_icon_water_temp">Termómetro no mar</string>
     <string name="metric_icon_sweat_loss">Coco com palhinha</string>
+    <string name="metric_icon_waves">Onda a rebentar</string>
 </resources>

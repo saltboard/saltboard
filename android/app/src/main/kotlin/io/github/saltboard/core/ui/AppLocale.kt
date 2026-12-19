@@ -188,7 +188,7 @@ object AppLocale {
      * `pt`, Brazil, any other region). Only Portuguese ships in two regions, so another language
      * keeps its own region.
      */
-    fun portugueseRegionOf(locale: Locale): String = when {
+    private fun portugueseRegionOf(locale: Locale): String = when {
         locale.language != "pt" -> locale.country
         locale.country in EUROPEAN_PORTUGUESE_REGIONS -> "PT"
         else -> "BR"

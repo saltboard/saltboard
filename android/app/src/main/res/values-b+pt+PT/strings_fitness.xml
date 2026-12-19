@@ -23,4 +23,6 @@
     <string name="fitness_factor_average_target">Média de %1$d semanas · objetivo da Garmin %2$s</string>
     <string name="fitness_factor_target">Objetivo da Garmin %1$s</string>
     <string name="fitness_about_age">Estimativa da Garmin de como a sua condição física se compara com a de pessoas de diferentes idades. Nos relógios atuais, combina o VO2 máximo com a frequência cardíaca em repouso, a atividade vigorosa e a gordura corporal ou o IMC. A Garmin não publica a fórmula, por isso trate-a como tendência, não como medição.</string>
+    <string name="fitness_vo2_info">A Garmin atualiza o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca. Os desportos aquáticos não o atualizam.</string>
+    <string name="fitness_vo2_none">Ainda não há estimativa de VO2 máximo. A Garmin calcula-a depois de corridas ou caminhadas ao ar livre com frequência cardíaca.</string>
 </resources>

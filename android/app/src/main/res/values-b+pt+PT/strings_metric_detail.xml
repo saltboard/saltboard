@@ -26,4 +26,9 @@
     <string name="sleep_coach_vs_baseline">%1$s vs. a sua base %2$s</string>
     <string name="sleep_coach_info_bedtime">A Garmin sugere uma janela para se deitar que deixa espaço para a sua necessidade de sono. O Saltboard mostra-a tal como a Garmin a envia; não é aconselhamento médico.</string>
     <string name="sleep_coach_info_baseline">A sua base é a necessidade de sono habitual que a Garmin calcula para si. A Garmin aumenta ou diminui a necessidade desta noite após sono recente, sestas, VFC e treinos.</string>
+    <string name="metric_about_sleep">Tempo total a dormir em cada noite, sem contar o tempo acordado. A maioria dos adultos sente-se melhor com %1$s horas ou mais.</string>
+    <string name="metric_bb_view_range">Intervalo diário</string>
+    <string name="sleep_coach_info_alignment">A Garmin compara a hora do seu último sono com esta janela, que se baseia no seu sono habitual.</string>
+    <string name="metric_about_steps">Passos contados pelo relógio por dia.</string>
+    <string name="metric_about_distance">Distância percorrida a pé por dia, incluindo atividades.</string>
 </resources>

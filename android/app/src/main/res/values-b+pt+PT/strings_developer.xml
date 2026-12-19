@@ -24,4 +24,5 @@
     <string name="dev_log_cache_stale">Garmin inacessível: usados dados mais antigos da cache</string>
     <string name="dev_log_entry_title">Entrada do registo</string>
     <string name="dev_log_body_basic">Os registos básicos não guardam a resposta. Ative os registos detalhados para a ver.</string>
+    <string name="dev_log_body_binary">Não é texto, por isso não é guardada.</string>
 </resources>

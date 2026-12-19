@@ -163,6 +163,37 @@ class PackagedLanguagesTest {
         assertTrue(message, wrong.isEmpty())
     }
 
+    /** The `<string>`s of [folder]/[file], by name. */
+    private fun stringsOf(folder: String, file: String): Map<String, String> {
+        val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(File(res, "$folder/$file")).getElementsByTagName("string")
+        return (0 until strings.length).map { strings.item(it) as Element }
+            .associate { it.getAttribute("name") to it.textContent }
+    }
+
+    /**
+     * MapLibre ships Portuguese only as `values-pt-rPT`, which the `b+pt+PT` filter keeps: the
+     * app's `values-pt` gives Brazil (and a bare `pt`) its own text for the MapLibre strings the
+     * map shows, and Portugal keeps European Portuguese (the library's, or the app's where the
+     * library's is wrong).
+     */
+    @Test
+    fun mapLibreStringsAreBrazilianInBrazilAndEuropeanInPortugal() {
+        val brazilian = stringsOf("values-pt", MAPLIBRE_FILE)
+        val european = stringsOf("values-b+pt+PT", MAPLIBRE_FILE)
+        assertEquals(MAPLIBRE_STRINGS, brazilian.keys)
+        for (name in MAPLIBRE_STRINGS) {
+            for (qualifiers in listOf("pt-rBR", "pt")) {
+                val got = libraryText(name, qualifiers)
+                assertEquals("$name in $qualifiers", brazilian.getValue(name), got)
+            }
+            val portugal = libraryText(name, "pt-rPT")
+            assertNotEquals("$name in pt-PT is not Brazilian", brazilian.getValue(name), portugal)
+            assertNotEquals("$name in pt-PT is not English", libraryText(name, "en"), portugal)
+            european[name]?.let { assertEquals("$name in pt-PT", it, portugal) }
+        }
+    }
+
     @Test
     fun chineseGetsTheLibrariesStringsInItsOwnScript() {
         for (name in LIBRARY_STRINGS) {
@@ -192,6 +223,17 @@ class PackagedLanguagesTest {
          * (checked), so a folder that no filter keeps shows up as English.
          */
         const val KEY_NAME = "login_paste"
+
+        /** The app's file of MapLibre strings in its own Portuguese wording. */
+        const val MAPLIBRE_FILE = "library_maplibre.xml"
+
+        /** The MapLibre strings the map can show: compass, attribution, map, no-browser error. */
+        val MAPLIBRE_STRINGS = setOf(
+            "maplibre_compassContentDescription",
+            "maplibre_attributionsIconContentDescription",
+            "maplibre_mapActionDescription",
+            "maplibre_attributionErrorNoBrowser",
+        )
 
         /** A string `values-b+pt+PT` overrides (Settings' title: "Definições", "Configurações"). */
         const val OVERRIDDEN = "settings_title"

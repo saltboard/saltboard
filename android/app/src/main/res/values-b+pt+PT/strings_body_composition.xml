@@ -6,4 +6,5 @@
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="composition_empty_hint">A gordura corporal, o músculo e a água corporal vêm de uma balança Garmin Index. Os registos manuais têm só o peso.</string>
+    <string name="composition_about">A gordura corporal, o músculo e a água corporal são estimativas da bioimpedância da sua balança. Uma única leitura pode errar alguns por cento e varia com a hidratação, as refeições e o exercício. A tendência ao longo de semanas, com pesagens nas mesmas condições (por exemplo, de manhã antes de comer), é mais fiável.</string>
 </resources>

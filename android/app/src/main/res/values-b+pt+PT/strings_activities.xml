@@ -15,7 +15,7 @@
     <string name="act_gps_approx_note">O GPS desvia-se na água, por isso a distância é aproximada.</string>
     <string name="act_elevation_unreliable_note">O relógio registou uma altitude inválida, por isso o ganho de elevação não é fiável.</string>
     <string name="act_runs_hint">Toque numa corrida para a ver no mapa</string>
-    <string name="act_type_treadmill_running">Passadeira</string>
+    <string name="act_type_treadmill_running">Corrida em passadeira</string>
     <string name="act_type_trail_running">Corrida em trilho</string>
     <string name="act_type_indoor_running">Corrida em interior</string>
     <string name="act_type_hiking">Pedestrianismo</string>
