@@ -29,7 +29,6 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSymbols
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -157,7 +156,13 @@ class SleepStageLegendRenderTest {
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
             val layout = results.single()
             assertEquals("font $scale: \"$part\" on one line", 1, layout.lineCount)
-            assertFalse("font $scale: \"$part\" is cut", layout.hasVisualOverflow)
+            // Laid out on one unbroken line (softWrap = false), so its own width says whether
+            // the box shows all of it.
+            val needed = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+            assertTrue(
+                "font $scale: \"$part\" is cut (${layout.size.width} < $needed px)",
+                layout.size.width + 0.5f >= needed,
+            )
             val bounds = node.boundsInRoot
             assertTrue(
                 "font $scale: \"$part\" inside the card ($bounds, $card)",
