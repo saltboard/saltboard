@@ -104,7 +104,7 @@ image of a run has the same seed; the run summary records it, and so does the me
 | Sleep | 5 h 30 to 7 h 30 | 0 to 1 h 30 |
 | HRV (last night) | 25 to 70 ms | 0 to 12 ms; the baseline band follows |
 | VO2max | 32 to 56 ml/kg/min | 0 to 1 |
-| Weight | 55 to 105 kg | 0 to 0.8 kg; the BMI follows at the same height |
+| Weight | 62 to 105 kg | 0 to 0.8 kg; the BMI (18.6 to 31.5) follows at the same height, the body fat, water and muscle mass follow the BMI |
 
 The relations hold for every seed: the minimum heart rate is 3 bpm below the resting heart rate, the average while
 asleep 4 bpm above it, the day's maximum at least 20 bpm above it; the sleep stages (18 % deep, 55 % light, the rest

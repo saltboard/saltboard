@@ -439,10 +439,10 @@ class SyntheticAccount(
                 date = time.toInstant(ZoneOffset.UTC).toEpochMilli(),
                 timestampGMT = epochMillis(time),
                 weight = weight(it),
-                bmi = BMI * usualWeightGrams / SyntheticProfile.DEFAULT.weightGrams,
-                bodyFat = 18.0 + noise(it, 18),
-                bodyWater = 55.0 + 2 * noise(it, 21),
-                muscleMass = MUSCLE_GRAMS + 400 * noise(it, 22),
+                bmi = body.bmi,
+                bodyFat = body.fat + noise(it, 18),
+                bodyWater = body.water + 2 * noise(it, 21),
+                muscleMass = body.muscleGrams + 400 * noise(it, 22),
                 sourceType = "INDEX_SCALE",
             )
         }
@@ -450,6 +450,9 @@ class SyntheticAccount(
     /** The usual weight in grams: the profile's, or the given one. */
     private val usualWeightGrams: Double =
         values[QaValue.WeightKg]?.let { it * GRAMS_PER_KG } ?: profile.weightGrams
+
+    /** The body composition at the usual weight. */
+    private val body = SyntheticBody(usualWeightGrams)
 
     /** The weigh-in of [date] in grams: up to 800 g above the usual weight, or the given one. */
     private fun weight(date: LocalDate): Double =
@@ -648,8 +651,6 @@ class SyntheticAccount(
         private const val WEIGH_EVERY = 4L
         private const val WEIGH_IN_YEARS_BACK_DAYS = 912L
 
-        /** The BMI at the default profile's weight; it follows the weight at the same height. */
-        private const val BMI = 23.4
         private const val GRAMS_PER_KG = 1_000.0
         private const val MIN_HR_RESERVE = 20
         private const val MAX_LEVEL = 100
@@ -659,7 +660,6 @@ class SyntheticAccount(
         private const val SPO2_AVERAGE = 96.0
         private const val SPO2_LOWEST = 91
         private const val SPO2_LATEST = 95
-        private const val MUSCLE_GRAMS = 36_000.0
         private val BEDTIME: LocalTime = LocalTime.of(22, 50)
         private val WEIGH_IN_TIME: LocalTime = LocalTime.of(7, 10)
         private val ACTIVITY_START: LocalTime = LocalTime.of(7, 30)

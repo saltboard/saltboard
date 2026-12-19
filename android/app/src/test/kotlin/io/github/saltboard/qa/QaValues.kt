@@ -168,7 +168,8 @@ object QaSeed {
  *   55 % light, 27 % REM, adding up to the sleep time;
  * - [baseHrvMs] 25 to 70 ms (a night adds 0 to 12), the baseline band around it;
  * - [vo2Max] 32 to 56 ml/kg/min;
- * - [weightGrams] 55 to 105 kg, the BMI following the weight at the same height.
+ * - [weightGrams] 62 to 105 kg, the BMI (18.6 to 31.5) following the weight at the same height,
+ *   the body fat, body water and muscle mass following the BMI.
  */
 data class SyntheticProfile(
     val baseSteps: Int,
@@ -186,7 +187,7 @@ data class SyntheticProfile(
         val SLEEP_SECONDS = 19_800..27_000
         val HRV_MS = 25..70
         val VO2_MAX = 32.0..56.0
-        val WEIGHT_GRAMS = 55_000.0..105_000.0
+        val WEIGHT_GRAMS = 62_000.0..105_000.0
 
         fun of(seed: Long): SyntheticProfile {
             if (seed == 0L) return DEFAULT
@@ -203,5 +204,37 @@ data class SyntheticProfile(
                 weightGrams = Math.round(double(WEIGHT_GRAMS) / 100) * 100.0,
             )
         }
+    }
+}
+
+/**
+ * The body composition of a weigh-in at [weightGrams] (#187), so a light person is not as fat or as
+ * muscular as a heavy one: the default profile's values (BMI 23.4, 18 % fat, 55 % water, 36 kg
+ * muscle at 78 kg), the BMI following the weight at the same height, the body fat [FAT_PER_BMI]
+ * points more per BMI point (as BMI-based estimates rise) within what a scale reports, the water
+ * falling as the fat rises and the muscle following the lean mass.
+ */
+class SyntheticBody(weightGrams: Double) {
+    private val share = weightGrams / SyntheticProfile.DEFAULT.weightGrams
+
+    val bmi: Double = BMI * share
+
+    /** Body fat in %. */
+    val fat: Double = (FAT + FAT_PER_BMI * (bmi - BMI)).coerceIn(MIN_FAT, MAX_FAT)
+
+    /** Body water in %: water is in the lean mass. */
+    val water: Double = WATER - WATER_PER_FAT * (fat - FAT)
+
+    val muscleGrams: Double = MUSCLE_GRAMS * share * (100 - fat) / (100 - FAT)
+
+    private companion object {
+        const val BMI = 23.4
+        const val FAT = 18.0
+        const val FAT_PER_BMI = 1.2
+        const val MIN_FAT = 5.0
+        const val MAX_FAT = 60.0
+        const val WATER = 55.0
+        const val WATER_PER_FAT = 0.73
+        const val MUSCLE_GRAMS = 36_000.0
     }
 }

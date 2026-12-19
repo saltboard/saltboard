@@ -67,6 +67,25 @@ class SyntheticProfileTest {
         }
     }
 
+    @Test
+    fun everySeedKeepsTheBodyCompositionPlausible() {
+        val default = account(0).weighIns(month)
+        assertTrue(default.isNotEmpty())
+        default.forEach { assertEquals(23.4, it.bmi!!, 0.0) }
+        SEEDS.forEach { seed ->
+            account(seed).weighIns(month).forEach {
+                val what = "seed $seed, $it"
+                val fat = checkNotNull(it.bodyFat)
+                val lean = checkNotNull(it.weight) * (100 - fat) / 100
+                assertTrue(what, checkNotNull(it.bmi) in 18.5..32.0)
+                assertTrue(what, fat in 12.0..29.0)
+                assertTrue(what, checkNotNull(it.bodyWater) in 47.0..62.0)
+                // Muscle is part of the lean mass, about half to two thirds of it.
+                assertTrue(what, checkNotNull(it.muscleMass) in lean * 0.5..lean * 0.66)
+            }
+        }
+    }
+
     private fun assertRelations(account: SyntheticAccount, date: LocalDate, what: String) {
         val day = checkNotNull(account.dailySummary(date))
         val sleep = checkNotNull(account.sleep(date))
