@@ -150,6 +150,11 @@ PAL = {
 }
 
 
+# The opacity of a person in the scene ink (light, dark): every scene script paints figures with it, and
+# gen_local_kt.py writes it for the contrast test of a figure on the road.
+FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
+
+
 class Scene:
     def __init__(self, name, w=VW, h=VH, anchor='center'):
         self.name, self.w, self.h, self.anchor = name, w, h, anchor
@@ -183,6 +188,11 @@ class Scene:
         """The small flat shadow under a figure (figures.runner_shadow, bike_shadow): part of the subject, painted
         before the figure. A fixed deep blue rather than the ink, which is light in the dark theme."""
         self.addp(g, 'shadow', 0.22, 0.40)
+        self.mark(g)
+
+    def figure(self, g):
+        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the subject group."""
+        self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
         self.mark(g)
 
 

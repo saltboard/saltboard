@@ -23,7 +23,7 @@ from shapely.ops import unary_union
 
 import settings
 from art import HORIZON, PAL, VH, X0, X1, board, lin, solid, stroke
-from figures import gravel_bike, mtb, rider, runner, runner_shadow, trainer_bike, treadmill
+from figures import bike_shadow, gravel_bike, mtb, rider, runner, runner_shadow, trainer_bike, treadmill
 from figures import (alpine_skier, scooter_rider, skateboarder, ski_tourer, skater, snowboarder, snowshoer,
                      xc_classic, xc_skater)
 from settings import LocalScene, fill_below, line, peaks_shape, pine, snowcaps
@@ -47,10 +47,9 @@ class FamScene(LocalScene):
         """A paint from the tropical palette whatever the scene's own palette (the Surf-mode twist)."""
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
-    def fig(self, g, a=0.95, a_dark=0.92):
+    def fig(self, g):
         """A person in the scene ink, part of the subject."""
-        self.addp(g, 'ink', a, a_dark)
-        self.mark(g)
+        self.figure(g)
 
     def gear(self, g, key, a=1.0, a_dark=None):
         """Equipment that belongs to the subject (skis, board, racket ...)."""
@@ -709,6 +708,8 @@ def mtb_ride(k):
     sc.addp(rocks, 'back2' if k != 'tropical' else 'trunk', 0.9, 0.9)
     rx = 262
     b = mtb(rx, 178 + (rx - 300) * t, 13.6)
+    sc.shadow(affinity.rotate(bike_shadow(rx, 178 + (rx - 300) * t, 13.6, wheel=0.74, base=1.2), ang,
+                              origin=(rx, 178 + (rx - 300) * t)))
     for key in ('wheels', 'frame', 'parts', 'rider'):
         b[key] = affinity.rotate(b[key], ang, origin=(rx, 178 + (rx - 300) * t))
     add_bike_parts(sc, b, 'accent3')
@@ -725,6 +726,7 @@ def gravel(k):
     stones = unary_union([Point(r.uniform(X0, X1), r.uniform(172, 185)).buffer(r.uniform(0.5, 1.1), quad_segs=4)
                           for _ in range(260)])
     sc.addp(stones, 'ground2', 0.7, 0.8)
+    sc.shadow(bike_shadow(276, 182, 15))
     add_bike_parts(sc, gravel_bike(276, 182, 15), 'accent2')
     sc.addp(powder(270, 180, dirx=-1, n=6, spread=16, rise=5, size=0.8, seed=9), 'path', 0.8, 0.8)
     return sc
@@ -734,6 +736,7 @@ def indoor_bike(k):
     sc = FamScene('Indoor cycling: a road bike on a smart trainer in the hall', k)
     hall_env(sc)
     sc.foreground()
+    sc.shadow(bike_shadow(270, 196, 15))
     add_bike_parts(sc, trainer_bike(270, 196, 15))
     return sc
 

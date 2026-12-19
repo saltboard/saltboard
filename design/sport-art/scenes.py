@@ -37,8 +37,7 @@ def surfboard_on(sc, x, y, rot, L=62, W=15, squash=0.42, nose=0.85, tail=0.55, s
 
 def add_rider(sc, g):
     """A rider silhouette (figures.py) in the scene's ink: calm, one colour, no face or detail. Part of the subject."""
-    sc.addp(g, 'ink', 0.95, 0.92)
-    sc.mark(g)
+    sc.figure(g)
 
 
 def spray(cx, cy, dirx=-1, n=7, spread=26, size=1.0, rise=14, seed=0):

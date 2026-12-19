@@ -160,10 +160,12 @@ def ground_shadow(cx, cy, rx, ry):
     return affinity.scale(Point(cx, cy).buffer(1.0, quad_segs=24), rx, ry)
 
 
-def bike_shadow(x0, gy, r):
-    """The small flat shadow under the wheels of a `road_bike` with the same arguments."""
-    m = 2 * r / 0.67
-    return ground_shadow(x0 + 0.495 * m, gy + 0.4, 0.495 * m + 0.9 * r, 1.4)
+def bike_shadow(x0, gy, r, wheel=0.67, base=0.99):
+    """The small flat shadow under the wheels of a bike with its rear hub at x0, tyres on the ground line gy and wheel
+    radius r: `road_bike`, `gravel_bike` and `trainer_bike` with their defaults; `mtb` with wheel=0.74, base=1.2
+    (wheel diameter and wheelbase in metres)."""
+    m = 2 * r / wheel
+    return ground_shadow(x0 + base / 2 * m, gy + 0.4, base / 2 * m + 0.9 * r, 1.4)
 
 
 def walker(x, y, h, facing=1, lean=0.02):

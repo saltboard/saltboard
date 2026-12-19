@@ -17,7 +17,7 @@ import re
 
 import scenes
 import settings
-from art import PAL
+from art import FIGURE_ALPHA, PAL
 from out import kt_paint, kt_scene, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -40,8 +40,6 @@ SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', '
            'desert': 'Desert'}
 WATER = {'cool': 'Cool', 'cold': 'Cold'}
 SETTING_ALL = dict(SETTING, tropical='Tropical')
-# The opacity of a person in the scene ink (scenes.add_rider, settings.figure, families.FamScene.fig).
-FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
 
 
 def water_overrides(motif, water):

@@ -368,8 +368,7 @@ LABEL = {'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter
 
 def figure(sc, g):
     """A person (figures.py) in the scene ink, as in the tropical scenes; part of the subject group."""
-    sc.addp(g, 'ink', 0.95, 0.92)
-    sc.mark(g)
+    sc.figure(g)
 
 
 def run(k):
