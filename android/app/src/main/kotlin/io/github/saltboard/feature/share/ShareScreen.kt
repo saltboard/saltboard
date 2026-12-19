@@ -5,10 +5,6 @@ package io.github.saltboard.feature.share
 
 import android.content.ActivityNotFoundException
 import android.graphics.Bitmap
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.animate
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,97 +17,57 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
-import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
-import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
-import io.github.saltboard.core.ui.components.rememberPagerMotion
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
-import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
-import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
@@ -494,277 +450,6 @@ private fun ShareBody(
         }
     }
 }
-
-/**
- * The preview stage: the full-size image composed off-screen size and scaled to fit, recorded into [layer] so the
- * exported PNG is exactly what is shown. The formats are the pages of a
- * [SaltboardHorizontalPager]: a swipe springs to the other format and calls [onFormat] once it
- * settles; choosing a format elsewhere springs the pager there. Only the page of the chosen format
- * records into [layer]. The page dots below announce the format ([formatLabels], one per
- * [ShareFormat]) to TalkBack when it changes.
- */
-@Composable
-private fun PreviewStage(
-    model: ShareCardModel,
-    layer: androidx.compose.ui.graphics.layer.GraphicsLayer,
-    summary: String,
-    height: Dp,
-    collapsed: Boolean,
-    onExpand: () -> Unit,
-    formatLabels: List<String>,
-    onSwapMetric: (Int) -> Unit,
-    onFormat: (ShareFormat) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val density = LocalDensity.current
-    val f = model.format
-    val expandLabel = stringResource(R.string.share_preview_expand)
-    val formats = ShareFormat.entries
-    val pagerState = rememberPagerState(initialPage = formats.indexOf(f)) { formats.size }
-    val pagerMotion = rememberPagerMotion()
-    val currentOnFormat by rememberUpdatedState(onFormat)
-    val currentFormat by rememberUpdatedState(f)
-    // Swipe -> format.
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { page ->
-            if (formats[page] != currentFormat) currentOnFormat(formats[page])
-        }
-    }
-    // Format chosen in the options -> page, on the same spring as a swipe.
-    LaunchedEffect(f) {
-        val target = formats.indexOf(f)
-        if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            pagerState.springToPage(target, pagerMotion)
-        }
-    }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        BoxWithConstraints(
-            Modifier
-                .fillMaxWidth()
-                .height(height)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .then(
-                    if (collapsed) {
-                        Modifier.clickable(onClickLabel = expandLabel, onClick = onExpand)
-                    } else {
-                        Modifier
-                    },
-                )
-                .semantics { contentDescription = summary },
-            contentAlignment = Alignment.Center,
-        ) {
-            val availableW = with(density) { (maxWidth - 32.dp).toPx() }
-            val availableH = with(density) { (maxHeight - 32.dp).toPx() }
-            SaltboardHorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-            ) { page ->
-                val format = formats[page]
-                val chosen = format == f
-                val scale = minOf(availableW / format.widthPx, availableH / format.heightPx)
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(
-                        Modifier
-                            .requiredSize(
-                                with(density) { format.widthPx.toDp() },
-                                with(density) { format.heightPx.toDp() },
-                            )
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            }
-                            .drawWithContent {
-                                if (chosen) {
-                                    layer.record { this@drawWithContent.drawContent() }
-                                    drawLayer(layer)
-                                } else {
-                                    drawContent()
-                                }
-                            },
-                    ) {
-                        ShareCard(model.inFormat(format), onSwapMetric = onSwapMetric)
-                    }
-                }
-            }
-        }
-        val formatLabel = formatLabels[formats.indexOf(f)]
-        Row(
-            Modifier
-                .padding(top = SaltboardSpacing.xs)
-                .semantics {
-                    contentDescription = formatLabel
-                    liveRegion = LiveRegionMode.Polite
-                },
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            ShareFormat.entries.forEach { entry ->
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(SaltboardCorners.Circle)
-                        .background(
-                            if (entry ==
-                                f
-                            ) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                        ),
-                )
-            }
-        }
-    }
-}
-
-/**
- * Collapse of the pinned preview in dp (0 = full size, up to [SharePreviewHeights.range]). Its
- * [connection] collapses the preview before the options list scrolls up, and expands it once the
- * list is back at its top and the finger keeps pulling down ([SharePreviewHeights.collapseBy]).
- */
-@Stable
-private class PreviewCollapse(private val density: Density) {
-    var heights by mutableStateOf(SharePreviewHeights(0f, 0f))
-    var value by mutableFloatStateOf(0f)
-
-    val connection = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (available.y >= 0f) return Offset.Zero
-            return Offset(0f, apply(available.y))
-        }
-
-        override fun onPostScroll(
-            consumed: Offset,
-            available: Offset,
-            source: NestedScrollSource,
-        ): Offset {
-            if (available.y <= 0f) return Offset.Zero
-            return Offset(0f, apply(available.y))
-        }
-    }
-
-    /** Applies a scroll of [deltaPx] (negative = content moving up) and returns what it used. */
-    private fun apply(deltaPx: Float): Float {
-        val before = value
-        value = heights.collapseBy(before, deltaPx / density.density)
-        return (before - value) * density.density
-    }
-
-    /** Back to full size with the M3E [spec]; instant with "Remove animations". */
-    suspend fun expand(spec: AnimationSpec<Float>) {
-        animate(value, 0f, animationSpec = spec) { v, _ -> value = v }
-    }
-}
-
-@Composable
-private fun rememberPreviewCollapse(heights: SharePreviewHeights): PreviewCollapse {
-    val density = LocalDensity.current
-    val state = remember(density) { PreviewCollapse(density) }
-    SideEffect {
-        state.heights = heights
-        state.value = state.value.coerceIn(0f, heights.range)
-    }
-    return state
-}
-
-/** M3E connected single-select group (design.md §12). */
-@Composable
-private fun ConnectedChoice(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val haptics = LocalHapticFeedback.current
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        labels.forEachIndexed { i, label ->
-            val isChecked = i == selected
-            ToggleButton(
-                checked = isChecked,
-                onCheckedChange = {
-                    if (!isChecked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(i)
-                    }
-                },
-                shapes = saltboardConnectedButtonShapes(i, labels.size),
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = isChecked
-                },
-            ) {
-                // Two lines before it ellipsizes (German, Russian; docs/ux-i18n.md 2.1).
-                Text(
-                    label,
-                    style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto),
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = SaltboardSpacing.xs),
-    )
-}
-
-/** A whole-row switch: TalkBack reads title, subtitle and state as one toggle. */
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    icon: ImageVector? = null,
-) {
-    val haptics = LocalHapticFeedback.current
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
-        leadingContent = icon?.let { { Icon(it, contentDescription = null) } },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        colors = androidx.compose.material3.ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.large)
-            .toggleableRow(checked) {
-                haptics.performHapticFeedback(
-                    if (!checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                )
-                onChange(!checked)
-            },
-    )
-}
-
-private fun Modifier.toggleableRow(checked: Boolean, onToggle: () -> Unit): Modifier =
-    this.toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
-
-/** Where a scene is set, as a phrase for the Surf mode hint ("snow", "the mountains"). */
-private fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
-    SceneSetting.Tropical -> R.string.scene_setting_tropical
-    SceneSetting.Coast -> R.string.scene_setting_coast
-    SceneSetting.Countryside -> R.string.scene_setting_countryside
-    SceneSetting.Winter -> R.string.scene_setting_winter
-    SceneSetting.Mountains -> R.string.scene_setting_mountains
-    SceneSetting.Desert -> R.string.scene_setting_desert
-}
-
-@Composable
-private fun styleLabel(style: ShareStyle): String = stringResource(
-    when (style) {
-        ShareStyle.Sunset -> R.string.share_style_sunset
-        ShareStyle.Night -> R.string.share_style_night
-        ShareStyle.Lagoon -> R.string.share_style_lagoon
-        ShareStyle.MatchTheme -> R.string.share_style_match
-    },
-)
 
 /** "Morning run, 8.04 km, 1:07:33, Sunday 22 November": alt text for apps that use the ClipData label. */
 @Composable
