@@ -498,7 +498,9 @@ Planned structural changes are tracked as GitHub issues.
   with tooltip and haptics; frames measured from the label sizes.
 - **Map** (`core/ui/map/TrackMap.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
   dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
-  plain-background fallback when the basemap fails; `TrackGeometry` (pure) drops invalid and (0,0) points.
+  plain-background fallback when the basemap fails. Its pure parts (`core/ui/map/TrackGeometry.kt`, JVM-tested):
+  `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
+  `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
   it), no redirects, the app's User-Agent instead of MapLibre's, and MapLibre's HTTP log (tile URLs) off.

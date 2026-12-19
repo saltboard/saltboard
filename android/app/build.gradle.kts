@@ -328,7 +328,6 @@ kover {
                 )
                 // Generated tables and art: every class compiled from src/generated/kotlin.
                 classes(generatedKotlinClasses(file(generatedKotlinDir)))
-                packages("io.github.saltboard.core.ui.theme")
             }
         }
     }
