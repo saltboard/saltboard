@@ -21,7 +21,9 @@ import java.util.Locale
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -47,8 +49,19 @@ class ActivityRowLocaleTest(
     private val split: String,
     private val spokenSplit: String,
 ) {
-    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The phone's language set before the activity starts, so its resources are [tag]'s. */
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                val locale = Locale.forLanguageTag(tag)
+                RuntimeEnvironment.setQualifiers("+b+${locale.language}+${locale.country}")
+                base.evaluate()
+            }
+        }
+    }.around(compose)
 
     @After
     fun tearDown() {
@@ -112,9 +125,8 @@ class ActivityRowLocaleTest(
                 "2:05 par 500 mètres",
             ),
             arrayOf("en-US", "1.7 km", "1,500 m", "2:05 /500 m", "2:05 per 500 meters"),
-            // European Portuguese: the overrides on the Brazilian base keep "metros". The swim
-            // checks only "500 m", leaving the grouping of 1,500 in pt-PT to the JVM's CLDR data.
-            arrayOf("pt-PT", "1,7 km", "500 m", "2:05 /500 m", "2:05 por 500 metros"),
+            // European Portuguese: the overrides on the Brazilian base keep "metros".
+            arrayOf("pt-PT", "1,7 km", "1${NBSP}500 m", "2:05 /500 m", "2:05 por 500 metros"),
             // Arabic-Indic digits, the Arabic separators, the Arabic unit symbols (كم, م), and
             // one bidi isolate per value.
             arrayOf(
