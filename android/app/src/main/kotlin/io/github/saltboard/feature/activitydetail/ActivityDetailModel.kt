@@ -150,7 +150,7 @@ object ActivityFormat {
     /** m/s -> swim pace per 100 m, e.g. `3:31` `/100 m` (meters in both systems: the pool's). */
     fun pacePer100m(mps: Double?): StatValue? = mps?.takeIf {
         it > 0.0
-    }?.let { StatValue(minutesSeconds(100.0 / it), Format.per100mSymbol()) }
+    }?.let { StatValue(minutesSeconds(100.0 / it), Format.perMetersSymbol(100)) }
 
     /** m/s -> km/h or mph with one decimal. */
     fun speed(mps: Double?, units: UnitSystem = UnitSystem.Metric): StatValue? =

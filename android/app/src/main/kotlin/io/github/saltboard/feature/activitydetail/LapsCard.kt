@@ -814,7 +814,7 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val pace = axis.of(seg.speed, model.units)?.let { v ->
         when (axis) {
             LapAxis.Pace -> spokenMeasure(Measure(axisText(axis, v), model.units.paceUnit))
-            LapAxis.PacePer100m -> axisText(axis, v) + " " + Format.per100mSymbol()
+            LapAxis.PacePer100m -> axisText(axis, v) + " " + Format.perMetersSymbol(100)
             LapAxis.Speed -> spokenMeasure(Measure(axisText(axis, v), model.units.speedUnit))
         }
     }

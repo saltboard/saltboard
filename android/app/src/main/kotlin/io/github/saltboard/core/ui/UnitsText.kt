@@ -125,6 +125,14 @@ fun spokenValue(number: String, symbol: String): String =
         ?: "$number $symbol".trim()
 
 /**
+ * A pace of [time] per [meters] meters for screen readers: "2:05 per 500 meters", "3:31 per 100
+ * meters" (TalkBack reads `/500 m` as a slash and letters); [meters] in the locale's digits.
+ */
+@Composable
+fun spokenPacePerMeters(time: String, meters: Long): String =
+    stringResource(R.string.unit_spoken_per_meters, time, Format.digits(meters))
+
+/**
  * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
  * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine); a time that
  * rounds to 0 minutes reads as [spokenNoMinutes].

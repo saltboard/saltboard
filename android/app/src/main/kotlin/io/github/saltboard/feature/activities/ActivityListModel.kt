@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.normalizedTypeKey
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.units.UnitSystem
@@ -41,18 +42,48 @@ fun groupByMonth(items: List<ActivityListItem>): List<MonthSection> {
 /** Seconds -> `m:ss`, rounding whole seconds first. */
 internal fun paceClock(seconds: Double): String = Format.minutesSeconds(seconds.roundToLong())
 
+/** Garmin's rowing keys without version suffix: on the water (`rowing_v2`) and the machine. */
+private val ROWING_KEYS = setOf("rowing", "indoor_rowing")
+
 /**
- * The one trailing number of a row, by type, in [units]: pace for runs and walks, pace /100 m for
- * swims (always meters: the pool sets it), max speed for water sports ([ActivityGroup.WaterSports])
- * and average speed for rides, otherwise average HR (indoor cardio machines such as the rowing
- * machine, whose speed is no measure of the effort). Null when not available.
+ * A pace as time per a fixed distance in meters: [seconds] per [meters] (`3:31 /100 m` for swims,
+ * the rowing split `2:05 /500 m`).
+ */
+internal data class MetersPace(val seconds: Double, val meters: Long)
+
+/**
+ * The meters a row's pace is shown per, in both unit systems: 100 for swims (the pool sets the
+ * unit), 500 for rowing on the water and on the machine (the split rowers and Garmin Connect read,
+ * #214). Null for other types.
+ */
+private fun paceMeters(typeKey: String): Long? {
+    val key = normalizedTypeKey(typeKey)
+    return when {
+        "swim" in key -> 100L
+        key in ROWING_KEYS -> 500L
+        else -> null
+    }
+}
+
+/** The [MetersPace] of a swim or a rowing session; null for other types and without a speed. */
+internal fun metersPace(item: ActivityListItem): MetersPace? {
+    val meters = paceMeters(item.typeKey) ?: return null
+    return item.averageSpeed?.takeIf { it > 0.0 }?.let { MetersPace(meters / it, meters) }
+}
+
+/**
+ * The one trailing number of a row, by type, in [units]: a [MetersPace] for swims (`/100 m`) and
+ * rowing (`/500 m`), pace for runs and walks, max speed for water sports
+ * ([ActivityGroup.WaterSports]) and average speed for rides, otherwise average HR (indoor cardio
+ * machines, and a swim or rowing session without a speed). Null when not available.
  */
 fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String? {
     val key = item.typeKey.lowercase()
     val speed = item.averageSpeed?.takeIf { it > 0.0 }
+    val meters = paceMeters(key)
     return when {
-        "swim" in key -> speed?.let {
-            Bidi.isolate("${paceClock(100.0 / it)} ${Format.per100mSymbol()}")
+        meters != null -> speed?.let {
+            Bidi.isolate("${paceClock(meters / it)} ${Format.perMetersSymbol(meters)}")
         }
 
         ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports ->

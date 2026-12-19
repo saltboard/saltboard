@@ -104,7 +104,10 @@ Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 ### Activities
 
 - Newest first, grouped by month, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
-- Row: type glyph and color, name, local date/time, duration, distance (if more than 0), one key metric per type.
+- Row: type glyph and color, name, local date/time, duration, distance (if more than 0), one key metric per type:
+  pace for runs, walks and hikes, pace /100 m for swims, the split (pace /500 m) for rowing on the water and on the
+  machine, max speed for water sports, average speed for rides, otherwise average HR (also for a swim or a rowing
+  session without a speed).
 - Filters by sport group and period; the filters survive a relaunch (`ux-period-navigation.md` §6).
 
 ### Activity detail

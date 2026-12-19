@@ -139,7 +139,7 @@ fun buildShareContent(
     put(moving?.let { speedMetric(ShareMetricKind.AvgSpeed, it, units) })
     put(
         moving?.let {
-            ShareMetric(ShareMetricKind.Pace100, clock(100.0 / it), Format.per100mSymbol())
+            ShareMetric(ShareMetricKind.Pace100, clock(100.0 / it), Format.perMetersSymbol(100))
         },
     )
     put(

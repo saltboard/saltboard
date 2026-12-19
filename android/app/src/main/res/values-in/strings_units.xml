@@ -31,7 +31,7 @@
     <string name="unit_symbol_mph">mph</string>
     <string name="unit_symbol_per_km">/km</string>
     <string name="unit_symbol_per_mi">/mi</string>
-    <string name="unit_symbol_per_100m">/%1$s m</string>
+    <string name="unit_symbol_per_meters">/%1$s m</string>
     <string name="unit_symbol_kg">kg</string>
     <string name="unit_symbol_lb">lb</string>
     <string name="unit_symbol_ml">ml</string>
@@ -73,6 +73,7 @@
     </plurals>
     <string name="unit_spoken_per_km">%1$s per kilometer</string>
     <string name="unit_spoken_per_mi">%1$s per mil</string>
+    <string name="unit_spoken_per_meters">%1$s per %2$s meter</string>
     <plurals name="unit_spoken_kg">
         <item quantity="other">%1$s kilogram</item>
     </plurals>

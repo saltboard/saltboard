@@ -29,7 +29,7 @@
     <string name="unit_symbol_mph">ми/ч</string>
     <string name="unit_symbol_per_km">/км</string>
     <string name="unit_symbol_per_mi">/ми</string>
-    <string name="unit_symbol_per_100m">/%1$s м</string>
+    <string name="unit_symbol_per_meters">/%1$s м</string>
     <string name="unit_symbol_kg">кг</string>
     <string name="unit_symbol_lb">фнт</string>
     <string name="unit_symbol_ml">мл</string>
@@ -89,6 +89,7 @@
     </plurals>
     <string name="unit_spoken_per_km">%1$s на километр</string>
     <string name="unit_spoken_per_mi">%1$s на милю</string>
+    <string name="unit_spoken_per_meters">%1$s на %2$s метров</string>
     <plurals name="unit_spoken_kg">
         <item quantity="one">%1$s килограмм</item>
         <item quantity="few">%1$s килограмма</item>

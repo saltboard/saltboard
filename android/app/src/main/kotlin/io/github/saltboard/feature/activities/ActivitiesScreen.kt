@@ -86,6 +86,7 @@ import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
+import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -550,8 +551,15 @@ internal fun ActivityRow(
         },
         trailingContent = keyMetric(item, units)?.let { metric ->
             @Composable {
+                // TalkBack reads "/500 m" as symbols: a pace per meters is spoken in words.
+                val spoken = metersPace(item)?.let {
+                    spokenPacePerMeters(paceClock(it.seconds), it.meters)
+                }
                 Text(
                     metric,
+                    modifier = spoken?.let {
+                        Modifier.semantics { contentDescription = it }
+                    } ?: Modifier,
                     style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                     maxLines = 1,
                 )

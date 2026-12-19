@@ -21,8 +21,8 @@ import io.github.saltboard.core.units.UnitSymbols
  * @property kcal energy unit.
  * @property minutes the unit of a count of minutes ("42 min", intensity minutes).
  * @property thousands a chart axis number in thousands, `%1$s` the number ("12k").
- * @property per100m the unit of a swim pace, `%1$s` the number 100 in the locale's digits
- *   ("/100 m").
+ * @property perMeters the unit of a pace per a number of meters, `%1$s` that number in the
+ *   locale's digits ("/100 m" for swims, "/500 m" for the rowing split).
  */
 data class FormatSymbols(
     val hour: String = "h",
@@ -31,7 +31,7 @@ data class FormatSymbols(
     val kcal: String = "kcal",
     val minutes: String = "min",
     val thousands: String = "%1\$sk",
-    val per100m: String = "/%1\$s m",
+    val perMeters: String = "/%1\$s m",
 ) {
     companion object {
         /** The symbols in use; replaced by [load], read by [Format]. */
@@ -69,7 +69,7 @@ data class FormatSymbols(
                 kcal = res.getString(R.string.unit_kcal),
                 minutes = res.getString(R.string.unit_min),
                 thousands = res.getString(R.string.format_thousands),
-                per100m = res.getString(R.string.unit_symbol_per_100m),
+                perMeters = res.getString(R.string.unit_symbol_per_meters),
             )
         }
 

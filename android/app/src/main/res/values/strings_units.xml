@@ -34,7 +34,9 @@
     <string name="unit_symbol_mph">mph</string>
     <string name="unit_symbol_per_km">/km</string>
     <string name="unit_symbol_per_mi">/mi</string>
-    <string name="unit_symbol_per_100m">/%1$s m</string>
+    <!-- The unit of a pace per a number of meters (%1$s, in the locale's digits): "/100 m" for swims,
+         "/500 m" for the rowing split -->
+    <string name="unit_symbol_per_meters">/%1$s m</string>
     <string name="unit_symbol_kg">kg</string>
     <string name="unit_symbol_lb">lb</string>
     <string name="unit_symbol_ml">ml</string>
@@ -87,6 +89,9 @@
     </plurals>
     <string name="unit_spoken_per_km">%1$s per kilometer</string>
     <string name="unit_spoken_per_mi">%1$s per mile</string>
+    <!-- TalkBack, a pace per a number of meters: "2:05 per 500 meters" (%1$s the time, %2$s the
+         number of meters, 100 or 500) -->
+    <string name="unit_spoken_per_meters">%1$s per %2$s meters</string>
     <plurals name="unit_spoken_kg">
         <item quantity="one">%1$s kilogram</item>
         <item quantity="other">%1$s kilograms</item>

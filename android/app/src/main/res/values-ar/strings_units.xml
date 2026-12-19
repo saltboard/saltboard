@@ -36,7 +36,7 @@
     <string name="unit_symbol_mph">ميل/س</string>
     <string name="unit_symbol_per_km">/كم</string>
     <string name="unit_symbol_per_mi">/ميل</string>
-    <string name="unit_symbol_per_100m">&#x200F;/%1$s م</string>
+    <string name="unit_symbol_per_meters">&#x200F;/%1$s م</string>
     <string name="unit_symbol_kg">كغ</string>
     <string name="unit_symbol_lb">رطل</string>
     <string name="unit_symbol_ml">مل</string>
@@ -111,6 +111,7 @@
     </plurals>
     <string name="unit_spoken_per_km">&#x200F;%1$s لكل كيلومتر</string>
     <string name="unit_spoken_per_mi">&#x200F;%1$s لكل ميل</string>
+    <string name="unit_spoken_per_meters">&#x200F;%1$s لكل %2$s متر</string>
     <plurals name="unit_spoken_kg">
         <item quantity="zero">&#x200F;%1$s كيلوغرام</item>
         <item quantity="one">كيلوغرام واحد</item>
