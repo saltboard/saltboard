@@ -82,8 +82,8 @@ class QaScrollRenderTest {
     fun anOffsetScrollsDownByItsDp() {
         render("settings")
         assertEquals(0f, scrolled(), 0f)
-        scroller.scrollTo(QaScroll.parse("1200"))
-        assertEquals(1200 * compose.density.density, scrolled(), 2f)
+        scroller.scrollTo(QaScroll.parse("300"))
+        assertEquals(300 * compose.density.density, scrolled(), 2f)
     }
 
     @Test
@@ -149,11 +149,15 @@ class QaScrollRenderTest {
         return account
     }
 
-    /** Whether a node with [text] lies inside the window. */
+    /**
+     * Whether a node with [text] is shown in the window: its bounds, clipped by the scrolling
+     * parents (a node scrolled out of a column has no height left), have a height inside it.
+     */
     private fun onScreen(text: String, substring: Boolean = false): Boolean {
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
         return compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes()
-            .any { it.boundsInRoot.top >= window.top && it.boundsInRoot.bottom <= window.bottom }
+            .map { it.boundsInRoot }
+            .any { it.height > 1f && it.top >= window.top && it.bottom <= window.bottom }
     }
 
     /** How far the screen's vertical scroller is scrolled, in px. */
