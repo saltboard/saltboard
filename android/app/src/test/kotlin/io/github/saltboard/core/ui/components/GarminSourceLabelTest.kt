@@ -146,10 +146,11 @@ class GarminSourceLabelTest {
             }
         }
         compose.waitForIdle()
+        val out = StringBuilder()
         fun facts(tag: String, phase: String) {
             val l = layout(tag)
             val node = textNode(tag)
-            println(
+            out.appendLine(
                 "PROBE $phase $tag '${l.layoutInput.text.text}' size=${l.size} " +
                     "mpWidth=${l.multiParagraph.width} " +
                     "maxIntr=${l.multiParagraph.intrinsics.maxIntrinsicWidth} " +
@@ -161,6 +162,7 @@ class GarminSourceLabelTest {
         model = LONG_MODEL
         compose.waitForIdle()
         for (t in listOf(TAG, PROBE, "probe2")) facts(t, "after")
+        org.junit.Assert.fail(out.toString())
     }
 
     /**
