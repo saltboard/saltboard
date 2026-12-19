@@ -44,13 +44,16 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    nor unticked): it goes into a collapsed `<details><summary>Not applicable (N)</summary>` list under the
    checklist, one line each with the reason (pattern in the template). A merged PR has no unticked checklist
    box: every item is either done or listed as not applicable.
-   A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section;
-   the owner builds and checks it after merge, and a problem found becomes a new issue that links the PR.
+   A change that needs a look on a phone lists what to look at as a checklist in the **Owner check** section:
+   first what a QA render can show (with its Publish evidence settings), then what needs a phone. The owner
+   builds and checks it after merge, and a problem found becomes a new issue that links the PR.
    These items stay in the PR. When the owner asks for a **QA issue** for a batch of issues (label `qa`, title
-   `QA: <batch>`), and only then, the open Owner check items of each PR in the batch move there after its
-   merge: they are copied under a `### #<PR>` heading, ticked in the PR, and a PR comment links the QA issue.
-   The QA issue closes as completed when every item is ticked; an item that cannot be checked by hand is ticked
-   with a short reason. Details: [AGENTS.md](AGENTS.md), Workflow.
+   `QA: <batch>`; one per batch), and only then, items that merged QA evidence shows are ticked in the PR, and
+   the other open items of each PR in the batch move to the QA issue after its merge: they are copied under
+   `### #<PR> (<issues>: <short summary>)`, ticked in the PR, and a PR comment says where they are. The owner
+   ticks an item once it is confirmed on a phone; an item that cannot be checked is ticked with a short reason,
+   and the open items of a reverted PR are void (its heading says so). The QA issue closes as completed when
+   every item is ticked or void. Details: [AGENTS.md](AGENTS.md), Workflow.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`

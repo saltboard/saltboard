@@ -97,6 +97,22 @@ attribution. You accept Garmin's Personal API terms when you create your key and
 them; Garmin may change them or limit access at any time. Details:
 [ADR 0002](docs/adr/0002-own-key-personal-api.md) and [ADR 0003](docs/adr/0003-fit-product-names-at-build-time.md).
 
+## Built with AI
+
+Saltboard is built with AI coding agents. They write the code, tests, docs and translations, and AI agents also
+do the code reviews and the security, privacy, licence and architecture audits, following the rules in
+[AGENTS.md](AGENTS.md). The owner reviews the work and decides.
+
+AI can be wrong: in the code, in the numbers the app shows or in its wording, and a review or audit can miss
+things. The translations are machine-made, without a native-speaker review.
+
+If something looks wrong, report it with the
+[bug report](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml) form. When data does not
+load, the network log in the [developer options](docs/developer-options.md) shows what Garmin answered; a basic
+log is usually enough. A text or translation mistake goes to the
+[translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml) form,
+and corrections are welcome.
+
 ## Contributing
 
 Issues and pull requests are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first, including how to
