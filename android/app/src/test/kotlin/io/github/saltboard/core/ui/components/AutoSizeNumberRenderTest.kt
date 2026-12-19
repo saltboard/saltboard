@@ -112,10 +112,11 @@ class AutoSizeNumberRenderTest {
     }
 
     /**
-     * The narrow tile at [scale]: twice as wide at 200 %, so the long number needs shrinking at
-     * both scales and still fits at the 14 sp minimum.
+     * The narrow tile at [scale]: wider at 200 %, so the long number needs shrinking at both
+     * scales and still fits at the 14 sp minimum. Android's non-linear font scaling grows a 36 sp
+     * number less than twice at 200 %, so the tile grows less than twice too.
      */
-    private fun narrow(scale: Float): Int = (NARROW * scale).toInt()
+    private fun narrow(scale: Float): Int = if (scale > 1f) NARROW_LARGE_FONT else NARROW
 
     private fun layout(tag: String): TextLayoutResult {
         val node = compose.onNode(
@@ -136,6 +137,7 @@ class AutoSizeNumberRenderTest {
         const val LONG = "1,234,567,890"
         const val WIDE = 360
         const val NARROW = 150
+        const val NARROW_LARGE_FONT = 220
         const val MIN_SP = 14f
         const val REF = "natural:"
     }
