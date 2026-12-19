@@ -6,6 +6,6 @@
      MapLibre strings keep the library's own European Portuguese. Translated with AI
      (rules: docs/ux-i18n.md). -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources,MissingTranslation">
-    <string name="maplibre_compassContentDescription">Bússola do mapa. Ative para voltar a orientar o mapa para norte.</string>
-    <string name="maplibre_mapActionDescription">A mostrar um mapa criado com o MapLibre. Arraste com dois dedos para mover. Afaste ou aproxime dois dedos para aplicar zoom.</string>
+    <string name="maplibre_compassContentDescription" tools:override="true">Bússola do mapa. Ative para voltar a orientar o mapa para norte.</string>
+    <string name="maplibre_mapActionDescription" tools:override="true">A mostrar um mapa criado com o MapLibre. Arraste com dois dedos para mover. Afaste ou aproxime dois dedos para aplicar zoom.</string>
 </resources>
