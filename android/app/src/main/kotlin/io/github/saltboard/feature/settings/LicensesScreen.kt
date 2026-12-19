@@ -25,15 +25,21 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.legal.OpenSourceNotices
@@ -198,17 +204,35 @@ fun LicenseTextScreen(license: OssLicense, onBack: () -> Unit) {
                         modifier = Modifier.padding(start = SaltboardSpacing.xs),
                     )
                 }
-                text?.let {
-                    // Licence texts are pre-formatted plain text: keep their line breaks, scroll sideways if needed.
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                        ),
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    )
-                }
+                text?.let { LicenseBody(it) }
             }
         }
+    }
+}
+
+/** Test tag of the licence text in [LicenseTextScreen]. */
+internal const val LICENSE_BODY_TAG = "license-body"
+
+/**
+ * A licence text: pre-formatted English plain text, so it keeps its line breaks and scrolls
+ * sideways for long lines. It is laid out left to right and left-aligned in every app language
+ * (#257); in Arabic the bidi algorithm would otherwise right-align it and move punctuation to the
+ * wrong end of the line, while the screen around it stays mirrored.
+ */
+@Composable
+internal fun LicenseBody(text: String, modifier: Modifier = Modifier) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                textDirection = TextDirection.Ltr,
+                textAlign = TextAlign.Start,
+            ),
+            modifier = modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .testTag(LICENSE_BODY_TAG),
+        )
     }
 }
