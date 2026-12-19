@@ -282,7 +282,8 @@ the SHA-256 checksums in `android/gradle/verification-metadata.xml`
 ([Gradle dependency verification](https://docs.gradle.org/current/userguide/dependency_verification.html)). An
 artifact without an entry, or with a different checksum, fails the build, so a replaced artifact never runs in a
 build or ships in the APK while the release key is in the environment. The file covers what CI and the release
-builds resolve: plugins, the build, release runtime and test classpaths, Android Lint, detekt and Spotless.
+builds resolve: plugins, the build, release runtime and test classpaths, Robolectric's Android framework jars
+(`android/docs/code-quality-tooling.md` §3), Android Lint, detekt and Spotless.
 
 - **Checksums only, no signatures.** `verify-signatures` stays off: PGP verification needs a key server at build
   time and a maintained keyring, and many Android artifacts are not signed. A checksum pins exactly the bytes that

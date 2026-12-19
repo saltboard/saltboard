@@ -16,6 +16,10 @@ updates:
     commit-message:
       prefix: "build"
       include: scope
+    ignore:
+      # Robolectric's Android framework jars follow the Robolectric version, not their own newest release
+      # (android/docs/code-quality-tooling.md section 3).
+      - dependency-name: "org.robolectric:android-all-instrumented"
     groups:
       androidx-compose:
         patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.android.*"]
