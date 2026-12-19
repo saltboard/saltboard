@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.map
 
+import androidx.compose.foundation.background
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 
@@ -109,4 +110,29 @@ internal fun fallbackStyleJson(argb: Int): String {
     val hex = "#%06X".format(argb and 0xFFFFFF)
     return """{"version":8,"name":"saltboard-fallback","sources":{},"layers":[""" +
         """{"id":"background","type":"background","paint":{"background-color":"$hex"}}]}"""
+}
+
+/** Everything the map draws; a new value restyles the map. */
+internal data class TrackSpec(
+    val geometry: TrackGeometry,
+    val runs: List<TrackRun>,
+    val runsAreLaps: Boolean,
+    val runArgb: Int,
+    val accentArgb: Int,
+    val transitArgb: Int,
+    val dark: Boolean,
+    val lineArgb: Int,
+    val casingArgb: Int,
+    val fallbackArgb: Int,
+    val paddingPx: IntArray,
+) {
+    override fun equals(other: Any?): Boolean = other is TrackSpec &&
+        geometry == other.geometry && runs == other.runs && runsAreLaps == other.runsAreLaps &&
+        runArgb == other.runArgb && accentArgb == other.accentArgb &&
+        transitArgb == other.transitArgb && dark == other.dark && lineArgb == other.lineArgb &&
+        casingArgb == other.casingArgb && fallbackArgb == other.fallbackArgb &&
+        paddingPx.contentEquals(other.paddingPx)
+
+    override fun hashCode(): Int =
+        listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode()).hashCode()
 }

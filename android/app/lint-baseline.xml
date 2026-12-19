@@ -260,8 +260,8 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMap.kt"
-            line="661"
+            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMapMarkers.kt"
+            line="19"
             column="18"/>
     </issue>
 
@@ -271,8 +271,8 @@
         errorLine1="    canvas.save()"
         errorLine2="    ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMap.kt"
-            line="671"
+            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMapMarkers.kt"
+            line="29"
             column="5"/>
     </issue>
 
@@ -282,8 +282,8 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMap.kt"
-            line="696"
+            file="src/main/kotlin/io/github/saltboard/core/ui/map/TrackMapMarkers.kt"
+            line="54"
             column="18"/>
     </issue>
 

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
@@ -104,4 +105,23 @@ fun MapCredit(interactive: Boolean, modifier: Modifier = Modifier) {
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
+}
+
+/**
+ * Margins (left, top, right, bottom px) of MapLibre's attribution button at the bottom start: the
+ * credit's margins ([MapCreditDefaults]) on both sides, so the button mirrors in right to left,
+ * and on the [interactive] full-screen map clear of the navigation bar and display cutouts.
+ */
+@Composable
+internal fun attributionMargins(interactive: Boolean): IntArray {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val insets = WindowInsets.safeDrawing.takeIf { interactive }
+    val side = with(density) { MapCreditDefaults.side.roundToPx() }
+    return intArrayOf(
+        side + (insets?.getLeft(density, layoutDirection) ?: 0),
+        0,
+        side + (insets?.getRight(density, layoutDirection) ?: 0),
+        with(density) { MapCreditDefaults.bottom.roundToPx() } + (insets?.getBottom(density) ?: 0),
+    )
 }
