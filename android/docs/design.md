@@ -568,7 +568,9 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
   a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
   and in open water; strength and indoor cardio stay still lifes. People are one-colour silhouettes in the scene ink
-  (`design/sport-art/figures.py`, shared with the sport bands). Boards point their nose where the rider travels, fins
+  built from tapered limbs with no lumps at the joints (`design/sport-art/figures.py`, shared with the sport bands); the
+  runner is a lean figure mid-stride with visible feet, and the runner and the cyclist cast a small flat shadow on the
+  ground. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
   Other sports: run (coastal road), trail run (hill trail), walk (beach with footprints), hike (peaks with a summit flag),
   pool swim (lane ropes), open water (course buoys), cycling (road bike), strength (kettlebell and dumbbell on the beach),

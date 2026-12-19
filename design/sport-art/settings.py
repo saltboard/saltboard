@@ -20,7 +20,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from art import HORIZON, PAL, VH, X0, X1, Scene, crest_foam, lin, solid, stroke, wave_pts
-from figures import hiker, road_bike, runner, walker
+from figures import bike_shadow, hiker, road_bike, runner, runner_shadow, walker
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
 
@@ -45,7 +45,7 @@ SET = {
                       far=g2('#A6D3D9', '#6FAAB9'), w1='#4E95AA', w2='#3B8099', w3='#2D6B86', w4='#1F5573',
                       ground=g2('#EEE0C4', '#D9C39C'), ground2='#CDB48A', back1='#8FB089', back2='#6F9A73',
                       prop='#6E9A5A', prop2='#4E7F4A', trunk='#8A6A48', path='#C9AC7E', print='#C7A97A',
-                      road='#4A5A66', tower='#FFFFFF', tower2='#D9534F'),
+                      road='#7C8E9C', tower='#FFFFFF', tower2='#D9534F'),
         'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'), sun_glint='#D98A5A',
                      far=g2('#1D4C60', '#143D50'), w1='#164A5F', w2='#113D51', w3='#0C3143', w4='#082535',
                      ground=g2('#4C4640', '#35312E'), ground2='#2C2926', back1='#2E4A3A', back2='#223B2E',
@@ -56,7 +56,7 @@ SET = {
         'light': dict(sky=g3('#F3F8FA', '#DDEEF3', '#FBE2C8'), sun=g2('#FFD27A', '#FF9F66'),
                       ground=g2('#9FCC84', '#74B062'), ground2='#5E9B52', back1='#BCD9B0', back2='#93C287',
                       prop='#4F9A55', prop2='#3B7F45', trunk='#7A5A3C', path='#C9A070', print='#5E8E4E',
-                      road='#4A5A66'),
+                      road='#7C8E9C'),
         'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'),
                      ground=g2('#28473A', '#1D382D'), ground2='#173026', back1='#2B4560', back2='#25403A',
                      prop='#1F4A35', prop2='#173B2A', trunk='#4E3A28', path='#7A6046', print='#183225',
@@ -67,7 +67,7 @@ SET = {
                       far=g2('#B7CFDF', '#8AAEC6'), w1='#6C97B2', w2='#5A86A2', w3='#48728F', w4='#355E7A',
                       ground=g2('#FFFFFF', '#E1EAF4'), ground2='#C9D7E6', back1='#E3ECF5', back2='#C3D3E4',
                       prop='#2E5E5A', prop2='#22504C', trunk='#6B5440', path='#C6D4E3', print='#A9BED4',
-                      road='#5E6E7C', snow='#FFFFFF'),
+                      road='#8A9AAA', snow='#FFFFFF'),
         'dark': dict(sky=g3('#07101C', '#132540', '#2C3252'), sun=g2('#E8B080', '#B4646E'), sun_glint='#B88A80',
                      far=g2('#2A4A63', '#1F3D55'), w1='#1E3C55', w2='#183349', w3='#132A3E', w4='#0E2132',
                      ground=g2('#B4C4D6', '#8FA3BA'), ground2='#7A8FA8', back1='#6F86A2', back2='#58708E',
@@ -78,7 +78,7 @@ SET = {
         'light': dict(sky=g3('#EEF6FB', '#D3E8F4', '#F8DCC0'), sun=g2('#FFD27A', '#FF9F66'),
                       ground=g2('#A7CF86', '#6FAE5E'), ground2='#5C9A52', back1='#8C9DB2', back2='#6A7E96',
                       prop='#2F6650', prop2='#245744', trunk='#6B5440', path='#C9A070', print='#5E8E4E',
-                      road='#4A5A66', snow='#FFFFFF'),
+                      road='#7C8E9C', snow='#FFFFFF'),
         'dark': dict(sky=g3('#07111D', '#132A42', '#353A55'), sun=g2('#F0A060', '#C85A5A'),
                      ground=g2('#26463A', '#1C382E'), ground2='#173026', back1='#2C3F57', back2='#213249',
                      prop='#143528', prop2='#0F2C21', trunk='#3E3024', path='#7A6046', print='#183225',
@@ -88,7 +88,7 @@ SET = {
         'light': dict(sky=g3('#FFF4E2', '#FFDDB2', '#FFBE8E'), sun=g2('#FFC24B', '#FF7A3D'),
                       ground=g2('#F4C98A', '#E3A963'), ground2='#D69552', back1='#EBB57A', back2='#C97A4C',
                       prop='#B56C45', prop2='#97553A', trunk='#8A6A48', path='#C98A4E', print='#CF9358',
-                      road='#5A4A44'),
+                      road='#8F7B70'),
         'dark': dict(sky=g3('#06121F', '#0B2A44', '#3A3352'), sun=g2('#FF9A4A', '#E8505B'),
                      ground=g2('#5E4537', '#47342C'), ground2='#3B2B25', back1='#4E3A33', back2='#3E2A28',
                      prop='#4A2F2A', prop2='#3A2522', trunk='#4E3A28', path='#3A2A24', print='#3C2C25',
@@ -358,7 +358,7 @@ def road(sc, vx=300, vy=128, y1=VH + 2, w0=4, w1=210):
     if sc.setting == 'winter':
         # Snow banks along both edges.
         sc.addp(unary_union([stroke(left, 3.0), stroke(right, 3.0)]), 'snow', 0.95, 0.85)
-    sc.addp(unary_union([stroke(mid[i:i + 2], 0.8 + 3.5 * i / n) for i in range(0, n, 3)]), 'dash', 0.95)
+    sc.addp(unary_union([stroke(mid[i:i + 2], 1.2 * (0.8 + 3.5 * i / n)) for i in range(0, n, 3)]), 'dash', 0.95)
 
 
 # ------------------------------------------------------------------ land sports
@@ -377,6 +377,7 @@ def run(k):
     road(sc, vx=300, vy=138)
     for i, (x, y, s) in enumerate(((168, 176, 1.0), (446, 170, 0.8))):
         prop(sc, x, y, s, seed=i * 2)
+    sc.shadow(runner_shadow(272, 204, 46))
     figure(sc, runner(272, 204, 46))
     return sc
 
@@ -399,6 +400,7 @@ def trail(k):
         marked(sc, lambda: pine(sc, 452, 150, 0.6, snow=k == 'winter'))
     elif k == 'countryside':
         marked(sc, lambda: tree(sc, 170, 168, 0.8))
+    sc.shadow(runner_shadow(264, 196, 40, facing=-1))
     figure(sc, runner(264, 196, 40, facing=-1))
     return sc
 
@@ -463,7 +465,8 @@ def bike(k):
     sc.addp(box(X0, 168, X1, 184), 'road')
     if k == 'winter':
         sc.addp(unary_union([box(X0, 166, X1, 169), box(X0, 183, X1, 186)]), 'snow', 0.95, 0.85)
-    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.8) for x in range(X0, X1, 34)]), 'dash', 0.9)
+    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 2.2) for x in range(X0, X1, 34)]), 'dash', 0.9)
+    sc.shadow(bike_shadow(278, 180, 15))
     b = road_bike(278, 180, 15)
     sc.addp(b['wheels'], 'ink', 0.95, 0.9)
     sc.addp(b['frame'], 'accent')

@@ -23,7 +23,7 @@ from shapely.ops import unary_union
 
 import settings
 from art import HORIZON, PAL, VH, X0, X1, board, lin, solid, stroke
-from figures import gravel_bike, mtb, rider, runner, trainer_bike, treadmill
+from figures import gravel_bike, mtb, rider, runner, runner_shadow, trainer_bike, treadmill
 from figures import (alpine_skier, scooter_rider, skateboarder, ski_tourer, skater, snowboarder, snowshoer,
                      xc_classic, xc_skater)
 from settings import LocalScene, fill_below, line, peaks_shape, pine, snowcaps
@@ -677,6 +677,7 @@ def track(k):
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
     sc.add(unary_union([stroke([(232, 178), (232, 183)], 1.0)]), solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
+    sc.shadow(runner_shadow(300, 191, 46))
     sc.fig(runner(300, 191, 46))
     return sc
 

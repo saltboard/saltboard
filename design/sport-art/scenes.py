@@ -7,7 +7,7 @@ from shapely.geometry import Polygon, Point, box, LineString
 from shapely.ops import unary_union
 from shapely import affinity
 from art import *
-from figures import rider, along, swimmer, paddler, runner, walker, hiker, road_bike
+from figures import rider, along, swimmer, paddler, runner, runner_shadow, walker, hiker, road_bike, bike_shadow
 
 L_, D_ = PAL['light'], PAL['dark']
 
@@ -510,7 +510,7 @@ def road(sc, vx=300, vy=128, y1=VH + 2, w0=4, w1=210, curve=40):
     dashes = []
     for i in range(0, n, 3):
         t = i / n
-        dashes.append(stroke(mid[i:i + 2], 0.8 + 3.5 * t))
+        dashes.append(stroke(mid[i:i + 2], 1.2 * (0.8 + 3.5 * t)))
     sc.addp(unary_union(dashes), 'dash', 0.95)
 
 
@@ -522,6 +522,7 @@ def run():
     road(sc, vx=300, vy=138, curve=0)
     palm(sc, 168, 176, 1.0, lean=-8)
     palm(sc, 446, 170, 0.8, lean=8)
+    sc.shadow(runner_shadow(272, 204, 46))
     add_rider(sc, runner(272, 204, 46))
     return sc
 
@@ -532,6 +533,7 @@ def trail():
     hills(sc, [('hill1', 136, 22, 230, 0.2), ('hill2', 168, 26, 300, 2.4), ('hill3', 200, 20, 260, 4.1)])
     pts = [(300 + 70 * math.sin(t * 5.2) * (t ** 0.8), 132 + 84 * t) for t in [i / 40 for i in range(41)]]
     sc.addp(unary_union([stroke(pts[i:i + 2], 1.2 + 16 * (i / 40) ** 1.4) for i in range(40)]), 'path')
+    sc.shadow(runner_shadow(264, 196, 40, facing=-1))
     add_rider(sc, runner(264, 196, 40, facing=-1))
     return sc
 
@@ -637,7 +639,8 @@ def bike():
     add_sky_sea(sc, sun_x=212)
     ground(sc, 150)
     sc.addp(box(X0, 168, X1, 184), 'road')
-    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.8) for x in range(X0, X1, 34)]), 'dash', 0.9)
+    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 2.2) for x in range(X0, X1, 34)]), 'dash', 0.9)
+    sc.shadow(bike_shadow(278, 180, 15))
     add_bike(sc, road_bike(278, 180, 15))
     palm(sc, 430, 166, 0.9, lean=6)
     return sc
