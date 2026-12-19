@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_units.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_clock_format_hint">Horas de deitar, de acordar e de início. Sistema segue a definição do telemóvel.</string>
+    <string name="unit_spoken_km_fraction">%1$s quilómetros</string>
+    <string name="unit_spoken_kmh_fraction">%1$s quilómetros por hora</string>
+    <plurals name="unit_spoken_km">
+        <item quantity="one">%1$s quilómetro</item>
+        <item quantity="many">%1$s de quilómetros</item>
+        <item quantity="other">%1$s quilómetros</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">%1$s quilómetro por hora</item>
+        <item quantity="many">%1$s de quilómetros por hora</item>
+        <item quantity="other">%1$s quilómetros por hora</item>
+    </plurals>
+    <string name="unit_spoken_per_km">%1$s por quilómetro</string>
+    <string name="act_laps_tap_mi">toque numa milha</string>
+</resources>

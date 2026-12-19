@@ -44,8 +44,16 @@ class StringsTagTest {
         assertEquals("pl", tag("pl-DE"))
         assertEquals("ar", tag("ar-EG-u-nu-arab"))
         assertEquals("de", tag("de-CH"))
-        assertEquals("pt-BR", tag("pt-PT"))
         assertEquals("ja", tag("ja-JP"))
+    }
+
+    @Test
+    fun portugueseIsMatchedByRegionWithBrazilianAsTheDefault() {
+        assertEquals("pt-PT", tag("pt-PT"))
+        assertEquals("pt-PT", tag("pt-AO"))
+        assertEquals("pt-BR", tag("pt-BR"))
+        assertEquals("pt-BR", tag("pt"))
+        assertEquals("pt-BR", tag("pt-US"))
     }
 
     @Test

@@ -29,18 +29,22 @@ import java.util.Locale
 object AppLocale {
     /**
      * Languages with translated strings (BCP 47 tags: an ISO 639 code, plus the script where one
-     * language ships in two, or the region a translation is written for: `pt-BR`), English first.
-     * A region does not limit [matches]: a Portuguese phone in Portugal gets the Brazilian strings
-     * (Android falls back to them too) and keeps its own formats. Indonesian is `in`, the legacy
-     * code of Android's resource folders (`values-in`); [matches] still accepts `id`, because
+     * language ships in two, or the region where it ships in two: `pt-BR`, `pt-PT`), English
+     * first. Portuguese follows CLDR and Android (docs/ux-i18n.md 1.2): `values-pt` holds the
+     * Brazilian strings, the default content of `pt`, and `values-b+pt+PT` only the European
+     * Portuguese overrides; [matches] picks the variant by [portugueseRegionOf]. Any other
+     * language matches whatever its region. Indonesian is `in`, the legacy code of Android's
+     * resource folders (`values-in`); [matches] still accepts `id`, because
      * `Locale` reports one code for both (`in` on Android, `id` on the JVM). Must match
-     * `res/xml/locales_config.xml`, the `values-*` folders (`values-b+zh+Hans`, `values-b+pt+BR`)
-     * and `localeFilters` in `app/build.gradle.kts`, which lists each folder's qualifier
+     * `res/xml/locales_config.xml`, the `values-*` folders (`values-b+zh+Hans`, `values-pt` for
+     * `pt-BR`) and `localeFilters` in `app/build.gradle.kts`, which lists each folder's qualifier
      * (checked by `StringResourcesTest`; `PackagedLanguagesTest` checks that every tag reaches
      * the app).
      */
-    val SHIPPED: List<String> =
-        listOf("en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "in")
+    val SHIPPED: List<String> = listOf(
+        "en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "pt-PT",
+        "in",
+    )
 
     /**
      * The languages [current] treats as translated. Tests widen it to check how a language's own
@@ -87,9 +91,10 @@ object AppLocale {
      * A choice that a tag in [shipped] [matches] gives that tag's language and script with the
      * region and Unicode extensions of [system]'s first entry (`pl` on `de-DE` → `pl-DE`,
      * `zh-Hant` on `zh-CN` → `zh-Hant-CN`, `-u-nu-arab` stays), or the tag's own region when the
-     * phone has none (`pt-BR`). An unshipped or stale choice means Automatic: the first of
-     * [system] that a shipped tag matches, else English with the first entry's region and
-     * extensions (script dropped: `ko-Kore-KR` → `en-KR`).
+     * phone has none or its region would show the other variant (`pt-PT` on `en-US` → `pt-PT`,
+     * since `pt-US` reads Brazilian; `pt-BR` on `en-US` → `pt-US`). An unshipped or stale
+     * choice means Automatic: the first of [system] that a shipped tag matches, else English with
+     * the first entry's region and extensions (script dropped: `ko-Kore-KR` → `en-KR`).
      */
     fun resolve(
         system: List<Locale>,
@@ -97,7 +102,7 @@ object AppLocale {
         shipped: Set<String> = SHIPPED.toSet(),
     ): Locale {
         val chosen = choice?.let { shippedTag(Locale.forLanguageTag(it), shipped) }
-        if (chosen != null) return withPhoneRegion(Locale.forLanguageTag(chosen), system)
+        if (chosen != null) return withPhoneRegion(chosen, system)
         system.firstOrNull { locale -> shipped.any { matches(locale, it) } }?.let { return it }
         val first = system.firstOrNull() ?: return Locale.ENGLISH
         return runCatching {
@@ -106,15 +111,18 @@ object AppLocale {
     }
 
     /**
-     * [language]'s language and script with the region and extensions of [system]'s first entry
-     * (its own region when that entry has none).
+     * The shipped [tag]'s language and script with the region and extensions of [system]'s first
+     * entry; the tag's own region when that entry has none, or when its region would make the
+     * locale [match][matches] another variant of the language.
      */
-    private fun withPhoneRegion(language: Locale, system: List<Locale>): Locale {
+    private fun withPhoneRegion(tag: String, system: List<Locale>): Locale {
+        val language = Locale.forLanguageTag(tag)
         val phone = system.firstOrNull() ?: return language
         return runCatching {
             val builder = Locale.Builder().setLocale(phone).setVariant("")
             builder.setLanguage(language.language).setScript(language.script)
-            builder.setRegion(phone.country.ifEmpty { language.country }).build()
+            val local = builder.setRegion(phone.country.ifEmpty { language.country }).build()
+            if (matches(local, tag)) local else builder.setRegion(language.country).build()
         }.getOrDefault(language)
     }
 
@@ -150,12 +158,14 @@ object AppLocale {
 
     /**
      * Whether [locale] is shown in the shipped language [tag]: the same language and, when [tag]
-     * names a script (`zh-Hant`), the same [script][scriptOf].
+     * names a script (`zh-Hant`), the same [script][scriptOf], and when it names a region
+     * (`pt-PT`), the same [Portuguese variant][portugueseRegionOf].
      */
     fun matches(locale: Locale, tag: String): Boolean {
         val shipped = Locale.forLanguageTag(tag)
         return locale.language == shipped.language &&
-            (shipped.script.isEmpty() || shipped.script == scriptOf(locale))
+            (shipped.script.isEmpty() || shipped.script == scriptOf(locale)) &&
+            (shipped.country.isEmpty() || shipped.country == portugueseRegionOf(locale))
     }
 
     /**
@@ -171,11 +181,33 @@ object AppLocale {
         }
     }
 
+    /**
+     * The Portuguese variant that shows [locale], by its region: `PT` for Portugal and the
+     * regions whose CLDR parent is `pt_PT` ([EUROPEAN_PORTUGUESE_REGIONS]; Android resolves
+     * their strings through `values-b+pt+PT` too), else `BR`, the default content of `pt` (a bare
+     * `pt`, Brazil, any other region). Only Portuguese ships in two regions, so another language
+     * keeps its own region.
+     */
+    fun portugueseRegionOf(locale: Locale): String = when {
+        locale.language != "pt" -> locale.country
+        locale.country in EUROPEAN_PORTUGUESE_REGIONS -> "PT"
+        else -> "BR"
+    }
+
     /** Regions of Android's pseudo-locales (`en-XA`, `ar-XB`; debug builds only). */
     private val PSEUDO_REGIONS = setOf("XA", "XB")
 
     /** Regions whose Chinese is written in Traditional characters (CLDR likely subtags). */
     private val TRADITIONAL_REGIONS = setOf("TW", "HK", "MO")
+
+    /**
+     * Portugal and the regions whose Portuguese inherits from `pt_PT` in CLDR's parent locales
+     * (Angola, Switzerland, Cape Verde, France, Equatorial Guinea, Guinea-Bissau, Luxembourg,
+     * Macau, Mozambique, São Tomé and Príncipe, Timor-Leste).
+     */
+    private val EUROPEAN_PORTUGUESE_REGIONS = setOf(
+        "PT", "AO", "CH", "CV", "FR", "GQ", "GW", "LU", "MO", "MZ", "ST", "TL",
+    )
 
     /**
      * The phone's (or the per-app) language list; on the JVM (unit tests, where Android's

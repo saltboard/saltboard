@@ -79,7 +79,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Line coverage is measured by
   Kover (CI job summary + the `reports` artifact); no gate yet (`android/docs/code-quality-tooling.md`).
 - UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
-  `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `b+pt+BR`, `in`); numbers, dates and
+  `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `pt`, `in`; `b+pt+PT` holds only the
+  European Portuguese overrides of `pt`, `docs/ux-i18n.md` §1.2); numbers, dates and
   unit symbols through `core/ui/Format` (`Format.locale()`, `DateSkeleton`, `Format.dateRange` for ranges,
   never `Locale.getDefault()` or a fixed `"d MMM"`), digits inside strings as placeholders:
   `docs/ux-i18n.md`.

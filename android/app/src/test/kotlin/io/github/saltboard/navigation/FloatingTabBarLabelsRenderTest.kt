@@ -169,7 +169,7 @@ class FloatingTabBarLabelsRenderTest {
         val CORNERS = listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth)
         val SHIPPED_FOLDERS = setOf(
             "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
-            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-b+pt+BR", "values-in",
+            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-pt", "values-in",
         )
     }
 }

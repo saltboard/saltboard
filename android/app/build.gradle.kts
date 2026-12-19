@@ -151,11 +151,13 @@ android {
         // Languages (docs/ux-i18n.md 5): only the shipped translations, so library strings in other
         // languages (Compose, Material) never mix into an English screen. Keep in sync with
         // AppLocale.SHIPPED and res/xml/locales_config.xml (StringResourcesTest checks all three).
-        // Each translation is listed by its folder's qualifier ("b+pt+BR" for values-b+pt+BR):
-        // aapt2 keeps a folder with a region only for a filter with that region, so "pt" alone
-        // drops values-b+pt+BR, and a filter with a script keeps only that script. A language-only
-        // folder of the same language and script stays too (the libraries' values-pt for
-        // "b+pt+BR").
+        // Each translation is listed by its folder's qualifier ("b+pt+PT" for values-b+pt+PT):
+        // aapt2 keeps a folder with a region only for a filter with that region, and a filter
+        // with a script keeps only that script. A language-only folder of the same language and
+        // script stays too, so "b+pt+PT" keeps the libraries' values-pt-rPT and values-pt.
+        // Portuguese is the Brazilian base "pt" (values-pt, as CLDR's default content of pt)
+        // plus the European overrides "b+pt+PT"; the libraries' values-pt is Brazilian too, so
+        // their values-pt-rBR is not needed (docs/ux-i18n.md 1.2).
         // PackagedLanguagesTest checks every shipped language on the filtered resources.
         // "in" is Android's legacy resource code for Indonesian (id). en-rXA (long accented text)
         // and ar-rXB (right-to-left) are the debug pseudo-locales.
@@ -163,8 +165,8 @@ android {
         // only in these regioned folders, which "b+zh+Hans" and "b+zh+Hant" do not keep. Every
         // other shipped language has a language-only library folder (PackagedLanguagesTest).
         localeFilters += listOf(
-            "en", "pl", "ar", "ru", "de", "es", "fr", "b+zh+Hans", "b+zh+Hant", "ja", "b+pt+BR",
-            "in", "zh-rCN", "zh-rTW", "zh-rHK", "en-rXA", "ar-rXB",
+            "en", "pl", "ar", "ru", "de", "es", "fr", "b+zh+Hans", "b+zh+Hant", "ja", "pt",
+            "b+pt+PT", "in", "zh-rCN", "zh-rTW", "zh-rHK", "en-rXA", "ar-rXB",
         )
     }
 

@@ -16,6 +16,9 @@
 
     <!-- Login -->
     <string name="login_unofficial">Unofficial companion to the Garmin Connect app, which still syncs your watch. Not affiliated with or endorsed by Garmin.</string>
+    <!-- The last Login note (#157): Saltboard is built with AI coding agents (README "Built with AI").
+         Short and factual, no medical or legal wording; "AI" in the usual short form of the language. -->
+    <string name="login_ai_note">Built with AI. AI can make mistakes.</string>
 
     <!-- Settings: Data and privacy -->
     <string name="settings_section_legal">Data and privacy</string>

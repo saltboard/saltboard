@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_trends.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="trends_hint_week_not_synced_title">Ainda nada sincronizado esta semana</string>
+    <string name="trends_hint_month_not_synced_title">Ainda nada sincronizado este mês</string>
+    <string name="trends_hint_week_not_synced_body">Use o relógio: assim que sincronizar com o Garmin Connect, a sua semana aparece aqui.</string>
+    <string name="trends_hint_month_not_synced_body">Use o relógio: assim que sincronizar com o Garmin Connect, o seu mês aparece aqui.</string>
+    <string name="trends_hint_no_data_body">O seu relógio não enviou nada em %1$s.</string>
+    <string name="trends_today_so_far_steps">Hoje até agora: %1$s passos. Os próximos dias aparecem à medida que chegam.</string>
+    <string name="trends_sleep_per_night_none">por noite · nenhuma noite registada</string>
+    <string name="trends_partial">Alguns dados não carregaram. Puxe para baixo para tentar novamente.</string>
+    <string name="trends_footer">O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Se não se sentir bem, fale com um médico.</string>
+    <string name="trends_usual_28d">O seu normal (%1$s dias)</string>
+    <string name="trends_of_goal">Objetivo %1$s</string>
+    <string name="trends_goal">Objetivo</string>
+    <plurals name="trends_days_at_goal">
+        <item quantity="one">%1$d de %2$d dia com o objetivo atingido</item>
+        <item quantity="many">%1$d de %2$d de dias com o objetivo atingido</item>
+        <item quantity="other">%1$d de %2$d dias com o objetivo atingido</item>
+    </plurals>
+    <plurals name="trends_calendar_desc_goal">
+        <item quantity="one">Objetivo de passos atingido em %1$d de %2$d dia</item>
+        <item quantity="many">Objetivo de passos atingido em %1$d de %2$d de dias</item>
+        <item quantity="other">Objetivo de passos atingido em %1$d de %2$d dias</item>
+    </plurals>
+    <string name="trends_hrv_band_legend">A faixa sombreada é o seu intervalo equilibrado segundo a Garmin.</string>
+    <string name="trends_group_water">Desportos aquáticos</string>
+    <string name="trends_group_walk">Caminhada e pedestrianismo</string>
+    <string name="trends_insight_attention">Fique atento</string>
+    <string name="trends_insight_intensity_reached">Chegou a %1$s minutos de intensidade esta semana. Muito bem 🤙</string>
+    <plurals name="trends_insight_intensity_month">
+        <item quantity="one">Este mês, a sua média foi de %1$s minutos de intensidade por semana, acima do objetivo de %2$s.</item>
+        <item quantity="many">Este mês, a sua média foi de %1$s minutos de intensidade por semana, acima do objetivo de %2$s.</item>
+        <item quantity="other">Este mês, a sua média foi de %1$s minutos de intensidade por semana, acima do objetivo de %2$s.</item>
+    </plurals>
+    <string name="trends_insight_vo2max_up">A sua estimativa de VO2 máximo melhorou em relação ao período anterior.</string>
+    <string name="trends_loading_insights">A carregar observações</string>
+    <string name="trends_loading_totals">A carregar totais</string>
+    <string name="trends_loading_calendar">A carregar o calendário</string>
+    <string name="trends_loading_steps">A carregar passos</string>
+    <string name="trends_loading_sleep">A carregar o sono</string>
+    <string name="trends_loading_resting_hr">A carregar FC em repouso</string>
+    <string name="trends_loading_hrv">A carregar VFC</string>
+    <string name="trends_loading_body_battery">A carregar Body Battery</string>
+    <string name="trends_loading_stress">A carregar stress</string>
+</resources>

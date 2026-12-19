@@ -108,5 +108,6 @@ class QaRequestTest {
             assertTrue(it, QaRequest.systemLocale(it).country.isNotEmpty())
         }
         assertEquals("BR", QaRequest.systemLocale("pt-BR").country)
+        assertEquals("PT", QaRequest.systemLocale("pt-PT").country)
     }
 }

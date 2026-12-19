@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_metric_detail.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_title_spo2">Oxigénio no sangue (SpO2)</string>
+    <string name="metric_gap_offline">Sem ligação</string>
+    <string name="metric_why_empty_hrv">A Garmin mede a VFC durante a noite nos relógios compatíveis. São necessárias algumas noites de monitorização do sono antes do primeiro valor.</string>
+    <string name="metric_why_empty_spo2">As leituras do oxímetro de pulso aparecem quando está ativado nas definições do relógio e o relógio é compatível.</string>
+    <string name="metric_why_empty_weight">As pesagens de uma balança Garmin Index ou registadas no Garmin Connect aparecem aqui.</string>
+    <string name="metric_why_empty_vo2max">A Garmin estima o VO2 máximo depois de corridas ou percursos de bicicleta ao ar livre com frequência cardíaca.</string>
+    <string name="metric_why_empty_fitness_age">A Garmin calcula a idade de condição física a partir do seu perfil, da atividade e do VO2 máximo.</string>
+    <string name="metric_building_baseline">A criar o seu intervalo de base</string>
+    <string name="metric_sleep_poor">Fraco</string>
+    <string name="metric_event_nap">Sesta</string>
+    <string name="metric_legend_usual_band">A faixa sombreada é a sua frequência cardíaca em repouso habitual (média de %1$s dias ± %2$s bpm).</string>
+    <string name="metric_legend_hrv">A faixa sombreada é o seu intervalo equilibrado segundo a Garmin. A linha tracejada é a média de %1$s dias.</string>
+    <string name="metric_unit_km_spoken">quilómetros</string>
+    <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto dorme. Acima do seu normal costuma indicar boa recuperação.</string>
+    <string name="metric_about_stress">Estimativa da Garmin, de %1$s a %2$s, de quanto o seu corpo está a trabalhar, com base na variabilidade da frequência cardíaca. %1$s–%3$s repouso, %4$s–%5$s baixo, %6$s–%7$s médio, %8$s–%2$s alto.</string>
+    <string name="metric_about_spo2">Estimativa média de oxigénio no sangue pelo sensor do pulso. As leituras no pulso variam, por isso observe a tendência, não valores isolados.</string>
+    <string name="metric_about_sleep_need">Necessidade de sono da Garmin: a Garmin estima de quanto sono precisa com base na idade, na atividade, no sono recente, nas sestas e na VFC. O Saltboard mostra o número da Garmin; não é aconselhamento médico.</string>
+    <string name="metric_sleep_need_lower_nap">Menor após uma sesta</string>
+    <string name="sleep_coach_vs_baseline">%1$s vs. a sua base %2$s</string>
+    <string name="sleep_coach_info_bedtime">A Garmin sugere uma janela para se deitar que deixa espaço para a sua necessidade de sono. O Saltboard mostra-a tal como a Garmin a envia; não é aconselhamento médico.</string>
+    <string name="sleep_coach_info_baseline">A sua base é a necessidade de sono habitual que a Garmin calcula para si. A Garmin aumenta ou diminui a necessidade desta noite após sono recente, sestas, VFC e treinos.</string>
+</resources>

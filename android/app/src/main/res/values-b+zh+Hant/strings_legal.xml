@@ -9,6 +9,7 @@
     <string name="source_garmin_device">資料來自 Garmin %1$s</string>
     <string name="source_garmin_connect">資料經由 Garmin Connect</string>
     <string name="login_unofficial">Garmin Connect 應用程式的非官方配套應用程式，手錶仍由 Garmin Connect 同步。與 Garmin 無關聯，也未獲 Garmin 認可。</string>
+    <string name="login_ai_note">借助 AI 開發。AI 可能會出錯。</string>
     <string name="settings_section_legal">資料與隱私</string>
     <string name="settings_unofficial_title">非官方應用程式</string>
     <string name="settings_unofficial_text">Saltboard 是 Garmin Connect 的獨立非官方配套應用程式，與 Garmin 無關聯，也未獲 Garmin 認可或贊助。</string>

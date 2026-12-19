@@ -36,7 +36,8 @@ class PrivacyTextTest {
     fun everyShippedLanguageHasThePrivacyText() {
         val shipped = setOf(
             "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
-            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-b+pt+BR", "values-in",
+            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-pt", "values-b+pt+PT",
+            "values-in",
         )
         assertTrue("missing: ${shipped - texts.keys}", texts.keys.containsAll(shipped))
     }

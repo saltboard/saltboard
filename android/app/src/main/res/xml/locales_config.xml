@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Languages offered in Settings → Apps → Saltboard → Language (docs/ux-i18n.md 5). English first (the
      default resources); add a language here, in AppLocale.SHIPPED and, by its values-* folder's qualifier
-     (b+pt+BR), in localeFilters (app/build.gradle.kts) in the same change: StringResourcesTest checks that
+     (b+pt+PT; values-pt for pt-BR), in localeFilters (app/build.gradle.kts) in the same change: StringResourcesTest checks that
      the three agree with the values-* folders. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
@@ -16,7 +16,9 @@
     <locale android:name="zh-Hans" />
     <locale android:name="zh-Hant" />
     <locale android:name="ja" />
+    <!-- Brazilian is the default content of Portuguese (values-pt); Portugal has its overrides. -->
     <locale android:name="pt-BR" />
+    <locale android:name="pt-PT" />
     <!-- Indonesian by Android's legacy code, like values-in and Android's own sample. -->
     <locale android:name="in" />
 </locale-config>

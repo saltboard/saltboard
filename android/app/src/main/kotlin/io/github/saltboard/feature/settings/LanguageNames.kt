@@ -37,6 +37,7 @@ internal object LanguageNames {
         "fr" to R.string.language_name_fr,
         "pl" to R.string.language_name_pl,
         "pt-BR" to R.string.language_name_pt_br,
+        "pt-PT" to R.string.language_name_pt_pt,
         "ru" to R.string.language_name_ru,
         "ar" to R.string.language_name_ar,
         "ja" to R.string.language_name_ja,

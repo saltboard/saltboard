@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_activities.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_loading_more">A carregar mais atividades</string>
+    <string name="act_filter_reading">A ler o seu histórico de atividades…</string>
+    <string name="act_filter_still_reading">Ainda a ler o seu histórico, as contagens podem aumentar.</string>
+    <string name="act_open_map">Abrir o mapa em ecrã inteiro</string>
+    <string name="act_water_hr_sheet">A água e os movimentos rápidos dos braços perturbam o sensor ótico de frequência cardíaca do relógio, por isso as leituras na água podem ficar demasiado baixas ou oscilar. Uma cinta peitoral emparelhada com o relógio é mais precisa.</string>
+    <string name="act_hr_avg_max_sheet">FC média é a média da atividade, corrida ou volta que está a ver; FC máx. é a leitura mais alta.</string>
+    <string name="act_hr_not_recorded">Frequência cardíaca: não registada por este dispositivo</string>
+    <string name="act_gps_approx_note">O GPS desvia-se na água, por isso a distância é aproximada.</string>
+    <string name="act_elevation_unreliable_note">O relógio registou uma altitude inválida, por isso o ganho de elevação não é fiável.</string>
+    <string name="act_runs_hint">Toque numa corrida para a ver no mapa</string>
+    <string name="act_type_treadmill_running">Passadeira</string>
+    <string name="act_type_trail_running">Corrida em trilho</string>
+    <string name="act_type_indoor_running">Corrida em interior</string>
+    <string name="act_type_hiking">Pedestrianismo</string>
+    <string name="act_type_mountain_biking">BTT</string>
+    <string name="act_type_indoor_cycling">Ciclismo em interior</string>
+    <string name="act_type_surfing">Surf</string>
+    <string name="act_type_indoor_rowing">Remo em interior</string>
+    <string name="act_type_strength_training">Treino de força</string>
+    <string name="act_type_indoor_cardio">Cardio em interior</string>
+    <string name="act_type_multi_sport">Multidesporto</string>
+</resources>

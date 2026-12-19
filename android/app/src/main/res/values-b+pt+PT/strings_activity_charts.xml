@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_activity_charts.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_elevation_hidden">Sem gráfico de elevação: o relógio registou uma altitude inválida.</string>
+    <string name="act_zones_source_default">Zonas predefinidas da Garmin com frequência cardíaca máxima de %1$s bpm</string>
+    <string name="act_zones_counted">Calculado a partir dos registos de frequência cardíaca</string>
+</resources>

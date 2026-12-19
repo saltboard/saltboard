@@ -94,6 +94,7 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
 │ [ ↗  Create a key      ] │  OutlinedButton
 │ The key stays on this    │  labelMedium, onSurfaceVariant
 │ phone… · Unofficial app… │
+│ Built with AI. AI can…   │
 └──────────────────────────┘
 ```
 
@@ -108,7 +109,8 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
 - **Sheet:** `surface`, `extraLargeIncreased` (32 dp) top corners, from about 52 % of the height: the title "Sign in
   with your Garmin Personal API key", the key field (paste, show/hide, shake + `Reject` haptic on error), "Sign in"
   (loading indicator in the button), "Create a key" and the notes, including "Unofficial app · not affiliated with
-  Garmin."
+  Garmin." and, last, "Built with AI. AI can make mistakes." (#157; the README's "Built with AI" section says
+  more).
 - **Dark:** dusk sky (`#06121F` → `#0B2A44` → `#3A3352`) with stars, a coral-red sun and deep-blue waves.
 
 ### 5.2 Keyboard open
