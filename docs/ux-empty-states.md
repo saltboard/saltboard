@@ -28,8 +28,8 @@ your watch; once it syncs with Garmin Connect your data appears here".
    shows `GarminSourceLabel` right under its title in every state: loaded, loading, offline, failed, rate limited
    and empty; banners and hint cards sit below it. The source is known before any data, so the line never waits
    for the network: "Data from Garmin" until the device model is known, in the height of that text, so a model
-   that arrives later never moves the screen (a model too long for those lines ends in an ellipsis; TalkBack reads
-   it whole).
+   that arrives later never moves the screen (a model too long for those lines leaves "Data from Garmin" whole
+   on screen, never cut with "…"; TalkBack still reads the model).
 
 ## 2. Skeleton vs placeholder vs zero
 

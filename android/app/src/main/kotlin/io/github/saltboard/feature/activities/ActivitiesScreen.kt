@@ -179,10 +179,12 @@ fun ActivitiesScreen(
                     // Data-source attribution right under the title, outside the list: the same
                     // place whether the list loads, failed, is empty or shows its totals line
                     // (Garmin API Brand Guidelines, #191).
+                    // Tight above the chips (they keep their own touch margin): about 20 dp in all.
                     GarminSourceLabel(
                         Modifier.padding(
-                            horizontal = SaltboardSpacing.gutter,
-                            vertical = SaltboardSpacing.xs,
+                            start = SaltboardSpacing.gutter,
+                            end = SaltboardSpacing.gutter,
+                            top = SaltboardSpacing.xxs,
                         ),
                     )
                     ActivityFilterBar(

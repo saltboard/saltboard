@@ -20,11 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -38,9 +38,10 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * Brand Guidelines). No Garmin logo, only the name.
  *
  * The line never waits for the network: until the model is known it says "Data from Garmin", the
- * source being known from the start. It keeps the height of that text, so a model that arrives later
- * (from the FIT file) never moves what is below (#191); a model that does not fit those lines ends in
- * an ellipsis on screen, while TalkBack reads the whole line once.
+ * source being known from the start. It keeps the lines of that text, so a model that arrives later
+ * (from the FIT file) never moves what is below (#191). A model that does not fit those lines leaves
+ * the screen at "Data from Garmin", whole and never cut; TalkBack still reads the line with the
+ * model, once.
  *
  * [viaConnectOnly] = the item was recorded by a non-Garmin device or entered by hand, so it is attributed to
  * Garmin Connect (where it came from) rather than to a Garmin device. [color] overrides the
@@ -76,8 +77,15 @@ fun GarminSourceLabel(
         val lines = remember(measurer, heightText, style, textWidth) {
             sourceLines(measurer, heightText, style, textWidth)
         }
+        val fits = remember(measurer, text, style, textWidth, lines) {
+            sourceLines(measurer, text, style, textWidth) <= lines
+        }
+        val shown = if (fits) text else generic
         Row(
-            modifier = Modifier.semantics(mergeDescendants = true) {},
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                // The screen shows the generic line: TalkBack still gets the model.
+                if (!fits) contentDescription = text
+            },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
         ) {
@@ -87,14 +95,7 @@ fun GarminSourceLabel(
                 tint = ink,
                 modifier = Modifier.size(SOURCE_ICON_SIZE),
             )
-            Text(
-                text,
-                style = style,
-                color = ink,
-                minLines = lines,
-                maxLines = lines,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Text(shown, style = style, color = ink, minLines = lines, maxLines = lines)
         }
     }
 }

@@ -54,14 +54,11 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
-import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.OfflineBanner
-import io.github.saltboard.core.ui.components.PeriodBarLabels
-import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
@@ -69,7 +66,6 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
@@ -290,60 +286,6 @@ fun TrendsScreen(
             )
         }
     }
-}
-
-@Composable
-private fun barState(state: TrendsUiState): PeriodBarState {
-    val title = when (state.period) {
-        TrendsPeriod.Week -> PeriodTitles.week(
-            state.range.start,
-            state.range.endInclusive,
-            state.today,
-        )
-
-        TrendsPeriod.Month -> PeriodTitles.month(YearMonth.from(state.range.start), state.today)
-    }
-    val subtitle = stringResource(
-        when (state.period) {
-            TrendsPeriod.Week -> when {
-                state.isCurrent -> R.string.period_this_week
-                state.isPrevious -> R.string.period_last_week
-                else -> R.string.period_week
-            }
-
-            TrendsPeriod.Month -> when {
-                state.isCurrent -> R.string.period_this_month
-                state.isPrevious -> R.string.period_last_month
-                else -> R.string.period_month
-            }
-        },
-    )
-    return PeriodBarState(
-        title = title,
-        subtitle = subtitle,
-        order = state.range.start.toEpochDay(),
-        isCurrent = state.isCurrent,
-        canGoBack = state.canGoBack,
-        canGoForward = state.canGoForward,
-        freshness = freshnessText(state.shownUpdatedAtMillis, state.offline),
-    )
-}
-
-@Composable
-private fun barLabels(period: TrendsPeriod): PeriodBarLabels = when (period) {
-    TrendsPeriod.Week -> PeriodBarLabels(
-        openPicker = stringResource(R.string.period_choose_week),
-        previous = stringResource(R.string.period_previous_week),
-        next = stringResource(R.string.period_next_week),
-        goToCurrent = stringResource(R.string.period_go_to_this_week),
-    )
-
-    TrendsPeriod.Month -> PeriodBarLabels(
-        openPicker = stringResource(R.string.period_choose_month),
-        previous = stringResource(R.string.period_previous_month),
-        next = stringResource(R.string.period_next_month),
-        goToCurrent = stringResource(R.string.period_go_to_this_month),
-    )
 }
 
 @Composable

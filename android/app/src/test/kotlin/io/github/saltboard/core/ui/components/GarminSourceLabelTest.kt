@@ -4,77 +4,189 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
- * The attribution line keeps its height when the device model arrives after the screen is shown
- * (#191), also at 200 % font on a narrow line, and TalkBack still reads the whole line once.
+ * The attribution line with native text layout at the QA renders' density (xxhdpi), so text
+ * wraps as on a phone (#191). On a 360 dp window's line (328 dp between the gutters) at 200 %
+ * font a long device model would need a second line: the line keeps the height of "Data from
+ * Garmin", shows it whole instead of a cut model, and TalkBack still gets the model. Narrower,
+ * the generic line itself wraps and the line keeps all its lines.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = android.app.Application::class, fontScale = 2.0f)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    application = android.app.Application::class,
+    qualifiers = "en-rUS-w360dp-h800dp-xxhdpi",
+)
 class GarminSourceLabelTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private var model by mutableStateOf<String?>(null)
+
     @Test
-    fun aModelThatArrivesLaterKeepsTheHeightOfTheGenericLine() {
-        var model by mutableStateOf<String?>(null)
-        compose.setContent {
-            SaltboardTheme(dynamicColor = false) {
-                Box(Modifier.width(220.dp)) {
-                    GarminSourceLabel(Modifier.testTag(TAG), deviceModel = model)
-                }
-            }
-        }
-        val before = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
-        compose.onAllNodesWithText("Data from Garmin").assertCountEquals(1)
+    fun aLongModelAt200PercentKeepsTheWholeGenericLine() {
+        show(widthDp = LINE_WIDTH_DP, probe = "$GENERIC $LONG_MODEL")
+        // The full text really needs two lines here: without the reserved lines the line grows.
+        assertTrue("the probe wraps", layout(PROBE).lineCount >= 2)
+        val before = bounds()
+        assertEquals(GENERIC, shownText())
+        assertEquals(1, layout(TAG).lineCount)
 
         model = LONG_MODEL
         compose.waitForIdle()
 
-        val after = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
-        assertEquals(before.height, after.height, 0.5f)
-        // The whole line for TalkBack, once, even where the screen ends it in an ellipsis.
-        compose.onAllNodesWithText("Data from Garmin $LONG_MODEL").assertCountEquals(1)
+        assertEquals(before.height, bounds().height, 0.5f)
+        // The generic line whole, never a model cut with "…".
+        assertEquals(GENERIC, shownText())
+        assertFalse(layout(TAG).hasVisualOverflow)
+        assertEquals(listOf("$GENERIC $LONG_MODEL"), mergedDescription())
+    }
+
+    @Test
+    fun aShortModelShowsInFullAtTheSameHeight() {
+        show(widthDp = LINE_WIDTH_DP)
+        val before = bounds()
+
+        model = SHORT_MODEL
+        compose.waitForIdle()
+
+        assertEquals("$GENERIC $SHORT_MODEL", shownText())
+        assertEquals(before.height, bounds().height, 0.5f)
+        assertNull(mergedDescription())
+    }
+
+    @Test
+    fun aNarrowLineKeepsTheLinesOfTheWrappedGenericText() {
+        show(widthDp = NARROW_DP)
+        val generic = layout(TAG)
+        assertTrue("the generic line wraps: ${generic.lineCount}", generic.lineCount >= 2)
+        val before = bounds()
+
+        model = SHORT_MODEL
+        compose.waitForIdle()
+
+        assertEquals(before.height, bounds().height, 0.5f)
+        assertFalse(layout(TAG).hasVisualOverflow)
     }
 
     @Test
     fun aGarminConnectLineKeepsAllItsLines() {
+        show(widthDp = NARROW_DP, viaConnectOnly = true, probe = CONNECT)
+        assertEquals(CONNECT, shownText())
+        assertEquals(layout(PROBE).lineCount, layout(TAG).lineCount)
+        assertFalse(layout(TAG).hasVisualOverflow)
+    }
+
+    /**
+     * The label [widthDp] wide at 200 % font, and under it [probe] as plain text in the label's
+     * style and text width, to show how many lines that text takes unconstrained.
+     */
+    private fun show(widthDp: Int, viaConnectOnly: Boolean = false, probe: String? = null) {
         compose.setContent {
-            SaltboardTheme(dynamicColor = false) {
-                Box(Modifier.width(120.dp)) {
-                    GarminSourceLabel(Modifier.testTag(TAG), viaConnectOnly = true)
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                val density = LocalDensity.current.density
+                CompositionLocalProvider(LocalDensity provides Density(density, FONT_SCALE)) {
+                    Column {
+                        GarminSourceLabel(
+                            Modifier.width(widthDp.dp).testTag(TAG),
+                            deviceModel = model,
+                            viaConnectOnly = viaConnectOnly,
+                        )
+                        if (probe != null) {
+                            Text(
+                                probe,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier
+                                    .width(widthDp.dp - ICON_DP.dp - SaltboardSpacing.xxs)
+                                    .testTag(PROBE),
+                            )
+                        }
+                    }
                 }
             }
         }
-        val connect = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
-        compose.onAllNodesWithText("Data via Garmin Connect").assertCountEquals(1)
-        // Wrapped, never cut to the height of the shorter generic line.
-        val oneLine = with(compose.density) { 16.dp.toPx() * 2f }
-        assertTrue("one line only: ${connect.height} px", connect.height > oneLine)
+        compose.waitForIdle()
     }
+
+    private fun bounds(): Rect = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
+
+    /** The text node of [tag]: the label's own text, or the probe. */
+    private fun textNode(tag: String): SemanticsNode {
+        val hasLayout = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+        return compose.onNode(
+            hasLayout and (hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
+    }
+
+    private fun layout(tag: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        textNode(tag).config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        return results.single()
+    }
+
+    /** What the screen shows. */
+    private fun shownText(): String = layout(TAG).layoutInput.text.text
+
+    /** What TalkBack reads instead of the shown text, if anything: on the line's one node. */
+    private fun mergedDescription(): List<String>? = compose.onNode(
+        hasAnyAncestor(hasTestTag(TAG)) and hasText(GENERIC, substring = true),
+    ).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
 
     private companion object {
         const val TAG = "source"
+        const val PROBE = "probe"
+        const val FONT_SCALE = 2f
+        const val ICON_DP = 16
+
+        /** A 360 dp window less the two 16 dp gutters. */
+        const val LINE_WIDTH_DP = 328
+
+        /** Narrow enough that "Data from Garmin" wraps at 200 %. */
+        const val NARROW_DP = 120
+
+        const val GENERIC = "Data from Garmin"
+        const val CONNECT = "Data via Garmin Connect"
         const val LONG_MODEL = "Forerunner 965 Solar Titanium Edition"
+        const val SHORT_MODEL = "Venu"
     }
 }

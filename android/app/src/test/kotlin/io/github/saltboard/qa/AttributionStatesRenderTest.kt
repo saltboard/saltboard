@@ -30,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 
 /**
@@ -37,9 +38,12 @@ import org.robolectric.shadows.ShadowLooper
  * (#191): loading, failed, offline, rate limited and an empty account. The whole app is drawn as
  * the job draws it ([SaltboardRoot] over a [QaContainer]), first in the state, then loaded; the
  * line is there once (one TalkBack node) and keeps its height, and on the screens whose title does
- * not depend on the data also its place, so nothing jumps when the data arrives.
+ * not depend on the data also its place, so nothing jumps when the data arrives. Native text
+ * layout at the QA density, as the job renders: the line's real width and wrapping count. That a
+ * late device model keeps the line's height is `GarminSourceLabelTest`'s job.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [35],
     application = android.app.Application::class,
