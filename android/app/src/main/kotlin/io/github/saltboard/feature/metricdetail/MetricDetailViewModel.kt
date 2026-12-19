@@ -7,18 +7,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HISTORY_YEARS
-import io.github.saltboard.core.metric.HistorySource
-import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.AppClock
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
-import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
@@ -27,11 +22,8 @@ import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
-import io.github.saltboard.data.repository.WeighInLookup
 import io.github.saltboard.data.repository.WeighInSearch
-import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -41,127 +33,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-/** Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight. */
-sealed interface DayChart {
-    data class Line(
-        val hours: List<Double>,
-        val values: List<Double>,
-        val areaFill: Boolean = false,
-        val stepped: Boolean = false,
-        val points: Boolean = false,
-        /** Fixed 0..24 axis (HR, Body Battery); otherwise the data range (overnight HRV). */
-        val fullDay: Boolean = true,
-        val events: List<DayEvent> = emptyList(),
-    ) : DayChart
-
-    /** Stress: share of the day in rest / low / medium / high (percent). */
-    data class StressSplit(
-        val rest: Double,
-        val low: Double,
-        val medium: Double,
-        val high: Double,
-    ) : DayChart
-
-    /** Sleep: stage durations (seconds) and bedtime / wake time. */
-    data class SleepNight(
-        val deep: Int,
-        val light: Int,
-        val rem: Int,
-        val awake: Int,
-        val bedtime: LocalTime?,
-        val wake: LocalTime?,
-        /** Garmin's sleep need for the night (minutes). */
-        val needMinutes: Int? = null,
-    ) : DayChart
-}
-
-/** A Body Battery event: "Sleep +42" at [time]. */
-data class DayEvent(val type: String, val time: LocalTime?, val impact: Int)
-
-data class MetricDetailUiState(
-    val metric: DetailMetric,
-    val date: LocalDate,
-    val today: LocalDate,
-    val range: DetailRange,
-    val history: HistoryData = HistoryData(),
-    /**
-     * Weight: every loaded weigh-in plus the one Garmin names before each loaded chunk
-     * ([io.github.saltboard.data.model.WeightHistory.previous]); the hero picks the latest on or
-     * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
-     */
-    val weighIns: List<WeightEntry> = emptyList(),
-    /** Weight: the hero's backwards search for a weigh-in older than the loaded days. */
-    val weighInSearch: WeighInSearchState = WeighInSearchState.Idle,
-    val historyLoading: Boolean = true,
-    val failedChunks: Int = 0,
-    val error: GarminException? = null,
-    val dayChart: DayChart? = null,
-    val dayLoading: Boolean = false,
-    /**
-     * The Day request of a pull-to-refresh failed: the snackbar reports it (the shown Day card
-     * stays). Cleared when the next Day load starts.
-     */
-    val dayError: GarminException? = null,
-    /**
-     * Sleep: Garmin's Sleep coach for the shown day (docs/ux-sleep-coach.md), read from the same
-     * `dailySleep` response as the Day chart (no extra request); null = no card.
-     */
-    val sleepCoach: SleepCoach? = null,
-    /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
-    val fitnessAges: Map<LocalDate, FitnessAge> = emptyMap(),
-    /** VO2max: which estimate the chart shows; the toggle appears only when cycling values exist. */
-    val vo2Sport: Vo2Sport = Vo2Sport.Running,
-    /**
-     * An automatic refresh (refresh-on-return) runs behind the content: the wavy bar, never the
-     * pull-to-refresh spinner over it.
-     */
-    val revalidating: Boolean = false,
-    /**
-     * The Day card of the days next to [date], kept from before or read from the cache
-     * (prefetched), so the pager draws them during a swipe ([page]); a day missing here shows the
-     * Day card's own placeholder.
-     */
-    val neighbours: Map<LocalDate, DayCardData> = emptyMap(),
-) {
-    val isToday: Boolean get() = date == today
-    val canGoBack: Boolean get() = date.isAfter(oldest)
-
-    /** The oldest day the screen goes back to (3 years, as Today). */
-    val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS.toLong())
-
-    /**
-     * The page of [day] in the day pager: this state on the shown day; on another day the same
-     * history, range and settings with that day's Day card from [neighbours] (its placeholder
-     * when it is not there), the Weight hero's line from the loaded weigh-ins and no Day error.
-     * Built from memory only, so a swipe never waits for the network.
-     */
-    fun page(day: LocalDate): MetricDetailUiState {
-        if (day == date) return this
-        val card = neighbours[day]
-        val searching = metric == DetailMetric.Weight &&
-            MetricDetailMath.heroWeighIn(weighIns, day) == null
-        return copy(
-            date = day,
-            dayChart = card?.chart,
-            sleepCoach = card?.coach,
-            dayLoading = card == null && MetricDetailViewModel.hasDayChart(metric),
-            dayError = null,
-            weighInSearch = if (searching) {
-                WeighInSearchState.Searching
-            } else {
-                WeighInSearchState.Idle
-            },
-            neighbours = emptyMap(),
-        )
-    }
-}
-
-/**
- * What the Day card of a day shows: the intraday [chart] (null: no chart) and, for Sleep, the
- * Sleep [coach] from the same response.
- */
-data class DayCardData(val chart: DayChart?, val coach: SleepCoach? = null)
 
 /**
  * Loads the selected day's intraday data and the metric's history. History is fetched in chunks
@@ -209,28 +80,17 @@ class MetricDetailViewModel(
     )
     val state: StateFlow<MetricDetailUiState> = _state.asStateFlow()
 
-    private val loadedChunks = mutableSetOf<DateRange>()
+    /** The history chunks, the fitness-age samples and the hero's backwards searches. */
+    private val history = MetricHistoryLoader(
+        repository = repository,
+        clock = clock,
+        state = _state,
+        scope = viewModelScope,
+        onQuiet = { setQuiet(history = it) },
+        onDayLoaded = ::onDayLoaded,
+    )
 
-    /**
-     * Weight: what each backwards search answered, by its end and the first day it covers, not
-     * asked again: [WeighInSearchState.Idle] when it found a weigh-in (now in the loaded
-     * weigh-ins), [WeighInSearchState.None] when not. The first day follows the selected day
-     * ([WeighInSearch.lookBackStart]), so an earlier day with the same end, which looks further
-     * back, searches again.
-     */
-    private val searchAnswers = mutableMapOf<Pair<LocalDate, LocalDate>, WeighInSearchState>()
-
-    /** Fitness age: sample dates already fetched (past days are final and cached forever). */
-    private val loadedSamples = mutableSetOf<LocalDate>()
-    private var historyJob: Job? = null
-
-    /** Weight and VO2max: the backwards search for the hero, apart from the history load. */
-    private var searchJob: Job? = null
     private var dayJob: Job? = null
-
-    /** Fetch time of each loaded chunk's / sample's live data (null = final). */
-    private val chunkAges = mutableMapOf<DateRange, Long?>()
-    private val sampleAges = mutableMapOf<LocalDate, Long?>()
 
     /** Fetch time of the Day chart's live data (null = final, or no chart loaded). */
     private var dayAge: Long? = null
@@ -257,7 +117,7 @@ class MetricDetailViewModel(
 
     init {
         loadDay(refresh = false)
-        loadHistory(refresh = false)
+        history.loadHistory(refresh = false)
         viewModelScope.launch {
             prefetched.collect { item ->
                 if (item is PrefetchItem.DayPart && item.call == dayCall(metric)) {
@@ -271,13 +131,13 @@ class MetricDetailViewModel(
     fun setVo2Sport(sport: Vo2Sport) {
         _state.update { it.copy(vo2Sport = sport) }
         // The hero's last change follows the toggle; a running history load searches when it ends.
-        if (historyJob?.isActive != true) searchOlderVo2Change()
+        if (!history.isLoading) history.searchOlderVo2Change()
     }
 
     fun setRange(range: DetailRange) {
         if (range == _state.value.range || range !in metric.ranges) return
         _state.update { it.copy(range = range) }
-        loadHistory(refresh = false)
+        history.loadHistory(refresh = false)
     }
 
     /**
@@ -296,8 +156,7 @@ class MetricDetailViewModel(
         if (target == _state.value.date) return
         // The history load and the hero's searches belong to the day being left; the new day's
         // run after it has settled.
-        historyJob?.cancel()
-        searchJob?.cancel()
+        history.cancel()
         _state.update {
             val searching = metric == DetailMetric.Weight &&
                 MetricDetailMath.heroWeighIn(it.weighIns, target) == null
@@ -318,9 +177,9 @@ class MetricDetailViewModel(
         loadDay(refresh = false, settle = true)
         settleJob?.cancel()
         settleJob = viewModelScope.launch {
-            peekHistory(target)
+            history.peekHistory(target)
             delay(settleMillis)
-            loadHistory(refresh = false)
+            history.loadHistory(refresh = false)
         }
     }
 
@@ -350,16 +209,16 @@ class MetricDetailViewModel(
     /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
     fun refresh() {
         loadDay(refresh = true, keepShown = true)
-        loadHistory(refresh = true)
+        history.loadHistory(refresh = true)
     }
 
     /** Retries only the chunks that failed (loaded ones are kept). */
-    fun retry() = loadHistory(refresh = false)
+    fun retry() = history.loadHistory(refresh = false)
 
     /** Weight: Retry under the hero after the backwards search failed; runs only that search. */
     fun retryWeighInSearch() {
         if (_state.value.weighInSearch != WeighInSearchState.Failed) return
-        searchOlderWeighIn(WeighInSearch.endBefore(_state.value.date), refresh = false)
+        history.searchOlderWeighIn(WeighInSearch.endBefore(_state.value.date), refresh = false)
     }
 
     /**
@@ -374,15 +233,8 @@ class MetricDetailViewModel(
         if (dayJob?.isActive == true) return
         val today = clock.today()
         if (today != s.today) _state.update { it.copy(today = today) }
-        val staleChunks = chunkAges
-            .filter { (chunk, age) -> repository.isStale(age, chunk.endInclusive) }
-            .keys
-        // Their ages stay: if the quiet refetch fails, the next return tries again.
-        loadedChunks -= staleChunks
-        val staleSamples = sampleAges.filter { (date, age) -> repository.isStale(age, date) }.keys
-        loadedSamples -= staleSamples
-        if (staleChunks.isNotEmpty() || staleSamples.isNotEmpty() || s.failedChunks > 0) {
-            loadHistory(refresh = false, quiet = true)
+        if (history.dropStale() || s.failedChunks > 0) {
+            history.loadHistory(refresh = false, quiet = true)
         }
         if (hasDayChart(metric) && repository.isStale(dayAge, s.date)) {
             loadDay(refresh = false, quiet = true)
@@ -394,333 +246,6 @@ class MetricDetailViewModel(
         quietDay = day
         _state.update { it.copy(revalidating = history || day) }
     }
-
-    /**
-     * Fetches the chunks of the current window that are not loaded (all of them with [refresh]).
-     * [quiet] = an automatic refresh: no loading state over the content, and it can only clear
-     * earlier failures.
-     */
-    private fun loadHistory(refresh: Boolean, quiet: Boolean = false) {
-        if (metric.source == HistorySource.FitnessAgeWeekly) {
-            loadFitnessAgeSamples(refresh, quiet)
-            return
-        }
-        historyJob?.cancel()
-        val s = _state.value
-        val today = clock.today()
-        val window = MetricDetailMath.fetchWindow(s.date, s.range, metric)
-        val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
-        val chunks = allChunks.filter { refresh || it !in loadedChunks }
-        // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero:
-        // the same end as Today's Weight card for the day, so the two share their blocks.
-        val searchEnd = WeighInSearch.endBefore(s.date)
-        if (chunks.isEmpty()) {
-            if (!quiet) {
-                _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
-            }
-            searchOlder(searchEnd, refresh)
-            if (!hasDayChart(metric)) onDayLoaded(s.date)
-            return
-        }
-        if (quiet) {
-            setQuiet(history = true)
-        } else {
-            startHistoryLoad(today)
-        }
-        historyJob = viewModelScope.launch {
-            try {
-                var failed = 0
-                var lastError: GarminException? = null
-                for (chunk in chunks) {
-                    try {
-                        val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
-                        loadedChunks += chunk
-                        chunkAges[chunk] = fetched.updatedAtMillis
-                        addChunk(fetched.value)
-                    } catch (e: GarminException) {
-                        // A lost login: SessionManager signs out (reported by the executor).
-                        if (e.requiresLogin) return@launch
-                        failed++
-                        lastError = e
-                    }
-                }
-                _state.update { finished(it, quiet, failed, lastError) }
-                // After the history is shown: only the hero waits for the search.
-                if (failed == 0) searchOlder(searchEnd, refresh)
-                if (!hasDayChart(metric)) onDayLoaded(s.date)
-            } finally {
-                if (quiet) setQuiet(history = false)
-            }
-        }
-    }
-
-    /** The hero's backwards search: Weight from [searchEnd], VO2max before the range's chunks. */
-    private fun searchOlder(searchEnd: LocalDate, refresh: Boolean) {
-        searchOlderWeighIn(searchEnd, refresh)
-        searchOlderVo2Change()
-    }
-
-    /**
-     * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so when
-     * the loaded weigh-ins have none on or before the selected day, an older one comes from the
-     * [WeighInSearch] up to [end] (the day before the selected day's 28-day bucket, as on Today's
-     * Weight card, so either screen finds the other's blocks in the cache), in its own job: the
-     * chart, the range's numbers and the refresh indicator never wait for it, only the hero
-     * updates when it answers. A search that answered
-     * ([searchAnswers]) is not asked again unless [refresh]; its blocks are settled, so even a
-     * [refresh] reads them from the cache. The blocks it has to fetch are quiet reads
-     * ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a retry or
-     * a sync-status message, and the hero shows the failure with its own Retry
-     * ([retryWeighInSearch]).
-     */
-    private fun searchOlderWeighIn(end: LocalDate, refresh: Boolean) {
-        if (metric != DetailMetric.Weight) return
-        cancelWeighInSearch()
-        val s = _state.value
-        val key = end to WeighInSearch.lookBackStart(s.date)
-        val answer = when {
-            MetricDetailMath.heroWeighIn(s.weighIns, s.date) != null -> WeighInSearchState.Idle
-            refresh -> null
-            else -> searchAnswers[key]
-        }
-        if (answer != null) {
-            _state.update { it.copy(weighInSearch = answer) }
-            return
-        }
-        _state.update { it.copy(weighInSearch = WeighInSearchState.Searching) }
-        searchJob = viewModelScope.launch {
-            val found = repository.quietly {
-                WeighInSearch(repository)
-                    .latestUpTo(end, coverFrom = key.second, today = clock.today())
-            }
-            when (found) {
-                is WeighInLookup.Found -> {
-                    searchAnswers[key] = WeighInSearchState.Idle
-                    _state.update {
-                        it.copy(
-                            weighIns = it.weighIns + found.weighIn,
-                            weighInSearch = WeighInSearchState.Idle,
-                        )
-                    }
-                }
-
-                WeighInLookup.None -> {
-                    searchAnswers[key] = WeighInSearchState.None
-                    _state.update { it.copy(weighInSearch = WeighInSearchState.None) }
-                }
-
-                is WeighInLookup.Failed ->
-                    _state.update { it.copy(weighInSearch = WeighInSearchState.Failed) }
-            }
-        }
-    }
-
-    /**
-     * A user history load starts: the loading state over the content, and the Weight hero's search
-     * answers again for the new days.
-     */
-    private fun startHistoryLoad(today: LocalDate) {
-        cancelWeighInSearch()
-        _state.update {
-            it.copy(
-                historyLoading = true,
-                failedChunks = 0,
-                error = null,
-                today = today,
-                weighInSearch = WeighInSearchState.Idle,
-            )
-        }
-    }
-
-    /** Weight: stops a running search, so it never reports into the hero of other days. */
-    private fun cancelWeighInSearch() {
-        if (metric == DetailMetric.Weight) searchJob?.cancel()
-    }
-
-    /**
-     * VO2max: the hero's last integer change ([FitnessMath.vo2Status]) counts within
-     * [FitnessMath.LAST_CHANGE_DAYS] before the shown date, which can reach past the range's
-     * chunks. While the shown sport has no estimate or no change in what is loaded, older blocks
-     * before the range's chunks are read newest first, one at a time, back to that limit; the
-     * search follows the Running / Cycling toggle and stops once the shown sport has its change. It
-     * runs in its own job like the weigh-in search, so the chart never waits for it, only the hero
-     * updates. The blocks are settled and come from the cache when they can; the others are quiet
-     * reads ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a
-     * retry or a sync-status message, and any failure stops the search until the next load.
-     */
-    private fun searchOlderVo2Change() {
-        if (metric != DetailMetric.Vo2Max) return
-        searchJob?.cancel()
-        val s = _state.value
-        val loadedFrom = MetricDetailMath.chunks(
-            MetricDetailMath.fetchWindow(s.date, s.range, metric),
-            metric.source.chunkDays,
-            clock.today(),
-        ).minOfOrNull { it.start } ?: return
-        val from = s.date.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
-        if (!from.isBefore(loadedFrom) || !needsVo2Search()) return
-        val older = MetricDetailMath.chunks(
-            DateRange(from, loadedFrom.minusDays(1)),
-            metric.source.chunkDays,
-            clock.today(),
-        )
-        searchJob = viewModelScope.launch {
-            var rest = older.filter { it !in loadedChunks }
-            while (rest.isNotEmpty() && needsVo2Search()) {
-                val chunk = rest.first()
-                val loaded = loadPart {
-                    repository.quietly { fetchChunk(chunk, refresh = false) }
-                }.valueOrNull
-                rest = if (loaded == null) emptyList() else rest.drop(1)
-                if (loaded != null) {
-                    loadedChunks += chunk
-                    _state.update { it.copy(history = it.history + loaded.history) }
-                }
-            }
-        }
-    }
-
-    /**
-     * True while the loaded VO2max history of the shown sport has no estimate on or before the
-     * shown date, or no last change for it (see [searchOlderVo2Change]).
-     */
-    private fun needsVo2Search(): Boolean {
-        val s = _state.value
-        val estimates = MetricDetailMath.vo2Estimates(s.history, s.vo2Sport)
-        return FitnessMath.vo2Status(estimates, s.date)?.step == null
-    }
-
-    /**
-     * The state after a history load: a user load reports its failures; a quiet one only clears
-     * earlier failures it fixed (it never turns a working chart into an error).
-     */
-    private fun finished(
-        state: MetricDetailUiState,
-        quiet: Boolean,
-        failed: Int,
-        error: GarminException?,
-    ): MetricDetailUiState = when {
-        !quiet -> state.copy(historyLoading = false, failedChunks = failed, error = error)
-        state.failedChunks == 0 -> state
-        failed == 0 -> state.copy(failedChunks = 0, error = null)
-        else -> state.copy(failedChunks = minOf(state.failedChunks, failed))
-    }
-
-    /**
-     * Fitness age history (ux-fitness-metrics.md section 1): one request per weekly sample, newest first, one at
-     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry note).
-     */
-    private fun loadFitnessAgeSamples(refresh: Boolean, quiet: Boolean) {
-        historyJob?.cancel()
-        val s = _state.value
-        val today = clock.today()
-        val dates = FitnessMath.weeklySampleDates(MetricDetailMath.window(s.date, s.range))
-            .filter { !it.isAfter(today) && (refresh || it !in loadedSamples) }
-        if (dates.isEmpty()) {
-            if (!quiet) {
-                _state.update { it.copy(historyLoading = false, failedChunks = 0, error = null) }
-            }
-            onDayLoaded(s.date)
-            return
-        }
-        if (quiet) {
-            setQuiet(history = true)
-        } else {
-            _state.update {
-                it.copy(historyLoading = true, failedChunks = 0, error = null, today = today)
-            }
-        }
-        historyJob = viewModelScope.launch {
-            try {
-                var failed = 0
-                var lastError: GarminException? = null
-                for ((i, date) in dates.withIndex()) {
-                    try {
-                        val fetched = repository.withDataAge {
-                            DayCalls.fitnessAge.load(repository, date, refresh)
-                        }
-                        loadedSamples += date
-                        sampleAges[date] = fetched.updatedAtMillis
-                        addSample(date, fetched.value)
-                    } catch (e: GarminException) {
-                        // A lost login: SessionManager signs out (reported by the executor).
-                        if (e.requiresLogin) return@launch
-                        lastError = e
-                        if (e is GarminException.RateLimited) {
-                            failed += dates.size - i
-                            break
-                        }
-                        failed++
-                    }
-                }
-                _state.update { finished(it, quiet, failed, lastError) }
-                onDayLoaded(s.date)
-            } finally {
-                if (quiet) setQuiet(history = false)
-            }
-        }
-    }
-
-    /** Adds a loaded [chunk]'s history and weigh-ins to the state. */
-    private fun addChunk(chunk: Chunk) {
-        _state.update {
-            it.copy(
-                history = it.history + chunk.history,
-                weighIns = (it.weighIns + chunk.weighIns).distinctBy { e -> e.date to e.weight },
-            )
-        }
-    }
-
-    /** Adds the fitness-age sample [age] of [date] to the history, when it has a value. */
-    private fun addSample(date: LocalDate, age: FitnessAge?) {
-        val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: return
-        _state.update {
-            it.copy(
-                history = it.history + HistoryData(primary = mapOf(date to value)),
-                fitnessAges = it.fitnessAges + (date to age),
-            )
-        }
-    }
-
-    /** One loaded chunk: its history and, for Weight, its weigh-ins for the hero. */
-    private data class Chunk(
-        val history: HistoryData,
-        val weighIns: List<WeightEntry> = emptyList(),
-    )
-
-    private suspend fun fetchChunk(chunk: DateRange, refresh: Boolean): Chunk =
-        when (metric.source) {
-            HistorySource.DailySummaries -> Chunk(
-                HistoryMappers.fromDailySummaries(
-                    metric,
-                    repository.dailySummaries(chunk, refresh),
-                ),
-            )
-
-            HistorySource.Hrv -> Chunk(
-                HistoryMappers.fromHrv(repository.hrvSummaries(chunk, refresh)),
-            )
-
-            HistorySource.Sleep -> Chunk(
-                HistoryMappers.fromSleep(repository.sleepSummaries(chunk, refresh)),
-            )
-
-            // weightHistory, not weighIns: the weigh-in before the chunk is the hero's when the
-            // loaded days have none (LatestWeighIn's sources).
-            HistorySource.Weight -> repository.weightHistory(chunk, refresh).let {
-                Chunk(
-                    HistoryMappers.fromWeighIns(it.entries),
-                    it.entries + listOfNotNull(it.previous),
-                )
-            }
-
-            HistorySource.MaxMet -> Chunk(
-                HistoryMappers.fromMaxMet(repository.maxMetrics(chunk, refresh)),
-            )
-
-            // Loaded per sample, see loadFitnessAgeSamples.
-            HistorySource.FitnessAgeWeekly -> Chunk(HistoryData())
-        }
 
     /**
      * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar); [keepShown] =
@@ -876,47 +401,8 @@ class MetricDetailViewModel(
 
     private suspend fun peekNeighbour(day: LocalDate) {
         if (hasDayChart(metric) && day !in recentDays) peekDay(day)?.let { rememberDay(day, it) }
-        if (metric == DetailMetric.FitnessAge) peekSample(day)
-        peekHistory(day)
-    }
-
-    /**
-     * Fitness age: the sample of [date] from the cache alone into the history, so the hero of a
-     * neighbouring day shows its own value during a swipe.
-     */
-    private suspend fun peekSample(date: LocalDate) {
-        if (date in loadedSamples) return
-        val fetched = repository.withDataAge {
-            repository.cachedOnly { listOf(DayCalls.fitnessAge.load(repository, date)) }
-        }
-        val sample = fetched.value ?: return
-        if (date in loadedSamples) return
-        loadedSamples += date
-        sampleAges[date] = fetched.updatedAtMillis
-        addSample(date, sample.single())
-    }
-
-    /**
-     * The history chunks of [date]'s window that are not loaded, from the cache alone, so the
-     * History card of that day is drawn in full during a swipe; a chunk not cached is left to the
-     * day's own load.
-     */
-    private suspend fun peekHistory(date: LocalDate) {
-        if (metric.source == HistorySource.FitnessAgeWeekly) return
-        val window = MetricDetailMath.fetchWindow(date, _state.value.range, metric)
-        val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, clock.today())
-        for (chunk in chunks.filter { it !in loadedChunks }) {
-            val fetched = repository.withDataAge {
-                repository.cachedOnly { fetchChunk(chunk, refresh = false) }
-            }
-            val loaded = fetched.value
-            // A load of the shown day may have brought it meanwhile.
-            if (loaded != null && chunk !in loadedChunks) {
-                loadedChunks += chunk
-                chunkAges[chunk] = fetched.updatedAtMillis
-                addChunk(loaded)
-            }
-        }
+        if (metric == DetailMetric.FitnessAge) history.peekSample(day)
+        history.peekHistory(day)
     }
 
     /**
