@@ -4,32 +4,19 @@
 package io.github.saltboard.core.ui.chart
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -43,30 +30,16 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import java.time.LocalDate
-import kotlin.math.ceil
-import kotlin.math.floor
-import kotlin.math.log10
-import kotlin.math.pow
 
 /*
  * Period charts for Week and Month (design.md section 5), drawn with Compose Canvas:
@@ -78,177 +51,9 @@ import kotlin.math.pow
  * Every chart takes a TalkBack [description] (design.md section 8).
  */
 
-/**
- * Measures the chart frame from the actual label sizes, so axes and the today dot grow with the font
- * scale instead of spilling out of the canvas.
- */
-private fun DrawScope.measuredFrame(
-    measurer: TextMeasurer,
-    style: TextStyle,
-    tooltipStyle: TextStyle,
-    ticks: List<Double>,
-    formatTick: (Double) -> String,
-    count: Int,
-): Frame {
-    val axisWidth =
-        (ticks.maxOfOrNull { measurer.measure(formatTick(it), style).size.width } ?: 0) +
-            6.dp.toPx()
-    // Label + 2 dp gap + today dot (3 dp gap + 4 dp dot).
-    val xAxisHeight = measurer.measure("0", style).size.height + 2.dp.toPx() + 7.dp.toPx()
-    // Room for the tooltip above the plot: label + 2 x 4 dp padding + 2 dp gap.
-    val top = measurer.measure("0", tooltipStyle).size.height + 10.dp.toPx()
-    // The value axis at the end edge; time from the start edge (right in RTL, PlotSpan).
-    val rtl = layoutDirection == LayoutDirection.Rtl
-    return Frame(
-        span = PlotSpan.of(size.width, axisWidth, rtl, minPlotWidth = size.width * 0.5f),
-        top = top,
-        bottom = (size.height - xAxisHeight).coerceAtLeast(top + 1f),
-        min = ticks.first(),
-        max = ticks.last(),
-        count = count,
-    )
-}
-
-/** Y ticks for a chart: 3 "clean" values covering [min]..[max] (design.md: 3 labels, rounded). */
-fun niceTicks(min: Double, max: Double, fromZero: Boolean): List<Double> {
-    // NaN/Infinity can come from the server (allowSpecialFloatingPointValues): never crash the chart.
-    if (!min.isFinite() || !max.isFinite()) return listOf(0.0, 0.5, 1.0)
-    val lo = if (fromZero) 0.0 else min
-    val hi = if (max <= lo) lo + 1.0 else max
-    val rawStep = (hi - lo) / 2.0
-    val magnitude = 10.0.pow(floor(log10(rawStep)))
-    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map {
-        it * magnitude
-    }.first { it >= rawStep * 0.999 }
-    val start = if (fromZero) 0.0 else floor(lo / step) * step
-    val ticks = mutableListOf(start, start + step, start + 2 * step)
-    while (ticks.last() < hi) ticks += ticks.last() + step
-    return if (ticks.size > 3) {
-        // Keep 3 labels: widen the step instead.
-        val wide = ceil((hi - start) / 2.0 / step) * step
-        listOf(start, start + wide, start + 2 * wide)
-    } else {
-        ticks
-    }
-}
-
-/** Alpha of the day labels after today: present but clearly not yet (45 % `onSurfaceVariant`). */
-private const val FUTURE_LABEL_ALPHA = 0.45f
-
-/**
- * Text layouts the measurer keeps (default 8). The labels are measured inside the draw pass,
- * which runs on every frame of a tooltip drag; with up to 31 day labels in two styles plus the
- * ticks, a larger cache turns every re-measure into a lookup.
- */
-private const val LABEL_CACHE_SIZE = 96
-
-/** Height of the baseline tick of a day Garmin counted as 0 (a known 0, not a missing day). */
-private val ZERO_TICK_HEIGHT = 2.dp
-
 /** The plot of the last draw; the tap handler uses it to map x to a day (mirrored in RTL). */
 private class PlotBounds {
     var span: PlotSpan? = null
-}
-
-/** Plot frame: [span] (horizontal, mirrored in RTL), [top]/[bottom] px, Y scale [min]..[max]. */
-private class Frame(
-    val span: PlotSpan,
-    val top: Float,
-    val bottom: Float,
-    val min: Double,
-    val max: Double,
-    val count: Int,
-) {
-    val left: Float get() = span.left
-    val right: Float get() = span.right
-    val slot: Float get() = span.width / count.coerceAtLeast(1)
-    fun x(index: Int): Float = span.xAt((index + 0.5f) / count.coerceAtLeast(1))
-    fun y(value: Double): Float =
-        (bottom - ((value - min) / (max - min)).toFloat() * (bottom - top))
-}
-
-@Composable
-private fun chartTextStyle(): TextStyle = MaterialTheme.typography.labelSmall.tabularNumbers().copy(
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
-
-private fun DrawScope.drawGridAndAxes(
-    frame: Frame,
-    ticks: List<Double>,
-    formatTick: (Double) -> String,
-    xLabels: List<String?>,
-    highlightIndex: Int?,
-    measurer: TextMeasurer,
-    style: TextStyle,
-    gridColor: Color,
-    highlightColor: Color,
-    futureFrom: Int? = null,
-) {
-    ticks.forEach { tick ->
-        val y = frame.y(tick)
-        drawLine(
-            gridColor,
-            Offset(frame.left, y),
-            Offset(frame.right, y),
-            strokeWidth = 1.dp.toPx(),
-        )
-        val layout = measurer.measure(formatTick(tick), style)
-        val labelX = frame.span.axisLabelX(layout.size.width.toFloat(), 4.dp.toPx())
-        drawText(layout, topLeft = Offset(labelX, y - layout.size.height / 2f))
-    }
-    // Days after today keep their label, faded to 45 % (docs/ux-empty-states.md section 5).
-    val futureStyle = style.copy(color = style.color.copy(alpha = FUTURE_LABEL_ALPHA))
-    xLabels.forEachIndexed { i, label ->
-        if (label == null || i >= frame.count) return@forEachIndexed
-        val isFuture = futureFrom != null && i >= futureFrom
-        val layout = measurer.measure(label, if (isFuture) futureStyle else style)
-        val x = frame.x(i)
-        drawText(layout, topLeft = Offset(x - layout.size.width / 2f, frame.bottom + 2.dp.toPx()))
-        if (i == highlightIndex) {
-            drawCircle(
-                highlightColor,
-                radius = 2.dp.toPx(),
-                center = Offset(
-                    x,
-                    frame.bottom + 2.dp.toPx() + layout.size.height + 3.dp.toPx(),
-                ),
-            )
-        }
-    }
-}
-
-/** How a chart's tooltip looks: its text [style], [background] chip, [guide] line and [corners]. */
-private class TooltipLook(
-    val style: TextStyle,
-    val background: Color,
-    val guide: Color,
-    val corners: SaltboardCorners,
-)
-
-private fun DrawScope.drawTooltip(
-    frame: Frame,
-    index: Int,
-    text: String,
-    measurer: TextMeasurer,
-    look: TooltipLook,
-) {
-    val x = frame.x(index)
-    drawLine(look.guide, Offset(x, frame.top), Offset(x, frame.bottom), strokeWidth = 1.dp.toPx())
-    val layout = measurer.measure(text, look.style)
-    val padH = 8.dp.toPx()
-    val padV = 4.dp.toPx()
-    val w = layout.size.width + 2 * padH
-    val h = layout.size.height + 2 * padV
-    val left = (x - w / 2f).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
-    val top = (frame.top - h - 2.dp.toPx()).coerceAtLeast(0f)
-    look.corners.fillRoundRect(
-        this,
-        look.background,
-        topLeft = Offset(left, top),
-        size = Size(w, h),
-        radius = 4.dp.toPx(),
-    )
-    drawText(layout, topLeft = Offset(left + padH, top + padV))
 }
 
 /** Common container: tap to select an index, haptic tick, merged TalkBack description. */
@@ -644,153 +449,5 @@ fun ShareBar(fraction: Float, color: Color, modifier: Modifier = Modifier) {
             size = Size(w, size.height),
             radius = r,
         )
-    }
-}
-
-/**
- * Month calendar heat-grid (design.md section 4): 7 columns starting Monday, each day tinted with
- * the steps series color ([SaltboardTheme.colors] `seriesSteps`) by [levels] (0..4, null = no data), a dot on [dotDays] (activity days)
- * and a 2 dp outline on [today]. Cells are 48 dp tall; past days and today open [onDayClick]
- * (docs/ux-period-navigation.md section 5). Each cell is its own TalkBack node ([cellDescription]);
- * [description] is a summary heading read before the grid. The [weekdayLabels] header row reads
- * only [description]: TalkBack would read narrow initials as letters ("Capital M"), and each cell
- * already says its date with the weekday (#161).
- */
-@Composable
-fun CalendarHeatGrid(
-    days: List<LocalDate>,
-    levels: List<Int?>,
-    dotDays: Set<LocalDate>,
-    today: LocalDate,
-    weekdayLabels: List<String>,
-    description: String,
-    modifier: Modifier = Modifier,
-    onDayClick: ((LocalDate) -> Unit)? = null,
-    openDayLabel: String? = null,
-    cellDescription: ((Int) -> String)? = null,
-) {
-    if (days.isEmpty()) return
-    val primary = SaltboardTheme.colors.seriesSteps
-    val onPrimary = MaterialTheme.colorScheme.onPrimary
-    val empty = MaterialTheme.colorScheme.surfaceContainerHighest
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val alphas = listOf(0.12f, 0.28f, 0.45f, 0.65f, 1f)
-    val leading = days.first().dayOfWeek.value - 1
-    val cells: List<Int?> = List(leading) { null } + days.indices.toList()
-    val weeks = cells.chunked(7)
-    val textStyle = MaterialTheme.typography.labelSmall.tabularNumbers()
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().clearAndSetSemantics {
-                heading()
-                contentDescription = description
-            },
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            weekdayLabels.take(7).forEach { label ->
-                Text(
-                    label,
-                    modifier = Modifier.weight(1f),
-                    style = textStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-        weeks.forEach { week ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (slot in 0 until 7) {
-                    val index = week.getOrNull(slot)
-                    if (index == null) {
-                        Spacer(Modifier.weight(1f).height(48.dp))
-                        continue
-                    }
-                    val date = days[index]
-                    val level = levels.getOrNull(index)
-                    val background = if (level ==
-                        null
-                    ) {
-                        empty
-                    } else {
-                        primary.copy(alpha = alphas[level.coerceIn(0, 4)])
-                    }
-                    val content = if (level != null && level >= 3) onPrimary else onSurface
-                    val future = date.isAfter(today)
-                    val shape = MaterialTheme.shapes.small
-                    val clickModifier = if (onDayClick != null && !future) {
-                        Modifier.clickable(onClickLabel = openDayLabel, role = Role.Button) {
-                            onDayClick(date)
-                        }
-                    } else {
-                        Modifier
-                    }
-                    val cellSemantics = cellDescription?.let { describe ->
-                        Modifier.clearAndSetSemantics {
-                            contentDescription = describe(index)
-                            if (onDayClick != null &&
-                                !future
-                            ) {
-                                onClick(label = openDayLabel) {
-                                    onDayClick(date)
-                                    true
-                                }
-                            }
-                        }
-                    } ?: Modifier
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .clip(shape)
-                            .background(if (future) Color.Transparent else background)
-                            .then(
-                                if (date ==
-                                    today
-                                ) {
-                                    Modifier.border(2.dp, primary, shape)
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .then(clickModifier)
-                            .then(cellSemantics),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                Format.integer(date.dayOfMonth),
-                                style = textStyle,
-                                color = if (future) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                        alpha = 0.5f,
-                                    )
-                                } else {
-                                    content
-                                },
-                            )
-                            Box(
-                                Modifier
-                                    .padding(top = 2.dp)
-                                    .size(4.dp)
-                                    .clip(SaltboardCorners.Circle)
-                                    .background(
-                                        if (date in
-                                            dotDays
-                                        ) {
-                                            content
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                    ),
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
