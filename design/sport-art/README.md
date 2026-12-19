@@ -35,7 +35,12 @@ Every figure (share scenes, header card, stats-card bands in `design/card-bands/
   larger than the rider and high on long lines, a windsurf sail is taller than the rider, a SUP paddle is about the
   rider's height plus a hand, a road-bike wheel about 0.37 rider heights.
 - **People** are one-colour silhouettes in the scene ink (`figures.py`), posed by joints with two-bone IK so limbs
-  always connect; no faces or detail.
+  always connect; no faces or detail. Limbs are tapered capsules, wide at the body and narrow at the hands and feet,
+  and a closing pass rounds the joints, so the outline has no lumps.
+- **Shadow:** a figure standing on the ground (runner, cyclist) casts a small flat ellipse under it in a fixed deep
+  blue (`Scene.shadow`), part of the subject group.
+- **Road:** the light road is a mid grey (`road` in `art.py` and `settings.py`), so the dark ink keeps at least 3:1 on
+  it in every setting (`LocalSceneArtTest`).
 
 | Sport | Pose |
 |---|---|
@@ -48,7 +53,7 @@ Every figure (share scenes, header card, stats-card bands in `design/card-bands/
 | SUP | Upright paddler, top hand on the T-grip, blade angled forward in the water ahead of the feet |
 | Waterski | A foot in each binding, leaning back, handle at the hips |
 | Swimming | Freestyle swimmer with a cap, high-elbow recovery, kick splash behind |
-| Run, trail run, walk, hike | Runner mid-stride with a slight forward lean; upright walker; hiker leaning into the slope with a pole |
+| Run, trail run, walk, hike | Lean runner (build 0.8) mid-stride, 10° forward lean, front foot reaching ahead, back toe pushing off the ground, arms bent and swinging opposite the legs, feet shown; upright walker; hiker leaning into the slope with a pole |
 | Cycling | Real road-bike geometry, seated rider with hands on the hoods |
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
