@@ -449,12 +449,13 @@ private fun LazyListScope.trendsContent(
     showWeight: Boolean = true,
 ) {
     val hintCard = page.hintCard
+    // Data-source attribution right under the title in every state, the banners below it, so it
+    // never moves (Garmin API Brand Guidelines, #191).
+    item(key = "source") { GarminSourceLabel() }
     // The hint card already explains an empty period; the banner and the note would repeat it.
     if (page.offline && hintCard == null) item(key = "offline") { OfflineBanner() }
     // The note waits until the parts that can fail have settled: it never flashes mid-load.
     if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
-    // Data-source attribution above the fold (Garmin API Brand Guidelines).
-    item(key = "source") { GarminSourceLabel() }
     if (hintCard != null) item(key = "hint") { hintCard() }
     // Each card shows its own skeleton until its own parts arrive (architecture.md section 3).
     // The insights keep their slot with a skeleton until their parts settle and leave it with a

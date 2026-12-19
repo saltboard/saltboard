@@ -24,6 +24,12 @@ your watch; once it syncs with Garmin Connect your data appears here".
 5. **Light surf tone where nothing is wrong** (new user, a day off); **plain words for errors** (offline, failures),
    as in `android/docs/design.md` §10.
 6. Week, Month and metric detail follow the same rules: structure stays, empty parts say why.
+7. **The attribution stays.** Every data screen (Today, Week, Month, metric detail, Activities, activity detail)
+   shows `GarminSourceLabel` right under its title in every state: loaded, loading, offline, failed, rate limited
+   and empty; banners and hint cards sit below it. The source is known before any data, so the line never waits
+   for the network: "Data from Garmin" until the device model is known, in the height of that text, so a model
+   that arrives later never moves the screen (a model too long for those lines ends in an ellipsis; TalkBack reads
+   it whole).
 
 ## 2. Skeleton vs placeholder vs zero
 

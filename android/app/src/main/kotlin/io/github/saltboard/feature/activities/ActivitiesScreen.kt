@@ -219,7 +219,17 @@ fun ActivitiesScreen(
                             }
                         }
                         when {
-                            state.isLoading && state.items.isEmpty() && state.error == null -> ListSkeleton()
+                            state.isLoading && state.items.isEmpty() && state.error == null ->
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = listPadding,
+                                    userScrollEnabled = false,
+                                ) {
+                                    item(key = "source", contentType = "source") {
+                                        ActivitiesSource()
+                                    }
+                                    item(key = "skeleton") { ListSkeleton() }
+                                }
 
                             state.items.isEmpty() && state.error != null -> ScrollableState {
                                 val error = state.error
@@ -259,15 +269,7 @@ fun ActivitiesScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = listPadding,
                             ) {
-                                // Data-source attribution right under the top bar and filters (Garmin API Brand Guidelines).
-                                item(key = "source", contentType = "source") {
-                                    GarminSourceLabel(
-                                        Modifier.padding(
-                                            horizontal = SaltboardSpacing.gutter,
-                                            vertical = SaltboardSpacing.xs,
-                                        ),
-                                    )
-                                }
+                                item(key = "source", contentType = "source") { ActivitiesSource() }
                                 // Each month is one M3E segmented group: rows 2 dp apart, the first and last
                                 // rounded more, no dividers.
                                 sections.forEachIndexed { index, section ->
@@ -564,12 +566,32 @@ internal fun ActivityRow(
     }
 }
 
-/** Centered state view inside a scrollable container, so pull-to-refresh still works. */
+/**
+ * Data-source attribution right under the top bar and filters, at the same place in every state
+ * of the list (Garmin API Brand Guidelines, #191).
+ */
+@Composable
+private fun ActivitiesSource() {
+    GarminSourceLabel(
+        Modifier.padding(horizontal = SaltboardSpacing.gutter, vertical = SaltboardSpacing.xs),
+    )
+}
+
+/**
+ * State view under the attribution, centred in the rest of a scrollable container, so
+ * pull-to-refresh still works.
+ */
 @Composable
 private fun ScrollableState(content: @Composable () -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) { content() }
+            Column(Modifier.fillParentMaxSize()) {
+                ActivitiesSource()
+                Box(
+                    Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center,
+                ) { content() }
+            }
         }
     }
 }
