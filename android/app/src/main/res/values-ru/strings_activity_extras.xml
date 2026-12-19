@@ -158,4 +158,7 @@
     <string name="act_details_title_charts">Графики не загрузились</string>
     <string name="act_details_offline_charts">Нет подключения. Графики загрузятся, когда сеть появится.</string>
     <string name="act_details_failed_charts">Garmin не прислал графики. Попробуйте чуть позже.</string>
+    <string name="act_details_title_map">Карта не загрузилась</string>
+    <string name="act_details_offline_map">Нет подключения. Карта загрузится, когда сеть появится.</string>
+    <string name="act_details_failed_map">Garmin не прислал карту. Попробуйте чуть позже.</string>
 </resources>

@@ -444,16 +444,13 @@ fun AutoSizeNumber(
     minFontSize: TextUnit = 14.sp,
 ) {
     val color = if (style.color != Color.Unspecified) style.color else LocalContentColor.current
-    val max = if (style.fontSize.isSp) style.fontSize else 24.sp
+    val range = AutoSizeRange.of(style.fontSize, minFontSize)
     BasicText(
         text = text,
         modifier = modifier,
         style = style.copy(color = color),
         maxLines = 1,
-        autoSize = TextAutoSize.StepBased(
-            minFontSize = smaller(minFontSize, max),
-            maxFontSize = max,
-        ),
+        autoSize = TextAutoSize.StepBased(minFontSize = range.min, maxFontSize = range.max),
     )
 }
 
@@ -465,7 +462,20 @@ fun AutoSizeNumber(
     minFontSize: TextUnit = 14.sp,
 ) = AutoSizeNumber(AnnotatedString(text), style, modifier, minFontSize)
 
-private fun smaller(a: TextUnit, b: TextUnit): TextUnit = if (a.value <= b.value) a else b
+/**
+ * The font sizes [AutoSizeNumber] steps between: from the style's size ([max]; 24 sp when the
+ * style has none in sp) down to [min], which is never above [max], so a style smaller than the
+ * minimum keeps its own size.
+ */
+internal data class AutoSizeRange(val min: TextUnit, val max: TextUnit) {
+    companion object {
+        fun of(fontSize: TextUnit, minFontSize: TextUnit): AutoSizeRange {
+            val max = if (fontSize.isSp) fontSize else 24.sp
+            val min = if (minFontSize.value <= max.value) minFontSize else max
+            return AutoSizeRange(min, max)
+        }
+    }
+}
 
 // ---------------------------------------------------------------- change + status
 

@@ -243,10 +243,11 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
   file (404, 204) or it cannot be read. The activity details (track and series) load on their own after the
-  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`ActivityDetailViewModel.kt`). A failure
-  with nothing shown leaves the stats on screen and shows a hint card ("Map and charts didn't load", or "Charts
-  didn't load" when the summary has no start position) whose Retry asks only for the details; Retry is disabled while
-  any details request runs. A failed pull keeps shown details and reports the error in the snackbar. No details on
+  summary: `DetailsState` (loading / loaded / failed) + `DetailsNotice` (`DetailsState.kt`). A failure leaves the
+  stats on screen and, once the FIT file has loaded, names in a hint card only what the summary promises and
+  neither the details nor the FIT file brought ("Map and charts didn't load", "Map didn't load" or "Charts didn't
+  load"; no card when the FIT file stood in for all of it); its Retry asks only for the details, and is disabled
+  while any details request runs. A failed pull keeps shown details and reports the error in the snackbar. No details on
   Garmin (404, cached as no details, "No data" above) is not a failure and shows nothing, not even on a pull:
   the map then draws the FIT file's positions, and the heart-rate and speed charts, the run and lap windows of
   them and the run bands on the session charts use the FIT streams.
@@ -497,7 +498,9 @@ Planned structural changes are tracked as GitHub issues.
   with tooltip and haptics; frames measured from the label sizes.
 - **Map** (`core/ui/map/TrackMap.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
   dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
-  plain-background fallback when the basemap fails; `TrackGeometry` (pure) drops invalid and (0,0) points.
+  plain-background fallback when the basemap fails. Its pure parts (`core/ui/map/TrackGeometry.kt`, JVM-tested):
+  `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
+  `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
   it), no redirects, the app's User-Agent instead of MapLibre's, and MapLibre's HTTP log (tile URLs) off.

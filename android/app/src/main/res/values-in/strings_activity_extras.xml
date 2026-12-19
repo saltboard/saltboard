@@ -140,4 +140,7 @@
     <string name="act_details_title_charts">Grafik tidak dapat dimuat</string>
     <string name="act_details_offline_charts">Anda sedang offline. Grafik dimuat saat Anda kembali online.</string>
     <string name="act_details_failed_charts">Garmin tidak mengirim grafik. Coba lagi sebentar lagi.</string>
+    <string name="act_details_title_map">Peta tidak dapat dimuat</string>
+    <string name="act_details_offline_map">Anda sedang offline. Peta dimuat saat Anda kembali online.</string>
+    <string name="act_details_failed_map">Garmin tidak mengirim peta. Coba lagi sebentar lagi.</string>
 </resources>

@@ -12,7 +12,6 @@
     <ID>ComplexCondition:MetricDetailViewModel.kt$MetricDetailViewModel$s.historyLoading || s.dayLoading || quietHistory || quietDay</ID>
     <ID>ComplexCondition:PredictiveBackFrame.kt$controller.active &amp;&amp; id == controller.outgoingId &amp;&amp; seekingOut &amp;&amp; !controller.confirmed</ID>
     <ID>ComplexCondition:SceneSetting.kt$SceneClassifier$lat == null || lon == null || lat.isNaN() || lon.isNaN()</ID>
-    <ID>ComplexCondition:TrackMap.kt$TrackGeometry.Companion$lat.isNaN() || lon.isNaN() || lat !in -90.0..90.0 || lon !in -180.0..180.0</ID>
     <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenSettings: () -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:ActivityChartsModel.kt$ActivityCharts$private fun buildScope( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, ): ActivityChartsUi?</ID>
     <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun buildActivityDetailUi( activity: Activity, details: ActivityDetails?, sessions: SessionCount?, runs: ActivityRuns? = null, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ActivityDetailUi</ID>

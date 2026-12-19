@@ -166,4 +166,7 @@
     <string name="act_details_title_charts">Nie wczytano wykresów</string>
     <string name="act_details_offline_charts">Jesteś offline. Wykresy wczytają się po powrocie do sieci.</string>
     <string name="act_details_failed_charts">Garmin nie przesłał wykresów. Spróbuj ponownie za chwilę.</string>
+    <string name="act_details_title_map">Nie wczytano mapy</string>
+    <string name="act_details_offline_map">Jesteś offline. Mapa wczyta się po powrocie do sieci.</string>
+    <string name="act_details_failed_map">Garmin nie przesłał mapy. Spróbuj ponownie za chwilę.</string>
 </resources>

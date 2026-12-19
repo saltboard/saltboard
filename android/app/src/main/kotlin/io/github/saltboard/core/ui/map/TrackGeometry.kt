@@ -1,0 +1,112 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.map
+
+import io.github.saltboard.data.model.GeoPoint
+import kotlin.math.max
+
+/** Bounding box of a track in degrees. */
+data class TrackBounds(val north: Double, val east: Double, val south: Double, val west: Double) {
+    val latSpan: Double get() = north - south
+    val lonSpan: Double get() = east - west
+}
+
+/** Valid track coordinates (lat, lon) plus their bounds. Pure Kotlin: unit-tested on the JVM. */
+data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: TrackBounds?) {
+    val hasLine: Boolean get() = points.size >= 2
+    val start: Pair<Double, Double>? get() = points.firstOrNull()
+    val end: Pair<Double, Double>? get() = points.lastOrNull()
+
+    companion object {
+        /** Smallest span (degrees, about 50 m) the camera is fitted to, so a near-stationary track is not zoomed in absurdly. */
+        const val MIN_SPAN_DEGREES = 0.0005
+
+        fun of(track: List<GeoPoint>): TrackGeometry {
+            val points = track.mapNotNull { p ->
+                val lat = p.lat
+                val lon = p.lon
+                if (p.valid == false || lat == null || lon == null) return@mapNotNull null
+                // NaN is in no range, so this drops it too.
+                if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@mapNotNull null
+                // (0, 0) is what some devices write before the first fix.
+                if (lat == 0.0 && lon == 0.0) return@mapNotNull null
+                lat to lon
+            }
+            return TrackGeometry(points, boundsOf(points))
+        }
+
+        /** Bounds of [points], widened symmetrically to at least [minSpan] degrees in each direction. Null when empty. */
+        fun boundsOf(
+            points: List<Pair<Double, Double>>,
+            minSpan: Double = MIN_SPAN_DEGREES,
+        ): TrackBounds? {
+            if (points.isEmpty()) return null
+            var north = -90.0
+            var south = 90.0
+            var east = -180.0
+            var west = 180.0
+            for ((lat, lon) in points) {
+                if (lat > north) north = lat
+                if (lat < south) south = lat
+                if (lon > east) east = lon
+                if (lon < west) west = lon
+            }
+            val latPad = max(0.0, minSpan - (north - south)) / 2
+            val lonPad = max(0.0, minSpan - (east - west)) / 2
+            return TrackBounds(
+                north = (north + latPad).coerceAtMost(90.0),
+                east = (east + lonPad).coerceAtMost(180.0),
+                south = (south - latPad).coerceAtLeast(-90.0),
+                west = (west - lonPad).coerceAtLeast(-180.0),
+            )
+        }
+    }
+}
+
+/**
+ * One active segment ("run", e.g. a wave ridden while wakesurfing) drawn on top of the muted session track.
+ * [number] is shown in its start marker; [highlight] = the longest run, drawn in the accent color.
+ */
+data class TrackRun(
+    val number: Int,
+    val points: List<Pair<Double, Double>>,
+    val highlight: Boolean = false,
+) {
+    val bounds: TrackBounds? get() = TrackGeometry.boundsOf(points)
+}
+
+/**
+ * What the camera fits: the [selected] run when it has a line of its own (run scope), otherwise
+ * the whole track ([geometry]); null when there is nothing to fit.
+ */
+internal fun cameraBounds(
+    geometry: TrackGeometry,
+    runs: List<TrackRun>,
+    selected: Int?,
+): TrackBounds? {
+    val run = selected?.let { n -> runs.firstOrNull { it.number == n } }
+    return run?.takeIf { it.points.size >= 2 }?.bounds ?: geometry.bounds
+}
+
+/** Camera padding of a map, one value per side (px). */
+internal data class FitPadding(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+/**
+ * The camera padding on a map [width] × [height] px: [paddingPx] (left, top, right, bottom px),
+ * each side at most a third of the width, the top at most half and the bottom at most a quarter of
+ * the height, so the padding never eats the whole view (small maps, landscape).
+ */
+internal fun fitPadding(paddingPx: IntArray, width: Int, height: Int): FitPadding = FitPadding(
+    left = paddingPx[0].coerceAtMost(width / 3),
+    top = paddingPx[1].coerceAtMost(height / 2),
+    right = paddingPx[2].coerceAtMost(width / 3),
+    bottom = paddingPx[3].coerceAtMost(height / 4),
+)
+
+/** A minimal style with only a background: used when the basemap cannot be loaded. */
+internal fun fallbackStyleJson(argb: Int): String {
+    val hex = "#%06X".format(argb and 0xFFFFFF)
+    return """{"version":8,"name":"saltboard-fallback","sources":{},"layers":[""" +
+        """{"id":"background","type":"background","paint":{"background-color":"$hex"}}]}"""
+}

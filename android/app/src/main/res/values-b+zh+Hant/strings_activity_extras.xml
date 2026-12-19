@@ -133,4 +133,7 @@
     <string name="act_details_title_charts">圖表未載入</string>
     <string name="act_details_offline_charts">你已離線。恢復連線後將載入圖表。</string>
     <string name="act_details_failed_charts">Garmin 未傳送圖表。請稍後重試。</string>
+    <string name="act_details_title_map">地圖未載入</string>
+    <string name="act_details_offline_map">你已離線。恢復連線後將載入地圖。</string>
+    <string name="act_details_failed_map">Garmin 未傳送地圖。請稍後重試。</string>
 </resources>

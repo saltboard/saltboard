@@ -144,4 +144,7 @@
     <string name="act_details_title_charts">Diagramme nicht geladen</string>
     <string name="act_details_offline_charts">Du bist offline. Die Diagramme laden, sobald du wieder online bist.</string>
     <string name="act_details_failed_charts">Garmin hat die Diagramme nicht gesendet. Versuche es gleich noch einmal.</string>
+    <string name="act_details_title_map">Karte nicht geladen</string>
+    <string name="act_details_offline_map">Du bist offline. Die Karte lädt, sobald du wieder online bist.</string>
+    <string name="act_details_failed_map">Garmin hat die Karte nicht gesendet. Versuche es gleich noch einmal.</string>
 </resources>

@@ -154,4 +154,7 @@
     <string name="act_details_title_charts">Os gráficos não carregaram</string>
     <string name="act_details_offline_charts">Você está off-line. Os gráficos carregam quando você voltar a ficar on-line.</string>
     <string name="act_details_failed_charts">A Garmin não enviou os gráficos. Tente de novo em instantes.</string>
+    <string name="act_details_title_map">O mapa não carregou</string>
+    <string name="act_details_offline_map">Você está off-line. O mapa carrega quando você voltar a ficar on-line.</string>
+    <string name="act_details_failed_map">A Garmin não enviou o mapa. Tente de novo em instantes.</string>
 </resources>

@@ -76,13 +76,24 @@ object Format {
     fun hoursMinutesText(hours: Long, minutes: Long): String =
         Bidi.isolate(hoursMinutesRaw(hours, minutes))
 
+    /**
+     * [hoursMinutesText] split into its hours and its minutes (`7h`, `05m`; only `42m` under an
+     * hour), each one bidi isolate, for a narrow place that sets the minutes on a second line
+     * rather than cutting them off (#178).
+     */
+    fun hoursMinutesParts(hours: Long, minutes: Long): List<String> =
+        hoursMinutesRawParts(hours, minutes).map { Bidi.isolate(it) }
+
     /** [hoursMinutesText] without the isolate, for values that wrap it in a larger run. */
-    private fun hoursMinutesRaw(hours: Long, minutes: Long): String {
+    private fun hoursMinutesRaw(hours: Long, minutes: Long): String =
+        hoursMinutesRawParts(hours, minutes).joinToString(" ")
+
+    private fun hoursMinutesRawParts(hours: Long, minutes: Long): List<String> {
         val sym = symbols()
         return if (hours > 0) {
-            "${digits(hours)}${sym.hour} ${digits(minutes, 2)}${sym.minute}"
+            listOf("${digits(hours)}${sym.hour}", "${digits(minutes, 2)}${sym.minute}")
         } else {
-            "${digits(minutes)}${sym.minute}"
+            listOf("${digits(minutes)}${sym.minute}")
         }
     }
 

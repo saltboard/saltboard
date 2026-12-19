@@ -49,8 +49,9 @@ JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
 - **Config**: `app/build.gradle.kts`, `kover { reports { filters { excludes { … } } } }`. Excluded:
   `@Composable` and `@Preview` functions (UI is not unit-tested; no instrumented tests in CI),
   `BuildConfig`, `R`, `ComposableSingletons`, `GarminProductCodes`, every class compiled from
-  `app/src/generated/kotlin` (`generatedKotlinClasses` in `build-logic/` lists them from the folder), and the
-  `core.ui.theme` package.
+  `app/src/generated/kotlin` (`generatedKotlinClasses` in `build-logic/` lists them from the folder). Plain
+  functions and classes in UI packages (`core.ui.theme`, `core.ui.components`, `core.ui.map`) are measured like
+  any other code.
 - **CI**: step "Unit tests + coverage", then "Coverage summary" writes the total and a per-package table to
   the job summary (and the log); the HTML report and XML are uploaded in the `reports` artifact.
 - **No gate** (no `verify` rule): coverage is a review aid (§2.2).
