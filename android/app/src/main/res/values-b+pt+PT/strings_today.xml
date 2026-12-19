@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_today.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="chart_goal">Objetivo</string>
+    <string name="today_loading">A carregar hoje</string>
+    <string name="today_loading_day">A carregar este dia</string>
+    <string name="today_loading_hero">A carregar passos, intensidade e Body Battery</string>
+    <string name="today_loading_sleep">A carregar o sono</string>
+    <string name="today_loading_vitals">A carregar FC em repouso, VFC e stress</string>
+    <string name="today_loading_activities">A carregar atividades</string>
+    <string name="today_disclaimer">O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Se não se sentir bem, fale com um médico.</string>
+    <string name="today_steps_syncing">Passos ainda a sincronizar</string>
+    <string name="today_ring_a11y_steps_met">Passos, %1$s de %2$s, objetivo atingido</string>
+    <string name="today_ring_a11y_met">%1$s, objetivo atingido</string>
+    <string name="hint_not_synced_body">Use o relógio: assim que sincronizar com o Garmin Connect, os seus dados aparecem aqui.</string>
+    <string name="hint_welcome_title">Há ondas a caminho! A primeira está a chegar</string>
+    <string name="hint_recent_day_title">Ainda nada do seu relógio</string>
+    <string name="hint_recent_day_body">Se usou o relógio em %1$s, sincronize com o Garmin Connect e puxe para baixo para atualizar.</string>
+    <string name="hint_old_day_body">O seu relógio não enviou nada em %1$s. Um dia longe da água?</string>
+    <string name="hint_offline_title">Está sem ligação</string>
+    <string name="hint_offline_body_today">Os números de hoje carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
+    <string name="hint_offline_body_day">Os números deste dia carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
+    <string name="hint_offline_body_week">Os números desta semana carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
+    <string name="hint_offline_body_month">Os números deste mês carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
+    <string name="hint_failed_title">Não foi possível aceder à Garmin</string>
+    <string name="hint_failed_body">A Garmin não respondeu. Os seus dados estão seguros lá: tente novamente daqui a pouco.</string>
+    <string name="hint_rate_limited_body">Demasiados pedidos por agora. O Saltboard tenta novamente às %1$s.</string>
+    <string name="hint_rate_limited_body_soon">Demasiados pedidos por agora. O Saltboard tenta novamente daqui a pouco.</string>
+    <string name="reason_offline">Sem ligação</string>
+    <string name="ring_reason_offline">sem ligação</string>
+    <string name="reason_a11y_offline">sem ligação</string>
+    <string name="today_sleep_none_last_night">Nenhum sono registado na noite passada</string>
+    <string name="today_sleep_none_night">Nenhum sono registado nesta noite</string>
+    <string name="today_activities_none_yet">Ainda não há atividades. Que tal apanhar uma onda?</string>
+    <string name="today_sleep_no_score">Pontuação não registada por este dispositivo</string>
+    <string name="today_sleep_poor">Fraco</string>
+    <string name="today_vitals_stress">Stress</string>
+    <string name="today_bb_stress_title">Body Battery e stress</string>
+    <string name="today_stress_line">Stress: repouso %1$s%% · baixo %2$s%% · médio %3$s%% · alto %4$s%%</string>
+    <string name="today_insight_r1">A sua frequência cardíaca em repouso subiu e a VFC está abaixo do normal. O seu corpo pode estar sob esforço, por isso considere um dia leve.</string>
+    <string name="today_insight_r2">A sua frequência cardíaca em repouso está acima do normal há alguns dias. Pouco descanso, calor ou uma semana agitada podem influenciar.</string>
+    <string name="today_insight_r3">Dormiu menos de %1$s horas. Deitar-se mais cedo pode ajudar na recuperação.</string>
+    <string name="today_insight_r5">Chegou a %1$s minutos de intensidade esta semana. Muito bem 🤙</string>
+    <string name="today_insight_r7">Os seus sinais de recuperação parecem estáveis em relação ao habitual.</string>
+    <string name="today_insight_r10">O seu nível de stress está acima do normal. Uma caminhada ou um momento de calma pode ajudar.</string>
+    <string name="chart_desc_usual_range">%1$s Intervalo habitual de %2$s a %3$s.</string>
+</resources>

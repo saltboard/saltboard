@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_metric_icons.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_spo2">Gota de sangue com bolhas de oxigénio</string>
+    <string name="metric_icon_duration">Cronómetro</string>
+    <string name="metric_icon_speed">Prancha de surf com linhas de velocidade</string>
+    <string name="metric_icon_water_temp">Termómetro no mar</string>
+    <string name="metric_icon_sweat_loss">Coco com palhinha</string>
+    <string name="metric_icon_waves">Onda a rebentar</string>
+</resources>

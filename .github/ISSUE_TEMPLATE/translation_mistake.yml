@@ -20,7 +20,7 @@ body:
     id: language
     attributes:
       label: Language
-      description: The app language, e.g. en, pl, de, zh-Hant (filled in when you come from the app).
+      description: The app language, e.g. en, pl, de, zh-Hant, pt-PT (filled in when you come from the app).
     validations:
       required: true
   - type: input

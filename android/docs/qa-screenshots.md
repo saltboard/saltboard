@@ -30,7 +30,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
-| `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
+| `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
 | `values` | Explicit values as `key=value` items separated by commas or spaces, e.g. `steps=123456, resting_hr=38, sleep_score=0`; [Seed and values](#seed-and-values) | none |

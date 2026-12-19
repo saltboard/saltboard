@@ -4,6 +4,9 @@
 package io.github.saltboard.feature.login
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -60,8 +63,45 @@ class LoginScreenContentTest {
         assertEquals(emptyList<ClockFormat>(), formats)
     }
 
+    /**
+     * The last notes say the app is unofficial and built with AI (#157): plain text, one
+     * accessibility node each, so TalkBack reads each line once.
+     */
+    @Test
+    fun showsTheUnofficialAndAiNotesOnce() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            SaltboardTheme(dynamicColor = false) {
+                LoginScreenContent(
+                    state = LoginUiState(),
+                    onKeyChange = {},
+                    onPaste = {},
+                    onSignIn = {},
+                    onUnitSystem = {},
+                    onClockFormat = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
+
+        for (note in listOf(UNOFFICIAL, AI_NOTE)) {
+            val merged = compose.onAllNodes(hasText(note)).fetchSemanticsNodes()
+            assertEquals(note, 1, merged.size)
+            val unmerged = compose.onAllNodes(hasText(note), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+            assertEquals(note, 1, unmerged.size)
+            assertEquals(note, emptyList<String>(), merged.single().contentDescriptions())
+        }
+    }
+
+    private fun SemanticsNode.contentDescriptions(): List<String> =
+        config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+
     private companion object {
         const val SETTLE_MILLIS = 2_000L
+        const val UNOFFICIAL = "Unofficial companion to the Garmin Connect app, which still " +
+            "syncs your watch. Not affiliated with or endorsed by Garmin."
+        const val AI_NOTE = "Built with AI. AI can make mistakes."
         const val REJECTED = "Garmin rejected this key. Check it or create a new one."
     }
 }

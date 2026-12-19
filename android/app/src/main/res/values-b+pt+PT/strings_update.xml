@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_update.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="update_required_body">Esta versão do Saltboard (%1$s) já não é suportada. Instale a versão %2$s ou posterior para continuar.</string>
+    <string name="update_message_label">Nota dos programadores (em inglês)</string>
+    <string name="update_recommended_body">Recomendamos o Saltboard %1$s ou posterior. Atualize quando puder.</string>
+    <string name="settings_updates_nightly_hint">Uma vez por dia, versões estáveis mais recentes e a build nightly: gerada todas as noites com as últimas alterações, pode ter falhas.</string>
+    <string name="settings_updates_canary_hint">Uma vez por dia, versões estáveis mais recentes e a build canary: gerada após cada alteração, é a que tem mais probabilidade de ter falhas.</string>
+    <string name="settings_updates_privacy">A verificação de atualizações consulta o GitHub no máximo uma vez por dia e não envia nenhuma conta nem ID do dispositivo; o GitHub vê o seu endereço IP, a hora e a versão da app. A verificação de atualização obrigatória (uma vez por dia) está sempre ativa.</string>
+    <string name="update_required_why">Porquê?</string>
+</resources>

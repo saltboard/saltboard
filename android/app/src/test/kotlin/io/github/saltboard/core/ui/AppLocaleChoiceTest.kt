@@ -56,6 +56,24 @@ class AppLocaleChoiceTest {
     }
 
     @Test
+    fun aChosenPortugueseVariantKeepsItsVariantsFormats() {
+        // A phone region that reads as the other variant gives way to the chosen tag's region.
+        assertEquals("pt-PT", resolve("pt-PT", "en-US"))
+        assertEquals("pt-PT", resolve("pt-PT", "en"))
+        assertEquals("pt-PT", resolve("pt-PT", "pt-BR"))
+        assertEquals("pt-AO", resolve("pt-PT", "en-AO"))
+        assertEquals("pt-BR", resolve("pt-BR", "de-PT"))
+        assertEquals("pt-PT-u-nu-latn", resolve("pt-PT", "en-US-u-nu-latn"))
+    }
+
+    @Test
+    fun automaticTakesThePortugueseVariantOfThePhone() {
+        assertEquals("pt-PT", resolve(null, "pt-PT"))
+        assertEquals("pt-BR", resolve(null, "pt-BR"))
+        assertEquals("pt", resolve(null, "pt"))
+    }
+
+    @Test
     fun automaticIsThePhoneList() {
         assertEquals("de-AT", resolve(null, "de-AT", "en"))
         assertEquals("en-KR", resolve(null, "ko-KR"))
@@ -73,7 +91,10 @@ class AppLocaleChoiceTest {
     fun shippedTagMatchesScriptsAndLegacyCodes() {
         assertEquals("zh-Hant", AppLocale.shippedTag(Locale.forLanguageTag("zh-TW")))
         assertEquals("zh-Hans", AppLocale.shippedTag(Locale.forLanguageTag("zh")))
-        assertEquals("pt-BR", AppLocale.shippedTag(Locale.forLanguageTag("pt-PT")))
+        assertEquals("pt-PT", AppLocale.shippedTag(Locale.forLanguageTag("pt-PT")))
+        assertEquals("pt-PT", AppLocale.shippedTag(Locale.forLanguageTag("pt-MZ")))
+        assertEquals("pt-BR", AppLocale.shippedTag(Locale.forLanguageTag("pt-BR")))
+        assertEquals("pt-BR", AppLocale.shippedTag(Locale.forLanguageTag("pt")))
         assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("id-ID")))
         assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("in")))
         assertNull(AppLocale.shippedTag(Locale.forLanguageTag("ko-KR")))

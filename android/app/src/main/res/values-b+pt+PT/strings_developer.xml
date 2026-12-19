@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_developer.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Opções de programador</string>
+    <string name="dev_options_hint">Registo de rede para resolver problemas</string>
+    <string name="dev_options_turned_on">As opções de programador estão ativadas</string>
+    <string name="dev_options_already_on">As opções de programador já estão ativadas</string>
+    <string name="dev_options_switch">Usar opções de programador</string>
+    <string name="dev_options_switch_hint">Desativá-las volta a ocultá-las e esvazia o registo de rede.</string>
+    <string name="dev_log_title">Registo de rede</string>
+    <string name="dev_log_open_hint">Pedidos à Garmin, os mais recentes primeiro</string>
+    <string name="dev_log_extended">Registos detalhados</string>
+    <string name="dev_log_extended_hint">Também guarda o endereço completo de cada pedido e a resposta inteira da Garmin. A sua chave e o seu token ficam sempre ocultos.</string>
+    <string name="dev_log_extended_warning">Os registos detalhados contêm os seus dados pessoais de saúde. Servem para resolver os seus próprios problemas: verifique o que copia antes de partilhar.</string>
+    <string name="dev_log_privacy_note">O registo fica só na memória deste telemóvel, até o limpar, desativar os registos detalhados ou as opções de programador, terminar sessão ou o Android fechar a app. Copiar coloca o registo na área de transferência do Android, onde o teclado ou uma funcionalidade de sincronização da área de transferência o pode guardar ou sincronizar; o Saltboard apaga a sua cópia quando termina sessão ou desativa os registos detalhados ou as opções de programador.</string>
+    <string name="dev_log_empty">Ainda nada registado. Use a app e volte aqui.</string>
+    <string name="dev_log_cleared">Registo limpo</string>
+    <string name="dev_log_cache_fresh">Usados dados recentes da cache</string>
+    <string name="dev_log_cache_shared">Resposta do mesmo pedido reutilizada</string>
+    <string name="dev_log_cache_stale">Garmin inacessível: usados dados mais antigos da cache</string>
+    <string name="dev_log_entry_title">Entrada do registo</string>
+    <string name="dev_log_body_basic">Os registos básicos não guardam a resposta. Ative os registos detalhados para a ver.</string>
+    <string name="dev_log_body_binary">Não é texto, por isso não é guardada.</string>
+</resources>

@@ -38,7 +38,7 @@ class LanguageNamesTest {
     }
 
     private companion object {
-        val LATIN = listOf("in", "de", "en", "es", "fr", "pl", "pt-BR")
+        val LATIN = listOf("in", "de", "en", "es", "fr", "pl", "pt-BR", "pt-PT")
         val CYRILLIC = listOf("ru")
         val ARABIC = listOf("ar")
         val CJK = listOf("ja", "zh-Hans", "zh-Hant")

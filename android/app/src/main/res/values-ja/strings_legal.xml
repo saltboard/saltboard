@@ -9,6 +9,7 @@
     <string name="source_garmin_device">データ提供：Garmin %1$s</string>
     <string name="source_garmin_connect">Garmin Connect 経由のデータ</string>
     <string name="login_unofficial">Garmin Connect アプリの非公式コンパニオンアプリです。ウォッチの同期は引き続き Garmin Connect が行います。Garmin とは提携しておらず、Garmin の承認も受けていません。</string>
+    <string name="login_ai_note">AI を使って開発されています。AI は間違えることがあります。</string>
     <string name="settings_section_legal">データとプライバシー</string>
     <string name="settings_unofficial_title">非公式アプリ</string>
     <string name="settings_unofficial_text">Saltboard は Garmin Connect の独立した非公式コンパニオンアプリです。Garmin とは提携しておらず、Garmin の承認や後援も受けていません。</string>

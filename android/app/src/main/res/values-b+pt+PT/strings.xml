@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="error_offline">Sem ligação · a mostrar dados guardados</string>
+    <string name="error_offline_no_data">Está sem ligação. Ligue-se à Internet e tente novamente.</string>
+    <string name="error_rate_limited">A Garmin está ocupada. Tente novamente dentro de um minuto.</string>
+    <string name="error_key_rejected">A sua chave foi recusada ou expirou</string>
+    <string name="login_tagline">Os seus dados Garmin, lindos de ver.</string>
+    <string name="login_sign_in">Iniciar sessão</string>
+    <string name="login_note">A chave fica neste telemóvel. As chaves expiram após o prazo escolhido ao criá-las (até um ano).</string>
+    <string name="login_error_empty">Cole a sua chave da Personal API</string>
+    <string name="login_error_rejected">A Garmin recusou esta chave. Verifique-a ou crie uma nova.</string>
+    <string name="login_error_other">Não foi possível iniciar sessão. Tente novamente.</string>
+    <string name="login_error_session_expired">A sua chave foi recusada ou expirou. Inicie sessão novamente.</string>
+    <string name="activities_empty">Ainda não há atividades. Que tal apanhar uma onda?</string>
+    <string name="metric_stress">Stress</string>
+    <string name="hrv_building">A criar o intervalo de base</string>
+    <string name="settings_title">Definições</string>
+    <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido ao criá-las (até um ano). Crie uma nova antes que a sua expire.</string>
+    <string name="settings_replace_key_hint">Remove a chave atual e abre o ecrã de início de sessão</string>
+    <string name="settings_dynamic_color">Usar as cores da imagem de fundo</string>
+    <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas; a barra inferior encolhe enquanto percorre o ecrã. Ficam menos transparentes quando a Poupança de bateria ou a redução de transparência estão ativas.</string>
+    <string name="settings_show_weight_hint">Oculta as pesagens em todo o Saltboard. Os seus dados continuam no Garmin Connect.</string>
+    <string name="settings_contact">Contacto e feedback</string>
+    <string name="settings_email">Enviar e-mail ao responsável</string>
+    <string name="settings_clear_cache">Limpar dados guardados</string>
+    <string name="settings_cache_cleared">Dados guardados apagados</string>
+    <string name="settings_log_out">Terminar sessão</string>
+    <string name="settings_log_out_title">Terminar sessão?</string>
+    <string name="settings_log_out_text">Isto remove a sua chave da API e todos os dados guardados deste telemóvel.</string>
+    <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outra app</string>
+    <string name="settings_ai_note_hint">A IA pode cometer erros, por isso algumas palavras podem estar erradas.</string>
+    <string name="settings_report_mistake">Comunicar um erro de tradução</string>
+    <string name="settings_report_mistake_hint">Abre o GitHub; é necessária uma conta gratuita.</string>
+    <string name="settings_app_language">Idioma da app</string>
+    <string name="settings_language_automatic_hint">Usa o idioma do telemóvel ou o inglês se o Saltboard não estiver disponível nesse idioma.</string>
+    <string name="settings_language_needs_android">Escolher um idioma requer o Android %1$d ou posterior.</string>
+</resources>

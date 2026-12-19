@@ -13,6 +13,7 @@
 
     <!-- Login -->
     <string name="login_unofficial">رفيق غير رسمي لتطبيق Garmin Connect الذي يواصل مزامنة ساعتك. غير تابع لـ Garmin ولا معتمد منها.</string>
+    <string name="login_ai_note">صُمِّم بمساعدة الذكاء الاصطناعي. قد يخطئ الذكاء الاصطناعي.</string>
 
     <!-- Settings: Data and privacy -->
     <string name="settings_section_legal">البيانات والخصوصية</string>

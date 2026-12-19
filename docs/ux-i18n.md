@@ -3,7 +3,7 @@
 Platform-neutral spec. Saltboard follows the phone's language, or the language chosen for the app (§1.1), and
 falls back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
 Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese,
-Portuguese (Brazil, pt-BR) and Indonesian (`in`).
+Portuguese (Brazil, pt-BR, and Portugal, pt-PT) and Indonesian (`in`).
 Every rule below is written so the next language only needs strings and the §7 checklist.
 
 ## 1. Decisions
@@ -11,7 +11,7 @@ Every rule below is written so the next language only needs strings and the §7 
 | Question | Decision |
 |---|---|
 | Which language | **Automatic** (the default): the first entry of the phone's language list that the app ships; else English. Or the language chosen in Settings → Language → App language or in the system's per-app language screen (§1.1). Android does this for strings; [§3.1](#31-one-formatting-locale) makes numbers and dates follow the same choice. |
-| Regional variants | One translation per language unless a region needs its own words. Portuguese ships as Brazilian Portuguese (`values-b+pt+BR`, `pt-BR` in the lists of §5); Portugal gets those strings and keeps its own number and date formats ([§3.1](#31-one-formatting-locale)). |
+| Regional variants | One translation per language unless a region needs its own words; then the language folder holds the default variant and the regional folder **only the strings that differ** (§1.2). Portuguese ships so: `values-pt` is Brazilian Portuguese (`pt-BR` in the lists of §5), `values-b+pt+PT` the European Portuguese overrides (`pt-PT`). |
 | Legacy language codes | Indonesian ships under Android's legacy code `in` (`values-in`, and `in` in the lists of §5), the code Android's resource folders, its own sample `locale_config.xml` and the AndroidX libraries use. `Locale` reports one code for `id` and `in` (`in` on Android, `id` on the JVM), so a phone set to either matches. |
 | Missing strings | Fall back to English per string. A missing translation is never an error; a wrong placeholder is (§6). |
 | Per-app language | Yes, in the app and in the system (Android 13+): `locales_config.xml` lists the shipped languages, so Settings → Apps → Saltboard → Language works, and the in-app picker (§1.1) sets the same platform per-app language, so both always show the same choice ([ADR 0014](adr/0014-in-app-language-picker.md)). Android 12 follows the phone's language only. |
@@ -32,7 +32,7 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   Automatic gives from the phone's own language list (`[ko-KR]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
   繁體中文), with the hint "Uses your phone's language, or English if Saltboard isn't available in it". Then every
   shipped language in a fixed order, Latin, Cyrillic, Arabic, CJK: Bahasa Indonesia, Deutsch, English, Español,
-  Français, Polski, Português (Brasil), Русский, العربية, 日本語, 简体中文, 繁體中文.
+  Français, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 简体中文, 繁體中文.
 - **Names**: each language in its own language, from `translatable="false"` resources (not
   `Locale.getDisplayName`, which differs between Android versions). Each name is a bidi isolate (FSI … PDI), so
   "العربية" in an English list and "English" in an Arabic list align with the other rows, and carries its own locale
@@ -46,6 +46,40 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   and does not open anything.
 - **Sign-out** resets the choice to Automatic with the rest of the user's data.
 - An unshipped or stale choice (a language the app no longer ships) counts as Automatic.
+
+### 1.2 Regional variants: a base and overrides
+
+A language with two regional variants follows the Unicode CLDR and Android:
+
+- **CLDR.** The language-only locale is the *default content* of the language's most common region and needs no
+  data of its own: Portuguese (Brazil) `pt_BR` is the default content of `pt`, next to `en_US` for `en` and `de_DE`
+  for `de`; CLDR's `pt_PT` holds only what Portugal does differently, and Angola, Mozambique, Cape Verde,
+  Guinea-Bissau, São Tomé and Príncipe, Timor-Leste, Macau, Equatorial Guinea, Switzerland, France and Luxembourg
+  inherit from `pt_PT` (CLDR, [Default Content](https://cldr.unicode.org/translation/translation-guide-general/default-content);
+  [cldr-users, 2018](https://corp.unicode.org/pipermail/cldr-users/2018-February/000726.html)).
+- **Android.** A string resolves from the regioned folder to its language-only parent: a `pt-PT` phone takes a
+  string from `values-b+pt+PT` and otherwise from `values-pt`, and Android 7.0+ finds the closest parent for the
+  other regions ([Language and locale resolution](https://developer.android.com/guide/topics/resources/multilingual-support)).
+  Many apps read a bare `pt` as Brazilian and use European Portuguese only for an explicit `pt_PT`
+  ([KDE bug 454991](https://bugs.kde.org/show_bug.cgi?id=454991)).
+
+So Saltboard ships:
+
+- `values-pt/`: the Brazilian translation, the default content of `pt`. A Brazilian phone, a bare `pt` phone and
+  every Portuguese region outside the `pt_PT` family read it.
+- `values-b+pt+PT/`: only the European Portuguese overrides, in files of the same names as the base: vocabulary
+  (*ecrã*, *telemóvel*, *ficheiro*, *registar*, *Definições*, *Partilhar*, *Guardar*, *objetivo*, *stress*), the
+  progressive (*a carregar*, not *carregando*), the possessive with its article (*a sua chave*), no *você*, and
+  European spellings (*quilómetro*, *oxigénio*). Every string not listed falls back to `values-pt`, so a change
+  of UI text updates the base and only the overrides that differ. Each override differs from the base and the
+  base has every overridden key (`StringResourcesTest`): Android would show another region's string before
+  English, so an override without a base string would reach Brazilian users.
+
+`AppLocale.matches` picks the variant by region the same way (`pt-PT` and the CLDR children of `pt_PT` →
+`pt-PT`, everything else → `pt-BR`), so the reported strings tag (§1) and the formatting locale (§3.1) agree with
+the strings Android shows. The users never see the folders: the picker (§1.1) lists Português (Brasil) and
+Português (Portugal) as equal choices. Numbers and dates come from CLDR through the formatter for each region
+(`12.345` in Brazil, `12 345` in Portugal).
 
 ## 2. What breaks, per language family
 
@@ -171,7 +205,9 @@ phone's list **with its region and Unicode extensions** (`pl-DE` keeps German re
 stays), or **English with the first entry's region** when no shipped language matches (`de-DE` → `en-DE`:
 English month names next to English words, but the German decimal comma). A language chosen for the app (§1.1)
 takes the place of the matched entry: its language and script with the region and extensions of the phone's first
-entry (`pl` on a `de-DE` phone → `pl-DE`, `zh-Hant` on `zh-CN` → `zh-Hant-CN`, `-u-nu-arab` stays). The phone's
+entry (`pl` on a `de-DE` phone → `pl-DE`, `zh-Hant` on `zh-CN` → `zh-Hant-CN`, `-u-nu-arab` stays), unless that
+region reads as the other variant of a regional language (§1.2): `pt-PT` on an `en-US` phone stays `pt-PT`, since
+`pt-US` has Brazilian formats, while `pt-BR` on `en-US` gives `pt-US`. The phone's
 list is the **system** list (`LocaleManager.systemLocales`, `Resources.getSystem()` on Android 12), never the
 process default, which a per-app language replaces and which then has no region. Without this rule a German phone
 would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the only accessor; code never calls
@@ -235,11 +271,17 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   keeps it (`StringResourcesTest` checks this).
 - `res/xml/locales_config.xml` (`android:localeConfig`), `AppLocale.SHIPPED`, and
   `androidResources.localeFilters` in `app/build.gradle.kts` list the same languages (checked by
-  `StringResourcesTest`). `localeFilters` names each translation by its folder's qualifier (`b+pt+BR`,
+  `StringResourcesTest`). `localeFilters` names each translation by its folder's qualifier (`pt`, `b+pt+PT`,
   `b+zh+Hans`, `in`): aapt2 keeps a folder with a region only for a filter with that region, and a folder
-  with a script only for a filter of that script (`zh` implies Hans), so `pt` alone drops `values-b+pt+BR`
-  and the language shows English (`PackagedLanguagesTest` checks every shipped language on the packaged
-  resources). `localeFilters` also drops other languages' library strings (Compose, Material), so an English
+  with a script only for a filter of that script (`zh` implies Hans), so `pt` alone would drop `values-b+pt+PT`
+  and Portugal would read Brazilian (`PackagedLanguagesTest` checks every shipped language on the packaged
+  resources). `b+pt+PT` also keeps the libraries' `values-pt-rPT` (Compose and Material in European Portuguese);
+  AndroidX's `values-pt` is Brazilian, like ours. MapLibre ships Portuguese only as `values-pt-rPT`, so a Brazilian
+  or bare `pt` phone would read its compass and attribution labels, map description and no-browser error in
+  European Portuguese: the app's `values-pt/library_maplibre.xml` defines those keys in Brazilian Portuguese (an
+  app resource replaces the library's of the same name), and `values-b+pt+PT/library_maplibre.xml` corrects the
+  two whose European text is wrong. These files hold library keys, so they are not named `strings*` and are
+  not in `values/` (`PackagedLanguagesTest` checks the three variants). `localeFilters` also drops other languages' library strings (Compose, Material), so an English
   screen never shows a German "Abbrechen".
 - `translatable="false"` for names and fixed text (`app_name`, `app_wordmark`, `beta`, the map credit, the
   language names `language_name_*` of the picker, §1.1).
@@ -252,7 +294,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   Languages → add "English (XA)" or "Arabic (XB)". Check every screen at 100 % and 200 % font.
 - **`StringResourcesTest`** (CI, JVM): translated keys exist in English and are translatable; placeholders match
   English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
-  no duplicate or unused keys; the three shipped-language lists agree; every translated string file's header
+  no duplicate or unused keys; the three shipped-language lists agree; a regional overlay (`values-b+pt+PT`) only
+  overrides keys of its base, each with a different text, in the file of the same name; every translated string file's header
   says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`, and a narrow no-break
   space (U+202F, written as the character) before `; : ? !` and inside « » (`Pourquoi ?`, `« Plage »`), so the
   mark never wraps alone onto the next line; times (`12:30`) and URLs keep their colon; no text writes a digit
@@ -281,7 +324,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   `localeFilters`, and ICU date ranges in en, pl, ja and zh.
 - **`PackagedLanguagesTest`** (Robolectric, in the normal run): every tag of `AppLocale.SHIPPED` shows its own
   folder's strings after `localeFilters`, and the libraries' strings (Compose, Material) in its language, Chinese
-  in its own script.
+  in its own script; a `pt-PT` phone shows an override and falls back to the base for the rest, a `pt-BR` or bare
+  `pt` phone shows the base, and pinned Brazilian strings stay as they are.
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.
@@ -303,7 +347,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 
 ## 7. Checklist for a new language
 
-1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`), the
+1. Strings: every `values/strings*.xml` file translated into `values-<lang>/` (or `values-b+zh+Hans/`; a second
+   regional variant of a shipped language only as overrides, §1.2), the
    "Translated with AI" header comment at the top (§5); plural forms per CLDR;
    placeholders unchanged; no gendered second person. The AI note and the report row (§1) say "Translated with AI"
    and "Report a translation mistake" in the language, not the English source's "Written with AI" and "Report a

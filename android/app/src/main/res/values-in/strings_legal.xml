@@ -11,6 +11,7 @@
     <string name="source_garmin_connect">Data melalui Garmin Connect</string>
 
     <string name="login_unofficial">Aplikasi pendamping tidak resmi untuk aplikasi Garmin Connect, yang tetap menyinkronkan jam tangan Anda. Tidak berafiliasi dengan atau didukung oleh Garmin.</string>
+    <string name="login_ai_note">Dibuat dengan AI. AI bisa membuat kesalahan.</string>
 
     <string name="settings_section_legal">Data dan privasi</string>
     <string name="settings_unofficial_title">Aplikasi tidak resmi</string>

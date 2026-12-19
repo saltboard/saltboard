@@ -24,9 +24,12 @@ import org.w3c.dom.Element
  * - plurals give every form the language needs (Polish: one, few, many, other);
  * - no key is defined twice and no English key is unused;
  * - the shipped languages agree in `AppLocale.SHIPPED`, `res/xml/locales_config.xml`,
- *   the `values-*` folders (`values-b+zh+Hans` is `zh-Hans`) and `localeFilters`, which lists each
- *   folder's qualifier (`b+pt+BR`) so that aapt2 keeps it, and the regioned Chinese folders of the
- *   libraries ([LIBRARY_LOCALES]);
+ *   the `values-*` folders (`values-b+zh+Hans` is `zh-Hans`, `values-pt` is `pt-BR`:
+ *   [TranslationFolders]) and `localeFilters`, which lists each folder's qualifier (`b+pt+PT`)
+ *   so that aapt2 keeps it, and the regioned Chinese folders of the libraries
+ *   ([LIBRARY_LOCALES]);
+ * - a regional overlay (`values-b+pt+PT`) holds only strings its base (`values-pt`) has, each
+ *   with a different text, so it stays a minimal list of what differs;
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
  * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
@@ -88,20 +91,38 @@ class StringResourcesTest {
     }
 
     /**
-     * `values-pl` → "pl", `values-b+zh+Hant` → "zh-Hant" for every folder with translated strings
-     * (other qualifiers ignored).
+     * `values-pl` → "pl", `values-b+zh+Hant` → "zh-Hant", `values-pt` → "pt-BR" for every folder
+     * with translated strings (other qualifiers ignored).
      */
     private val translationFolders: Map<String, String> by lazy {
         res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }.orEmpty()
             .filter { dir -> dir.list().orEmpty().any { it.startsWith("strings") } }
-            .associate { it.name to languageTag(it.name.removePrefix("values-")) }
+            .associate { it.name to TranslationFolders.tag(it.name.removePrefix("values-")) }
     }
 
-    /** A resource qualifier's language tag: `pl-rPL` → "pl", `b+zh+Hans` → "zh-Hans". */
-    private fun languageTag(qualifier: String): String = if (qualifier.startsWith("b+")) {
-        qualifier.removePrefix("b+").split('+').joinToString("-")
-    } else {
-        qualifier.substringBefore('-')
+    @Test
+    fun regionalOverridesAreFewAndDifferFromTheirBase() {
+        val overlays = translationFolders.keys.mapNotNull { folder ->
+            val base = TranslationFolders.baseOf(folder.removePrefix("values-"))
+            base?.let { folder to "values-$it" }
+        }
+        assertEquals("overlays", listOf("values-b+pt+PT" to "values-pt"), overlays)
+        // Android picks another region's string over English for a key the base lacks, so an
+        // override without a base string would reach Brazilian phones.
+        val problems = overlays.flatMap { (folder, base) ->
+            val baseByKey = entries(base).associateBy { it.kind to it.name }
+            entries(folder).mapNotNull { e ->
+                val from = baseByKey[e.kind to e.name]
+                val fileName = e.file.substringAfter('/')
+                when {
+                    from == null -> "$folder: ${e.name} is not in $base"
+                    from.items == e.items -> "$folder: ${e.name} is the same as in $base"
+                    from.file != "$base/$fileName" -> "$folder: ${e.name} belongs in ${from.file}"
+                    else -> null
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
     @Test
@@ -205,7 +226,7 @@ class StringResourcesTest {
             .orEmpty()
         // aapt2 keeps a folder with a region only for a filter with that region, and a folder
         // with a script only for a filter of that script ("zh" implies Hans), so each translation
-        // is listed by its folder's qualifier: "b+pt+BR", not "pt" (PackagedLanguagesTest checks
+        // is listed by its folder's qualifier: "b+pt+PT", not "pt" (PackagedLanguagesTest checks
         // the packaged resources).
         val expected = setOf("en") + translationFolders.keys.map { it.removePrefix("values-") }
         assertEquals("localeFilters", expected + LIBRARY_LOCALES + PSEUDO_LOCALES, filters)

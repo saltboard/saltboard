@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Brazil) (pt-BR) for the MapLibre strings the map can show: its compass and attribution
+     button labels, the map's TalkBack description and the no-browser error. Translated with AI
+     (rules: docs/ux-i18n.md). MapLibre ships Portuguese only as values-pt-rPT, so without these a
+     Brazilian or bare pt phone would read European Portuguese; an app resource replaces the library's
+     of the same name, so each one is a deliberate override of a private library string (tools:override;
+     docs/ux-i18n.md 5). The keys and their English defaults are MapLibre's, so they are not in values/
+     (ExtraTranslation). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ExtraTranslation,MissingTranslation,UnusedResources">
+    <string name="maplibre_compassContentDescription" tools:override="true">Bússola do mapa. Ative para voltar o mapa para o norte.</string>
+    <string name="maplibre_attributionsIconContentDescription" tools:override="true">Ícone de atribuição. Ative para mostrar as atribuições.</string>
+    <string name="maplibre_mapActionDescription" tools:override="true">Mostrando um mapa criado com o MapLibre. Arraste com dois dedos para mover. Faça o movimento de pinça com dois dedos para aplicar zoom.</string>
+    <string name="maplibre_attributionErrorNoBrowser" tools:override="true">Nenhum navegador instalado no dispositivo. Não é possível abrir a página.</string>
+</resources>

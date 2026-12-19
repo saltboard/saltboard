@@ -80,6 +80,7 @@ class LanguagePickerTest {
             "Français",
             "Polski",
             "Português (Brasil)",
+            "Português (Portugal)",
             "Русский",
             "العربية",
             "日本語",

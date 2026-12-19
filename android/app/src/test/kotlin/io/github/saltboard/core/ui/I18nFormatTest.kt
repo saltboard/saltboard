@@ -195,7 +195,7 @@ class I18nFormatTest {
 
     @Test
     fun aPortuguesePhoneFormatsInItsOwnRegion() {
-        // Portugal shows the Brazilian strings (the only Portuguese shipped) with its own formats.
+        // Portugal shows its European Portuguese strings with its own formats.
         val portugal = Locale.forLanguageTag("pt-PT")
         assertEquals("pt-PT", AppLocale.resolve(listOf(portugal)).toLanguageTag())
         use("pt-PT")

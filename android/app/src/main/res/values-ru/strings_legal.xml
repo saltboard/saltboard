@@ -9,6 +9,7 @@
     <string name="source_garmin_connect">Данные через Garmin Connect</string>
 
     <string name="login_unofficial">Неофициальный компаньон приложения Garmin Connect, которое по-прежнему синхронизирует ваши часы. Не связан с Garmin и не одобрен ею.</string>
+    <string name="login_ai_note">Создано с помощью ИИ. ИИ может ошибаться.</string>
 
     <string name="settings_section_legal">Данные и конфиденциальность</string>
     <string name="settings_unofficial_title">Неофициальное приложение</string>

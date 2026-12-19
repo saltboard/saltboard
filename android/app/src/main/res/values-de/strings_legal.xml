@@ -9,6 +9,7 @@
     <string name="source_garmin_connect">Daten über Garmin Connect</string>
 
     <string name="login_unofficial">Inoffizieller Begleiter zur Garmin Connect App, die deine Uhr weiterhin synchronisiert. Nicht mit Garmin verbunden oder von Garmin unterstützt.</string>
+    <string name="login_ai_note">Mit KI entwickelt. KI kann Fehler machen.</string>
 
     <string name="settings_section_legal">Daten und Datenschutz</string>
     <string name="settings_unofficial_title">Inoffizielle App</string>
