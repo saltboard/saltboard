@@ -83,7 +83,11 @@ class QaScrollRenderTest {
         render("settings")
         assertEquals(0f, scrolled(), 0f)
         scroller.scrollTo(QaScroll.parse("300"))
-        assertEquals(300 * compose.density.density, scrolled(), 2f)
+        // The collapsing title bar takes its part of the first scroll, as under a finger.
+        val first = scrolled()
+        assertTrue("scrolled $first px", first > 0f && first <= 300 * compose.density.density + 2f)
+        scroller.scrollTo(QaScroll.parse("300"))
+        assertEquals(first + 300 * compose.density.density, scrolled(), 2f)
     }
 
     @Test

@@ -146,7 +146,8 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - `top`: the screen as it opens (the default, and the image without `scroll_to`);
 - `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
   end of Settings);
-- an offset in dp, `1` to `20000`, e.g. `1800`: that far down, or the end of a shorter screen;
+- an offset in dp, `1` to `20000`, e.g. `1800`: scrolled as far as a finger would move, so a collapsing title bar
+  takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `sleep`, `vitals`, `activities`, `insights`, `hr`, `bb-stress`, `fitness`,
   `more-vitals`, `weight`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,

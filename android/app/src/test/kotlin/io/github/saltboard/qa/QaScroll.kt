@@ -17,7 +17,7 @@ sealed class QaScroll(val name: String?) {
     /** The end of the screen's list or column: its last card, About in Settings. */
     data object End : QaScroll("end")
 
-    /** [dp] down from the top (or to the end, when the screen is shorter). */
+    /** [dp] of scrolling down, as a finger moves (a collapsing title bar takes its part first). */
     data class Offset(val dp: Int) : QaScroll("${dp}dp")
 
     /**
