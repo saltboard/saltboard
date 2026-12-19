@@ -347,7 +347,9 @@ private fun DrawScope.drawValueRuns(frame: Frame, values: List<Double?>, color: 
     fun flush() {
         when (run.size) {
             0 -> Unit
+
             1 -> drawCircle(color, radius = 3.dp.toPx(), center = run.single())
+
             else -> drawPath(
                 Path().apply {
                     moveTo(run.first().x, run.first().y)

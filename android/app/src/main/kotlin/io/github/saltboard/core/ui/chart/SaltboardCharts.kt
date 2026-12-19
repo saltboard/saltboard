@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@file:OptIn(ExperimentalTextApi::class)
-
 package io.github.saltboard.core.ui.chart
 
 import androidx.compose.foundation.layout.height
@@ -271,8 +269,10 @@ internal fun lineSegments(
         val segment = segments.lastOrNull()
         when {
             breaks[i] || segment == null -> segments += mutableListOf(point)
+
             // Stepped: hold the previous value until this point's X, then jump.
             stepped -> segment += listOf(Offset(point.x, segment.last().y), point)
+
             else -> segment += point
         }
     }

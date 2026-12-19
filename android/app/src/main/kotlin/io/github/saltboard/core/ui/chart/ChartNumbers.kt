@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@file:OptIn(ExperimentalTextApi::class)
-
 package io.github.saltboard.core.ui.chart
 
 import io.github.saltboard.core.ui.Bidi
