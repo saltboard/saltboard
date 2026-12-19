@@ -48,12 +48,12 @@ The full list with colours is [.github/labels.yml](.github/labels.yml).
    first what a QA render can show (with its Publish evidence settings), then what needs a phone. The owner
    builds and checks it after merge, and a problem found becomes a new issue that links the PR.
    These items stay in the PR. When the owner asks for a **QA issue** for a batch of issues (label `qa`, title
-   `QA: <batch>`; one per batch), and only then, items that merged QA evidence shows are ticked in the PR, and
-   the other open items of each PR in the batch move to the QA issue after its merge: they are copied under
-   `### #<PR> (<issues>: <short summary>)`, ticked in the PR, and a PR comment says where they are. The owner
-   ticks an item once it is confirmed on a phone; an item that cannot be checked is ticked with a short reason,
-   and the open items of a reverted PR are void (its heading says so). The QA issue closes as completed when
-   every item is ticked or void. Details: [AGENTS.md](AGENTS.md), Workflow.
+   `QA: <batch>`; one per batch, opened by the owner or on the owner's instruction), and only then, items that merged
+   QA evidence shows are ticked in the PR, and the other open items of each PR in the batch move to the QA issue
+   after its merge: they are copied under `### #<PR> (<issues>: <short summary>)`, ticked in the PR, and a PR
+   comment says where they are. The owner ticks an item once it is confirmed on a phone; an item that cannot be
+   checked is ticked with a short reason, and the open items of a reverted PR are void (its heading says so). The
+   QA issue closes as completed when every item is ticked or void. Details: [AGENTS.md](AGENTS.md), Workflow.
 3. The **PR title is the commit message** (we squash-merge), so it must follow
    [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope)!: description` in the imperative, types `feat` `fix` `docs` `style` `refactor` `perf` `test`

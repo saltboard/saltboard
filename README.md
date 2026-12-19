@@ -108,8 +108,8 @@ things. The translations are machine-made, without a native-speaker review.
 
 If something looks wrong, report it with the
 [bug report](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml) form. When data does not
-load, the network log in the [developer options](docs/developer-options.md) shows what Garmin answered; a basic
-log is usually enough. A text or translation mistake goes to the
+load, the network log in the [developer options](docs/developer-options.md) shows what Garmin answered: paste
+a basic log, never an extended one, which holds your health data. A text or translation mistake goes to the
 [translation mistake](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml) form,
 and corrections are welcome.
 

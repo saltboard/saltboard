@@ -26,8 +26,8 @@ gh issue list --label "type: bug" --state open --limit 200 --json number,title,b
 - The PRs of this release whose "Owner check" section still has unticked boxes (`- [ ]`; read each body with
   `gh pr view <n> --json body`) are listed for the owner with those boxes; the owner decides.
 - Open `qa` issues (`gh issue list --label qa --state open --json number,title,body`) are listed for the
-  owner with their unticked boxes as unchecked work (not the void items of a reverted PR): the Owner check items of a PR in a QA batch are checked
-  there and are already ticked in the PR (`AGENTS.md`, Workflow).
+  owner with their unticked boxes as unchecked work (not the void items of a reverted PR): the Owner check
+  items of a PR in a QA batch are checked there and are already ticked in the PR (`AGENTS.md`, Workflow).
 - No open `priority: high` bug that this release should include.
 - Run `security-audit` in **repo mode** unless `audits/security/` has a report dated after the last stable
   release, and `licence-audit` in **whole-app mode** unless `audits/licences/` has a report dated after the
