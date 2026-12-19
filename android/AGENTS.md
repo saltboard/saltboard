@@ -29,7 +29,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 - Screens: `XScreen` wires the ViewModel and passes its state to a stateless `XScreenContent`; settings are
   read and written through the ViewModel or composition locals, and `LocalAppContainer` is read only in
   `di/SaltboardViewModel.kt` and `navigation/` (`ArchitectureRulesTest`; `android/docs/architecture.md` §5).
-  A file past ~400 lines is split by section or card; ~600 lines is the upper limit (§8).
+  A file past ~400 lines is split by section or card; ~600 lines is the upper limit (§8). Generated files
+  (`app/src/generated/`) are exempt: they are regenerated, not edited.
 - ViewModels load, refresh and fail per card, never awaiting all parts before the first state
   (`android/docs/architecture.md` §3 "Per-card loading").
 - Time only through `core.time.AppClock` (`AppContainer.clock`, `LocalAppClock` in composables, `FakeClock` in

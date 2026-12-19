@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Metric detail screen (docs/ux-metric-detail.md) and chart accessibility actions. English only. -->
 <resources>
-    <!-- Chart TalkBack actions (core/ui/chart/SaltboardCharts.kt) -->
+    <!-- Chart TalkBack actions (core/ui/chart/ChartCanvas.kt) -->
     <string name="chart_previous_point">Previous point</string>
     <string name="chart_next_point">Next point</string>
 

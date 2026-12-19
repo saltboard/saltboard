@@ -803,7 +803,7 @@ top bars that content scrolls under. M3E stays the reference design underneath a
   belongs to, never kept in the shell across navigation.
 - **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
 - **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; translucent-bars parts live in `core/ui/translucent/` and
-  `navigation/FloatingTabBar.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
+  `navigation/FloatingTabBar*.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
 
 ## 12. Material 3 Expressive: verified APIs and rules
 

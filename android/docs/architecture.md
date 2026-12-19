@@ -37,7 +37,8 @@ io.github.saltboard
 ├── di/                                  manual DI: AppContainer (one instance of everything per process),
 │                                        SaltboardViewModel (LocalAppContainer, saltboardViewModel { container -> VM })
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
-│                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold + NavHost)
+│                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold),
+│                                        SaltboardNavHost.kt (NavHost)
 ├── core/
 │   ├── clipboard/                       SensitiveClipboard: the one clipboard access for sensitive text (Login's key, the copied log)
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
@@ -316,7 +317,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
 ## 5. How a feature plugs in
 
 1. Route: add a `@Serializable` route in `navigation/Routes.kt` and a `composable<Route>` in `SaltboardNavHost`
-   (`navigation/SaltboardApp.kt`). Top-level tabs go into `TopLevelDestination`.
+   (`navigation/SaltboardNavHost.kt`). Top-level tabs go into `TopLevelDestination`.
 2. ViewModel: `class XViewModel(repository, …) : ViewModel()` exposing `StateFlow<XUiState>`;
    load in `init`, `refresh()` for pull-to-refresh, cancel the previous load job when inputs change.
    Load, refresh and fail per card: each part is launched on its own and published when it returns (§3
@@ -426,7 +427,8 @@ Planned structural changes are tracked as GitHub issues.
 - One screen (`XScreen`, with its stateless `XScreenContent` where it has one, §5) + one ViewModel per
   feature package; sub-composables in the same file until a file passes ~400 lines, then split by section or
   card (`TodaySleepCard.kt`, `ScopeBar.kt`, `MetricHistoryCard.kt`, …); ~600 lines is the upper limit;
-  a declaration used by another file of the package becomes `internal`.
+  a declaration used by another file of the package becomes `internal`. Generated files
+  (`app/src/generated/`) are exempt.
 - Prefer computing display values in the ViewModel (pure functions, testable) over logic in composables.
 
 ## 9. Feature notes
