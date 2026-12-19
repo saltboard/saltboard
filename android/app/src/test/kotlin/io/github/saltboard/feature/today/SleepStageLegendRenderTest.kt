@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -107,52 +109,60 @@ class SleepStageLegendRenderTest {
             "the hours read in the language: ${stageDurationParts(4_260)}",
             stageDurationParts(4_260).first().contains(hour),
         )
-        compose.setContent {
-            val density = LocalDensity.current.density
-            Column {
-                FONT_SCALES.forEach { scale ->
-                    CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
-                        SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                            Box(
-                                Modifier
-                                    .width(360.dp)
-                                    .padding(horizontal = SaltboardSpacing.gutter)
-                                    .testTag("card$scale"),
-                            ) { SleepCard(sleep) }
-                        }
+        compose.setContent { Cards() }
+        compose.waitForIdle()
+        val stages =
+            listOf(sleep.deepSeconds, sleep.lightSeconds, sleep.remSeconds, sleep.awakeSeconds)
+        for (seconds in stages) {
+            val expected = if (seconds >= 3_600) 2 else 1
+            val count = stageDurationParts(seconds).size
+            assertEquals("hours and minutes of $seconds s", expected, count)
+        }
+        val parts = stages.flatMap { stageDurationParts(it) }
+        for (scale in FONT_SCALES) {
+            val card = compose.onNodeWithTag("card$scale").fetchSemanticsNode().boundsInRoot
+            parts.forEach { assertPartWhole(it, scale, card) }
+        }
+    }
+
+    /** The card between the gutters of a 360 dp phone, once per font scale. */
+    @Composable
+    private fun Cards() {
+        val density = LocalDensity.current.density
+        Column {
+            FONT_SCALES.forEach { scale ->
+                CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
+                    SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                        Box(
+                            Modifier
+                                .width(360.dp)
+                                .padding(horizontal = SaltboardSpacing.gutter)
+                                .testTag("card$scale"),
+                        ) { SleepCard(sleep) }
                     }
                 }
             }
         }
-        compose.waitForIdle()
-        val stages =
-            listOf(sleep.deepSeconds, sleep.lightSeconds, sleep.remSeconds, sleep.awakeSeconds)
-        for (scale in FONT_SCALES) {
-            val card = compose.onNodeWithTag("card$scale").fetchSemanticsNode().boundsInRoot
-            for (seconds in stages) {
-                val parts = stageDurationParts(seconds)
-                val expected = if (seconds >= 3_600) 2 else 1
-                assertEquals("hours and minutes of $seconds s", expected, parts.size)
-                for (part in parts) {
-                    val nodes = compose.onAllNodes(
-                        hasText(part) and hasAnyAncestor(hasTestTag("card$scale")),
-                        useUnmergedTree = true,
-                    ).fetchSemanticsNodes()
-                    assertTrue("font $scale: \"$part\" is shown", nodes.isNotEmpty())
-                    for (node in nodes) {
-                        val results = mutableListOf<TextLayoutResult>()
-                        node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-                        val layout = results.single()
-                        assertEquals("font $scale: \"$part\" on one line", 1, layout.lineCount)
-                        assertFalse("font $scale: \"$part\" is cut", layout.hasVisualOverflow)
-                        val bounds = node.boundsInRoot
-                        assertTrue(
-                            "font $scale: \"$part\" inside the card ($bounds, $card)",
-                            bounds.left >= card.left - 0.5f && bounds.right <= card.right + 0.5f,
-                        )
-                    }
-                }
-            }
+    }
+
+    /** [part] of a duration is shown in the card at [scale], on one line, uncut, inside [card]. */
+    private fun assertPartWhole(part: String, scale: Float, card: Rect) {
+        val nodes = compose.onAllNodes(
+            hasText(part) and hasAnyAncestor(hasTestTag("card$scale")),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertTrue("font $scale: \"$part\" is shown", nodes.isNotEmpty())
+        for (node in nodes) {
+            val results = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+            val layout = results.single()
+            assertEquals("font $scale: \"$part\" on one line", 1, layout.lineCount)
+            assertFalse("font $scale: \"$part\" is cut", layout.hasVisualOverflow)
+            val bounds = node.boundsInRoot
+            assertTrue(
+                "font $scale: \"$part\" inside the card ($bounds, $card)",
+                bounds.left >= card.left - 0.5f && bounds.right <= card.right + 0.5f,
+            )
         }
     }
 

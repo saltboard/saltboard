@@ -616,14 +616,14 @@ private class TrackMapController(private val context: Context, private val mapVi
             mapView.post { if (!released) fitCamera(animate, durationMs) }
             return
         }
-        val (left, top, right, bottom) = fitPadding(s.paddingPx, mapView.width, mapView.height)
+        val padding = fitPadding(s.paddingPx, mapView.width, mapView.height)
         val update = runCatching {
             CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds.from(b.north, b.east, b.south, b.west),
-                left,
-                top,
-                right,
-                bottom,
+                padding[0],
+                padding[1],
+                padding[2],
+                padding[3],
             )
         }.getOrNull() ?: return
         if (animate) map.animateCamera(update, durationMs) else map.moveCamera(update)
