@@ -3,18 +3,11 @@
 
 package io.github.saltboard.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
@@ -46,32 +39,15 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import androidx.navigationevent.NavigationEventTransitionState
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import io.github.saltboard.core.legal.OssLicense
-import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.CompactLayout
-import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
-import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
-import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEnabled
-import io.github.saltboard.core.ui.components.activityContainerKey
-import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
@@ -84,29 +60,9 @@ import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.di.AppContainer
-import io.github.saltboard.di.LocalAppContainer
-import io.github.saltboard.feature.activities.ActivitiesScreen
-import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activities.ActivityFilterMemory
 import io.github.saltboard.feature.activities.ActivityFilterPersistence
-import io.github.saltboard.feature.activitydetail.ActivityDetailScreen
-import io.github.saltboard.feature.login.LoginScreen
-import io.github.saltboard.feature.metricdetail.MetricDetailScreen
-import io.github.saltboard.feature.settings.LanguagePickerScreen
-import io.github.saltboard.feature.settings.LicenseTextScreen
-import io.github.saltboard.feature.settings.LicensesScreen
-import io.github.saltboard.feature.settings.SettingsScreen
-import io.github.saltboard.feature.share.ShareScreen
-import io.github.saltboard.feature.today.TodayScreen
-import io.github.saltboard.feature.trends.TrendsPeriod
-import io.github.saltboard.feature.trends.TrendsScreen
-import io.github.saltboard.feature.update.updateBannerSlot
-import java.time.LocalDate
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Root composable: M3E short navigation bar / wide rail (only on top-level tabs) + the NavHost, or the floating
@@ -345,7 +301,7 @@ private fun TranslucentBarsShell(
     }
 }
 
-private fun NavDestination.topLevel(): TopLevelDestination? =
+internal fun NavDestination.topLevel(): TopLevelDestination? =
     TopLevelDestination.entries.firstOrNull { top ->
         hierarchy.any { it.hasRoute(top.route::class) }
     }
@@ -366,269 +322,5 @@ private fun NavHostController.navigateToTopLevel(
         popUpTo(root.route) { saveState = true }
         launchSingleTop = true
         restoreState = true
-    }
-}
-
-/**
- * The NavHost inside a `SharedTransitionLayout` (container transforms), with the expressive
- * push / pop transitions and the M3 predictive-back card for pushed screens ([PredictiveBackController]).
- */
-@Composable
-private fun SaltboardNavHost(
-    navController: NavHostController,
-    startDestination: Any,
-    reselects: Map<TopLevelDestination, Int>,
-) {
-    val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
-        navController.navigate(MetricDetailRoute(metric.name, date.toString(), range.name))
-    }
-    val openActivities: (ActivityGroup, DateRange) -> Unit = { group, range ->
-        navController.navigate(
-            FilteredActivitiesRoute(
-                group.name,
-                range.start.toString(),
-                range.endInclusive.toString(),
-            ),
-        )
-    }
-    // Motion from the expressive motion scheme: pushed screens slide in a quarter width and fade;
-    // switching tabs only fades; an activity row grows into its detail screen (container transform), so
-    // those two only cross-fade and leave the movement to the shared bounds.
-    val motion = MaterialTheme.motionScheme
-    val slide = motion.defaultSpatialSpec<IntOffset>()
-    val fade = motion.defaultEffectsSpec<Float>()
-    fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitch(): Boolean =
-        initialState.destination.topLevel() != null && targetState.destination.topLevel() != null
-    fun AnimatedContentTransitionScope<NavBackStackEntry>.containerTransform(): Boolean {
-        val from = initialState.destination
-        val to = targetState.destination
-        return (to.hasRoute(ActivityDetailRoute::class) && !from.hasRoute(ShareRoute::class)) ||
-            (from.hasRoute(ActivityDetailRoute::class) && !to.hasRoute(ShareRoute::class))
-    }
-
-    // Predictive back (design.md §2.4): the NavHost handles the gesture; the controller observes it and the
-    // destination frames draw the M3 card. Off with "Remove animations" (the pop then just happens).
-    val controller = remember { PredictiveBackController() }
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-    val customBack = dispatcher != null && rememberAnimatorDurationScale() != 0f
-    LaunchedEffect(dispatcher, customBack, controller) {
-        if (dispatcher == null || !customBack) return@LaunchedEffect
-        var settle: Job? = null
-        try {
-            dispatcher.transitionState.collect { state ->
-                if (state is NavigationEventTransitionState.InProgress) {
-                    if (state.direction == NavigationEventTransitionState.TRANSITIONING_BACK) {
-                        if (settle?.isActive == true) {
-                            settle?.cancel()
-                            controller.reset()
-                        }
-                        controller.onGesture(state.latestEvent, navController)
-                    }
-                } else {
-                    settle = launch { controller.onIdle(navController, motion) }
-                }
-            }
-        } finally {
-            withContext(NonCancellable) { controller.reset() }
-        }
-    }
-
-    SharedTransitionLayout {
-        CompositionLocalProvider(
-            LocalSaltboardSharedTransitionScope provides this,
-            LocalSaltboardSharedTransitionsEnabled provides !controller.active,
-        ) {
-            NavHost(
-                navController = navController,
-                startDestination = startDestination,
-                // The strip a parallax-shifted screen beneath the back card leaves free shows the surface.
-                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
-                enterTransition = {
-                    when {
-                        tabSwitch() || containerTransform() -> fadeIn(fade)
-                        else -> slideInHorizontally(slide) { it / 4 } + fadeIn(fade)
-                    }
-                },
-                exitTransition = {
-                    when {
-                        tabSwitch() || containerTransform() -> fadeOut(fade)
-                        else -> slideOutHorizontally(slide) { -it / 4 } + fadeOut(fade)
-                    }
-                },
-                popEnterTransition = {
-                    when {
-                        tabSwitch() || containerTransform() -> fadeIn(fade)
-                        else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(fade)
-                    }
-                },
-                popExitTransition = {
-                    when {
-                        tabSwitch() || containerTransform() -> fadeOut(fade)
-                        else -> slideOutHorizontally(slide) { it / 4 } + fadeOut(fade)
-                    }
-                },
-                // Pushed screens: the previous screen stays put beneath and the outgoing one is kept as is;
-                // SaltboardDestinationFrame draws the card. Tabs cross-fade with the gesture.
-                predictivePopEnterTransition = { _ ->
-                    when {
-                        tabSwitch() -> fadeIn(fade)
-                        customBack -> EnterTransition.None
-                        else -> slideInHorizontally(slide) { -it / 4 } + fadeIn(fade)
-                    }
-                },
-                predictivePopExitTransition = { _ ->
-                    when {
-                        tabSwitch() -> fadeOut(fade)
-                        customBack -> ExitTransition.KeepUntilTransitionsFinished
-                        else -> slideOutHorizontally(slide) { it / 4 } + fadeOut(fade)
-                    }
-                },
-            ) {
-                destination<LoginRoute>(controller) {
-                    LoginScreen(
-                        onSignedIn = {
-                            navController.navigate(TodayRoute) {
-                                popUpTo(navController.graph.id) { inclusive = true }
-                            }
-                        },
-                    )
-                }
-                destination<TodayRoute>(controller) {
-                    TodayScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenMetric = openMetric,
-                        reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
-                        updateBanner = updateBannerSlot(LocalAppContainer.current.updates),
-                    )
-                }
-                destination<WeekRoute>(controller) {
-                    TrendsScreen(
-                        period = TrendsPeriod.Week,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenMetric = openMetric,
-                        onOpenActivities = openActivities,
-                        reselectSignal = reselects[TopLevelDestination.Week] ?: 0,
-                    )
-                }
-                destination<MonthRoute>(controller) {
-                    TrendsScreen(
-                        period = TrendsPeriod.Month,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenDay = { date -> navController.navigate(DayRoute(date.toString())) },
-                        onOpenMetric = openMetric,
-                        onOpenActivities = openActivities,
-                        reselectSignal = reselects[TopLevelDestination.Month] ?: 0,
-                    )
-                }
-                destination<DayRoute>(controller) { entry ->
-                    val route = entry.toRoute<DayRoute>()
-                    val clock = LocalAppClock.current
-                    val date =
-                        remember(route.date) {
-                            runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: clock.today()
-                        }
-                    TodayScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        initialDate = date,
-                        onBack = { navController.popBackStack() },
-                        onOpenMetric = openMetric,
-                    )
-                }
-                destination<ActivitiesRoute>(controller) {
-                    ActivitiesScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                    )
-                }
-                destination<ActivityDetailRoute>(controller) { entry ->
-                    val route = entry.toRoute<ActivityDetailRoute>()
-                    // The other end of the row's container transform: the whole screen.
-                    val container = activityContainerKey(route.activityId)
-                    Box(Modifier.fillMaxSize().saltboardSharedContainer(container)) {
-                        ActivityDetailScreen(
-                            activityId = route.activityId,
-                            onBack = { navController.popBackStack() },
-                            onShare = { navController.navigate(ShareRoute(route.activityId)) },
-                        )
-                    }
-                }
-                destination<ShareRoute>(controller) { entry ->
-                    val route = entry.toRoute<ShareRoute>()
-                    ShareScreen(
-                        activityId = route.activityId,
-                        onClose = { navController.popBackStack() },
-                    )
-                }
-                destination<MetricDetailRoute>(controller) { entry ->
-                    val route = entry.toRoute<MetricDetailRoute>()
-                    MetricDetailScreen(
-                        metric = DetailMetric.fromName(route.metric),
-                        date =
-                            runCatching { LocalDate.parse(route.date) }.getOrNull()
-                                ?: LocalAppClock.current.today(),
-                        range = DetailRange.fromName(route.range),
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                destination<FilteredActivitiesRoute>(controller) { entry ->
-                    val route = entry.toRoute<FilteredActivitiesRoute>()
-                    val start = route.start?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                    val end = route.end?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                    val range = if (start != null && end != null && !end.isBefore(start)) {
-                        DateRange(start, end)
-                    } else {
-                        null
-                    }
-                    ActivitiesScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        filter = ActivityFilter(
-                            group = ActivityGroup.entries.firstOrNull { it.name == route.group },
-                            range = range,
-                        ),
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                destination<SettingsRoute>(controller) {
-                    SettingsScreen(
-                        onBack = { navController.popBackStack() },
-                        onOpenLicenses = { navController.navigate(LicensesRoute) },
-                        onOpenLanguage = { navController.navigate(LanguageRoute) },
-                        onOpenDeveloperOptions = { navController.navigate(DeveloperOptionsRoute) },
-                        appLanguage = LocalAppContainer.current.appLanguage,
-                    )
-                }
-                destination<LanguageRoute>(controller) {
-                    LanguagePickerScreen(
-                        language = LocalAppContainer.current.appLanguage,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                destination<LicensesRoute>(controller) {
-                    LicensesScreen(
-                        onBack = { navController.popBackStack() },
-                        onOpenLicense = { license ->
-                            navController.navigate(LicenseTextRoute(license.name))
-                        },
-                    )
-                }
-                destination<LicenseTextRoute>(controller) { entry ->
-                    val route = entry.toRoute<LicenseTextRoute>()
-                    val license = OssLicense.entries.firstOrNull { it.name == route.license }
-                    if (license == null) {
-                        LaunchedEffect(Unit) { navController.popBackStack() }
-                    } else {
-                        LicenseTextScreen(
-                            license = license,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                }
-                developerOptionsDestinations(controller, navController)
-            }
-        }
     }
 }

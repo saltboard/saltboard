@@ -15,8 +15,9 @@ import org.w3c.dom.Element
  * - directional icons (arrows, chevrons, trends, "open in") come from `Icons.AutoMirrored`, so
  *   they flip in Arabic; art, logos and progress rings are drawn without auto-mirroring;
  * - layouts use start/end, never the absolute left/right APIs;
- * - every chart in `core/ui/chart` maps x through the layout direction ([PlotSpan] or
- *   `LayoutDirection`), because `Canvas` does not mirror by itself;
+ * - every chart in `core/ui/chart` that draws on a `Canvas` maps x through the layout direction
+ *   ([PlotSpan] or `LayoutDirection`), because `Canvas` does not mirror by itself (a chart drawn
+ *   through `ChartCanvas` is mapped there);
  * - right-to-left translations: a string whose first strong character is Latin or a placeholder
  *   starts with U+200F RIGHT-TO-LEFT MARK, so the paragraph still reads right to left; unit symbols
  *   are distinct, so `MeasureUnit.fromSymbol` can read them back.
@@ -57,7 +58,7 @@ class RtlRulesTest {
     @Test
     fun everyChartFollowsTheLayoutDirection() {
         val charts = File(sources, "io/github/saltboard/core/ui/chart").listFiles().orEmpty()
-            .filter { it.extension == "kt" && "Canvas(" in it.readText() }
+            .filter { it.extension == "kt" && CANVAS.containsMatchIn(it.readText()) }
         assertTrue("no charts found", charts.isNotEmpty())
         val bad = charts.filterNot { f ->
             f.readText().let { "PlotSpan" in it || "LayoutDirection" in it }
@@ -117,6 +118,9 @@ class RtlRulesTest {
         val RTL_FOLDERS = setOf("ar", "fa", "iw", "he", "ur")
 
         val ARABIC = Regex("[؀-ۿ]")
+
+        /** A Compose `Canvas(` call; not `ChartCanvas(`, which maps x itself. */
+        val CANVAS = Regex("""(?<!\w)Canvas\(""")
 
         /** The first letter, placeholder or opening sign: it decides the paragraph direction. */
         val FIRST_STRONG = Regex("[A-Za-z؀-ۿ%≈«]")

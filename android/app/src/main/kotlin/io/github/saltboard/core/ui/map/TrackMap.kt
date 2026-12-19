@@ -4,20 +4,14 @@
 package io.github.saltboard.core.ui.map
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.view.Gravity
 import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -29,15 +23,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.GeoPoint
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
@@ -53,45 +43,6 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
-
-/** OpenFreeMap vector styles: free, no API key (design.md 6). */
-object MapStyles {
-    const val LIGHT = "https://tiles.openfreemap.org/styles/liberty"
-    const val DARK = "https://tiles.openfreemap.org/styles/dark"
-}
-
-/** Camera padding of design.md 6: 48 dp sides and top (add the status bar on top), 56 dp bottom. */
-object TrackMapDefaults {
-    fun cameraPadding(extraTop: Dp = 0.dp): PaddingValues =
-        PaddingValues(start = 48.dp, top = 48.dp + extraTop, end = 48.dp, bottom = 56.dp)
-
-    const val MAX_ZOOM = 17.0
-}
-
-/** Everything the map draws; a new value restyles the map. */
-private data class TrackSpec(
-    val geometry: TrackGeometry,
-    val runs: List<TrackRun>,
-    val runsAreLaps: Boolean,
-    val runArgb: Int,
-    val accentArgb: Int,
-    val transitArgb: Int,
-    val dark: Boolean,
-    val lineArgb: Int,
-    val casingArgb: Int,
-    val fallbackArgb: Int,
-    val paddingPx: IntArray,
-) {
-    override fun equals(other: Any?): Boolean = other is TrackSpec &&
-        geometry == other.geometry && runs == other.runs && runsAreLaps == other.runsAreLaps &&
-        runArgb == other.runArgb && accentArgb == other.accentArgb &&
-        transitArgb == other.transitArgb && dark == other.dark && lineArgb == other.lineArgb &&
-        casingArgb == other.casingArgb && fallbackArgb == other.fallbackArgb &&
-        paddingPx.contentEquals(other.paddingPx)
-
-    override fun hashCode(): Int =
-        listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode()).hashCode()
-}
 
 /**
  * Activity track on an OpenFreeMap basemap (MapLibre Native in an AndroidView, design.md 6).
@@ -246,25 +197,6 @@ private fun MapLibreTrackMap(
             },
         )
     }
-}
-
-/**
- * Margins (left, top, right, bottom px) of MapLibre's attribution button at the bottom start: the
- * credit's margins ([MapCreditDefaults]) on both sides, so the button mirrors in right to left,
- * and on the [interactive] full-screen map clear of the navigation bar and display cutouts.
- */
-@Composable
-private fun attributionMargins(interactive: Boolean): IntArray {
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
-    val insets = WindowInsets.safeDrawing.takeIf { interactive }
-    val side = with(density) { MapCreditDefaults.side.roundToPx() }
-    return intArrayOf(
-        side + (insets?.getLeft(density, layoutDirection) ?: 0),
-        0,
-        side + (insets?.getRight(density, layoutDirection) ?: 0),
-        with(density) { MapCreditDefaults.bottom.roundToPx() } + (insets?.getBottom(density) ?: 0),
-    )
 }
 
 /**
@@ -630,73 +562,6 @@ private class TrackMapController(private val context: Context, private val mapVi
     }
 }
 
-/** 16 dp disk with a 4x4 black/white checker and a thin white ring (design.md 6: end marker). */
-private fun finishFlagBitmap(context: Context): Bitmap {
-    val metrics = context.resources.displayMetrics
-    val size = (16 * metrics.density).toInt().coerceAtLeast(16)
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    bitmap.density = metrics.densityDpi
-    val canvas = Canvas(bitmap)
-    val radius = size / 2f
-    val ring = (1.5f * metrics.density).coerceAtLeast(1f)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawCircle(radius, radius, radius, paint)
-    val inner = radius - ring
-    val clip = Path().apply { addCircle(radius, radius, inner, Path.Direction.CW) }
-    canvas.save()
-    canvas.clipPath(clip)
-    val cells = 4
-    val cell = size / cells.toFloat()
-    for (row in 0 until cells) {
-        for (col in 0 until cells) {
-            paint.color =
-                if ((row + col) % 2 ==
-                    0
-                ) {
-                    android.graphics.Color.BLACK
-                } else {
-                    android.graphics.Color.WHITE
-                }
-            canvas.drawRect(col * cell, row * cell, (col + 1) * cell, (row + 1) * cell, paint)
-        }
-    }
-    canvas.restore()
-    return bitmap
-}
-
-/** 22 dp disk in the run color with a white ring and the run number (run start markers). */
-private fun numberMarkerBitmap(context: Context, number: Int, argb: Int): Bitmap {
-    val metrics = context.resources.displayMetrics
-    val size = (22 * metrics.density).toInt().coerceAtLeast(22)
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    bitmap.density = metrics.densityDpi
-    val canvas = Canvas(bitmap)
-    val radius = size / 2f
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawCircle(radius, radius, radius, paint)
-    paint.color = argb or (0xFF shl 24)
-    canvas.drawCircle(radius, radius, radius - 2 * metrics.density, paint)
-    val text = Format.integer(number)
-    val fill = argb or (0xFF shl 24)
-    // Light run colors (dark theme) get dark digits so the number keeps its contrast.
-    paint.color =
-        if (ColorUtils.calculateLuminance(fill) >
-            0.45
-        ) {
-            android.graphics.Color.BLACK
-        } else {
-            android.graphics.Color.WHITE
-        }
-    paint.textAlign = Paint.Align.CENTER
-    paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-    paint.textSize = (if (text.length > 2) 9f else 11f) * metrics.density
-    val baseline = radius - (paint.descent() + paint.ascent()) / 2
-    canvas.drawText(text, radius, baseline, paint)
-    return bitmap
-}
-
 private const val SOURCE_TRACK = "saltboard-track"
 private const val SOURCE_START = "saltboard-track-start"
 private const val SOURCE_END = "saltboard-track-end"
@@ -716,6 +581,3 @@ private const val SCOPE_EASE_MS = 400
 
 /** The whole track under a selected lap: muted to 55% (docs/ux-activity-extras.md 2.3). */
 private const val LAP_CONTEXT_OPACITY = 0.55f
-
-/** trendGood light (design.md 6: start marker). */
-internal val START_GREEN = android.graphics.Color.rgb(0x1A, 0x6B, 0x3C)

@@ -4,7 +4,7 @@
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      Metric detail screen and chart accessibility actions. Keep placeholders exactly as in values/. -->
 <resources>
-    <!-- Chart TalkBack actions (core/ui/chart/SaltboardCharts.kt) -->
+    <!-- Chart TalkBack actions (core/ui/chart/ChartCanvas.kt) -->
     <string name="chart_previous_point">النقطة السابقة</string>
     <string name="chart_next_point">النقطة التالية</string>
 

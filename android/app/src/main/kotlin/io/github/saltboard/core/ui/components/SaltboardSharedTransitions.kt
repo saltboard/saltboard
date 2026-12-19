@@ -19,7 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 /*
  * M3E container transform between screens (design.md §2.4): a list row grows into the screen it
  * opens and shrinks back into it on the way back. The navigation layer provides the scopes below
- * (`navigation/SaltboardApp.kt`); screens only tag the two containers with [saltboardSharedContainer] and the same key.
+ * (`navigation/SaltboardNavHost.kt`); screens only tag the two containers with [saltboardSharedContainer] and the same key.
  * Without the scopes (previews, tests) the modifier does nothing.
  */
 

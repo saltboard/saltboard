@@ -1,0 +1,136 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.HISTORY_YEARS
+import io.github.saltboard.core.metric.SleepCoach
+import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.FitnessAge
+import io.github.saltboard.data.model.WeightEntry
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight. */
+sealed interface DayChart {
+    data class Line(
+        val hours: List<Double>,
+        val values: List<Double>,
+        val areaFill: Boolean = false,
+        val stepped: Boolean = false,
+        val points: Boolean = false,
+        /** Fixed 0..24 axis (HR, Body Battery); otherwise the data range (overnight HRV). */
+        val fullDay: Boolean = true,
+        val events: List<DayEvent> = emptyList(),
+    ) : DayChart
+
+    /** Stress: share of the day in rest / low / medium / high (percent). */
+    data class StressSplit(
+        val rest: Double,
+        val low: Double,
+        val medium: Double,
+        val high: Double,
+    ) : DayChart
+
+    /** Sleep: stage durations (seconds) and bedtime / wake time. */
+    data class SleepNight(
+        val deep: Int,
+        val light: Int,
+        val rem: Int,
+        val awake: Int,
+        val bedtime: LocalTime?,
+        val wake: LocalTime?,
+        /** Garmin's sleep need for the night (minutes). */
+        val needMinutes: Int? = null,
+    ) : DayChart
+}
+
+/** A Body Battery event: "Sleep +42" at [time]. */
+data class DayEvent(val type: String, val time: LocalTime?, val impact: Int)
+
+data class MetricDetailUiState(
+    val metric: DetailMetric,
+    val date: LocalDate,
+    val today: LocalDate,
+    val range: DetailRange,
+    val history: HistoryData = HistoryData(),
+    /**
+     * Weight: every loaded weigh-in plus the one Garmin names before each loaded chunk
+     * ([io.github.saltboard.data.model.WeightHistory.previous]); the hero picks the latest on or
+     * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
+     */
+    val weighIns: List<WeightEntry> = emptyList(),
+    /** Weight: the hero's backwards search for a weigh-in older than the loaded days. */
+    val weighInSearch: WeighInSearchState = WeighInSearchState.Idle,
+    val historyLoading: Boolean = true,
+    val failedChunks: Int = 0,
+    val error: GarminException? = null,
+    val dayChart: DayChart? = null,
+    val dayLoading: Boolean = false,
+    /**
+     * The Day request of a pull-to-refresh failed: the snackbar reports it (the shown Day card
+     * stays). Cleared when the next Day load starts.
+     */
+    val dayError: GarminException? = null,
+    /**
+     * Sleep: Garmin's Sleep coach for the shown day (docs/ux-sleep-coach.md), read from the same
+     * `dailySleep` response as the Day chart (no extra request); null = no card.
+     */
+    val sleepCoach: SleepCoach? = null,
+    /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
+    val fitnessAges: Map<LocalDate, FitnessAge> = emptyMap(),
+    /** VO2max: which estimate the chart shows; the toggle appears only when cycling values exist. */
+    val vo2Sport: Vo2Sport = Vo2Sport.Running,
+    /**
+     * An automatic refresh (refresh-on-return) runs behind the content: the wavy bar, never the
+     * pull-to-refresh spinner over it.
+     */
+    val revalidating: Boolean = false,
+    /**
+     * The Day card of the days next to [date], kept from before or read from the cache
+     * (prefetched), so the pager draws them during a swipe ([page]); a day missing here shows the
+     * Day card's own placeholder.
+     */
+    val neighbours: Map<LocalDate, DayCardData> = emptyMap(),
+) {
+    val isToday: Boolean get() = date == today
+    val canGoBack: Boolean get() = date.isAfter(oldest)
+
+    /** The oldest day the screen goes back to (3 years, as Today). */
+    val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS.toLong())
+
+    /**
+     * The page of [day] in the day pager: this state on the shown day; on another day the same
+     * history, range and settings with that day's Day card from [neighbours] (its placeholder
+     * when it is not there), the Weight hero's line from the loaded weigh-ins and no Day error.
+     * Built from memory only, so a swipe never waits for the network.
+     */
+    fun page(day: LocalDate): MetricDetailUiState {
+        if (day == date) return this
+        val card = neighbours[day]
+        val searching = metric == DetailMetric.Weight &&
+            MetricDetailMath.heroWeighIn(weighIns, day) == null
+        return copy(
+            date = day,
+            dayChart = card?.chart,
+            sleepCoach = card?.coach,
+            dayLoading = card == null && MetricDetailViewModel.hasDayChart(metric),
+            dayError = null,
+            weighInSearch = if (searching) {
+                WeighInSearchState.Searching
+            } else {
+                WeighInSearchState.Idle
+            },
+            neighbours = emptyMap(),
+        )
+    }
+}
+
+/**
+ * What the Day card of a day shows: the intraday [chart] (null: no chart) and, for Sleep, the
+ * Sleep [coach] from the same response.
+ */
+data class DayCardData(val chart: DayChart?, val coach: SleepCoach? = null)
