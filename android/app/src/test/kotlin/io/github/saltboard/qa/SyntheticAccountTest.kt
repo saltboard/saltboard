@@ -116,11 +116,11 @@ class SyntheticAccountTest {
     @Test
     fun newestActivityIsTheDataSetsSport() {
         assertEquals(
-            SyntheticAccount.ActivityKind.Running,
+            SyntheticActivityKind.Running,
             account(QaDataSet.RunWithLaps).activities.first().type,
         )
         assertEquals(
-            SyntheticAccount.ActivityKind.Wakesurfing,
+            SyntheticActivityKind.Wakesurfing,
             account(QaDataSet.WakesurfSession).activities.first().type,
         )
     }
@@ -138,7 +138,7 @@ class SyntheticAccountTest {
             assertNull(model.locationName)
         }
         assertEquals(
-            SyntheticAccount.ActivityKind.entries.toSet(),
+            SyntheticActivityKind.entries.toSet(),
             account.activities.map {
                 it.type
             }.toSet(),
@@ -147,7 +147,7 @@ class SyntheticAccountTest {
 
     @Test
     fun everySportHasItsSyntheticFitFixture() {
-        SyntheticAccount.ActivityKind.entries.forEach {
+        SyntheticActivityKind.entries.forEach {
             assertNotNull(
                 it.fitFixture,
                 javaClass.classLoader?.getResource("fixtures/${it.fitFixture}"),

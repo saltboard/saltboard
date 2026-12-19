@@ -26,12 +26,15 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `activities`, `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
+| `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
+| `values` | Explicit values as `key=value` items separated by commas or spaces, e.g. `steps=123456, resting_hr=38, sleep_score=0`; [Seed and values](#seed-and-values) | none |
+| `scroll_to` | Where the screen is scrolled before the capture, a comma list with one screenshot per position: `top`, `end`, an offset in dp (`1800`) or a card key (`weight`, `body-battery`); [Scroll positions](#scroll-positions) | `top` |
 | `publish` | Also push the PNGs to a new branch `qa-screenshots/<name>` | off |
 | `branch_name` | `<name>` of that branch: letters, digits, `.`, `_`, `-`, at most 64 (no `.` first or last, no `..`, not ending in `.lock`) | `run-<run id>` |
 | `mode` | `render`, or `cleanup` (delete `qa-screenshots/` branches) | `render` |
@@ -57,12 +60,13 @@ is shown with a US region, so imperial). A key that is not given keeps the app's
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (no blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 
-Every combination of language × font scale × window × theme is one screenshot; a run makes at most 200.
+Every combination of language × font scale × window × theme × scroll position is one screenshot; a run makes at
+most 200.
 
 ### Data sets
 
-All values are computed from the date, relative to the day of the run, so the screens always show recent data; the
-same day always gives the same numbers. Nothing comes from a real person: no names, no places, no real GPS tracks (the
+All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
+data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
 | Data set | What it shows |
@@ -83,6 +87,80 @@ The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 basic entries with every status (2xx, 404, 429, 5xx, a network error, cache decisions, a failed load), then
 extended ones, the newest an activity details 404 with a short made-up body, which `network-log-entry` opens. The
 data set and state do not change these screens.
+
+### Seed and values
+
+**`seed`** varies the values of the chosen data set. Empty (or `0`) keeps the values the date gives. Any other number
+gives another made-up person, with base values inside the plausible ranges below, and other day-to-day values; the same
+number and inputs always render the same images. `random` is picked by the render workflow before the render, so every
+image of a run has the same seed; the run summary records it, and so does the media repository's subfolder `README.md`
+(its workflow picks the number itself). The data set's own trait stays (for example the raised resting heart rate of
+`resting-hr-insight`).
+
+| Base value of a seed | Range | Each day adds |
+|---|---|---|
+| Steps | 3,000 to 10,000 | 0 to 6,000, a weekend day 2,500 more |
+| Resting heart rate | 44 to 64 bpm | 0 to 3 bpm |
+| Sleep | 5 h 30 to 7 h 30 | 0 to 1 h 30 |
+| HRV (last night) | 25 to 70 ms | 0 to 12 ms; the baseline band follows |
+| VO2max | 32 to 56 ml/kg/min | 0 to 1 |
+| Weight | 62 to 105 kg | 0 to 0.8 kg; the BMI (18.6 to 31.5) follows at the same height, the body fat, water and muscle mass follow the BMI |
+
+The relations hold for every seed: the minimum heart rate is 3 bpm below the resting heart rate, the average while
+asleep 4 bpm above it, the day's maximum at least 20 bpm above it; the sleep stages (18 % deep, 55 % light, the rest
+REM) add up to the sleep time; the day's lowest Body Battery is never above its highest. `SyntheticProfileTest` checks
+the ranges and relations for many seeds.
+
+**`values`** sets values on purpose, for edge cases such as long numbers, zeros or extremes. Each one replaces the
+computed value on every day of the data set, today included (not scaled by the time of day), so the screens show it as
+given. A value may go outside the plausible ranges above, but never outside what Garmin's API can return:
+
+| Key | Unit | Range |
+|---|---|---|
+| `steps` | steps | 0 to 300000 |
+| `resting_hr` | bpm | 25 to 200 |
+| `sleep_minutes` | minutes asleep | 0 to 1440 |
+| `sleep_score` | points | 0 to 100 |
+| `hrv_ms` | ms (last night's average) | 1 to 300 |
+| `body_battery_high` | points | 0 to 100 |
+| `body_battery_low` | points (at most `body_battery_high`) | 0 to 100 |
+| `stress` | points (the day's average; its maximum is 50 above, at most 100) | 0 to 100 |
+| `active_kcal` | kcal | 0 to 15000 |
+| `intensity_moderate` | minutes | 0 to 1440 |
+| `intensity_vigorous` | minutes | 0 to 1440 |
+| `spo2` | % (the average; the lowest is 5 below) | 50 to 100 |
+| `vo2max` | ml/kg/min, decimals allowed | 10 to 95 |
+| `weight_kg` | kg, decimals allowed | 20 to 350 |
+
+Whole numbers only, except where decimals are allowed. An unknown key fails the run with the list of keys and the
+closest one (`rest_hr` → `resting_hr`). Values that follow from others follow the given value, so the relations above
+hold for any accepted value: the distance follows the steps; the minimum, the asleep average, the awake samples and
+the day's maximum heart rate follow `resting_hr` (the maximum stays above every awake sample); the sleep stages follow
+the sleep time; the HRV status follows `hrv_ms` against the baseline band (below it `LOW`, inside its balanced part
+`BALANCED`, else `UNBALANCED`); the day's and the night's SpO2 lowest values follow `spo2`, below its average. A
+combination that cannot be made consistent (`body_battery_low` above `body_battery_high`) fails the run.
+
+### Scroll positions
+
+`scroll_to` shows parts of a screen below the window: each position is one screenshot of the same window, scrolled
+before the capture through the accessibility scroll actions, as TalkBack scrolls. A long screen is shown in several
+images of a phone-sized window instead of one window taller than the job allows (2400 dp), which would also not be
+what a phone shows. Positions, separated by commas or spaces, at most 10:
+
+- `top`: the screen as it opens (the default, and the image without `scroll_to`);
+- `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
+  end of Settings);
+- an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
+  takes its part first, and a shorter screen stops at its end;
+- a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
+  hyphens. Today and Day: `hero`, `sleep`, `vitals`, `activities`, `insights`, `hr`, `bb-stress`, `fitness`,
+  `more-vitals`, `weight`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
+  `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
+  that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
+  run; screens without card keys (Settings, an activity detail) take `end` or an offset.
+
+The list scrolled is the vertical one that covers most of the window (the page shown, not its neighbours). An image
+at a position other than the top adds `_at-<position>` to its name (below).
 
 ### States
 
@@ -118,7 +196,8 @@ media repository's `README.md` and `AGENTS.md`.
 - The job summary lists the inputs and the number of PNGs, or the input error.
 - The artifact **`qa-screenshots-<run id>`** (a zip, kept 14 days) at the bottom of the run's page holds the PNGs,
   named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.png`, e.g.
-  `week_typical-day_loaded_ar_fs200_360x800_dark.png`. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
+  `week_typical-day_loaded_ar_fs200_360x800_dark.png`; a scroll position other than the top adds `_at-<position>`
+  (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
   `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
 - With **publish**, a second job pushes the same PNGs (and a README naming the run) to the new branch
   `qa-screenshots/<name>`, one commit by `qa-screenshots[bot]`; the summary links it. An existing branch is never
@@ -135,7 +214,7 @@ It has no publish or cleanup job and no outputs: the caller knows the artifact n
 | Input | What | Default |
 |---|---|---|
 | `sha` | The full 40-character commit to render: reachable from a branch or tag of `saltboard/saltboard`, or the current head of one of its open pull requests (below); called from this repository, the calling run's own commit. After checkout `git rev-parse HEAD` must equal it | required |
-| `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
+| `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
 
@@ -176,6 +255,8 @@ jobs:
   artifact validates every file itself.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
+  `seed=random` is replaced by a number from 1 to 999999999 before the render, which the job summary shows; the
+  render itself takes only numbers.
   `QaWorkflowTest` keeps the keys of `qa-render.yml`, `qaScreenshotInputs`, the render test and the dispatch
   workflow's JSON equal, so a new input cannot be dropped on the way.
 - **Older commits.** The contract only grows: new inputs and settings keys are optional, and nothing is renamed or
@@ -219,9 +300,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 
 - `QaJobInStepTest` fails when a route of the navigation package has no screen in the job, or when a preference key
   is declared outside `AppPreferences` in a store it does not list with a reason. Routes the job does not render
-  are listed there with their reason (the share image, see Known limits; a past day, the filtered activities list
-  and one licence's text, [#189](https://github.com/saltboard/saltboard/issues/189)); rendering one removes it from
-  that list.
+  are listed there with their reason (the share image, see Known limits); rendering one removes it from that list.
 - `QaWorkflowTest` fails when the workflow's screens, data sets or states differ from the render test's, or a
   settings key is missing on the way to the render.
 
@@ -236,7 +315,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.
 - **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
-- **One window**: the screenshot is what fits in the window, without scrolling; choose a taller `screen` to see more.
+- **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
+  ([Scroll positions](#scroll-positions)).
 - **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
 - The share choices per sport and the update channel live in stores of their own and are not app settings here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.

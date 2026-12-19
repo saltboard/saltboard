@@ -37,8 +37,9 @@ on:
         required: true
       settings:
         description: >-
-          Render settings as one JSON object of strings: screen, data_set, state, app_settings, languages, system
-          (android/docs/qa-screenshots.md); a missing key takes the default, an unknown key fails
+          Render settings as one JSON object of strings: screen, data_set, state, app_settings, languages, system,
+          seed, values, scroll_to (android/docs/qa-screenshots.md); a missing key takes the default, an unknown key
+          fails
         type: string
         required: true
       artifact_name:
@@ -60,7 +61,7 @@ env:
   JAVA_VERSION: "21"
   # The settings keys it accepts; each one is passed to the render as QA_SCREENSHOT_<KEY> (QaWorkflowTest keeps the
   # list equal to qaScreenshotInputs of android/app/build.gradle.kts).
-  SETTINGS_KEYS: screen data_set state app_settings languages system
+  SETTINGS_KEYS: screen data_set state app_settings languages system seed values scroll_to
   OUT: android/app/build/qa-screenshots
 
 jobs:
@@ -72,6 +73,7 @@ jobs:
       contents: read
     steps:
       - name: Check the inputs
+        id: inputs
         env:
           SHA: ${{ inputs.sha }}
           SETTINGS: ${{ inputs.settings }}
@@ -115,6 +117,11 @@ jobs:
           if [ "$unknown" -ne 0 ]; then
             echo "::error::settings has $unknown unknown key(s). Keys: $SETTINGS_KEYS."
             fail=1
+          fi
+          # seed=random is picked here, once, so every image of the run has the same seed and the summary records it.
+          seed=$(printf '%s' "$SETTINGS" | jq -r '.seed // ""')
+          if [ "$seed" = "random" ]; then
+            echo "random_seed=$(( SRANDOM % 999999999 + 1 ))" >> "$GITHUB_OUTPUT"
           fi
           exit "$fail"
 
@@ -201,12 +208,16 @@ jobs:
         working-directory: android
         env:
           SETTINGS: ${{ inputs.settings }}
+          RANDOM_SEED: ${{ steps.inputs.outputs.random_seed }}
         run: |
           set -euo pipefail
           # Each key (checked above) becomes QA_SCREENSHOT_<KEY>; the values hold no tabs or line breaks.
           while IFS=$'\t' read -r key value; do
             export "QA_SCREENSHOT_${key^^}=$value"
           done < <(printf '%s' "$SETTINGS" | jq -r 'to_entries[] | "\(.key)\t\(.value)"')
+          if [ -n "$RANDOM_SEED" ]; then
+            export QA_SCREENSHOT_SEED="$RANDOM_SEED"
+          fi
           gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
 
       - name: Strip PNG metadata
@@ -278,6 +289,7 @@ jobs:
           SHA: ${{ inputs.sha }}
           SETTINGS: ${{ inputs.settings }}
           ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          RANDOM_SEED: ${{ steps.inputs.outputs.random_seed }}
         run: |
           {
             echo "## QA screenshots"
@@ -292,6 +304,10 @@ jobs:
               'to_entries[] | "| \(.key | @html) | <code>\(.value | tostring | @html | gsub("\\|"; "&#124;"))</code> |"' \
               2> /dev/null || echo "| (not a JSON object) | |"
             echo
+            if [[ "$RANDOM_SEED" =~ ^[0-9]+$ ]]; then
+              echo "Seed picked at random: \`$RANDOM_SEED\` (\`seed=$RANDOM_SEED\` renders the same values again)."
+              echo
+            fi
             if [ -f "$OUT/error.txt" ]; then
               echo "**Input error:** $(cat "$OUT/error.txt")"
             else

@@ -322,8 +322,17 @@ val qaScreenshots = project.hasProperty("qaScreenshots")
 check(!qaScreenshots || providers.gradleProperty("fitProductNames").orNull?.toBoolean() != true) {
     "-PqaScreenshots never runs with -PfitProductNames=true (ADR 0003): screenshots are public"
 }
-val qaScreenshotInputs =
-    listOf("SCREEN", "DATA_SET", "STATE", "APP_SETTINGS", "LANGUAGES", "SYSTEM")
+val qaScreenshotInputs = listOf(
+    "SCREEN",
+    "DATA_SET",
+    "STATE",
+    "APP_SETTINGS",
+    "LANGUAGES",
+    "SYSTEM",
+    "SEED",
+    "VALUES",
+    "SCROLL_TO",
+)
 tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
