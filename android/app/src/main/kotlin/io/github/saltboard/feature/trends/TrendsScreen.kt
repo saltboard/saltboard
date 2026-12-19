@@ -5,12 +5,10 @@ package io.github.saltboard.feature.trends
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,10 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -42,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -60,13 +54,11 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
-import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.GarminSourceLabel
-import io.github.saltboard.core.ui.components.PeriodBarLabels
-import io.github.saltboard.core.ui.components.PeriodBarState
+import io.github.saltboard.core.ui.components.OfflineBanner
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
@@ -74,7 +66,6 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
@@ -298,60 +289,6 @@ fun TrendsScreen(
 }
 
 @Composable
-private fun barState(state: TrendsUiState): PeriodBarState {
-    val title = when (state.period) {
-        TrendsPeriod.Week -> PeriodTitles.week(
-            state.range.start,
-            state.range.endInclusive,
-            state.today,
-        )
-
-        TrendsPeriod.Month -> PeriodTitles.month(YearMonth.from(state.range.start), state.today)
-    }
-    val subtitle = stringResource(
-        when (state.period) {
-            TrendsPeriod.Week -> when {
-                state.isCurrent -> R.string.period_this_week
-                state.isPrevious -> R.string.period_last_week
-                else -> R.string.period_week
-            }
-
-            TrendsPeriod.Month -> when {
-                state.isCurrent -> R.string.period_this_month
-                state.isPrevious -> R.string.period_last_month
-                else -> R.string.period_month
-            }
-        },
-    )
-    return PeriodBarState(
-        title = title,
-        subtitle = subtitle,
-        order = state.range.start.toEpochDay(),
-        isCurrent = state.isCurrent,
-        canGoBack = state.canGoBack,
-        canGoForward = state.canGoForward,
-        freshness = freshnessText(state.shownUpdatedAtMillis, state.offline),
-    )
-}
-
-@Composable
-private fun barLabels(period: TrendsPeriod): PeriodBarLabels = when (period) {
-    TrendsPeriod.Week -> PeriodBarLabels(
-        openPicker = stringResource(R.string.period_choose_week),
-        previous = stringResource(R.string.period_previous_week),
-        next = stringResource(R.string.period_next_week),
-        goToCurrent = stringResource(R.string.period_go_to_this_week),
-    )
-
-    TrendsPeriod.Month -> PeriodBarLabels(
-        openPicker = stringResource(R.string.period_choose_month),
-        previous = stringResource(R.string.period_previous_month),
-        next = stringResource(R.string.period_next_month),
-        goToCurrent = stringResource(R.string.period_go_to_this_month),
-    )
-}
-
-@Composable
 private fun TrendsPage(
     state: TrendsUiState,
     listState: LazyListState,
@@ -449,12 +386,13 @@ private fun LazyListScope.trendsContent(
     showWeight: Boolean = true,
 ) {
     val hintCard = page.hintCard
+    // Data-source attribution right under the title in every state, the banners below it, so it
+    // never moves (Garmin API Brand Guidelines, #191).
+    item(key = "source") { GarminSourceLabel() }
     // The hint card already explains an empty period; the banner and the note would repeat it.
     if (page.offline && hintCard == null) item(key = "offline") { OfflineBanner() }
     // The note waits until the parts that can fail have settled: it never flashes mid-load.
     if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
-    // Data-source attribution above the fold (Garmin API Brand Guidelines).
-    item(key = "source") { GarminSourceLabel() }
     if (hintCard != null) item(key = "hint") { hintCard() }
     // Each card shows its own skeleton until its own parts arrive (architecture.md section 3).
     // The insights keep their slot with a skeleton until their parts settle and leave it with a
@@ -597,26 +535,6 @@ private fun SectionTitle(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = SaltboardSpacing.s).semantics { heading() },
     )
-}
-
-@Composable
-private fun OfflineBanner() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .padding(SaltboardSpacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-    ) {
-        Icon(
-            Icons.Filled.CloudOff,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium)
-    }
 }
 
 @Composable

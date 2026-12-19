@@ -269,7 +269,7 @@ never for body text.
 | First-load / blocking | `SaltboardContainedLoadingIndicator` (surf wave in a 48 dp `primaryContainer` circle: first load, load more); `SaltboardLoadingIndicator` (uncontained) inside buttons (Login sign-in) | custom |
 | Skeletons | `Card` with `surfaceContainerHighest` blocks, shimmer via `defaultEffectsSpec` alpha | custom |
 | Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action | stable |
-| Offline | Full-width banner row (`surfaceContainerHighest`, `cloud_off` icon) under top bar | custom |
+| Offline | Full-width banner row (`surfaceContainerHighest`, `cloud_off` icon) under the top bar and the attribution line | custom |
 | Login buttons | `Button` (Sign in), `OutlinedButton` with `open_in_new` (Create a key) | stable |
 | Key field | `OutlinedTextField` (expressive `roundedShape`), `PasswordVisualTransformation`, trailing paste + visibility icons | stable |
 | Settings | `ListItem`s in `Card` groups; `Switch` for dynamic color; `AlertDialog` for log out | stable |

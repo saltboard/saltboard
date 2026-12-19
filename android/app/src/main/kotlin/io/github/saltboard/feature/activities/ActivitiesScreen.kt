@@ -176,6 +176,17 @@ fun ActivitiesScreen(
             val chrome = LocalTranslucentChrome.current
             Column(Modifier.fillMaxSize().padding(top = chrome.top)) {
                 CompositionLocalProvider(LocalTranslucentChrome provides chrome.copy(top = 0.dp)) {
+                    // Data-source attribution right under the title, outside the list: the same
+                    // place whether the list loads, failed, is empty or shows its totals line
+                    // (Garmin API Brand Guidelines, #191).
+                    // Tight above the chips (they keep their own touch margin): about 20 dp in all.
+                    GarminSourceLabel(
+                        Modifier.padding(
+                            start = SaltboardSpacing.gutter,
+                            end = SaltboardSpacing.gutter,
+                            top = SaltboardSpacing.xxs,
+                        ),
+                    )
                     ActivityFilterBar(
                         filter = state.filter,
                         facets = state.facets,
@@ -259,15 +270,6 @@ fun ActivitiesScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = listPadding,
                             ) {
-                                // Data-source attribution right under the top bar and filters (Garmin API Brand Guidelines).
-                                item(key = "source", contentType = "source") {
-                                    GarminSourceLabel(
-                                        Modifier.padding(
-                                            horizontal = SaltboardSpacing.gutter,
-                                            vertical = SaltboardSpacing.xs,
-                                        ),
-                                    )
-                                }
                                 // Each month is one M3E segmented group: rows 2 dp apart, the first and last
                                 // rounded more, no dividers.
                                 sections.forEachIndexed { index, section ->

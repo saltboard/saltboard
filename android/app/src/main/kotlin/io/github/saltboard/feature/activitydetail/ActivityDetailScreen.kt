@@ -167,6 +167,16 @@ fun ActivityDetailScreenContent(
                         onOpenInConnect = onOpenInConnect,
                         onShare = null,
                     )
+                    // The source is known before the activity: the attribution stays under the
+                    // title while it loads and when it failed, "Data from Garmin" until the
+                    // activity says its device (#191).
+                    GarminSourceLabel(
+                        Modifier.padding(
+                            start = SaltboardSpacing.gutter,
+                            end = SaltboardSpacing.gutter,
+                            top = SaltboardSpacing.xs,
+                        ),
+                    )
                     val error = state.error
                     if (error != null) {
                         FullScreenState(
