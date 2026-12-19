@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-<ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$current.isLoading || current.isRefreshing || current.isLoadingMore || current.endReached</ID>
+    <ID>ComplexCondition:ActivitiesViewModel.kt$ActivitiesViewModel$current.isLoading || current.isRefreshing || current.isLoadingMore || current.endReached</ID>
     <ID>ComplexCondition:ActivityStatsModel.kt$!elevationUnreliable &amp;&amp; (kind == DetailKind.Run || kind == DetailKind.Walk || kind == DetailKind.Cycling)</ID>
     <ID>ComplexCondition:FitParser.kt$FitParser$bytes[8] != '.'.code.toByte() || bytes[9] != 'F'.code.toByte() || bytes[10] != 'I'.code.toByte() || bytes[11] != 'T'.code.toByte()</ID>
     <ID>ComplexCondition:FitParser.kt$FitParser$field.size &lt; width || type == 0x08 || type == 0x09 || type == 0x0D</ID>
