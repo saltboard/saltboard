@@ -1,0 +1,88 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
+import java.time.LocalDate
+
+/** Why the metric detail hero shows "—" (docs/ux-empty-states.md section 6). */
+enum class HeroGap {
+    /** Today, nothing synced for it yet: "Not synced yet". */
+    NotSyncedYet,
+
+    /** A past day without a value: "No reading for this day". */
+    NoReadingDay,
+
+    /** A past night without a value (HRV, sleep): "No reading for this night". */
+    NoReadingNight,
+
+    /** Offline without a cache: "Offline". */
+    Offline,
+}
+
+/**
+ * The empty and zero rules of the metric detail screen (docs/ux-empty-states.md section 6):
+ * counters show 0 for a day Garmin answered for, measurements show "—" with a [HeroGap], and a
+ * metric without any value in a year gets a neutral "why is it empty" card.
+ */
+object MetricEmptyRules {
+    /**
+     * Counters may show 0 (docs/ux-empty-states.md section 2); every other metric is a measurement.
+     */
+    private val COUNTERS = setOf(
+        DetailMetric.Steps,
+        DetailMetric.Intensity,
+        DetailMetric.ActiveKcal,
+        DetailMetric.Distance,
+    )
+
+    /** Night metrics: their missing value reads "No reading for this night". */
+    private val NIGHT_METRICS = setOf(DetailMetric.Hrv, DetailMetric.Sleep)
+
+    /** Metrics with a "Why is ‹metric› empty?" card; the rest come from any Garmin watch. */
+    val WHY_EMPTY_METRICS = setOf(
+        DetailMetric.Hrv,
+        DetailMetric.Spo2,
+        DetailMetric.Sleep,
+        DetailMetric.Weight,
+        DetailMetric.Vo2Max,
+        DetailMetric.FitnessAge,
+    )
+
+    fun isCounter(metric: DetailMetric): Boolean = metric in COUNTERS
+
+    /**
+     * The hero's value: Garmin's [value], else 0 for a counter whose history for the day loaded
+     * ([dayLoaded]: no request in flight, nothing failed), else null ("—").
+     */
+    fun heroValue(metric: DetailMetric, value: Double?, dayLoaded: Boolean): Double? =
+        value ?: if (isCounter(metric) && dayLoaded) 0.0 else null
+
+    /** Why the hero of [metric] on [date] shows "—"; [offline] when Garmin could not be reached. */
+    fun heroGap(
+        metric: DetailMetric,
+        date: LocalDate,
+        today: LocalDate,
+        offline: Boolean,
+    ): HeroGap = when {
+        offline -> HeroGap.Offline
+        !date.isBefore(today) -> HeroGap.NotSyncedYet
+        metric in NIGHT_METRICS -> HeroGap.NoReadingNight
+        else -> HeroGap.NoReadingDay
+    }
+
+    /**
+     * True when the "Why is ‹metric› empty?" card shows: the metric has one, the shown [range]
+     * covers at least a year, it finished loading without failures, and it holds no value at all.
+     */
+    fun showWhyEmpty(
+        metric: DetailMetric,
+        range: DetailRange,
+        loading: Boolean,
+        failedChunks: Int,
+        hasAnyValue: Boolean,
+    ): Boolean = metric in WHY_EMPTY_METRICS && range.days >= DetailRange.Y1.days && !loading &&
+        failedChunks == 0 && !hasAnyValue
+}
