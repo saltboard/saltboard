@@ -22,9 +22,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.FormatSymbols
-import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.units.UnitSymbols
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
