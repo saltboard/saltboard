@@ -489,9 +489,11 @@ class SyntheticAccount(
             else -> SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
         }
         val duration = 1_800.0 + 3_600 * noise(date, 19)
+        // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
         val distance = when (kind) {
             SyntheticActivityKind.Strength -> null
             SyntheticActivityKind.LapSwimming -> 1_500.0
+            SyntheticActivityKind.IndoorRowing -> duration * 4.0
             else -> duration * 2.6
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.ui.Bidi
+import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem
@@ -30,6 +31,7 @@ class ActivityListModelTest {
     fun tearDown() {
         Locale.setDefault(savedLocale)
         UnitSymbols.use(emptyMap())
+        FormatSymbols.use()
     }
 
     private fun item(
@@ -82,12 +84,13 @@ class ActivityListModelTest {
 
     @Test
     fun keyMetricFollowsTheActivityGroup() {
-        // A rowing machine is indoor cardio (#170): average HR, not the max speed of a water sport.
+        // Rowing without an average speed shows average HR, never the max speed of a water sport.
         assertEquals(
             "141 bpm",
-            keyMetric(item(1, "indoor_rowing", null, speed = 2.1, maxSpeed = 3.4, hr = 141.0)),
+            keyMetric(item(1, "indoor_rowing", null, maxSpeed = 3.4, hr = 141.0)),
         )
-        assertEquals("12.2 km/h", keyMetric(item(2, "rowing_v2", null, maxSpeed = 3.4, hr = 141.0)))
+        assertEquals("141 bpm", keyMetric(item(2, "rowing_v2", null, maxSpeed = 3.4, hr = 141.0)))
+        assertNull(keyMetric(item(2, "rowing_v2", null, maxSpeed = 3.4)))
         assertEquals("12.2 km/h", keyMetric(item(3, "kiteboarding_v2", null, maxSpeed = 3.4)))
         assertEquals(
             "120 bpm",
@@ -170,5 +173,51 @@ class ActivityListModelTest {
         assertEquals("21,4 km/h", keyMetric(board))
         Locale.setDefault(Locale.forLanguageTag("ar-EG"))
         assertEquals("\u0662\u0661\u066B\u0664 km/h", Bidi.strip(keyMetric(board).orEmpty()))
+    }
+
+    /** The rowing split (#214): time per 500 m on the water and on the machine, in both units. */
+    @Test
+    fun rowingShowsTheSplitPer500m() {
+        // 4 m/s = 125 s per 500 m; 2.1 m/s = 238.1 s.
+        val machine = item(1, "indoor_rowing", null, speed = 4.0, maxSpeed = 5.0, hr = 141.0)
+        val water = item(2, "rowing_v2", null, speed = 2.1, maxSpeed = 3.4, hr = 141.0)
+        assertEquals("2:05 /500 m", Bidi.strip(keyMetric(machine).orEmpty()))
+        assertEquals("3:58 /500 m", Bidi.strip(keyMetric(water).orEmpty()))
+        // Meters in both unit systems, as rowers use them.
+        assertEquals(keyMetric(machine), keyMetric(machine, UnitSystem.Imperial))
+        assertEquals(keyMetric(water), keyMetric(water, UnitSystem.Imperial))
+        assertEquals(MetersPace(125.0, 500), metersPace(machine))
+        assertEquals(MetersPace(100.0 / 0.5, 100), metersPace(item(3, "lap_swimming", null, 0.5)))
+        assertNull(metersPace(item(4, "running", null, speed = 4.0)))
+        assertNull(metersPace(item(5, "indoor_rowing", null, speed = 0.0, hr = 141.0)))
+    }
+
+    /** Whole seconds, rounded: 124.6 s is 2:05, 124.4 s is 2:04, 59.6 s is 1:00, never 0:60. */
+    @Test
+    fun theSplitRoundsToWholeSeconds() {
+        fun split(seconds: Double) =
+            Bidi.strip(keyMetric(item(1, "indoor_rowing", null, speed = 500.0 / seconds)).orEmpty())
+        assertEquals("2:05 /500 m", split(124.6))
+        assertEquals("2:04 /500 m", split(124.4))
+        assertEquals("1:00 /500 m", split(59.6))
+    }
+
+    /** The split in Polish, European Portuguese and Arabic, in the locale's digits. */
+    @Test
+    fun theSplitFollowsTheLocale() {
+        val machine = item(1, "indoor_rowing", null, speed = 4.0)
+        Locale.setDefault(Locale.forLanguageTag("pl-PL"))
+        assertEquals("2:05 /500 m", Bidi.strip(keyMetric(machine).orEmpty()))
+        Locale.setDefault(Locale.forLanguageTag("pt-PT"))
+        assertEquals("2:05 /500 m", Bidi.strip(keyMetric(machine).orEmpty()))
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        FormatSymbols.use(FormatSymbols(perMeters = "\u200F/%1\$s \u0645"))
+        val arabic = keyMetric(machine).orEmpty()
+        assertEquals(
+            "\u0662:\u0660\u0665 \u200F/\u0665\u0660\u0660 \u0645",
+            Bidi.strip(arabic),
+        )
+        // One bidi isolate around the whole value, so the time and unit keep their order in RTL.
+        assertEquals(Bidi.isolate(Bidi.strip(arabic)), arabic)
     }
 }

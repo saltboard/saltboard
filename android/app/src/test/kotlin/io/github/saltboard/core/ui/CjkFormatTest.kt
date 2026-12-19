@@ -148,15 +148,16 @@ class CjkFormatTest {
     // ------------------------------------------------------------ digits in units and labels
 
     @Test
-    fun theSwimPaceUnitWritesTheLocalesDigits() {
+    fun thePacePerMetersUnitWritesTheLocalesDigits() {
         val saved = Locale.getDefault()
         try {
             Locale.setDefault(l("ar-EG"))
-            FormatSymbols.use(FormatSymbols(per100m = "/%1\$s م"))
-            assertEquals("/١٠٠ م", Format.per100mSymbol())
+            FormatSymbols.use(FormatSymbols(perMeters = "/%1\$s م"))
+            assertEquals("/١٠٠ م", Format.perMetersSymbol(100))
+            assertEquals("/٥٠٠ م", Format.perMetersSymbol(500))
             Locale.setDefault(Locale.UK)
             FormatSymbols.use()
-            assertEquals("/100 m", Format.per100mSymbol())
+            assertEquals("/100 m", Format.perMetersSymbol(100))
         } finally {
             Locale.setDefault(saved)
             FormatSymbols.use()

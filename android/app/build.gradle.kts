@@ -286,6 +286,28 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
 }
 
+// Robolectric's Android framework jars (#209): resolved by Gradle, so dependency verification checks
+// their SHA-256 (CONTRIBUTING.md "Dependency verification"), and handed to Robolectric as a local
+// directory (robolectric.dependency.dir), so it never downloads them itself. A test on an SDK level
+// that is not listed here fails with "Path is not a file": add its jar to the version catalog.
+// One configuration per SDK level: in one configuration Gradle would keep only the highest version
+// of the module.
+val robolectricAndroidAll: List<Configuration> =
+    mapOf(
+        31 to libs.android.all.instrumented.sdk31,
+        33 to libs.android.all.instrumented.sdk33,
+        35 to libs.android.all.instrumented.sdk35,
+    ).map { (sdk, jar) ->
+        configurations.create("robolectricAndroidAll$sdk") { isTransitive = false }.also {
+            dependencies.add(it.name, jar)
+        }
+    }
+val robolectricJarDir = layout.buildDirectory.dir("robolectric-android-all")
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricAndroidAll)
+    into(robolectricJarDir)
+}
+
 // Line coverage of the JVM unit tests (Kover runs testDebugUnitTest itself). Measured only, no gate yet:
 // docs/code-quality-tooling.md section 2 and 4.
 kover {
@@ -338,6 +360,9 @@ val qaScreenshotInputs = listOf(
     "SCROLL_TO",
 )
 tasks.withType<Test>().configureEach {
+    // The jars are an input: the tests depend on the sync and rerun when a jar changes.
+    inputs.files(robolectricJars).withPropertyName("robolectricJars")
+    systemProperty("robolectric.dependency.dir", robolectricJarDir.get().asFile.path)
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

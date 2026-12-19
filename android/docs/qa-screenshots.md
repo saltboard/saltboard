@@ -71,7 +71,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 
 | Data set | What it shows |
 |---|---|
-| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike), today's once the morning is over |
+| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's once the morning is over |
 | `empty-account` | A signed-in account without any data |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |

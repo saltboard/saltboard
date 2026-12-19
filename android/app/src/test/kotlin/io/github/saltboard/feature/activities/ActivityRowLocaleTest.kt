@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
@@ -20,7 +21,9 @@ import java.util.Locale
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -29,7 +32,9 @@ import org.robolectric.annotation.Config
  * The Activities row as drawn ([ActivityRow]) on a phone in [tag], with the formatting locale and
  * the unit symbols loaded the way `MainActivity` loads them: a walk of 1,700 m shows [walk] and a
  * pool swim of 1,500 m shows [swim], in the locale's separators and digits (#159: `1,7 km` in
- * German, never `1.7 km`). Grouping follows the JVM's CLDR data, which Robolectric uses.
+ * German, never `1.7 km`), and a rowing machine session at 4 m/s shows the split [split], which
+ * TalkBack reads as [spokenSplit] (#214). Grouping follows the JVM's CLDR data, which Robolectric
+ * uses.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(
@@ -41,9 +46,22 @@ class ActivityRowLocaleTest(
     private val tag: String,
     private val walk: String,
     private val swim: String,
+    private val split: String,
+    private val spokenSplit: String,
 ) {
-    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The phone's language set before the activity starts, so its resources are [tag]'s. */
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                val locale = Locale.forLanguageTag(tag)
+                RuntimeEnvironment.setQualifiers("+b+${locale.language}+${locale.country}")
+                base.evaluate()
+            }
+        }
+    }.around(compose)
 
     @After
     fun tearDown() {
@@ -59,7 +77,11 @@ class ActivityRowLocaleTest(
         val app = RuntimeEnvironment.getApplication()
         val config = Configuration(app.resources.configuration).apply { setLocale(locale) }
         FormatSymbols.load(app.createConfigurationContext(config).resources)
-        val rows = listOf(item(1, "walking", 1_700.0), item(2, "lap_swimming", 1_500.0))
+        val rows = listOf(
+            item(1, "walking", 1_700.0),
+            item(2, "lap_swimming", 1_500.0),
+            item(3, "indoor_rowing", 2_000.0).copy(averageSpeed = 4.0),
+        )
         compose.setContent {
             MaterialTheme {
                 Column {
@@ -71,6 +93,8 @@ class ActivityRowLocaleTest(
         }
         compose.onNodeWithText(walk, substring = true).assertExists()
         compose.onNodeWithText(swim, substring = true).assertExists()
+        compose.onNodeWithText(split).assertExists()
+        compose.onNodeWithContentDescription(spokenSplit).assertExists()
     }
 
     private fun item(id: Long, type: String, meters: Double) = ActivityListItem(
@@ -86,20 +110,32 @@ class ActivityRowLocaleTest(
         private const val NARROW_NBSP = '\u202F'
         private val FSI = Bidi.FSI
         private val PDI = Bidi.PDI
+        private const val RLM = '\u200F'
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun cases(): List<Array<Any>> = listOf(
-            arrayOf("de-DE", "1,7 km", "1.500 m"),
-            arrayOf("pl-PL", "1,7 km", "1${NBSP}500 m"),
-            arrayOf("fr-FR", "1,7 km", "1${NARROW_NBSP}500 m"),
-            arrayOf("en-US", "1.7 km", "1,500 m"),
+            arrayOf("de-DE", "1,7 km", "1.500 m", "2:05 /500 m", "2:05 pro 500 Meter"),
+            arrayOf("pl-PL", "1,7 km", "1${NBSP}500 m", "2:05 /500 m", "2:05 na 500 metrów"),
+            arrayOf(
+                "fr-FR",
+                "1,7 km",
+                "1${NARROW_NBSP}500 m",
+                "2:05 /500 m",
+                "2:05 par 500 mètres",
+            ),
+            arrayOf("en-US", "1.7 km", "1,500 m", "2:05 /500 m", "2:05 per 500 meters"),
+            // European Portuguese: the overrides on the Brazilian base keep "metros".
+            arrayOf("pt-PT", "1,7 km", "1${NBSP}500 m", "2:05 /500 m", "2:05 por 500 metros"),
             // Arabic-Indic digits, the Arabic separators, the Arabic unit symbols (كم, م), and
             // one bidi isolate per value.
             arrayOf(
                 "ar-EG",
                 "${FSI}\u0661\u066B\u0667 \u0643\u0645$PDI",
                 "${FSI}\u0661\u066C\u0665\u0660\u0660 \u0645$PDI",
+                "${FSI}\u0662:\u0660\u0665 $RLM/\u0665\u0660\u0660 \u0645$PDI",
+                "$RLM\u0662:\u0660\u0665 \u0644\u0643\u0644 \u0665\u0660\u0660 " +
+                    "\u0645\u062A\u0631",
             ),
         )
     }

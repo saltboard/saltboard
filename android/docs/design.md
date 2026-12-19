@@ -261,7 +261,7 @@ never for body text.
 | Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
-| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing avg HR) | stable |
+| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `keyMetric`) | stable |
 | Month group headers | sticky `stickyHeader` with `titleSmall` | stable |
 | Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
 | Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |

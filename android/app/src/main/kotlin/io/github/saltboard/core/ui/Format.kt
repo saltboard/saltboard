@@ -416,10 +416,11 @@ object Format {
     fun bpmSymbol(): String = symbols().bpm
 
     /**
-     * The unit of a swim pace, `/100 m` (meters in both unit systems: the pool's), in the locale's
-     * words and digits (`/١٠٠ م`, `/100米`).
+     * The unit of a pace per [meters] meters, in the locale's words and digits: `/100 m` for swims,
+     * `/500 m` for the rowing split (`/١٠٠ م`, `/500米`). Meters in both unit systems: the pool's
+     * and the rower's (docs/ux-units.md 1).
      */
-    fun per100mSymbol(): String = symbols().per100m.format(locale(), digits(100))
+    fun perMetersSymbol(meters: Long): String = symbols().perMeters.format(locale(), digits(meters))
 
     /** A chart axis number in thousands: [number] already scaled and formatted ("12" -> "12k"). */
     fun thousands(number: String): String = symbols().thousands.format(locale(), number)

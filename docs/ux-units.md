@@ -21,7 +21,8 @@ Exact factors: 1 mi = 1,609.344 m, 1 ft = 0.3048 m, 1 lb = 0.45359237 kg, 1 US f
 Not converted: steps, kcal, bpm, ms, %, minutes, scores, VO2max (ml/kg/min is the unit Garmin and the
 literature use in every country). **Swims stay in meters** in both systems: pool length ("Pool 25 m"), swim
 distance, pace /100 m, intervals ("6 × 100 m") and stroke distance belong to the pool, which Garmin records in
-meters. Yard pools are a later item.
+meters. Yard pools are a later item. The **rowing split** (pace /500 m) stays in meters too: rowers and rowing
+machines measure in meters in every country.
 
 ## 2. Default
 
