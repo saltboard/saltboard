@@ -115,6 +115,54 @@ class GarminSourceLabelTest {
         assertWhole(layout(TAG))
     }
 
+    @Test
+    fun probeWidthsTemporary() {
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                val density = LocalDensity.current.density
+                CompositionLocalProvider(LocalDensity provides Density(density, FONT_SCALE)) {
+                    Column {
+                        GarminSourceLabel(
+                            Modifier.width(LINE_WIDTH_DP.dp).testTag(TAG),
+                            deviceModel = model,
+                        )
+                        val textWidth = LINE_WIDTH_DP.dp - ICON_DP.dp - SaltboardSpacing.xxs
+                        Column(Modifier.width(textWidth)) {
+                            Text(
+                                GENERIC,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.testTag(PROBE),
+                            )
+                            Text(
+                                GENERIC,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                minLines = 1,
+                                modifier = Modifier.testTag("probe2"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        fun facts(tag: String, phase: String) {
+            val l = layout(tag)
+            val node = textNode(tag)
+            println(
+                "PROBE $phase $tag '${l.layoutInput.text.text}' size=${l.size} " +
+                    "mpWidth=${l.multiParagraph.width} " +
+                    "maxIntr=${l.multiParagraph.intrinsics.maxIntrinsicWidth} " +
+                    "constraints=${l.layoutInput.constraints} node=${node.size} " +
+                    "overflowW=${l.didOverflowWidth} right0=${l.getLineRight(0)}",
+            )
+        }
+        for (t in listOf(TAG, PROBE, "probe2")) facts(t, "before")
+        model = LONG_MODEL
+        compose.waitForIdle()
+        for (t in listOf(TAG, PROBE, "probe2")) facts(t, "after")
+    }
+
     /**
      * The label [widthDp] wide at 200 % font, and under it [probe] as plain text in the label's
      * style and text width, to show how many lines that text takes unconstrained.
