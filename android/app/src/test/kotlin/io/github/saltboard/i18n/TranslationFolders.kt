@@ -23,8 +23,7 @@ internal object TranslationFolders {
      * "b+zh+Hans" (for a default-content tag it names no folder: Android falls back to the
      * language's).
      */
-    fun deviceQualifier(tag: String): String =
-        if ('-' in tag) "b+" + tag.replace('-', '+') else tag
+    fun deviceQualifier(tag: String): String = if ('-' in tag) "b+" + tag.replace('-', '+') else tag
 
     /** The shipped tag of a `values-*` [qualifier]: `pt` → "pt-BR", `b+zh+Hans` → "zh-Hans". */
     fun tag(qualifier: String): String =
