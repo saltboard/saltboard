@@ -77,7 +77,7 @@ class GarminSourceLabelTest {
         assertEquals(before.height, bounds().height, 0.5f)
         // The generic line whole, never a model cut with "…".
         assertEquals(GENERIC, shownText())
-        assertFalse(layout(TAG).hasVisualOverflow)
+        assertWhole(layout(TAG))
         assertEquals(listOf("$GENERIC $LONG_MODEL"), mergedDescription())
     }
 
@@ -105,7 +105,7 @@ class GarminSourceLabelTest {
         compose.waitForIdle()
 
         assertEquals(before.height, bounds().height, 0.5f)
-        assertFalse(layout(TAG).hasVisualOverflow)
+        assertWhole(layout(TAG))
     }
 
     @Test
@@ -113,7 +113,7 @@ class GarminSourceLabelTest {
         show(widthDp = NARROW_DP, viaConnectOnly = true, probe = CONNECT)
         assertEquals(CONNECT, shownText())
         assertEquals(layout(PROBE).lineCount, layout(TAG).lineCount)
-        assertFalse(layout(TAG).hasVisualOverflow)
+        assertWhole(layout(TAG))
     }
 
     /**
@@ -145,6 +145,16 @@ class GarminSourceLabelTest {
             }
         }
         compose.waitForIdle()
+    }
+
+    /** Every character of the text is laid out within the line's width: nothing is cut. */
+    private fun assertWhole(layout: TextLayoutResult) {
+        val text = layout.layoutInput.text.text
+        val facts = "\"$text\": ${layout.lineCount} lines, width overflow " +
+            "${layout.didOverflowWidth}, height ${layout.size.height} of " +
+            "${layout.multiParagraph.height}"
+        assertEquals(facts, text.length, layout.getLineEnd(layout.lineCount - 1))
+        assertFalse(facts, layout.didOverflowWidth)
     }
 
     private fun bounds(): Rect = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
