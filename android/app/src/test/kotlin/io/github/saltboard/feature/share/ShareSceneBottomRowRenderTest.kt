@@ -72,9 +72,17 @@ class ShareSceneBottomRowRenderTest {
         val failures = cases.mapNotNull { case ->
             compose.runOnIdle { model = model(case) }
             compose.waitForIdle()
-            // Where the scene runs past the image's bottom edge (a tall subject in the post with a
-            // map), the image crops it and stretches nothing: the rule does not apply there.
-            if (sceneBottom(case) >= case.format.heightPx - 1f) return@mapNotNull null
+            // Where the scene reaches the image's bottom edge (a tall subject in the post with a
+            // map), the image crops it and stretches nothing (SportArtBackdrop stretches only
+            // while the band ends above the image's height): the rule does not apply there. A
+            // story or an image without a map always ends its scene inside the image.
+            val bottom = sceneBottom(case)
+            if (bottom >= case.format.heightPx) {
+                if (case.format == ShareFormat.Story || !case.map) {
+                    return@mapNotNull "$case: scene bottom $bottom reaches the image's bottom"
+                }
+                return@mapNotNull null
+            }
             stretched++
             val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
             val row = IntArray(image.width)
@@ -83,7 +91,7 @@ class ShareSceneBottomRowRenderTest {
             if (spread > TOLERANCE) "$case: last row differs by $spread" else null
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
-        // Every case but the cropped ones is checked: at least the images without a map, and Story.
+        // A backstop: every case but the cropped posts with a map is checked.
         val checked = "only $stretched of ${cases.size} cases stretch the row"
         assertTrue(checked, stretched >= cases.size / 2)
     }

@@ -227,7 +227,7 @@ RUN_ROAD_VP = (RUN_SUN_X, 138)
 RUN_ROAD_BEND = ((420, 170), (330, 198), (150, 198))  # the other three control points of the cubic centre line
 RUN_ROAD_Y = 198  # the near band, straight from the end of the bend out through the left edge
 RUN_ROAD_HW = 14.0  # half-width of the near band
-RUN_RUNNER = (270, 199, 44)  # the runner's feet (x, y) and height: mid-way across the near lane of the bend
+RUN_RUNNER = (270, 204, 44)  # the runner's feet (x, y) and height: in the near lane, between the centre line and edge
 
 
 def run_road_centre(n=40):
