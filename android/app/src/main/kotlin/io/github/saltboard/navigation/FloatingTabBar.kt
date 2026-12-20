@@ -455,11 +455,7 @@ private fun TranslucentTab(
  * are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2 from the pill's centre
  * line.
  */
-private fun Density.labelInsetOf(
-    label: String,
-    style: TextStyle,
-    measurer: TextMeasurer,
-): Dp {
+private fun Density.labelInsetOf(label: String, style: TextStyle, measurer: TextMeasurer): Dp {
     val height = measurer.measure(label, style, maxLines = 1).size.height.toDp()
     return FloatingTabBarDefaults.labelInset(
         radius = FloatingTabBarDefaults.LensHeight / 2,

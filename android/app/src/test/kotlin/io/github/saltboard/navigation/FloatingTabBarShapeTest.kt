@@ -114,10 +114,9 @@ class FloatingTabBarShapeTest {
     }
 
     /** Whether [a] and [b] differ by more than [CHANNEL_TOLERANCE] in any colour channel. */
-    private fun differs(a: Int, b: Int): Boolean =
-        listOf(16, 8, 0).any { shift ->
-            abs((a shr shift and 0xFF) - (b shr shift and 0xFF)) > CHANNEL_TOLERANCE
-        }
+    private fun differs(a: Int, b: Int): Boolean = listOf(16, 8, 0).any { shift ->
+        abs((a shr shift and 0xFF) - (b shr shift and 0xFF)) > CHANNEL_TOLERANCE
+    }
 
     private companion object {
         val MINIMIZED = listOf(false, true)
