@@ -103,16 +103,15 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
     }
 
     /** Every text the bar draws, from the unmerged tree. */
-    private fun labels(): List<Label> =
-        compose.onAllNodes(
-            SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
-            useUnmergedTree = true,
-        ).fetchSemanticsNodes().map { node ->
-            val layouts = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-            val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
-            Label(text, layouts.single(), clipped(node))
-        }
+    private fun labels(): List<Label> = compose.onAllNodes(
+        SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+        useUnmergedTree = true,
+    ).fetchSemanticsNodes().map { node ->
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
+        Label(text, layouts.single(), clipped(node))
+    }
 
     /** Whether an ancestor's clip or the window's edge cuts any of [node]. */
     private fun clipped(node: SemanticsNode): Boolean {

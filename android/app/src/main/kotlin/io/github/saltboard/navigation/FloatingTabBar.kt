@@ -72,11 +72,11 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.touchOutset
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.touchOutset
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import io.github.saltboard.core.ui.translucent.TranslucentBackground

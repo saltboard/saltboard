@@ -18,8 +18,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTouchHeightIsAtLeast
-import androidx.compose.ui.test.assertTouchWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
@@ -41,8 +39,9 @@ import org.robolectric.annotation.Config
  * The minimised floating tab bar's touch target (#246): the one tab left is the whole capsule the
  * user sees, 68 × 52 dp (≥ 48 dp both ways, android/docs/design.md "Touch targets"), so a tap
  * anywhere on it, up to its edges, expands the bar; the tab's accessibility bounds are the same
- * capsule. Expanded, the tabs keep their own size and select as before. Robolectric at mdpi:
- * 1 px = 1 dp, a 400 dp window.
+ * capsule. The node's own bounds are asserted, not the touch slop the platform adds around small
+ * targets, so the 48 dp hold without it. Expanded, the tabs keep their own size and select as
+ * before. Robolectric at mdpi: 1 px = 1 dp, a 400 dp window.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -95,8 +94,6 @@ class FloatingTabBarMinimizedTouchTest {
             .assertHeightIsEqualTo(FloatingTabBarDefaults.MinimizedHeight)
             .assertWidthIsAtLeast(MIN_TOUCH)
             .assertHeightIsAtLeast(MIN_TOUCH)
-            .assertTouchWidthIsAtLeast(MIN_TOUCH)
-            .assertTouchHeightIsAtLeast(MIN_TOUCH)
     }
 
     @Test
