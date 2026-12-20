@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.touchOutset
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.SaltboardCorners
@@ -105,7 +106,8 @@ import kotlinx.coroutines.launch
  * RTL the lens is mirrored both when drawn and when dragged.
  *
  * Accessibility matches the M3E bar: a selectable group of `Role.Tab` items with their labels (the
- * lens and the drag are decorative); the caller keeps it expanded while TalkBack is on.
+ * lens and the drag are decorative); the caller keeps it expanded while TalkBack or another
+ * accessibility tool is on. Minimised, the whole capsule is the one tab's touch target.
  */
 @Composable
 internal fun FloatingTabBar(
@@ -319,6 +321,12 @@ internal fun FloatingTabBar(
                                 ),
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
                             lensWidth = itemWidth,
+                            // Minimised, the one tab is the whole capsule's touch target (#246).
+                            hitOutset = if (minimized && selected) {
+                                FloatingTabBarDefaults.InnerPadding
+                            } else {
+                                0.dp
+                            },
                             modifier = Modifier.width(width).fillMaxHeight(),
                         )
                     }
@@ -335,7 +343,9 @@ internal fun FloatingTabBar(
  * (vibrancy). TranslucentMaterialTest checks both against the glass and the lens. Only the press
  * ripple is clipped to the pill's capsule; the icon and label are not, so at large fonts a label
  * may sit slightly over the curve ([FloatingTabBarDefaults.LabelMaxInset]) but its glyphs are never
- * cut.
+ * cut. Its touch target and accessibility bounds reach [hitOutset] past its drawn rectangle
+ * ([touchOutset]): minimised, the bar's inner padding, so the 68 × 52 dp capsule the user sees is
+ * all one tab (≥ 48 dp both ways); expanded, none, so tabs never overlap.
  */
 @Composable
 private fun TranslucentTab(
@@ -345,6 +355,7 @@ private fun TranslucentTab(
     showLabel: Boolean,
     onClick: () -> Unit,
     lensWidth: Dp,
+    hitOutset: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -361,9 +372,7 @@ private fun TranslucentTab(
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
-            // The tab's own rectangle: content never spills into a neighbour while the bar
-            // minimises (tab widths shrink to 0).
-            .clipToBounds()
+            .touchOutset(hitOutset)
             .selectable(
                 selected = selected,
                 interactionSource = interactions,
@@ -373,7 +382,11 @@ private fun TranslucentTab(
             )
             // Minimised, the label is hidden: keep the tab's name for screen readers and Switch
             // Access.
-            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
+            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label })
+            .padding(hitOutset)
+            // The tab's own rectangle: content never spills into a neighbour while the bar
+            // minimises (tab widths shrink to 0).
+            .clipToBounds(),
         contentAlignment = Alignment.Center,
     ) {
         Column(

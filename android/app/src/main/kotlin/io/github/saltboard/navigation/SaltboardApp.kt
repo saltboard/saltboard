@@ -49,13 +49,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.rememberAccessibilityToolEnabled
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBottomBarClearance
 import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.TabBarMinimizer
 import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
-import io.github.saltboard.core.ui.translucent.rememberTouchExplorationEnabled
 import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
@@ -231,8 +231,9 @@ internal fun SaltboardNavigationItems(
 /**
  * Translucent bars shell (docs/translucent-bars.md): content fills the window and the tab bar
  * floats over it as a translucent capsule; it minimises while reading on and expands when scrolling
- * back (never while TalkBack is on). Detail screens hide it. Provides the backdrop that the screens
- * record into and the chrome samples; [currentEntryId] (the back stack's top entry) is the
+ * back (never while TalkBack, Switch Access or another accessibility tool is on,
+ * [rememberAccessibilityToolEnabled]). Detail screens hide it. Provides the backdrop that the
+ * screens record into and the chrome samples; [currentEntryId] (the back stack's top entry) is the
  * destination the tab bar samples.
  */
 @Composable
@@ -247,7 +248,7 @@ private fun TranslucentBarsShell(
     // navigation on (the outgoing screen stays composed until its exit animation ends).
     SideEffect { backdrop.current = currentEntryId }
     val quality = rememberTranslucentQuality()
-    val touchExploration = rememberTouchExplorationEnabled()
+    val accessibilityTool = rememberAccessibilityToolEnabled()
     val density = LocalDensity.current
     val minimizer = remember(density) { TabBarMinimizer(with(density) { 32.dp.toPx() }) }
     var minimized by remember { mutableStateOf(false) }
@@ -289,7 +290,7 @@ private fun TranslucentBarsShell(
             ) {
                 FloatingTabBar(
                     current = currentTopLevel,
-                    minimized = minimized && !touchExploration,
+                    minimized = minimized && !accessibilityTool,
                     onSelect = onTab,
                     onExpand = {
                         minimizer.reset()
