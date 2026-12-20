@@ -9,6 +9,7 @@
     <string name="nav_week">週</string>
     <string name="nav_month">月</string>
     <string name="nav_activities">アクティビティ</string>
+    <string name="nav_show_tabs">すべてのタブを表示</string>
     <string name="action_back">戻る</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_retry">再試行</string>

@@ -47,7 +47,7 @@ import org.robolectric.annotation.GraphicsMode
  * a 360 dp phone), 130 % and 200 % (only the selected label). At 200 % the selected label of most
  * languages needs more than its 90 dp tab ("Aujourd’hui", "Aktywności", "アクティビティ") and
  * shrinks to fit (`NavBarLabel`). Drawn in the app's theme with native graphics, so the labels are
- * measured in the real fonts; the measurements are printed to the test's standard output.
+ * measured in the real fonts; a failure names each cut label with its measurements.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -86,10 +86,9 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
         val cut = TopLevelDestination.entries.flatMap { tab ->
             compose.runOnIdle { selected.value = tab }
             compose.waitForIdle()
-            labels().mapNotNull { label ->
-                println("$language ${fontScale}x, ${tab.name} selected: $label")
-                label.takeIf { it.cut || it.shownSp * fontScale < base - EPSILON }
-            }
+            labels()
+                .filter { it.cut || it.shownSp * fontScale < base - EPSILON }
+                .map { "${tab.name} selected: $it" }
         }
         assertTrue("$language at ${fontScale}x, $WIDTH_DP dp: cut labels $cut", cut.isEmpty())
     }

@@ -4,7 +4,9 @@
 package io.github.saltboard.core.ui
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.os.Build
 import android.view.accessibility.AccessibilityManager
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,8 +37,9 @@ internal fun accessibilityToolEnabled(manager: AccessibilityManager?): Boolean {
 
 /**
  * [accessibilityToolEnabled] from the live system state: updated when TalkBack or accessibility
- * as a whole turns on or off, and re-read on every resume (services are switched on in Settings,
- * outside the app).
+ * as a whole turns on or off, from API 33 also when any service is switched on or off (such as
+ * Switch Access by its shortcut while another service is already on), and re-read on every resume,
+ * which below API 33 is when a service switched on in Settings, outside the app, is seen.
  */
 @Composable
 fun rememberAccessibilityToolEnabled(): Boolean {
@@ -49,10 +52,25 @@ fun rememberAccessibilityToolEnabled(): Boolean {
         val state = AccessibilityManager.AccessibilityStateChangeListener { changes++ }
         manager?.addTouchExplorationStateChangeListener(touch)
         manager?.addAccessibilityStateChangeListener(state)
+        val unwatchServices: () -> Unit =
+            if (manager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                manager.watchServices { changes++ }
+            } else {
+                {}
+            }
         onDispose {
             manager?.removeTouchExplorationStateChangeListener(touch)
             manager?.removeAccessibilityStateChangeListener(state)
+            unwatchServices()
         }
     }
     return remember(manager, lifecycleState, changes) { accessibilityToolEnabled(manager) }
+}
+
+/** Calls [onChange] when any accessibility service is switched on or off; returns the undo. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun AccessibilityManager.watchServices(onChange: () -> Unit): () -> Unit {
+    val listener = AccessibilityManager.AccessibilityServicesStateChangeListener { onChange() }
+    addAccessibilityServicesStateChangeListener(listener)
+    return { removeAccessibilityServicesStateChangeListener(listener) }
 }

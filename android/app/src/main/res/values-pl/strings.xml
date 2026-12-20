@@ -9,6 +9,7 @@
     <string name="nav_week">Tydzień</string>
     <string name="nav_month">Miesiąc</string>
     <string name="nav_activities">Aktywności</string>
+    <string name="nav_show_tabs">Pokaż wszystkie karty</string>
 
     <!-- Common actions -->
     <string name="action_back">Wstecz</string>

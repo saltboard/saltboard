@@ -9,6 +9,7 @@
     <string name="nav_week">週</string>
     <string name="nav_month">月</string>
     <string name="nav_activities">活動</string>
+    <string name="nav_show_tabs">顯示所有分頁</string>
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
     <string name="action_retry">重試</string>

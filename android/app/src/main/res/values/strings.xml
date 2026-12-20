@@ -18,6 +18,8 @@
     <string name="nav_week">Week</string>
     <string name="nav_month">Month</string>
     <string name="nav_activities">Activities</string>
+    <!-- Action of the minimised floating tab bar's one tab: expands the bar. -->
+    <string name="nav_show_tabs">Show all tabs</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>

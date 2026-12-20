@@ -13,7 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
@@ -41,7 +44,8 @@ import org.robolectric.annotation.Config
  * anywhere on it, up to its edges, expands the bar; the tab's accessibility bounds are the same
  * capsule. The node's own bounds are asserted, not the touch slop the platform adds around small
  * targets, so the 48 dp hold without it. Expanded, the tabs keep their own size and select as
- * before. Robolectric at mdpi: 1 px = 1 dp, a 400 dp window.
+ * before. Minimised, the tab's click action is labelled "Show all tabs", since a tap expands the
+ * bar rather than selecting a tab. Robolectric at mdpi: 1 px = 1 dp, a 400 dp window.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -94,6 +98,20 @@ class FloatingTabBarMinimizedTouchTest {
             .assertHeightIsEqualTo(FloatingTabBarDefaults.MinimizedHeight)
             .assertWidthIsAtLeast(MIN_TOUCH)
             .assertHeightIsAtLeast(MIN_TOUCH)
+    }
+
+    /** The click action's label: what TalkBack reads after "double tap to". */
+    private fun clickLabel(index: Int): String? =
+        tabs().fetchSemanticsNodes()[index].config.getOrNull(SemanticsActions.OnClick)?.label
+
+    @Test
+    fun theMinimisedTabSaysItShowsAllTabsAndExpandedTabsDoNot() {
+        setBar(minimized = true, stays = true)
+        assertEquals(compose.activity.getString(R.string.nav_show_tabs), clickLabel(0))
+        tabs()[0].performClick()
+        compose.waitForIdle()
+        assertEquals(1, expands)
+        TopLevelDestination.entries.indices.forEach { assertEquals(null, clickLabel(it)) }
     }
 
     @Test
