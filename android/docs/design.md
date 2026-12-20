@@ -395,7 +395,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. |
+| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. In the M3E short bar a label is never cut: one that does not fit its tab (at 200 % on a 360 dp phone the selected label of most languages, such as "Aujourd’hui" or "アクティビティ") shrinks with `TextAutoSize` until it fits, never below its size at 100 % font (`NavBarLabel`, `ShortNavBarLabelsRenderTest` in every shipped language, #247). |
 | Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
@@ -488,7 +488,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 
 ## 8. Accessibility
 
-- **Touch targets** are ≥ 48×48 dp. The top-bar period arrows use `IconButton` (48), and chart scrubbing uses the whole chart height.
+- **Touch targets** are ≥ 48×48 dp. The top-bar period arrows use `IconButton` (48), and chart scrubbing uses the whole chart height. The minimised floating tab bar's tab is the whole 68 × 52 dp capsule (`touchOutset`, translucent-bars.md §3).
 - **Contrast:** text is ≥ 4.5:1 and graphics are ≥ 3:1. Trend and activity colors are always paired with an icon or text.
 - **TalkBack:**
   - Each metric card is one focus node (`Modifier.semantics(mergeDescendants = true)`), for example

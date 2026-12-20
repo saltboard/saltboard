@@ -4,6 +4,7 @@
 package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,12 +40,14 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The M3E short navigation bar (Translucent bars off, #247) never cuts a tab label: in every
- * shipped language on a 360 dp phone at 100 % and 200 % font, LTR and Arabic RTL, with each tab
- * selected in turn, every label it draws is laid out whole on one line (not ellipsized, no visual
- * overflow) and is not clipped by the bar. Which labels show is `CompactLayout.showNavLabel`'s
- * rule: all four at 100 %, only the selected one at 200 %. Drawn
- * in the app's theme with native graphics, so the labels are measured in the real fonts; the
- * measured widths are printed to the test's standard output.
+ * shipped language on a 360 dp phone, LTR and Arabic RTL, with each tab selected in turn, every
+ * label it draws is laid out whole on one line (not ellipsized, not wider or taller than its box)
+ * and is not clipped by the bar, and it is never drawn smaller than at 100 % font. The font
+ * scales: 100 %, 115 % (the largest at which `CompactLayout.showNavLabel` shows all four labels on
+ * a 360 dp phone), 130 % and 200 % (only the selected label). At 200 % the selected label of most
+ * languages needs more than its 90 dp tab ("Aujourd’hui", "Aktywności", "アクティビティ") and
+ * shrinks to fit (`NavBarLabel`). Drawn in the app's theme with native graphics, so the labels are
+ * measured in the real fonts; the measurements are printed to the test's standard output.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -59,12 +62,14 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
     @Test
     fun noLabelIsCut() {
         val selected = mutableStateOf(TopLevelDestination.entries.first())
+        var base = 0f
         compose.setContent {
             CompositionLocalProvider(
                 LocalWindowInfo provides FixedWindow(IntSize(WIDTH_DP, HEIGHT_DP)),
                 LocalDensity provides Density(1f, fontScale),
             ) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    base = MaterialTheme.typography.labelMedium.fontSize.value
                     NavigationSuiteScaffold(
                         navigationItems = {
                             SaltboardNavigationItems(
@@ -83,7 +88,7 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
             compose.waitForIdle()
             labels().mapNotNull { label ->
                 println("$language ${fontScale}x, ${tab.name} selected: $label")
-                label.takeIf { it.cut }
+                label.takeIf { it.cut || it.shownSp * fontScale < base - EPSILON }
             }
         }
         assertTrue("$language at ${fontScale}x, $WIDTH_DP dp: cut labels $cut", cut.isEmpty())
@@ -92,13 +97,19 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
     /** One drawn label: its layout and whether anything of it is cut. */
     private class Label(val text: String, val layout: TextLayoutResult, val clipped: Boolean) {
         val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-        val cut = ellipsized || clipped || layout.lineCount != 1 || layout.hasVisualOverflow
+        val wide = layout.multiParagraph.width > layout.size.width + EPSILON
+        val tall = layout.multiParagraph.height > layout.size.height + EPSILON
+        val cut = ellipsized || clipped || layout.lineCount != 1 || wide || tall
+
+        /** The font size it is drawn at (sp, before the font scale). */
+        val shownSp = layout.layoutInput.style.fontSize.value
 
         override fun toString(): String {
             val whole = layout.multiParagraph.intrinsics.maxIntrinsicWidth
             val room = layout.layoutInput.constraints.maxWidth
-            return "\"$text\" needs $whole of $room dp, ${layout.lineCount} line(s), " +
-                "ellipsized $ellipsized, overflow ${layout.hasVisualOverflow}, clipped $clipped"
+            return "\"$text\" at $shownSp sp needs $whole of $room dp, box ${layout.size}, " +
+                "text height ${layout.multiParagraph.height}, ${layout.lineCount} line(s), " +
+                "ellipsized $ellipsized, clipped $clipped"
         }
     }
 
@@ -166,12 +177,12 @@ class ShortNavBarLabelsRenderTest(private val language: String, private val font
             return "$locale-$direction-w${WIDTH_DP}dp-h${HEIGHT_DP}dp-mdpi"
         }
 
-        /** Every shipped language at 100 % and 200 % font. */
+        /** Every shipped language at each of [FONT_SCALES]. */
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}x")
         fun cases(): List<Array<Any>> =
             AppLocale.SHIPPED.flatMap { language -> FONT_SCALES.map { arrayOf<Any>(language, it) } }
 
-        private val FONT_SCALES = listOf(1f, 2f)
+        private val FONT_SCALES = listOf(1f, 1.15f, 1.3f, 2f)
     }
 }

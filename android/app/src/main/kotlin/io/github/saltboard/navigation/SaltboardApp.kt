@@ -10,9 +10,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -33,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -40,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -194,7 +199,8 @@ private fun navigationTypeFor(
 /**
  * The M3E navigation items, one per [TopLevelDestination]. On narrow phones and at large fonts
  * (android/docs/design.md §4.1, [CompactLayout.showNavLabel]) only the [current] tab keeps its
- * label; the others are icons named for TalkBack by their content description.
+ * label; the others are icons named for TalkBack by their content description. A label never
+ * shows cut ([NavBarLabel]).
  */
 @Composable
 internal fun SaltboardNavigationItems(
@@ -219,13 +225,37 @@ internal fun SaltboardNavigationItems(
                 )
             },
             label = if (showLabel) {
-                { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                { NavBarLabel(label) }
             } else {
                 null
             },
             navigationSuiteType = navigationType,
         )
     }
+}
+
+/**
+ * A label of the M3E navigation bar, in the item's label style and colour, on one line. A label
+ * too long for its tab (a long word at a large font, such as "Aujourd’hui" or "アクティビティ" at
+ * 200 % on a 360 dp phone, #247) shrinks step by step until it fits, never below the style's size
+ * at 100 % font, so it is not cut; an ellipsis is left only as the last resort.
+ */
+@Composable
+private fun NavBarLabel(text: String) {
+    val style = LocalTextStyle.current
+    val color = style.color.takeOrElse { LocalContentColor.current }
+    // The item's label style (M3 `labelMedium`): sizes in sp.
+    val max = style.fontSize
+    BasicText(
+        text = text,
+        style = style.copy(color = color),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = (max.value / currentFontScale().coerceAtLeast(1f)).sp,
+            maxFontSize = max,
+        ),
+    )
 }
 
 /**
