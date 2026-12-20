@@ -17,7 +17,7 @@ import re
 
 import scenes
 import settings
-from art import FIGURE_ALPHA, PAL
+from art import FIGURE_ALPHA, PAL, check_bottom_row
 from out import kt_paint, kt_scene, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -81,7 +81,9 @@ def main():
     for m in settings.LAND:
         for k in settings.SETTINGS:
             fn = 'local%s%s' % (MOTIF[m], SETTING[k])
-            parts.append(kt_scene(settings.LAND[m](k), fn))
+            sc = settings.LAND[m](k)
+            check_bottom_row(sc)
+            parts.append(kt_scene(sc, fn))
             land_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fn))
     water_when = []
     for m in settings.WATER_MOTIFS:

@@ -39,6 +39,9 @@ Every figure (share scenes, header card, stats-card bands in `design/card-bands/
   and a closing pass rounds the joints, so the outline has no lumps.
 - **Shadow:** a figure standing on the ground (runner, cyclist) casts a small flat ellipse under it in a fixed deep
   blue (`Scene.shadow`), part of the subject group.
+- **Run road:** the road comes in from the left foreground and bends away to a vanishing point under the sun
+  (x 452) on the right, so the side-on runner, facing right, runs along it in the near lane (`run_road` in `art.py`,
+  shared by the tropical scene and every local setting). The scene does not mirror in right-to-left languages.
 - **Road:** the light road is a mid grey (`road` in `art.py` and `settings.py`), so the dark ink keeps at least 3:1 on
   it in every setting (`LocalSceneArtTest`).
 
@@ -58,3 +61,11 @@ Every figure (share scenes, header card, stats-card bands in `design/card-bands/
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
+
+## Bottom-row rule
+
+The share image repeats the scene's bottom row (y 215.5 to 216) down to the image's bottom edge
+(`SportArtBackdrop`). A layer either stays above that row or covers it across the whole width (`X0` to `X1`), such
+as the ground or the sea; a road, path or trail that ends in the row would continue below the scene as a column with
+a corner. The run road, the trail path and the singletrack stay at y 212 or above. `check_bottom_row` in `art.py`
+fails generation when a layer breaks the rule; `ShareSceneBottomRowRenderTest` checks the rendered share image.

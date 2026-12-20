@@ -19,7 +19,9 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, PAL, VH, X0, X1, Scene, crest_foam, lin, solid, stroke, wave_pts
+import scenes
+from art import (HORIZON, PAL, RUN_RUNNER, RUN_SUN_X, VH, X0, X1, Scene, crest_foam, lin, run_road, solid, stroke,
+                 wave_pts)
 from figures import bike_shadow, hiker, road_bike, runner, runner_shadow, walker
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
@@ -223,20 +225,22 @@ def _prop(sc, x, y, s, seed):
     elif k == 'mountains':
         pine(sc, x, y, s * 1.05)
     elif k == 'tropical':
-        import scenes
         scenes.palm(sc, x, y, s, lean=8 if seed % 4 < 2 else -8)
     else:
         rocks(sc, x, y, s * 1.2)
 
 
 # ------------------------------------------------------------------ environment
-def sky(sc, sun_x=470, sun_r=30):
+def sky(sc, sun_x=470, sun_r=30, mark_sun=False):
+    """The sky and the sun; [mark_sun] puts the sun in the subject group (the share image keeps it whole)."""
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
     if sun_x is not None:
         k = sc.setting
         r = sun_r * (1.25 if k == 'desert' else 0.8 if k == 'winter' else 1.0)
         sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
+        if mark_sun:
+            sc.mark(sun)
         sc.addg(sun, 'sun', HORIZON - r, HORIZON)
 
 
@@ -334,31 +338,14 @@ def ground(sc, y, wavy=True):
     return top
 
 
-def env(name, setting, y, sun_x=470, sun_r=30, wavy=True, props=()):
+def env(name, setting, y, sun_x=470, sun_r=30, wavy=True, props=(), mark_sun=False):
     sc = LocalScene(name, setting)
-    sky(sc, sun_x, sun_r)
+    sky(sc, sun_x, sun_r, mark_sun)
     backdrop(sc, sun_x)
     top = ground(sc, y, wavy)
     for i, (x, py, s) in enumerate(props):
         prop(sc, x, py, s, seed=i * 2)
     return sc, top
-
-
-def road(sc, vx=300, vy=128, y1=VH + 2, w0=4, w1=210):
-    n = 30
-    left, right, mid = [], [], []
-    for i in range(n + 1):
-        t = i / n
-        yy = vy + (y1 - vy) * t
-        hw = (w0 + (w1 - w0) * t ** 1.15) / 2
-        left.append((vx - hw, yy))
-        right.append((vx + hw, yy))
-        mid.append((vx, yy))
-    sc.addp(Polygon(left + right[::-1]), 'road')
-    if sc.setting == 'winter':
-        # Snow banks along both edges.
-        sc.addp(unary_union([stroke(left, 3.0), stroke(right, 3.0)]), 'snow', 0.95, 0.85)
-    sc.addp(unary_union([stroke(mid[i:i + 2], 1.2 * (0.8 + 3.5 * i / n)) for i in range(0, n, 3)]), 'dash', 0.95)
 
 
 # ------------------------------------------------------------------ land sports
@@ -372,12 +359,15 @@ def figure(sc, g):
 
 
 def run(k):
-    sc, _ = env('Run in %s: a road to the horizon' % LABEL[k], k, 138, sun_x=300, sun_r=28, wavy=False)
-    road(sc, vx=300, vy=138)
-    for i, (x, y, s) in enumerate(((168, 176, 1.0), (446, 170, 0.8))):
+    # The road leads to the sun, so the share image keeps the sun whole too.
+    sc, _ = env('Run in %s: a road bending away to the sun' % LABEL[k], k, 138, sun_x=RUN_SUN_X, sun_r=28,
+                wavy=False, mark_sun=True)
+    run_road(sc, winter=k == 'winter')
+    for i, (x, y, s) in enumerate(((128, 178, 1.0), (372, 152, 0.75))):
         prop(sc, x, y, s, seed=i * 2)
-    sc.shadow(runner_shadow(272, 204, 46))
-    figure(sc, runner(272, 204, 46))
+    x, y, h = RUN_RUNNER
+    sc.shadow(runner_shadow(x, y, h))
+    figure(sc, runner(x, y, h))
     return sc
 
 
@@ -392,8 +382,7 @@ def trail(k):
         sc.addg(hill, 'ground', y - amp, VH)
         if shade < 1:
             sc.addp(hill, 'ground2', 1 - shade, 1 - shade)
-    pts = [(300 + 70 * math.sin(t * 5.2) * (t ** 0.8), 132 + 84 * t) for t in [i / 40 for i in range(41)]]
-    sc.addp(unary_union([stroke(pts[i:i + 2], 1.2 + 16 * (i / 40) ** 1.4) for i in range(40)]), 'path')
+    sc.addp(scenes.trail_path(), 'path')
     if k in ('winter', 'mountains'):
         marked(sc, lambda: pine(sc, 170, 168, 0.8, snow=k == 'winter'))
         marked(sc, lambda: pine(sc, 452, 150, 0.6, snow=k == 'winter'))
