@@ -174,7 +174,7 @@ never for body text.
   cards; the apex stays on the arc, so no corner looks sharper. Where a side is too short, the library gives up
   smoothing before radius, so capsules keep round ends (only their long sides ease into them) and circles stay circles.
   The setting does not apply to the floating tab bar (translucent-bars.md): its capsule (expanded and minimised, with its
-  shadow, clip and touch area), the selection lens and the tabs' press ripple always have circular ends
+  shadow and clip), the selection lens and the tabs' press ripple always have circular ends
   (`FloatingTabBarDefaults.Corners`). On a capsule only 64 dp tall the smooth long sides make the middle of the bar read
   thick, and the lens's 4 dp inset from the rim looks uneven where the two smooth outlines meet the ends; circular ends
   keep the lens concentric with the bar and the inset even all the way round.
