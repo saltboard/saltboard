@@ -76,8 +76,6 @@ import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
-import io.github.saltboard.core.ui.theme.SaltboardCorners
-import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.touchOutset
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
@@ -96,16 +94,18 @@ import kotlinx.coroutines.launch
  * ([TranslucentMaterial.lensColor], `secondaryContainer` as the M3 navigation indicator; a capsule
  * [FloatingTabBarDefaults.InnerPadding] inside the bar, concentric) behind the whole button; its
  * icon is filled and its icon and label are `onSecondaryContainer`, the label emphasized. The bar
- * and the lens are flat (no rim, sheen or bevel); the bar has only a soft shadow all around. On a
- * tab change the lens springs to the new tab: its leading edge leaves first, so the pill stretches,
- * overshoots up to the room before the next label and settles ([SelectionLens], [LensMotion]); tabs
- * switch to their selected look (filled icon, colours) when the lens's centre crosses into a tab,
- * so exactly one tab ever looks selected. A horizontal drag across the bar moves the lens with the
- * finger, with one click at each tab it crosses ([SaltboardHaptic.TabCrossing]); releasing ticks
- * ([SaltboardHaptic.TabRelease]), selects the nearest tab and the lens springs there with the
- * finger's velocity, at least [SelectionLens.ReleaseMinSpeed]. Minimising and expanding move both
- * edges with the bar, without stretch. With animations removed (reduced motion) the lens jumps. In
- * RTL the lens is mirrored both when drawn and when dragged.
+ * and the lens are flat (no rim, sheen or bevel); the bar has only a soft shadow all around. The
+ * capsule, the lens and the tabs' pills always have circular ends, whatever the corner style
+ * ([FloatingTabBarDefaults.Corners]). On a tab change the lens springs to the new tab: its leading
+ * edge leaves first, so the pill stretches, overshoots up to the room before the next label and
+ * settles ([SelectionLens], [LensMotion]); tabs switch to their selected look (filled icon,
+ * colours) when the lens's centre crosses into a tab, so exactly one tab ever looks selected. A
+ * horizontal drag across the bar moves the lens with the finger, with one click at each tab it
+ * crosses ([SaltboardHaptic.TabCrossing]); releasing ticks ([SaltboardHaptic.TabRelease]), selects
+ * the nearest tab and the lens springs there with the finger's velocity, at least
+ * [SelectionLens.ReleaseMinSpeed]. Minimising and expanding move both edges with the bar, without
+ * stretch. With animations removed (reduced motion) the lens jumps. In RTL the lens is mirrored
+ * both when drawn and when dragged.
  *
  * Accessibility matches the M3E bar: a selectable group of `Role.Tab` items with their labels (the
  * lens and the drag are decorative); the caller keeps it expanded while TalkBack or another
@@ -126,8 +126,7 @@ internal fun FloatingTabBar(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberAnimatorDurationScale() == 0f
-    val corners = SaltboardTheme.corners
-    val shape = corners.capsule
+    val shape = FloatingTabBarDefaults.CapsuleShape
     val entries = TopLevelDestination.entries
     val showTabs = stringResource(R.string.nav_show_tabs)
     val selectedIndex = entries.indexOf(current)
@@ -170,8 +169,8 @@ internal fun FloatingTabBar(
         val labels = entries.map { stringResource(it.label) }
         val labelStyle = MaterialTheme.typography.labelMediumEmphasized
         val measurer = rememberTextMeasurer()
-        val labelInset = remember(labels, labelStyle, measurer, density, corners, itemWidth) {
-            labels.minOf { density.labelInsetOf(it, labelStyle, measurer, corners, itemWidth) }
+        val labelInset = remember(labels, labelStyle, measurer, density) {
+            labels.minOf { density.labelInsetOf(it, labelStyle, measurer) }
         }
         val limits = with(density) {
             LensLimits(
@@ -295,7 +294,7 @@ internal fun FloatingTabBar(
                     .drawBehind {
                         if (target == null) return@drawBehind
                         val drawn = SelectionLens.toPhysical(lens.drawn(), size.width, rtl)
-                        drawLensCapsule(drawn.start, drawn.width, lensFill, corners)
+                        drawLensCapsule(drawn.start, drawn.width, lensFill)
                     },
             ) {
                 entries.forEachIndexed { index, destination ->
@@ -325,7 +324,6 @@ internal fun FloatingTabBar(
                             onClick = { if (minimized) onExpand() else onSelect(destination) },
                             // Minimised, a tap expands the bar: say so to accessibility services.
                             onClickLabel = if (minimized) showTabs else null,
-                            lensWidth = itemWidth,
                             // Minimised, the one tab is the whole capsule's touch target (#246).
                             hitOutset = if (minimized && selected) {
                                 FloatingTabBarDefaults.InnerPadding
@@ -361,19 +359,17 @@ private fun TranslucentTab(
     showLabel: Boolean,
     onClick: () -> Unit,
     onClickLabel: String?,
-    lensWidth: Dp,
     hitOutset: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
-    val corners = SaltboardTheme.corners
     val label = stringResource(destination.label)
     val emphasized = MaterialTheme.typography.labelMediumEmphasized
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val labelInset = remember(label, emphasized, measurer, density, corners, lensWidth) {
-        density.labelInsetOf(label, emphasized, measurer, corners, lensWidth)
+    val labelInset = remember(label, emphasized, measurer, density) {
+        density.labelInsetOf(label, emphasized, measurer)
     }
     val content = if (underLens) colors.onSecondaryContainer else colors.onSurface
     val interactions = remember { MutableInteractionSource() }
@@ -448,7 +444,7 @@ private fun TranslucentTab(
         Box(
             Modifier
                 .matchParentSize()
-                .clip(corners.capsule)
+                .clip(FloatingTabBarDefaults.CapsuleShape)
                 .indication(interactions, LocalIndication.current),
         )
     }
@@ -459,19 +455,11 @@ private fun TranslucentTab(
  * are centred together, so the label spans (icon − h) / 2 to (icon + h) / 2 from the pill's centre
  * line.
  */
-private fun Density.labelInsetOf(
-    label: String,
-    style: TextStyle,
-    measurer: TextMeasurer,
-    corners: SaltboardCorners,
-    lensWidth: Dp,
-): Dp {
+private fun Density.labelInsetOf(label: String, style: TextStyle, measurer: TextMeasurer): Dp {
     val height = measurer.measure(label, style, maxLines = 1).size.height.toDp()
     return FloatingTabBarDefaults.labelInset(
         radius = FloatingTabBarDefaults.LensHeight / 2,
         labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
         labelHeight = height,
-        corners = corners,
-        width = lensWidth,
     )
 }

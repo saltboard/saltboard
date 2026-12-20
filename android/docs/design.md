@@ -172,21 +172,27 @@ never for body text.
   radius smaller values barely show: at 0.6 the outline leaves the circular arc by under 1 % of the radius (a third of a
   pixel on a card), at 1 by up to about 3 %, most visible on sheets, dialogs, the hero card and the translucent-bars
   cards; the apex stays on the arc, so no corner looks sharper. Where a side is too short, the library gives up
-  smoothing before radius, so capsules keep round ends (only their long sides ease into them; a label in the tab bar's
-  lens keeps the same room) and circles stay circles.
+  smoothing before radius, so capsules keep round ends (only their long sides ease into them) and circles stay circles.
+  The setting does not apply to the floating tab bar (translucent-bars.md): its capsule (expanded and minimised, with its
+  shadow and clip), the selection lens and the tabs' press ripple always have circular ends
+  (`FloatingTabBarDefaults.Corners`). On a capsule only 64 dp tall the smooth long sides make the middle of the bar read
+  thick, and the lens's 4 dp inset from the rim looks uneven where the two smooth outlines meet the ends; circular ends
+  keep the lens concentric with the bar and the inset even all the way round.
   - **One source.** `SaltboardCorners` (`core/ui/theme/SaltboardCorners.kt`, read as `SaltboardTheme.corners`) builds every
     rounded shape: the theme's scale (`follow(Shapes)`, also the translucent-bars scale), `shape(radius)`, `capsule`,
     `Circle`, component shapes (`follow(shape)` rebuilds an M3 default with the same corner sizes), and for canvases
     `roundRectPath(rect, radii)` and `fillRoundRect(…)` (chart bars, tooltips, reference chips, the tab bar's lens, the
-    share image's map credit). `ArchitectureRulesTest` fails on a `RoundedCornerShape`, `CircleShape`, `drawRoundRect`,
+    share image's map credit); the floating tab bar uses `SaltboardCorners.Circular` whatever the
+    setting. `ArchitectureRulesTest` fails on a `RoundedCornerShape`, `CircleShape`, `drawRoundRect`,
     `RoundRect` or `CornerRadius` anywhere else. With the option off it returns exactly the circular shapes.
   - **Smooth shapes are `CornerBasedShape`s** (`SmoothCornerShape`), so M3 can `copy` them (top-only sheet shapes,
     segmented list items) and animate between their sizes (`lerp`: button press and toggle check morphs).
   - **Performance.** Outlines are cached by size and radii (256 entries, `SmoothCorners`); a shape is built once per size
     it is drawn at, then reused while scrolling.
-  - **Not covered:** M3 parts that take no shape and draw their own capsule or circle (the `Switch` track and thumb, the
-    radio button, `Badge`, the M3E navigation bar's indicator, slider, progress indicators, date picker day cells), and
-    `MaterialShapes` (cookie and burst shapes, which have no rectangle corners).
+  - **Not covered:** the floating tab bar (always circular, above); M3 parts that take no shape and draw their own
+    capsule or circle (the `Switch` track and thumb, the radio button, `Badge`, the M3E navigation bar's indicator,
+    slider, progress indicators, date picker day cells), and `MaterialShapes` (cookie and burst shapes, which have no
+    rectangle corners).
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`

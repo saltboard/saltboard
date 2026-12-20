@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.theme
 
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sqrt
 import org.junit.After
@@ -89,20 +90,13 @@ class SmoothCornersTest {
 
     @Test
     fun aCapsuleKeepsRoundEnds() {
-        // At the centre line the end reaches the edge; near it the end is a circular arc.
+        // Around the centre line the end is the circular arc of the capsule's half height; only
+        // where it meets the long sides does it ease in.
         val r = H / 2
-        assertEquals(0f, SmoothCorners.capsuleDepth(W, H, 0f, smooth = true), TOLERANCE)
-        val d = r / 3
-        val circular = r - sqrt(r * r - d * d)
-        assertEquals(circular, SmoothCorners.capsuleDepth(W, H, d, smooth = false), TOLERANCE)
-        assertEquals(circular, SmoothCorners.capsuleDepth(W, H, d, smooth = true), 0.005f * r)
-        // Right at the top the smooth end has eased into the long side further than a circle.
-        val top = r * 0.995f
-        assertTrue(
-            SmoothCorners.capsuleDepth(W, H, top, smooth = true) >
-                SmoothCorners.capsuleDepth(W, H, top, smooth = false),
-        )
-        assertEquals(r, SmoothCorners.capsuleDepth(W, H, r, smooth = true), TOLERANCE)
+        val end = points(SmoothCorners.outline(W, H, RectRadii(r)))
+            .filter { (x, y) -> x < r && abs(y - r) <= r / 3 }
+        assertTrue(end.isNotEmpty())
+        end.forEach { (x, y) -> assertEquals(r, hypot(r - x, r - y), 0.005f * r) }
     }
 
     @Test
@@ -160,8 +154,8 @@ class SmoothCornersTest {
         const val ARC_TOLERANCE = 0.15f
         const val DIAGONAL_TOLERANCE = 0.5f
 
-        /** Points along every cubic of [outline] ([SmoothCorners.samples]). */
+        /** Points along every cubic of [outline] ([outlineSamples]). */
         fun points(outline: FloatArray): List<Pair<Float, Float>> =
-            SmoothCorners.samples(outline).toList().chunked(2) { (x, y) -> x to y }
+            outlineSamples(outline).toList().chunked(2) { (x, y) -> x to y }
     }
 }

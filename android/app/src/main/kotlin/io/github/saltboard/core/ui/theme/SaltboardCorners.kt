@@ -34,9 +34,10 @@ enum class CornerStyle { Circular, Smooth }
 /**
  * The one source of rounded shapes in the app (android/docs/design.md §2.3 "Smooth corners"):
  * every rounded corner — the theme's shape scale, component shapes, clips, sheets, chart bars,
- * tooltips, the floating tab bar and the share image — is built here, so the corner style
- * follows the setting everywhere. Read it with [LocalSaltboardCorners]; `ArchitectureRulesTest`
- * forbids building rounded shapes anywhere else.
+ * tooltips, the floating tab bar and the share image — is built here. The corner style follows
+ * the setting everywhere except the floating tab bar, which always uses [Circular]
+ * (`FloatingTabBarDefaults.Corners`, android/docs/design.md §2.3). Read it with
+ * [LocalSaltboardCorners]; `ArchitectureRulesTest` forbids building rounded shapes anywhere else.
  *
  * [Circular] returns exactly what the code drew without the option (`RoundedCornerShape`,
  * `drawRoundRect`), so with the switch off nothing changes. [Smooth] keeps every radius and builds

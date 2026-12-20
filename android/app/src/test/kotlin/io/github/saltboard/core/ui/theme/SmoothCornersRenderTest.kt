@@ -147,7 +147,7 @@ class SmoothCornersRenderTest {
 
     /** The y of the outline's top edge at [x] (px), from its sampled cubics. */
     private fun topEdgeAt(outline: FloatArray, x: Float, height: Float): Float {
-        val p = SmoothCorners.samples(outline)
+        val p = outlineSamples(outline)
         var best = 0f
         for (i in 2 until p.size - 1 step 2) {
             val ax = p[i - 2]
