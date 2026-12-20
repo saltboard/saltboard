@@ -85,7 +85,9 @@ its M3E header), and inset partial sheets.
   the same components, and the bar never minimises while TalkBack or another accessibility tool is on
   (`rememberAccessibilityToolEnabled`: touch exploration, or an enabled service that declares itself an
   accessibility tool, such as Switch Access or Voice Access, which reach the tabs by scanning or by name and could
-  not reach a hidden tab; #246). A minimised tab still has its label as content description. The selection lens
+  not reach a hidden tab; #246). It follows the system live: touch exploration and accessibility on or off, from
+  API 33 any service switched on or off, and a re-read on every resume. A minimised tab still has its label as
+  content description, and its tap action is named "Show all tabs" (`nav_show_tabs`). The selection lens
   and the drag are decorative: tabs are still selected by tapping (or by TalkBack's double tap) exactly as before.
   Touch targets stay ≥ 48 dp: minimised, the one tab's touch target and accessibility bounds are the whole
   68 × 52 dp capsule (`touchOutset` over the bar's 4 dp inner padding), while it looks and moves as before.
