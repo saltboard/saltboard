@@ -5,6 +5,7 @@
      Portugal says differently from the Brazilian base in values-pt/strings.xml, which Android shows for every
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
+    <string name="nav_show_tabs">Mostrar todos os separadores</string>
     <string name="action_retry">Tentar novamente</string>
     <string name="error_offline">Sem ligação · a mostrar dados guardados</string>
     <string name="error_offline_no_data">Está sem ligação. Ligue-se à Internet e tente novamente.</string>

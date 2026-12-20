@@ -11,7 +11,6 @@ import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.Shader
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -547,23 +546,6 @@ fun rememberTranslucentQuality(): TranslucentQuality {
             highContrastText = context.secureOrSystemFlag(HIGH_CONTRAST_TEXT_KEY),
         )
     }
-}
-
-/**
- * True while TalkBack (touch exploration) is on: the tab bar then never minimises, so every tab
- * stays reachable.
- */
-@Composable
-fun rememberTouchExplorationEnabled(): Boolean {
-    val context = LocalContext.current
-    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
-    var enabled by remember(manager) { mutableStateOf(manager?.isTouchExplorationEnabled == true) }
-    DisposableEffect(manager) {
-        val listener = AccessibilityManager.TouchExplorationStateChangeListener { enabled = it }
-        manager?.addTouchExplorationStateChangeListener(listener)
-        onDispose { manager?.removeTouchExplorationStateChangeListener(listener) }
-    }
-    return enabled
 }
 
 /** Samsung One UI "Reduce transparency and blur"; absent (0) elsewhere. */
