@@ -153,14 +153,9 @@ internal class LensMotion(initial: LensSpan, private var layout: LensLayout) {
  * The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide, with
  * the bar's circular ends ([FloatingTabBarDefaults.Corners]).
  */
-internal fun DrawScope.drawLensCapsule(
-    start: Float,
-    width: Float,
-    fill: Color,
-    corners: io.github.saltboard.core.ui.theme.SaltboardCorners = FloatingTabBarDefaults.Corners,
-) {
+internal fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
     if (width <= 0f) return
     val lensSize = Size(width, size.height)
     val radius = minOf(lensSize.width, lensSize.height) / 2
-    corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
+    FloatingTabBarDefaults.Corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
 }

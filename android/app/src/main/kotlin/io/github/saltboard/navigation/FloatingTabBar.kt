@@ -126,8 +126,7 @@ internal fun FloatingTabBar(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberAnimatorDurationScale() == 0f
-    val corners = io.github.saltboard.core.ui.theme.SaltboardTheme.corners
-    val shape = corners.capsule
+    val shape = FloatingTabBarDefaults.CapsuleShape
     val entries = TopLevelDestination.entries
     val showTabs = stringResource(R.string.nav_show_tabs)
     val selectedIndex = entries.indexOf(current)
@@ -295,7 +294,7 @@ internal fun FloatingTabBar(
                     .drawBehind {
                         if (target == null) return@drawBehind
                         val drawn = SelectionLens.toPhysical(lens.drawn(), size.width, rtl)
-                        drawLensCapsule(drawn.start, drawn.width, lensFill, corners)
+                        drawLensCapsule(drawn.start, drawn.width, lensFill)
                     },
             ) {
                 entries.forEachIndexed { index, destination ->
