@@ -82,7 +82,12 @@ class ShareSceneBottomRowRenderTest {
     /** The preview model of [case] with its scene setting and light or dark paints. */
     private fun model(case: Case): ShareCardModel {
         val base = previewModel(
-            SharePreviewRenderTest.PreviewCase(case.sport, case.format, case.map, ShareStyle.Sunset),
+            SharePreviewRenderTest.PreviewCase(
+                case.sport,
+                case.format,
+                case.map,
+                ShareStyle.Sunset,
+            ),
         )
         return ShareCardModel(
             content = base.content,
@@ -101,8 +106,9 @@ class ShareSceneBottomRowRenderTest {
         )
     }
 
-    private fun channelDistance(a: Int, b: Int): Int =
-        listOf(0, 8, 16, 24).maxOf { shift -> abs(((a ushr shift) and 0xFF) - ((b ushr shift) and 0xFF)) }
+    private fun channelDistance(a: Int, b: Int): Int = listOf(0, 8, 16, 24).maxOf { shift ->
+        abs(((a ushr shift) and 0xFF) - ((b ushr shift) and 0xFF))
+    }
 
     private companion object {
         const val TAG = "share-card"
