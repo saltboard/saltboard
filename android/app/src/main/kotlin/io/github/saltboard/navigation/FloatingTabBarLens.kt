@@ -18,7 +18,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import kotlinx.coroutines.coroutineScope
@@ -152,16 +151,11 @@ internal class LensMotion(initial: LensSpan, private var layout: LensLayout) {
 
 /**
  * The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide, with
- * the app's [corners].
+ * the bar's circular ends ([FloatingTabBarDefaults.Corners]).
  */
-internal fun DrawScope.drawLensCapsule(
-    start: Float,
-    width: Float,
-    fill: Color,
-    corners: SaltboardCorners,
-) {
+internal fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
     if (width <= 0f) return
     val lensSize = Size(width, size.height)
     val radius = minOf(lensSize.width, lensSize.height) / 2
-    corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
+    FloatingTabBarDefaults.Corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
 }

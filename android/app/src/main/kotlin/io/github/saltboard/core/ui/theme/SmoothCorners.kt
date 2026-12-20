@@ -5,9 +5,6 @@ package io.github.saltboard.core.ui.theme
 
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
-import kotlin.math.abs
-import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * Geometry of smooth (continuous-curvature, "superellipse") rounded rectangles: a rectangle whose
@@ -76,41 +73,6 @@ internal object SmoothCorners {
         return built
     }
 
-    /**
-     * How far in from the left edge the outline runs at [y] (px from the top), the largest
-     * distance over the left half: the room a label at that height has to leave so that the
-     * corner does not cut it. 0 on the straight part of the side.
-     */
-    fun insetAt(outline: FloatArray, width: Float, y: Float): Float {
-        val half = width / 2
-        val p = samples(outline)
-        var minX = half
-        for (i in 2 until p.size - 1 step 2) {
-            val ax = p[i - 2]
-            val ay = p[i - 1]
-            val bx = p[i]
-            val by = p[i + 1]
-            if ((ay - y) * (by - y) > 0f || min(ax, bx) >= half) continue
-            val x = if (ay == by) min(ax, bx) else ax + (bx - ax) * (y - ay) / (by - ay)
-            minX = min(minX, x)
-        }
-        return minX.coerceAtLeast(0f)
-    }
-
-    /**
-     * Depth of a capsule's round end at [d] px from its centre line, for a capsule [width] ×
-     * [height] px: `r − sqrt(r² − d²)` for a circular end, the smooth outline's [insetAt] for a
-     * smooth one; the whole radius at or past the top and bottom.
-     */
-    fun capsuleDepth(width: Float, height: Float, d: Float, smooth: Boolean): Float {
-        val r = min(width, height) / 2
-        val dist = abs(d)
-        if (dist >= r) return r
-        if (!smooth) return r - sqrt(r * r - dist * dist)
-        val outline = outline(width, height, RectRadii(r))
-        return insetAt(outline, width, height / 2 + dist)
-    }
-
     private fun fitted(width: Float, height: Float, radii: FloatArray): FloatArray {
         for (i in radii.indices) radii[i] = radii[i].coerceAtLeast(0f)
         // Sides clockwise from the top: (corner a, corner b, side length).
@@ -162,33 +124,6 @@ internal object SmoothCorners {
         return out
     }
 
-    /**
-     * Points along every cubic of [outline], [SAMPLES] + 1 per cubic, in order, as x, y pairs:
-     * the outline as a polyline, for measuring it.
-     */
-    fun samples(outline: FloatArray): FloatArray {
-        val cubics = outline.size / FLOATS_PER_CUBIC
-        val out = FloatArray(cubics * (SAMPLES + 1) * 2)
-        var k = 0
-        for (c in 0 until cubics) {
-            val o = c * FLOATS_PER_CUBIC
-            for (s in 0..SAMPLES) {
-                val t = s / SAMPLES.toFloat()
-                val u = 1 - t
-                val a = u * u * u
-                val b = 3 * u * u * t
-                val cc = 3 * u * t * t
-                val d = t * t * t
-                out[k++] = a * outline[o] + b * outline[o + 2] + cc * outline[o + 4] +
-                    d * outline[o + 6]
-                out[k++] = a * outline[o + 1] + b * outline[o + 3] + cc * outline[o + 5] +
-                    d * outline[o + 7]
-            }
-        }
-        return out
-    }
-
-    private const val SAMPLES = 32
     private const val LOAD_FACTOR = 0.75f
 
     private data class Key(

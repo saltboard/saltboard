@@ -5,19 +5,34 @@ package io.github.saltboard.navigation
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardCorners
-import io.github.saltboard.core.ui.theme.SmoothCorners
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** Sizes of the floating tab bar (docs/translucent-bars.md). */
 internal object FloatingTabBarDefaults {
     /** Bar height when expanded: icon + label. */
     val Height = 64.dp
+
+    /**
+     * The corners of the bar: its capsule (expanded and minimised, with its shadow and clip), the
+     * selection lens and each tab's pill. Always circular ends, whatever the corner style
+     * ("Smooth corners" in Settings, android/docs/design.md §2.3): on a capsule only 64 dp tall
+     * the smooth outline eases the long sides into the ends, so the middle of the bar reads thick
+     * and the lens's 4 dp inset from the rim looks uneven at the ends. With circular ends the
+     * lens's ends are concentric with the bar's and the inset is the same all the way round
+     * (#272).
+     */
+    val Corners: SaltboardCorners = SaltboardCorners.Circular
+
+    /** The bar's capsule and each tab's pill: a stadium with circular ends ([Corners]). */
+    val CapsuleShape: CornerBasedShape = Corners.capsule
 
     /** Bar height when minimised: the selected icon only. */
     val MinimizedHeight = 52.dp
@@ -52,32 +67,20 @@ internal object FloatingTabBarDefaults {
     val LabelMaxInset = 12.dp
 
     /**
-     * Room on each side of a label so that it clears the curved ends of a capsule pill of
-     * [radius] and [width]: the curve's depth at whichever of the label's top or bottom edge is
-     * farther from the pill's centre line — `r − sqrt(r² − d²)` for circular ends, the smooth
-     * outline's depth with [SaltboardCorners.Smooth] (#42), the whole radius when that edge is at
-     * or past the pill's top or bottom — kept between [LabelMinInset] and [LabelMaxInset]. A label
-     * that does not fit in the rest of the tab ellipsizes; it never widens the pill.
+     * Room on each side of a label so that it clears the circular ends of a capsule pill of
+     * [radius] ([CapsuleShape]): the end's depth `r − sqrt(r² − d²)` at whichever of the label's
+     * top or bottom edge is farther from the pill's centre line, the whole radius when that edge is
+     * at or past the pill's top or bottom, kept between [LabelMinInset] and [LabelMaxInset]. A
+     * label that does not fit in the rest of the tab ellipsizes; it never widens the pill.
      *
      * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
      *   below it).
      * @param labelHeight the label's line height.
-     * @param width the pill's width (one tab); only smooth ends depend on it.
      */
-    fun labelInset(
-        radius: Dp,
-        labelOffset: Dp,
-        labelHeight: Dp,
-        corners: SaltboardCorners = SaltboardCorners.Circular,
-        width: Dp = radius * 2,
-    ): Dp {
+    fun labelInset(radius: Dp, labelOffset: Dp, labelHeight: Dp): Dp {
+        val r = radius.value
         val d = maxOf(abs(labelOffset.value), abs((labelOffset + labelHeight).value))
-        val curve = SmoothCorners.capsuleDepth(
-            width = width.value,
-            height = radius.value * 2,
-            d = d,
-            smooth = corners.isSmooth,
-        )
+        val curve = if (d >= r) r else r - sqrt(r * r - d * d)
         return curve.dp.coerceIn(LabelMinInset, LabelMaxInset)
     }
 
