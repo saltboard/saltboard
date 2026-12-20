@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sportSubject
 import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,8 +30,8 @@ import org.robolectric.annotation.GraphicsMode
  * shape that touches that row without spanning the whole width becomes a column with a corner
  * below the scene (#266). Renders the real [ShareCard] for every motif × scene setting × light /
  * dark paints × Story / Post × with / without a map and checks that the image's last pixel row is
- * one colour (±2 per channel). The generator checks the same rule on the scene data
- * (design/sport-art/art.py `check_bottom_row`).
+ * one colour (±2 per channel) wherever the image stretches the row. The generator checks the
+ * same rule on the scene data (design/sport-art/art.py `check_bottom_row`).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -67,9 +68,14 @@ class ShareSceneBottomRowRenderTest {
         }
         var model by mutableStateOf(model(cases.first()))
         compose.setContent { ShareCard(model, Modifier.testTag(TAG)) }
+        var stretched = 0
         val failures = cases.mapNotNull { case ->
             compose.runOnIdle { model = model(case) }
             compose.waitForIdle()
+            // Where the scene runs past the image's bottom edge (a tall subject in the post with a
+            // map), the image crops it and stretches nothing: the rule does not apply there.
+            if (sceneBottom(case) >= case.format.heightPx - 1f) return@mapNotNull null
+            stretched++
             val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
             val row = IntArray(image.width)
             image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
@@ -77,6 +83,24 @@ class ShareSceneBottomRowRenderTest {
             if (spread > TOLERANCE) "$case: last row differs by $spread" else null
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
+        // Every case but the cropped ones is checked: at least the images without a map, and Story.
+        val checked = "only $stretched of ${cases.size} cases stretch the row"
+        assertTrue(checked, stretched >= cases.size / 2)
+    }
+
+    /** The bottom (px) of the scene's band in the rendered image, as [ShareCard] places it. */
+    private fun sceneBottom(case: Case): Float {
+        val card = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
+        val panel = compose.onNodeWithTag(SHARE_PANEL_TAG).fetchSemanticsNode().boundsInRoot
+        val pill = compose.onNodeWithTag(SHARE_PILL_TAG).fetchSemanticsNode().boundsInRoot
+        val band = shareFreeBand(
+            case.format,
+            case.map,
+            panel.top - card.top,
+            pill.bottom - card.top,
+        )
+        val subject = sportSubject(checkNotNull(SportMotif.fromTypeKey(case.sport.typeKey)))
+        return shareScenePlacement(case.format, case.map, subject, band).bottom
     }
 
     /** The preview model of [case] with its scene setting and light or dark paints. */
