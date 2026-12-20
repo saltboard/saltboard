@@ -572,7 +572,8 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   runner is a lean figure mid-stride with visible feet, and the runner and the cyclist cast a small flat shadow on the
   ground. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
-  Other sports: run (coastal road), trail run (hill trail), walk (beach with footprints), hike (peaks with a summit flag),
+  Other sports: run (a road that comes in from the left foreground and bends away to the sun on the right, so the
+  side-on runner runs along it), trail run (hill trail), walk (beach with footprints), hike (peaks with a summit flag),
   pool swim (lane ropes), open water (course buoys), cycling (road bike), strength (kettlebell and dumbbell on the beach),
   indoor cardio (heartbeat line over the sea). Mapping from `typeKey`: `SportMotif.fromTypeKey` (treadmill, indoor cycling and
   rowing count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
@@ -667,10 +668,14 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   The wakesurf, wakeboard, kite and surf scenes show the same riders as their sport bands, so the card and the
   shared image tell the same story (in every local scene setting and with Surf mode).
   The scene is placed by its subject group (`sportSubject`: figure and gear, plus the palms or local side props and
-  the walk scene's sun, unioned over every local setting): whole in the free band next to the text panel and the
+  the walk and run scenes' sun, unioned over every local setting): whole in the free band next to the text panel and the
   pill, centred across the image, scaled down only when it would not fit (`shareScenePlacement`,
   `docs/ux-activity-extras.md` §3.2; real-render previews in `design/share-previews/`). The card clips to its
   bounds, so the Share preview shows exactly what the exported PNG holds.
+  Below the scene the image repeats the scene's bottom row (`SportArtBackdrop`), so no shape touches that row unless
+  it spans the whole width (a road, path or trail stays above it); otherwise it would continue below the scene as a
+  column with a corner. The generator checks it (`check_bottom_row`) and `ShareSceneBottomRowRenderTest` checks that
+  the image's last row is one colour.
 - **Local scenes (`docs/ux-art.md` §7):** the sport scenes follow where the activity started. Six settings:
   Tropical (default, the scenes above), Coast (dune grass, cool sea, lighthouse), Countryside (green hills, trees),
   Winter (snow, snowy spruces, pale sky), Mountains (rocky peaks, alpine meadow), Desert (dunes, mesas). Land sports

@@ -10,7 +10,7 @@ import os
 import scenes
 import settings
 from out import kt_scene, path_d
-from art import PAL
+from art import PAL, check_bottom_row
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
 # REUSE-IgnoreStart
@@ -30,6 +30,7 @@ INK_SECONDARY = '#DCE8EE'
 parts=[]; mx=0; total=0; boxes=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
+    check_bottom_row(sc)
     b=sc.subject
     # The local land scenes share the box (their props stand where the palms do, plus a few more):
     # the union keeps every setting's subject group whole in the share image.

@@ -14,6 +14,7 @@ import os
 import re
 
 import families
+from art import check_bottom_row
 from out import kt_paint, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -57,6 +58,7 @@ def main():
         for k in families.APP_SETTINGS:
             sc = fn(k)
             assert sc.split is not None, key
+            check_bottom_row(sc)
             # The subject group includes the side props, which differ per setting: the union keeps every setting's
             # group whole in the share image (as gen_kt.py does for the local land scenes).
             b = sc.subject

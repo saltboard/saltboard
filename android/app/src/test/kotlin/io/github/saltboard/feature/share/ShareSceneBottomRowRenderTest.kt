@@ -1,0 +1,111 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
+import kotlin.math.abs
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The share image stretches the scene's last row down to its bottom edge (SportArtBackdrop), so a
+ * shape that touches that row without spanning the whole width becomes a column with a corner
+ * below the scene (#266). Renders the real [ShareCard] for every motif × scene setting × light /
+ * dark paints × Story / Post × with / without a map and checks that the image's last pixel row is
+ * one colour (±2 per channel). The generator checks the same rule on the scene data
+ * (design/sport-art/art.py `check_bottom_row`).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    qualifiers = "w1080dp-h1920dp-mdpi",
+    application = android.app.Application::class,
+)
+class ShareSceneBottomRowRenderTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private data class Case(
+        val sport: PreviewSport,
+        val setting: SceneSetting,
+        val dark: Boolean,
+        val format: ShareFormat,
+        val map: Boolean,
+    ) {
+        override fun toString() = "${sport.key} $setting dark=$dark $format map=$map"
+    }
+
+    @Test
+    fun theLastRowIsOneColourInEveryScene() {
+        val sports = PreviewSport.entries.distinctBy { SportMotif.fromTypeKey(it.typeKey) }
+        val cases = sports.flatMap { sport ->
+            SceneSetting.entries.flatMap { setting ->
+                listOf(false, true).flatMap { dark ->
+                    ShareFormat.entries.flatMap { format ->
+                        listOf(true, false).map { map -> Case(sport, setting, dark, format, map) }
+                    }
+                }
+            }
+        }
+        var model by mutableStateOf(model(cases.first()))
+        compose.setContent { ShareCard(model, Modifier.testTag(TAG)) }
+        val failures = cases.mapNotNull { case ->
+            compose.runOnIdle { model = model(case) }
+            compose.waitForIdle()
+            val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
+            val row = IntArray(image.width)
+            image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
+            val spread = row.maxOf { channelDistance(it, row[0]) }
+            if (spread > TOLERANCE) "$case: last row differs by $spread" else null
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    /** The preview model of [case] with its scene setting and light or dark paints. */
+    private fun model(case: Case): ShareCardModel {
+        val base = previewModel(
+            SharePreviewRenderTest.PreviewCase(case.sport, case.format, case.map, ShareStyle.Sunset),
+        )
+        return ShareCardModel(
+            content = base.content,
+            format = base.format,
+            palette = base.palette,
+            mapMode = base.mapMode,
+            route = base.route,
+            runMarkers = base.runMarkers,
+            mapImage = base.mapImage,
+            showPlace = base.showPlace,
+            secondary = base.secondary,
+            showSweat = base.showSweat,
+            scene = base.scene,
+            sceneTint = ShareSceneTint(dark = case.dark, wash = null),
+            sceneSetting = case.setting,
+        )
+    }
+
+    private fun channelDistance(a: Int, b: Int): Int =
+        listOf(0, 8, 16, 24).maxOf { shift -> abs(((a ushr shift) and 0xFF) - ((b ushr shift) and 0xFF)) }
+
+    private companion object {
+        const val TAG = "share-card"
+        const val TOLERANCE = 2
+    }
+}

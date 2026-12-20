@@ -165,7 +165,8 @@ def add_piste(sc, pts, pines=((150, 0.55), (196, 0.45))):
     sc.addg(surf, 'ground', min(p[1] for p in pts), VH)
     sc.addp(stroke(pts, 1.6), 'ground2', 0.9, 0.9)
     lines = unary_union([stroke([(x, y + 7 + 6 * j) for x, y in pts], 0.8) for j in range(4)])
-    sc.addp(lines.intersection(surf), 'ground2', 0.45, 0.5)
+    # Clear of the scene's bottom row (art.check_bottom_row): the lines end at y 212.
+    sc.addp(lines.intersection(surf).intersection(box(X0, -2, X1, 212)), 'ground2', 0.45, 0.5)
 
 
 def powder(cx, cy, dirx=-1, n=9, spread=22, rise=12, size=1.0, seed=3):
@@ -693,14 +694,27 @@ def treadmill_run(k):
     return sc
 
 
+MTB_ANGLE = 9
+MTB_LOW = 204.5  # the lowest centre line of the singletrack: its edges stay above the scene's bottom row
+
+
+def mtb_y(x):
+    """The singletrack's centre line at x: falling to the right at MTB_ANGLE, eased off smoothly (same slope where
+    it starts) so it never passes MTB_LOW."""
+    y = 178 + (x - 300) * math.tan(math.radians(MTB_ANGLE))
+    knee = MTB_LOW - 6
+    return y if y <= knee else MTB_LOW - 6 * math.exp(-(y - knee) / 6)
+
+
 def mtb_ride(k):
     sc = FamScene('Mountain biking: a rider in the attack position on a rocky singletrack', k)
     land_env(sc)
     sc.foreground()
     # the singletrack: a dirt ribbon falling gently to the right, with rocks along it
-    ang = 9
+    ang = MTB_ANGLE
     t = math.tan(math.radians(ang))
-    trail = [(x, 178 + (x - 300) * t) for x in range(X0, X1 + 1, 10)]
+    # it levels off near the bottom (centre at most 204.5), so it stays above the scene's bottom row
+    trail = [(x, mtb_y(x)) for x in range(X0, X1 + 1, 10)]
     sc.addp(stroke(trail, 14), 'path')
     sc.addp(stroke([(x, y + 6) for x, y in trail], 2.2), 'ground2', 0.6, 0.7)
     rocks = unary_union([affinity.scale(Point(x, 178 + (x - 300) * t + 4).buffer(3.2, quad_segs=6), 1.5, 0.8)

@@ -218,6 +218,74 @@ def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True, mark_sun=False):
         sc.add(unary_union(g), solid(L['sun_glint'], 0.8), solid(D['sun_glint'], 0.55))
 
 
+# ------------------------------------------------------------------ the run scene's road
+# The run scenes (tropical and every local setting) share one road: it comes in from the left foreground and bends away
+# to a vanishing point under the sun on the right, so the side-on runner, facing right, runs along it. It stays above
+# the scene's bottom row (see `check_bottom_row`).
+RUN_SUN_X = 452
+RUN_ROAD_VP = (RUN_SUN_X, 138)
+RUN_ROAD_BEND = ((420, 170), (330, 198), (150, 198))  # the other three control points of the cubic centre line
+RUN_ROAD_Y = 198  # the near band, straight from the end of the bend out through the left edge
+RUN_ROAD_HW = 14.0  # half-width of the near band
+RUN_RUNNER = (270, 204, 44)  # the runner's feet (x, y) and height: in the near lane, between the centre line and edge
+
+
+def run_road_centre(n=40):
+    """The road's centre line: (x, y, t) samples of the bend from the vanishing point (t 0) to the near band (t 1)."""
+    (x0, y0), ((x1, y1), (x2, y2), (x3, y3)) = RUN_ROAD_VP, RUN_ROAD_BEND
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
+        pts.append((a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3, t))
+    return pts
+
+
+def run_road(sc, winter=False):
+    """Paints the run road on [sc]: asphalt (`road`), kerbs along both edges (`deck`; snow banks in winter) and amber
+    centre dashes (`dash`). The half-width grows along the bend's normal, 1.5 at the vanishing point to 14 on the
+    near band."""
+    mid = run_road_centre()
+    near, far = [], []
+    for i, (x, y, t) in enumerate(mid):
+        ax, ay = mid[max(i - 1, 0)][:2]
+        bx, by = mid[min(i + 1, len(mid) - 1)][:2]
+        dx, dy = bx - ax, by - ay
+        ln = math.hypot(dx, dy)
+        nx, ny = dy / ln, -dx / ln  # the normal towards the viewer (down on the near band)
+        hw = 1.5 + (RUN_ROAD_HW - 1.5) * t ** 1.3
+        near.append((x + nx * hw, y + ny * hw))
+        far.append((x - nx * hw, y - ny * hw))
+    near.append((X0, RUN_ROAD_Y + RUN_ROAD_HW))
+    far.append((X0, RUN_ROAD_Y - RUN_ROAD_HW))
+    sc.addp(Polygon(far + near[::-1]).buffer(0), 'road')
+    if winter:
+        sc.addp(unary_union([stroke(near, 2.4), stroke(far, 2.4)]), 'snow', 0.95, 0.85)
+    else:
+        sc.addp(unary_union([stroke(near, 1.4), stroke(far, 1.4)]), 'deck', 0.55, 0.25)
+    xy = [(x, y) for x, y, _ in mid]
+    dashes = [stroke(xy[i:i + 2], 0.6 + 1.2 * mid[i][2]) for i in range(0, len(mid) - 1, 3)]
+    # The near band continues the bike road's pattern: 14 long every 34.
+    x = mid[-1][0] - 20
+    while x > X0:
+        dashes.append(stroke([(max(x - 14, X0), RUN_ROAD_Y), (x, RUN_ROAD_Y)], 1.8))
+        x -= 34
+    sc.addp(unary_union(dashes), 'dash', 0.95)
+
+
+def check_bottom_row(sc):
+    """Fails generation when a layer of [sc] touches the scene's bottom row without covering it across the whole
+    width. The share image stretches that row (SportArtBackdrop) down to the image's bottom, so a shape that only
+    partly covers it becomes a column with a corner below the scene."""
+    row = box(X0, VH - 0.5, X1, VH + 2)
+    for i, (g, _) in enumerate(sc.layers):
+        part = g.intersection(row)
+        if part.is_empty or part.area < 1e-6:
+            continue
+        assert row.difference(g).area < 1e-3, '%s: layer %d touches the bottom row at x %.1f..%.1f' % (
+            sc.name, i, part.bounds[0], part.bounds[2])
+
+
 def add_swell(sc, rows=None, skip=()):
     """Layered near-water bands with foam on the crests."""
     rows = rows or [

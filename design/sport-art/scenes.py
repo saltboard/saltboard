@@ -495,43 +495,45 @@ def palm(sc, x, y, s=1.0, lean=8):
     sc.mark(trunk, unary_union(fronds))
 
 
-def road(sc, vx=300, vy=128, y1=VH + 2, w0=4, w1=210, curve=40):
-    """Road from the bottom to a vanishing point near the horizon, with a dashed centre line."""
-    n = 30
-    left, right, mid = [], [], []
-    for i in range(n + 1):
-        t = i / n
-        y = vy + (y1 - vy) * t
-        cx = vx + curve * (1 - t) ** 2 * math.sin(t * 3) - curve * 0.2 * t
-        hw = (w0 + (w1 - w0) * t ** 1.15) / 2
-        left.append((cx - hw, y)); right.append((cx + hw, y)); mid.append((cx, y))
-    sc.addp(Polygon(left + right[::-1]), 'road')
-    dashes = []
-    for i in range(0, n, 3):
-        t = i / n
-        dashes.append(stroke(mid[i:i + 2], 1.2 * (0.8 + 3.5 * t)))
-    sc.addp(unary_union(dashes), 'dash', 0.95)
-
-
 def run():
-    sc = Scene('Run: a coastal road running to the sunset, palms along the side')
-    add_sky_sea(sc, sun_x=300, sun_r=28)
+    sc = Scene('Run: a coastal road bending away to the sunset, palms along the side')
+    # The road leads to the sun, so the share image keeps the sun whole too.
+    add_sky_sea(sc, sun_x=RUN_SUN_X, sun_r=28, mark_sun=True)
     ground(sc, 136)
-    hills(sc, [('hill1', 140, 10, 260, 0.5)])
-    road(sc, vx=300, vy=138, curve=0)
-    palm(sc, 168, 176, 1.0, lean=-8)
-    palm(sc, 446, 170, 0.8, lean=8)
-    sc.shadow(runner_shadow(272, 204, 46))
-    add_rider(sc, runner(272, 204, 46))
+    sc.addp(stroke([(X0, 136), (X1, 136)], 2.0), 'foam', 0.9, 0.7)
+    run_road(sc)
+    palm(sc, 128, 178, 1.0, lean=-8)
+    palm(sc, 372, 152, 0.75, lean=8)
+    x, y, h = RUN_RUNNER
+    sc.shadow(runner_shadow(x, y, h))
+    add_rider(sc, runner(x, y, h))
     return sc
+
+
+def trail_path():
+    """The trail-run path: an S winding down from the hills to y 196, then a tail out through the left edge at y 205,
+    at most 12 wide, so it stays above the scene's bottom row (check_bottom_row)."""
+    n = 40
+    t0 = 0.76
+    pts = [(300 + 70 * math.sin(t * 5.2) * (t ** 0.8), 132 + 84 * t) for t in [t0 * i / n for i in range(n + 1)]]
+    (ax, ay), (bx, by) = pts[-2], pts[-1]
+    ln = math.hypot(bx - ax, by - ay)
+    c1 = (bx + 22 * (bx - ax) / ln, by + 22 * (by - ay) / ln)
+    tail = []
+    for i in range(1, 13):
+        u = i / 12
+        a, b, c, d = (1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3
+        tail.append((a * bx + b * c1[0] + c * 160 + d * 110, a * by + b * c1[1] + c * 205 + d * 205))
+    pts += tail + [(X0, 205)]
+    m = len(pts) - 1
+    return unary_union([stroke(pts[i:i + 2], min(1.2 + 16 * (t0 * i / n) ** 1.4, 12)) for i in range(m)])
 
 
 def trail():
     sc = Scene('Trail run: a dirt trail winding over green hills')
     add_sky_sea(sc, sun_x=440, sun_r=26, glint=False)
     hills(sc, [('hill1', 136, 22, 230, 0.2), ('hill2', 168, 26, 300, 2.4), ('hill3', 200, 20, 260, 4.1)])
-    pts = [(300 + 70 * math.sin(t * 5.2) * (t ** 0.8), 132 + 84 * t) for t in [i / 40 for i in range(41)]]
-    sc.addp(unary_union([stroke(pts[i:i + 2], 1.2 + 16 * (i / 40) ** 1.4) for i in range(40)]), 'path')
+    sc.addp(trail_path(), 'path')
     sc.shadow(runner_shadow(264, 196, 40, facing=-1))
     add_rider(sc, runner(264, 196, 40, facing=-1))
     return sc

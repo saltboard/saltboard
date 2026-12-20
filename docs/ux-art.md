@@ -368,7 +368,7 @@ change nothing for them (`SportMotif.isIndoor`, `sceneChanges`). Plain cards.
 
 | Sport (Garmin `typeKey`) | Scene | Where |
 |---|---|---|
-| Road running (`running`, `street_running`) | a road to the horizon | every setting |
+| Road running (`running`, `street_running`) | a road bending away to the sun, the runner running along it | every setting |
 | Trail running (`trail_running`, `ultra_run`, `obstacle_run`) | a trail over the hills | every setting |
 | Track running (`track_running`) | a runner in lane on a tartan track | every setting |
 | Treadmill (`treadmill_running`, `indoor_running`, `virtual_run`) | a runner on the belt facing the console | hall |
