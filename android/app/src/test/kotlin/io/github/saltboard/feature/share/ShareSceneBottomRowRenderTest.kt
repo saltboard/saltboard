@@ -72,14 +72,16 @@ class ShareSceneBottomRowRenderTest {
         val failures = cases.mapNotNull { case ->
             compose.runOnIdle { model = model(case) }
             compose.waitForIdle()
-            // Where the scene reaches the image's bottom edge (a tall subject in the post with a
-            // map), the image crops it and stretches nothing (SportArtBackdrop stretches only
-            // while the band ends above the image's height): the rule does not apply there. A
-            // story or an image without a map always ends its scene inside the image.
+            // SportArtBackdrop stretches the scene's last row while the band ends above the
+            // image's height; a band that ends exactly there (the map's default band) shows that
+            // row as the image's last one, so both are checked. Only a band that runs past the
+            // bottom (a tall subject shrunk into the post's band under the map) crops the scene
+            // and shows no last row: the rule does not apply there. A story and an image without
+            // a map never crop the scene, so skipping one of them fails.
             val bottom = sceneBottom(case)
-            if (bottom >= case.format.heightPx) {
+            if (bottom > case.format.heightPx + CROP_MARGIN_PX) {
                 if (case.format == ShareFormat.Story || !case.map) {
-                    return@mapNotNull "$case: scene bottom $bottom reaches the image's bottom"
+                    return@mapNotNull "$case: scene bottom $bottom is past the image's bottom"
                 }
                 return@mapNotNull null
             }
@@ -145,5 +147,8 @@ class ShareSceneBottomRowRenderTest {
     private companion object {
         const val TAG = "share-card"
         const val TOLERANCE = 2
+
+        /** Rounding slack (px) for a band that ends exactly at the image's bottom. */
+        const val CROP_MARGIN_PX = 0.5f
     }
 }
