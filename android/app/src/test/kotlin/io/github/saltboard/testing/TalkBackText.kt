@@ -15,12 +15,12 @@ import androidx.compose.ui.semantics.getOrNull
  * every other node is read by its content description, else by its text, and its children follow;
  * the children of a `clearAndSetSemantics` node are not exposed.
  *
- * The parts are joined with ", ". A test that a visible symbol never reaches TalkBack also checks
+ * The node comes from the unmerged tree (`useUnmergedTree = true`), so its `config` is its own
+ * properties only. The parts are joined with ", ". A test that a visible symbol never reaches TalkBack also checks
  * [exposedTexts], since TalkBack's choice between a node's text and its content description can
  * differ by version.
  */
 fun SemanticsNode.talkBackText(): String {
-    val config = unmergedConfig
     val description = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
     val text = config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
     val own = description ?: text
@@ -33,12 +33,12 @@ fun SemanticsNode.talkBackText(): String {
  * still lists them), otherwise the unmerged children.
  */
 private fun SemanticsNode.accessibilityChildren(): List<SemanticsNode> =
-    if (unmergedConfig.isClearingSemantics) emptyList() else children
+    if (config.isClearingSemantics) emptyList() else children
 
 /**
  * Every text this node and its descendants hand to accessibility services (the unmerged tree's
  * [SemanticsProperties.Text]), whether a screen reader reads it or its content description.
  */
 fun SemanticsNode.exposedTexts(): List<String> =
-    unmergedConfig.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+    config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
         accessibilityChildren().flatMap { it.exposedTexts() }
