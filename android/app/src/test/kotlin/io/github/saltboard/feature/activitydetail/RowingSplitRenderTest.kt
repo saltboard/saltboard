@@ -124,7 +124,7 @@ class RowingSplitRenderTest(private val language: String) {
     }
 
     /** One drawn text: its layout and whether any of it is cut. */
-    private class Drawn(val text: String, layout: TextLayoutResult) {
+    private class Drawn(val text: String, private val layout: TextLayoutResult) {
         val lines = layout.lineCount
         val ellipsized = (0 until lines).any { layout.isLineEllipsized(it) }
         val whole = !ellipsized && !layout.hasVisualOverflow
