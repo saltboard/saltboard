@@ -115,8 +115,13 @@ class RowingSplitRenderTest(private val language: String) {
             }
         }
         val texts = drawnTexts()
-        val unit = Format.perMetersSymbol(ROWING_SPLIT_METERS)
-        val split = texts.single { Bidi.strip(it.text).replace('\u00A0', ' ').endsWith(unit) }
+        // The tile's value, "2:05 /500 m": the number, then the whole unit.
+        val value = requireNotNull(ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS))
+        val split = texts.single { Bidi.strip(it.text).startsWith(value.number) }
+        assertTrue(
+            "$language: $split",
+            Bidi.strip(split.text).replace('\u00A0', ' ').endsWith(value.unit),
+        )
         assertTrue("$language: $split", split.whole && split.lines == 1)
         val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
         val head = texts.single { it.text == header }
