@@ -34,8 +34,7 @@ import org.robolectric.annotation.Config
  * What TalkBack reads in the laps card ([LapsCard]) of a rowing session and a pool swim (#260):
  * each lap's pace in words ("2:08 per 500 meters", "per 100 meters"), never the symbol; the
  * table's header shows "Split /500 m" for rowing, never for swims. Uses the synthetic FIT files
- * of
- * fixtures/fit/make_synthetic_fit.py.
+ * of fixtures/fit/make_synthetic_fit.py.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
