@@ -13,8 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithText
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.testing.FakeAppLanguage
@@ -85,10 +87,20 @@ class LapsCardTalkBackTest {
             .assertDoesNotExist()
     }
 
-    private fun show(type: String, fixture: String) {
+    /** Imperial units: rowing laps keep meters, the subtitle's auto lap distance too. */
+    @Test
+    fun rowingLapsSubtitleIsInMetersInImperial() {
+        show("indoor_rowing", "fit_rowing_laps_synthetic.zip", UnitSystem.Imperial)
+        compose.onNodeWithText("Auto lap every", substring = true, useUnmergedTree = true)
+            .assertTextContains("500 m", substring = true)
+        compose.onNodeWithText("0.31 mi", substring = true, useUnmergedTree = true)
+            .assertDoesNotExist()
+    }
+
+    private fun show(type: String, fixture: String, units: UnitSystem = UnitSystem.Metric) {
         val runs = fit(fixture)
         val laps = buildLapsUi(
-            buildLapsModel(type, runs),
+            buildLapsModel(type, runs, units),
             ScopeSeriesSource(null, runs),
             water = false,
             withSpeed = false,

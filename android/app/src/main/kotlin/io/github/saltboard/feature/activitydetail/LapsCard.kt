@@ -158,7 +158,8 @@ private fun lapsSubtitle(model: LapsModel): String {
 
         model.autoLapMeters != null -> stringResource(
             R.string.act_laps_auto,
-            distanceText(model.autoLapMeters, model.units),
+            // In the laps' own units: meters for swims and rowing ("every 500 m").
+            distanceText(model.autoLapMeters, model.lengthUnits),
         )
 
         else -> stringResource(R.string.act_laps_button)

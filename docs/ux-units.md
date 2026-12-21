@@ -23,7 +23,8 @@ literature use in every country). **Swims stay in meters** in both systems: pool
 distance, pace /100 m, intervals ("6 × 100 m") and stroke distance belong to the pool, which Garmin records in
 meters. Yard pools are a later item. The **rowing split** (pace /500 m) and the distances of rowing laps stay in
 meters too: rowers and rowing machines measure in meters in every country. Lap distances of every sport with a
-pace per meters (swims, rowing) are in meters in the laps card and the lap's stats.
+pace per meters (swims, rowing) are in meters in the laps card, its subtitle ("Auto lap every 500 m") and the
+lap's stats.
 
 ## 2. Default
 

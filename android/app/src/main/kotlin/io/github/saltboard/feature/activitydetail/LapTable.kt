@@ -45,7 +45,16 @@ internal data class Cell(val text: String, val weight: Float = 1f)
  * units.
  */
 @Composable
-private fun paceHeader(model: LapsModel): String = model.axis.perMeters?.let {
+private fun paceHeader(model: LapsModel): Cell = Cell(paceHeaderText(model), paceWeight(model))
+
+/**
+ * The pace column's weight: wider for a pace per meters, whose header ("Split /500 m") is longer
+ * than "Pace /km" and must stay whole on a 360 dp phone.
+ */
+private fun paceWeight(model: LapsModel): Float = if (model.axis.perMeters != null) 1.3f else 1f
+
+@Composable
+private fun paceHeaderText(model: LapsModel): String = model.axis.perMeters?.let {
     stringResource(
         if (model.axis == LapAxis.PacePer500m) {
             R.string.act_col_split_per_meters
@@ -71,7 +80,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
             ),
             1.4f,
         ),
-        Cell(paceHeader(model)),
+        paceHeader(model),
         Cell(stringResource(R.string.act_col_vs_avg)),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
@@ -80,7 +89,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
         Cell(stringResource(R.string.act_col_lap), 0.8f),
         Cell(stringResource(R.string.act_col_dist)),
         Cell(stringResource(R.string.act_col_time)),
-        Cell(paceHeader(model)),
+        paceHeader(model),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
 
@@ -168,7 +177,9 @@ internal fun LapTable(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
-                        maxLines = 1,
+                        // Two lines before an ellipsis: a header wraps ("Split" over "/500 m")
+                        // rather than lose its unit in a narrow column.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(cell.weight),
                     )

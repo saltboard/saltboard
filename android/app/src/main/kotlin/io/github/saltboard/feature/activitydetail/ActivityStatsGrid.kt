@@ -54,7 +54,9 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.art.CardDecorationStrategy
 import io.github.saltboard.core.ui.art.cardDecoration
+import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -246,24 +248,19 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
     ) {
         // Dimmed (water-sport HR) values use onSurfaceVariant instead of alpha, so text keeps 4.5:1 contrast.
         val valueColor = if (item.dimmed) muted else MaterialTheme.colorScheme.onSurface
-        Row {
-            Text(
+        // One line that shrinks rather than cut: a long unit ("/500 m") in a narrow tile keeps
+        // its "m", never wrapped onto a hidden line (design.md 8).
+        val numberStyle =
+            MaterialTheme.typography.titleLarge.metricNumber().copy(color = valueColor)
+        AutoSizeNumber(
+            numberWithUnit(
                 item.value.number,
-                style = MaterialTheme.typography.titleLarge.metricNumber(),
-                color = valueColor,
-                maxLines = 1,
-                modifier = Modifier.alignByBaseline(),
-            )
-            if (item.value.unit.isNotEmpty()) {
-                Text(
-                    " " + item.value.unit,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = muted,
-                    maxLines = 1,
-                    modifier = Modifier.alignByBaseline(),
-                )
-            }
-        }
+                item.value.unit.replace(' ', '\u00A0'),
+                numberStyle,
+                MaterialTheme.typography.labelMedium,
+            ),
+            numberStyle,
+        )
         // Top-aligned: a wrapping label grows downwards; the icon stays level with its first line.
         Row(
             verticalAlignment = Alignment.Top,

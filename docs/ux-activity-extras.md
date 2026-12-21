@@ -35,7 +35,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 - Every tile has the same parts: the value on top (one line, `titleLarge` metric style), then the icon and the label
   (`labelMedium`, up to two lines, top-aligned so the icon stays level with the first line), then nothing else. Rows
   are filled in order (`statRows`), tiles in a row are top-aligned, so the values of one row share a baseline.
-- **Nothing extra inside a tile:** comparisons and notes never add a line.
+- **Nothing extra inside a tile:** comparisons and notes never add a line. The value and its unit ("2:05 /500 m") are one
+  line that shrinks to fit a narrow tile rather than cut or wrap the unit.
 - **TalkBack reads a tile as one text** ("label, value[, caveat]"): the tile clears its children's semantics
   (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters is read in words:
   "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.perMeters`, `spokenPacePerMeters`).
@@ -206,7 +207,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
     km or mile, "Pace /100 m" for swims, and for rowing the split "Split /500 m": rowers call it the split, and
-    "pace" (Polish "Tempo", Russian "Темп") reads as stroke rate to them). Time would equal pace, so it is dropped.
+    "pace" (Polish "Tempo", Russian "Темп") reads as stroke rate to them; a wider column, and headers wrap to two
+    lines rather than lose the unit). Time would equal pace, so it is dropped.
     The lap distance is in the subtitle ("Auto lap every 1 km").
   - Mixed distances (lap button): **Lap · Dist. · Time · Pace/Speed · Avg HR**.
   - Cycling: **Lap · Dist. · Time · km/h · Avg W**. The power column appears only when a power meter recorded it.
