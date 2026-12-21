@@ -7,6 +7,9 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.HotSeason
+import io.github.saltboard.core.metric.MetersPace
+import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.art.SceneClassifier
@@ -125,6 +128,8 @@ data class ActivityDetailUi(
 
                 LapSport.PoolSwim, LapSport.OpenWater -> WholeNoun.Swim
 
+                LapSport.Rowing -> WholeNoun.Session
+
                 LapSport.Other -> WholeNoun.Activity
             }
             return ScopeSet(noun, whole, l.scopes).takeIf { it.count > 1 }
@@ -147,10 +152,14 @@ object ActivityFormat {
             StatValue(minutesSeconds(units.paceSeconds(it)), units.paceUnit.symbol)
         }
 
-    /** m/s -> swim pace per 100 m, e.g. `3:31` `/100 m` (meters in both systems: the pool's). */
-    fun pacePer100m(mps: Double?): StatValue? = mps?.takeIf {
-        it > 0.0
-    }?.let { StatValue(minutesSeconds(100.0 / it), Format.perMetersSymbol(100)) }
+    /**
+     * m/s -> a pace per [meters] ([MetersPace]): the swim pace `3:31` `/100 m`, the rowing split
+     * `2:05` `/500 m` (meters in both unit systems). The value carries [meters], so TalkBack reads
+     * it in words ([StatValue.perMeters]). Null for missing or non-positive speed.
+     */
+    fun pacePerMeters(mps: Double?, meters: Long): StatValue? = MetersPace.of(mps, meters)?.let {
+        StatValue(minutesSeconds(it.seconds), Format.perMetersSymbol(meters), perMeters = meters)
+    }
 
     /** m/s -> km/h or mph with one decimal. */
     fun speed(mps: Double?, units: UnitSystem = UnitSystem.Metric): StatValue? =
@@ -279,7 +288,14 @@ fun buildActivityDetailUi(
     }
     val openWater = activity.typeKey.lowercase().contains("open_water")
     val elevationUnreliable = summary.elevationUnreliable || runs?.altitudeUnreliable == true
-    val stats = statsFor(kind, summary, openWater, elevationUnreliable, units)
+    val stats = withSplitTile(
+        statsFor(kind, summary, openWater, elevationUnreliable, units),
+        if (isRowing(activity.typeKey)) {
+            ActivityFormat.pacePerMeters(movingSpeedOf(summary), ROWING_SPLIT_METERS)
+        } else {
+            null
+        },
+    )
     val lapsUi = buildLapsUi(
         buildLapsModel(activity.typeKey, runs, units),
         ScopeSeriesSource(details, runs),

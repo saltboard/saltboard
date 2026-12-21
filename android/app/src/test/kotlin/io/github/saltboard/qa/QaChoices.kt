@@ -81,6 +81,12 @@ enum class QaDataSet(val key: String) {
 
     /** Typical data; the newest activity is a wakesurf session. */
     WakesurfSession("wakesurf-session"),
+
+    /**
+     * Typical data; the newest activity is an indoor rowing session with a distance, its split per
+     * 500 m and a FIT file with 500 m laps.
+     */
+    RowingWithLaps("rowing-with-laps"),
     ;
 
     companion object {

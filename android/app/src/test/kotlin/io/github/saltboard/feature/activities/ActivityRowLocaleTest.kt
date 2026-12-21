@@ -7,8 +7,11 @@ import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
@@ -17,8 +20,13 @@ import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.exposedTexts
+import io.github.saltboard.testing.talkBackText
 import java.util.Locale
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -33,8 +41,8 @@ import org.robolectric.annotation.Config
  * the unit symbols loaded the way `MainActivity` loads them: a walk of 1,700 m shows [walk] and a
  * pool swim of 1,500 m shows [swim], in the locale's separators and digits (#159: `1,7 km` in
  * German, never `1.7 km`), and a rowing machine session at 4 m/s shows the split [split], which
- * TalkBack reads as [spokenSplit] (#214). Grouping follows the JVM's CLDR data, which Robolectric
- * uses.
+ * TalkBack reads as [spokenSplit] (#214), never as the symbol (#268). Grouping follows the JVM's
+ * CLDR data, which Robolectric uses.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(
@@ -93,8 +101,16 @@ class ActivityRowLocaleTest(
         }
         compose.onNodeWithText(walk, substring = true).assertExists()
         compose.onNodeWithText(swim, substring = true).assertExists()
-        compose.onNodeWithText(split).assertExists()
-        compose.onNodeWithContentDescription(spokenSplit).assertExists()
+        // The split is drawn as the symbol, and TalkBack hears it in words, never the symbol.
+        assertEquals(split, keyMetric(rows[2]))
+        val row = compose.onAllNodes(
+            hasClickAction() and hasAnyDescendant(hasText("Activity 3")),
+            useUnmergedTree = true,
+        ).onFirst().fetchSemanticsNode()
+        val spoken = row.talkBackText()
+        assertTrue(spoken, spokenSplit in spoken)
+        assertFalse(spoken, split in spoken)
+        assertFalse(row.exposedTexts().toString(), row.exposedTexts().any { split in it })
     }
 
     private fun item(id: Long, type: String, meters: Double) = ActivityListItem(

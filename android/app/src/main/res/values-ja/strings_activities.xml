@@ -63,6 +63,7 @@
     <string name="act_stat_distance">距離</string>
     <string name="act_stat_distance_approx">距離（概算）</string>
     <string name="act_stat_avg_pace">平均ペース</string>
+    <string name="act_stat_avg_split">平均スプリット</string>
     <string name="act_stat_avg_speed">平均速度</string>
     <string name="act_stat_max_speed">最高速度</string>
     <string name="act_stat_avg_hr">平均心拍</string>

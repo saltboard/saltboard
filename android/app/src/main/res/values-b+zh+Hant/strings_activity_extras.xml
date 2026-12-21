@@ -43,7 +43,8 @@
     <string name="act_col_interval">間歇</string>
     <string name="act_col_step">步驟</string>
     <string name="act_col_pace_km">配速 /公里</string>
-    <string name="act_col_pace_100m">配速 /%1$s公尺</string>
+    <string name="act_col_pace_per_meters">配速 /%1$s公尺</string>
+    <string name="act_col_split_per_meters">分段配速 /%1$s公尺</string>
     <string name="act_col_pace">配速</string>
     <string name="act_col_vs_avg">對比平均</string>
     <string name="act_col_avg_hr">平均心率</string>

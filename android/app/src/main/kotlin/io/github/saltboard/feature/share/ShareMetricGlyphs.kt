@@ -20,6 +20,7 @@ val ShareMetricKind.glyph: MetricGlyph
         ShareMetricKind.ElevGain -> MetricGlyph.Elevation
         ShareMetricKind.Calories -> MetricGlyph.Calories
         ShareMetricKind.Pace100 -> MetricGlyph.Swim
+        ShareMetricKind.Pace500 -> MetricGlyph.Speed
         ShareMetricKind.Intervals -> MetricGlyph.Duration
         ShareMetricKind.Waves -> MetricGlyph.Waves
         ShareMetricKind.LongestWave -> MetricGlyph.Distance

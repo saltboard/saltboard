@@ -76,6 +76,7 @@
     <string name="act_stat_distance">Distância</string>
     <string name="act_stat_distance_approx">Distância (aprox.)</string>
     <string name="act_stat_avg_pace">Ritmo médio</string>
+    <string name="act_stat_avg_split">Parcial médio</string>
     <string name="act_stat_avg_speed">Velocidade média</string>
     <string name="act_stat_max_speed">Velocidade máx.</string>
     <string name="act_stat_avg_hr">FC média</string>

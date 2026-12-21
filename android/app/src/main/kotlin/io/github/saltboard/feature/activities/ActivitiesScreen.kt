@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -506,6 +507,8 @@ internal fun ActivityRow(
     val shapes = ListItemDefaults.segmentedShapes(index, count)
     // A faint wave along the bottom of a water sport's row (design.md 10).
     val decoration = CardDecorationStrategy.forActivityRow(motif, LocalSurfArt.current)
+    // The type is read once, by its name: by the glyph, or by the headline of an unnamed activity.
+    val typeLabel = activityTypeLabel(item.typeKey)
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
@@ -523,7 +526,7 @@ internal fun ActivityRow(
             ActivityGlyph(
                 group,
                 pressed = pressed,
-                contentDescription = item.typeKey.replace('_', ' '),
+                contentDescription = typeLabel.takeIf { item.activityName != null },
                 motif = motif,
                 icon = activityTypeIcon(item.typeKey),
             )
@@ -551,14 +554,16 @@ internal fun ActivityRow(
         },
         trailingContent = keyMetric(item, units)?.let { metric ->
             @Composable {
-                // TalkBack reads "/500 m" as symbols: a pace per meters is spoken in words.
+                // TalkBack reads "/500 m" as a slash and letters: a pace per meters is spoken in
+                // words. The visible text is cleared from the semantics, so the row's merged node
+                // holds only the spoken form, whichever of the two a screen reader picks (#268).
                 val spoken = metersPace(item)?.let {
                     spokenPacePerMeters(paceClock(it.seconds), it.meters)
                 }
                 Text(
                     metric,
                     modifier = spoken?.let {
-                        Modifier.semantics { contentDescription = it }
+                        Modifier.clearAndSetSemantics { contentDescription = it }
                     } ?: Modifier,
                     style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                     maxLines = 1,
@@ -567,7 +572,7 @@ internal fun ActivityRow(
         },
     ) {
         Text(
-            item.activityName ?: activityTypeLabel(item.typeKey),
+            item.activityName ?: typeLabel,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

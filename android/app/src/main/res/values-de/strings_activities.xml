@@ -68,6 +68,7 @@
     <string name="act_stat_distance">Distanz</string>
     <string name="act_stat_distance_approx">Distanz (ca.)</string>
     <string name="act_stat_avg_pace">Ø Pace</string>
+    <string name="act_stat_avg_split">Ø Split</string>
     <string name="act_stat_avg_speed">Ø Geschw.</string>
     <string name="act_stat_max_speed">Max. Geschw.</string>
     <string name="act_stat_avg_hr">Ø HF</string>

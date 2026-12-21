@@ -138,9 +138,12 @@ internal fun distanceText(meters: Double, units: UnitSystem): String =
         }
     } ?: ""
 
-/** Units of lap distances: the card's, except pool swims, which stay in the pool's meters. */
+/**
+ * Units of lap distances: the card's, except swims and rowing, whose paces are per meters
+ * ([LapAxis.perMeters]): their laps stay in meters in both unit systems, like the lap's stats.
+ */
 internal val LapsModel.lengthUnits: UnitSystem
-    get() = if (columns == LapColumns.Pool) UnitSystem.Metric else units
+    get() = if (axis.perMeters != null) UnitSystem.Metric else units
 
 @Composable
 private fun lapsSubtitle(model: LapsModel): String {
@@ -155,7 +158,8 @@ private fun lapsSubtitle(model: LapsModel): String {
 
         model.autoLapMeters != null -> stringResource(
             R.string.act_laps_auto,
-            distanceText(model.autoLapMeters, model.units),
+            // In the laps' own units: meters for swims and rowing ("every 500 m").
+            distanceText(model.autoLapMeters, model.lengthUnits),
         )
 
         else -> stringResource(R.string.act_laps_button)

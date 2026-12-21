@@ -733,7 +733,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 | `Vo2Max` | two bold lung lobes on a short windpipe, over a wave line | VO2max |
 | `FitnessAge` | hourglass running into a dune of sand | Fitness age |
 | `Duration` | stopwatch holding a water level | Duration, moving / active / session time, time on the water, intervals |
-| `Speed` | surfboard with speed lines | Avg/max speed, avg pace |
+| `Speed` | surfboard with speed lines | Avg/max speed, avg pace, avg split (rowing, also on the share image) |
 | `Elevation` | swell peaking high with an up arrow | Elevation gain |
 | `Power` | bolt in a ring | Avg power |
 | `Training` | target over a line of sea (a lone fin read as a shark fin) | Aerobic training effect |

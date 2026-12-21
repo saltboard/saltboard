@@ -67,6 +67,7 @@
     <string name="act_stat_distance">Jarak</string>
     <string name="act_stat_distance_approx">Jarak (perkiraan)</string>
     <string name="act_stat_avg_pace">Pace rata-rata</string>
+    <string name="act_stat_avg_split">Split rata-rata</string>
     <string name="act_stat_avg_speed">Kecepatan rata-rata</string>
     <string name="act_stat_max_speed">Kecepatan maks.</string>
     <string name="act_stat_avg_hr">HR rata-rata</string>

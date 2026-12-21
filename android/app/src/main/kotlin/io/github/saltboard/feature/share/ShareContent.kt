@@ -3,6 +3,10 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.metric.MetersPace
+import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
@@ -30,6 +34,9 @@ enum class ShareMetricKind {
     ElevGain,
     Calories,
     Pace100,
+
+    /** The rowing split, time per 500 m (#260). */
+    Pace500,
     Intervals,
     Waves,
     LongestWave,
@@ -123,6 +130,7 @@ fun buildShareContent(
     val swim = sport == ShareSport.PoolSwim || sport == ShareSport.OpenWater
     val moving = s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed?.takeIf { it > 0.0 }
     val runs = fit?.runs.orEmpty()
+    val rowing = isRowing(activity.typeKey)
 
     val all = mutableMapOf<ShareMetricKind, ShareMetric>()
     fun put(metric: ShareMetric?) {
@@ -137,11 +145,8 @@ fun buildShareContent(
         },
     )
     put(moving?.let { speedMetric(ShareMetricKind.AvgSpeed, it, units) })
-    put(
-        moving?.let {
-            ShareMetric(ShareMetricKind.Pace100, clock(100.0 / it), Format.perMetersSymbol(100))
-        },
-    )
+    put(pacePerMeters(ShareMetricKind.Pace100, moving, SWIM_PACE_METERS))
+    if (rowing) put(pacePerMeters(ShareMetricKind.Pace500, moving, ROWING_SPLIT_METERS))
     put(
         s.averageHR?.takeIf {
             it > 0.0
@@ -227,9 +232,14 @@ fun buildShareContent(
             ShareMetricKind.Distance to
                 listOf(ShareMetricKind.Duration, ShareMetricKind.Pace100, ShareMetricKind.AvgHr)
 
-        ShareSport.Other ->
+        // Rowing (on the water or the machine): distance, time and the split, as the monitor.
+        ShareSport.Other -> if (rowing) {
+            ShareMetricKind.Distance to
+                listOf(ShareMetricKind.Duration, ShareMetricKind.Pace500, ShareMetricKind.AvgHr)
+        } else {
             ShareMetricKind.Duration to
                 listOf(ShareMetricKind.Calories, ShareMetricKind.AvgHr, ShareMetricKind.MaxHr)
+        }
     }
     val hero = all[heroKind] ?: all[ShareMetricKind.Duration]
     // Speed-type metrics that do not fit the sport are not offered for swapping.
@@ -250,7 +260,12 @@ fun buildShareContent(
             ShareMetricKind.Pace100,
         )
 
-        ShareSport.Other -> setOf(ShareMetricKind.Pace100)
+        // Rowing reads its pace as the split, never per km or mile.
+        ShareSport.Other -> if (rowing) {
+            setOf(ShareMetricKind.Pace100, ShareMetricKind.AvgPace)
+        } else {
+            setOf(ShareMetricKind.Pace100)
+        }
     }
     val order = defaults + ShareMetricKind.entries.filter { it !in defaults }
     val metrics = order.filter { it != hero?.kind && it !in unsuitable }.mapNotNull { all[it] }
@@ -292,6 +307,12 @@ fun buildShareContent(
         sceneSetting = sceneSetting,
     )
 }
+
+/** A pace of [mps] per [meters] ([MetersPace]): `3:31 /100 m`, the split `2:05 /500 m`. */
+private fun pacePerMeters(kind: ShareMetricKind, mps: Double?, meters: Long): ShareMetric? =
+    MetersPace.of(mps, meters)?.let {
+        ShareMetric(kind, clock(it.seconds), Format.perMetersSymbol(meters))
+    }
 
 /** A speed (m/s) as km/h or mph. */
 private fun speedMetric(kind: ShareMetricKind, mps: Double, units: UnitSystem): ShareMetric {

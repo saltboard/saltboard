@@ -86,6 +86,7 @@
     <string name="act_stat_distance">المسافة</string>
     <string name="act_stat_distance_approx">المسافة (تقريبية)</string>
     <string name="act_stat_avg_pace">متوسط الوتيرة</string>
+    <string name="act_stat_avg_split">متوسط الزمن الجزئي</string>
     <string name="act_stat_avg_speed">متوسط السرعة</string>
     <string name="act_stat_max_speed">أقصى سرعة</string>
     <string name="act_stat_avg_hr">متوسط النبض</string>

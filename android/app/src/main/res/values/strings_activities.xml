@@ -74,6 +74,8 @@
     <string name="act_stat_distance">Distance</string>
     <string name="act_stat_distance_approx">Distance (approx.)</string>
     <string name="act_stat_avg_pace">Avg pace</string>
+    <!-- The rowing split: the average time per 500 m (rowing machines and Garmin Connect call it "split"). -->
+    <string name="act_stat_avg_split">Avg split</string>
     <string name="act_stat_avg_speed">Avg speed</string>
     <string name="act_stat_max_speed">Max speed</string>
     <string name="act_stat_avg_hr">Avg HR</string>

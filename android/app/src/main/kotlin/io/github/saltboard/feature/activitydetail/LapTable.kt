@@ -38,6 +38,33 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 /** A table cell: text, weight and whether it is the row's main value. */
 internal data class Cell(val text: String, val weight: Float = 1f)
 
+/**
+ * The pace column's header: "Pace /100 m" for swims and "Split /500 m" for rowing (rowers call
+ * the pace per 500 m the split, and "pace" reads as stroke rate to them in some languages), the
+ * meters in the locale's digits ([LapAxis.perMeters]), otherwise "Pace /km" or "Pace /mi" by the
+ * units.
+ */
+@Composable
+private fun paceHeader(model: LapsModel): Cell = Cell(paceHeaderText(model), paceWeight(model))
+
+/**
+ * The pace column's weight: wider for a pace per meters, whose header ("Split /500 m") is longer
+ * than "Pace /km" and must stay whole on a 360 dp phone.
+ */
+private fun paceWeight(model: LapsModel): Float = if (model.axis.perMeters != null) 1.3f else 1f
+
+@Composable
+private fun paceHeaderText(model: LapsModel): String = model.axis.perMeters?.let {
+    stringResource(
+        if (model.axis == LapAxis.PacePer500m) {
+            R.string.act_col_split_per_meters
+        } else {
+            R.string.act_col_pace_per_meters
+        },
+        Format.integer(it),
+    )
+} ?: stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi))
+
 @Composable
 internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
     LapColumns.UniformPace -> listOf(
@@ -53,9 +80,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
             ),
             1.4f,
         ),
-        Cell(
-            stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi)),
-        ),
+        paceHeader(model),
         Cell(stringResource(R.string.act_col_vs_avg)),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
@@ -64,19 +89,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
         Cell(stringResource(R.string.act_col_lap), 0.8f),
         Cell(stringResource(R.string.act_col_dist)),
         Cell(stringResource(R.string.act_col_time)),
-        // The /100 m header takes the 100 in the locale's digits; the others ignore the argument.
-        Cell(
-            stringResource(
-                if (model.axis ==
-                    LapAxis.PacePer100m
-                ) {
-                    R.string.act_col_pace_100m
-                } else {
-                    model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi)
-                },
-                Format.integer(100),
-            ),
-        ),
+        paceHeader(model),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
 
@@ -164,7 +177,9 @@ internal fun LapTable(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
-                        maxLines = 1,
+                        // Two lines before an ellipsis: a header wraps ("Split" over "/500 m")
+                        // rather than lose its unit in a narrow column.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(cell.weight),
                     )

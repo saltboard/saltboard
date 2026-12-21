@@ -483,11 +483,8 @@ class SyntheticAccount(
         val newest = date == newestActivityDay
         val skipped = date.isAfter(newestActivityDay) || (!newest && date.toEpochDay() % 2 != 0L)
         if (!hasDay(date) || skipped) return null
-        val kind = when {
-            newest && dataSet == QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
-            newest && dataSet == QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
-            else -> SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
-        }
+        val kind = newestKind().takeIf { newest }
+            ?: SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
         val duration = 1_800.0 + 3_600 * noise(date, 19)
         // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
         val distance = when (kind) {
@@ -498,6 +495,14 @@ class SyntheticAccount(
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
         return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance)
+    }
+
+    /** The sport the data set gives its newest activity; null keeps the every-other-day rotation. */
+    private fun newestKind(): SyntheticActivityKind? = when (dataSet) {
+        QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
+        QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
+        QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
+        else -> null
     }
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }

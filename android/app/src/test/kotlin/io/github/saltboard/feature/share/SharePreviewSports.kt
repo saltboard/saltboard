@@ -209,6 +209,17 @@ enum class PreviewSport(
             ShareMetric(ShareMetricKind.Calories, "420", "kcal"),
         ),
     ),
+    Rowing(
+        "rowing",
+        "indoor_rowing",
+        "Indoor rowing",
+        ShareMetric(ShareMetricKind.Distance, "5.00", "km"),
+        listOf(
+            ShareMetric(ShareMetricKind.Duration, "20:50"),
+            ShareMetric(ShareMetricKind.Pace500, "2:05", "/500 m"),
+            ShareMetric(ShareMetricKind.AvgHr, "151", "bpm"),
+        ),
+    ),
     AlpineSki(
         "alpine_ski",
         "resort_skiing",

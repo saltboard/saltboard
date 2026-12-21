@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRuns
@@ -24,6 +27,9 @@ enum class LapSport {
     Cycling,
     PoolSwim,
     OpenWater,
+
+    /** Rowing on the water or on a machine: laps (often 500 m) by their split. */
+    Rowing,
     Other,
     ;
 
@@ -38,6 +44,7 @@ enum class LapSport {
                 "run" in k -> Run
                 "hik" in k || "walk" in k || "mountaineer" in k -> WalkHike
                 "cycl" in k || "bik" in k || "ride" in k -> Cycling
+                isRowing(k) -> Rowing
                 else -> Other
             }
         }
@@ -57,12 +64,14 @@ enum class LapColumns { UniformPace, MixedPace, Cycling, WalkHike, Pool, Workout
 
 /**
  * Unit of the chart and the "vs avg" column: seconds per km or mile ([Pace]), km/h or mph
- * ([Speed]) in the user's units, or seconds per 100 m (swims: always meters, the pool's unit).
+ * ([Speed]) in the user's units, or seconds per [perMeters] meters in both unit systems: per 100 m
+ * for swims ([PacePer100m], the pool's unit), per 500 m for rowing ([PacePer500m], the split).
  */
-enum class LapAxis {
+enum class LapAxis(val perMeters: Long? = null) {
     Pace,
     Speed,
-    PacePer100m,
+    PacePer100m(SWIM_PACE_METERS),
+    PacePer500m(ROWING_SPLIT_METERS),
     ;
 
     /** Lower is faster for paces, higher for speed. */
@@ -73,20 +82,21 @@ enum class LapAxis {
         val v = speed?.takeIf { it > 0.0 } ?: return null
         return when (this) {
             Pace -> units.paceSeconds(v)
-            PacePer100m -> 100.0 / v
             Speed -> units.speed(v)
+            PacePer100m, PacePer500m -> perMeters?.let { it / v }
         }
     }
 
     /**
      * Chart span step: the half-height is rounded up to a multiple of it (15 s per km or mile,
-     * 1 km/h or mph, 2 s/100 m).
+     * 1 km/h or mph, 2 s/100 m, 5 s/500 m).
      */
     val spanStep: Double
         get() = when (this) {
             Pace -> 15.0
             Speed -> 1.0
             PacePer100m -> 2.0
+            PacePer500m -> 5.0
         }
 }
 
@@ -221,6 +231,7 @@ fun buildLapsModel(
 
     val axis = when {
         sport == LapSport.PoolSwim || sport == LapSport.OpenWater -> LapAxis.PacePer100m
+        sport == LapSport.Rowing -> LapAxis.PacePer500m
         sport == LapSport.Cycling -> LapAxis.Speed
         else -> LapAxis.Pace
     }

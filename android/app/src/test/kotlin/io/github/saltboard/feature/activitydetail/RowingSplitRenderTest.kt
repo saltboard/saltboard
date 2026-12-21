@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.activitydetail
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.Bidi
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
+import io.github.saltboard.qa.QaRequest
+import io.github.saltboard.testing.FakeAppLanguage
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The rowing detail on a 360 dp phone at 100 % font, in every shipped language, measured in the
+ * real fonts (#260): the Avg split tile shows its whole value with the unit ("2:05 /500 m", never
+ * "2:05 /500"), and the laps table's split header ("Split /500 m") is laid out whole, on at most
+ * two lines, never ellipsized. The cards sit inside the screen's gutters, as on the detail.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class)
+class RowingSplitRenderTest(private val language: String) {
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The phone's language and direction are set before the activity starts. */
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                RuntimeEnvironment.setQualifiers(ShortNavBarLabelsRenderTest.qualifiers(language))
+                base.evaluate()
+            }
+        }
+    }.around(compose)
+
+    @After
+    fun tearDown() {
+        AppLocale.unload()
+        FormatSymbols.use()
+    }
+
+    @Test
+    fun theSplitTileAndTheLapsHeaderAreWhole() {
+        AppLocale.load(
+            FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
+        )
+        val app = RuntimeEnvironment.getApplication()
+        FormatSymbols.load(app.resources)
+        val stats = listOfNotNull(
+            ActivityFormat.distance(2_300.0)?.let { StatItem(R.string.act_stat_distance, it) },
+            ActivityFormat.duration(565.0)?.let { StatItem(R.string.act_stat_duration, it) },
+            ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS)?.let {
+                StatItem(R.string.act_stat_avg_split, it)
+            },
+        )
+        val runs = FitRuns.fromFit(
+            requireNotNull(
+                FitRuns.fitBytes(
+                    requireNotNull(
+                        javaClass.classLoader?.getResource(
+                            "fixtures/fit_rowing_laps_synthetic.zip",
+                        ),
+                    ).readBytes().inputStream(),
+                ),
+            ),
+        )
+        val laps = buildLapsUi(
+            requireNotNull(buildLapsModel("indoor_rowing", runs)),
+            ScopeSeriesSource(null, runs),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = null,
+        )!!
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = SaltboardSpacing.gutter),
+                ) {
+                    StatsGrid(stats, null, Color.Blue, false, CardDecoration.None)
+                    LapsCard(laps, Color.Blue, Color.Red, selected = null, onSelect = {})
+                }
+            }
+        }
+        val texts = drawnTexts()
+        // The tile's value, "2:05 /500 m": the number, then the whole unit.
+        val value = requireNotNull(ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS))
+        val split = texts.single { Bidi.strip(it.text).startsWith(value.number) }
+        assertTrue(
+            "$language: $split",
+            Bidi.strip(split.text).replace('\u00A0', ' ').endsWith(value.unit),
+        )
+        assertTrue("$language: $split", split.whole && split.lines == 1)
+        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
+        val head = texts.single { it.text == header }
+        assertTrue("$language: $head", head.whole && head.lines <= 2)
+    }
+
+    /** One drawn text: its layout and whether any of it is cut. */
+    private class Drawn(val text: String, private val layout: TextLayoutResult) {
+        val lines = layout.lineCount
+        val ellipsized = (0 until lines).any { layout.isLineEllipsized(it) }
+        val whole = !ellipsized && !layout.hasVisualOverflow
+
+        override fun toString(): String = "\"$text\": $lines line(s), ellipsized $ellipsized, " +
+            "whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +
+            "${layout.layoutInput.constraints.maxWidth} px"
+    }
+
+    /** Every text the cards draw, from the unmerged tree (also under a tile's cleared node). */
+    private fun drawnTexts(): List<Drawn> = compose.onAllNodes(
+        SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+        useUnmergedTree = true,
+    ).fetchSemanticsNodes().mapNotNull { node ->
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
+        layouts.singleOrNull()?.let { Drawn(text, it) }
+    }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+    }
+}
