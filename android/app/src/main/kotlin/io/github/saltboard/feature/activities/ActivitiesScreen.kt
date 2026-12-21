@@ -507,6 +507,8 @@ internal fun ActivityRow(
     val shapes = ListItemDefaults.segmentedShapes(index, count)
     // A faint wave along the bottom of a water sport's row (design.md 10).
     val decoration = CardDecorationStrategy.forActivityRow(motif, LocalSurfArt.current)
+    // The type is read once, by its name: by the glyph, or by the headline of an unnamed activity.
+    val typeLabel = activityTypeLabel(item.typeKey)
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
@@ -524,7 +526,7 @@ internal fun ActivityRow(
             ActivityGlyph(
                 group,
                 pressed = pressed,
-                contentDescription = item.typeKey.replace('_', ' '),
+                contentDescription = typeLabel.takeIf { item.activityName != null },
                 motif = motif,
                 icon = activityTypeIcon(item.typeKey),
             )
@@ -570,7 +572,7 @@ internal fun ActivityRow(
         },
     ) {
         Text(
-            item.activityName ?: activityTypeLabel(item.typeKey),
+            item.activityName ?: typeLabel,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

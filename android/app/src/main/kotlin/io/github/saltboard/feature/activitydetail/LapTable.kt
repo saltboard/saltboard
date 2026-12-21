@@ -39,12 +39,21 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 internal data class Cell(val text: String, val weight: Float = 1f)
 
 /**
- * The pace column's header: "Pace /100 m" for swims and "Pace /500 m" for rowing, the meters in
- * the locale's digits ([LapAxis.perMeters]), otherwise "Pace /km" or "Pace /mi" by the units.
+ * The pace column's header: "Pace /100 m" for swims and "Split /500 m" for rowing (rowers call
+ * the pace per 500 m the split, and "pace" reads as stroke rate to them in some languages), the
+ * meters in the locale's digits ([LapAxis.perMeters]), otherwise "Pace /km" or "Pace /mi" by the
+ * units.
  */
 @Composable
 private fun paceHeader(model: LapsModel): String = model.axis.perMeters?.let {
-    stringResource(R.string.act_col_pace_per_meters, Format.integer(it))
+    stringResource(
+        if (model.axis == LapAxis.PacePer500m) {
+            R.string.act_col_split_per_meters
+        } else {
+            R.string.act_col_pace_per_meters
+        },
+        Format.integer(it),
+    )
 } ?: stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi))
 
 @Composable

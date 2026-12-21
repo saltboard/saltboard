@@ -205,8 +205,9 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
-    km or mile, per 100 m for swims, per 500 m for rowing: "Pace /500 m"). Time would equal
-    pace, so it is dropped. The lap distance is in the subtitle ("Auto lap every 1 km").
+    km or mile, "Pace /100 m" for swims, and for rowing the split "Split /500 m": rowers call it the split, and
+    "pace" (Polish "Tempo", Russian "Темп") reads as stroke rate to them). Time would equal pace, so it is dropped.
+    The lap distance is in the subtitle ("Auto lap every 1 km").
   - Mixed distances (lap button): **Lap · Dist. · Time · Pace/Speed · Avg HR**.
   - Cycling: **Lap · Dist. · Time · km/h · Avg W**. The power column appears only when a power meter recorded it.
   - Walk and hike: **km · Time · Elev. ↑ / ↓ · Avg HR**.

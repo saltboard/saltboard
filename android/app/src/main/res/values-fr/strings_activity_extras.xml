@@ -50,6 +50,7 @@
     <string name="act_col_step">Étape</string>
     <string name="act_col_pace_km">Allure /km</string>
     <string name="act_col_pace_per_meters">Allure /%1$s m</string>
+    <string name="act_col_split_per_meters">Split /%1$s m</string>
     <string name="act_col_pace">Allure</string>
     <string name="act_col_vs_avg">vs moy.</string>
     <string name="act_col_avg_hr">FC moy.</string>

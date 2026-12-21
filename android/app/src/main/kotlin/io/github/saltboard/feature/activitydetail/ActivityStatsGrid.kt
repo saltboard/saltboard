@@ -238,7 +238,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
             .padding(horizontal = SaltboardSpacing.xs, vertical = SaltboardSpacing.xs)
             // The tile is read as one text: its label, the value in words and the caveat. Its
             // children's text is cleared, so TalkBack never reads the visible symbols ("/100 m")
-            // after it (#260).
+            // after it (#260). Keep it after clickable: semantics after it on this node are lost.
             .clearAndSetSemantics {
                 contentDescription = listOfNotNull(label, valueSpoken, note).joinToString(", ")
             },

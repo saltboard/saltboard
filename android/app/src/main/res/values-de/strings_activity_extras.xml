@@ -48,6 +48,7 @@
     <string name="act_col_step">Schritt</string>
     <string name="act_col_pace_km">Pace /km</string>
     <string name="act_col_pace_per_meters">Pace /%1$s m</string>
+    <string name="act_col_split_per_meters">Split /%1$s m</string>
     <string name="act_col_pace">Pace</string>
     <string name="act_col_vs_avg">ggü. Ø</string>
     <string name="act_col_avg_hr">Ø HF</string>

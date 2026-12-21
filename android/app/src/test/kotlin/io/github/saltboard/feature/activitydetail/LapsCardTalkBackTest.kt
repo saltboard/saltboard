@@ -33,7 +33,8 @@ import org.robolectric.annotation.Config
 /**
  * What TalkBack reads in the laps card ([LapsCard]) of a rowing session and a pool swim (#260):
  * each lap's pace in words ("2:08 per 500 meters", "per 100 meters"), never the symbol; the
- * table's header shows the rowing split per 500 m. Uses the synthetic FIT files of
+ * table's header shows "Split /500 m" for rowing and "Pace /100 m" for swims. Uses the synthetic
+ * FIT files of
  * fixtures/fit/make_synthetic_fit.py.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -63,8 +64,12 @@ class LapsCardTalkBackTest {
         val spoken = lap.talkBackText()
         assertTrue(spoken, "2:08 per 500 meters" in spoken)
         assertFalse(spoken, "/500 m" in spoken)
-        // The table's header (drawn, hidden from TalkBack, which reads each row in full).
-        compose.onNodeWithText("Pace /500 m", useUnmergedTree = true).assertExists()
+        val texts = lap.exposedTexts()
+        assertFalse(texts.toString(), texts.any { "/500" in it })
+        // The table's header (drawn, hidden from TalkBack, which reads each row in full): the
+        // split, never "Pace", which reads as stroke rate to rowers in some languages.
+        compose.onNodeWithText("Split /500 m", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Pace /500 m", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -76,6 +81,7 @@ class LapsCardTalkBackTest {
         assertFalse(spoken, "/100 m" in spoken)
         val texts = interval.exposedTexts()
         assertFalse(texts.toString(), texts.any { "/100" in it })
+        compose.onNodeWithText("Pace /100 m", useUnmergedTree = true).assertExists()
     }
 
     private fun show(type: String, fixture: String) {

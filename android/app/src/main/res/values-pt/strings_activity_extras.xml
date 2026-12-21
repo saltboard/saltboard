@@ -53,6 +53,7 @@
     <string name="act_col_step">Etapa</string>
     <string name="act_col_pace_km">Ritmo /km</string>
     <string name="act_col_pace_per_meters">Ritmo /%1$s m</string>
+    <string name="act_col_split_per_meters">Parcial /%1$s m</string>
     <string name="act_col_pace">Ritmo</string>
     <string name="act_col_vs_avg">vs. méd.</string>
     <string name="act_col_avg_hr">FC méd.</string>

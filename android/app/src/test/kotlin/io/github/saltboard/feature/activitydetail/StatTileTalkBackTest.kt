@@ -5,6 +5,8 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -18,6 +20,7 @@ import io.github.saltboard.testing.talkBackText
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -77,6 +80,24 @@ class StatTileTalkBackTest {
         val spoken = tile("Avg HR").talkBackText()
         assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
         assertEquals(spoken, 1, Regex("141").findAll(spoken).count())
+    }
+
+    /**
+     * A tile with an info sheet (wrist HR in water) keeps its tap after `clearAndSetSemantics`: the
+     * click action with its label "Show details" on the tile's node, and the caveat read with it.
+     */
+    @Test
+    fun aTappableTileKeepsItsClickActionAndCaveat() {
+        val hr = StatItem(R.string.act_stat_avg_hr, ActivityFormat.bpm(141.0)!!, dimmed = true)
+        assertEquals(StatInfo.WaterHeartRate, hr.info)
+        compose.setContent { MaterialTheme { StatTile(hr) } }
+        val node = tile("Avg HR")
+        val click = node.config.getOrNull(SemanticsActions.OnClick)
+        assertNotNull("click action", click)
+        assertEquals("Show details", click!!.label)
+        val spoken = node.talkBackText()
+        assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
+        assertTrue(spoken, spoken.endsWith(", Wrist heart rate is less accurate in water"))
     }
 
     private fun assertTileReads(item: StatItem, spoken: String) {

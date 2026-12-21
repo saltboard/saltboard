@@ -44,6 +44,7 @@
     <string name="act_col_step">ステップ</string>
     <string name="act_col_pace_km">ペース /km</string>
     <string name="act_col_pace_per_meters">ペース /%1$s m</string>
+    <string name="act_col_split_per_meters">スプリット /%1$s m</string>
     <string name="act_col_pace">ペース</string>
     <string name="act_col_vs_avg">平均比</string>
     <string name="act_col_avg_hr">平均心拍</string>
