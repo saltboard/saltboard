@@ -486,6 +486,7 @@ class SyntheticAccount(
         val kind = when {
             newest && dataSet == QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
             newest && dataSet == QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
+            newest && dataSet == QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
             else -> SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
         }
         val duration = 1_800.0 + 3_600 * noise(date, 19)

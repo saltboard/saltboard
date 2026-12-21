@@ -74,6 +74,7 @@
     <string name="act_stat_distance">Расстояние</string>
     <string name="act_stat_distance_approx">Расстояние (прибл.)</string>
     <string name="act_stat_avg_pace">Сред. темп</string>
+    <string name="act_stat_avg_split">Сред. сплит</string>
     <string name="act_stat_avg_speed">Сред. скорость</string>
     <string name="act_stat_max_speed">Макс. скорость</string>
     <string name="act_stat_avg_hr">Сред. пульс</string>

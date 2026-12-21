@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
@@ -56,6 +55,7 @@ import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.art.CardDecorationStrategy
 import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -218,7 +218,8 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
         StatInfo.UnreliableElevation -> stringResource(R.string.act_elevation_unreliable_note)
         else -> null
     }
-    val valueSpoken = spokenValue(item.value.number, item.value.unit)
+    val valueSpoken = item.value.perMeters?.let { spokenPacePerMeters(item.value.number, it) }
+        ?: spokenValue(item.value.number, item.value.unit)
     val hasSheet = item.hasInfoSheet(surfArt)
     var showSheet by rememberSaveable(item.label) { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -235,7 +236,10 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
                 },
             )
             .padding(horizontal = SaltboardSpacing.xs, vertical = SaltboardSpacing.xs)
-            .semantics(mergeDescendants = true) {
+            // The tile is read as one text: its label, the value in words and the caveat. Its
+            // children's text is cleared, so TalkBack never reads the visible symbols ("/100 m")
+            // after it (#260).
+            .clearAndSetSemantics {
                 contentDescription = listOfNotNull(label, valueSpoken, note).joinToString(", ")
             },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),

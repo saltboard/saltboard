@@ -49,7 +49,7 @@
     <string name="act_col_interval">Intervalo</string>
     <string name="act_col_step">Paso</string>
     <string name="act_col_pace_km">Ritmo /km</string>
-    <string name="act_col_pace_100m">Ritmo /%1$s m</string>
+    <string name="act_col_pace_per_meters">Ritmo /%1$s m</string>
     <string name="act_col_pace">Ritmo</string>
     <string name="act_col_vs_avg">vs. media</string>
     <string name="act_col_avg_hr">FC media</string>

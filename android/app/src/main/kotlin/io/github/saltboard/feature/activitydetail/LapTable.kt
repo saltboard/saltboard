@@ -38,6 +38,15 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 /** A table cell: text, weight and whether it is the row's main value. */
 internal data class Cell(val text: String, val weight: Float = 1f)
 
+/**
+ * The pace column's header: "Pace /100 m" for swims and "Pace /500 m" for rowing, the meters in
+ * the locale's digits ([LapAxis.perMeters]), otherwise "Pace /km" or "Pace /mi" by the units.
+ */
+@Composable
+private fun paceHeader(model: LapsModel): String = model.axis.perMeters?.let {
+    stringResource(R.string.act_col_pace_per_meters, Format.integer(it))
+} ?: stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi))
+
 @Composable
 internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
     LapColumns.UniformPace -> listOf(
@@ -53,9 +62,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
             ),
             1.4f,
         ),
-        Cell(
-            stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi)),
-        ),
+        Cell(paceHeader(model)),
         Cell(stringResource(R.string.act_col_vs_avg)),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
@@ -64,19 +71,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
         Cell(stringResource(R.string.act_col_lap), 0.8f),
         Cell(stringResource(R.string.act_col_dist)),
         Cell(stringResource(R.string.act_col_time)),
-        // The /100 m header takes the 100 in the locale's digits; the others ignore the argument.
-        Cell(
-            stringResource(
-                if (model.axis ==
-                    LapAxis.PacePer100m
-                ) {
-                    R.string.act_col_pace_100m
-                } else {
-                    model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi)
-                },
-                Format.integer(100),
-            ),
-        ),
+        Cell(paceHeader(model)),
         Cell(stringResource(R.string.act_col_avg_hr)),
     )
 

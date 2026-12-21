@@ -34,12 +34,23 @@ class ActivityDetailModelTest {
     fun tearDown() = Locale.setDefault(savedLocale)
 
     @Test
-    fun pacePer100mFromMovingSpeed() {
+    fun pacePerMetersFromMovingSpeed() {
         // Real open-water swim: averageMovingSpeed 0.4730815 m/s -> 211.4 s per 100 m.
-        assertEquals(StatValue("3:31", "/100 m"), ActivityFormat.pacePer100m(0.4730815201354541))
-        assertEquals(StatValue("1:40", "/100 m"), ActivityFormat.pacePer100m(1.0))
-        assertNull(ActivityFormat.pacePer100m(0.0))
-        assertNull(ActivityFormat.pacePer100m(null))
+        assertEquals(
+            StatValue("3:31", "/100 m", perMeters = 100),
+            ActivityFormat.pacePerMeters(0.4730815201354541, 100),
+        )
+        assertEquals(
+            StatValue("1:40", "/100 m", perMeters = 100),
+            ActivityFormat.pacePerMeters(1.0, 100),
+        )
+        // The rowing split: 4 m/s is 125 s per 500 m.
+        assertEquals(
+            StatValue("2:05", "/500 m", perMeters = 500),
+            ActivityFormat.pacePerMeters(4.0, 500),
+        )
+        assertNull(ActivityFormat.pacePerMeters(0.0, 100))
+        assertNull(ActivityFormat.pacePerMeters(null, 500))
     }
 
     @Test

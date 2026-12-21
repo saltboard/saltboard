@@ -7,8 +7,10 @@ import io.github.saltboard.R
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
+import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.data.model.ActivityType
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -59,6 +61,49 @@ class StatsPerSportTest {
     )
 
     private fun labels(items: List<StatItem>) = items.map { it.label }
+
+    private fun rowingUi(type: String) = buildActivityDetailUi(
+        Activity(
+            activityTypeDTO = ActivityType(typeKey = type),
+            summaryDTO = full.copy(distance = 5_000.0, averageMovingSpeed = 4.0),
+        ),
+        null,
+        null,
+    )
+
+    /**
+     * Rowing on the machine (a generic indoor kind) and on the water (a water sport) shows the
+     * split per 500 m right after the distance and the time, in both unit systems (#260).
+     */
+    @Test
+    fun rowingShowsTheSplitAfterDistanceAndTime() {
+        val machine = rowingUi("indoor_rowing").stats
+        assertEquals(
+            listOf(
+                R.string.act_stat_distance,
+                R.string.act_stat_duration,
+                R.string.act_stat_avg_split,
+            ),
+            labels(machine).take(3),
+        )
+        assertEquals(StatValue("2:05", "/500 m", perMeters = 500), machine[2].value)
+        val water = rowingUi("rowing_v2").stats
+        assertEquals(
+            listOf(
+                R.string.act_stat_distance,
+                R.string.act_stat_session_time,
+                R.string.act_stat_avg_split,
+            ),
+            labels(water).take(3),
+        )
+        // Each tile once: the distance and the time moved to the front, nothing doubled.
+        assertEquals(labels(water).distinct(), labels(water))
+        // Other sports get no split.
+        listOf(DetailKind.Run, DetailKind.Swim, DetailKind.Generic).forEach { kind ->
+            assertTrue(statsFor(kind, full).none { it.label == R.string.act_stat_avg_split })
+        }
+        assertEquals(machine, withSplitTile(machine, null))
+    }
 
     @Test
     fun runShowsCadenceStridePowerAndTrainingEffect() {

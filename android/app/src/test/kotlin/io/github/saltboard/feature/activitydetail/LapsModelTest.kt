@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import io.github.saltboard.R
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
@@ -20,6 +21,10 @@ import org.junit.Test
  * and the diverging chart. Uses the synthetic FIT files of fixtures/fit/make_synthetic_fit.py.
  */
 class LapsModelTest {
+    private companion object {
+        const val ROWING = "fit_rowing_laps_synthetic.zip"
+    }
+
     private fun fit(name: String): ActivityRuns {
         val download = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {
             "missing $name"
@@ -192,7 +197,44 @@ class LapsModelTest {
         assertEquals(LapSport.PoolSwim, LapSport.of("lap_swimming"))
         assertEquals(LapSport.OpenWater, LapSport.of("open_water_swimming"))
         assertEquals(LapSport.Cycling, LapSport.of("virtual_ride"))
+        assertEquals(LapSport.Rowing, LapSport.of("indoor_rowing"))
+        assertEquals(LapSport.Rowing, LapSport.of("rowing_v2"))
         assertEquals(LapSport.Other, LapSport.of("strength_training"))
+    }
+
+    /** Rowing laps are read by their split per 500 m, in meters in both unit systems (#260). */
+    @Test
+    fun rowingLapsUseTheSplitPer500m() {
+        UnitSystem.entries.forEach { units ->
+            val model = buildLapsModel("indoor_rowing", fit(ROWING), units)!!
+            assertEquals(LapSport.Rowing, model.sport)
+            assertEquals(LapCardKind.Laps, model.kind)
+            assertEquals(LapColumns.UniformPace, model.columns)
+            assertEquals(LapAxis.PacePer500m, model.axis)
+            assertEquals(500.0, model.autoLapMeters!!, 1e-9)
+            assertEquals(4, model.fastest?.number) // 1:59 /500 m
+            // 2,300 m in 565 s: 122.83 s per 500 m on average; lap 4 is 3.83 s faster.
+            assertEquals(122.83, model.averageValue!!, 0.01)
+            assertEquals(-3.83, model.segments[3].vsAverage!!, 0.01)
+            assertEquals(128.0, LapAxis.PacePer500m.of(model.segments[0].speed, units)!!, 1e-6)
+            assertEquals(UnitSystem.Metric, model.lengthUnits)
+
+            val stats = lapStats(model.segments[0], model, water = false)
+            assertEquals(
+                StatItem(R.string.act_stat_distance, StatValue("500", "m")),
+                stats[0],
+            )
+            assertEquals(
+                StatItem(
+                    R.string.act_stat_avg_split,
+                    StatValue("2:08", "/500 m", perMeters = 500),
+                ),
+                stats.first { it.label == R.string.act_stat_avg_split },
+            )
+        }
+        // The chart's span rounds the largest difference (lap 1, 5.17 s) up to 5 s steps.
+        val chart = lapChart(buildLapsModel("indoor_rowing", fit(ROWING))!!)
+        assertEquals(10.0, chart!!.span, 1e-9)
     }
 
     @Test

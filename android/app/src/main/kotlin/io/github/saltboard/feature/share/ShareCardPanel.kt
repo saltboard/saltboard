@@ -203,6 +203,7 @@ fun metricLabel(kind: ShareMetricKind): String = stringResource(
         ShareMetricKind.ElevGain -> R.string.act_stat_elevation_gain
         ShareMetricKind.Calories -> R.string.act_stat_calories
         ShareMetricKind.Pace100 -> R.string.share_metric_pace_100
+        ShareMetricKind.Pace500 -> R.string.act_stat_avg_split
         ShareMetricKind.Intervals -> R.string.act_intervals_title
         ShareMetricKind.Waves -> R.string.share_metric_waves
         ShareMetricKind.LongestWave -> R.string.share_metric_longest_wave

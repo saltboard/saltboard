@@ -26,6 +26,7 @@ fun statGlyph(@StringRes label: Int): MetricGlyph? = when (label) {
     -> MetricGlyph.Distance
 
     R.string.act_stat_avg_pace,
+    R.string.act_stat_avg_split,
     R.string.act_stat_avg_speed,
     R.string.act_stat_max_speed,
     -> MetricGlyph.Speed

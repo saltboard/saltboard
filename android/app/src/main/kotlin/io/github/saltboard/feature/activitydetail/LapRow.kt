@@ -42,6 +42,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -245,7 +246,11 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val pace = axis.of(seg.speed, model.units)?.let { v ->
         when (axis) {
             LapAxis.Pace -> spokenMeasure(Measure(axisText(axis, v), model.units.paceUnit))
-            LapAxis.PacePer100m -> axisText(axis, v) + " " + Format.perMetersSymbol(100)
+
+            // In words, never the symbol: TalkBack reads "/100 m" as a slash and letters.
+            LapAxis.PacePer100m, LapAxis.PacePer500m ->
+                axis.perMeters?.let { spokenPacePerMeters(axisText(axis, v), it) }
+
             LapAxis.Speed -> spokenMeasure(Measure(axisText(axis, v), model.units.speedUnit))
         }
     }

@@ -107,7 +107,8 @@ Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 - Row: type glyph and color, name, local date/time, duration, distance (if more than 0), one key metric per type:
   pace for runs, walks and hikes, pace /100 m for swims, the split (pace /500 m) for rowing on the water and on the
   machine, max speed for water sports, average speed for rides, otherwise average HR (also for a swim or a rowing
-  session without a speed).
+  session without a speed). TalkBack reads a pace per meters in words ("3:04 per 100 meters", "2:05 per 500 meters"):
+  the symbol is drawn but kept out of the row's semantics, so no screen reader can read it instead.
 - Filters by sport group and period; the filters survive a relaunch (`ux-period-navigation.md` §6).
 
 ### Activity detail
@@ -188,6 +189,7 @@ Sources:
 | `open_water_swimming` | distance, duration, pace /100 m, `averageSWOLF`, `totalNumberOfStrokes`, `averageSwimCadence`, `averageTemperature`, avg HR | HR, swim cadence, speed |
 | `wakesurfing` (+ `wakeboarding_v2`) | duration, `movingDuration`, distance, `maxSpeed` (km/h), avg speed, avg/max HR, calories | HR, speed |
 | `cycling` | distance, duration, avg/max speed (km/h), `elevationGain`, avg HR, power if present | HR, speed, elevation |
+| `indoor_rowing`, `rowing_v2` | distance, duration, avg split /500 m (from `averageMovingSpeed`, meters in both unit systems), then the stats of the machine or the water sport | HR (+ speed on the water) |
 | `indoor_cardio` and others | duration, avg/max HR, calories, `trainingEffect`, `steps` if > 0 | HR |
 
 **Map:**

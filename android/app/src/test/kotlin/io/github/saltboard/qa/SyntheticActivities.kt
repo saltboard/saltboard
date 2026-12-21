@@ -108,8 +108,8 @@ enum class SyntheticActivityKind(
     Strength("strength_training", 13, "Strength", "fit_workout_synthetic.zip"),
     Hiking("hiking", 3, "Hike", "fit_hike_synthetic.zip"),
 
-    /** A rowing machine session: indoor, without GPS, like the strength workout's FIT file. */
-    IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_workout_synthetic.zip"),
+    /** A rowing machine session: indoor, without GPS, with 500 m laps in its FIT file. */
+    IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
 }
 
 /** The heart rate zones of every synthetic account: by maximum heart rate, 186 bpm. */

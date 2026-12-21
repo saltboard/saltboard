@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activities
 
+import io.github.saltboard.core.metric.MetersPace
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.units.MeasureUnit

@@ -24,6 +24,9 @@ Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea 
   real watch wrote it), so lap windows must come from start_time + total_elapsed_time. Lap 1 starts at the
   session start; lap 2 has a 120 s pause (no records, elapsed > timer) and a minute of invalid altitude (swings
   between -100 and -300 m and one raw 0 = -500 m) for which the watch summed a lap ascent of 900 m.
+- fit_rowing_laps_synthetic.zip: an indoor rowing session (sport rowing, sub-sport indoor_rowing) without records
+  or GPS, with 4 auto laps of 500 m (splits 2:08, 2:04, 2:02, 1:59; lap 4 is the fastest) and a last lap of 300 m
+  in 72 s (lap_trigger distance).
 Charts and zones fixture (docs/ux-activity-extras.md 4), made up like the others:
 - fit_run_charts_synthetic.zip: a 20-minute run at 3 m/s with a 60 s timer pause (event stop/start at 600/660 s,
   no records in between), one GPS speed spike (30 m/s at 100 s), cadence 85.5 rpm (cadence 85 + fractional 64/128),
@@ -353,6 +356,24 @@ def workout() -> None:
     print("workout: steps", [(s, sec, dist) for s, _, sec, dist in steps])
 
 
+def rowing_laps() -> None:
+    """Indoor rowing: 4 auto laps of 500 m and a 300 m last lap, no records (a rowing machine has no GPS)."""
+    start = fictional_start("rowing_laps", 8)
+    w, fit_start = track_writer(start)
+    laps = [(500.0, 128), (500.0, 124), (500.0, 122), (500.0, 119), (300.0, 72)]
+    w.define(2, 19, LAP)
+    t = 0
+    for i, (dist, sec) in enumerate(laps):
+        w.message(2, LAP, {253: fit_start + t + sec, 254: i, 2: fit_start + t, 7: sec * 1000, 8: sec * 1000,
+                           9: int(round(dist * 100)), 13: int(round(dist / sec * 1000)), 15: 140 + 2 * i,
+                           16: 152 + 2 * i, 23: 0, 24: 2 if i < 4 else 7})
+        t += sec
+    w.define(3, 18, SESSION)
+    w.message(3, SESSION, {253: fit_start + t, 5: 15, 6: 14})
+    write_zip("fit_rowing_laps_synthetic.zip", w.file())
+    print("rowing laps: splits per 500 m", [round(sec * 500 / dist) for dist, sec in laps], "total", t, "s")
+
+
 def walk_laps() -> None:
     """3 laps at 1.25 m/s: 1 km, 1 km with a 120 s pause and invalid altitude, 500 m climbing 10 m."""
     start = fictional_start("walk_laps", 5)
@@ -461,6 +482,7 @@ def run_charts() -> None:
 
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "workout", "walk_laps", "run_charts"]
+    names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "workout", "rowing_laps", "walk_laps",
+                             "run_charts"]
     for name in names:
         globals()[name]()

@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.activitydetail
+
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.exposedTexts
+import io.github.saltboard.testing.talkBackText
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * What TalkBack reads for a stat tile of the activity detail ([StatTile]), from the tile's node as
+ * accessibility gets it (#260): a pace per meters in words, "Avg pace, 3:04 per 100 meters" and
+ * "Avg split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    qualifiers = "en-rUS-w411dp-h914dp-mdpi",
+    application = android.app.Application::class,
+)
+class StatTileTalkBackTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun setUp() {
+        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
+    }
+
+    @After
+    fun tearDown() {
+        AppLocale.unload()
+    }
+
+    @Test
+    fun aSwimPaceTileReadsThePacePer100Meters() {
+        val pace = ActivityFormat.pacePerMeters(100.0 / 184, SWIM_PACE_METERS)!!
+        assertTileReads(
+            StatItem(R.string.act_stat_avg_pace, pace),
+            "Avg pace, 3:04 per 100 meters",
+        )
+    }
+
+    @Test
+    fun aRowingSplitTileReadsTheSplitPer500Meters() {
+        val split = ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS)!!
+        assertTileReads(
+            StatItem(R.string.act_stat_avg_split, split),
+            "Avg split, 2:05 per 500 meters",
+        )
+    }
+
+    /** A tile without a pace keeps its spoken unit and is read once, not again by its children. */
+    @Test
+    fun otherTilesReadTheirValueOnce() {
+        val hr = StatItem(R.string.act_stat_avg_hr, ActivityFormat.bpm(141.0)!!)
+        compose.setContent { MaterialTheme { StatTile(hr) } }
+        val spoken = tile("Avg HR").talkBackText()
+        assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
+        assertEquals(spoken, 1, Regex("141").findAll(spoken).count())
+    }
+
+    private fun assertTileReads(item: StatItem, spoken: String) {
+        compose.setContent { MaterialTheme { StatTile(item) } }
+        val tile = tile(spoken.substringBefore(","))
+        assertEquals(spoken, tile.talkBackText())
+        val texts = tile.exposedTexts()
+        assertFalse(texts.toString(), texts.any { "/" in it })
+    }
+
+    /** The tile's own node in the unmerged tree: the one whose description starts with [label]. */
+    private fun tile(label: String) = compose.onAllNodes(
+        hasContentDescription(label, substring = true),
+        useUnmergedTree = true,
+    ).onFirst().fetchSemanticsNode()
+}

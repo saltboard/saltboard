@@ -58,6 +58,36 @@ class ShareSportsTest {
         assertTrue(c.metrics.none { it.kind == ShareMetricKind.AvgPace })
     }
 
+    /** Rowing on the machine and on the water: distance, time and the split per 500 m (#260). */
+    @Test
+    fun rowingShowsTheSplitPer500m() {
+        listOf("indoor_rowing", "rowing_v2").forEach { type ->
+            val c = content(type, summary.copy(distance = 5_000.0, averageMovingSpeed = 4.0))
+            assertEquals(ShareMetricKind.Distance, c.hero?.kind)
+            assertEquals(
+                listOf(ShareMetricKind.Duration, ShareMetricKind.Pace500, ShareMetricKind.AvgHr),
+                c.metrics.take(3).map { it.kind },
+            )
+            assertEquals(
+                ShareMetric(ShareMetricKind.Pace500, "2:05", "/500 m"),
+                c.metrics.first { it.kind == ShareMetricKind.Pace500 },
+            )
+            // Never a pace per 100 m or per km for a rowing session.
+            assertTrue(
+                c.metrics.none {
+                    it.kind == ShareMetricKind.Pace100 || it.kind == ShareMetricKind.AvgPace
+                },
+            )
+        }
+        // Other sports never offer the split.
+        assertTrue(content("running", summary).metrics.none { it.kind == ShareMetricKind.Pace500 })
+        assertTrue(
+            content("strength_training", summary).metrics.none {
+                it.kind == ShareMetricKind.Pace500
+            },
+        )
+    }
+
     @Test
     fun openWaterSwimIsInMetersWithPacePer100() {
         val c =

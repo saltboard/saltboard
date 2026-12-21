@@ -79,6 +79,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |
 | `wakesurf-session` | The newest activity is a wakesurf session |
+| `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 

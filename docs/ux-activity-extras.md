@@ -36,6 +36,12 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
   (`labelMedium`, up to two lines, top-aligned so the icon stays level with the first line), then nothing else. Rows
   are filled in order (`statRows`), tiles in a row are top-aligned, so the values of one row share a baseline.
 - **Nothing extra inside a tile:** comparisons and notes never add a line.
+- **TalkBack reads a tile as one text** ("label, value[, caveat]"): the tile clears its children's semantics
+  (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters is read in words:
+  "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.perMeters`, `spokenPacePerMeters`).
+- **Rowing** (`indoor_rowing` on the machine, `rowing_v2` on the water): an **Avg split** tile, the pace per 500 m from
+  the average moving speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
+  which move to the front (`withSplitTile`): rowers and the rowing machine's monitor judge a session by these three.
 - **One ⓘ rule:** an ⓘ on a tile **always** means the tile is tappable and opens its info sheet;
   a tile with nothing to explain has no ⓘ. The ⓘ is the same everywhere: 12 sp `Icons.Outlined.Info` in
   `onSurfaceVariant`, inline right after the label's last word (inline text content, so it follows the text even
@@ -140,6 +146,7 @@ is unreliable."; the share image leaves the elevation out.
 | Cycling (outdoor, indoor) | **Laps** | FIT laps | hide the card (per-5-km splits add little) |
 | Pool swim | **Intervals** | FIT laps that have active lengths; idle lengths and rest laps are **rest rows** | always shown when there are 2 or more intervals |
 | Open-water swim | **Laps** | FIT laps (often auto per 500 m or manual) | hide |
+| Rowing (machine, water) | **Laps** | FIT laps (often auto per 500 m), by their split per 500 m; distances in meters in both unit systems | hide |
 | Any sport with a structured workout (laps carry `intensity` or `wkt_step_index`) | **Intervals** | steps: warm-up, work, recovery, cool-down | — |
 | Wakesurf and other water sports with `split` runs | **Runs** | unchanged (`ux-activity-extras.md` §7) | — |
 | Strength, indoor cardio without laps | — | none | — |
@@ -177,7 +184,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   faster** and **down for slower**, labelled "▲ faster" and "▼ slower" at the top-left and bottom-left corners. This works for pace (lower is faster) and speed alike.
 - **Bar width = lap distance** (time for time-based laps such as pool rests or time intervals). A short last lap is a narrow bar,
   so its noisy pace doesn't look as important as a full lap.
-- **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, or 2 s/100 m).
+- **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, 2 s/100 m, or 5 s/500 m for rowing).
   There are three gridlines: −span, average and +span (`android/docs/design.md` §5).
 - **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, are clipped to the span, never count as "Fastest"
   and do not set the span.
@@ -197,7 +204,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   disc uses the longest-run accent, and the row shows "★ Fastest" as text. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
-  - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR**. Time would equal
+  - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
+    km or mile, per 100 m for swims, per 500 m for rowing: "Pace /500 m"). Time would equal
     pace, so it is dropped. The lap distance is in the subtitle ("Auto lap every 1 km").
   - Mixed distances (lap button): **Lap · Dist. · Time · Pace/Speed · Avg HR**.
   - Cycling: **Lap · Dist. · Time · km/h · Avg W**. The power column appears only when a power meter recorded it.
@@ -210,7 +218,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - More than 12 rows: show the first 10 and a `TextButton` "Show all 42 laps" that expands in place.
 - At `fontScale` above 1.3, each row becomes two lines (number + main value, then the secondary values), like `RunRowItem`.
 - TalkBack per row: "Lap 8, fastest, 1 kilometre, 7 minutes 41 seconds per kilometre, 43 seconds faster than average, heart
-  rate 158". The selected state is announced.
+  rate 158". A pace per meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap,
+  "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is announced.
 
 ---
 
@@ -303,6 +312,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 | Ride | distance | Time, Avg speed, Elev. gain |
 | Pool swim | distance | Time, Pace /100 m, Intervals ("6 × 100 m") |
 | Open water | distance | Time, Pace /100 m, Avg HR |
+| Rowing (machine, water) | distance | Time, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
 | Strength, cardio | duration | Calories, Avg HR, Max HR |
 
 - **Scene composition:** the data panel never covers the subject, and the subject is centred. Each sport scene has a **subject group** (the figure with its boat, rope and wake crest, kite and lines,

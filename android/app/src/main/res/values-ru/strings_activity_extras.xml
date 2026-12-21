@@ -51,7 +51,7 @@
     <string name="act_col_interval">Интервал</string>
     <string name="act_col_step">Шаг</string>
     <string name="act_col_pace_km">Темп /км</string>
-    <string name="act_col_pace_100m">Темп /%1$s м</string>
+    <string name="act_col_pace_per_meters">Темп /%1$s м</string>
     <string name="act_col_pace">Темп</string>
     <string name="act_col_vs_avg">к сред.</string>
     <string name="act_col_avg_hr">Сред. пульс</string>

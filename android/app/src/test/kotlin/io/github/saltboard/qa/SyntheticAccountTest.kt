@@ -123,6 +123,11 @@ class SyntheticAccountTest {
             SyntheticActivityKind.Wakesurfing,
             account(QaDataSet.WakesurfSession).activities.first().type,
         )
+        // The rowing session has a distance, so its detail shows the split per 500 m (#260).
+        val rowing = account(QaDataSet.RowingWithLaps).activities.first()
+        assertEquals(SyntheticActivityKind.IndoorRowing, rowing.type)
+        assertEquals(4.0, rowing.distanceMeters!! / rowing.durationSeconds, 1e-9)
+        assertEquals("fit_rowing_laps_synthetic.zip", rowing.type.fitFixture)
     }
 
     @Test

@@ -64,6 +64,7 @@ on:
           - weigh-in-years-back
           - run-with-laps
           - wakesurf-session
+          - rowing-with-laps
       state:
         description: State (what Garmin and the cache answer)
         type: choice

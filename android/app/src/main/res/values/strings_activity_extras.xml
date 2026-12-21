@@ -56,7 +56,7 @@
     <string name="act_col_interval">Interval</string>
     <string name="act_col_step">Step</string>
     <string name="act_col_pace_km">Pace /km</string>
-    <string name="act_col_pace_100m">Pace /%1$s m</string>
+    <string name="act_col_pace_per_meters">Pace /%1$s m</string>
     <string name="act_col_pace">Pace</string>
     <string name="act_col_vs_avg">vs avg</string>
     <string name="act_col_avg_hr">Avg HR</string>

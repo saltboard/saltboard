@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -551,14 +552,16 @@ internal fun ActivityRow(
         },
         trailingContent = keyMetric(item, units)?.let { metric ->
             @Composable {
-                // TalkBack reads "/500 m" as symbols: a pace per meters is spoken in words.
+                // TalkBack reads "/500 m" as a slash and letters: a pace per meters is spoken in
+                // words. The visible text is cleared from the semantics, so the row's merged node
+                // holds only the spoken form, whichever of the two a screen reader picks (#268).
                 val spoken = metersPace(item)?.let {
                     spokenPacePerMeters(paceClock(it.seconds), it.meters)
                 }
                 Text(
                     metric,
                     modifier = spoken?.let {
-                        Modifier.semantics { contentDescription = it }
+                        Modifier.clearAndSetSemantics { contentDescription = it }
                     } ?: Modifier,
                     style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                     maxLines = 1,

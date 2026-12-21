@@ -65,7 +65,7 @@
     <string name="act_col_interval">الفترة</string>
     <string name="act_col_step">الخطوة</string>
     <string name="act_col_pace_km">الوتيرة /كم</string>
-    <string name="act_col_pace_100m">الوتيرة /%1$s م</string>
+    <string name="act_col_pace_per_meters">الوتيرة /%1$s م</string>
     <string name="act_col_pace">الوتيرة</string>
     <string name="act_col_vs_avg">مقابل المتوسط</string>
     <string name="act_col_avg_hr">متوسط النبض</string>

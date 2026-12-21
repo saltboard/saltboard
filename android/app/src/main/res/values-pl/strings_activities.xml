@@ -76,6 +76,7 @@
     <string name="act_stat_distance">Dystans</string>
     <string name="act_stat_distance_approx">Dystans (ok.)</string>
     <string name="act_stat_avg_pace">Śr. tempo</string>
+    <string name="act_stat_avg_split">Śr. split</string>
     <string name="act_stat_avg_speed">Śr. prędkość</string>
     <string name="act_stat_max_speed">Maks. prędkość</string>
     <string name="act_stat_avg_hr">Śr. tętno</string>

@@ -6,6 +6,7 @@ package io.github.saltboard.feature.activitydetail
 import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.SWIM_PACE_METERS
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.Comparison
 import io.github.saltboard.core.ui.art.ComparisonUnit
@@ -14,8 +15,12 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivitySummary
 import kotlin.math.roundToLong
 
-/** A number and its unit symbol; the unit is rendered smaller (design.md 2.2). */
-data class StatValue(val number: String, val unit: String = "")
+/**
+ * A number and its unit symbol; the unit is rendered smaller (design.md 2.2). [perMeters] marks a
+ * pace per that many meters (`/100 m`, `/500 m`), which screen readers hear in words
+ * ("2:05 per 500 meters") instead of the symbol.
+ */
+data class StatValue(val number: String, val unit: String = "", val perMeters: Long? = null)
 
 /**
  * One tile of the stats grid. [dimmed] = shown greyed out with a caveat (wrist HR in water, unreliable elevation).
@@ -75,6 +80,31 @@ fun withSweatLossTile(stats: List<StatItem>, ml: Double?, units: UnitSystem): Li
     val at = stats.indexOfFirst { it.label == R.string.act_stat_intensity_minutes }
     return if (at < 0) stats + tile else stats.take(at + 1) + tile + stats.drop(at + 1)
 }
+
+/** Labels of the tiles a rowing split follows: the distance and the time of the session. */
+private val SPLIT_LEADS = listOf(
+    R.string.act_stat_distance,
+    R.string.act_stat_duration,
+    R.string.act_stat_session_time,
+)
+
+/**
+ * Adds the "Avg split" tile ([split], the rowing pace per 500 m, #260) right after the distance and
+ * the duration, which move to the front: rowers judge a session by these three, as the rowing
+ * machine's monitor shows them. Null adds nothing.
+ */
+fun withSplitTile(stats: List<StatItem>, split: StatValue?): List<StatItem> {
+    if (split == null) return stats
+    val leads = SPLIT_LEADS.mapNotNull { label -> stats.firstOrNull { it.label == label } }
+    return leads + StatItem(R.string.act_stat_avg_split, split) + (stats - leads.toSet())
+}
+
+/**
+ * The speed a session's paces are built from: the average moving speed, else the average speed
+ * (m/s); Garmin Connect's averages leave the pauses out too.
+ */
+fun movingSpeedOf(s: ActivitySummary): Double? =
+    s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed
 
 /** The grid's rows: [columns] tiles per row in order, the last row padded by the screen. */
 fun statRows(stats: List<StatItem>, columns: Int): List<List<StatItem>> =
@@ -174,7 +204,7 @@ fun statsFor(
     ) {
         if (value != null) items += StatItem(label, value, dimmed, comparison)
     }
-    val movingSpeed = s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed
+    val movingSpeed = movingSpeedOf(s)
     val water = kind.isWater
     val gainMeters = s.elevationGain?.takeIf {
         !water && it > 0.0 &&
@@ -258,7 +288,7 @@ fun statsFor(
                 },
             )
             add(R.string.act_stat_duration, f.duration(s.duration))
-            add(R.string.act_stat_avg_pace, f.pacePer100m(movingSpeed))
+            add(R.string.act_stat_avg_pace, f.pacePerMeters(movingSpeed, SWIM_PACE_METERS))
             add(
                 R.string.act_stat_swolf,
                 s.averageSWOLF?.takeIf {
