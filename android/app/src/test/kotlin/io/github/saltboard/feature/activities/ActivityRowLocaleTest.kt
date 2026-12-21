@@ -22,6 +22,7 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,7 +35,6 @@ import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 /**
  * The Activities row as drawn ([ActivityRow]) on a phone in [tag], with the formatting locale and

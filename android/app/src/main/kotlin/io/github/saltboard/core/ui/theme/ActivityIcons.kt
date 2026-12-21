@@ -33,9 +33,8 @@ fun ActivityGroup.icon(): ImageVector = when (this) {
  * activity header and the Type filter use it, so a type has the same icon everywhere;
  * group-level places (group chips, Week/Month "by type") keep [ActivityGroup.icon].
  */
-fun activityTypeIcon(typeKey: String?): ImageVector =
-    if (isRowing(typeKey)) {
-        Icons.Filled.Rowing
-    } else {
-        ActivityGroup.fromTypeKey(typeKey).icon()
-    }
+fun activityTypeIcon(typeKey: String?): ImageVector = if (isRowing(typeKey)) {
+    Icons.Filled.Rowing
+} else {
+    ActivityGroup.fromTypeKey(typeKey).icon()
+}
