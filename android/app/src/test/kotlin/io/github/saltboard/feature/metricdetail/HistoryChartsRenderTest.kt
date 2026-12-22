@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -162,7 +163,7 @@ class HistoryChartsRenderTest {
         compose.onNodeWithText(string(R.string.composition_body_water)).performClick()
         compose.waitForIdle()
         assertTrue(chosen == CompositionMetric.BodyWater)
-        compose.onAllNodesWithText("55.0%", substring = true).fetchSemanticsNodes()
+        compose.onAllNodesWithContentDescription("55.0%", substring = true).fetchSemanticsNodes()
             .let { assertTrue("body water values", it.isNotEmpty()) }
     }
 
