@@ -20,3 +20,6 @@ object TrackMapDefaults {
 
     const val MAX_ZOOM = 17.0
 }
+
+/** Opacity of the whole track under a selected lap: muted to 55% (docs/ux-activity-extras.md 2.3). */
+internal const val LAP_CONTEXT_OPACITY = 0.55f

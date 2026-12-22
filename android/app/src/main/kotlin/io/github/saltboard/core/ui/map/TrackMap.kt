@@ -462,7 +462,7 @@ private class TrackMapController(private val context: Context, private val mapVi
         }
         val session = run == null
         if (s.runsAreLaps) {
-            applyLapSelection(style, s, run)
+            applyLapSelection(style, s, lapMapLook(s.geometry, s.runs, selected))
             return
         }
         show(LAYER_CASING, session)
@@ -491,8 +491,8 @@ private class TrackMapController(private val context: Context, private val mapVi
         }
     }
 
-    /** Lap scope: the track muted under lap [lap] with its start dot and end flag; whole scope: the plain track. */
-    private fun applyLapSelection(style: Style, s: TrackSpec, lap: TrackRun?) {
+    /** Draws [look]: the track plain or dimmed as context, the lap on top, the start dot and end flag. */
+    private fun applyLapSelection(style: Style, s: TrackSpec, look: LapMapLook) {
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
                 layer,
@@ -500,44 +500,35 @@ private class TrackMapController(private val context: Context, private val mapVi
                 PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE),
             )
         }
-        val whole = lap == null
+        val dimmed = look.trackDimmed
         // The rest of the track stays visible as context: a thinner casing keeps the muted line
-        // apart from the basemap's roads (without it, the 55% outline line vanished and only the
-        // lap seemed to be drawn).
+        // apart from the basemap's roads.
         show(LAYER_CASING, true)
-        val casingWidth = if (whole) 7f else 5f
+        val casingWidth = if (dimmed) 5f else 7f
         style.getLayer(LAYER_CASING)?.setProperties(PropertyFactory.lineWidth(casingWidth))
         style.getLayer(LAYER_LINE)?.setProperties(
-            PropertyFactory.lineColor(if (whole) s.lineArgb else s.transitArgb),
-            PropertyFactory.lineWidth(if (whole) 5f else 3f),
-            PropertyFactory.lineOpacity(if (whole) 1f else LAP_CONTEXT_OPACITY),
+            PropertyFactory.lineColor(if (dimmed) s.transitArgb else s.lineArgb),
+            PropertyFactory.lineWidth(if (dimmed) 3f else 5f),
+            PropertyFactory.lineOpacity(if (dimmed) LAP_CONTEXT_OPACITY else 1f),
         )
         for (r in s.runs) {
-            val visible = r.number == lap?.number
+            val visible = r.number == look.lap?.number
             show("$LAYER_RUN_CASING${r.number}", visible)
             show("$LAYER_RUN_LINE${r.number}", visible)
             style.getLayer(
                 "$LAYER_RUN_LINE${r.number}",
             )?.setProperties(PropertyFactory.lineColor(s.runArgb))
         }
-        val start = lap?.points?.first() ?: s.geometry.start
-        val end = lap?.points?.last() ?: s.geometry.end
-        if (start !=
-            null
-        ) {
+        look.ends?.let { (start, end) ->
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_START,
             )?.setGeoJson(Point.fromLngLat(start.second, start.first))
-        }
-        if (end !=
-            null
-        ) {
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_END,
             )?.setGeoJson(Point.fromLngLat(end.second, end.first))
         }
-        show(LAYER_START, true)
-        show(LAYER_END, true)
+        show(LAYER_START, look.ends != null)
+        show(LAYER_END, look.ends != null)
     }
 
     private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS) {
@@ -578,6 +569,3 @@ private const val LAYER_RUN_START = "saltboard-run-marker-"
 private const val IMAGE_RUN = "saltboard-run-number-"
 private const val ROTATION_EASE_MS = 250
 private const val SCOPE_EASE_MS = 400
-
-/** The whole track under a selected lap: muted to 55% (docs/ux-activity-extras.md 2.3). */
-private const val LAP_CONTEXT_OPACITY = 0.55f
