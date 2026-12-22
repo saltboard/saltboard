@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-23.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
