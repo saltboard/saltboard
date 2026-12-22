@@ -16,8 +16,8 @@ import java.time.format.DateTimeFormatter
 
 /**
  * One made-up activity of a [SyntheticAccount]. No start position and no details with GPS: the
- * map draws the made-up track of its synthetic FIT file ([SyntheticActivityKind.fitFixture]), where
- * that file has one.
+ * map draws the made-up track of its synthetic FIT file ([fitFixture], by default its sport's
+ * [SyntheticActivityKind.fitFixture]), where that file has one.
  */
 data class SyntheticActivity(
     val id: Long,
@@ -25,6 +25,7 @@ data class SyntheticActivity(
     val start: LocalDateTime,
     val durationSeconds: Double,
     val distanceMeters: Double?,
+    val fitFixture: String = type.fitFixture,
 ) {
     /** The activity as Garmin's activity list answers it, started in [zone]. */
     fun listItem(zone: ZoneId): ActivityListItem = ActivityListItem(
@@ -110,6 +111,15 @@ enum class SyntheticActivityKind(
 
     /** A rowing machine session: indoor, without GPS, with 500 m laps in its FIT file. */
     IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
+}
+
+/**
+ * The FIT file of [dataSet]'s newest activity when it is not its sport's own
+ * ([SyntheticActivityKind.fitFixture]); null keeps the sport's.
+ */
+fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
+    QaDataSet.WalkWithIndoorLaps -> "fit_walk_indoor_synthetic.zip"
+    else -> null
 }
 
 /** The heart rate zones of every synthetic account: by maximum heart rate, 186 bpm. */

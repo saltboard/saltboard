@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
@@ -80,8 +80,15 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |
 | `wakesurf-session` | The newest activity is a wakesurf session |
 | `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
+| `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
+
+**A selected lap.** `activity-detail-lap-<n>` opens the activity detail as `activity-detail` does, then taps the scope
+stepper's "next" button `n` times, as a finger would (`QaLapSelector`), so lap `n` (the `n`-th split, interval or
+wakesurf run where the activity has those instead) is selected before the capture: the map, stats, charts and notes
+follow it. An activity with fewer entries fails the run with a message. With `walk-with-indoor-laps`, lap 2 shows a lap
+without GPS (no lap segment, the route dimmed, "No GPS for this lap") and lap 3 a lap with only a few drifting fixes.
 
 **Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
 (#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):
@@ -311,7 +318,9 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   (`architecture.md` §9 "Map"): where an activity's FIT file has a track, the activity detail's map header shows a
   tonal surface of the map's size with the track drawn on it, without a basemap. No tiles are fetched, so the images
   carry no map data; the map credit is drawn over the stand-in as on the phone, so its place and size at every font
-  scale and in right to left show in the images. `ActivityDetailMapRenderTest` renders it in every CI run.
+  scale and in right to left show in the images. With a lap selected the stand-in draws what the map draws for it
+  (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
+  `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
 - **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.

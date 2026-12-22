@@ -111,6 +111,10 @@
     <string name="act_map_of_lap">Mapa okrążenia %1$d</string>
     <string name="act_map_of_split">Mapa odcinka %1$d</string>
     <string name="act_map_of_interval">Mapa interwału %1$d</string>
+    <string name="act_map_no_route_run">Brak trasy na mapie dla przejazdu %1$d</string>
+    <string name="act_map_no_route_lap">Brak trasy na mapie dla okrążenia %1$d</string>
+    <string name="act_map_no_route_split">Brak trasy na mapie dla odcinka %1$d</string>
+    <string name="act_map_no_route_interval">Brak trasy na mapie dla interwału %1$d</string>
     <string name="act_whole_session">Sesja</string>
     <string name="act_whole_run">Cały bieg</string>
     <string name="act_whole_walk">Cały spacer</string>
@@ -147,7 +151,7 @@
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
     <!-- "Okrążenie 3 z 9. Statystyki tylko dla: okrążenie." -->
-    <string name="act_scope_announce_entry">%1$s %2$d z %3$d%4$s. Statystyki tylko dla: %5$s.</string>
+    <string name="act_scope_announce_entry">%1$s %2$d z %3$d%4$s. Statystyki tylko dla: %5$s.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statystyki dla całości.</string>
     <!-- Activity file (FIT) notice -->
     <string name="act_fit_title_runs">Nie wczytano przejazdów</string>

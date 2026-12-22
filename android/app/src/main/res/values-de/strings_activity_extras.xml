@@ -99,6 +99,10 @@
     <string name="act_map_of_lap">Karte von Runde %1$d</string>
     <string name="act_map_of_split">Karte von Split %1$d</string>
     <string name="act_map_of_interval">Karte von Intervall %1$d</string>
+    <string name="act_map_no_route_run">Keine Route auf der Karte für Run %1$d</string>
+    <string name="act_map_no_route_lap">Keine Route auf der Karte für Runde %1$d</string>
+    <string name="act_map_no_route_split">Keine Route auf der Karte für Split %1$d</string>
+    <string name="act_map_no_route_interval">Keine Route auf der Karte für Intervall %1$d</string>
     <string name="act_whole_session">Session</string>
     <string name="act_whole_run">Ganzer Lauf</string>
     <string name="act_whole_walk">Ganzer Spaziergang</string>
@@ -125,7 +129,7 @@
     <string name="act_scope_entry_of">%1$s %2$d von %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d von %3$d%4$s. Werte nur für diese Auswahl (%5$s).</string>
+    <string name="act_scope_announce_entry">%1$s %2$d von %3$d%4$s. Werte nur für diese Auswahl (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Werte für alles.</string>
 
     <string name="act_fit_title_runs">Runs nicht geladen</string>

@@ -54,16 +54,20 @@ import org.maplibre.geojson.Point
  * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in [lineColor]
  *   ([accentColor] for the highlighted one) with a numbered start marker. [selectedRun] (a run number with GPS)
  *   switches to run scope: only that run, in [lineColor], with its start dot and end flag, camera fitted to it
- *   (ux-activity-extras.md §7). null = session scope, fit to the whole track.
- * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): the whole track is drawn normally and the [runs] stay
- *   hidden until one is selected; then the track is muted ([transitColor] at 55%) under the selected lap, which gets
- *   its own start dot and end flag. No numbered markers.
+ *   (ux-activity-extras.md §7); a run without GPS keeps the session view. null = session
+ *   scope, fit to the whole track ([trackSelection], [cameraBounds]).
+ * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): [lapMapLook]. The whole track is
+ *   drawn normally and the [runs] stay hidden until one is selected; then the track is muted
+ *   ([transitColor] at 55%) under the selected lap, which gets its own start dot and end flag
+ *   and the camera, however few its GPS points. A selected lap without any GPS point draws no
+ *   segment and no start dot or end flag: the muted track stays as context, framed as for the
+ *   whole activity. No numbered markers.
  * - Uses TextureView so the map can be clipped (rounded corners) by Compose.
  * - The map data credit ([MapCredit]) sits at the bottom end and MapLibre's attribution button at
  *   the bottom start, both at [MapCreditDefaults]'s margins from the map's bottom corners.
  * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
  *   code runs: [TrackMapStandIn] fills the same space, under the same credit, so the renders show
- *   the credit's place and size.
+ *   the credit's place and size, and draws the same [lapMapLook].
  */
 @Composable
 fun TrackMap(
@@ -101,6 +105,9 @@ fun TrackMap(
                 modifier = Modifier.matchParentSize(),
                 cameraPadding = cameraPadding,
                 backgroundColor = fallbackColor,
+                laps = if (runsAreLaps) runs else emptyList(),
+                selectedLap = if (runsAreLaps) selectedRun else null,
+                transitColor = transitColor,
             )
         }
         MapCredit(interactive = interactive, modifier = Modifier.align(Alignment.BottomEnd))
@@ -445,14 +452,13 @@ private class TrackMapController(private val context: Context, private val mapVi
     /**
      * Session scope: transit + all runs with numbered markers. Run scope: only the selected run (activity color)
      * with its start dot and end flag. A selected run without GPS keeps the session view.
+     * Laps: [lapMapLook].
      */
     private fun applySelection(style: Style) {
         val s = spec ?: return
-        if (s.runs.isEmpty()) return
-        val run = selected?.let { n -> s.runs.firstOrNull { it.number == n } }?.takeIf {
-            it.points.size >=
-                2
-        }
+        // Laps apply their look even when no lap has a GPS point: a selected one still dims the track.
+        if (s.runs.isEmpty() && !s.runsAreLaps) return
+        val run = (trackSelection(s.runs, selected) as? TrackSelection.Segment)?.run
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
                 layer,
@@ -462,7 +468,7 @@ private class TrackMapController(private val context: Context, private val mapVi
         }
         val session = run == null
         if (s.runsAreLaps) {
-            applyLapSelection(style, s, run)
+            applyLapSelection(style, s, lapMapLook(s.geometry, s.runs, selected))
             return
         }
         show(LAYER_CASING, session)
@@ -491,8 +497,8 @@ private class TrackMapController(private val context: Context, private val mapVi
         }
     }
 
-    /** Lap scope: the track muted under lap [lap] with its start dot and end flag; whole scope: the plain track. */
-    private fun applyLapSelection(style: Style, s: TrackSpec, lap: TrackRun?) {
+    /** Draws [look]: the track plain or dimmed as context, the lap on top, the start dot and end flag. */
+    private fun applyLapSelection(style: Style, s: TrackSpec, look: LapMapLook) {
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
                 layer,
@@ -500,44 +506,35 @@ private class TrackMapController(private val context: Context, private val mapVi
                 PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE),
             )
         }
-        val whole = lap == null
+        val dimmed = look.trackDimmed
         // The rest of the track stays visible as context: a thinner casing keeps the muted line
-        // apart from the basemap's roads (without it, the 55% outline line vanished and only the
-        // lap seemed to be drawn).
+        // apart from the basemap's roads.
         show(LAYER_CASING, true)
-        val casingWidth = if (whole) 7f else 5f
+        val casingWidth = if (dimmed) 5f else 7f
         style.getLayer(LAYER_CASING)?.setProperties(PropertyFactory.lineWidth(casingWidth))
         style.getLayer(LAYER_LINE)?.setProperties(
-            PropertyFactory.lineColor(if (whole) s.lineArgb else s.transitArgb),
-            PropertyFactory.lineWidth(if (whole) 5f else 3f),
-            PropertyFactory.lineOpacity(if (whole) 1f else LAP_CONTEXT_OPACITY),
+            PropertyFactory.lineColor(if (dimmed) s.transitArgb else s.lineArgb),
+            PropertyFactory.lineWidth(if (dimmed) 3f else 5f),
+            PropertyFactory.lineOpacity(if (dimmed) LAP_CONTEXT_OPACITY else 1f),
         )
         for (r in s.runs) {
-            val visible = r.number == lap?.number
+            val visible = r.number == look.lap?.number
             show("$LAYER_RUN_CASING${r.number}", visible)
             show("$LAYER_RUN_LINE${r.number}", visible)
             style.getLayer(
                 "$LAYER_RUN_LINE${r.number}",
             )?.setProperties(PropertyFactory.lineColor(s.runArgb))
         }
-        val start = lap?.points?.first() ?: s.geometry.start
-        val end = lap?.points?.last() ?: s.geometry.end
-        if (start !=
-            null
-        ) {
+        look.ends?.let { (start, end) ->
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_START,
             )?.setGeoJson(Point.fromLngLat(start.second, start.first))
-        }
-        if (end !=
-            null
-        ) {
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_END,
             )?.setGeoJson(Point.fromLngLat(end.second, end.first))
         }
-        show(LAYER_START, true)
-        show(LAYER_END, true)
+        show(LAYER_START, look.ends != null)
+        show(LAYER_END, look.ends != null)
     }
 
     private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS) {
@@ -578,6 +575,3 @@ private const val LAYER_RUN_START = "saltboard-run-marker-"
 private const val IMAGE_RUN = "saltboard-run-number-"
 private const val ROTATION_EASE_MS = 250
 private const val SCOPE_EASE_MS = 400
-
-/** The whole track under a selected lap: muted to 55% (docs/ux-activity-extras.md 2.3). */
-private const val LAP_CONTEXT_OPACITY = 0.55f

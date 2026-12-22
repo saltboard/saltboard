@@ -163,7 +163,7 @@ drives the whole screen:
 
 | Element | Whole activity | Lap N |
 |---|---|---|
-| Map | full track | full track in `outline` at 55% over a thin casing (it stays visible as context), lap N in the activity color with its own start dot and end flag; camera fits lap N |
+| Map | full track | full track in `outline` at 55% over a thin casing (it stays visible as context), lap N in the activity color with its own start dot and end flag; camera fits lap N, however few its GPS points (indoor drift included; a single fix gets the dot and the flag) |
 | Stats grid | session stats | Distance, Time, Pace (or Speed), Avg/Max HR, Elev. gain (or Avg power, or SWOLF) for the lap |
 | Calories | breakdown tile | plain tile with the lap's `total_calories`, labelled "lap total · no breakdown" |
 | Sweat loss | tile | hidden (Garmin gives a total only) |
@@ -171,8 +171,12 @@ drives the whole screen:
 | HR / pace / speed charts | whole activity | lap N's window, x from 0:00 |
 
 The scope label reads "Lap 8 of 9 · Fastest · 06:59–07:07". The chip of the fastest lap carries a `star` icon (not color alone).
-A selected entry without GPS keeps the whole track and shows "No GPS for this lap" in the sport's segment noun (lap, split,
-interval; "run" only for wakesurf runs).
+A lap's GPS points are the track points whose timestamps lie between the lap's start and end (the FIT `record`s of its
+window, `FitLaps`), so a lap with any fix has GPS. A selected lap, split or interval without any GPS point draws no
+segment, start dot or end flag: the full track stays muted as context, framed as for the whole activity, never drawn as if
+it were the lap (a wakesurf run without GPS keeps the session map, §7). The note "No GPS for this lap" explains it, in the
+sport's segment noun (lap, split, interval; "run" only for wakesurf runs); TalkBack reads the map as "No route on the map
+for lap 3" instead of "Map of lap 3", and the stepper's announcement ends with the same note (#274).
 Tapping a row or a bar selects that lap and scrolls to the top. Tapping the selected one returns to the whole activity. Motion,
 rotation survival and TalkBack are the same as for runs.
 

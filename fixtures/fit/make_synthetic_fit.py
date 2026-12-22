@@ -24,6 +24,10 @@ Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea 
   real watch wrote it), so lap windows must come from start_time + total_elapsed_time. Lap 1 starts at the
   session start; lap 2 has a 120 s pause (no records, elapsed > timer) and a minute of invalid altitude (swings
   between -100 and -300 m and one raw 0 = -500 m) for which the watch summed a lap ascent of 900 m.
+- fit_walk_indoor_synthetic.zip: a walk with 4 manual laps of 600 s and 750 m, as when part of a walk is indoors:
+  lap 1 outdoors with a fix every second, lap 2 indoors without any position (the watch still counts distance), lap
+  3 indoors with only 3 positions drifting around the building (at 1300, 1500 and 1700 s), lap 4 outdoors again,
+  starting where lap 1 ended. Lap boundaries carry no position, so no lap borrows a point of its neighbour.
 - fit_rowing_laps_synthetic.zip: an indoor rowing session (sport rowing, sub-sport indoor_rowing) without records
   or GPS, with 4 auto laps of 500 m (splits 2:08, 2:04, 2:02, 1:59; lap 4 is the fastest) and a last lap of 300 m
   in 72 s (lap_trigger distance).
@@ -417,6 +421,45 @@ def walk_laps() -> None:
     print("walk laps: windows 0-800, 800-1720 (pause 1200-1320), 1720-2120; bad altitude 900-960")
 
 
+def walk_indoor() -> None:
+    """4 laps of 600 s at 1.25 m/s: outdoors, indoors without GPS, indoors with 3 drifting fixes, outdoors."""
+    start = fictional_start("walk_indoor", 10)
+    w, fit_start = track_writer(start)
+    lap_seconds, v, laps = 600, 1.25, 4
+    end = lap_seconds * laps
+    drift = {1300: (0.00012, -0.00008), 1500: (-0.00006, 0.00015), 1700: (0.00009, 0.00011)}
+
+    def at(walked: float) -> tuple[float, float]:
+        return CENTER[0] + walked / 111_000.0, CENTER[1] + 0.002 * math.sin(walked / 400.0)
+
+    w.define(1, 20, RECORD_FULL)
+    d = 0.0
+    outdoor = 0.0  # metres walked under the sky: the map position only moves outdoors
+    for t in range(end + 1):
+        lat = lon = None
+        if t < lap_seconds or t > 3 * lap_seconds:
+            lat, lon = at(outdoor)
+        elif t in drift:
+            base = at(outdoor)
+            lat, lon = base[0] + drift[t][0], base[1] + drift[t][1]
+        w.message(1, RECORD_FULL, {253: fit_start + t, 0: None if lat is None else semicircles(lat),
+                                   1: None if lon is None else semicircles(lon), 2: altitude_raw(10.0), 3: 100,
+                                   5: int(round(d * 100))})
+        d += v
+        if t < lap_seconds or t > 3 * lap_seconds:
+            outdoor += v
+    w.define(2, 19, LAP)
+    for i in range(laps):
+        lap_start = i * lap_seconds
+        w.message(2, LAP, {253: fit_start + lap_start + lap_seconds, 254: i, 2: fit_start + lap_start,
+                           7: lap_seconds * 1000, 8: lap_seconds * 1000, 9: int(round(v * lap_seconds * 100)),
+                           13: 1250, 23: 0, 24: 0 if i < laps - 1 else 7})
+    w.define(3, 18, SESSION)
+    w.message(3, SESSION, {253: fit_start + end, 5: 11, 6: 0})
+    write_zip("fit_walk_indoor_synthetic.zip", w.file())
+    print("walk indoor: laps 0-600 (GPS), 600-1200 (no GPS), 1200-1800 (fixes at", sorted(drift), "), 1800-2400 (GPS)")
+
+
 RECORD_CHARTS = [(253, UINT32), (0, SINT32), (1, SINT32), (2, UINT16), (3, UINT8), (4, UINT8), (5, UINT32),
                  (53, UINT8), (73, UINT32)]
 EVENT = [(253, UINT32), (0, ENUM), (1, ENUM)]
@@ -483,6 +526,6 @@ def run_charts() -> None:
 if __name__ == "__main__":
     import sys
     names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "workout", "rowing_laps", "walk_laps",
-                             "run_charts"]
+                             "run_charts", "walk_indoor"]
     for name in names:
         globals()[name]()

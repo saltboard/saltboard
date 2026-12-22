@@ -36,9 +36,38 @@ class TrackCameraTest {
     }
 
     @Test
-    fun aRunWithoutALineOrAnUnknownRunFallsBackToTheTrack() {
-        assertEquals(track.bounds, cameraBounds(track, listOf(wave, oneFix), selected = 3))
+    fun theCameraFitsASingleFixOfTheSelectedRun() {
+        // Some GPS, however little, is the run's own (#274): never the whole track.
+        assertEquals(oneFix.bounds, cameraBounds(track, listOf(wave, oneFix), selected = 3))
+    }
+
+    @Test
+    fun aRunWithoutGpsOrAnUnknownRunIsFramedAsTheWholeTrack() {
+        val noGps = TrackRun(number = 4, points = emptyList())
+        assertEquals(track.bounds, cameraBounds(track, listOf(wave, noGps), selected = 4))
         assertEquals(track.bounds, cameraBounds(track, listOf(wave), selected = 9))
+    }
+
+    @Test
+    fun theSelectionTellsAWholeActivityARouteAndNoGpsApart() {
+        val noGps = TrackRun(number = 4, points = emptyList())
+        val runs = listOf(wave, oneFix, noGps)
+        assertEquals(TrackSelection.Whole, trackSelection(runs, selected = null))
+        assertEquals(TrackSelection.Segment(oneFix), trackSelection(runs, selected = 3))
+        assertEquals(TrackSelection.NoGps(4), trackSelection(runs, selected = 4))
+        assertEquals(TrackSelection.NoGps(9), trackSelection(runs, selected = 9))
+    }
+
+    @Test
+    fun onlyValidPointsCountAsGps() {
+        // (0, 0) is what some devices write before the first fix; NaN and out-of-range are noise.
+        assertEquals(
+            listOf(-33.05 to 68.25),
+            TrackGeometry.validPoints(
+                lats = listOf(0.0, Double.NaN, 95.0, -33.05),
+                lons = listOf(0.0, 1.0, 1.0, 68.25),
+            ),
+        )
     }
 
     @Test
