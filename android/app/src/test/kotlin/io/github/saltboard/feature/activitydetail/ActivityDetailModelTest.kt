@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.model.ActivityListItem
