@@ -171,11 +171,10 @@ own.
 - **The zip**: the artifact `qa-screenshots-<run id>` at the bottom of the run's page (kept 14 days); one PNG per
   language × font scale × window × theme, named by its choices. The job summary lists the inputs, or says which
   input was wrong and what is allowed.
-- **A branch** (optional): tick *publish* (and give a name) to also push the PNGs to a new branch
-  `qa-screenshots/<name>`; an existing branch is never overwritten.
-- **Clean up**: run the workflow with `mode: cleanup`; it deletes the `qa-screenshots/` branches older than
-  `cleanup_older_than_days` (`0` = all) and no other branch.
-- **QA evidence for a PR or an issue** goes to the QA media repository instead, through an evidence PR that is
+- **The share image**: the screen `share-image` renders it at its real size in chosen sports, styles, formats,
+  backgrounds and scene settings, e.g. `share_sport=run, share_style=sunset.night, share_format=all`
+  ([Share image](android/docs/qa-screenshots.md#share-image)).
+- **QA evidence for a PR or an issue** goes to the QA media repository, through an evidence PR that is
   reviewed and squash merged there; comments link to its `main`. That run is started in the media repository, which
   calls the render of this repository (`.github/workflows/qa-render.yml`); which repository it is and how its review
   flow works: [android/docs/qa-screenshots.md, "Destinations"](android/docs/qa-screenshots.md#destinations).

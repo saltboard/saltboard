@@ -22,13 +22,19 @@ The map is a flat stand-in drawn by the test, not a MapLibre snapshot (no networ
    rows of the text panel and the pill. It is excluded from the normal unit-test run.
 2. `make_sheets.py` builds the sheets (Pillow).
 3. The **Share previews** workflow (`.github/workflows/share-previews.yml`) does both on every change to the share
-   image or the scenes (or by hand) and uploads them as an artifact; on `main` it also force-pushes them to the
-   output-only branch `share-previews-output`. Copy them here from that branch when they change:
+   image or the scenes (or by hand) and uploads them as the run's artifact `share-previews` (kept 14 days). When the
+   sheets change, copy them here from that artifact, on a branch with its own pull request: download it at the bottom of
+   the run's page, or with the GitHub CLI from this folder:
 
-```text
-git fetch origin share-previews-output
-git checkout FETCH_HEAD -- story-map.png story-nomap.png post-map.png post-nomap.png night.png  # into this folder
+```sh
+gh run list --workflow share-previews.yml --branch main --limit 1  # the run id
+gh run download <run id> --name share-previews --dir /tmp/share-previews
+cp /tmp/share-previews/sheets/{story-map,story-nomap,post-map,post-nomap,night}.png .
 ```
+
+One chosen image at its full size (sport, style, format, background, scene setting, language) comes from the **QA
+screenshots** workflow instead: `share-image` in
+[android/docs/qa-screenshots.md](../../android/docs/qa-screenshots.md#share-image).
 
 Locally (needs the Android SDK): `gradle :app:testDebugUnitTest --tests '*SharePreviewRenderTest*' -PsharePreviews`
 in `android`, then `python3 make_sheets.py ../../android/app/build/share-previews .` from here.

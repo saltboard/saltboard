@@ -13,6 +13,7 @@ import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.update.UpdateChecker
 import io.github.saltboard.data.update.UpdateHttp
@@ -31,9 +32,10 @@ import kotlinx.coroutines.SupervisorJob
  * [SyntheticGarminRepository], the key by an in-memory one (signed in unless [signedIn] is
  * false), the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
  * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
- * that never reach the network, and the map by its stand-in ([MapEngine.StandIn]: MapLibre's
- * native library does not run on the JVM, and no tiles are loaded). Everything else (caches,
- * prefetch, FIT extras, session) is the app's own.
+ * that never reach the network, the map by its stand-in ([MapEngine.StandIn]: MapLibre's
+ * native library does not run on the JVM, and no tiles are loaded), and the Share screen's
+ * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
+ * is the app's own.
  */
 class QaContainer(
     context: Context,
@@ -41,6 +43,7 @@ class QaContainer(
     systemLocale: Locale,
     signedIn: Boolean,
     dir: File,
+    share: QaShare? = null,
 ) : AppContainer(context) {
     private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
@@ -55,6 +58,8 @@ class QaContainer(
     override val credentials: CredentialStore = InMemoryCredentialStore(signedIn)
 
     override val mapEngine: MapEngine get() = MapEngine.StandIn
+
+    override val shareOptions: ShareOptionsStore = QaShareOptionsStore(share)
 
     override val updates: UpdateChecker = UpdateChecker(
         store = FakeUpdateStore(),

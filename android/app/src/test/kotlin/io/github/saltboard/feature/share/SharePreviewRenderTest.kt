@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import java.io.File
 import org.junit.Assume.assumeTrue
@@ -41,20 +42,33 @@ class SharePreviewRenderTest(private val case: PreviewCase) {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** One image: [sport] in [format], with or without the map card, in [style]. */
+    /** One image: [sport] in [format] and [style], with the map card, the route alone or neither. */
     data class PreviewCase(
         val sport: PreviewSport,
         val format: ShareFormat,
-        val map: Boolean,
+        val mapMode: ShareMapMode,
         val style: ShareStyle,
         /** Surf mode on: the tropical scene (the snow sports' twist) whatever the auto setting. */
         val surfMode: Boolean = false,
+        /** The phone's dark mode, which "Match theme" follows. */
+        val darkTheme: Boolean = false,
+        /** Where the activity was; null is the setting without a position (the sport's own). */
+        val scene: SceneSetting? = null,
+        /** "Surf art": the sport's scene; the generic backdrop without it. */
+        val surfArt: Boolean = true,
+        /** "Show Saltboard". */
+        val showBrand: Boolean = true,
+        val deviceModel: String? = "fenix 8",
     ) {
         val fileName: String
             get() = "%s-%s-%s-%s.png".format(
                 if (surfMode) "surfmode" else style.name.lowercase(),
                 format.name.lowercase(),
-                if (map) "map" else "nomap",
+                when (mapMode) {
+                    ShareMapMode.Map -> "map"
+                    ShareMapMode.RouteOnly -> "route"
+                    ShareMapMode.None -> "nomap"
+                },
                 sport.key,
             )
 
@@ -97,13 +111,13 @@ class SharePreviewRenderTest(private val case: PreviewCase) {
         fun cases(): List<Array<Any>> {
             val sunset = PreviewSport.entries.flatMap { sport ->
                 ShareFormat.entries.flatMap { format ->
-                    listOf(true, false).map { map ->
+                    listOf(ShareMapMode.Map, ShareMapMode.None).map { map ->
                         PreviewCase(sport, format, map, ShareStyle.Sunset)
                     }
                 }
             }
             val night = PreviewSport.entries.map {
-                PreviewCase(it, ShareFormat.Post, map = false, ShareStyle.Night)
+                PreviewCase(it, ShareFormat.Post, ShareMapMode.None, ShareStyle.Night)
             }
             // Surf mode only changes the scenes of the sports that are not tropical by default.
             val surfMode = PreviewSport.entries
@@ -112,7 +126,7 @@ class SharePreviewRenderTest(private val case: PreviewCase) {
                     PreviewCase(
                         it,
                         ShareFormat.Post,
-                        map = false,
+                        ShareMapMode.None,
                         ShareStyle.Sunset,
                         surfMode = true,
                     )

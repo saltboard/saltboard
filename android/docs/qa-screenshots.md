@@ -26,19 +26,15 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `metric-<metric>` (the metric detail of today, at its default range), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `metric-<metric>` (the metric detail of today, at its default range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
-| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off` | none (the app's defaults) |
+| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)) | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
 | `values` | Explicit values as `key=value` items separated by commas or spaces, e.g. `steps=123456, resting_hr=38, sleep_score=0`; [Seed and values](#seed-and-values) | none |
 | `scroll_to` | Where the screen is scrolled before the capture, a comma list with one screenshot per position: `top`, `end`, an offset in dp (`1800`) or a card key (`weight`, `body-battery`); [Scroll positions](#scroll-positions) | `top` |
-| `publish` | Also push the PNGs to a new branch `qa-screenshots/<name>` | off |
-| `branch_name` | `<name>` of that branch: letters, digits, `.`, `_`, `-`, at most 64 (no `.` first or last, no `..`, not ending in `.lock`) | `run-<run id>` |
-| `mode` | `render`, or `cleanup` (delete `qa-screenshots/` branches) | `render` |
-| `cleanup_older_than_days` | `cleanup` only: delete the `qa-screenshots/` branches whose commit is older than this many days; `0` deletes them all | `14` |
 
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
@@ -60,8 +56,8 @@ is shown with a US region, so imperial). A key that is not given keeps the app's
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (no blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 
-Every combination of language × font scale × window × theme × scroll position is one screenshot; a run makes at
-most 200.
+Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
+makes at most 200 (Publish evidence takes at most 50).
 
 ### Data sets
 
@@ -170,6 +166,47 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 The list scrolled is the vertical one that covers most of the window (the page shown, not its neighbours). An image
 at a position other than the top adds `_at-<position>` to its name (below).
 
+### Share image
+
+`share-image` renders the image a shared activity becomes, one PNG per variant at the image's real size (Story
+1080×1920 px, Post 1080×1350 px): the app's own `ShareCard`, the composable the app captures into the file, in the app's
+theme and language. The variant is chosen with `share_*` items in `app_settings`; several values are joined with dots,
+and every combination is one image:
+
+| Key | Values | Default |
+|---|---|---|
+| `share_sport` | a sport of the share previews (`PreviewSport` in `SharePreviewSports.kt`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
+| `share_style` | `sunset`, `night`, `lagoon`, `match-theme` (Night with `theme=dark` in `system`, else Sunset) | `sunset` |
+| `share_format` | `story`, `post` | `story` |
+| `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
+| `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `mountains`, `desert` | `default` |
+
+`all` stands for every value of a key. The run below gives six images, a run in three styles as Story and Post:
+
+```sh
+gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/dispatches \
+  -f ref=main -f 'inputs[screen]=share-image' -f 'inputs[languages]=en' \
+  -f 'inputs[app_settings]=share_sport=run, share_style=sunset.night.lagoon, share_format=all'
+```
+
+- **An activity without GPS** has `share_background=none`, as the app offers no map there: rowing, the pool, strength, or
+  a run without GPS. The job does not enforce it.
+- **App settings** that change the image work too: `surf_mode` (the tropical scene), `surf_art`, `share_show_brand`,
+  `use_smooth_corners`. Any other app setting, and any `data_set`, `state`, `seed`, `values`, `scroll_to`, font scale,
+  window or density other than the default, fails the run: the image has its own synthetic activity and size, so they
+  would change nothing in it.
+- **Choices that hide each other** fail too: `theme=dark` with a style other than `match-theme`, `surf_mode=on` with a
+  `share_scene`, and `surf_art=off` with either. Indoor sports look the same in every `share_scene`; the job does not
+  stop that.
+- **Numbers** are those of the synthetic activities, written as in English and in metric units; labels, units in words,
+  the date and the attribution follow the language. `share-screen` shows the language's own numbers and units.
+- **The map is a stand-in**, a flat drawing with the route on it. The real basemap, which MapLibre draws, stays a check
+  on a phone.
+
+`share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
+`share_style`, `share_format` and `share_background` as the choices made there (an activity without a track has no map),
+and every other input as any screen. Saving, the share sheet and swiping between the formats stay checks on a phone.
+
 ### States
 
 | State | What Garmin and the cache answer |
@@ -188,7 +225,6 @@ Every run produces the **artifact**; where the images go next depends on what th
 | Destination | For | Kept |
 |---|---|---|
 | **Artifact** (always) | Any look at a screen | 14 days |
-| **Branch in this repository** (`publish`, below) | Images for other purposes: design work, a quick look from `main` without an issue, reuse elsewhere | Until `mode: cleanup` deletes it |
 | **Evidence PR in the QA media repository** | QA evidence for a PR or an issue of this repository | For good, once reviewed and merged |
 
 The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; this
@@ -205,19 +241,17 @@ media repository's `README.md` and `AGENTS.md`.
 - The artifact **`qa-screenshots-<run id>`** (a zip, kept 14 days) at the bottom of the run's page holds the PNGs,
   named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.png`, e.g.
   `week_typical-day_loaded_ar_fs200_360x800_dark.png`; a scroll position other than the top adds `_at-<position>`
-  (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
+  (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). Share
+  choices are named there too, in the order of the table above, the scene only when it is chosen:
+  `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.png`, with the image's size in px
+  in place of the window. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
   `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
-- With **publish**, a second job pushes the same PNGs (and a README naming the run) to the new branch
-  `qa-screenshots/<name>`, one commit by `qa-screenshots[bot]`; the summary links it. An existing branch is never
-  overwritten: the job fails instead.
-- **Clean up** with `mode: cleanup`: it deletes the `qa-screenshots/` branches older than `cleanup_older_than_days`
-  (`0` = all) and lists what it deleted and kept. It never touches any other branch.
 
 ## The callable render (`qa-render.yml`)
 
 `.github/workflows/qa-render.yml` is the render part of the job, callable only (`on: workflow_call`). It renders one
 commit of `saltboard/saltboard`, strips the PNG metadata and uploads the PNGs as an artifact of the **calling** run.
-It has no publish or cleanup job and no outputs: the caller knows the artifact name, because it passes it in.
+It publishes nothing and has no outputs: the caller knows the artifact name, because it passes it in.
 
 | Input | What | Default |
 |---|---|---|
@@ -280,16 +314,17 @@ graphics, like the share previews (`code-quality-tooling.md` section 3); it is e
 and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENSHOT_*` environment variables
 (`qa-render.yml` sets them) to the test as system properties. The test:
 
-1. parses and checks the inputs (`QaRequest`, `QaAppSettings`, `QaSystemSettings`); a bad input fails before anything
+1. parses and checks the inputs (`QaRequest`, `QaAppSettings`, `QaShare`, `QaSystemSettings`); a bad input fails before anything
    is rendered;
 2. sets the phone's language, layout direction, window, density, theme, font scale, Battery Saver and Reduce
    transparency before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
    their own with the chosen settings written under their real keys, the update checks by ones without network, the
-   map by its stand-in (Known limits);
+   map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
-   start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`);
+   start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
+   the app's theme, from the model of the share previews (`previewModel`);
 5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
 
 So a screenshot is the real app: the real ViewModels, per-card loading, prefetch, theme and navigation.
@@ -307,10 +342,9 @@ screen option (`QaScreen` and the workflow's `screen` list), an accepted setting
 accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set or a state). Tests enforce it:
 
 - `QaJobInStepTest` fails when a route of the navigation package has no screen in the job, or when a preference key
-  is declared outside `AppPreferences` in a store it does not list with a reason. Routes the job does not render
-  are listed there with their reason (the share image, see Known limits); rendering one removes it from that list.
+  is declared outside `AppPreferences` in a store it does not list with a reason.
 - `QaWorkflowTest` fails when the workflow's screens, data sets or states differ from the render test's, or a
-  settings key is missing on the way to the render.
+  settings key is missing on the way to the render, or when a workflow that renders images can write to the repository.
 
 ## Known limits
 
@@ -321,14 +355,15 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   scale and in right to left show in the images. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
-- **Share screen** is not a choice yet; its image is rendered by the **Share previews** workflow.
+- **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone. The
+  **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
 - **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
   `use_dynamic_color=off` for the app's own colours.
 - **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
 - **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
-- The share choices per sport and the update channel live in stores of their own and are not app settings here.
+- The update channel lives in a store of its own and is not an app setting here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
 
 ## Security
@@ -336,7 +371,5 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - `workflow_dispatch` only: never on pull requests or pushes; only people with write access can start it.
 - `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache
   and `persist-credentials: false`.
-- `publish` and `cleanup` have `contents: write` and never check out, build or run code. `publish` takes only the
-  PNGs of the run's artifact and pushes them without force to a branch that does not exist yet, under
-  `qa-screenshots/`. `cleanup` deletes only refs under `refs/heads/qa-screenshots/`.
-- Inputs reach the shell only through environment variables; the branch name is checked against a strict pattern.
+- Nothing in it can write to the repository: images leave a run only as its artifact.
+- Inputs reach the shell only through environment variables.
