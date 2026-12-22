@@ -502,12 +502,12 @@ fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
         metrics = sport.metrics,
         track = track,
         runStarts = emptyList(),
-        deviceModel = "fenix 8",
+        deviceModel = case.deviceModel,
         notFromGarmin = false,
         sweatMl = 1085.0,
     )
-    val palette = SharePalette.of(case.style)
-    val mapImage = if (case.map) {
+    val palette = SharePalette.of(case.style.resolve(case.darkTheme))
+    val mapImage = if (case.mapMode == ShareMapMode.Map) {
         val width = case.format.widthPx - 2 * (if (story) 66 else 48)
         val height = if (story) 500 else 520
         val camera = MapCamera.fit(track, width, height)!!
@@ -519,21 +519,28 @@ fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
         content = content,
         format = case.format,
         palette = palette,
-        mapMode = if (case.map) ShareMapMode.Map else ShareMapMode.None,
+        mapMode = case.mapMode,
         route = track,
         runMarkers = emptyList(),
         mapImage = mapImage,
         showPlace = true,
         secondary = sport.metrics,
-        showSweat = true,
-        scene = shareScene(sport.typeKey, surfArt = true),
-        sceneTint = shareSceneTint(case.style, darkTheme = false),
-        // No position in the synthetic data: the automatic setting is the default one, except for
+        showSweat = case.surfArt,
+        scene = shareScene(sport.typeKey, surfArt = case.surfArt),
+        sceneTint = shareSceneTint(case.style, case.darkTheme),
+        // No position in the synthetic data: without a chosen scene the automatic setting is the default one, except for
         // the snow sports, which are always snowy (docs/ux-art.md §8).
         sceneSetting = effectiveSceneSetting(
-            SceneClassifier.classify(null, null, null, null, SportMotif.fromTypeKey(sport.typeKey)),
+            case.scene ?: SceneClassifier.classify(
+                null,
+                null,
+                null,
+                null,
+                SportMotif.fromTypeKey(sport.typeKey),
+            ),
             case.surfMode,
         ),
+        showBrand = case.showBrand,
     )
 }
 

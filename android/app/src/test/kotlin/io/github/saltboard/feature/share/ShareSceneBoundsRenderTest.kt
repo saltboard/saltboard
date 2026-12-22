@@ -42,7 +42,7 @@ class ShareSceneBoundsRenderTest {
     fun everySubjectGroupIsInsideTheImage() {
         val cases = PreviewSport.entries.flatMap { sport ->
             ShareFormat.entries.flatMap { format ->
-                listOf(true, false).map { map ->
+                listOf(ShareMapMode.Map, ShareMapMode.None).map { map ->
                     SharePreviewRenderTest.PreviewCase(sport, format, map, ShareStyle.Sunset)
                 }
             }
@@ -56,11 +56,12 @@ class ShareSceneBoundsRenderTest {
             val panel = compose.onNodeWithTag(SHARE_PANEL_TAG).fetchSemanticsNode().boundsInRoot
             val pill = compose.onNodeWithTag(SHARE_PILL_TAG).fetchSemanticsNode().boundsInRoot
             val f = case.format
+            val mapShown = case.mapMode != ShareMapMode.None
             val scene = model.scene
             assertNotNull(case.fileName, scene)
-            val band = shareFreeBand(f, case.map, panel.top - card.top, pill.bottom - card.top)
+            val band = shareFreeBand(f, mapShown, panel.top - card.top, pill.bottom - card.top)
             val subject = sportSubject(scene!!)
-            val place = shareScenePlacement(f, case.map, subject, band)
+            val place = shareScenePlacement(f, mapShown, subject, band)
             val (l, t, r, b) = place.subjectRect(subject, f.widthPx)
             val what = "${case.fileName}: subject $l,$t..$r,$b, band ${band.top}..${band.bottom}"
             assertTrue(what, l >= 0f && r <= f.widthPx && t >= 0f && b <= f.heightPx)

@@ -7,14 +7,22 @@ import android.graphics.Bitmap
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.theme.CornerStyle
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.feature.share.ShareCard
+import io.github.saltboard.feature.share.previewModel
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
@@ -27,6 +35,7 @@ import io.github.saltboard.navigation.NetworkLogEntryRoute
 import io.github.saltboard.navigation.NetworkLogRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.SettingsRoute
+import io.github.saltboard.navigation.ShareRoute
 import io.github.saltboard.navigation.TopLevelDestination
 import java.io.File
 import java.nio.file.Files
@@ -37,6 +46,7 @@ import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -57,9 +67,10 @@ import org.robolectric.shadows.ShadowLooper
  * Renders the screen the "QA screenshots" workflow asked for (android/docs/qa-screenshots.md):
  * the whole app as the phone shows it ([SaltboardRoot]) with a [SyntheticAccount], in every
  * combination of language, font scale, window, theme and scroll position ([QaRequest.cases]),
- * one PNG each in `app/build/qa-screenshots/`. On the JVM with Robolectric's native graphics,
- * like the share previews. Run on request only, with the inputs in `QA_SCREENSHOT_*` environment
- * variables: `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
+ * or the share image alone ([showShareImage]), one PNG each in `app/build/qa-screenshots/`. On
+ * the JVM with Robolectric's native graphics, like the share previews. Run on request only, with
+ * the inputs in `QA_SCREENSHOT_*` environment variables:
+ * `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
  *
  * The parameter is the case's index (the request is read again inside the test), so nothing
  * crosses from the runner's class loader into Robolectric's.
@@ -96,6 +107,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             locale,
             signedIn = request.screen.kind != QaScreen.Kind.Login,
             dir = Files.createTempDirectory("qa-prefs").toFile(),
+            share = case.share,
         )
         runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
         if (request.screen.kind in DEVELOPER_SCREENS) {
@@ -105,23 +117,61 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         }
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
-        val route = launchRoute(request.screen, account)
         compose.mainClock.autoAdvance = false
+        val node = if (request.screen.kind == QaScreen.Kind.ShareImage) {
+            showShareImage(case, container)
+        } else {
+            showScreen(case, container, launchRoute(request.screen, account))
+        }
+        val image = node.captureToImage().asAndroidBitmap()
+        val dir = File(checkNotNull(out)).apply { mkdirs() }
+        File(dir, case.fileName).outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+        }
+    }
+
+    /** Draws the whole app on [route], steps to the case's lap and scroll position. */
+    private fun showScreen(
+        case: QaCase,
+        container: QaContainer,
+        route: Any?,
+    ): SemanticsNodeInteraction {
         compose.setContent { SaltboardRoot(container, route) }
         settle()
         try {
-            request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
+            case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
             File(checkNotNull(out)).apply { mkdirs() }.resolve("error.txt")
                 .writeText(e.message.orEmpty())
             throw e
         }
-        val image = compose.onRoot().captureToImage().asAndroidBitmap()
-        val dir = File(checkNotNull(out)).apply { mkdirs() }
-        File(dir, case.fileName).outputStream().use {
-            image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+        return compose.onRoot()
+    }
+
+    /**
+     * Draws the case's share image alone, one pixel per image pixel: the app's own [ShareCard] in
+     * the app's theme, from the model of the share previews ([previewModel]).
+     */
+    private fun showShareImage(case: QaCase, container: QaContainer): SemanticsNodeInteraction {
+        val share = checkNotNull(case.share)
+        val (preview, smooth) = runBlocking {
+            share.previewCase(container.preferences, case.dark) to
+                container.preferences.useSmoothCorners.first()
         }
+        val model = previewModel(preview)
+        compose.setContent {
+            SaltboardTheme(corners = if (smooth) CornerStyle.Smooth else CornerStyle.Circular) {
+                ShareCard(model, Modifier.testTag(SHARE_IMAGE_TAG))
+            }
+        }
+        settle(SHARE_IMAGE_STEPS)
+        val node = compose.onNodeWithTag(SHARE_IMAGE_TAG)
+        val size = node.fetchSemanticsNode().size
+        check(size.width == share.format.widthPx && size.height == share.format.heightPx) {
+            "the share image is $size instead of ${share.size}"
+        }
+        return node
     }
 
     /**
@@ -179,6 +229,13 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         private const val PNG_QUALITY = 100
         private const val SETTLE_STEPS = 60
         private const val STEP_MILLIS = 50L
+
+        /** The share image has nothing to load: only its scene is placed after the layout. */
+        private const val SHARE_IMAGE_STEPS = 5
+        private const val SHARE_IMAGE_TAG = "share-image"
+
+        /** The window a share image is drawn in: one px per dp, room for the taller Story. */
+        private const val SHARE_IMAGE_WINDOW = "w1080dp-h1920dp"
 
         /** The Samsung "Reduce transparency and blur" flag the translucent bars look reads. */
         private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
@@ -238,9 +295,15 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
                 }
             }
             val direction = if (case.language.startsWith("ar")) "ldrtl" else "ldltr"
-            val window = "w${case.window.width}dp-h${case.window.height}dp"
+            val image = case.request.screen.kind == QaScreen.Kind.ShareImage
+            val window = if (image) {
+                SHARE_IMAGE_WINDOW
+            } else {
+                "w${case.window.width}dp-h${case.window.height}dp"
+            }
+            val density = if (image) "mdpi" else case.request.system.density
             val theme = if (case.dark) "night" else "notnight"
-            return "$locale-$direction-$window-$theme-${case.request.system.density}"
+            return "$locale-$direction-$window-$theme-$density"
         }
 
         /** The tab a cold start opens on: the screen's own tab, or the one it is pushed on. */
@@ -252,6 +315,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
+            QaScreen.Kind.ShareScreen,
             -> TopLevelDestination.Activities
 
             else -> TopLevelDestination.Today
@@ -260,11 +324,10 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         /** The screen pushed on top of [startTab], if the screen is not a tab itself. */
         fun launchRoute(screen: QaScreen, account: SyntheticAccount): Any? = when (screen.kind) {
             // With a lap, the render then steps to it (QaLapSelector).
-            QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap -> ActivityDetailRoute(
-                account.activities.firstOrNull()?.id ?: throw QaInputException(
-                    "The data set ${account.dataSet.key} has no activity to open.",
-                ),
-            )
+            QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap ->
+                ActivityDetailRoute(newestActivity(account))
+
+            QaScreen.Kind.ShareScreen -> ShareRoute(newestActivity(account))
 
             // Yesterday, as the Month calendar pushes it.
             QaScreen.Kind.Day -> DayRoute("${account.today.minusDays(1)}")
@@ -283,6 +346,11 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
 
             else -> PUSHED_SCREENS[screen.kind]
         }
+
+        private fun newestActivity(account: SyntheticAccount): Long =
+            account.activities.firstOrNull()?.id ?: throw QaInputException(
+                "The data set ${account.dataSet.key} has no activity to open.",
+            )
 
         /** The screens pushed without arguments, by their kind. */
         private val PUSHED_SCREENS: Map<QaScreen.Kind, Any> = mapOf(

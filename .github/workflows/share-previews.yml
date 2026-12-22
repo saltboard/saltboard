@@ -6,10 +6,9 @@ name: Share previews
 # Renders the real share image (ShareCard) for every sport x Story/Post x map/no map with synthetic data on the JVM
 # (Robolectric native graphics, SharePreviewRenderTest) and builds the contact sheets of
 # design/share-previews/. Manual, or when the share image or the scenes change. The sheets and the measured
-# panel/pill rows are uploaded as an artifact. On main, the `publish` job force-pushes them to the output-only
-# branch `share-previews-output` (one orphan commit by share-previews[bot]); copy them into design/share-previews/
-# from there. The `render` job runs the checked-out code (Gradle, Python) with a read-only token; only `publish`
-# can write, never runs on pull requests and never checks out or builds code.
+# panel/pill rows are uploaded as an artifact; copy the sheets into design/share-previews/ from there (its README.md).
+# The job runs the checked-out code (Gradle, Python) with a read-only token, and nothing here can write to the
+# repository.
 
 on:
   workflow_dispatch:
@@ -84,32 +83,3 @@ jobs:
             android/app/build/share-previews
             android/app/build/reports/tests
           retention-days: 14
-
-  publish:
-    needs: render
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write # force-push the output-only branch share-previews-output
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: share-previews
-          path: previews
-
-      - name: Publish to the output branch
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          out=$(mktemp -d)
-          cp previews/sheets/*.png "$out"/
-          cp previews/app/build/share-previews/layout.csv "$out"/ 2>/dev/null || true
-          cd "$out"
-          git init -q -b share-previews-output
-          git config user.name "share-previews[bot]"
-          git config user.email "share-previews[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "chore: share previews for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            share-previews-output

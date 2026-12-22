@@ -113,6 +113,8 @@ data class QaWindow(val width: Int, val height: Int) {
 /**
  * One screenshot: the screen, data set and state of the run in one [language] (an
  * [AppLocale.SHIPPED] tag or a pseudo-locale), [fontScale], [window], theme and [scroll] position.
+ * [share] holds the share choices of `share-image` and `share-screen`; the [window] of a
+ * `share-image` is the image's own size in px.
  */
 data class QaCase(
     val request: QaRequest,
@@ -121,13 +123,16 @@ data class QaCase(
     val window: QaWindow,
     val dark: Boolean,
     val scroll: QaScroll = QaScroll.Top,
+    val share: QaShare? = null,
 ) {
     /**
      * `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order; a
-     * position other than the top adds `_at-<position>` (`…_dark_at-weight.png`).
+     * position other than the top adds `_at-<position>` (`…_dark_at-weight.png`), share choices
+     * add `_at-<choices>` (`…_1080x1920_light_at-run-night-story-map.png`).
      */
     val fileName: String
         get() {
+            val at = listOfNotNull(share?.name, scroll.name).joinToString("-")
             val parts = listOf(
                 request.screen.key,
                 request.dataSet.key,
@@ -136,7 +141,7 @@ data class QaCase(
                 "fs" + Math.round(fontScale * PERCENT),
                 window.toString(),
                 if (dark) "dark" else "light",
-            ) + listOfNotNull(scroll.name?.let { "at-$it" })
+            ) + listOfNotNull("at-$at".takeIf { at.isNotEmpty() })
             return parts.joinToString("_") + ".png"
         }
 
@@ -161,17 +166,30 @@ data class QaRequest(
     val seed: Long = 0,
     val values: QaValues = QaValues.NONE,
     val scrolls: List<QaScroll> = listOf(QaScroll.Top),
+    val shares: List<QaShare?> = listOf(null),
 ) {
-    /** One case per language × font scale × window × theme × scroll position. */
-    fun cases(): List<QaCase> = languages.flatMap { language ->
+    /** One case per language × font scale × window × theme × share choice × scroll position. */
+    fun cases(): List<QaCase> = shares.flatMap { casesOf(it) }
+
+    private fun casesOf(share: QaShare?): List<QaCase> = languages.flatMap { language ->
         system.fontScales.flatMap { font ->
-            system.screens.flatMap { window ->
+            windows(share).flatMap { window ->
                 system.darkThemes.flatMap { dark ->
-                    scrolls.map { scroll -> QaCase(this, language, font, window, dark, scroll) }
+                    scrolls.map { scroll ->
+                        QaCase(this, language, font, window, dark, scroll, share)
+                    }
                 }
             }
         }
     }
+
+    /** The windows of the `system` input; a share image alone has its own size. */
+    private fun windows(share: QaShare?): List<QaWindow> =
+        if (share != null && screen.kind == QaScreen.Kind.ShareImage) {
+            listOf(share.size)
+        } else {
+            system.screens
+        }
 
     companion object {
         /** Debug builds' pseudo-locales (docs/ux-i18n.md 6): long accented text, right to left. */
@@ -191,22 +209,27 @@ data class QaRequest(
         fun parse(inputs: Map<String, String>): QaRequest {
             fun input(name: String, default: String) =
                 inputs[name]?.trim()?.takeIf { it.isNotEmpty() } ?: default
+            val screen = QaScreen.parse(input("screen", "today"))
+            val (shareChoices, appSettings) = QaShare.split(input("app_settings", ""))
             val request = QaRequest(
-                screen = QaScreen.parse(input("screen", "today")),
+                screen = screen,
                 dataSet = QaDataSet.parse(input("data_set", QaDataSet.TypicalDay.key)),
                 state = QaState.parse(input("state", QaState.Loaded.key)),
-                appSettings = QaAppSettings.parse(input("app_settings", "")),
+                appSettings = QaAppSettings.parse(appSettings),
                 languages = languages(input("languages", "all")),
                 system = QaSystemSettings.parse(input("system", "")),
                 seed = QaSeed.parse(input("seed", "")),
                 values = QaValues.parse(input("values", "")),
                 scrolls = QaScroll.parseList(input("scroll_to", "")),
+                shares = QaShare.variants(screen, shareChoices),
             )
+            QaShare.checkInputs(request)
             val count = request.cases().size
             if (count > MAX_CASES) {
                 throw QaInputException(
                     "$count screenshots asked for; at most $MAX_CASES per run. Choose fewer " +
-                        "languages, font scales, screens, themes or scroll positions.",
+                        "languages, font scales, screens, themes, share choices or " +
+                        "scroll positions.",
                 )
             }
             return request

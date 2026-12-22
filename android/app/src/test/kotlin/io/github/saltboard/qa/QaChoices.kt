@@ -8,7 +8,8 @@ import io.github.saltboard.core.metric.DetailMetric
 /**
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
  * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step. [lap] is the entry
- * of the activity detail's scope bar the render steps to ([QaLapSelector]).
+ * of the activity detail's scope bar the render steps to ([QaLapSelector]). `share-image` is no
+ * screen of the app but the image it shares, drawn alone at its real size ([QaShare]).
  */
 data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: Int? = null) {
     enum class Kind(val key: String) {
@@ -21,6 +22,8 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: I
         ActivityDetail("activity-detail"),
         ActivityDetailLap("activity-detail-lap"),
         Metric("metric"),
+        ShareScreen("share-screen"),
+        ShareImage("share-image"),
         Settings("settings"),
         Language("language"),
         Licences("licences"),
