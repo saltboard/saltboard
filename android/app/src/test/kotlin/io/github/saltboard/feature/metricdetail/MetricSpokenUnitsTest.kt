@@ -52,6 +52,8 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.HeartRate, 55.0, "55 uderzeń na minutę"),
         Spoken(DetailMetric.Intensity, 22.0, "22 minuty"),
         Spoken(DetailMetric.Distance, 6.4, "6,4 kilometra"),
+        // The fitness age is shown and read as a whole number.
+        Spoken(DetailMetric.FitnessAge, 38.4, "38 lat"),
     )
 
     @Test

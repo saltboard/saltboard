@@ -204,7 +204,8 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
   The ⓘ button is its own node: "Why VO2max is not updating".
 - VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.7 higher in 90 days, Changed from 41 to 42 on
   12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
-  since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`).
+  since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`). While the value loads, both
+  fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show.
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then
   "Usual range 40.4 to 42.4 millilitres per kilogram per minute." when the band shows) and
   `customActions` "Previous estimate" / "Next estimate".

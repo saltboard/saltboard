@@ -97,6 +97,12 @@
     <plurals name="unit_spoken_watts">
         <item quantity="other">%1$s 瓦</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="other">%1$s 步每分钟</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="other">%1$s 次划水每分钟</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d 小时</item>
     </plurals>

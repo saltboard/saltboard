@@ -115,6 +115,14 @@
         <item quantity="one">%1$s Watt</item>
         <item quantity="other">%1$s Watt</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s Schritt pro Minute</item>
+        <item quantity="other">%1$s Schritte pro Minute</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s Zug pro Minute</item>
+        <item quantity="other">%1$s Züge pro Minute</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d Stunde</item>
         <item quantity="other">%d Stunden</item>

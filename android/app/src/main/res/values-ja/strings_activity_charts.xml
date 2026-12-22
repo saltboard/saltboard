@@ -10,8 +10,6 @@
     <string name="act_chart_cadence">ピッチ</string>
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">rpm</string>
-    <string name="unit_spm_spoken">歩/分</string>
-    <string name="unit_strokes_per_minute_spoken">ストローク/分</string>
     <string name="unit_rpm_spoken">回転/分</string>
     <string name="unit_bpm_spoken">拍/分</string>
     <string name="act_chart_summary">平均 %1$s · 最低 %2$s · 最高 %3$s</string>

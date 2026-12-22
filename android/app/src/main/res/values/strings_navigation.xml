@@ -29,7 +29,6 @@
 
     <string name="period_previous_year">Previous year</string>
     <string name="period_next_year">Next year</string>
-    <string name="period_selected">%1$s, selected</string>
     <string name="period_ok">OK</string>
 
     <!-- Month calendar cells -->

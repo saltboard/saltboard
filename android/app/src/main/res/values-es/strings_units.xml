@@ -129,6 +129,16 @@
         <item quantity="many">%1$s de vatios</item>
         <item quantity="other">%1$s vatios</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s paso por minuto</item>
+        <item quantity="many">%1$s de pasos por minuto</item>
+        <item quantity="other">%1$s pasos por minuto</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s brazada por minuto</item>
+        <item quantity="many">%1$s de brazadas por minuto</item>
+        <item quantity="other">%1$s brazadas por minuto</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hora</item>
         <item quantity="many">%d de horas</item>

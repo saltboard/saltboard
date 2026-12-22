@@ -29,7 +29,6 @@
     <string name="period_more_options">更多選項</string>
     <string name="period_previous_year">上一年</string>
     <string name="period_next_year">下一年</string>
-    <string name="period_selected">%1$s，已選擇</string>
     <string name="period_ok">確定</string>
     <string name="period_open_day">開啟這一天</string>
     <string name="period_cell_steps">%1$s，%2$s 步，達到目標的 %3$d%%</string>

@@ -143,6 +143,18 @@
         <item quantity="many">%1$s ватт</item>
         <item quantity="other">%1$s ватта</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s шаг в минуту</item>
+        <item quantity="few">%1$s шага в минуту</item>
+        <item quantity="many">%1$s шагов в минуту</item>
+        <item quantity="other">%1$s шага в минуту</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s гребок в минуту</item>
+        <item quantity="few">%1$s гребка в минуту</item>
+        <item quantity="many">%1$s гребков в минуту</item>
+        <item quantity="other">%1$s гребка в минуту</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d час</item>
         <item quantity="few">%d часа</item>

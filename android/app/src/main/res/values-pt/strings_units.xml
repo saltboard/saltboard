@@ -130,6 +130,16 @@
         <item quantity="many">%1$s de watts</item>
         <item quantity="other">%1$s watts</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s passo por minuto</item>
+        <item quantity="many">%1$s de passos por minuto</item>
+        <item quantity="other">%1$s passos por minuto</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s braçada por minuto</item>
+        <item quantity="many">%1$s de braçadas por minuto</item>
+        <item quantity="other">%1$s braçadas por minuto</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hora</item>
         <item quantity="many">%d de horas</item>

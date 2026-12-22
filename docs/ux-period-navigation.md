@@ -48,7 +48,7 @@ Week, Month and the metric details (`ux-metric-detail.md`) get Today's reversed 
 - **Week:** a single-date `DatePickerDialog` that opens the Mon–Sun week of the chosen date, plus "This week". Do not use `DateRangePicker`, because weeks are fixed.
 - **Month:** `SaltboardMonthPicker`, an `AlertDialog`:
   - A year row `‹ 2026 ›` ("Previous year" / "Next year").
-  - A 3×4 grid of months, each ≥ 48 dp. The selected month is a `FilledTonalButton`, the others are `TextButton`s, and future months are disabled. TalkBack reads e.g. "October 2025, selected".
+  - A 3×4 grid of months, each ≥ 48 dp. The selected month is a `FilledTonalButton`, the others are `TextButton`s, and future months are disabled. TalkBack reads e.g. "October 2025"; the button's own state says which month is selected.
   - A tap applies the month immediately. Buttons: "Cancel" and "This month".
 - All pickers block future dates and anything more than 3 years back.
 

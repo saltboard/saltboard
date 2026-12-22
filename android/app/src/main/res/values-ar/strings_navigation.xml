@@ -30,7 +30,6 @@
 
     <string name="period_previous_year">السنة السابقة</string>
     <string name="period_next_year">السنة التالية</string>
-    <string name="period_selected">&#x200F;%1$s، محدد</string>
     <string name="period_ok">حسنًا</string>
 
     <!-- Month calendar cells -->

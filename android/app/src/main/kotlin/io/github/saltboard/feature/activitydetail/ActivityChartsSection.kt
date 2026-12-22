@@ -51,6 +51,7 @@ import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.spokenNoMinutes
 import io.github.saltboard.core.ui.spokenValue
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -143,11 +144,11 @@ private fun spokenChartValue(
     return when (metric) {
         ChartMetric.HeartRate -> "$number ${stringResource(R.string.unit_bpm_spoken)}"
 
-        ChartMetric.Cadence ->
-            "$number " +
-                stringResource(
-                    if (footCadence) R.string.unit_spm_spoken else R.string.unit_rpm_spoken,
-                )
+        ChartMetric.Cadence -> if (footCadence) {
+            spokenWhole(R.plurals.unit_spoken_steps_per_minute, number)
+        } else {
+            "$number ${stringResource(R.string.unit_rpm_spoken)}"
+        }
 
         else -> spokenValue(number, symbol)
     }

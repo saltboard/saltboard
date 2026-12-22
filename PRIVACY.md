@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-22.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -84,14 +84,17 @@ your **IP address**, the **time** and the app's **User-Agent** (`Saltboard-Andro
 ## Share images
 
 When you tap Share, Saltboard draws an image on your phone with what you chose to include (for example the route
-map, distance, time and heart rate) and hands it to the app you pick. From then on, that app and the people you
-send it to handle it under their own terms. A route map, or the place name if you turn it on, can reveal where
-you were; leave them out if you do not want to share that.
+map, distance, time and heart rate) and hands it to the app you pick, with a short text description (the activity's
+name, main number, duration and date). From then on, what happens to the image is up to that app, under its own terms,
+and to the people you send it to. The image can reveal where you were: through the route (with or without the map), the
+place name if you turn it on, and the activity's name, which is always shown and often contains the place in Garmin's
+own names (such as "Lagoon Bay Running"). You can leave out the route and the place name on the Share screen; the
+activity's name can be changed in Garmin Connect.
 
 "Save image" puts the image into the folder `Pictures/Saltboard` of your phone's shared storage. From then on it is an
 ordinary picture in your gallery: apps that you let see your photos can read it, and a photo backup, if you use one,
 can copy it. Saltboard does not delete it when you sign out, and Android keeps such pictures when an app is uninstalled.
-Delete it in your gallery when you no longer want it.
+Delete it in your gallery when you no longer want it, and also in your photo backup if it was copied there.
 
 ## Who is responsible for your data
 
@@ -149,10 +152,15 @@ release notes of the version that includes it.
 
 ## Mistakes in this text
 
-Saltboard is a hobby project, built with AI. We check this text against the app, but it can still contain mistakes. You
-don't have to take our word for it: the source code is public on [GitHub](https://github.com/saltboard/saltboard). If you
-find something here that does not match what the app does, please
-[tell us](https://github.com/saltboard/saltboard/issues) and we will fix the app or this text.
+Saltboard is a hobby project, developed with the help of AI tools; the app itself has no AI features and sends none of
+your data to AI services. We check this text against the app, but it can still contain mistakes. That does not change
+any promise on this page: if the app breaks one, that is a bug.
+
+You don't have to take our word for it: the source code is public on [GitHub](https://github.com/saltboard/saltboard).
+If you find something here that does not match what the app does, please
+[tell us](https://github.com/saltboard/saltboard/issues) (never include your key or health data), and we will look into
+it and correct confirmed mistakes in the app or in this text. If it could put someone's key or data at risk, report it
+privately as described in [SECURITY.md](SECURITY.md).
 
 ## Contact
 

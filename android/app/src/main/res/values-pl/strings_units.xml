@@ -149,6 +149,18 @@
         <item quantity="many">%1$s watów</item>
         <item quantity="other">%1$s wata</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s krok na minutę</item>
+        <item quantity="few">%1$s kroki na minutę</item>
+        <item quantity="many">%1$s kroków na minutę</item>
+        <item quantity="other">%1$s kroku na minutę</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s ruch na minutę</item>
+        <item quantity="few">%1$s ruchy na minutę</item>
+        <item quantity="many">%1$s ruchów na minutę</item>
+        <item quantity="other">%1$s ruchu na minutę</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d godzina</item>
         <item quantity="few">%d godziny</item>

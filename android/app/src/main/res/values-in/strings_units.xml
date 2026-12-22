@@ -103,6 +103,12 @@
     <plurals name="unit_spoken_watts">
         <item quantity="other">%1$s watt</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="other">%1$s langkah per menit</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="other">%1$s stroke per menit</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d jam</item>
     </plurals>

@@ -6,7 +6,9 @@ package io.github.saltboard.feature.activitydetail
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -99,6 +101,45 @@ class StatTileTalkBackTest {
         nodes.zip(tiles).forEach { (node, tile) -> node.assertReadsOnly("Avg HR, ${tile.second}") }
     }
 
+    /** A swim's "spm" is strokes, not steps. */
+    @Test
+    fun aStrokeRateTileReadsStrokes() =
+        assertTileReads(strokeRate(22), "Stroke rate, 22 strokes per minute")
+
+    @Test
+    @Config(qualifiers = "pl-rPL-w411dp-h914dp-mdpi")
+    fun polishRatesAgreeWithTheirNumber() {
+        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        assertRatesRead("22 ruchy na minutę", "22 kroki na minutę")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w411dp-h914dp-mdpi")
+    fun russianRatesAgreeWithTheirNumber() {
+        AppLocale.load(FakeAppLanguage(system = listOf("ru-RU")))
+        assertRatesRead("22 гребка в минуту", "22 шага в минуту")
+    }
+
+    private fun strokeRate(value: Int) =
+        StatItem(R.string.act_stat_stroke_rate, StatValue("$value", CADENCE_SYMBOL))
+
+    /** How the tiles of a stroke rate and of a cadence of 22 read their value. */
+    private fun assertRatesRead(strokes: String, steps: String) {
+        val cadence = StatItem(R.string.act_stat_cadence, StatValue("22", CADENCE_SYMBOL))
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    StatTile(strokeRate(22))
+                    StatTile(cadence)
+                }
+            }
+        }
+        listOf(strokes, steps).forEach { words ->
+            val spoken = tile(words).talkBackText()
+            assertTrue(spoken, spoken.endsWith(", $words"))
+        }
+    }
+
     /**
      * A tile with an info sheet (wrist HR in water) keeps its tap after `clearAndSetSemantics`: the
      * click action with its label "Show details" on the tile's node, and the caveat read with it.
@@ -112,6 +153,7 @@ class StatTileTalkBackTest {
         val click = node.config.getOrNull(SemanticsActions.OnClick)
         assertNotNull("click action", click)
         assertEquals("Show details", click!!.label)
+        assertEquals(Role.Button, node.config.getOrNull(SemanticsProperties.Role))
         val spoken = node.talkBackText()
         assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
         assertTrue(spoken, spoken.endsWith(", Wrist heart rate is less accurate in water"))

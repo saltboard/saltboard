@@ -9,8 +9,6 @@
     <string name="act_chart_cadence">Cadence</string>
     <string name="unit_spm">ppm</string>
     <string name="unit_rpm">tr/min</string>
-    <string name="unit_spm_spoken">pas par minute</string>
-    <string name="unit_strokes_per_minute_spoken">mouvements par minute</string>
     <string name="unit_rpm_spoken">tours par minute</string>
     <string name="unit_bpm_spoken">battements par minute</string>
     <string name="act_chart_summary">Moy. %1$s · min %2$s · max %3$s</string>

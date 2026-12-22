@@ -132,6 +132,16 @@
         <item quantity="one">%1$s watt</item>
         <item quantity="other">%1$s watts</item>
     </plurals>
+    <!-- TalkBack, a cadence on foot (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s step per minute</item>
+        <item quantity="other">%1$s steps per minute</item>
+    </plurals>
+    <!-- TalkBack, a swim's stroke rate (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s stroke per minute</item>
+        <item quantity="other">%1$s strokes per minute</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

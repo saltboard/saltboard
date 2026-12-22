@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.AutoSizeNumber
@@ -39,8 +38,11 @@ internal data class StatsTile(val label: String, val value: String, val spoken: 
 @Composable
 internal fun StatsTiles(tiles: List<StatsTile>) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gaps = SaltboardSpacing.xs * (tiles.size - 1)
-        val share = (maxWidth - gaps) / tiles.size - SaltboardSpacing.s * 2
+        // In whole pixels, each gap and padding rounded on its own, as the row lays them out.
+        val share = with(LocalDensity.current) {
+            val gaps = SaltboardSpacing.xs.roundToPx() * (tiles.size - 1)
+            (constraints.maxWidth - gaps) / tiles.size - SaltboardSpacing.s.roundToPx() * 2
+        }
         if (tilesFit(tiles, share)) {
             Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
                 tiles.forEach { Tile(it, Modifier.weight(1f)) }
@@ -54,23 +56,22 @@ internal fun StatsTiles(tiles: List<StatsTile>) {
 }
 
 /**
- * Whether every tile's content fits a [width]: the value on one line at the smallest size
+ * Whether every tile's content fits [width] pixels: the value on one line at the smallest size
  * [AutoSizeNumber] shrinks it to, and the label broken only between words.
  */
 @Composable
-private fun tilesFit(tiles: List<StatsTile>, width: Dp): Boolean {
+private fun tilesFit(tiles: List<StatsTile>, width: Int): Boolean {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val locale = Format.locale()
     val labelStyle = MaterialTheme.typography.labelMedium
     val valueStyle = MaterialTheme.typography.titleLarge.metricNumber().copy(fontSize = MIN_VALUE)
     return remember(tiles, width, density, locale, labelStyle, valueStyle) {
-        val widthPx = with(density) { width.toPx() }.toInt()
-        widthPx > 0 && tiles.all { tile ->
+        width > 0 && tiles.all { tile ->
             val label =
-                measurer.measure(tile.label, labelStyle, constraints = Constraints(0, widthPx))
+                measurer.measure(tile.label, labelStyle, constraints = Constraints(0, width))
             val value = measurer.measure(tile.value, valueStyle, softWrap = false)
-            value.size.width <= widthPx && ChoiceLabelFit.fits(label, Int.MAX_VALUE, locale)
+            value.size.width <= width && ChoiceLabelFit.fits(label, Int.MAX_VALUE, locale)
         }
     }
 }

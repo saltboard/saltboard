@@ -132,13 +132,8 @@ internal fun LapRow(
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BoxWithConstraints(
-            Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
-        ) {
-            val marked = seg.isFastest && !workout
-            // The mark goes under the row where the lap column is too narrow for its words.
-            val markBelow = marked && !large &&
-                !fastestMarkFits(discNumber(seg), leadingWidth(maxWidth, head, values.size))
+        val marked = seg.isFastest && !workout
+        val cells: @Composable (Boolean) -> Unit = { markBelow ->
             Column {
                 TableRow(Modifier) {
                     LeadingRow(Modifier.weight(head.first().weight), large) {
@@ -179,6 +174,16 @@ internal fun LapRow(
                 }
                 if (markBelow) FastestMark(maxLines = 1)
             }
+        }
+        val cellsModifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken }
+        if (marked && !large) {
+            // The mark goes under the row where the lap column is too narrow for its words.
+            BoxWithConstraints(cellsModifier) {
+                val leading = leadingWidth(maxWidth, head, values.size)
+                cells(!fastestMarkFits(discNumber(seg), leading))
+            }
+        } else {
+            Box(cellsModifier) { cells(false) }
         }
         if (model.columns == LapColumns.Pool) {
             IconButton(

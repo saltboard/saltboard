@@ -182,6 +182,22 @@
         <item quantity="many">&#x200F;%1$s واطًا</item>
         <item quantity="other">&#x200F;%1$s واط</item>
     </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="zero">&#x200F;%1$s خطوة في الدقيقة</item>
+        <item quantity="one">خطوة واحدة في الدقيقة</item>
+        <item quantity="two">خطوتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s خطوات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s خطوة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s خطوة في الدقيقة</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="zero">&#x200F;%1$s ضربة في الدقيقة</item>
+        <item quantity="one">ضربة واحدة في الدقيقة</item>
+        <item quantity="two">ضربتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s ضربات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s ضربة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s ضربة في الدقيقة</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="zero">&#x200F;%d ساعة</item>
         <item quantity="one">ساعة واحدة</item>

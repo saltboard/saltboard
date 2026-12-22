@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
@@ -59,6 +60,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.spokenValue
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -231,6 +233,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
                 if (hasSheet) {
                     Modifier.clickable(
                         onClickLabel = stringResource(R.string.act_stat_info_action),
+                        role = Role.Button,
                     ) { showSheet = true }
                 } else {
                     Modifier
@@ -294,14 +297,14 @@ private fun spokenStat(item: StatItem): String {
     val value = item.value
     value.perMeters?.let { return spokenPacePerMeters(value.number, it) }
     if (value.unit != CADENCE_SYMBOL) return spokenValue(value.number, value.unit)
-    val words = stringResource(
+    return spokenWhole(
         if (item.label == R.string.act_stat_stroke_rate) {
-            R.string.unit_strokes_per_minute_spoken
+            R.plurals.unit_spoken_strokes_per_minute
         } else {
-            R.string.unit_spm_spoken
+            R.plurals.unit_spoken_steps_per_minute
         },
+        value.number,
     )
-    return "${value.number} $words"
 }
 
 /** Inline-content id of the ⓘ after a tappable tile's label. */

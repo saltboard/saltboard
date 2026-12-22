@@ -11,8 +11,6 @@
     <string name="act_chart_cadence">Cadência</string>
     <string name="unit_spm">ppm</string>
     <string name="unit_rpm">rpm</string>
-    <string name="unit_spm_spoken">passos por minuto</string>
-    <string name="unit_strokes_per_minute_spoken">braçadas por minuto</string>
     <string name="unit_rpm_spoken">rotações por minuto</string>
     <string name="unit_bpm_spoken">batimentos por minuto</string>
     <string name="act_chart_summary">Méd. %1$s · mín. %2$s · máx. %3$s</string>

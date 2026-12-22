@@ -119,14 +119,6 @@ fun SaltboardMonthPicker(
                                 locale,
                             )
                             val fullName = Format.date(month, DateSkeleton.MONTH_YEAR)
-                            val description = if (isSelected) {
-                                stringResource(
-                                    R.string.period_selected,
-                                    fullName,
-                                )
-                            } else {
-                                fullName
-                            }
                             Box(
                                 Modifier.weight(1f).heightIn(min = 48.dp),
                                 contentAlignment = Alignment.Center,
@@ -140,11 +132,12 @@ fun SaltboardMonthPicker(
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                                 ) {
                                     // On the label, not the button: TalkBack would read both.
+                                    // The toggle itself says which month is selected.
                                     Text(
                                         shortName,
                                         maxLines = 1,
                                         modifier = Modifier.clearAndSetSemantics {
-                                            contentDescription = description
+                                            contentDescription = fullName
                                         },
                                     )
                                 }

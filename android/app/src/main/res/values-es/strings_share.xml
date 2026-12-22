@@ -24,7 +24,7 @@
     <string name="share_hide_ends_hint">Se recortan %1$s m en ambos extremos</string>
     <string name="share_show_place">Mostrar el lugar</string>
     <string name="share_show_place_hint">«%1$s» debajo de la fecha</string>
-    <string name="share_privacy_note">La imagen se crea en este teléfono y solo va adonde tú la envíes. Muestra la fecha, no la hora de inicio, y no lleva datos de ubicación ocultos, pero un mapa de la ruta puede mostrar dónde estuviste. Toca un dato en la vista previa para cambiarlo.</string>
+    <string name="share_privacy_note">La imagen se crea en este teléfono y solo va adonde tú la envíes o la guardes. Muestra la fecha, no la hora de inicio, y no lleva datos de ubicación ocultos, pero la ruta, el nombre del lugar o el nombre de la actividad pueden mostrar dónde estuviste. Toca un dato en la vista previa para cambiarlo.</string>
     <string name="share_save">Guardar imagen</string>
     <string name="share_share">Compartir…</string>
     <string name="share_saved">Guardada en Fotos</string>

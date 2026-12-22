@@ -6,6 +6,8 @@ package io.github.saltboard.core.ui.components
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.ui.AppLocale
@@ -85,7 +87,9 @@ class SharedControlsTalkBackTest {
         }.filter { "2026" in it.talkBackText() }
         assertEquals(12, months.size)
         months[1].assertReadsOnly("February 2026")
-        months[10].assertReadsOnly("November 2026, selected")
+        // The toggle's own state says "selected", so the text does not say it again.
+        months[10].assertReadsOnly("November 2026")
+        assertEquals(ToggleableState.On, months[10].config[SemanticsProperties.ToggleableState])
     }
 
     @Test

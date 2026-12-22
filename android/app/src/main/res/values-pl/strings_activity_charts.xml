@@ -10,8 +10,6 @@
     <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike -->
     <string name="unit_spm">kr./min</string>
     <string name="unit_rpm">obr./min</string>
-    <string name="unit_spm_spoken">kroków na minutę</string>
-    <string name="unit_strokes_per_minute_spoken">ruchów na minutę</string>
     <string name="unit_rpm_spoken">obrotów na minutę</string>
     <string name="unit_bpm_spoken">uderzeń na minutę</string>
     <!-- Summary under a chart title -->

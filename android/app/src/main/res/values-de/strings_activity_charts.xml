@@ -9,8 +9,6 @@
     <string name="act_chart_cadence">Kadenz</string>
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">U/min</string>
-    <string name="unit_spm_spoken">Schritte pro Minute</string>
-    <string name="unit_strokes_per_minute_spoken">Züge pro Minute</string>
     <string name="unit_rpm_spoken">Umdrehungen pro Minute</string>
     <string name="unit_bpm_spoken">Schläge pro Minute</string>
     <string name="act_chart_summary">Ø %1$s · min. %2$s · max. %3$s</string>

@@ -25,7 +25,7 @@
     <string name="share_hide_ends_hint">两端各截去 %1$s 米</string>
     <string name="share_show_place">显示地名</string>
     <string name="share_show_place_hint">日期下方显示“%1$s”</string>
-    <string name="share_privacy_note">图片在这部手机上生成，只会发送到你选择的地方。图片显示日期而非开始时间，不含隐藏的位置数据，但路线地图可能会显示你去过哪里。点按预览中的指标即可更换。</string>
+    <string name="share_privacy_note">图片在这部手机上生成，只会发送或保存到你选择的地方。图片显示日期而非开始时间，不含隐藏的位置数据，但路线、地名或活动名称可能会显示你去过哪里。点按预览中的指标即可更换。</string>
     <string name="share_save">保存图片</string>
     <string name="share_share">分享…</string>
     <string name="share_saved">已保存到相册</string>
