@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
@@ -52,6 +53,7 @@ data class RunScope(
     val stats: List<StatItem>,
     val heartRate: ChartSeries?,
     val speed: ChartSeries?,
+    /** At least one valid GPS point lies in the entry's window: the map shows them (#274). */
     val hasGps: Boolean,
     val startLocal: LocalTime?,
     val endLocal: LocalTime?,
@@ -71,13 +73,30 @@ data class RunScope(
 /**
  * What one scope entry is called: a wakesurf run, a lap, a computed km split or an interval.
  * [noGps] is the note shown when the selected entry has no track ("No GPS for this lap"), [mapOf]
- * the map's label ("Map of lap 3"), so a walk never talks about "runs".
+ * the map's label ("Map of lap 3") and [noRoute] its label when the entry has no GPS point, so
+ * the map draws no route for it ("No route on the map for lap 3"); a walk never talks about "runs".
  */
-enum class ScopeNoun(@param:StringRes val noGps: Int, @param:StringRes val mapOf: Int) {
-    Run(R.string.act_run_no_gps, R.string.act_map_of_run),
-    Lap(R.string.act_lap_no_gps, R.string.act_map_of_lap),
-    Split(R.string.act_split_no_gps, R.string.act_map_of_split),
-    Interval(R.string.act_interval_no_gps, R.string.act_map_of_interval),
+enum class ScopeNoun(
+    @param:StringRes val noGps: Int,
+    @param:StringRes val mapOf: Int,
+    @param:StringRes val noRoute: Int,
+) {
+    Run(R.string.act_run_no_gps, R.string.act_map_of_run, R.string.act_map_no_route_run),
+    Lap(R.string.act_lap_no_gps, R.string.act_map_of_lap, R.string.act_map_no_route_lap),
+    Split(R.string.act_split_no_gps, R.string.act_map_of_split, R.string.act_map_no_route_split),
+    Interval(
+        R.string.act_interval_no_gps,
+        R.string.act_map_of_interval,
+        R.string.act_map_no_route_interval,
+    ),
+}
+
+/** The map's TalkBack label for [scope] (null = the whole activity, no label of its own). */
+@StringRes
+fun ScopeNoun.mapLabel(scope: RunScope?): Int? = when {
+    scope == null -> null
+    scope.hasGps -> mapOf
+    else -> noRoute
 }
 
 /** What the whole-activity scope is called: "Session" for wakesurf, "Whole run", "Whole ride", ... */
@@ -141,7 +160,7 @@ fun buildRunsUi(
     val mapRuns = runs.runs.map { run ->
         TrackRun(
             number = run.number,
-            points = run.lats.zip(run.lons),
+            points = TrackGeometry.validPoints(run.lats, run.lons),
             highlight =
                 run.number == longest,
         )
@@ -188,7 +207,7 @@ fun buildRunsUi(
             } else {
                 null
             },
-            hasGps = run.lats.size >= 2,
+            hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
             startLocal = toLocal(run.startEpochSeconds),
             endLocal = toLocal(
                 run.endEpochSeconds
@@ -283,7 +302,16 @@ fun buildLapsUi(
             LocalDateTime.ofEpochSecond(epoch + utcOffsetSeconds, 0, ZoneOffset.UTC).toLocalTime()
         }
     }
-    val scopes = model.selectable.map { seg ->
+    // A lap's points are the FIT records inside its start..end window (FitLaps), so a lap with any
+    // fix, indoor drift included, has GPS, and one without has none (#274).
+    val mapRuns = model.selectable.map { seg ->
+        TrackRun(
+            number = seg.number!!,
+            points = TrackGeometry.validPoints(seg.lats, seg.lons),
+            highlight = seg.isFastest,
+        )
+    }
+    val scopes = model.selectable.zip(mapRuns) { seg, mapRun ->
         val startMs = seg.startEpochSeconds?.times(1000)
         val endMs = seg.endEpochSeconds?.times(1000)
         val window = startMs != null && endMs != null
@@ -315,13 +343,10 @@ fun buildLapsUi(
             } else {
                 null
             },
-            hasGps = seg.lats.size >= 2,
+            hasGps = mapRun.points.isNotEmpty(),
             startLocal = toLocal(seg.startEpochSeconds),
             endLocal = toLocal(seg.endEpochSeconds),
         )
-    }
-    val mapRuns = model.selectable.map { seg ->
-        TrackRun(number = seg.number!!, points = seg.lats.zip(seg.lons), highlight = seg.isFastest)
     }
     return LapsUi(model, scopes, mapRuns)
 }

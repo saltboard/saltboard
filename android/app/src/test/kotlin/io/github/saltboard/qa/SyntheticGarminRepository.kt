@@ -190,7 +190,7 @@ class SyntheticGarminRepository(
     override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
         val activity = answer("/download/{id}", refresh = false) { account.activity(id) }
             ?: return ActivityFileDownload.NoFile
-        val fixture = javaClass.classLoader?.getResource("fixtures/${activity.type.fitFixture}")
+        val fixture = javaClass.classLoader?.getResource("fixtures/${activity.fitFixture}")
             ?: return ActivityFileDownload.NoFile
         target.parentFile?.mkdirs()
         target.writeBytes(fixture.readBytes())

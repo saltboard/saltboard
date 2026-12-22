@@ -126,6 +126,10 @@
     <string name="act_map_of_lap">خريطة اللفة %1$d</string>
     <string name="act_map_of_split">خريطة الجزء %1$d</string>
     <string name="act_map_of_interval">خريطة الفترة %1$d</string>
+    <string name="act_map_no_route_run">لا يظهر مسار على الخريطة للجولة %1$d</string>
+    <string name="act_map_no_route_lap">لا يظهر مسار على الخريطة للفة %1$d</string>
+    <string name="act_map_no_route_split">لا يظهر مسار على الخريطة للجزء %1$d</string>
+    <string name="act_map_no_route_interval">لا يظهر مسار على الخريطة للفترة %1$d</string>
     <string name="act_whole_session">الجلسة</string>
     <string name="act_whole_run">الجري كاملًا</string>
     <string name="act_whole_walk">المشي كاملًا</string>

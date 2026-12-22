@@ -54,16 +54,20 @@ import org.maplibre.geojson.Point
  * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in [lineColor]
  *   ([accentColor] for the highlighted one) with a numbered start marker. [selectedRun] (a run number with GPS)
  *   switches to run scope: only that run, in [lineColor], with its start dot and end flag, camera fitted to it
- *   (ux-activity-extras.md §7). null = session scope, fit to the whole track.
- * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): the whole track is drawn normally and the [runs] stay
- *   hidden until one is selected; then the track is muted ([transitColor] at 55%) under the selected lap, which gets
- *   its own start dot and end flag. No numbered markers.
+ *   (ux-activity-extras.md §7); a run without GPS keeps the session view. null = session
+ *   scope, fit to the whole track ([trackSelection], [cameraBounds]).
+ * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): [lapMapLook]. The whole track is
+ *   drawn normally and the [runs] stay hidden until one is selected; then the track is muted
+ *   ([transitColor] at 55%) under the selected lap, which gets its own start dot and end flag
+ *   and the camera, however few its GPS points. A selected lap without any GPS point draws no
+ *   segment and no start dot or end flag: the muted track stays as context, framed as for the
+ *   whole activity. No numbered markers.
  * - Uses TextureView so the map can be clipped (rounded corners) by Compose.
  * - The map data credit ([MapCredit]) sits at the bottom end and MapLibre's attribution button at
  *   the bottom start, both at [MapCreditDefaults]'s margins from the map's bottom corners.
  * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
  *   code runs: [TrackMapStandIn] fills the same space, under the same credit, so the renders show
- *   the credit's place and size.
+ *   the credit's place and size, and draws the same [lapMapLook].
  */
 @Composable
 fun TrackMap(
@@ -101,6 +105,9 @@ fun TrackMap(
                 modifier = Modifier.matchParentSize(),
                 cameraPadding = cameraPadding,
                 backgroundColor = fallbackColor,
+                laps = if (runsAreLaps) runs else emptyList(),
+                selectedLap = if (runsAreLaps) selectedRun else null,
+                transitColor = transitColor,
             )
         }
         MapCredit(interactive = interactive, modifier = Modifier.align(Alignment.BottomEnd))
@@ -445,14 +452,12 @@ private class TrackMapController(private val context: Context, private val mapVi
     /**
      * Session scope: transit + all runs with numbered markers. Run scope: only the selected run (activity color)
      * with its start dot and end flag. A selected run without GPS keeps the session view.
+     * Laps: [lapMapLook].
      */
     private fun applySelection(style: Style) {
         val s = spec ?: return
         if (s.runs.isEmpty()) return
-        val run = selected?.let { n -> s.runs.firstOrNull { it.number == n } }?.takeIf {
-            it.points.size >=
-                2
-        }
+        val run = (trackSelection(s.runs, selected) as? TrackSelection.Segment)?.run
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
                 layer,

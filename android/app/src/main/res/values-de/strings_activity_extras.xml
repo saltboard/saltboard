@@ -99,6 +99,10 @@
     <string name="act_map_of_lap">Karte von Runde %1$d</string>
     <string name="act_map_of_split">Karte von Split %1$d</string>
     <string name="act_map_of_interval">Karte von Intervall %1$d</string>
+    <string name="act_map_no_route_run">Keine Route auf der Karte für Run %1$d</string>
+    <string name="act_map_no_route_lap">Keine Route auf der Karte für Runde %1$d</string>
+    <string name="act_map_no_route_split">Keine Route auf der Karte für Split %1$d</string>
+    <string name="act_map_no_route_interval">Keine Route auf der Karte für Intervall %1$d</string>
     <string name="act_whole_session">Session</string>
     <string name="act_whole_run">Ganzer Lauf</string>
     <string name="act_whole_walk">Ganzer Spaziergang</string>

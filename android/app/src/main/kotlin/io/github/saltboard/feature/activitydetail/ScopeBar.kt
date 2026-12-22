@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -238,6 +239,9 @@ internal fun ScopeBar(
     }
 }
 
+/** Test tag of the stepper's "next" button: the QA renders step to a lap with it, as a finger. */
+const val SCOPE_NEXT_TAG = "scope-next"
+
 /** "‹ Lap 3 of 9 ›" in the floating toolbar: steps through the whole activity and its entries. */
 @Composable
 internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit) {
@@ -314,6 +318,7 @@ internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Un
             onClick = { onSelect(if (position < 0) numbers.first() else numbers[position + 1]) },
             shapes = saltboardIconButtonShapes(),
             enabled = numbers.isNotEmpty() && position < numbers.lastIndex,
+            modifier = Modifier.testTag(SCOPE_NEXT_TAG),
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,

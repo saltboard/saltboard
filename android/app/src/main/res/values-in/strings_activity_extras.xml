@@ -99,6 +99,10 @@
     <string name="act_map_of_lap">Peta lap %1$d</string>
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
+    <string name="act_map_no_route_run">Tidak ada rute di peta untuk putaran %1$d</string>
+    <string name="act_map_no_route_lap">Tidak ada rute di peta untuk lap %1$d</string>
+    <string name="act_map_no_route_split">Tidak ada rute di peta untuk split %1$d</string>
+    <string name="act_map_no_route_interval">Tidak ada rute di peta untuk interval %1$d</string>
     <string name="act_whole_session">Keseluruhan</string>
     <string name="act_whole_run">Seluruh lari</string>
     <string name="act_whole_walk">Seluruh jalan kaki</string>

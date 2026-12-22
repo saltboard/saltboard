@@ -114,6 +114,11 @@
     <string name="act_map_of_lap">Map of lap %1$d</string>
     <string name="act_map_of_split">Map of split %1$d</string>
     <string name="act_map_of_interval">Map of interval %1$d</string>
+    <!-- The map's TalkBack label when the selected entry has no GPS point: no route is drawn for it (#274). -->
+    <string name="act_map_no_route_run">No route on the map for run %1$d</string>
+    <string name="act_map_no_route_lap">No route on the map for lap %1$d</string>
+    <string name="act_map_no_route_split">No route on the map for split %1$d</string>
+    <string name="act_map_no_route_interval">No route on the map for interval %1$d</string>
     <string name="act_whole_session">Session</string>
     <string name="act_whole_run">Whole run</string>
     <string name="act_whole_walk">Whole walk</string>

@@ -93,6 +93,10 @@
     <string name="act_map_of_lap">第 %1$d 圈的地图</string>
     <string name="act_map_of_split">第 %1$d 分段的地图</string>
     <string name="act_map_of_interval">第 %1$d 个间歇的地图</string>
+    <string name="act_map_no_route_run">地图上未显示第 %1$d 趟的路线</string>
+    <string name="act_map_no_route_lap">地图上未显示第 %1$d 圈的路线</string>
+    <string name="act_map_no_route_split">地图上未显示第 %1$d 分段的路线</string>
+    <string name="act_map_no_route_interval">地图上未显示第 %1$d 个间歇的路线</string>
     <string name="act_whole_session">全程</string>
     <string name="act_whole_run">整个跑步</string>
     <string name="act_whole_walk">整个步行</string>

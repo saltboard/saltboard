@@ -105,6 +105,10 @@
     <string name="act_map_of_lap">Карта круга %1$d</string>
     <string name="act_map_of_split">Карта отрезка %1$d</string>
     <string name="act_map_of_interval">Карта интервала %1$d</string>
+    <string name="act_map_no_route_run">Нет маршрута на карте для заезда %1$d</string>
+    <string name="act_map_no_route_lap">Нет маршрута на карте для круга %1$d</string>
+    <string name="act_map_no_route_split">Нет маршрута на карте для отрезка %1$d</string>
+    <string name="act_map_no_route_interval">Нет маршрута на карте для интервала %1$d</string>
     <string name="act_whole_session">Сессия</string>
     <string name="act_whole_run">Вся пробежка</string>
     <string name="act_whole_walk">Вся прогулка</string>

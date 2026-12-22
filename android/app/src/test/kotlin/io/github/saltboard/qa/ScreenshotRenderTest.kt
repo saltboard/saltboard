@@ -110,6 +110,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         compose.setContent { SaltboardRoot(container, route) }
         settle()
         try {
+            request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
             File(checkNotNull(out)).apply { mkdirs() }.resolve("error.txt")
@@ -246,13 +247,18 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         fun startTab(screen: QaScreen): String = when (screen.kind) {
             QaScreen.Kind.Week, QaScreen.Kind.ActivitiesFiltered -> TopLevelDestination.Week
             QaScreen.Kind.Month, QaScreen.Kind.Day -> TopLevelDestination.Month
-            QaScreen.Kind.Activities, QaScreen.Kind.ActivityDetail -> TopLevelDestination.Activities
+            QaScreen.Kind.Activities,
+            QaScreen.Kind.ActivityDetail,
+            QaScreen.Kind.ActivityDetailLap,
+            -> TopLevelDestination.Activities
+
             else -> TopLevelDestination.Today
         }.name
 
         /** The screen pushed on top of [startTab], if the screen is not a tab itself. */
         fun launchRoute(screen: QaScreen, account: SyntheticAccount): Any? = when (screen.kind) {
-            QaScreen.Kind.ActivityDetail -> ActivityDetailRoute(
+            // With a lap, the render then steps to it (QaLapSelector).
+            QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap -> ActivityDetailRoute(
                 account.activities.firstOrNull()?.id ?: throw QaInputException(
                     "The data set ${account.dataSet.key} has no activity to open.",
                 ),

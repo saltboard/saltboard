@@ -502,6 +502,8 @@ Planned structural changes are tracked as GitHub issues.
   dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
   plain-background fallback when the basemap fails. Its pure parts (`core/ui/map/TrackGeometry.kt`, JVM-tested):
   `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
+  `trackSelection` tells a selected run or lap with GPS points from one without any, and `lapMapLook`
+  (`LapMapLook.kt`) says what a map with laps draws for it (the track plain or dimmed, the lap, the ends),
   `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
@@ -511,7 +513,8 @@ Planned structural changes are tracked as GitHub issues.
   and wherever the root is not drawn (Robolectric tests, previews: the local's default), because MapLibre's native
   library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
-  Mercator inside the camera padding (`standInPoints`, pure), no basemap and no network. The Share map card gets
+  Mercator inside the camera padding (`standInPoints`, pure), with a selected lap's `lapMapLook` and camera, no
+  basemap and no network. The Share map card gets
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out skips the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,

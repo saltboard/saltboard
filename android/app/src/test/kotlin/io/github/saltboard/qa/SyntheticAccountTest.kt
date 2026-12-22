@@ -128,6 +128,12 @@ class SyntheticAccountTest {
         assertEquals(SyntheticActivityKind.IndoorRowing, rowing.type)
         assertEquals(4.0, rowing.distanceMeters!! / rowing.durationSeconds, 1e-9)
         assertEquals("fit_rowing_laps_synthetic.zip", rowing.type.fitFixture)
+        // The walk that went indoors has a FIT file of its own; older walks keep their sport's.
+        val walks = account(QaDataSet.WalkWithIndoorLaps).activities
+            .filter { it.type == SyntheticActivityKind.Walking }
+        assertEquals("fit_walk_indoor_synthetic.zip", walks.first().fitFixture)
+        assertEquals(walks.first(), account(QaDataSet.WalkWithIndoorLaps).activities.first())
+        assertTrue(walks.drop(1).all { it.fitFixture == it.type.fitFixture })
     }
 
     @Test
@@ -157,6 +163,9 @@ class SyntheticAccountTest {
                 it.fitFixture,
                 javaClass.classLoader?.getResource("fixtures/${it.fitFixture}"),
             )
+        }
+        QaDataSet.entries.mapNotNull(::newestFitFixture).forEach {
+            assertNotNull(it, javaClass.classLoader?.getResource("fixtures/$it"))
         }
     }
 }

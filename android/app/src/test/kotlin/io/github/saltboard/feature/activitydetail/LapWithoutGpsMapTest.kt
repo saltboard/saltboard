@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import io.github.saltboard.R
 import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.ui.map.cameraBounds
@@ -74,7 +75,19 @@ class LapWithoutGpsMapTest {
         assertEquals(listOf(fix), look.lap?.points)
         assertTrue(look.trackDimmed)
         assertEquals(fix to fix, look.ends)
-        assertEquals(TrackGeometry.boundsOf(listOf(fix)), cameraBounds(geometry, runs, selected = 5))
+        assertEquals(
+            TrackGeometry.boundsOf(listOf(fix)),
+            cameraBounds(geometry, runs, selected = 5),
+        )
+    }
+
+    @Test
+    fun theMapLabelSaysWhenNoRouteIsShownForTheLap() {
+        assertNull(ScopeNoun.Lap.mapLabel(null))
+        assertEquals(R.string.act_map_of_lap, ScopeNoun.Lap.mapLabel(laps.scopes[0]))
+        assertEquals(R.string.act_map_no_route_lap, ScopeNoun.Lap.mapLabel(laps.scopes[1]))
+        assertEquals(R.string.act_map_of_lap, ScopeNoun.Lap.mapLabel(laps.scopes[2]))
+        assertEquals(R.string.act_map_no_route_split, ScopeNoun.Split.mapLabel(laps.scopes[1]))
     }
 
     @Test

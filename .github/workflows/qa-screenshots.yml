@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       screen:
-        description: Screen (metric-* = the metric detail)
+        description: Screen (metric-* = the metric detail, activity-detail-lap-N = the activity detail with lap N selected)
         type: choice
         default: today
         options:
@@ -30,6 +30,10 @@ on:
           - activities
           - activities-filtered
           - activity-detail
+          - activity-detail-lap-1
+          - activity-detail-lap-2
+          - activity-detail-lap-3
+          - activity-detail-lap-4
           - metric-heart-rate
           - metric-hrv
           - metric-body-battery
@@ -65,6 +69,7 @@ on:
           - run-with-laps
           - wakesurf-session
           - rowing-with-laps
+          - walk-with-indoor-laps
       state:
         description: State (what Garmin and the cache answer)
         type: choice

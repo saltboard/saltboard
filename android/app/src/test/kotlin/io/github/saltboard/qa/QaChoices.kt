@@ -7,9 +7,10 @@ import io.github.saltboard.core.metric.DetailMetric
 
 /**
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
- * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step.
+ * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step. [lap] is the entry
+ * of the activity detail's scope bar the render steps to ([QaLapSelector]).
  */
-data class QaScreen(val kind: Kind, val metric: DetailMetric? = null) {
+data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: Int? = null) {
     enum class Kind(val key: String) {
         Today("today"),
         Week("week"),
@@ -18,6 +19,7 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null) {
         Activities("activities"),
         ActivitiesFiltered("activities-filtered"),
         ActivityDetail("activity-detail"),
+        ActivityDetailLap("activity-detail-lap"),
         Metric("metric"),
         Settings("settings"),
         Language("language"),
@@ -29,16 +31,27 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null) {
         NetworkLogEntry("network-log-entry"),
     }
 
-    /** The workflow's name for the screen: the kind, or `metric-<metric>` for a metric detail. */
-    val key: String get() = metric?.let { "metric-${kebab(it.name)}" } ?: kind.key
+    /**
+     * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail or
+     * `activity-detail-lap-<n>` for the activity detail with its lap n selected.
+     */
+    val key: String
+        get() = metric?.let { "metric-${kebab(it.name)}" } ?: lap?.let { "${kind.key}-$it" }
+            ?: kind.key
 
     companion object {
-        /** Every screen: each kind once, the metric detail once per [DetailMetric]. */
+        /** The highest lap a render can select: lap 4 of `walk-with-indoor-laps` is its last. */
+        const val MAX_LAP = 4
+
+        /**
+         * Every screen: each kind once, the metric detail once per [DetailMetric], the activity
+         * detail with a lap selected once per lap up to [MAX_LAP].
+         */
         val ALL: List<QaScreen> = Kind.entries.flatMap { kind ->
-            if (kind == Kind.Metric) {
-                DetailMetric.entries.map { QaScreen(kind, it) }
-            } else {
-                listOf(QaScreen(kind))
+            when (kind) {
+                Kind.Metric -> DetailMetric.entries.map { QaScreen(kind, it) }
+                Kind.ActivityDetailLap -> (1..MAX_LAP).map { QaScreen(kind, lap = it) }
+                else -> listOf(QaScreen(kind))
             }
         }
 
@@ -87,6 +100,12 @@ enum class QaDataSet(val key: String) {
      * 500 m and a FIT file with 500 m laps.
      */
     RowingWithLaps("rowing-with-laps"),
+
+    /**
+     * Typical data; the newest activity is a walk that went indoors, without details, so its track
+     * comes from the FIT file: lap 2 has no GPS point and lap 3 only three drifting fixes (#274).
+     */
+    WalkWithIndoorLaps("walk-with-indoor-laps"),
     ;
 
     companion object {

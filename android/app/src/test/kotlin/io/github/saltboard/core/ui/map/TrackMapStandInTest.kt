@@ -55,6 +55,19 @@ class TrackMapStandInTest {
     }
 
     @Test
+    fun aLapIsProjectedWithTheCameraOnTheLap() {
+        // The camera fits the lap's bounds: the lap fills the box, the rest of the track lies
+        // outside it, as on the map.
+        val lap = listOf(-33.050 to 68.250, -33.050 to 68.270)
+        val bounds = TrackGeometry.boundsOf(lap)
+        val (west, east) = standInPoints(lap, bounds, 400f, 300f, inset)
+        assertEquals(10f, west.x, 0.5f)
+        assertEquals(390f, east.x, 0.5f)
+        val (south) = standInPoints(geometry.points, bounds, 400f, 300f, inset)
+        assertTrue("the track's south end is below the box", south.y > 270f)
+    }
+
+    @Test
     fun aSinglePointSitsInTheMiddle() {
         val one = TrackGeometry.of(listOf(GeoPoint(lat = -33.05, lon = 68.25)))
         val (point) = standInPoints(one, 400f, 300f, inset)

@@ -102,6 +102,10 @@
     <string name="act_map_of_lap">Mapa de la vuelta %1$d</string>
     <string name="act_map_of_split">Mapa del parcial %1$d</string>
     <string name="act_map_of_interval">Mapa del intervalo %1$d</string>
+    <string name="act_map_no_route_run">Sin ruta en el mapa para la pasada %1$d</string>
+    <string name="act_map_no_route_lap">Sin ruta en el mapa para la vuelta %1$d</string>
+    <string name="act_map_no_route_split">Sin ruta en el mapa para el parcial %1$d</string>
+    <string name="act_map_no_route_interval">Sin ruta en el mapa para el intervalo %1$d</string>
     <string name="act_whole_session">Sesión</string>
     <string name="act_whole_run">Carrera completa</string>
     <string name="act_whole_walk">Caminata completa</string>

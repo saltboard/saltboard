@@ -38,7 +38,9 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * The map's stand-in where MapLibre cannot run ([MapEngine.StandIn]): a [backgroundColor] tonal
  * surface the size [modifier] gives (so the screen lays out exactly as with the real map), with
  * the track drawn on it in plain Compose as [TrackMap] draws it (cased [lineColor] line, green
- * start dot), fitted inside [cameraPadding]. No basemap, no tiles, no network: the image carries
+ * start dot), fitted inside [cameraPadding]. With [laps] it draws the [lapMapLook] of
+ * [selectedLap] and fits [cameraBounds], as the map does: the track muted ([transitColor]) under
+ * the lap, or alone for a lap without GPS. No basemap, no tiles, no network: the image carries
  * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
  * and how large the phone shows it. Decorative, like the map: the screen labels it.
  */
@@ -49,8 +51,13 @@ fun TrackMapStandIn(
     modifier: Modifier = Modifier,
     cameraPadding: PaddingValues = TrackMapDefaults.cameraPadding(),
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    laps: List<TrackRun> = emptyList(),
+    selectedLap: Int? = null,
+    transitColor: Color = MaterialTheme.colorScheme.outline,
 ) {
     val geometry = remember(track) { TrackGeometry.of(track) }
+    val look = lapMapLook(geometry, laps, selectedLap)
+    val bounds = cameraBounds(geometry, laps, selectedLap)
     val layoutDirection = LocalLayoutDirection.current
     val casingColor = if (isSystemInDarkTheme()) Color(0xFF0F1514) else Color.White
     Canvas(modifier.background(backgroundColor).testTag(TRACK_MAP_STAND_IN_TAG)) {
@@ -63,19 +70,44 @@ fun TrackMapStandIn(
             right = if (ltr) end else start,
             bottom = cameraPadding.calculateBottomPadding().toPx(),
         )
-        val points = standInPoints(geometry, size.width, size.height, inset)
-        if (points.size >= 2) {
-            val path = Path().apply {
-                moveTo(points[0].x, points[0].y)
-                for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
-            }
-            drawPath(path, casingColor, style = line(7.dp.toPx()))
-            drawPath(path, lineColor, style = line(5.dp.toPx()))
+        val project = { points: List<Pair<Double, Double>> ->
+            standInPoints(points, bounds, size.width, size.height, inset)
         }
-        points.firstOrNull()?.let { first ->
+        val trackPath = path(project(geometry.points))
+        if (look.trackDimmed) {
+            trackPath?.let {
+                drawPath(it, casingColor, style = line(5.dp.toPx()))
+                drawPath(
+                    it,
+                    transitColor,
+                    alpha = LAP_CONTEXT_OPACITY,
+                    style = line(3.dp.toPx()),
+                )
+            }
+        } else {
+            trackPath?.let {
+                drawPath(it, casingColor, style = line(7.dp.toPx()))
+                drawPath(it, lineColor, style = line(5.dp.toPx()))
+            }
+        }
+        look.lap?.let { lap ->
+            path(project(lap.points))?.let {
+                drawPath(it, casingColor, style = line(7.dp.toPx()))
+                drawPath(it, lineColor, style = line(5.dp.toPx()))
+            }
+        }
+        look.ends?.let { (first, _) -> project(listOf(first)).firstOrNull() }?.let { first ->
             drawCircle(Color.White, radius = 9.dp.toPx(), center = first)
             drawCircle(Color(START_GREEN), radius = 7.dp.toPx(), center = first)
         }
+    }
+}
+
+/** A polyline through [points]; null below two points. */
+private fun path(points: List<Offset>): Path? = points.takeIf { it.size >= 2 }?.let {
+    Path().apply {
+        moveTo(it[0].x, it[0].y)
+        for (i in 1 until it.size) lineTo(it[i].x, it[i].y)
     }
 }
 
@@ -95,8 +127,17 @@ fun standInPoints(
     width: Float,
     height: Float,
     inset: StandInInset,
+): List<Offset> = standInPoints(geometry.points, geometry.bounds, width, height, inset)
+
+/** [points] in pixels with the camera fitted to [bounds], as [standInPoints] of a track does. */
+fun standInPoints(
+    points: List<Pair<Double, Double>>,
+    bounds: TrackBounds?,
+    width: Float,
+    height: Float,
+    inset: StandInInset,
 ): List<Offset> {
-    val bounds = geometry.bounds ?: return emptyList()
+    if (bounds == null || points.isEmpty()) return emptyList()
     if (width <= 0f || height <= 0f) return emptyList()
     val left = min(inset.left, width / 3)
     val right = min(inset.right, width / 3)
@@ -112,7 +153,7 @@ fun standInPoints(
     val scale = min(boxW / max(east - west, MIN_SPAN), boxH / max(south - north, MIN_SPAN))
     val centerX = (west + east) / 2
     val centerY = (north + south) / 2
-    return geometry.points.map { (lat, lon) ->
+    return points.map { (lat, lon) ->
         Offset(
             (left + boxW / 2 + (mercatorX(lon) - centerX) * scale).toFloat(),
             (top + boxH / 2 + (mercatorY(lat) - centerY) * scale).toFloat(),
