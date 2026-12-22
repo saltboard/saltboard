@@ -93,6 +93,10 @@
     <string name="act_map_of_lap">第 %1$d 圈的地圖</string>
     <string name="act_map_of_split">第 %1$d 分段的地圖</string>
     <string name="act_map_of_interval">第 %1$d 個間歇的地圖</string>
+    <string name="act_map_no_route_run">地圖上未顯示第 %1$d 趟的路線</string>
+    <string name="act_map_no_route_lap">地圖上未顯示第 %1$d 圈的路線</string>
+    <string name="act_map_no_route_split">地圖上未顯示第 %1$d 分段的路線</string>
+    <string name="act_map_no_route_interval">地圖上未顯示第 %1$d 個間歇的路線</string>
     <string name="act_whole_session">全程</string>
     <string name="act_whole_run">整個跑步</string>
     <string name="act_whole_walk">整個步行</string>
@@ -115,7 +119,7 @@
     <string name="act_scope_entry_of">第 %2$d %1$s，共 %3$d</string>
     <string name="act_scope_entry">第 %2$d %1$s</string>
     <string name="act_scope_entry_starred">第 %2$d %1$s，%3$s</string>
-    <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。統計資料只顯示這一%5$s。</string>
+    <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。統計資料只顯示這一%5$s。%6$s</string>
     <string name="act_scope_announce_whole">%1$s，%2$s。統計資料顯示全部。</string>
     <string name="act_fit_title_runs">趟次未載入</string>
     <string name="act_fit_title_laps">圈未載入</string>

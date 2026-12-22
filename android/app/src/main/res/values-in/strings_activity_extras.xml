@@ -99,6 +99,10 @@
     <string name="act_map_of_lap">Peta lap %1$d</string>
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
+    <string name="act_map_no_route_run">Tidak ada rute di peta untuk putaran %1$d</string>
+    <string name="act_map_no_route_lap">Tidak ada rute di peta untuk lap %1$d</string>
+    <string name="act_map_no_route_split">Tidak ada rute di peta untuk split %1$d</string>
+    <string name="act_map_no_route_interval">Tidak ada rute di peta untuk interval %1$d</string>
     <string name="act_whole_session">Keseluruhan</string>
     <string name="act_whole_run">Seluruh lari</string>
     <string name="act_whole_walk">Seluruh jalan kaki</string>
@@ -121,7 +125,7 @@
     <string name="act_scope_entry_of">%1$s %2$d dari %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.</string>
+    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
 
     <string name="act_fit_title_runs">Putaran tidak dapat dimuat</string>

@@ -105,6 +105,10 @@
     <string name="act_map_of_lap">Mapa da volta %1$d</string>
     <string name="act_map_of_split">Mapa da parcial %1$d</string>
     <string name="act_map_of_interval">Mapa do intervalo %1$d</string>
+    <string name="act_map_no_route_run">Sem percurso no mapa para a corrida %1$d</string>
+    <string name="act_map_no_route_lap">Sem percurso no mapa para a volta %1$d</string>
+    <string name="act_map_no_route_split">Sem percurso no mapa para a parcial %1$d</string>
+    <string name="act_map_no_route_interval">Sem percurso no mapa para o intervalo %1$d</string>
     <string name="act_whole_session">Sessão</string>
     <string name="act_whole_run">Corrida inteira</string>
     <string name="act_whole_walk">Caminhada inteira</string>
@@ -135,7 +139,7 @@
     <string name="act_scope_entry_of">%1$s %2$d de %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.</string>
+    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Mostrando todas as estatísticas.</string>
 
     <string name="act_fit_title_runs">As corridas não carregaram</string>

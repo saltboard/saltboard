@@ -102,6 +102,10 @@
     <string name="act_map_of_lap">Mapa de la vuelta %1$d</string>
     <string name="act_map_of_split">Mapa del parcial %1$d</string>
     <string name="act_map_of_interval">Mapa del intervalo %1$d</string>
+    <string name="act_map_no_route_run">Sin ruta en el mapa para la pasada %1$d</string>
+    <string name="act_map_no_route_lap">Sin ruta en el mapa para la vuelta %1$d</string>
+    <string name="act_map_no_route_split">Sin ruta en el mapa para el parcial %1$d</string>
+    <string name="act_map_no_route_interval">Sin ruta en el mapa para el intervalo %1$d</string>
     <string name="act_whole_session">Sesión</string>
     <string name="act_whole_run">Carrera completa</string>
     <string name="act_whole_walk">Caminata completa</string>
@@ -132,7 +136,7 @@
     <string name="act_scope_entry_of">%1$s %2$d de %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Los datos muestran solo esta selección (%5$s).</string>
+    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Los datos muestran solo esta selección (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Los datos muestran todo.</string>
 
     <string name="act_fit_title_runs">No se cargaron las pasadas</string>

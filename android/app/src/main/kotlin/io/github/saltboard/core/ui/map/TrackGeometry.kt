@@ -37,6 +37,13 @@ data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: Tra
             return TrackGeometry(points, boundsOf(points))
         }
 
+        /**
+         * The valid points of a run or lap given as parallel [lats] and [lons], by the rules of
+         * [of]: a run's or lap's points count as GPS only where the track's would.
+         */
+        fun validPoints(lats: List<Double>, lons: List<Double>): List<Pair<Double, Double>> =
+            of(lats.zip(lons) { lat, lon -> GeoPoint(lat = lat, lon = lon) }).points
+
         /** Bounds of [points], widened symmetrically to at least [minSpan] degrees in each direction. Null when empty. */
         fun boundsOf(
             points: List<Pair<Double, Double>>,
@@ -78,16 +85,17 @@ data class TrackRun(
 }
 
 /**
- * What the camera fits: the [selected] run when it has a line of its own (run scope), otherwise
- * the whole track ([geometry]); null when there is nothing to fit.
+ * What the camera fits: the [selected] run or lap when it has GPS points, however few (a single
+ * fix is widened to [TrackGeometry.MIN_SPAN_DEGREES]), otherwise the whole track ([geometry]), as
+ * for the whole activity; null when there is nothing to fit.
  */
 internal fun cameraBounds(
     geometry: TrackGeometry,
     runs: List<TrackRun>,
     selected: Int?,
-): TrackBounds? {
-    val run = selected?.let { n -> runs.firstOrNull { it.number == n } }
-    return run?.takeIf { it.points.size >= 2 }?.bounds ?: geometry.bounds
+): TrackBounds? = when (val selection = trackSelection(runs, selected)) {
+    is TrackSelection.Segment -> selection.run.bounds
+    else -> geometry.bounds
 }
 
 /** Camera padding of a map, one value per side (px). */

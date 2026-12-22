@@ -494,7 +494,8 @@ class SyntheticAccount(
             else -> duration * 2.6
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
-        return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance)
+        val fit = newestFitFixture(dataSet).takeIf { newest } ?: kind.fitFixture
+        return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
     }
 
     /** The sport the data set gives its newest activity; null keeps the every-other-day rotation. */
@@ -502,6 +503,7 @@ class SyntheticAccount(
         QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
         QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
         QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
+        QaDataSet.WalkWithIndoorLaps -> SyntheticActivityKind.Walking
         else -> null
     }
 
