@@ -91,20 +91,20 @@
     <string name="unit_word_lb">磅</string>
     <string name="unit_word_mph">英里/小時</string>
     <string name="act_splits_per_mi">每英里</string>
-    <string name="act_laps_tap_mi">輕觸一英里</string>
     <string name="act_col_mi">英里</string>
     <string name="act_col_pace_mi">配速 /英里</string>
     <string name="act_col_mph">英里/時</string>
-    <string name="act_noun_split_mi">英里</string>
-    <string name="act_noun_split_title_mi">英里</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="other">%1$d 英里</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="other">每分鐘 %1$s 次</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d 小時</item>
     </plurals>
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分鐘</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="other">%d 秒</item>
     </plurals>
     <string name="unit_spoken_no_time">零分鐘</string>
     <string name="unit_spoken_under_a_minute">不到一分鐘</string>

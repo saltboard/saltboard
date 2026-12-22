@@ -107,7 +107,6 @@
     <string name="act_run_longest">Longest</string>
     <string name="act_run_avg">avg %1$s</string>
     <string name="act_run_max">max %1$s</string>
-    <string name="act_run_selected">Shown on the map</string>
 
     <!-- Detail: session / single-run scope (ux-activity-extras.md §7) -->
     <string name="act_scope_session_cd">Whole session</string>

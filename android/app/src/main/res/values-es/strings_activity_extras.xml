@@ -36,7 +36,7 @@
     <string name="act_laps_workout">Pasos del entrenamiento del reloj</string>
     <string name="act_laps_pool">Piscina de %1$s</string>
     <string name="act_laps_tap_lap">toca una vuelta para destacarla</string>
-    <string name="act_laps_tap_km">toca un km</string>
+    <string name="act_laps_tap_split">toca un parcial para destacarlo</string>
     <string name="act_laps_tap_interval">toca un intervalo para ver sus largos</string>
     <string name="act_laps_faster">más rápido</string>
     <string name="act_laps_slower">más lento</string>
@@ -68,33 +68,29 @@
     <string name="act_step_rest">Descanso</string>
     <string name="act_step_work">Trabajo</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="one">Mostrar %1$d vuelta</item>
-        <item quantity="many">Mostrar las %1$d de vueltas</item>
-        <item quantity="other">Mostrar las %1$d vueltas</item>
-    </plurals>
+    <string name="act_laps_show_all">Mostrar todo (%1$d)</string>
     <string name="act_laps_show_lengths">Mostrar largos</string>
     <string name="act_laps_hide_lengths">Ocultar largos</string>
     <string name="act_lap_faster_by">%1$s más rápido que la media</string>
     <string name="act_lap_slower_by">%1$s más lento que la media</string>
     <string name="act_lap_same_as_avg">igual que la media</string>
-    <string name="act_lap_hr_spoken">frecuencia cardiaca %1$d</string>
+    <string name="act_lap_hr_spoken">frecuencia cardiaca %1$s</string>
+    <string name="act_lap_show_on_map">Mostrar en el mapa</string>
+    <string name="act_lap_show_whole">Mostrar la actividad completa</string>
     <string name="act_laps_chart_description">%1$s comparado con la media de %2$s.</string>
     <string name="act_laps_chart_fastest">Más rápido: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Más lento: %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Ritmo por vuelta</string>
-    <string name="act_laps_chart_speed">Velocidad por vuelta</string>
     <string name="act_stat_lap_calories">Calorías · total de la vuelta</string>
     <string name="act_scope_next">Siguiente: %1$s</string>
     <string name="act_scope_previous">Anterior: %1$s</string>
 
     <string name="act_noun_run">pasada</string>
     <string name="act_noun_lap">vuelta</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">parcial</string>
     <string name="act_noun_interval">intervalo</string>
     <string name="act_noun_run_title">Pasada</string>
     <string name="act_noun_lap_title">Vuelta</string>
-    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_split_title">Parcial</string>
     <string name="act_noun_interval_title">Intervalo</string>
     <string name="act_lap_no_gps">Sin GPS para esta vuelta</string>
     <string name="act_split_no_gps">Sin GPS para este parcial</string>
@@ -106,6 +102,13 @@
     <string name="act_map_no_route_lap">Sin ruta en el mapa para la vuelta %1$d</string>
     <string name="act_map_no_route_split">Sin ruta en el mapa para el parcial %1$d</string>
     <string name="act_map_no_route_interval">Sin ruta en el mapa para el intervalo %1$d</string>
+    <string name="act_map_of_whole_session">Mapa de la sesión completa</string>
+    <string name="act_map_of_whole_run">Mapa de la carrera completa</string>
+    <string name="act_map_of_whole_walk">Mapa de la caminata completa</string>
+    <string name="act_map_of_whole_hike">Mapa de la ruta completa</string>
+    <string name="act_map_of_whole_ride">Mapa de la salida completa</string>
+    <string name="act_map_of_whole_swim">Mapa del nado completo</string>
+    <string name="act_map_of_whole_activity">Mapa de la actividad completa</string>
     <string name="act_whole_session">Sesión</string>
     <string name="act_whole_run">Carrera completa</string>
     <string name="act_whole_walk">Caminata completa</string>
@@ -124,9 +127,9 @@
         <item quantity="other">%1$d vueltas</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="one">%1$d km</item>
-        <item quantity="many">%1$d km</item>
-        <item quantity="other">%1$d km</item>
+        <item quantity="one">%1$d parcial</item>
+        <item quantity="many">%1$d de parciales</item>
+        <item quantity="other">%1$d parciales</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="one">%1$d intervalo</item>

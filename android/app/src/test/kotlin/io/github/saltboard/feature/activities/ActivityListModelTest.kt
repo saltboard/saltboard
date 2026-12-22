@@ -115,13 +115,13 @@ class ActivityListModelTest {
         )
         assertEquals(
             "5.0 mi",
-            rowDistance(item(6, "running", null).copy(distance = 8046.72), imperial),
+            rowDistance(item(6, "running", null).copy(distance = 8046.72), imperial)?.text,
         )
         assertEquals(
             "1,200 m",
-            rowDistance(item(7, "lap_swimming", null).copy(distance = 1200.0), imperial),
+            rowDistance(item(7, "lap_swimming", null).copy(distance = 1200.0), imperial)?.text,
         )
-        assertEquals("8.0 km", rowDistance(item(6, "running", null).copy(distance = 8046.72)))
+        assertEquals("8.0 km", rowDistance(item(6, "running", null).copy(distance = 8046.72))?.text)
     }
 
     /**
@@ -143,8 +143,8 @@ class ActivityListModelTest {
         )
         for ((tag, distances) in expected) {
             Locale.setDefault(Locale.forLanguageTag(tag))
-            assertEquals(tag, distances.first, rowDistance(walk))
-            assertEquals(tag, distances.second, rowDistance(swim))
+            assertEquals(tag, distances.first, rowDistance(walk)?.text)
+            assertEquals(tag, distances.second, rowDistance(swim)?.text)
         }
     }
 
@@ -162,8 +162,8 @@ class ActivityListModelTest {
         val swim = item(9, "lap_swimming", null).copy(distance = 1_500.0)
         val fsi = Bidi.FSI
         val pdi = Bidi.PDI
-        assertEquals("${fsi}\u0661\u066B\u0667 \u0643\u0645$pdi", rowDistance(walk))
-        assertEquals("${fsi}\u0661\u066C\u0665\u0660\u0660 \u0645$pdi", rowDistance(swim))
+        assertEquals("${fsi}\u0661\u066B\u0667 \u0643\u0645$pdi", rowDistance(walk)?.text)
+        assertEquals("${fsi}\u0661\u066C\u0665\u0660\u0660 \u0645$pdi", rowDistance(swim)?.text)
     }
 
     /** The trailing metric in German and Arabic: decimal comma, Arabic-Indic digits. */
@@ -221,4 +221,8 @@ class ActivityListModelTest {
         // One bidi isolate around the whole value, so the time and unit keep their order in RTL.
         assertEquals(Bidi.isolate(Bidi.strip(arabic)), arabic)
     }
+
+    /** The key metric of [item]'s row as drawn. */
+    private fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric) =
+        rowMetric(item, units)?.text
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -177,7 +178,7 @@ internal fun HistoryCard(
 internal fun HistoryHeader(rangeText: String) {
     val title = stringResource(R.string.metric_history_title)
     FlowRow(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+        Modifier.fillMaxWidth().clearAndSetSemantics {
             heading()
             contentDescription = "$title, $rangeText"
         },

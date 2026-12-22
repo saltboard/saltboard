@@ -9,7 +9,7 @@
     <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que perdeu nesta atividade. A Garmin não publica como é calculada, por isso use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
     <string name="act_splits_computed">Calculado pelo GPS (nenhuma volta registada)</string>
     <string name="act_laps_tap_lap">toque numa volta para a destacar</string>
-    <string name="act_laps_tap_km">toque num km</string>
+    <string name="act_laps_tap_split">toque numa parcial para a destacar</string>
     <string name="act_laps_tap_interval">toque num intervalo para ver os comprimentos</string>
     <string name="act_laps_grey_note">Cinzento = aquecimento, recuperação, arrefecimento</string>
     <string name="act_laps_rest_note">Cinzento = descanso</string>
@@ -17,6 +17,8 @@
     <string name="act_step_cooldown">Arrefecimento</string>
     <string name="act_laps_show_lengths">Mostrar comprimentos</string>
     <string name="act_laps_hide_lengths">Ocultar comprimentos</string>
+    <string name="act_map_of_whole_hike">Mapa do percurso pedestre inteiro</string>
+    <string name="act_map_of_whole_ride">Mapa do percurso de bicicleta inteiro</string>
     <string name="act_whole_hike">Percurso pedestre inteiro</string>
     <string name="act_whole_ride">Percurso de bicicleta inteiro</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. A mostrar todas as estatísticas.</string>

@@ -40,8 +40,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,6 +71,7 @@ import kotlin.math.min
 
 /** Ring diameter (docs/ux-home.md section 5.1); on narrow screens the ring shrinks with its column, square. */
 internal val RingSize = RingTextLayout.DESIGN_DIAMETER_DP.dp
+
 /** Stroke width of a ring's track and arc, shared with the hero skeleton. */
 internal val RingStroke = 11.dp
 
@@ -241,35 +242,38 @@ internal fun HeroCard(
                 val bbMissingUnit = if (missing == MissingReason.Offline) bbUnit else ringReason
                 val high = hero.bodyBatteryHigh
                 val low = hero.bodyBatteryLow
+                val bbHighLow = if (high != null && low != null) {
+                    stringResource(
+                        R.string.today_ring_bb_high_low,
+                        Format.integer(high),
+                        Format.integer(low),
+                    )
+                } else {
+                    null
+                }
                 RingMetric(
                     icon = MetricGlyph.BodyBattery.duo,
                     label = stringResource(R.string.today_ring_body_battery),
                     unit = bbUnit,
-                    subLine = if (high != null && low != null) {
-                        stringResource(
-                            R.string.today_ring_bb_high_low,
-                            Format.integer(high),
-                            Format.integer(low),
-                        )
-                    } else {
-                        null
-                    },
+                    subLine = bbHighLow,
                     value = hero.bodyBattery,
                     goal = 100,
                     missingUnit = bbMissingUnit,
                     color = series.seriesBattery,
-                    description = hero.bodyBattery?.let {
-                        stringResource(
-                            R.string.today_ring_a11y_bb,
-                            Format.integer(it),
-                            bbSpokenUnit,
-                        )
-                    }
-                        ?: stringResource(
+                    // With the "high 88 · low 31" line under the ring.
+                    description = (
+                        hero.bodyBattery?.let {
+                            stringResource(
+                                R.string.today_ring_a11y_bb,
+                                Format.integer(it),
+                                bbSpokenUnit,
+                            )
+                        } ?: stringResource(
                             R.string.today_a11y_value_missing,
                             stringResource(R.string.today_ring_body_battery),
                             spokenReason,
-                        ),
+                        )
+                        ).withSentence(bbHighLow),
                     animateFill = fillNow,
                     countUp = countNow,
                     showGoal = false,
@@ -366,7 +370,8 @@ private fun RingMetric(
         modifier = modifier
             .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
             .padding(SaltboardSpacing.xxs)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            // After the click, which it would clear: the ring is one text, read once (#278).
+            .clearAndSetSemantics { contentDescription = description },
     ) {
         // widthIn before fillMaxWidth: the cap applies to the incoming constraints, then the ring fills it.
         BoxWithConstraints(

@@ -51,7 +51,7 @@
     <!-- "Pool 25 m" -->
     <string name="act_laps_pool">المسبح %1$s</string>
     <string name="act_laps_tap_lap">النقر على لفة يركّز عليها</string>
-    <string name="act_laps_tap_km">النقر على كيلومتر</string>
+    <string name="act_laps_tap_split">النقر على جزء يركّز عليه</string>
     <string name="act_laps_tap_interval">النقر على فترة يعرض أطوالها</string>
     <string name="act_laps_faster">أسرع</string>
     <string name="act_laps_slower">أبطأ</string>
@@ -86,27 +86,20 @@
     <string name="act_step_work">عمل</string>
     <!-- "1 · Run" -->
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="zero">عرض كل اللفات (%1$d)</item>
-        <item quantity="one">عرض اللفة (%1$d)</item>
-        <item quantity="two">عرض اللفتين (%1$d)</item>
-        <item quantity="few">عرض كل اللفات الـ%1$d</item>
-        <item quantity="many">عرض كل اللفات الـ%1$d</item>
-        <item quantity="other">عرض كل اللفات الـ%1$d</item>
-    </plurals>
+    <string name="act_laps_show_all">عرض الكل (%1$d)</string>
     <string name="act_laps_show_lengths">عرض الأطوال</string>
     <string name="act_laps_hide_lengths">إخفاء الأطوال</string>
     <!-- TalkBack -->
     <string name="act_lap_faster_by">أسرع من المتوسط بمقدار %1$s</string>
     <string name="act_lap_slower_by">أبطأ من المتوسط بمقدار %1$s</string>
     <string name="act_lap_same_as_avg">مثل المتوسط</string>
-    <string name="act_lap_hr_spoken">نبض القلب %1$d</string>
+    <string name="act_lap_hr_spoken">نبض القلب %1$s</string>
+    <string name="act_lap_show_on_map">عرض على الخريطة</string>
+    <string name="act_lap_show_whole">عرض النشاط كاملًا</string>
     <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
     <string name="act_laps_chart_description">&#x200F;%1$s مقارنة بالمتوسط %2$s.</string>
     <string name="act_laps_chart_fastest">الأسرع: %1$s %2$d، %3$s، %4$s.</string>
     <string name="act_laps_chart_slowest">الأبطأ: %1$s %2$d، %3$s.</string>
-    <string name="act_laps_chart_pace">وتيرة اللفات</string>
-    <string name="act_laps_chart_speed">سرعة اللفات</string>
     <string name="act_stat_lap_calories">السعرات · مجموع اللفة</string>
     <string name="act_scope_next">التالي: %1$s</string>
     <string name="act_scope_previous">السابق: %1$s</string>
@@ -114,11 +107,11 @@
     <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
     <string name="act_noun_run">جولة</string>
     <string name="act_noun_lap">لفة</string>
-    <string name="act_noun_split">كم</string>
+    <string name="act_noun_split">جزء</string>
     <string name="act_noun_interval">فترة</string>
     <string name="act_noun_run_title">الجولة</string>
     <string name="act_noun_lap_title">اللفة</string>
-    <string name="act_noun_split_title">الكيلومتر</string>
+    <string name="act_noun_split_title">الجزء</string>
     <string name="act_noun_interval_title">الفترة</string>
     <string name="act_lap_no_gps">لا يوجد GPS لهذه اللفة</string>
     <string name="act_split_no_gps">لا يوجد GPS لهذا الجزء</string>
@@ -130,6 +123,13 @@
     <string name="act_map_no_route_lap">لا يظهر مسار على الخريطة للفة %1$d</string>
     <string name="act_map_no_route_split">لا يظهر مسار على الخريطة للجزء %1$d</string>
     <string name="act_map_no_route_interval">لا يظهر مسار على الخريطة للفترة %1$d</string>
+    <string name="act_map_of_whole_session">خريطة الجلسة كاملة</string>
+    <string name="act_map_of_whole_run">خريطة الجري كاملًا</string>
+    <string name="act_map_of_whole_walk">خريطة المشي كاملًا</string>
+    <string name="act_map_of_whole_hike">خريطة النزهة كاملة</string>
+    <string name="act_map_of_whole_ride">خريطة الركوب كاملًا</string>
+    <string name="act_map_of_whole_swim">خريطة السباحة كاملة</string>
+    <string name="act_map_of_whole_activity">خريطة النشاط كاملًا</string>
     <string name="act_whole_session">الجلسة</string>
     <string name="act_whole_run">الجري كاملًا</string>
     <string name="act_whole_walk">المشي كاملًا</string>
@@ -154,12 +154,12 @@
         <item quantity="other">&#x200F;%1$d لفة</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="zero">&#x200F;%1$d كم</item>
-        <item quantity="one">&#x200F;%1$d كم</item>
-        <item quantity="two">&#x200F;%1$d كم</item>
-        <item quantity="few">&#x200F;%1$d كم</item>
-        <item quantity="many">&#x200F;%1$d كم</item>
-        <item quantity="other">&#x200F;%1$d كم</item>
+        <item quantity="zero">&#x200F;%1$d جزء</item>
+        <item quantity="one">جزء واحد</item>
+        <item quantity="two">جزءان</item>
+        <item quantity="few">&#x200F;%1$d أجزاء</item>
+        <item quantity="many">&#x200F;%1$d جزءًا</item>
+        <item quantity="other">&#x200F;%1$d جزء</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="zero">&#x200F;%1$d فترة</item>

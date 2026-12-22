@@ -267,7 +267,7 @@ never for body text.
 | Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
-| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `keyMetric`) | stable |
+| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `rowMetric`) | stable |
 | Month group headers | sticky `stickyHeader` with `titleSmall` | stable |
 | Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
 | Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |
@@ -450,7 +450,9 @@ no line ends inside a word (`ChoiceLabelFit`), and a title is whole or ellipsize
   (at most two lines on the narrowest header map, a 320 dp window) and grows upwards and towards the start
   (`MapCredit`).
 - **Track:** the activity color at 5 dp width, with a 7 dp casing underneath (white in light mode, `#0F1514` in dark).
-  Joins and caps are round. Skip `valid == false` points.
+  Joins and caps are round. Skip `valid == false` points. Under a selected lap the whole track is the context: 3 dp in
+  `outline`, never translucent, over a 5 dp casing (`TrackWidths`), at least 3:1 against both basemaps
+  (`LapContextContrastTest`).
 - **Markers:** start is a 14 dp circle filled `#1A6B3C` (`trendGood`) with a 2 dp white ring.
   End is a 16 dp checkered-flag disk (black and white). The two differ **by shape**, not only by color.
 - **Camera:** fit to bounds with padding of 48 dp on the sides and 48 dp on top plus the status-bar inset,
@@ -541,7 +543,11 @@ Floating tab bar drag: one `VirtualKey` per tab the finger crosses (a step above
 11. Motion uses `MaterialTheme.motionScheme` with no hard-coded `tween`, and everything snaps with animations off.
 12. Predictive back works: back from a pushed screen shows the rounded 90 % card over the dimmed previous screen
     and springs back on cancel, and back from a sheet shrinks the sheet.
-13. TalkBack: run each screen with the screen reader. Cards are merged and charts are summarized.
+13. TalkBack: run each screen with the screen reader. Cards are merged and charts are summarized. A card with its own
+    description sets it with `clearAndSetSemantics`, after `clickable` in the modifier chain, never with
+    `semantics(mergeDescendants = true)`, which reads the children again after it; the description holds everything
+    the card shows, units in words, and the block keeps the card's `heading()`, `liveRegion` and state. Tests read it with
+    `TalkBackText`.
 14. 200% font size: nothing is truncated, and grids reflow.
 15. All touch targets are ≥ 48 dp (check with Accessibility Scanner).
 16. Experimental APIs are wrapped, and each `@OptIn` appears in only one file per API.

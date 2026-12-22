@@ -35,7 +35,7 @@
     <string name="act_laps_workout">Langkah latihan dari jam tangan</string>
     <string name="act_laps_pool">Kolam %1$s</string>
     <string name="act_laps_tap_lap">ketuk lap untuk memfokuskannya</string>
-    <string name="act_laps_tap_km">ketuk satu km</string>
+    <string name="act_laps_tap_split">ketuk split untuk memfokuskannya</string>
     <string name="act_laps_tap_interval">ketuk interval untuk melihat panjang kolamnya</string>
     <string name="act_laps_faster">lebih cepat</string>
     <string name="act_laps_slower">lebih lambat</string>
@@ -67,31 +67,29 @@
     <string name="act_step_rest">Istirahat</string>
     <string name="act_step_work">Kerja</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="other">Tampilkan semua %1$d lap</item>
-    </plurals>
+    <string name="act_laps_show_all">Tampilkan semua (%1$d)</string>
     <string name="act_laps_show_lengths">Tampilkan panjang kolam</string>
     <string name="act_laps_hide_lengths">Sembunyikan panjang kolam</string>
     <string name="act_lap_faster_by">%1$s lebih cepat dari rata-rata</string>
     <string name="act_lap_slower_by">%1$s lebih lambat dari rata-rata</string>
     <string name="act_lap_same_as_avg">sama dengan rata-rata</string>
-    <string name="act_lap_hr_spoken">denyut jantung %1$d</string>
+    <string name="act_lap_hr_spoken">denyut jantung %1$s</string>
+    <string name="act_lap_show_on_map">Tampilkan di peta</string>
+    <string name="act_lap_show_whole">Tampilkan seluruh aktivitas</string>
     <string name="act_laps_chart_description">%1$s dibandingkan dengan rata-rata %2$s.</string>
     <string name="act_laps_chart_fastest">Tercepat: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Paling lambat: %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Pace lap</string>
-    <string name="act_laps_chart_speed">Kecepatan lap</string>
     <string name="act_stat_lap_calories">Kalori · total lap</string>
     <string name="act_scope_next">%1$s berikutnya</string>
     <string name="act_scope_previous">%1$s sebelumnya</string>
 
     <string name="act_noun_run">putaran</string>
     <string name="act_noun_lap">lap</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
     <string name="act_noun_run_title">Putaran</string>
     <string name="act_noun_lap_title">Lap</string>
-    <string name="act_noun_split_title">km</string>
+    <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Interval</string>
     <string name="act_lap_no_gps">Tidak ada GPS untuk lap ini</string>
     <string name="act_split_no_gps">Tidak ada GPS untuk split ini</string>
@@ -103,6 +101,13 @@
     <string name="act_map_no_route_lap">Tidak ada rute di peta untuk lap %1$d</string>
     <string name="act_map_no_route_split">Tidak ada rute di peta untuk split %1$d</string>
     <string name="act_map_no_route_interval">Tidak ada rute di peta untuk interval %1$d</string>
+    <string name="act_map_of_whole_session">Peta seluruh sesi</string>
+    <string name="act_map_of_whole_run">Peta seluruh lari</string>
+    <string name="act_map_of_whole_walk">Peta seluruh jalan kaki</string>
+    <string name="act_map_of_whole_hike">Peta seluruh hiking</string>
+    <string name="act_map_of_whole_ride">Peta seluruh sesi sepeda</string>
+    <string name="act_map_of_whole_swim">Peta seluruh renang</string>
+    <string name="act_map_of_whole_activity">Peta seluruh aktivitas</string>
     <string name="act_whole_session">Keseluruhan</string>
     <string name="act_whole_run">Seluruh lari</string>
     <string name="act_whole_walk">Seluruh jalan kaki</string>
@@ -117,7 +122,7 @@
         <item quantity="other">%1$d lap</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="other">%1$d km</item>
+        <item quantity="other">%1$d split</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="other">%1$d interval</item>

@@ -34,7 +34,7 @@
     <string name="act_laps_workout">Trainingsschritte von der Uhr</string>
     <string name="act_laps_pool">Becken %1$s</string>
     <string name="act_laps_tap_lap">Runde antippen zum Hervorheben</string>
-    <string name="act_laps_tap_km">km antippen</string>
+    <string name="act_laps_tap_split">Split antippen zum Hervorheben</string>
     <string name="act_laps_tap_interval">Intervall antippen für seine Bahnen</string>
     <string name="act_laps_faster">schneller</string>
     <string name="act_laps_slower">langsamer</string>
@@ -66,32 +66,29 @@
     <string name="act_step_rest">Pause</string>
     <string name="act_step_work">Belastung</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="one">%1$d Runde zeigen</item>
-        <item quantity="other">Alle %1$d Runden zeigen</item>
-    </plurals>
+    <string name="act_laps_show_all">Alle zeigen (%1$d)</string>
     <string name="act_laps_show_lengths">Bahnen zeigen</string>
     <string name="act_laps_hide_lengths">Bahnen ausblenden</string>
     <string name="act_lap_faster_by">%1$s schneller als der Durchschnitt</string>
     <string name="act_lap_slower_by">%1$s langsamer als der Durchschnitt</string>
     <string name="act_lap_same_as_avg">wie der Durchschnitt</string>
-    <string name="act_lap_hr_spoken">Herzfrequenz %1$d</string>
+    <string name="act_lap_hr_spoken">Herzfrequenz %1$s</string>
+    <string name="act_lap_show_on_map">Auf der Karte zeigen</string>
+    <string name="act_lap_show_whole">Ganze Aktivität zeigen</string>
     <string name="act_laps_chart_description">%1$s im Vergleich zum Durchschnitt von %2$s.</string>
     <string name="act_laps_chart_fastest">Schnellste: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Langsamste: %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Rundenpace</string>
-    <string name="act_laps_chart_speed">Rundengeschwindigkeit</string>
     <string name="act_stat_lap_calories">Kalorien · Runde gesamt</string>
     <string name="act_scope_next">Weiter: %1$s</string>
     <string name="act_scope_previous">Zurück: %1$s</string>
 
     <string name="act_noun_run">Run</string>
     <string name="act_noun_lap">Runde</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">Split</string>
     <string name="act_noun_interval">Intervall</string>
     <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Runde</string>
-    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Intervall</string>
     <string name="act_lap_no_gps">Kein GPS für diese Runde</string>
     <string name="act_split_no_gps">Kein GPS für diesen Split</string>
@@ -103,6 +100,13 @@
     <string name="act_map_no_route_lap">Keine Route auf der Karte für Runde %1$d</string>
     <string name="act_map_no_route_split">Keine Route auf der Karte für Split %1$d</string>
     <string name="act_map_no_route_interval">Keine Route auf der Karte für Intervall %1$d</string>
+    <string name="act_map_of_whole_session">Karte der ganzen Session</string>
+    <string name="act_map_of_whole_run">Karte des ganzen Laufs</string>
+    <string name="act_map_of_whole_walk">Karte des ganzen Spaziergangs</string>
+    <string name="act_map_of_whole_hike">Karte der ganzen Wanderung</string>
+    <string name="act_map_of_whole_ride">Karte der ganzen Fahrt</string>
+    <string name="act_map_of_whole_swim">Karte des ganzen Schwimmens</string>
+    <string name="act_map_of_whole_activity">Karte der ganzen Aktivität</string>
     <string name="act_whole_session">Session</string>
     <string name="act_whole_run">Ganzer Lauf</string>
     <string name="act_whole_walk">Ganzer Spaziergang</string>
@@ -119,8 +123,8 @@
         <item quantity="other">%1$d Runden</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="one">%1$d km</item>
-        <item quantity="other">%1$d km</item>
+        <item quantity="one">%1$d Split</item>
+        <item quantity="other">%1$d Splits</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="one">%1$d Intervall</item>

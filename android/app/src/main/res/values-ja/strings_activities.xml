@@ -93,7 +93,6 @@
     <string name="act_run_longest">最長</string>
     <string name="act_run_avg">平均 %1$s</string>
     <string name="act_run_max">最大 %1$s</string>
-    <string name="act_run_selected">地図に表示中</string>
     <string name="act_scope_session_cd">セッション全体</string>
     <string name="act_map_of_run">ライド %1$d の地図</string>
     <string name="act_run_no_gps">このライドには GPS がありません</string>

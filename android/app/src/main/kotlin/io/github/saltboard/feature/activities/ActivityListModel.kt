@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.MetersPace
 import io.github.saltboard.core.metric.paceMeters
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import java.time.YearMonth
@@ -51,39 +52,68 @@ internal fun metersPace(item: ActivityListItem): MetersPace? =
     paceMeters(item.typeKey)?.let { MetersPace.of(item.averageSpeed, it) }
 
 /**
- * The one trailing number of a row, by type, in [units]: a [MetersPace] for swims (`/100 m`) and
+ * The one trailing value of a row: [text] as drawn, and what TalkBack reads instead, a
+ * [MetersPace], a [Measure] or a heart rate in words (`spokenKeyMetric`).
+ */
+internal sealed interface RowMetric {
+    val text: String
+
+    /** `3:31 /100 m`, `2:05 /500 m`. */
+    data class PerMeters(val pace: MetersPace) : RowMetric {
+        override val text: String
+            get() = Bidi.isolate(
+                "${paceClock(pace.seconds)} ${Format.perMetersSymbol(pace.meters)}",
+            )
+    }
+
+    /** `5:32 /km`, `21.4 km/h`. */
+    data class Value(val measure: Measure) : RowMetric {
+        override val text: String get() = measure.text
+    }
+
+    /** `154 bpm`. */
+    data class HeartRate(val bpm: Double) : RowMetric {
+        override val text: String get() = Format.bpm(bpm)
+    }
+}
+
+/**
+ * The one trailing value of a row, by type, in [units]: a [MetersPace] for swims (`/100 m`) and
  * rowing (`/500 m`), pace for runs and walks, max speed for water sports
  * ([ActivityGroup.WaterSports]) and average speed for rides, otherwise average HR (indoor cardio
  * machines, and a swim or rowing session without a speed). Null when not available.
  */
-fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String? {
+internal fun rowMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): RowMetric? {
     val key = item.typeKey.lowercase()
-    val speed = item.averageSpeed?.takeIf { it > 0.0 }
-    return when {
-        paceMeters(key) != null -> metersPace(item)?.let {
-            Bidi.isolate("${paceClock(it.seconds)} ${Format.perMetersSymbol(it.meters)}")
-        }
-
-        ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports ->
-            item.maxSpeed?.takeIf { it > 0.0 }?.let { Format.speed(it, units) }
-
-        "cycl" in key || "bik" in key || "ride" in key -> speed?.let { Format.speed(it, units) }
-
-        "run" in key || "walk" in key || "hik" in key -> speed?.let { Format.pace(it, units) }
-
+    val measure = when {
+        paceMeters(key) != null -> null
+        ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports -> item.maxSpeed.speed(units)
+        RIDE_KEYS.any { it in key } -> item.averageSpeed.speed(units)
+        FOOT_KEYS.any { it in key } -> item.averageSpeed?.let { Format.paceMeasure(it, units) }
         else -> null
-    } ?: item.averageHR?.takeIf { it > 0.0 }?.let { Format.bpm(it) }
+    }
+    return metersPace(item)?.let(RowMetric::PerMeters)
+        ?: measure?.let(RowMetric::Value)
+        ?: item.averageHR?.takeIf { it > 0.0 }?.let(RowMetric::HeartRate)
 }
+
+/** Parts of Garmin's type keys whose rows show a speed, and those that show a pace. */
+private val RIDE_KEYS = listOf("cycl", "bik", "ride")
+private val FOOT_KEYS = listOf("run", "walk", "hik")
+
+/** A speed (m/s) in [units]; null for a missing or non-positive one. */
+private fun Double?.speed(units: UnitSystem): Measure? =
+    this?.takeIf { it > 0.0 }?.let { Format.speedMeasure(it, units) }
 
 /**
  * Distance for a row: swims in meters (the pool's unit), everything else in [units]; null when
  * there is no distance.
  */
-fun rowDistance(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): String? {
+fun rowDistance(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): Measure? {
     val meters = item.distance?.takeIf { it > 0.0 } ?: return null
     return if ("swim" in item.typeKey.lowercase()) {
-        Format.metersMeasure(meters).text
+        Format.metersMeasure(meters)
     } else {
-        Format.distance(meters, units)
+        Format.distanceMeasure(meters, units)
     }
 }

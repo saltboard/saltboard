@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -138,7 +139,8 @@ private fun StressSplit(stress: StressTile, onClick: () -> Unit) {
             .fillMaxWidth()
             .viewTrendClickable(MaterialTheme.shapes.large, onClick)
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
-            .semantics(mergeDescendants = true) { contentDescription = line },
+            // After the click, which it would clear: the line is read once.
+            .clearAndSetSemantics { contentDescription = line },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {
         SaltboardStackedBar(

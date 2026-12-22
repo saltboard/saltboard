@@ -119,16 +119,13 @@
     <string name="unit_word_mph">millas por hora</string>
 
     <string name="act_splits_per_mi">por milla</string>
-    <string name="act_laps_tap_mi">toca una milla</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Ritmo /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">milla</string>
-    <string name="act_noun_split_title_mi">Milla</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="one">%1$d milla</item>
-        <item quantity="many">%1$d de millas</item>
-        <item quantity="other">%1$d millas</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">%1$s pulsación por minuto</item>
+        <item quantity="many">%1$s de pulsaciones por minuto</item>
+        <item quantity="other">%1$s pulsaciones por minuto</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hora</item>
@@ -139,6 +136,11 @@
         <item quantity="one">%d minuto</item>
         <item quantity="many">%d de minutos</item>
         <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d de segundos</item>
+        <item quantity="other">%d segundos</item>
     </plurals>
     <string name="unit_spoken_no_time">ningún minuto</string>
     <string name="unit_spoken_under_a_minute">menos de un minuto</string>

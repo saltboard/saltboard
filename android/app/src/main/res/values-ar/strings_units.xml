@@ -167,19 +167,16 @@
 
     <!-- Imperial variants of the laps card (docs/ux-activity-extras.md 2) -->
     <string name="act_splits_per_mi">لكل ميل</string>
-    <string name="act_laps_tap_mi">النقر على ميل</string>
     <string name="act_col_mi">ميل</string>
     <string name="act_col_pace_mi">الوتيرة /ميل</string>
     <string name="act_col_mph">ميل/س</string>
-    <string name="act_noun_split_mi">ميل</string>
-    <string name="act_noun_split_title_mi">الميل</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="zero">&#x200F;%1$d ميل</item>
-        <item quantity="one">ميل واحد</item>
-        <item quantity="two">ميلان</item>
-        <item quantity="few">&#x200F;%1$d أميال</item>
-        <item quantity="many">&#x200F;%1$d ميلًا</item>
-        <item quantity="other">&#x200F;%1$d ميل</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="zero">&#x200F;%1$s نبضة في الدقيقة</item>
+        <item quantity="one">نبضة واحدة في الدقيقة</item>
+        <item quantity="two">نبضتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s نبضات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s نبضة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s نبضة في الدقيقة</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="zero">&#x200F;%d ساعة</item>
@@ -196,6 +193,14 @@
         <item quantity="few">&#x200F;%d دقائق</item>
         <item quantity="many">&#x200F;%d دقيقة</item>
         <item quantity="other">&#x200F;%d دقيقة</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="zero">&#x200F;%d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">&#x200F;%d ثوانٍ</item>
+        <item quantity="many">&#x200F;%d ثانية</item>
+        <item quantity="other">&#x200F;%d ثانية</item>
     </plurals>
     <string name="unit_spoken_no_time">صفر دقيقة</string>
     <string name="unit_spoken_under_a_minute">أقل من دقيقة</string>

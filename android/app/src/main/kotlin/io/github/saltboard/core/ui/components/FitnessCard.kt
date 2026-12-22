@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -228,7 +229,8 @@ private fun FitnessTile(
             .viewTrendClickable(MaterialTheme.shapes.medium, onClick)
             .heightIn(min = 48.dp)
             .padding(SaltboardSpacing.s)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            // After the click, which it would clear: the visible unit symbol is never read.
+            .clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
     ) {
         Row(

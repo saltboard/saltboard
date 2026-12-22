@@ -102,7 +102,6 @@
     <string name="act_run_longest">Le plus long</string>
     <string name="act_run_avg">moy. %1$s</string>
     <string name="act_run_max">max %1$s</string>
-    <string name="act_run_selected">Affiché sur la carte</string>
 
     <string name="act_scope_session_cd">Séance entière</string>
     <string name="act_map_of_run">Carte du run %1$d</string>

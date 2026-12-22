@@ -4,14 +4,10 @@
 package io.github.saltboard.feature.activities
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,12 +19,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -48,32 +41,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.activityTypeLabel
-import io.github.saltboard.core.ui.art.CardDecorationStrategy
 import io.github.saltboard.core.ui.art.LocalSurfArt
-import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
-import io.github.saltboard.core.ui.art.cardDecoration
-import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.ListSkeleton
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
@@ -81,21 +65,14 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.components.activityContainerKey
-import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
-import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.messageRes
-import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.activityTypeIcon
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.di.saltboardViewModel
 import java.time.YearMonth
 
@@ -482,101 +459,6 @@ private fun MonthHeader(month: YearMonth?) {
             .padding(horizontal = SaltboardSpacing.gutter, vertical = SaltboardSpacing.xs)
             .semantics { heading() },
     )
-}
-
-/**
- * One row of the list: [item]'s glyph, name, start, duration, distance ([rowDistance]) and key
- * metric ([keyMetric]), every number through [Format] in the app's locale. [index] and [count]
- * place the row in its month's segmented group.
- */
-@Composable
-internal fun ActivityRow(
-    item: ActivityListItem,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val group = ActivityGroup.fromTypeKey(item.typeKey)
-    val units = LocalUnitSystem.current
-    val is24Hour = is24HourClock()
-    // The glyph morphs to a circle while the row is pressed; the row grows into the detail.
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val motif = SportMotif.fromTypeKey(item.typeKey)
-    val shapes = ListItemDefaults.segmentedShapes(index, count)
-    // A faint wave along the bottom of a water sport's row (design.md 10).
-    val decoration = CardDecorationStrategy.forActivityRow(motif, LocalSurfArt.current)
-    // The type is read once, by its name: by the glyph, or by the headline of an unnamed activity.
-    val typeLabel = activityTypeLabel(item.typeKey)
-    SegmentedListItem(
-        onClick = onClick,
-        shapes = shapes,
-        modifier = modifier
-            .fillMaxWidth()
-            .saltboardSharedContainer(activityContainerKey(item.activityId))
-            .cardDecoration(
-                decoration,
-                shapes.shape,
-                MaterialTheme.colorScheme.surfaceContainer,
-                contentBottomPadding = 0.dp,
-            ),
-        interactionSource = interactions,
-        leadingContent = {
-            ActivityGlyph(
-                group,
-                pressed = pressed,
-                contentDescription = typeLabel.takeIf { item.activityName != null },
-                motif = motif,
-                icon = activityTypeIcon(item.typeKey),
-            )
-        },
-        supportingContent = {
-            val time = item.startLocalDateTime?.let { Format.dateTime(it, is24Hour) }
-            val facts =
-                listOfNotNull(
-                    item.duration?.takeIf {
-                        it > 0
-                    }?.let(Format::clock),
-                    rowDistance(item, units),
-                )
-            if (time != null || facts.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    time?.let { Text(it) }
-                    if (facts.isNotEmpty()) {
-                        Text(
-                            facts.joinToString(" · "),
-                            style = LocalTextStyle.current.tabularNumbers(),
-                        )
-                    }
-                }
-            }
-        },
-        trailingContent = keyMetric(item, units)?.let { metric ->
-            @Composable {
-                // TalkBack reads "/500 m" as a slash and letters: a pace per meters is spoken in
-                // words. The visible text is cleared from the semantics, so the row's merged node
-                // holds only the spoken form, whichever of the two a screen reader picks (#268).
-                val spoken = metersPace(item)?.let {
-                    spokenPacePerMeters(paceClock(it.seconds), it.meters)
-                }
-                Text(
-                    metric,
-                    modifier = spoken?.let {
-                        Modifier.clearAndSetSemantics { contentDescription = it }
-                    } ?: Modifier,
-                    style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-                    maxLines = 1,
-                )
-            }
-        },
-    ) {
-        Text(
-            item.activityName ?: typeLabel,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 /** Centered state view inside a scrollable container, so pull-to-refresh still works. */

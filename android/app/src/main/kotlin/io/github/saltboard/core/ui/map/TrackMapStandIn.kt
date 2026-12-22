@@ -59,7 +59,7 @@ fun TrackMapStandIn(
     val look = lapMapLook(geometry, laps, selectedLap)
     val bounds = cameraBounds(geometry, laps, selectedLap)
     val layoutDirection = LocalLayoutDirection.current
-    val casingColor = if (isSystemInDarkTheme()) Color(0xFF0F1514) else Color.White
+    val casingColor = trackCasing(dark = isSystemInDarkTheme())
     Canvas(modifier.background(backgroundColor).testTag(TRACK_MAP_STAND_IN_TAG)) {
         val start = cameraPadding.calculateStartPadding(layoutDirection).toPx()
         val end = cameraPadding.calculateEndPadding(layoutDirection).toPx()
@@ -73,27 +73,17 @@ fun TrackMapStandIn(
         val project = { points: List<Pair<Double, Double>> ->
             standInPoints(points, bounds, size.width, size.height, inset)
         }
-        val trackPath = path(project(geometry.points))
-        if (look.trackDimmed) {
-            trackPath?.let {
-                drawPath(it, casingColor, style = line(5.dp.toPx()))
-                drawPath(
-                    it,
-                    transitColor,
-                    alpha = LAP_CONTEXT_OPACITY,
-                    style = line(3.dp.toPx()),
-                )
-            }
-        } else {
-            trackPath?.let {
-                drawPath(it, casingColor, style = line(7.dp.toPx()))
-                drawPath(it, lineColor, style = line(5.dp.toPx()))
-            }
+        path(project(geometry.points))?.let {
+            val dimmed = look.trackDimmed
+            val casing = if (dimmed) TrackWidths.CONTEXT_CASING else TrackWidths.CASING
+            val width = if (dimmed) TrackWidths.CONTEXT_LINE else TrackWidths.LINE
+            drawPath(it, casingColor, style = line(casing.dp.toPx()))
+            drawPath(it, if (dimmed) transitColor else lineColor, style = line(width.dp.toPx()))
         }
         look.lap?.let { lap ->
             path(project(lap.points))?.let {
-                drawPath(it, casingColor, style = line(7.dp.toPx()))
-                drawPath(it, lineColor, style = line(5.dp.toPx()))
+                drawPath(it, casingColor, style = line(TrackWidths.CASING.dp.toPx()))
+                drawPath(it, lineColor, style = line(TrackWidths.LINE.dp.toPx()))
             }
         }
         look.ends?.let { (first, _) -> project(listOf(first)).firstOrNull() }?.let { first ->

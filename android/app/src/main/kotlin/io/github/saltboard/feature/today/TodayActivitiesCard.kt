@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +42,9 @@ import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -139,11 +144,19 @@ private fun ActivityRow(
 ) {
     val is24Hour = is24HourClock()
     val time = activity.start?.let { activityRowTime(it, showDay, is24Hour) }
+    val distance =
+        activity.distanceMeters?.let { Format.distanceMeasure(it, LocalUnitSystem.current) }
     val supporting = listOfNotNull(
         time,
         activity.durationSeconds?.let { Format.clock(it) },
-        activity.distanceMeters?.let { Format.distance(it, LocalUnitSystem.current) },
+        distance?.text,
     ).joinToString(" · ")
+    // The same facts for TalkBack, with units in words.
+    val spokenSupporting = listOfNotNull(
+        time,
+        activity.durationSeconds?.let { spokenDuration(it, withSeconds = true) },
+        distance?.let { spokenMeasure(it) },
+    ).joinToString(", ")
     // The glyph morphs to a circle while the row is pressed; the row grows into the detail.
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
@@ -177,12 +190,16 @@ private fun ActivityRow(
             if (supporting.isNotEmpty()) {
                 Text(
                     supporting,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = spokenSupporting
+                    },
                     style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                 )
             }
         },
         trailingContent = activity.averageHr?.let { hr ->
             @Composable {
+                val spoken = spokenBpm(hr)
                 Text(
                     numberWithUnit(
                         Format.integer(hr),
@@ -190,6 +207,7 @@ private fun ActivityRow(
                         MaterialTheme.typography.titleMedium.metricNumber(),
                         unitStyle = MaterialTheme.typography.labelMedium,
                     ),
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
                     style = MaterialTheme.typography.titleMedium.metricNumber(),
                     maxLines = 1,
                 )

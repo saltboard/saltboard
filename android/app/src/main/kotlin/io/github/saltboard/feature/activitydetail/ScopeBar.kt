@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -50,7 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.is24HourClock
@@ -58,7 +58,6 @@ import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.min
 
 /**
@@ -86,12 +85,8 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
         ScopeNoun.Lap -> stringResource(R.string.act_noun_lap) to
             stringResource(R.string.act_noun_lap_title)
 
-        ScopeNoun.Split -> if (LocalUnitSystem.current == UnitSystem.Imperial) {
-            stringResource(R.string.act_noun_split_mi) to
-                stringResource(R.string.act_noun_split_title_mi)
-        } else {
-            stringResource(R.string.act_noun_split) to stringResource(R.string.act_noun_split_title)
-        }
+        ScopeNoun.Split -> stringResource(R.string.act_noun_split) to
+            stringResource(R.string.act_noun_split_title)
 
         ScopeNoun.Interval -> stringResource(R.string.act_noun_interval) to
             stringResource(R.string.act_noun_interval_title)
@@ -110,17 +105,7 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
 
         ScopeNoun.Lap -> pluralStringResource(R.plurals.act_count_laps, set.count, set.count)
 
-        ScopeNoun.Split -> pluralStringResource(
-            if (LocalUnitSystem.current ==
-                UnitSystem.Imperial
-            ) {
-                R.plurals.act_count_splits_mi
-            } else {
-                R.plurals.act_count_splits
-            },
-            set.count,
-            set.count,
-        )
+        ScopeNoun.Split -> pluralStringResource(R.plurals.act_count_splits, set.count, set.count)
 
         ScopeNoun.Interval -> pluralStringResource(
             R.plurals.act_count_intervals,
@@ -197,8 +182,15 @@ internal fun ScopeBar(
                 FilterChip(
                     selected = selected == null,
                     onClick = { onSelect(null) },
-                    label = { Text(words.wholeChip) },
-                    modifier = Modifier.semantics { contentDescription = words.wholeName },
+                    // The label is read by the full name alone, never "Whole session, Session".
+                    label = {
+                        Text(
+                            words.wholeChip,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = words.wholeName
+                            },
+                        )
+                    },
                 )
             }
             items(scopes.entries, key = { it.number }) { entry ->
@@ -218,6 +210,7 @@ internal fun ScopeBar(
                     label = {
                         Text(
                             Format.integer(entry.number),
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = cd },
                             style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                         )
                     },
@@ -232,7 +225,6 @@ internal fun ScopeBar(
                     } else {
                         null
                     },
-                    modifier = Modifier.semantics { contentDescription = cd },
                 )
             }
         }

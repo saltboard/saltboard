@@ -99,10 +99,11 @@ class ActivityRowLocaleTest(
                 }
             }
         }
-        compose.onNodeWithText(walk, substring = true).assertExists()
-        compose.onNodeWithText(swim, substring = true).assertExists()
+        // Drawn; TalkBack gets the words instead, so only the unmerged tree has the texts.
+        compose.onNodeWithText(walk, substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(swim, substring = true, useUnmergedTree = true).assertExists()
         // The split is drawn as the symbol, and TalkBack hears it in words, never the symbol.
-        assertEquals(split, keyMetric(rows[2]))
+        assertEquals(split, rowMetric(rows[2])?.text)
         val row = compose.onAllNodes(
             hasClickAction() and hasAnyDescendant(hasText("Activity 3")),
             useUnmergedTree = true,

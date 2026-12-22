@@ -31,16 +31,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenPacePerMeters
 import io.github.saltboard.core.ui.theme.SaltboardCorners
@@ -84,7 +88,7 @@ internal fun LapRow(
         MaterialTheme.colorScheme.onSurface
     }
     val spoken = rowDescription(model, seg)
-    val selectedLabel = stringResource(R.string.act_run_selected)
+    val clickLabel = scopeRowClickLabel(isSelected, model.hasRoute)
     Row(
         Modifier
             .fillMaxWidth()
@@ -95,7 +99,11 @@ internal fun LapRow(
                 if (number !=
                     null
                 ) {
-                    Modifier.clickable(role = Role.Button) { onSelect(number) }
+                    Modifier
+                        .clickable(onClickLabel = clickLabel, role = Role.Button) {
+                            onSelect(number)
+                        }
+                        .semantics { selected = isSelected }
                 } else {
                     Modifier
                 },
@@ -105,10 +113,7 @@ internal fun LapRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.weight(1f).clearAndSetSemantics {
-                contentDescription = spoken
-                if (isSelected) stateDescription = selectedLabel
-            },
+            Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
         ) {
             TableRow(Modifier) {
                 Row(
@@ -141,7 +146,7 @@ internal fun LapRow(
             }
             if (large && values.size > 1) {
                 Text(
-                    values.drop(1).filter { it.isNotEmpty() }.joinToString(" · "),
+                    labelledValues(head.drop(2), values.drop(1)),
                     style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 36.dp),
@@ -164,6 +169,28 @@ internal fun LapRow(
         }
     }
 }
+
+/**
+ * What a tap on a lap or run row does, for TalkBack: shows it on the map (its details without a
+ * route), or shows the whole activity again when it [isSelected].
+ */
+@Composable
+internal fun scopeRowClickLabel(isSelected: Boolean, hasMap: Boolean): String = stringResource(
+    when {
+        isSelected -> R.string.act_lap_show_whole
+        hasMap -> R.string.act_lap_show_on_map
+        else -> R.string.act_stat_info_action
+    },
+)
+
+/**
+ * The wrapped line of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header
+ * covers only the first two columns there, so each of the [values] carries its own column label
+ * ([columns]); a label never parts from its value, and in Arabic the value stays one run.
+ */
+private fun labelledValues(columns: List<Cell>, values: List<String>): String =
+    columns.zip(values).filter { (_, value) -> value.isNotEmpty() }
+        .joinToString(" · ") { (column, value) -> "${column.text}\u00A0${Bidi.isolate(value)}" }
 
 /** Number disc (laps, km, intervals) or the step name (workouts), plus "★ Fastest" / the stub's distance. */
 @Composable
@@ -233,7 +260,10 @@ private fun stepRoleName(role: SegmentRole): String = stringResource(
     },
 )
 
-/** "Lap 8, fastest, 1 km, 7:41 /km, 43 seconds faster than average, heart rate 158" (2.5). */
+/**
+ * "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats
+ * per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration.
+ */
 @Composable
 private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val noun = lapNounTitle(model)
@@ -257,17 +287,22 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     return listOfNotNull(
         name,
         if (seg.isFastest) stringResource(R.string.act_laps_fastest).lowercase() else null,
-        seg.distanceMeters?.let { distanceText(it, model.lengthUnits) },
-        seg.seconds?.let(Format::clock)?.takeIf { model.columns != LapColumns.UniformPace },
+        seg.distanceMeters?.let { spokenDistance(it, model.lengthUnits) },
+        seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
+            ?.let { spokenDuration(it, withSeconds = true) },
         pace,
         if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage) else null,
-        seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, it) },
+        seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
     ).joinToString(", ")
 }
 
-/** Non-interactive "Rest 0:30" divider between pool intervals. */
+/** Non-interactive "Rest 0:30" divider between pool intervals, read as "Rest 30 seconds". */
 @Composable
 internal fun RestDivider(seg: LapSegment) {
+    val spoken = stringResource(
+        R.string.act_lap_rest,
+        seg.seconds?.let { spokenDuration(it, withSeconds = true) } ?: MISSING,
+    )
     Row(
         Modifier.fillMaxWidth().heightIn(
             min = 32.dp,
@@ -277,6 +312,7 @@ internal fun RestDivider(seg: LapSegment) {
     ) {
         Text(
             stringResource(R.string.act_lap_rest, seg.seconds?.let(Format::clock) ?: MISSING),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -284,15 +320,25 @@ internal fun RestDivider(seg: LapSegment) {
     }
 }
 
-/** A pool length under its expanded interval: 32 dp, time, stroke-free, SWOLF. */
+/**
+ * A pool length under its expanded interval: 32 dp, time, stroke-free, SWOLF; read as one text,
+ * "Length 1, 27 seconds, SWOLF 38". At a [large] font, without that column's header, the SWOLF
+ * carries its label.
+ */
 @Composable
-internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
+internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) {
+    val swolfLabel = stringResource(R.string.act_col_swolf)
+    val spoken = listOfNotNull(
+        stringResource(R.string.act_lap_length, length.number),
+        length.seconds?.let { spokenDuration(it, withSeconds = true) },
+        length.swolf?.let { "$swolfLabel ${Format.integer(it)}" },
+    ).joinToString(", ")
     TableRow(
         Modifier.heightIn(min = 32.dp).padding(
             start = 52.dp,
             end =
                 SaltboardSpacing.cardPadding + 40.dp + SaltboardSpacing.xs,
-        ),
+        ).clearAndSetSemantics { contentDescription = spoken },
     ) {
         val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
         val c = MaterialTheme.colorScheme.onSurfaceVariant
@@ -309,13 +355,15 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
             textAlign = TextAlign.End,
             modifier = Modifier.weight(head[1].weight),
         )
-        Box(Modifier.weight(head[2].weight))
+        if (!large) Box(Modifier.weight(head[2].weight))
+        val swolfWeight = head[3].weight + if (large) head[2].weight else 0f
+        val swolf = length.swolf?.let(Format::integer) ?: MISSING
         Text(
-            length.swolf?.let(Format::integer) ?: MISSING,
+            if (large) "$swolfLabel $swolf" else swolf,
             style = style,
             color = c,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(head[3].weight),
+            modifier = Modifier.weight(swolfWeight),
         )
     }
 }
@@ -323,11 +371,7 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
 @Composable
 private fun lapNounTitle(model: LapsModel): String = when (model.kind) {
     LapCardKind.Laps -> stringResource(R.string.act_noun_lap_title)
-
-    LapCardKind.Splits -> stringResource(
-        model.imperial(R.string.act_noun_split_title, R.string.act_noun_split_title_mi),
-    )
-
+    LapCardKind.Splits -> stringResource(R.string.act_noun_split_title)
     LapCardKind.Intervals -> stringResource(R.string.act_noun_interval_title)
 }
 

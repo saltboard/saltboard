@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +43,7 @@ import io.github.saltboard.core.metric.MassDirection
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.ChartLegend
 import io.github.saltboard.core.ui.chart.ChartLegendItem
 import io.github.saltboard.core.ui.chart.LegendMark
@@ -50,6 +52,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -68,21 +71,31 @@ import kotlin.math.abs
 /**
  * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day;
  * its year when not this year) and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg · Body water
- * 55.2 %" when the scale measured them.
+ * 55.2 %" when the scale measured them. [spoken] writes them for TalkBack: the month spelled out
+ * and the mass in words ("41.6 kilograms").
  */
 @Composable
-internal fun weightHeroLines(weighIn: HeroWeighIn, today: LocalDate): List<String> {
+internal fun weightHeroLines(
+    weighIn: HeroWeighIn,
+    today: LocalDate,
+    spoken: Boolean = false,
+): List<String> {
     val composition = listOfNotNull(
         weighIn.bodyFatPercent?.let {
             stringResource(R.string.today_weight_body_fat, Format.decimal(it))
         },
-        weighIn.muscle?.let { stringResource(R.string.composition_muscle_value, massText(it)) },
+        weighIn.muscle?.let {
+            stringResource(
+                R.string.composition_muscle_value,
+                if (spoken) spokenMass(it) else massText(it),
+            )
+        },
         weighIn.bodyWaterPercent?.let {
             stringResource(R.string.composition_body_water_value, Format.decimal(it))
         },
     ).joinToString(" · ")
     return listOfNotNull(
-        lastWeighInText(weighIn.date, today),
+        lastWeighInText(weighIn.date, today, long = spoken),
         composition.takeIf { it.isNotEmpty() },
     )
 }
@@ -167,6 +180,11 @@ private val WEIGH_IN_LINE_PLACEHOLDER_WIDTH = 140.dp
 @Composable
 private fun massText(value: Double): String =
     "${Format.decimal(value)} ${LocalUnitSystem.current.weightUnit.symbol}"
+
+/** [massText] for screen readers: "41.6 kilograms". */
+@Composable
+private fun spokenMass(value: Double): String =
+    spokenMeasure(Measure(Format.decimal(value), LocalUnitSystem.current.weightUnit))
 
 /** A metric value with its unit: "80.4 kg", "25.1 %". */
 @Composable
@@ -414,19 +432,22 @@ private fun ChangeRows(change: CompositionChange) {
     )
 }
 
-/** "Fat mass   ↓ 1.2 kg lower" — one merged TalkBack node, neutral colour. */
+/** [amount] with the direction of the change: "1.2 kg lower", "about the same". */
+@Composable
+private fun changeWords(direction: MassDirection, amount: String): String = when (direction) {
+    MassDirection.UP -> stringResource(R.string.composition_change_higher, amount)
+    MassDirection.DOWN -> stringResource(R.string.composition_change_lower, amount)
+    MassDirection.SAME -> stringResource(R.string.composition_change_same)
+}
+
+/** "Fat mass   ↓ 1.2 kg lower": one TalkBack text with the mass in words, neutral colour. */
 @Composable
 private fun ChangeRow(label: String, change: MassChange) {
-    val amount = massText(abs(change.deltaKg))
-    val words = when (change.direction) {
-        MassDirection.UP -> stringResource(R.string.composition_change_higher, amount)
-        MassDirection.DOWN -> stringResource(R.string.composition_change_lower, amount)
-        MassDirection.SAME -> stringResource(R.string.composition_change_same)
-    }
+    val delta = abs(change.deltaKg)
+    val words = changeWords(change.direction, massText(delta))
+    val spoken = changeWords(change.direction, spokenMass(delta))
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = "$label, $words"
-        },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$label, $spoken" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {

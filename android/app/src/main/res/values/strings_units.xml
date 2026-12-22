@@ -123,15 +123,13 @@
 
     <!-- Imperial variants of the laps card (docs/ux-activity-extras.md 2) -->
     <string name="act_splits_per_mi">per mile</string>
-    <string name="act_laps_tap_mi">tap a mile</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Pace /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">mile</string>
-    <string name="act_noun_split_title_mi">Mile</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="one">%1$d mile</item>
-        <item quantity="other">%1$d miles</item>
+    <!-- TalkBack, a heart rate (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">%1$s beat per minute</item>
+        <item quantity="other">%1$s beats per minute</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hour</item>
@@ -140,6 +138,10 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
     </plurals>
     <!-- TalkBack, a time of exactly 0 minutes in a list ("Zone 1, 100 to 120 beats per minute, no
          time, 0 percent"): a neutral "0 minutes" in words, not "I have no time" and not emphatic. -->

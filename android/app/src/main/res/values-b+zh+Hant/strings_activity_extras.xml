@@ -30,7 +30,7 @@
     <string name="act_laps_workout">來自手錶的訓練步驟</string>
     <string name="act_laps_pool">泳池 %1$s</string>
     <string name="act_laps_tap_lap">輕觸一圈以聚焦</string>
-    <string name="act_laps_tap_km">輕觸一公里</string>
+    <string name="act_laps_tap_split">輕觸一個分段以聚焦</string>
     <string name="act_laps_tap_interval">輕觸一個間歇查看其趟長</string>
     <string name="act_laps_faster">更快</string>
     <string name="act_laps_slower">更慢</string>
@@ -62,30 +62,28 @@
     <string name="act_step_rest">休息</string>
     <string name="act_step_work">訓練</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="other">顯示全部 %1$d 圈</item>
-    </plurals>
+    <string name="act_laps_show_all">顯示全部 (%1$d)</string>
     <string name="act_laps_show_lengths">顯示趟長</string>
     <string name="act_laps_hide_lengths">隱藏趟長</string>
     <string name="act_lap_faster_by">比平均快 %1$s</string>
     <string name="act_lap_slower_by">比平均慢 %1$s</string>
     <string name="act_lap_same_as_avg">與平均相同</string>
-    <string name="act_lap_hr_spoken">心率 %1$d</string>
+    <string name="act_lap_hr_spoken">心率 %1$s</string>
+    <string name="act_lap_show_on_map">在地圖上顯示</string>
+    <string name="act_lap_show_whole">顯示整個活動</string>
     <string name="act_laps_chart_description">%1$s與平均 %2$s 的對比。</string>
     <string name="act_laps_chart_fastest">最快：第 %2$d %1$s，%3$s，%4$s。</string>
     <string name="act_laps_chart_slowest">最慢：第 %2$d %1$s，%3$s。</string>
-    <string name="act_laps_chart_pace">每圈配速</string>
-    <string name="act_laps_chart_speed">每圈速度</string>
     <string name="act_stat_lap_calories">卡路里 · 本圈合計</string>
     <string name="act_scope_next">下一%1$s</string>
     <string name="act_scope_previous">上一%1$s</string>
     <string name="act_noun_run">趟</string>
     <string name="act_noun_lap">圈</string>
-    <string name="act_noun_split">公里</string>
+    <string name="act_noun_split">分段</string>
     <string name="act_noun_interval">間歇</string>
     <string name="act_noun_run_title">趟</string>
     <string name="act_noun_lap_title">圈</string>
-    <string name="act_noun_split_title">公里</string>
+    <string name="act_noun_split_title">分段</string>
     <string name="act_noun_interval_title">間歇</string>
     <string name="act_lap_no_gps">這一圈沒有 GPS</string>
     <string name="act_split_no_gps">這一分段沒有 GPS</string>
@@ -97,6 +95,13 @@
     <string name="act_map_no_route_lap">地圖上未顯示第 %1$d 圈的路線</string>
     <string name="act_map_no_route_split">地圖上未顯示第 %1$d 分段的路線</string>
     <string name="act_map_no_route_interval">地圖上未顯示第 %1$d 個間歇的路線</string>
+    <string name="act_map_of_whole_session">整個訓練的地圖</string>
+    <string name="act_map_of_whole_run">整個跑步的地圖</string>
+    <string name="act_map_of_whole_walk">整個步行的地圖</string>
+    <string name="act_map_of_whole_hike">整個健行的地圖</string>
+    <string name="act_map_of_whole_ride">整個騎乘的地圖</string>
+    <string name="act_map_of_whole_swim">整個游泳的地圖</string>
+    <string name="act_map_of_whole_activity">整個活動的地圖</string>
     <string name="act_whole_session">全程</string>
     <string name="act_whole_run">整個跑步</string>
     <string name="act_whole_walk">整個步行</string>
@@ -111,7 +116,7 @@
         <item quantity="other">%1$d 圈</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="other">%1$d 公里</item>
+        <item quantity="other">%1$d 個分段</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="other">%1$d 個間歇</item>

@@ -118,7 +118,6 @@
     <string name="act_run_longest">الأطول</string>
     <string name="act_run_avg">متوسط %1$s</string>
     <string name="act_run_max">أقصى %1$s</string>
-    <string name="act_run_selected">معروضة على الخريطة</string>
 
     <!-- Detail: session / single-run scope (ux-activity-extras.md §7) -->
     <string name="act_scope_session_cd">الجلسة كاملة</string>
