@@ -213,6 +213,31 @@ data class QaShare(
                         "settings that change the image: ${IMAGE_SETTINGS.joinToString()}.",
                 )
             }
+            checkChoices(request)
+        }
+
+        /** Fails when one choice of [request] hides another that a file name would still claim. */
+        private fun checkChoices(request: QaRequest) {
+            val shares = request.shares.filterNotNull()
+            val sceneChosen = shares.any { it.scene != null }
+            val surfMode = request.appSettings["surf_mode"] == true
+            val noArt = request.appSettings["surf_art"] == false
+            val dark = true in request.system.darkThemes
+            val problem = when {
+                dark && shares.any { it.style != ShareStyle.MatchTheme } ->
+                    "theme=dark changes only $STYLE=match-theme; render the other styles " +
+                        "with theme=light."
+
+                sceneChosen && surfMode ->
+                    "surf_mode=on draws the tropical scene whatever $SCENE says; leave one out."
+
+                noArt && (sceneChosen || surfMode) ->
+                    "surf_art=off draws no scene, so $SCENE and surf_mode change nothing; " +
+                        "leave them out."
+
+                else -> return
+            }
+            throw QaInputException(problem)
         }
     }
 }

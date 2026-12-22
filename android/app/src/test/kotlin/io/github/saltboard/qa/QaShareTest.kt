@@ -157,6 +157,26 @@ class QaShareTest {
         assertEquals(listOf(false, true), dark.cases().map { it.dark })
     }
 
+    @Test
+    fun choicesThatHideEachOtherFail() {
+        val dark = "system" to "theme=light,dark"
+        listOf("", "share_style=night", "share_style=sunset.match-theme").forEach {
+            val message = failure("share-image", it, dark)
+            assertTrue(message, message.contains("share_style=match-theme"))
+        }
+        val surfMode = failure("share-image", "share_scene=default.winter, surf_mode=on")
+        assertTrue(surfMode, surfMode.contains("surf_mode=on"))
+        listOf("share_scene=winter, surf_art=off", "surf_mode=on, surf_art=off").forEach {
+            val message = failure("share-image", it)
+            assertTrue(message, message.contains("surf_art=off"))
+        }
+        listOf("surf_mode=on", "surf_art=off", "share_scene=winter, surf_mode=off").forEach {
+            assertEquals(1, parse("share-image", it).cases().size)
+        }
+        // The Share screen itself follows the theme in every style.
+        assertEquals(2, parse("share-screen", "share_style=night", dark).cases().size)
+    }
+
     private companion object {
         /** The image names the QA media repository accepts (its tools/check_evidence.py). */
         val FILE_NAME = Regex(

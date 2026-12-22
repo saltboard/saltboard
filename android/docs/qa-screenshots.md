@@ -191,10 +191,13 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 - **An activity without GPS** has `share_background=none`, as the app offers no map there: rowing, the pool, strength, or
   a run without GPS. The job does not enforce it.
-- **App settings** that change the image work too: `surf_mode` (the tropical scene, whatever `share_scene` says),
-  `surf_art`, `share_show_brand`, `use_smooth_corners`. Any other app setting, and any `data_set`, `state`, `seed`,
-  `values`, `scroll_to`, font scale, window or density other than the default, fails the run: the image has its own
-  synthetic activity and size, so they would change nothing in it.
+- **App settings** that change the image work too: `surf_mode` (the tropical scene), `surf_art`, `share_show_brand`,
+  `use_smooth_corners`. Any other app setting, and any `data_set`, `state`, `seed`, `values`, `scroll_to`, font scale,
+  window or density other than the default, fails the run: the image has its own synthetic activity and size, so they
+  would change nothing in it.
+- **Choices that hide each other** fail too: `theme=dark` with a style other than `match-theme`, `surf_mode=on` with a
+  `share_scene`, and `surf_art=off` with either. Indoor sports look the same in every `share_scene`; the job does not
+  stop that.
 - **Numbers** are those of the synthetic activities, written as in English and in metric units; labels, units in words,
   the date and the attribution follow the language. `share-screen` shows the language's own numbers and units.
 - **The map is a stand-in**, a flat drawing with the route on it. The real basemap, which MapLibre draws, stays a check
