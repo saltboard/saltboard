@@ -127,6 +127,11 @@
         <item quantity="many">%1$s de pulsaciones por minuto</item>
         <item quantity="other">%1$s pulsaciones por minuto</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s vatio</item>
+        <item quantity="many">%1$s de vatios</item>
+        <item quantity="other">%1$s vatios</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hora</item>
         <item quantity="many">%d de horas</item>

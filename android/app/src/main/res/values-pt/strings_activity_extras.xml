@@ -78,6 +78,8 @@
     <string name="act_lap_slower_by">%1$s mais lento que a média</string>
     <string name="act_lap_same_as_avg">igual à média</string>
     <string name="act_lap_hr_spoken">frequência cardíaca %1$s</string>
+    <string name="act_lap_power_spoken">potência média %1$s</string>
+    <string name="act_lap_climb_spoken">subida %1$s, descida %2$s</string>
     <string name="act_lap_show_on_map">Mostrar no mapa</string>
     <string name="act_lap_show_whole">Mostrar a atividade inteira</string>
     <string name="act_laps_chart_description">%1$s em comparação com a média de %2$s.</string>

@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">Tkanka tłuszczowa, mięśnie i woda w organizmie pochodzą z wagi Garmin Index. Wpisy ręczne mają tylko wagę.</string>
     <string name="composition_change_title">Zmiana składu ciała</string>
     <string name="composition_fat_mass">Masa tłuszczu</string>
-    <string name="composition_change_lower">o %1$s mniej</string>
-    <string name="composition_change_higher">o %1$s więcej</string>
+    <string name="change_lower">o %1$s mniej</string>
+    <string name="change_higher">o %1$s więcej</string>
     <string name="composition_change_same">Bez większych zmian</string>
     <string name="composition_change_needs">Potrzeba %1$s ważeń z tkanką tłuszczową, w odstępie co najmniej %2$s tygodni.</string>
     <string name="composition_change_caption">%1$s · średnie z pierwszych i ostatnich %2$s ważeń z tkanką tłuszczową</string>

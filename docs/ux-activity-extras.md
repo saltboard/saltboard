@@ -231,9 +231,10 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning.
 - TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats per
   minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
-  seconds, SWOLF 38"). The row's action says what a tap does ("Show on map", "Show details" without a route, "Show the
-  whole activity" on the selected row). A pace per meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap,
-  "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
+  seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
+  meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". The row's action says what
+  a tap does ("Show on map", "Show details" for a lap without GPS, "Show the whole activity" on the selected row). A pace per
+  meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
 
 ---
 

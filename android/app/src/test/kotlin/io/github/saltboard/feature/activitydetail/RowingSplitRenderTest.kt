@@ -113,6 +113,9 @@ class RowingSplitRenderTest(private val language: String) {
         val wrapped = texts.filter { vsAverage in it.text && heartRate in it.text }
         assertEquals(language, LAPS, wrapped.size)
         wrapped.forEach { assertTrue("$language: $it", it.whole) }
+        // The mark beside the number wraps instead of being cut.
+        val fastest = texts.single { it.text.startsWith("★") }
+        assertTrue("$language: $fastest", fastest.whole)
     }
 
     /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */

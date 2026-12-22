@@ -143,7 +143,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     val spoken = listOfNotNull(
         stringResource(metric.titleRes()),
         "$number ${unitSpoken(metric) ?: unit}",
-        changeText,
+        change?.let { fitnessChangeText(it, state.range, spoken = true) },
     ) + lines.map { it.spoken }
     val description = spoken.joinToString(", ")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {

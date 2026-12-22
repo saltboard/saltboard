@@ -73,6 +73,8 @@
     <string name="act_lap_slower_by">%1$s langsamer als der Durchschnitt</string>
     <string name="act_lap_same_as_avg">wie der Durchschnitt</string>
     <string name="act_lap_hr_spoken">Herzfrequenz %1$s</string>
+    <string name="act_lap_power_spoken">durchschnittliche Leistung %1$s</string>
+    <string name="act_lap_climb_spoken">Anstieg %1$s, Abstieg %2$s</string>
     <string name="act_lap_show_on_map">Auf der Karte zeigen</string>
     <string name="act_lap_show_whole">Ganze Aktivität zeigen</string>
     <string name="act_laps_chart_description">%1$s im Vergleich zum Durchschnitt von %2$s.</string>

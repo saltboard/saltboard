@@ -69,6 +69,8 @@
     <string name="act_lap_slower_by">平均より %1$s 遅い</string>
     <string name="act_lap_same_as_avg">平均と同じ</string>
     <string name="act_lap_hr_spoken">心拍数 %1$s</string>
+    <string name="act_lap_power_spoken">平均パワー %1$s</string>
+    <string name="act_lap_climb_spoken">上り %1$s、下り %2$s</string>
     <string name="act_lap_show_on_map">地図に表示</string>
     <string name="act_lap_show_whole">アクティビティ全体を表示</string>
     <string name="act_laps_chart_description">平均 %2$s と比較した%1$s。</string>

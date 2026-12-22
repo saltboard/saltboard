@@ -20,11 +20,15 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.FitnessCardModel
 import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Tile
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -63,11 +67,16 @@ class FitnessCardRenderTest {
 
     private val ageDay = LocalDate.parse("2026-12-01")
 
-    private fun show(stale: Boolean, ageFrom: LocalDate? = null, fontScale: Float = 1f) {
+    private fun show(
+        stale: Boolean,
+        ageFrom: LocalDate? = null,
+        fontScale: Float = 1f,
+        change: Change? = null,
+    ) {
         val model = FitnessCardModel(
             vo2 = Vo2Tile(
                 estimate = Vo2Estimate(estimateDay, 42.3, 42, Vo2Sport.Running),
-                change = null,
+                change = change,
                 changeDays = 90,
                 stale = stale,
             ),
@@ -83,7 +92,13 @@ class FitnessCardRenderTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     Box(Modifier.width(360.dp)) {
-                        FitnessCard(model, changeText = { "" }, onOpenVo2Max = {})
+                        FitnessCard(
+                            model,
+                            changeText = { it, spoken ->
+                                fitnessChangeText(it, DetailRange.D90, spoken)
+                            },
+                            onOpenVo2Max = {},
+                        )
                     }
                 }
             }
@@ -133,6 +148,25 @@ class FitnessCardRenderTest {
         tiles.forEach { it.assertReadsOnly(it.talkBackText()) }
         // The VO2max tile still opens its detail.
         assertTrue(tiles.first().config.contains(SemanticsActions.OnClick))
+    }
+
+    @Test
+    fun anIncreaseIsDrawnWithItsArrowAndReadInWords() =
+        assertChangeRead(Change(1.7, Direction.Up, Tone.Good), "1.7 higher in 90 days")
+
+    @Test
+    fun aDecreaseIsDrawnWithItsArrowAndReadInWords() =
+        assertChangeRead(Change(-1.7, Direction.Down, Tone.Attention), "1.7 lower in 90 days")
+
+    /** The tile draws "1.7 in 90 days" next to an arrow, which TalkBack cannot read. */
+    private fun assertChangeRead(change: Change, spoken: String) {
+        show(stale = false, change = change)
+        compose.onNodeWithText("1.7 in 90 days", useUnmergedTree = true).assertExists()
+        val tile = compose.onNode(
+            hasContentDescription(spoken, substring = true),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
+        tile.assertReadsOnly(tile.talkBackText())
     }
 
     @Test

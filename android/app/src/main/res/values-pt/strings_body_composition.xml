@@ -15,8 +15,8 @@
     <string name="composition_empty_hint">A gordura corporal, o músculo e a água corporal vêm de uma balança Garmin Index. Registros manuais têm só o peso.</string>
     <string name="composition_change_title">Mudança na composição corporal</string>
     <string name="composition_fat_mass">Massa de gordura</string>
-    <string name="composition_change_lower">%1$s a menos</string>
-    <string name="composition_change_higher">%1$s a mais</string>
+    <string name="change_lower">%1$s a menos</string>
+    <string name="change_higher">%1$s a mais</string>
     <string name="composition_change_same">Praticamente igual</string>
     <string name="composition_change_needs">São necessárias %1$s pesagens com gordura corporal, com pelo menos %2$s semanas de intervalo.</string>
     <string name="composition_change_caption">%1$s · médias das primeiras e últimas %2$s pesagens com gordura corporal</string>

@@ -93,7 +93,6 @@ internal fun RunsCard(
                         row,
                         color,
                         selected == row.number,
-                        hasMap = hasMap,
                         onSelect = onSelect,
                     )
                 }
@@ -122,11 +121,10 @@ private fun RunRowItem(
     row: RunRow,
     color: Color,
     isSelected: Boolean,
-    hasMap: Boolean,
     onSelect: (Int) -> Unit,
 ) {
     val markerColor = if (row.isLongest) LONGEST_RUN_ACCENT else color
-    val clickLabel = scopeRowClickLabel(isSelected, hasMap)
+    val clickLabel = scopeRowClickLabel(isSelected, row.hasGps)
     val spoken = runDescription(row)
     Row(
         modifier = Modifier

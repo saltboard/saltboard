@@ -113,6 +113,30 @@ class MetricDetailTalkBackTest {
         assertPolite(hero)
     }
 
+    /** The arrow of a change is drawn only, so its direction is read in words. */
+    @Test
+    fun theFitnessHeroReadsWhetherTheValueWentUp() {
+        assertFitnessChange(DetailMetric.Vo2Max, from = 40.5, to = 42.2, "1.7 higher in 30 days")
+    }
+
+    @Test
+    fun theFitnessHeroReadsWhetherTheValueWentDown() {
+        assertFitnessChange(DetailMetric.FitnessAge, from = 38.0, to = 36.5, "1.5 lower in 30 days")
+    }
+
+    private fun assertFitnessChange(
+        metric: DetailMetric,
+        from: Double,
+        to: Double,
+        expected: String,
+    ) {
+        val values = mapOf(today.minusDays(29) to from, today to to)
+        val history = HistoryData(primary = values, display = values)
+        show { FitnessHero(state(metric).copy(history = history)) }
+        val hero = node(expected)
+        hero.assertReadsOnly(hero.talkBackText())
+    }
+
     @Test
     fun theSleepCoachReadsItsTimesInWords() {
         val coach = SleepCoach(

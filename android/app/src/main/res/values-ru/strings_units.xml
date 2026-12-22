@@ -140,6 +140,12 @@
         <item quantity="many">%1$s ударов в минуту</item>
         <item quantity="other">%1$s удара в минуту</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s ватт</item>
+        <item quantity="few">%1$s ватта</item>
+        <item quantity="many">%1$s ватт</item>
+        <item quantity="other">%1$s ватта</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d час</item>
         <item quantity="few">%d часа</item>

@@ -27,6 +27,8 @@ data class RunRow(
     val avgSpeed: StatValue?,
     val maxSpeed: StatValue?,
     val isLongest: Boolean,
+    /** Whether the map can draw the run: it has a valid GPS point. */
+    val hasGps: Boolean,
 )
 
 /** The "Runs" section: summary tiles, one row per run and the segments for the map. */
@@ -175,6 +177,7 @@ fun buildRunsUi(
             avgSpeed = f.speed(run.avgSpeed, units),
             maxSpeed = f.speed(run.maxSpeed, units),
             isLongest = run.number == longest,
+            hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
         )
     }
     val mapRuns = runs.runs.map { run ->

@@ -74,6 +74,8 @@
     <string name="act_lap_slower_by">%1$s lebih lambat dari rata-rata</string>
     <string name="act_lap_same_as_avg">sama dengan rata-rata</string>
     <string name="act_lap_hr_spoken">denyut jantung %1$s</string>
+    <string name="act_lap_power_spoken">daya rata-rata %1$s</string>
+    <string name="act_lap_climb_spoken">naik %1$s, turun %2$s</string>
     <string name="act_lap_show_on_map">Tampilkan di peta</string>
     <string name="act_lap_show_whole">Tampilkan seluruh aktivitas</string>
     <string name="act_laps_chart_description">%1$s dibandingkan dengan rata-rata %2$s.</string>

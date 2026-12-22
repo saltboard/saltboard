@@ -198,11 +198,11 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 ## 6. TalkBack
 
 - Card tiles: "VO2max, 42 millilitres per kilogram per minute. ‹change line›. Updated 26 November · run.
-  Double-tap to view trend."; stale: "VO2max, 42 millilitres per kilogram per minute. No new estimate since
+  Double-tap to view trend." (the change line reads its arrow in words: "1.7 higher in 90 days"); stale: "VO2max, 42 millilitres per kilogram per minute. No new estimate since
   26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
-- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, up 1.7 in 90 days, Changed from 41 to 42 on
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.7 higher in 90 days, Changed from 41 to 42 on
   12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`).
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then

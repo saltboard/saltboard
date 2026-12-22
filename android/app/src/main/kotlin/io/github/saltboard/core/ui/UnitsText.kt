@@ -136,13 +136,17 @@ fun spokenPacePerMeters(time: String, meters: Long): String =
 
 /** A heart rate for screen readers: "158 beats per minute", never the symbol "bpm". */
 @Composable
-fun spokenBpm(value: Number): String {
+fun spokenBpm(value: Number): String = spokenWhole(R.plurals.unit_spoken_bpm, value)
+
+/** A power for screen readers: "162 watts", never the symbol "W". */
+@Composable
+fun spokenWatts(value: Number): String = spokenWhole(R.plurals.unit_spoken_watts, value)
+
+/** [value] as a whole number in the words of [plural]. */
+@Composable
+private fun spokenWhole(@PluralsRes plural: Int, value: Number): String {
     val number = Format.integer(value)
-    return pluralStringResource(
-        R.plurals.unit_spoken_bpm,
-        Format.pluralQuantity(number) ?: 0,
-        number,
-    )
+    return pluralStringResource(plural, Format.pluralQuantity(number) ?: 0, number)
 }
 
 /**

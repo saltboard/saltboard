@@ -103,6 +103,9 @@
     <plurals name="unit_spoken_bpm">
         <item quantity="other">%1$s denyut per menit</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="other">%1$s watt</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d jam</item>
     </plurals>

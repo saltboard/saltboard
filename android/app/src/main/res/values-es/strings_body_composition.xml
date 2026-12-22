@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">La grasa corporal, el músculo y el agua corporal vienen de una báscula Garmin Index. Las entradas manuales solo tienen el peso.</string>
     <string name="composition_change_title">Cambio de composición corporal</string>
     <string name="composition_fat_mass">Masa grasa</string>
-    <string name="composition_change_lower">%1$s menos</string>
-    <string name="composition_change_higher">%1$s más</string>
+    <string name="change_lower">%1$s menos</string>
+    <string name="change_higher">%1$s más</string>
     <string name="composition_change_same">Más o menos igual</string>
     <string name="composition_change_needs">Necesita %1$s pesajes con grasa corporal, con al menos %2$s semanas de diferencia.</string>
     <string name="composition_change_caption">%1$s · medias de los primeros y últimos %2$s pesajes con grasa corporal</string>

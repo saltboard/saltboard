@@ -30,7 +30,8 @@ internal fun trackCasing(dark: Boolean): Color = if (dark) Color(0xFF0F1514) els
 
 /**
  * Widths (dp) of the track's line and casing: plain or a selected lap ([LINE], [CASING]), and
- * dimmed as context under a lap ([CONTEXT_LINE], [CONTEXT_CASING], docs/ux-activity-extras.md 2.3).
+ * dimmed as context under a lap or between wakesurf runs ([CONTEXT_LINE], [CONTEXT_CASING],
+ * docs/ux-activity-extras.md 2.3 and 7).
  * The context is dimmed by its width and its muted `outline` colour, never by opacity: a
  * translucent line falls below 3:1 against the basemaps (WCAG 1.4.11, `LapContextContrastTest`).
  */

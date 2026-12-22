@@ -14,8 +14,8 @@
     <string name="composition_empty_hint">Lemak tubuh, otot, dan air tubuh berasal dari timbangan Garmin Index. Entri manual hanya berisi berat badan.</string>
     <string name="composition_change_title">Perubahan komposisi tubuh</string>
     <string name="composition_fat_mass">Massa lemak</string>
-    <string name="composition_change_lower">%1$s lebih rendah</string>
-    <string name="composition_change_higher">%1$s lebih tinggi</string>
+    <string name="change_lower">%1$s lebih rendah</string>
+    <string name="change_higher">%1$s lebih tinggi</string>
     <string name="composition_change_same">Hampir sama</string>
     <string name="composition_change_needs">Memerlukan %1$s penimbangan dengan lemak tubuh, berjarak setidaknya %2$s minggu.</string>
     <string name="composition_change_caption">%1$s · rata-rata dari %2$s penimbangan pertama dan terakhir dengan lemak tubuh</string>

@@ -108,7 +108,7 @@
     <string name="today_sleep_score_qualifier">Ocena · %1$s</string>
     <string name="today_sleep_bed_wake">%1$s – %2$s</string>
     <string name="today_sleep_need_met">Potrzeba snu wg Garmina %1$s · spełniona</string>
-    <string name="today_sleep_need_short">Potrzeba snu wg Garmina %1$s · brakuje %2$s</string>
+    <string name="today_sleep_need_short">Potrzeba snu wg Garmina %1$s · brakuje: %2$s</string>
     <string name="today_sleep_tonight">Dziś w nocy: potrzeba snu wg Garmina %1$s</string>
     <string name="today_sleep_tonight_bedtime">Dziś w nocy: potrzeba snu wg Garmina %1$s · do łóżka %2$s</string>
     <string name="today_sleep_not_synced">Ostatniej nocy nie ma jeszcze w Garminie. Otwórz Garmin Connect, aby zsynchronizować zegarek, a potem przeciągnij w dół, aby odświeżyć.</string>

@@ -94,8 +94,12 @@ class ScopeTalkBackTest {
                         timerSeconds = 152.0,
                         avgSpeed = 7.8,
                         maxSpeed = 9.5,
+                        lats = listOf(-33.05, -33.05),
+                        lons = listOf(68.25, 68.26),
                     ),
                     ActivityRun(2, distanceMeters = 450.0, timerSeconds = 61.0),
+                    // No GPS point: the map has nothing to draw for it.
+                    ActivityRun(3, distanceMeters = 300.0, timerSeconds = 40.0),
                 ),
             ),
             sessionSeconds = 900.0,
@@ -104,16 +108,19 @@ class ScopeTalkBackTest {
         val rows = show {
             RunsCard(runs, Color.Blue, selected = 2, hasMap = true, onSelect = { chosen += it })
         }
-        assertEquals(2, rows.size)
+        assertEquals(3, rows.size)
         rows[0].assertReadsOnly(
             "Run 1, longest, 1.20 kilometers, 2 minutes 32 seconds, " +
                 "avg 28.1 kilometers per hour, max 34.2 kilometers per hour",
         )
         rows[1].assertReadsOnly("Run 2, 450 meters, 1 minute 1 second")
         val labels = rows.map { it.config[SemanticsActions.OnClick].label }
-        assertEquals(listOf("Show on map", "Show the whole activity"), labels)
         assertEquals(
-            listOf(false, true),
+            listOf("Show on map", "Show the whole activity", "Show details"),
+            labels,
+        )
+        assertEquals(
+            listOf(false, true, false),
             rows.map { it.config.getOrNull(SemanticsProperties.Selected) },
         )
         rows.forEach { row ->
@@ -121,7 +128,7 @@ class ScopeTalkBackTest {
                 assertTrue(row.config[SemanticsActions.OnClick].action!!.invoke())
             }
         }
-        assertEquals(listOf(1, 2), chosen)
+        assertEquals(listOf(1, 2, 3), chosen)
     }
 
     private fun scope(number: Int) = RunScope(

@@ -332,6 +332,7 @@ later, so Today briefly shows a new run with the steps from before it.
   Sleep → tiles → activities.
   - Rings: "Steps, 10,412 of 10,000, goal met. Double-tap to view trend."
     The Body Battery ring adds its line: "Body Battery, 64 now. high 88 · low 31".
+  - Body Battery & stress: "Body Battery & stress, Charged 60, Drained 45, high 88 · low 31", then the stress line.
   - Calories: "Calories so far, 2,990 kilocalories: 372 active, 2,618 resting." The bar is excluded.
   - Sleep: "Sleep, 7 hours 27 minutes, score 82, good. Garmin sleep need 7 hours 20 minutes, met. Deep 1 hour 21 …"
 - **Font scale:** at 1.3 or more the ring sub-lines shrink (one line), the legend becomes 2 × 2, and the vitals row

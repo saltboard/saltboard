@@ -87,6 +87,9 @@
     <string name="act_lap_same_as_avg">same as average</string>
     <!-- %1$s = "158 beats per minute" (unit_spoken_bpm) -->
     <string name="act_lap_hr_spoken">heart rate %1$s</string>
+    <!-- %1$s = "162 watts" (unit_spoken_watts); %1$s and %2$s = "50 meters" (a hike lap's climb) -->
+    <string name="act_lap_power_spoken">average power %1$s</string>
+    <string name="act_lap_climb_spoken">ascent %1$s, descent %2$s</string>
     <!-- What a tap on a lap or run row does: the lap on the map, or back from it (also without a map). -->
     <string name="act_lap_show_on_map">Show on map</string>
     <string name="act_lap_show_whole">Show the whole activity</string>

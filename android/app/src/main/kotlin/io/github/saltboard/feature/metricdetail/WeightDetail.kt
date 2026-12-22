@@ -435,8 +435,8 @@ private fun ChangeRows(change: CompositionChange) {
 /** [amount] with the direction of the change: "1.2 kg lower", "about the same". */
 @Composable
 private fun changeWords(direction: MassDirection, amount: String): String = when (direction) {
-    MassDirection.UP -> stringResource(R.string.composition_change_higher, amount)
-    MassDirection.DOWN -> stringResource(R.string.composition_change_lower, amount)
+    MassDirection.UP -> stringResource(R.string.change_higher, amount)
+    MassDirection.DOWN -> stringResource(R.string.change_lower, amount)
     MassDirection.SAME -> stringResource(R.string.composition_change_same)
 }
 

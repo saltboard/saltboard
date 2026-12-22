@@ -77,6 +77,8 @@
     <string name="act_lap_slower_by">на %1$s медленнее среднего</string>
     <string name="act_lap_same_as_avg">как в среднем</string>
     <string name="act_lap_hr_spoken">пульс %1$s</string>
+    <string name="act_lap_power_spoken">средняя мощность %1$s</string>
+    <string name="act_lap_climb_spoken">подъём %1$s, спуск %2$s</string>
     <string name="act_lap_show_on_map">Показать на карте</string>
     <string name="act_lap_show_whole">Показать всё занятие</string>
     <string name="act_laps_chart_description">%1$s по сравнению со средним %2$s.</string>

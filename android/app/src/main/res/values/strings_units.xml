@@ -131,6 +131,11 @@
         <item quantity="one">%1$s beat per minute</item>
         <item quantity="other">%1$s beats per minute</item>
     </plurals>
+    <!-- TalkBack, a power (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s watt</item>
+        <item quantity="other">%1$s watts</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

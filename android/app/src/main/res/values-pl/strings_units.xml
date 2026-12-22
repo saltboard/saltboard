@@ -147,6 +147,12 @@
         <item quantity="many">%1$s uderzeń na minutę</item>
         <item quantity="other">%1$s uderzenia na minutę</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s wat</item>
+        <item quantity="few">%1$s waty</item>
+        <item quantity="many">%1$s watów</item>
+        <item quantity="other">%1$s wata</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d godzina</item>
         <item quantity="few">%d godziny</item>

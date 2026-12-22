@@ -127,6 +127,11 @@
         <item quantity="many">%1$s de battements par minute</item>
         <item quantity="other">%1$s battements par minute</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s watt</item>
+        <item quantity="many">%1$s de watts</item>
+        <item quantity="other">%1$s watts</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d heure</item>
         <item quantity="many">%d d’heures</item>

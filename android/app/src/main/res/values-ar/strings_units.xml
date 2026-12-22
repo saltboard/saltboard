@@ -178,6 +178,14 @@
         <item quantity="many">&#x200F;%1$s نبضة في الدقيقة</item>
         <item quantity="other">&#x200F;%1$s نبضة في الدقيقة</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="zero">&#x200F;%1$s واط</item>
+        <item quantity="one">واط واحد</item>
+        <item quantity="two">واطان</item>
+        <item quantity="few">&#x200F;%1$s واط</item>
+        <item quantity="many">&#x200F;%1$s واط</item>
+        <item quantity="other">&#x200F;%1$s واط</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="zero">&#x200F;%d ساعة</item>
         <item quantity="one">ساعة واحدة</item>

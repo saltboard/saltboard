@@ -200,7 +200,9 @@ internal fun DayCards(
             // Today opens the fitness details at 90D (ux-fitness-metrics.md section 2.1).
             FitnessCard(
                 model = fitness,
-                changeText = { change -> fitnessChangeText(change, DetailRange.D90) },
+                changeText = { change, spoken ->
+                    fitnessChangeText(change, DetailRange.D90, spoken)
+                },
                 onOpenVo2Max = { onOpen(DetailMetric.Vo2Max) },
                 onOpenFitnessAge = { onOpen(DetailMetric.FitnessAge) },
             )

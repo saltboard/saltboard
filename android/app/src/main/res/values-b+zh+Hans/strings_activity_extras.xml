@@ -69,6 +69,8 @@
     <string name="act_lap_slower_by">比平均慢 %1$s</string>
     <string name="act_lap_same_as_avg">与平均相同</string>
     <string name="act_lap_hr_spoken">心率 %1$s</string>
+    <string name="act_lap_power_spoken">平均功率 %1$s</string>
+    <string name="act_lap_climb_spoken">上升 %1$s，下降 %2$s</string>
     <string name="act_lap_show_on_map">在地图上显示</string>
     <string name="act_lap_show_whole">显示整个活动</string>
     <string name="act_laps_chart_description">%1$s与平均 %2$s 的对比。</string>

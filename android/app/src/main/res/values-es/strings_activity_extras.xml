@@ -43,7 +43,7 @@
     <string name="act_laps_elevation_note">Sombreado = perfil de altitud</string>
     <string name="act_laps_grey_note">Gris = calentamiento, recuperación, enfriamiento</string>
     <string name="act_laps_rest_note">Gris = descanso</string>
-    <string name="act_laps_fastest">Más rápida</string>
+    <string name="act_laps_fastest">Más veloz</string>
     <string name="act_col_lap">Vuelta</string>
     <string name="act_col_km">km</string>
     <string name="act_col_interval">Intervalo</string>
@@ -75,9 +75,11 @@
     <string name="act_lap_slower_by">%1$s más lento que la media</string>
     <string name="act_lap_same_as_avg">igual que la media</string>
     <string name="act_lap_hr_spoken">frecuencia cardiaca %1$s</string>
+    <string name="act_lap_power_spoken">potencia media %1$s</string>
+    <string name="act_lap_climb_spoken">ascenso %1$s, descenso %2$s</string>
     <string name="act_lap_show_on_map">Mostrar en el mapa</string>
     <string name="act_lap_show_whole">Mostrar la actividad completa</string>
-    <string name="act_laps_chart_description">%1$s comparado con la media de %2$s.</string>
+    <string name="act_laps_chart_description">%1$s en comparación con la media de %2$s.</string>
     <string name="act_laps_chart_fastest">Más rápido: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Más lento: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Calorías · total de la vuelta</string>

@@ -144,9 +144,6 @@ private fun lapDistance(meters: Double, units: UnitSystem): StatValue? =
         }
     }
 
-/** Whether any lap has a GPS point: without one (indoors, a pool) there is no map to show it on. */
-internal val LapsModel.hasRoute: Boolean get() = segments.any { it.lats.isNotEmpty() }
-
 /**
  * Units of lap distances: the card's, except swims and rowing, whose paces are per meters
  * ([LapAxis.perMeters]): their laps stay in meters in both unit systems, like the lap's stats.

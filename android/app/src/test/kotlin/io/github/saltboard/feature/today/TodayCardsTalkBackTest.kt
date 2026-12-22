@@ -33,8 +33,8 @@ import org.robolectric.annotation.Config
 
 /**
  * What TalkBack reads on Today's cards (#278): each ring, calories group, distance, sleep card,
- * stress bar and activity row once, with units in words and nothing the card shows left out, and
- * each still opens its detail. Synthetic values.
+ * Body Battery and stress half and activity row once, with units in words and nothing the card
+ * shows left out, and each still opens its detail. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -125,6 +125,22 @@ class TodayCardsTalkBackTest {
         assertFalse(spoken, SHORT_DURATION.containsMatchIn(spoken))
         card.click()
         assertEquals(listOf(DetailMetric.Sleep), opened)
+    }
+
+    @Test
+    fun theBodyBatteryHalfReadsItsFiguresOnce() {
+        val tile = BodyBatteryTile(
+            high = 88,
+            low = 31,
+            charged = 60,
+            drained = 45,
+            highTrend = null,
+        )
+        val model = BodyBatteryStressModel(bodyBattery = tile, stress = null)
+        val half = show { BodyBatteryStressCard(model) { opened += it } }.single()
+        half.assertReadsOnly("Body Battery & stress, Charged 60, Drained 45, high 88 · low 31")
+        half.click()
+        assertEquals(listOf(DetailMetric.BodyBattery), opened)
     }
 
     @Test

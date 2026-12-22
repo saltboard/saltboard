@@ -97,6 +97,9 @@
     <plurals name="unit_spoken_bpm">
         <item quantity="other">每分鐘 %1$s 次</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="other">%1$s 瓦</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d 小時</item>
     </plurals>

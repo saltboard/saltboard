@@ -54,13 +54,14 @@ import kotlin.math.abs
  * VO2max estimate puts the [Vo2StaleInfoButton] in the card's title row.
  *
  * @param changeText the VO2max change line for a non-stale tile: "↑ 1.7 in 90 days" on Today, or the
- *   period comparison on Week/Month; see [fitnessChangeText].
+ *   period comparison on Week/Month; `spoken` asks for TalkBack's form, with the arrow's direction
+ *   in words. See [fitnessChangeText] and [fitnessChangeAmount].
  * @param onOpenVo2Max / [onOpenFitnessAge] open the details; null = the tile is not tappable.
  */
 @Composable
 fun FitnessCard(
     model: FitnessCardModel,
-    changeText: @Composable (Change) -> String,
+    changeText: @Composable (change: Change, spoken: Boolean) -> String,
     modifier: Modifier = Modifier,
     onOpenVo2Max: (() -> Unit)? = null,
     onOpenFitnessAge: (() -> Unit)? = null,
@@ -117,20 +118,21 @@ private fun CardHeading(modifier: Modifier) {
 @Composable
 private fun Vo2TileContent(
     tile: Vo2Tile,
-    changeText: @Composable (Change) -> String,
+    changeText: @Composable (change: Change, spoken: Boolean) -> String,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val change = tile.change
-    val changeLine = change?.let { changeText(it) }
+    val changeLine = change?.let { changeText(it, false) }
+    val spokenChange = change?.let { changeText(it, true) }
     // The estimate's own day: short on screen, the month spelled out for TalkBack.
     val dateLine = vo2DateLine(tile, DateSkeleton.DAY_MONTH)
     val description = stringResource(
         R.string.fitness_vo2_a11y,
         Format.integer(tile.estimate.rounded),
         listOfNotNull(
-            changeLine.takeIf { !tile.stale },
+            spokenChange.takeIf { !tile.stale },
             vo2DateLine(tile, DateSkeleton.DAY_MONTH_LONG),
         ).joinToString(". "),
     )
@@ -299,15 +301,29 @@ fun fitnessPeriodText(range: DetailRange): String = when (range) {
 
 /**
  * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the arrow is drawn by
- * [FitnessChangeLine]).
+ * [FitnessChangeLine]). [spoken] writes it for TalkBack: "1.7 higher in 90 days".
  */
 @Composable
-fun fitnessChangeText(change: Change, range: DetailRange): String {
+fun fitnessChangeText(change: Change, range: DetailRange, spoken: Boolean = false): String {
     val period = fitnessPeriodText(range)
     return if (change.direction == Direction.Same) {
         stringResource(R.string.fitness_change_same, period)
     } else {
-        stringResource(R.string.fitness_change, Format.decimal(abs(change.delta)), period)
+        stringResource(R.string.fitness_change, fitnessChangeAmount(change, spoken), period)
+    }
+}
+
+/**
+ * How much a fitness value changed: "1.7" next to the drawn arrow, or, [spoken], with the arrow's
+ * direction in words, "1.7 higher" or "1.7 lower".
+ */
+@Composable
+fun fitnessChangeAmount(change: Change, spoken: Boolean): String {
+    val amount = Format.decimal(abs(change.delta))
+    return when {
+        !spoken || change.direction == Direction.Same -> amount
+        change.direction == Direction.Up -> stringResource(R.string.change_higher, amount)
+        else -> stringResource(R.string.change_lower, amount)
     }
 }
 

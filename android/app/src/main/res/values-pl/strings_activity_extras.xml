@@ -48,7 +48,7 @@
     <string name="act_laps_elevation_note">Cień = profil wysokości</string>
     <string name="act_laps_grey_note">Szare = rozgrzewka, regeneracja, schłodzenie</string>
     <string name="act_laps_rest_note">Szare = odpoczynek</string>
-    <string name="act_laps_fastest">Najszybsze</string>
+    <string name="act_laps_fastest">Najszybciej</string>
     <!-- Column headers -->
     <string name="act_col_lap">Okr.</string>
     <string name="act_col_km">km</string>
@@ -83,6 +83,8 @@
     <string name="act_lap_slower_by">%1$s wolniej niż średnio</string>
     <string name="act_lap_same_as_avg">tak jak średnio</string>
     <string name="act_lap_hr_spoken">tętno %1$s</string>
+    <string name="act_lap_power_spoken">średnia moc %1$s</string>
+    <string name="act_lap_climb_spoken">podejście %1$s, zejście %2$s</string>
     <string name="act_lap_show_on_map">Pokaż na mapie</string>
     <string name="act_lap_show_whole">Pokaż całą aktywność</string>
     <string name="act_laps_chart_description">%1$s w porównaniu ze średnią %2$s.</string>

@@ -181,6 +181,54 @@ class LapsCardTalkBackTest {
         assertEquals(listOf(1, 2), chosen)
     }
 
+    /** A ride's average power, only in its table, is read with the unit in words. */
+    @Test
+    fun aRideLapReadsItsAveragePower() {
+        val laps = listOf(
+            ActivityLap(1, distanceMeters = 12_000.0, timerSeconds = 1_510.0, avgPower = 162),
+            ActivityLap(2, distanceMeters = 8_500.0, timerSeconds = 1_180.0, avgPower = 141),
+        )
+        show("road_biking", ActivityRuns(laps = laps))
+        assertRowReads("Lap 1,", "average power 162 watts")
+    }
+
+    @Test
+    fun aHikeSplitReadsItsAscentAndDescent() {
+        show("hiking", "fit_hike_synthetic.zip")
+        assertRowReads("Split 1,", "ascent 50 meters, descent 0 meters")
+    }
+
+    @Test
+    fun aPoolIntervalReadsItsSwolf() {
+        show("lap_swimming", "fit_pool_synthetic.zip")
+        assertRowReads("Interval 1,", "SWOLF 38")
+    }
+
+    @Test
+    fun aWorkoutStepReadsItsNumberAndItsName() {
+        show("running", "fit_workout_synthetic.zip")
+        assertRowReads("Interval 1, Run,", "400 meters")
+        assertRowReads("Warm up,", "9 minutes 2 seconds")
+    }
+
+    private fun assertRowReads(name: String, value: String) {
+        val row = lapNode(name)
+        val spoken = row.talkBackText()
+        row.assertReadsOnly(spoken)
+        assertTrue(spoken, spoken.startsWith(name) && value in spoken)
+    }
+
+    /** The route is known, but lap 2 was indoors: the map draws nothing for it (#274). */
+    @Test
+    fun aLapWithoutGpsOnARouteDoesNotPromiseTheMap() {
+        show("walking", "fit_walk_indoor_synthetic.zip")
+        val labels = compose.onAllNodes(hasClickAction(), useUnmergedTree = true)
+            .fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
+            .map { it.config[SemanticsActions.OnClick].label }
+        val onMap = "Show on map"
+        assertEquals(listOf(onMap, "Show details", onMap, onMap), labels)
+    }
+
     /** Without a route there is no map to show the lap on. */
     @Test
     fun aLapWithoutARouteDoesNotPromiseAMap() {

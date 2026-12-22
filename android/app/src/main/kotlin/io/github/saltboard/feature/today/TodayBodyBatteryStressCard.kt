@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -48,6 +47,7 @@ internal fun BodyBatteryStressCard(
 ) {
     val bb = model.bodyBattery
     val stress = model.stress?.takeIf { it.restPercent != null }
+    val spoken = bodyBatteryDescription(bb)
     SaltboardCard {
         Column(Modifier.padding(vertical = SaltboardSpacing.xs)) {
             Column(
@@ -60,7 +60,8 @@ internal fun BodyBatteryStressCard(
                         horizontal = SaltboardSpacing.cardPadding,
                         vertical = SaltboardSpacing.xs,
                     )
-                    .semantics(mergeDescendants = true) {},
+                    // After the click, which it would clear: the figures are read once, in words.
+                    .clearAndSetSemantics { contentDescription = spoken },
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -104,6 +105,27 @@ internal fun BodyBatteryStressCard(
             if (stress != null) StressSplit(stress) { onOpen(DetailMetric.Stress) }
         }
     }
+}
+
+/** "Body Battery & stress, Charged 60, Drained 45, high 60 · low 20": all this half shows. */
+@Composable
+private fun bodyBatteryDescription(tile: BodyBatteryTile?): String {
+    val high = tile?.high
+    val low = tile?.low
+    return listOfNotNull(
+        stringResource(R.string.today_bb_stress_title),
+        tile?.charged?.let { "${stringResource(R.string.today_bb_charged)} ${Format.integer(it)}" },
+        tile?.drained?.let { "${stringResource(R.string.today_bb_drained)} ${Format.integer(it)}" },
+        if (high != null && low != null) {
+            stringResource(
+                R.string.today_ring_bb_high_low,
+                Format.integer(high),
+                Format.integer(low),
+            )
+        } else {
+            null
+        },
+    ).joinToString(", ")
 }
 
 @Composable

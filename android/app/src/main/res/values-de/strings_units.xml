@@ -114,6 +114,10 @@
         <item quantity="one">%1$s Schlag pro Minute</item>
         <item quantity="other">%1$s Schläge pro Minute</item>
     </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s Watt</item>
+        <item quantity="other">%1$s Watt</item>
+    </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d Stunde</item>
         <item quantity="other">%d Stunden</item>

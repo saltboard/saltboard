@@ -370,7 +370,6 @@ private class TrackMapController(private val context: Context, private val mapVi
                     PropertyFactory.lineWidth(
                         if (hasRuns) TrackWidths.CONTEXT_LINE else TrackWidths.LINE,
                     ),
-                    PropertyFactory.lineOpacity(if (hasRuns) 0.7f else 1f),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
