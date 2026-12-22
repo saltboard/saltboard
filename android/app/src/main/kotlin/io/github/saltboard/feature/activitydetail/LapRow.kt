@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -31,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,7 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
@@ -152,11 +150,7 @@ internal fun LapRow(
                 }
             }
             if (large && values.size > 1) {
-                LabelledValues(
-                    head.drop(2),
-                    values.drop(1),
-                    Modifier.padding(start = numberDiscSize() + SaltboardSpacing.xs),
-                )
+                LabelledValues(head.drop(2), values.drop(1))
             }
         }
         if (model.columns == LapColumns.Pool) {
@@ -196,9 +190,9 @@ internal fun scopeRowClickLabel(isSelected: Boolean, hasGps: Boolean): String = 
  * one wider than the line wraps between its words. In Arabic the value stays one run.
  */
 @Composable
-private fun LabelledValues(columns: List<Cell>, values: List<String>, modifier: Modifier) {
+private fun LabelledValues(columns: List<Cell>, values: List<String>) {
     val items = columns.zip(values).filter { (_, value) -> value.isNotEmpty() }
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
         items.forEachIndexed { i, (column, value) ->
             val dot = if (i < items.lastIndex) "\u00A0·" else ""
             Text(
@@ -224,36 +218,30 @@ private fun LeadingRow(modifier: Modifier, large: Boolean, content: @Composable 
     }
 }
 
-/** Height of a [NumberDisc]: 28 dp, or the line height of its number at a larger font. */
-@Composable
-private fun numberDiscSize(): Dp = with(LocalDensity.current) {
-    maxOf(28.dp, MaterialTheme.typography.labelLarge.lineHeight.toDp())
-}
-
 /**
- * The [number] of a lap or run on a disc of [color]. The disc grows with the font and widens for a
- * long number, so no digit is cut.
+ * The [number] of a lap or run on a disc of [color], 28 dp or as large as the measured number needs
+ * at a larger font; a long number widens it, so no digit is cut.
  */
 @Composable
 internal fun NumberDisc(number: Int, color: Color) {
-    val size = numberDiscSize()
-    Box(
-        Modifier
-            .height(size)
-            .widthIn(min = size)
+    Text(
+        Format.integer(number),
+        style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+        color = if (color.luminance() > 0.45f) Color.Black else Color.White,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
             .clip(SaltboardCorners.Circle)
             .background(color)
-            .padding(horizontal = 2.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            Format.integer(number),
-            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-            color = if (color.luminance() > 0.45f) Color.Black else Color.White,
-            maxLines = 1,
-            softWrap = false,
-        )
-    }
+            .layout { measurable, _ ->
+                val text = measurable.measure(Constraints())
+                val height = maxOf(28.dp.roundToPx(), text.height)
+                val width = maxOf(height, text.width + 4.dp.roundToPx())
+                layout(width, height) {
+                    text.place((width - text.width) / 2, (height - text.height) / 2)
+                }
+            },
+    )
 }
 
 /**
