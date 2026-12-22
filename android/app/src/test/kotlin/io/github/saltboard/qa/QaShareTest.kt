@@ -1,0 +1,167 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.feature.share.PreviewSport
+import io.github.saltboard.feature.share.ShareFormat
+import io.github.saltboard.feature.share.ShareMapMode
+import io.github.saltboard.feature.share.ShareOptions
+import io.github.saltboard.feature.share.ShareStyle
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The share choices of the "QA screenshots" job: lists, file names and clear failures. */
+class QaShareTest {
+    private fun parse(screen: String, settings: String, vararg inputs: Pair<String, String>) =
+        QaRequest.parse(
+            mapOf("screen" to screen, "app_settings" to settings, "languages" to "en") + inputs,
+        )
+
+    private fun failure(
+        screen: String,
+        settings: String,
+        vararg inputs: Pair<String, String>,
+    ): String = assertThrows(QaInputException::class.java) {
+        parse(screen, settings, *inputs)
+    }.message.orEmpty()
+
+    @Test
+    fun withoutChoicesTheImageHasTheAppsDefaults() {
+        val case = parse("share-image", "").cases().single()
+        val defaults = ShareOptions()
+        assertEquals(
+            QaShare(
+                PreviewSport.Run,
+                defaults.style,
+                defaults.format,
+                defaults.mapMode,
+                scene = null,
+            ),
+            case.share,
+        )
+        assertEquals(
+            "share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-sunset-story-map.png",
+            case.fileName,
+        )
+    }
+
+    @Test
+    fun everyCombinationIsOneImageNamedByItsChoices() {
+        val request = parse(
+            "share-image",
+            "share_sport=run, share_style=sunset.night.lagoon, share_format=all, " +
+                "share_scene=winter.desert, surf_art=on",
+        )
+        val names = request.cases().map { it.fileName }
+        assertEquals(3 * 2 * 2, names.size)
+        assertEquals(names.size, names.toSet().size)
+        val prefix = "share-image_typical-day_loaded_en_fs100"
+        assertTrue("${prefix}_1080x1350_light_at-run-night-post-map-desert.png" in names)
+        assertTrue(names.toString(), names.all { FILE_NAME.matches(it) })
+        assertEquals(true, request.appSettings["surf_art"])
+    }
+
+    @Test
+    fun everySportStyleBackgroundAndSceneCanBeChosen() {
+        fun shares(settings: String) = parse("share-image", settings).cases().map { it.share }
+        val sports = shares("share_sport=all")
+        assertEquals(PreviewSport.entries, sports.map { it?.sport })
+        assertTrue(
+            parse("share-image", "share_sport=all").cases().all { FILE_NAME.matches(it.fileName) },
+        )
+        assertEquals(ShareStyle.entries, shares("share_style=all").map { it?.style })
+        assertEquals(ShareFormat.entries, shares("share_format=all").map { it?.format })
+        assertEquals(ShareMapMode.entries, shares("share_background=all").map { it?.background })
+        assertEquals(SceneSetting.entries, shares("share_scene=all").map { it?.scene })
+        assertEquals(
+            listOf(null, SceneSetting.Winter),
+            shares("share_scene=default.winter").map { it?.scene },
+        )
+        // The sports whose checks depend on this job.
+        assertEquals(
+            listOf(
+                PreviewSport.Run,
+                PreviewSport.Trail,
+                PreviewSport.Bike,
+                PreviewSport.Mtb,
+                PreviewSport.Rowing,
+            ),
+            shares("share_sport=run.trail.bike.mtb.rowing").map { it?.sport },
+        )
+        assertEquals(
+            PreviewSport.OpenWater,
+            shares("share_sport=open-water").single()?.sport,
+        )
+    }
+
+    @Test
+    fun theShareScreenOpensWithTheChoices() {
+        assertNull(parse("share-screen", "").cases().single().share)
+        val case = parse(
+            "share-screen",
+            "share_style=match-theme share_background=route-only",
+            "scroll_to" to "end",
+        ).cases().single()
+        assertTrue(case.fileName.endsWith("_411x914_light_at-match-theme-story-route-only-end.png"))
+        val saved = runBlocking { QaShareOptionsStore(case.share).load("Run") }
+        val options = ShareOptions.decode(saved)
+        assertEquals(ShareStyle.MatchTheme, options.style)
+        assertEquals(ShareMapMode.RouteOnly, options.mapMode)
+        assertTrue(options.hideEnds)
+        // The app's own default for a sport that starts in the water.
+        val wakesurf = runBlocking { QaShareOptionsStore(case.share).load("Wakesurf") }
+        assertFalse(ShareOptions.decode(wakesurf).hideEnds)
+        assertNull(runBlocking { QaShareOptionsStore(null).load("Run") })
+    }
+
+    @Test
+    fun badChoicesFailWithTheAllowedOnes() {
+        val style = failure("share-image", "share_style=neon")
+        assertTrue(style, style.contains("all, sunset, night, lagoon, match-theme"))
+        val scene = failure("share-image", "share_scene=moon")
+        assertTrue(scene, scene.contains("default, tropical, coast"))
+        val twice = failure("share-image", "share_style=night, share_style=sunset")
+        assertTrue(twice, twice.contains("given twice"))
+        assertTrue(failure("today", "share_style=night").contains("does not take share_style"))
+        assertTrue(failure("share-screen", "share_sport=run").contains("does not take"))
+        assertTrue(failure("share-image", "share_styl=night").contains("share_style"))
+    }
+
+    @Test
+    fun inputsThatChangeNothingInTheImageFail() {
+        listOf(
+            "data_set" to "run-with-laps",
+            "state" to "offline",
+            "seed" to "7",
+            "values" to "steps=1",
+            "scroll_to" to "end",
+            "system" to "font_scale=2.0",
+            "system" to "screen=360x800",
+        ).forEach {
+            val message = failure("share-image", "", it)
+            assertTrue(message, message.contains(it.first))
+        }
+        assertTrue(failure("share-image", "units=imperial").contains("units"))
+        val dark = parse(
+            "share-image",
+            "share_style=match-theme",
+            "system" to "font_scale=1.0 screen=411x914 density=xxhdpi theme=light,dark",
+        )
+        assertEquals(listOf(false, true), dark.cases().map { it.dark })
+    }
+
+    private companion object {
+        /** The image names the QA media repository accepts (its tools/check_evidence.py). */
+        val FILE_NAME = Regex(
+            "[a-z0-9-]+_[a-z0-9-]+_[a-z0-9-]+_[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*_fs[0-9]{2,3}" +
+                "_[0-9]{3,4}x[0-9]{3,4}_(?:light|dark)(?:_at-[a-z0-9]+(?:-[a-z0-9]+)*)?\\.png",
+        )
+    }
+}

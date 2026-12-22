@@ -59,7 +59,8 @@ object PreferenceSchema {
  * `use_translucent_bars=off, units=imperial, clock_format=24h`. Every key is a real [AppPreferences]
  * key ([PreferenceSchema]); booleans take on/off/true/false, numbers a number, strings any text,
  * and the settings with a fixed set of values ([KNOWN_VALUES]) only those. Anything else fails
- * with a message that lists the keys.
+ * with a message that lists the keys. The share choices (`share_style=night`) are taken out before
+ * ([QaShare.split]).
  */
 class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, Any>) {
     /** Writes the settings into a store's preferences (the rest keep the app's defaults). */
@@ -137,6 +138,7 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
 
         private fun keyList(): String = "App settings: " + PreferenceSchema.entries.values
             .sortedBy { it.name }
-            .joinToString { "${it.name} (${it.type.name.lowercase()})" }
+            .joinToString { "${it.name} (${it.type.name.lowercase()})" } +
+            ". On share-image and share-screen also: ${QaShare.KEYS.joinToString()}."
     }
 }

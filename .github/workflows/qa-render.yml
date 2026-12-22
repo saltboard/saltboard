@@ -6,8 +6,8 @@ name: QA render
 # The render part of the QA screenshots job (android/docs/qa-screenshots.md), callable only: the "QA screenshots"
 # workflow of this repository and the workflow of the QA media repository call it. It renders one commit of the
 # source repository with synthetic data (ScreenshotRenderTest), strips the PNG metadata chunks and uploads the PNGs as
-# an artifact of the calling run, named by the caller. It has no publish or cleanup job: callers do that in jobs of
-# their own, which never run the rendered code.
+# an artifact of the calling run, named by the caller. It publishes nothing: a caller that does has a job of its own for
+# it, which never runs the rendered code.
 #
 # Security: read-only (`contents: read`), no secrets, no Gradle cache (a fork's code could poison it), checkout by a
 # full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be

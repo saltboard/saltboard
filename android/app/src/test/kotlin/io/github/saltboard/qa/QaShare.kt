@@ -1,0 +1,237 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.prefs.ShareOptionsStore
+import io.github.saltboard.feature.share.PreviewSport
+import io.github.saltboard.feature.share.ShareFormat
+import io.github.saltboard.feature.share.ShareMapMode
+import io.github.saltboard.feature.share.ShareOptions
+import io.github.saltboard.feature.share.ShareOptionsPolicy
+import io.github.saltboard.feature.share.SharePreviewRenderTest
+import io.github.saltboard.feature.share.ShareStyle
+import kotlinx.coroutines.flow.first
+
+/**
+ * One share image of a run: the choices of the `share_*` items of the `app_settings` input
+ * (android/docs/qa-screenshots.md, "Share image"). `share-image` draws the image itself at its
+ * real size, `share-screen` the Share screen with these choices made.
+ *
+ * @property sport the synthetic activity; null on `share-screen`, which shows the data set's.
+ * @property scene the local scene setting; null keeps the sport's own.
+ */
+data class QaShare(
+    val sport: PreviewSport?,
+    val style: ShareStyle,
+    val format: ShareFormat,
+    val background: ShareMapMode,
+    val scene: SceneSetting?,
+) {
+    /** The file name's `at-<name>` part: `run-match-theme-story-map`, `run-…-map-winter`. */
+    val name: String
+        get() = listOfNotNull(
+            sport?.let { word(it) },
+            word(style),
+            word(format),
+            word(background),
+            scene?.let { word(it) },
+        ).joinToString("-")
+
+    /** The size of the image, in px. */
+    val size: QaWindow get() = QaWindow(format.widthPx, format.heightPx)
+
+    /**
+     * The preview case the image is drawn from, with the app settings that change it. No watch
+     * model: screenshots show what a public build shows (ADR 0003).
+     */
+    suspend fun previewCase(
+        preferences: AppPreferences,
+        dark: Boolean,
+    ): SharePreviewRenderTest.PreviewCase = SharePreviewRenderTest.PreviewCase(
+        sport = checkNotNull(sport),
+        format = format,
+        mapMode = background,
+        style = style,
+        surfMode = preferences.surfMode.first(),
+        darkTheme = dark,
+        scene = scene,
+        surfArt = preferences.surfArt.first(),
+        showBrand = preferences.shareShowBrand.first(),
+        deviceModel = null,
+    )
+
+    companion object {
+        private const val SPORT = "share_sport"
+        private const val STYLE = "share_style"
+        private const val FORMAT = "share_format"
+        private const val BACKGROUND = "share_background"
+        private const val SCENE = "share_scene"
+
+        /** The `app_settings` keys of the share choices; none is a key of [AppPreferences]. */
+        val KEYS = listOf(SPORT, STYLE, FORMAT, BACKGROUND, SCENE)
+
+        /** The app settings that change the image itself. */
+        private val IMAGE_SETTINGS =
+            setOf("surf_mode", "surf_art", "share_show_brand", "use_smooth_corners")
+
+        private const val ALL = "all"
+        private const val DEFAULT_SCENE = "default"
+
+        /** `MatchTheme` → `match-theme`; a sport by its preview key, `open_water` → `open-water`. */
+        private fun word(choice: Enum<*>): String = if (choice is PreviewSport) {
+            choice.key.replace(
+                '_',
+                '-',
+            )
+        } else {
+            QaScreen.kebab(choice.name)
+        }
+
+        /** Splits `app_settings` into the share choices and the text of the app's own settings. */
+        fun split(appSettings: String): Pair<Map<String, String>, String> {
+            val (share, own) = appSettings.split(',', ' ', '\n', '\t')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .partition { it.substringBefore('=') in KEYS }
+            val repeated = share.groupingBy { it.substringBefore('=') }.eachCount()
+                .filterValues { it > 1 }.keys
+            if (repeated.isNotEmpty()) {
+                throw QaInputException(
+                    "${repeated.joinToString()} is given twice; join its values with dots, " +
+                        "e.g. $STYLE=sunset.night.",
+                )
+            }
+            return share.associate { it.substringBefore('=') to it.substringAfter('=', "") } to
+                own.joinToString(",")
+        }
+
+        /**
+         * The images [screen] asks for with [choices]: every combination of the listed values.
+         * One null on a screen without share choices, and on `share-screen` when none is given
+         * (the app's own defaults).
+         */
+        fun variants(screen: QaScreen, choices: Map<String, String>): List<QaShare?> {
+            val allowed = when (screen.kind) {
+                QaScreen.Kind.ShareImage -> KEYS
+                QaScreen.Kind.ShareScreen -> listOf(STYLE, FORMAT, BACKGROUND)
+                else -> emptyList()
+            }
+            val unused = choices.keys - allowed.toSet()
+            if (unused.isNotEmpty()) {
+                throw QaInputException(
+                    "The screen ${screen.key} does not take ${unused.joinToString()}. " +
+                        "share-image takes ${KEYS.joinToString()}; share-screen takes $STYLE, " +
+                        "$FORMAT and $BACKGROUND.",
+                )
+            }
+            val image = screen.kind == QaScreen.Kind.ShareImage
+            if (!image && choices.isEmpty()) return listOf(null)
+            val defaults = ShareOptions()
+            val sports = if (image) {
+                values(choices, SPORT, PreviewSport.entries, PreviewSport.Run)
+            } else {
+                listOf(null)
+            }
+            val styles = values(choices, STYLE, ShareStyle.entries, defaults.style)
+            val formats = values(choices, FORMAT, ShareFormat.entries, defaults.format)
+            val backgrounds = values(choices, BACKGROUND, ShareMapMode.entries, defaults.mapMode)
+            val scenes = scenes(choices)
+            return sports.flatMap { sport ->
+                styles.flatMap { style ->
+                    formats.flatMap { format ->
+                        backgrounds.flatMap { background ->
+                            scenes.map { QaShare(sport, style, format, background, it) }
+                        }
+                    }
+                }
+            }
+        }
+
+        /** The choices listed for [key], [default] without any; `all` stands for [entries]. */
+        private fun <T : Enum<T>> values(
+            choices: Map<String, String>,
+            key: String,
+            entries: List<T>,
+            default: T,
+        ): List<T> {
+            val names = choices[key]?.split('.') ?: return listOf(default)
+            if (names == listOf(ALL)) return entries
+            return names.map { name ->
+                entries.firstOrNull { word(it) == name } ?: throw unknown(key, name, entries)
+            }.distinct()
+        }
+
+        /** The scene settings listed; `default` (null) keeps the sport's own, `all` is each one. */
+        private fun scenes(choices: Map<String, String>): List<SceneSetting?> {
+            val names = choices[SCENE]?.split('.') ?: return listOf(null)
+            if (names == listOf(ALL)) return SceneSetting.entries
+            return names.map { name ->
+                if (name == DEFAULT_SCENE) {
+                    null
+                } else {
+                    SceneSetting.entries.firstOrNull { word(it) == name }
+                        ?: throw unknown(SCENE, name, SceneSetting.entries, DEFAULT_SCENE)
+                }
+            }.distinct()
+        }
+
+        private fun unknown(
+            key: String,
+            name: String,
+            entries: List<Enum<*>>,
+            vararg more: String,
+        ): QaInputException {
+            val allowed = listOf(ALL) + more + entries.map(::word)
+            return QaInputException(
+                "$key=$name: expected ${allowed.joinToString()}, or several joined with dots.",
+            )
+        }
+
+        /**
+         * Fails when [request] renders `share-image` with an input that changes nothing in it, so
+         * no image claims a choice it does not show: the image has its own synthetic activity
+         * and size, whatever the data set, the state or the phone.
+         */
+        fun checkInputs(request: QaRequest) {
+            if (request.screen.kind != QaScreen.Kind.ShareImage) return
+            val phone = request.system.copy(darkThemes = QaSystemSettings().darkThemes)
+            val unused = listOfNotNull(
+                "data_set".takeIf { request.dataSet != QaDataSet.TypicalDay },
+                "state".takeIf { request.state != QaState.Loaded },
+                "seed".takeIf { request.seed != 0L },
+                "values".takeIf { request.values != QaValues.NONE },
+                "scroll_to".takeIf { request.scrolls != listOf(QaScroll.Top) },
+                "system (all but theme)".takeIf { phone != QaSystemSettings() },
+            ) + (request.appSettings.values.keys.map { it.name } - IMAGE_SETTINGS)
+            if (unused.isNotEmpty()) {
+                throw QaInputException(
+                    "share-image draws its own synthetic activity at the image's own size, so " +
+                        "these inputs keep their defaults: ${unused.joinToString()}. App " +
+                        "settings that change the image: ${IMAGE_SETTINGS.joinToString()}.",
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The Share screen's remembered choices in a render: those of [share] for every sport, with the
+ * sport's own "Hide start and end"; nothing remembered without them.
+ */
+class QaShareOptionsStore(private val share: QaShare?) : ShareOptionsStore {
+    override suspend fun load(sport: String): String? = share?.let {
+        ShareOptions(
+            format = it.format,
+            style = it.style,
+            mapMode = it.background,
+            hideEnds = ShareOptionsPolicy.defaultHideEnds(sport),
+        ).encode()
+    }
+
+    override suspend fun save(sport: String, encoded: String) = Unit
+
+    override suspend fun wipe() = Unit
+}

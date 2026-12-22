@@ -119,7 +119,7 @@ class ShareSceneBottomRowRenderTest {
             SharePreviewRenderTest.PreviewCase(
                 case.sport,
                 case.format,
-                case.map,
+                if (case.map) ShareMapMode.Map else ShareMapMode.None,
                 ShareStyle.Sunset,
             ),
         )

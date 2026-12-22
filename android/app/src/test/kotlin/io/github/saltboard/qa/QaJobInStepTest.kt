@@ -41,7 +41,8 @@ class QaJobInStepTest {
     /** The routes the job's screens show, as the render test opens them. */
     private val rendered: Set<String> by lazy {
         val account = SyntheticAccount(QaDataSet.TypicalDay, NOW, ZoneOffset.UTC)
-        QaScreen.ALL.map { screen ->
+        // The share image is what the Share screen makes, not a route.
+        QaScreen.ALL.filter { it.kind != QaScreen.Kind.ShareImage }.map { screen ->
             if (screen.kind == QaScreen.Kind.Login) {
                 LoginRoute::class
             } else {
@@ -58,7 +59,7 @@ class QaJobInStepTest {
             "no routes found in $NAVIGATION of $classes",
             LoginRoute::class.simpleName in routes,
         )
-        val missing = routes - rendered - NOT_RENDERED.keys
+        val missing = routes - rendered
         assertTrue(
             "Routes without a screen in the QA screenshots job: $missing. Add a QaScreen, its " +
                 "launch route in ScreenshotRenderTest and the workflow's `screen` option " +
@@ -73,15 +74,6 @@ class QaJobInStepTest {
     }
 
     @Test
-    fun routesNotRenderedAreStillGaps() {
-        assertEquals(
-            "routes listed as not rendered that the job renders or that no longer exist",
-            NOT_RENDERED.keys,
-            NOT_RENDERED.keys.filter { it in routes && it !in rendered }.toSet(),
-        )
-    }
-
-    @Test
     fun everyAppSettingIsAcceptedByTheJob() {
         val declared = KEY.findAll(main.resolve(APP_PREFERENCES).readText())
             .map { it.groupValues[1] }
@@ -91,6 +83,12 @@ class QaJobInStepTest {
             val settings = QaAppSettings.parse("${entry.name}=${sample(entry)}")
             assertTrue(entry.name, settings[entry.name] != null)
         }
+    }
+
+    @Test
+    fun theShareChoicesAreNoAppSettings() {
+        val settings = PreferenceSchema.entries.keys
+        assertEquals(emptySet<String>(), settings.intersect(QaShare.KEYS.toSet()))
     }
 
     @Test
@@ -139,20 +137,11 @@ class QaJobInStepTest {
         val KEY = Regex("""\w+PreferencesKey\("([a-z0-9_]+)"\)""")
         val KEY_CALL = Regex("""\w+PreferencesKey\(""")
 
-        /**
-         * Routes the job does not render, each with the reason. A route listed here is a known
-         * gap (the share image, #184); once the job renders it, it leaves this list
-         * (`routesNotRenderedAreStillGaps`).
-         */
-        val NOT_RENDERED = mapOf(
-            "ShareRoute" to "the Share previews workflow renders the share image",
-        )
-
         /** Stores of preference keys that are not app settings, with the reason. */
         val NOT_APP_SETTINGS = mapOf(
             "data/auth/CredentialStore.kt" to "the encrypted key and token, never a setting",
             "data/update/UpdateStore.kt" to "the update checks' state, without network in the job",
-            "data/prefs/ShareOptionsStore.kt" to "the share choices per sport (known limit)",
+            "data/prefs/ShareOptionsStore.kt" to "the share choices per sport (QaShare)",
         )
     }
 }

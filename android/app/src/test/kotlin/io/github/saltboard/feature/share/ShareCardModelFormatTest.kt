@@ -23,7 +23,7 @@ class ShareCardModelFormatTest {
         SharePreviewRenderTest.PreviewCase(
             PreviewSport.entries.first(),
             ShareFormat.Story,
-            map = true,
+            mapMode = ShareMapMode.Map,
             style = ShareStyle.Sunset,
         ),
     )

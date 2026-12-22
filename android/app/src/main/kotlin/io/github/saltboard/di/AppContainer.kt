@@ -64,8 +64,8 @@ import kotlinx.coroutines.withContext
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
  * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates])
- * with synthetic, in-memory versions, draw maps without MapLibre ([mapEngine]) and keep everything
- * else as the app builds it.
+ * and the remembered share choices ([shareOptions]) with synthetic, in-memory versions, draw maps
+ * without MapLibre ([mapEngine]) and keep everything else as the app builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -214,7 +214,7 @@ open class AppContainer(context: Context) {
     val shareExporter: ShareExporter by lazy { AndroidShareExporter(appContext, dispatchers.io) }
 
     /** The Share screen's choices per sport. */
-    val shareOptions: ShareOptionsStore by lazy {
+    open val shareOptions: ShareOptionsStore by lazy {
         DataStoreShareOptionsStore(appContext, sessionFence)
     }
 
