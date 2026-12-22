@@ -36,8 +36,8 @@ import org.robolectric.annotation.GraphicsMode
  * of both basemaps and with its own casing, measured on the pixels [TrackMapStandIn] draws, which
  * uses the same look as the map (#282). The basemap colours are the opaque fills and the road
  * colours of OpenFreeMap's `liberty` and `dark` styles ([MapStyles]; `styles/<name>/style.json` in
- * github.com/hyperknot/openfreemap-styles). Light water is not in the list: no neutral grey that
- * is also lighter than the lap reaches 3:1 on it, so there the white casing carries the line.
+ * github.com/hyperknot/openfreemap-styles). Light water is not in the list: `outline` reaches only
+ * 2.4:1 on it, so there the white casing, 4.5:1 against the line, carries the line.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -112,7 +112,6 @@ class LapContextContrastTest {
             }
         }
         val report = measured.joinToString("\n") { it.first }
-        println(report)
         assertTrue(report, measured.all { it.second >= MIN_CONTRAST })
     }
 
