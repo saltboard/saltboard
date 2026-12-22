@@ -29,9 +29,11 @@ import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,12 +113,29 @@ class RowingSplitRenderTest(private val language: String) {
         }
         val vsAverage = app.getString(R.string.act_col_vs_avg)
         val heartRate = app.getString(R.string.act_col_avg_hr)
-        val wrapped = texts.filter { vsAverage in it.text && heartRate in it.text }
-        assertEquals(language, LAPS, wrapped.size)
-        wrapped.forEach { assertTrue("$language: $it", it.whole) }
-        // The mark beside the number wraps instead of being cut.
+        val locale = QaRequest.systemLocale(language)
+        listOf(vsAverage, heartRate).forEach { label ->
+            val labelled = texts.filter { label in it.text }
+            assertEquals("$language: $label", LAPS, labelled.size)
+            labelled.forEach {
+                assertFalse("$language: $it", it.cut)
+                assertTrue("$language, a label parts from its value: $it", it.keepsParts(locale))
+            }
+        }
+        // The mark beside the number wraps between words instead of being cut.
         val fastest = texts.single { it.text.startsWith("★") }
         assertFalse("$language: $fastest", fastest.cut)
+        assertTrue("$language: $fastest", fastest.breaksBetweenWords(locale))
+    }
+
+    /** At 200 % font the disc grows with its number: no digit loses its bottom. */
+    @Test
+    fun atDoubleFontTheLapNumbersFitTheirDiscs() {
+        show(fontScale = 2f)
+        val numbers = (1..LAPS).map { Format.integer(it) }
+        val discs = drawnTexts().filter { it.text in numbers }
+        assertEquals(language, LAPS, discs.size)
+        discs.forEach { assertTrue("$language: $it", it.fitsHeight) }
     }
 
     /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
@@ -179,8 +198,27 @@ class RowingSplitRenderTest(private val language: String) {
          */
         val cut = ellipsized || layout.multiParagraph.didExceedMaxLines
 
+        /** Whether the box is as tall as the text needs. */
+        val fitsHeight = layout.multiParagraph.height <= layout.size.height + 0.5f
+
+        /** Whether every line ends where [locale] lets a line break. */
+        fun breaksBetweenWords(locale: Locale): Boolean =
+            ChoiceLabelFit.fits(layout, Int.MAX_VALUE, locale)
+
+        /**
+         * Whether every "label value" part between the dots stays on one line; one wider than a
+         * line starts its own line and breaks between words.
+         */
+        fun keepsParts(locale: Locale): Boolean = PART.findAll(text).all { part ->
+            val first = layout.getLineForOffset(part.range.first)
+            val last = layout.getLineForOffset(part.range.last)
+            first == last ||
+                (part.range.first == layout.getLineStart(first) && breaksBetweenWords(locale))
+        }
+
         override fun toString(): String = "\"$text\": $lines line(s), ellipsized $ellipsized, " +
-            "whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +
+            "lines from ${(0 until lines).map { layout.getLineStart(it) }}, " +
+            "height ${layout.multiParagraph.height} in ${layout.size.height}, whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +
             "${layout.layoutInput.constraints.maxWidth} px"
     }
 
@@ -198,6 +236,9 @@ class RowingSplitRenderTest(private val language: String) {
     companion object {
         /** Laps of the synthetic rowing session. */
         private const val LAPS = 5
+
+        /** A "label value" part of a " · " list, without the spaces around it. */
+        private val PART = Regex("""[^·\s\u00A0](?:[^·]*[^·\s\u00A0])?""")
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

@@ -78,7 +78,7 @@ class TodayCardsTalkBackTest {
         val spoken = listOf(
             "Steps, 8,412 of 10,000",
             "Intensity minutes this week, 90 of 150",
-            "Body Battery, 64 now. high 88 · low 31",
+            "Body Battery, 64 now. highest 88, lowest 31",
             "Calories so far, 2,087 kilocalories: 487 active, 1,600 resting",
             "Distance, 6.4 kilometers",
         )
@@ -138,7 +138,7 @@ class TodayCardsTalkBackTest {
         )
         val model = BodyBatteryStressModel(bodyBattery = tile, stress = null)
         val half = show { BodyBatteryStressCard(model) { opened += it } }.single()
-        half.assertReadsOnly("Body Battery & stress, Charged 60, Drained 45, high 88 · low 31")
+        half.assertReadsOnly("Body Battery & stress, Charged 60, Drained 45, highest 88, lowest 31")
         half.click()
         assertEquals(listOf(DetailMetric.BodyBattery), opened)
     }
