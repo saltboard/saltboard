@@ -106,7 +106,9 @@ class ActivityRowLocaleTest(
             val spoken = rowNode("Activity ${i + 1}").talkBackText()
             val number = Bidi.strip(text).substringBeforeLast(' ')
             assertTrue("$number: $spoken", number in spoken)
-            assertFalse(spoken, text in spoken)
+            // The symbol itself, not the start of the word ("1,500 m" in "1,500 meters").
+            val symbol = Regex(Regex.escape(text) + """(?!\p{L})""")
+            assertFalse(spoken, symbol.containsMatchIn(spoken))
         }
         // The split is drawn as the symbol, and TalkBack hears it in words, never the symbol.
         assertEquals(split, rowMetric(rows[2])?.text)
