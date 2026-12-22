@@ -133,9 +133,10 @@ class RowingSplitRenderTest(private val language: String) {
     fun atDoubleFontTheLapNumbersFitTheirDiscs() {
         show(fontScale = 2f)
         val numbers = (1..LAPS).map { Format.integer(it) }
-        val discs = drawnTexts().filter { it.text in numbers }
-        assertEquals(language, LAPS, discs.size)
-        discs.forEach { assertTrue("$language: $it", it.fitsHeight) }
+        // The laps' numbers; another bare number on the cards must fit its box as well.
+        val drawn = drawnTexts().filter { it.text in numbers }
+        assertEquals(language, numbers.toSet(), drawn.map { it.text }.toSet())
+        drawn.forEach { assertTrue("$language: $it", it.fitsHeight) }
     }
 
     /** Two and three digits widen the disc instead of losing their sides. */
