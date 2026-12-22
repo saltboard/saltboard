@@ -114,10 +114,12 @@ All the permissions the app has, including those its libraries add. Android gran
 gives access to personal data on your phone:
 
 - `INTERNET`: the connections listed under "Network connections".
-- `ACCESS_NETWORK_STATE`: to skip refreshes when offline, metered or in Data Saver.
+- `ACCESS_NETWORK_STATE`: to see whether the phone is online. Saltboard loads less in advance on a metered connection
+  (such as mobile data), and nothing in advance when offline or in Data Saver. The map loads missing parts when the
+  connection returns.
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE`: added by WorkManager, the Android library that runs
-  the hourly background refresh. It keeps the phone awake while a refresh runs and schedules it again after a
-  restart. Saltboard starts no foreground service.
+  the hourly background refresh. It declares them to schedule work again after a restart, to keep the phone awake and
+  for long-running work. Saltboard uses no long-running (foreground) work.
 - `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, with the app's own name in front: added by an Android library to keep
   other apps from sending messages to Saltboard's internal receivers.
 

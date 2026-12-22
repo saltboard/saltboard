@@ -1,14 +1,18 @@
 # Permissions the app may request: exactly what the merged manifest of every build that ships (release and dev
-# builds) asks for, the app's own and its libraries' together. CI fails on a permission that is not listed here
-# and on an entry that no merged manifest contains. A new entry needs a privacy review (security-audit skill,
-# sections 2.5 and 2.9) and a line in PRIVACY.md ("Permissions"). "${applicationId}" stands for the app id of the
-# build. A library permission the app does not need is not listed: the app's manifest removes it.
+# builds) asks for, the app's own and its libraries' together. CI fails on a permission that is not listed here and
+# on an entry that one of these manifests does not request. A new entry needs a privacy review (security-audit
+# skill, sections 2.5 and 2.9) and a line in PRIVACY.md ("Permissions"). "${applicationId}" stands for the app id
+# of the build. A library permission the app does not need is not listed: the app's manifest removes it. The
+# exception is one a library declares for a component of its own that the app keeps: it stays listed, and its
+# reason says that the app does not use it.
 #
-# The app's own: Garmin data, map tiles and the update file; skipping refreshes when offline or metered.
+# The app's own: Garmin data, map tiles and the update file; seeing whether the phone is online, to load less in
+# advance on a metered connection and nothing in advance when offline or in Data Saver.
 android.permission.INTERNET
 android.permission.ACCESS_NETWORK_STATE
-# WorkManager (androidx.work), for the hourly background refresh: keep the phone awake while it runs, schedule it
-# again after a restart, and run it as a foreground service (declared by the library; the app starts none).
+# WorkManager (androidx.work), which runs the hourly background refresh, declares them to keep the phone awake, to
+# schedule work again after a restart and for long-running (foreground) work. The app starts no foreground work:
+# FOREGROUND_SERVICE is unused and stays only because WorkManager declares it for its own service.
 android.permission.WAKE_LOCK
 android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.FOREGROUND_SERVICE

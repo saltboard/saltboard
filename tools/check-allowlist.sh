@@ -94,12 +94,12 @@ PY
   printf '%s\n' "$requested" | sed 's/^/  /'
   for p in $requested; do
     list permissions.txt | grep -qxF "$p" && continue
-    echo "::error::Permission not in privacy/permissions.txt (privacy review needed): $p ($manifest)"
+    echo "::error::Permission not in privacy/permissions.txt: $p ($manifest). Remove it in the app's manifest with tools:node=\"remove\", or list it after a privacy review (privacy/README.md)."
     fail=1
   done
   for p in $(list permissions.txt); do
     printf '%s\n' "$requested" | grep -qxF "$p" && continue
-    echo "::error::privacy/permissions.txt lists a permission the merged manifest does not request: $p ($manifest)"
+    echo "::error::privacy/permissions.txt lists a permission the merged manifest does not request: $p ($manifest). Delete the entry there and in PRIVACY.md."
     fail=1
   done
 done

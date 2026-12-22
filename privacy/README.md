@@ -12,7 +12,7 @@ the app connects to, which libraries it ships and which permissions it has.
 | [hosts.txt](hosts.txt) | Hosts the app itself connects to (its own network requests). | Each host is described in `PRIVACY.md` ("Network connections"): why the app calls it and what the host learns about the user. |
 | [links.txt](links.txt) | Hosts that appear in the app only as links opened in the browser or another app, licence URLs and XML namespaces. | The app never fetches them itself: the URL is opened with `openInBrowser` or an intent, never with an HTTP client. |
 | [dependencies.txt](dependencies.txt) | Maven groups allowed on the release runtime classpath (what ships in the APK). A trailing `.*` also allows sub-groups. | Build-time and test-only dependencies are not listed. Every shipped library is in `NOTICE` and the in-app licence list. |
-| [permissions.txt](permissions.txt) | Permissions in the merged manifest of the builds that ship: the app's own and those its libraries add, each with its reason. | Each one is in `PRIVACY.md` ("Permissions"). A library permission the app does not need is not listed but removed in the app's manifest with `tools:node="remove"`. |
+| [permissions.txt](permissions.txt) | Permissions in the merged manifest of the builds that ship: the app's own and those its libraries add, each with its reason. | Each one is in `PRIVACY.md` ("Permissions"). A library permission the app does not need is not listed but removed in the app's manifest with `tools:node="remove"`; the exception is one that a library declares for its own component (`FOREGROUND_SERVICE` for WorkManager's service), listed with that reason. |
 | [denylist.txt](denylist.txt) | Maven group prefixes of tracking, analytics, advertising and crash-reporting SDKs (and package prefixes where they differ). The one list of them: CI and the `security-audit` skill both use it. | Never allowed, not even as a transitive dependency. Entries are only ever added. |
 
 Lines starting with `#` are comments; one entry per line.
@@ -49,7 +49,7 @@ Open a pull request that adds the entry and, in its description, answers:
   stores anything, its transitive dependencies; the `NOTICE` entry and the in-app licence list in the same PR.
 - **Permission** (`permissions.txt`): which feature needs it, what it gives access to, whether Android asks the user,
   and the matching line in `PRIVACY.md` ("Permissions"). For one that a library adds, first check that the app cannot
-  do without it; if it can, remove it in the app's manifest instead.
+  do without it; if it can, remove it in the app's manifest instead, or give the reason why it stays although unused.
 
 Add only what the change needs (one group or host per reason). If you are not sure, open an issue with the
 `type: question` label first.
@@ -65,7 +65,8 @@ anti-tracking section (2.9) in full and an approval from the owner (`.github/COD
 - a link host is never fetched by the app;
 - a new library is not a tracking, analytics, ads or crash-reporting SDK (directly or transitively), adds no
   permission beyond `permissions.txt`, does not phone home, and is in `NOTICE` and the in-app licence list;
-- a new permission is needed by a feature of the app, not only declared by a library, and is in `PRIVACY.md`;
+- a new permission is needed by a feature of the app, not only declared by a library (or `permissions.txt` gives the
+  reason why an unused one stays), and is in `PRIVACY.md`;
 - nothing is removed from `denylist.txt`.
 
 ## Keeping PRIVACY.md current
