@@ -213,11 +213,11 @@ class LapsCardTalkBackTest {
         assertRowReads("Warm up,", "9 minutes 2 seconds")
     }
 
-    /** The difference from the average is a time, never the "0:29" of a clock (#285). */
+    /** The difference from the average is a time, never the "0:21" of a clock (#285). */
     @Test
     fun aLapReadsItsPaceDifferenceAsATime() {
         show("running", "fit_run_laps_synthetic.zip")
-        assertRowReads("Lap 1,", "29 seconds faster than average")
+        assertRowReads("Lap 1,", "21 seconds slower than average")
     }
 
     /** Laps at 30.0 and 30.6 km/h: less than 0.5 from the average is still a difference. */

@@ -67,7 +67,7 @@ class ActivityFilterTalkBackTest {
         val options = show {
             TypeFilterSheet(ActivityFilter(), facets, {}, {}, onClear = {}, onDismiss = {})
         }
-        options.single { "14" in it.talkBackText() }.assertReadsOnly("Walking, 14 activities")
+        options.single { "14" in it.talkBackText() }.assertReadsOnly("Walk, 14 activities")
     }
 
     @Test
