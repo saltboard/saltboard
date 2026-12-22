@@ -5,9 +5,11 @@ package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +31,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -97,6 +100,20 @@ class ActivityDetailMapRenderTest {
     }
 
     @Test
+    fun theStepperAnnouncesALapWithoutGps() {
+        // The polite live region of the scope stepper says what the note under the header says.
+        open(QaDataSet.WalkWithIndoorLaps)
+        val noGps = compose.activity.getString(R.string.act_lap_no_gps)
+        QaLapSelector(compose) { settle(it) }.select(2)
+        val lap2 = stepperAnnouncement(2)
+        assertTrue(lap2, lap2.endsWith(" $noGps"))
+
+        QaLapSelector(compose) { settle(it) }.select(1)
+        val lap3 = stepperAnnouncement(3)
+        assertFalse(lap3, noGps in lap3)
+    }
+
+    @Test
     fun aLapPastTheLastFailsTheRun() {
         open(QaDataSet.WalkWithIndoorLaps)
         val error = runCatching { QaLapSelector(compose) { settle(it) }.select(5) }
@@ -152,6 +169,20 @@ class ActivityDetailMapRenderTest {
             compose.mainClock.advanceTimeBy(STEP_MILLIS)
             compose.waitForIdle()
         }
+    }
+
+    /** The scope stepper's live-region announcement of lap [lap] of the walk's 4. */
+    private fun stepperAnnouncement(lap: Int): String {
+        val entry = compose.activity.getString(
+            R.string.act_scope_entry_of,
+            compose.activity.getString(R.string.act_noun_lap_title),
+            lap,
+            4,
+        )
+        return compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+            .fetchSemanticsNodes()
+            .mapNotNull { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() }
+            .single { it.startsWith(entry) }
     }
 
     /** Equal to a pixel: both sides are rounded to whole pixels on their own. */

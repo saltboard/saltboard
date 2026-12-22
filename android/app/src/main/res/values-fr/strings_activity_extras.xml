@@ -136,7 +136,7 @@
     <string name="act_scope_entry_of">%1$s %2$d sur %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d sur %3$d%4$s. Les données ne concernent que cette sélection (%5$s).</string>
+    <string name="act_scope_announce_entry">%1$s %2$d sur %3$d%4$s. Les données ne concernent que cette sélection (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Les données concernent l’ensemble.</string>
 
     <string name="act_fit_title_runs">Runs non chargés</string>

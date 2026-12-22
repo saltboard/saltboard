@@ -125,7 +125,7 @@
     <string name="act_scope_entry_of">%1$s %2$d dari %3$d</string>
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.</string>
+    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
 
     <string name="act_fit_title_runs">Putaran tidak dapat dimuat</string>

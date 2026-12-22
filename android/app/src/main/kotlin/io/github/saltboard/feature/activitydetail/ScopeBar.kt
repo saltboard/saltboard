@@ -274,6 +274,8 @@ internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Un
                 count,
                 if (current.isLongest) ", " + words.star.lowercase() else "",
                 words.noun,
+                // An entry without GPS says so, as its note does: the map draws no route for it.
+                if (current.hasGps) "" else " " + stringResource(scopes.noun.noGps),
             )
         }
         val entryLabel = current?.let { entry ->

@@ -147,8 +147,8 @@
     <!-- Chip content description: "Lap 3" / "Lap 3, fastest" -->
     <string name="act_scope_entry">%1$s %2$d</string>
     <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." -->
-    <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.</string>
+    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." %6$s is empty or " No GPS for this lap" (act_lap_no_gps). -->
+    <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
 
     <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->

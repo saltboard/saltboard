@@ -119,7 +119,7 @@
     <string name="act_scope_entry_of">第 %2$d %1$s，共 %3$d</string>
     <string name="act_scope_entry">第 %2$d %1$s</string>
     <string name="act_scope_entry_starred">第 %2$d %1$s，%3$s</string>
-    <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。統計資料只顯示這一%5$s。</string>
+    <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。統計資料只顯示這一%5$s。%6$s</string>
     <string name="act_scope_announce_whole">%1$s，%2$s。統計資料顯示全部。</string>
     <string name="act_fit_title_runs">趟次未載入</string>
     <string name="act_fit_title_laps">圈未載入</string>

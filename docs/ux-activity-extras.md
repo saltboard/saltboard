@@ -172,10 +172,11 @@ drives the whole screen:
 
 The scope label reads "Lap 8 of 9 · Fastest · 06:59–07:07". The chip of the fastest lap carries a `star` icon (not color alone).
 A lap's GPS points are the track points whose timestamps lie between the lap's start and end (the FIT `record`s of its
-window, `FitLaps`), so a lap with any fix has GPS. A selected entry without any GPS point draws no segment, start dot or end
-flag: the full track stays muted as context, framed as for the whole activity, never drawn as if it were the lap. The note
-"No GPS for this lap" explains it, in the sport's segment noun (lap, split, interval; "run" only for wakesurf runs), and
-TalkBack reads the map as "No route on the map for lap 3" instead of "Map of lap 3" (#274).
+window, `FitLaps`), so a lap with any fix has GPS. A selected lap, split or interval without any GPS point draws no
+segment, start dot or end flag: the full track stays muted as context, framed as for the whole activity, never drawn as if
+it were the lap (a wakesurf run without GPS keeps the session map, §7). The note "No GPS for this lap" explains it, in the
+sport's segment noun (lap, split, interval; "run" only for wakesurf runs); TalkBack reads the map as "No route on the map
+for lap 3" instead of "Map of lap 3", and the stepper's announcement ends with the same note (#274).
 Tapping a row or a bar selects that lap and scrolls to the top. Tapping the selected one returns to the whole activity. Motion,
 rotation survival and TalkBack are the same as for runs.
 

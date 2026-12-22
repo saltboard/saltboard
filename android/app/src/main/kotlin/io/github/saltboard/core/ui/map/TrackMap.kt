@@ -456,7 +456,8 @@ private class TrackMapController(private val context: Context, private val mapVi
      */
     private fun applySelection(style: Style) {
         val s = spec ?: return
-        if (s.runs.isEmpty()) return
+        // Laps apply their look even when no lap has a GPS point: a selected one still dims the track.
+        if (s.runs.isEmpty() && !s.runsAreLaps) return
         val run = (trackSelection(s.runs, selected) as? TrackSelection.Segment)?.run
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
