@@ -94,8 +94,8 @@ class FitnessCardRenderTest {
                     Box(Modifier.width(360.dp)) {
                         FitnessCard(
                             model,
-                            changeText = { it, spoken ->
-                                fitnessChangeText(it, DetailRange.D90, spoken)
+                            changeText = { value, spoken ->
+                                fitnessChangeText(value, DetailRange.D90, spoken)
                             },
                             onOpenVo2Max = {},
                         )

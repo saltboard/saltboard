@@ -34,6 +34,7 @@ import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -115,7 +116,7 @@ class RowingSplitRenderTest(private val language: String) {
         wrapped.forEach { assertTrue("$language: $it", it.whole) }
         // The mark beside the number wraps instead of being cut.
         val fastest = texts.single { it.text.startsWith("★") }
-        assertTrue("$language: $fastest", fastest.whole)
+        assertFalse("$language: $fastest", fastest.cut)
     }
 
     /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
@@ -171,6 +172,12 @@ class RowingSplitRenderTest(private val language: String) {
         val lines = layout.lineCount
         val ellipsized = (0 until lines).any { layout.isLineEllipsized(it) }
         val whole = !ellipsized && !layout.hasVisualOverflow
+
+        /**
+         * Whether lines are missing. For a text as wide as its content: [whole] compares it with
+         * the width it was offered, so it is false there even when every glyph is drawn.
+         */
+        val cut = ellipsized || layout.multiParagraph.didExceedMaxLines
 
         override fun toString(): String = "\"$text\": $lines line(s), ellipsized $ellipsized, " +
             "whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +

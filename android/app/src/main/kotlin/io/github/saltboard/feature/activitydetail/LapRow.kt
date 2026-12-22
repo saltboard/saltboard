@@ -93,6 +93,8 @@ internal fun LapRow(
     val spoken = rowDescription(model, seg)
     val hasGps = remember(seg) { TrackGeometry.validPoints(seg.lats, seg.lons).isNotEmpty() }
     val clickLabel = scopeRowClickLabel(isSelected, hasGps)
+    // At a large font the leading cell's text wraps instead of being cut.
+    val maxLines = if (large) Int.MAX_VALUE else 1
     Row(
         Modifier
             .fillMaxWidth()
@@ -125,7 +127,7 @@ internal fun LapRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
                 ) {
-                    LeadingCell(model, seg, color, accent, style, textColor, large)
+                    LeadingCell(model, seg, color, accent, style, textColor, maxLines)
                 }
                 if (!large) {
                     values.forEachIndexed { i, text ->
@@ -198,7 +200,7 @@ private fun labelledValues(columns: List<Cell>, values: List<String>): String =
 
 /**
  * Number disc (laps, splits, intervals) or the step name (workouts), plus "★ Fastest" / the stub's
- * distance; at a [large] font the texts wrap.
+ * distance, on at most [maxLines] lines.
  */
 @Composable
 private fun LeadingCell(
@@ -208,9 +210,8 @@ private fun LeadingCell(
     accent: Color,
     style: TextStyle,
     textColor: Color,
-    large: Boolean,
+    maxLines: Int,
 ) {
-    val maxLines = if (large) Int.MAX_VALUE else 1
     if (model.columns == LapColumns.Workout) {
         val name = seg.stepName ?: stepRoleName(seg.role)
         val text =
