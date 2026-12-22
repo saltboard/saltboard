@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
