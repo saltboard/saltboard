@@ -8,14 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
 import io.github.saltboard.core.ui.AppLocale
@@ -30,6 +33,7 @@ import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,7 +49,8 @@ import org.robolectric.annotation.GraphicsMode
  * The rowing detail on a 360 dp phone at 100 % font, in every shipped language, measured in the
  * real fonts (#260): the Avg split tile shows its whole value with the unit ("2:05 /500 m", never
  * "2:05 /500"), and the laps table's split header ("Split /500 m") is laid out whole, on at most
- * two lines, never ellipsized. The cards sit inside the screen's gutters, as on the detail.
+ * two lines, never ellipsized; at 200 % font the wrapped values keep their labels. The cards sit
+ * inside the screen's gutters, as on the detail.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -72,11 +77,49 @@ class RowingSplitRenderTest(private val language: String) {
 
     @Test
     fun theSplitTileAndTheLapsHeaderAreWhole() {
+        show(fontScale = 1f)
+        val app = RuntimeEnvironment.getApplication()
+        val texts = drawnTexts()
+        // The tile's value, "2:05 /500 m": the number, then the whole unit.
+        val value = requireNotNull(ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS))
+        val split = texts.single { Bidi.strip(it.text).startsWith(value.number) }
+        assertTrue(
+            "$language: $split",
+            Bidi.strip(split.text).replace('\u00A0', ' ').endsWith(value.unit),
+        )
+        assertTrue("$language: $split", split.whole && split.lines == 1)
+        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
+        val head = texts.single { it.text == header }
+        assertTrue("$language: $head", head.whole && head.lines <= 2)
+    }
+
+    /**
+     * At 200 % font the header names the first two columns, whole, and every wrapped value of a lap
+     * stands after its own column label (#278).
+     */
+    @Test
+    fun atDoubleFontEveryValueKeepsItsColumnLabel() {
+        show(fontScale = 2f)
+        val app = RuntimeEnvironment.getApplication()
+        val texts = drawnTexts()
+        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
+        listOf(app.getString(R.string.act_col_lap), header).forEach { label ->
+            val head = texts.single { it.text == label }
+            assertTrue("$language: $head", head.whole)
+        }
+        val vsAverage = app.getString(R.string.act_col_vs_avg)
+        val heartRate = app.getString(R.string.act_col_avg_hr)
+        val wrapped = texts.filter { vsAverage in it.text && heartRate in it.text }
+        assertEquals(language, LAPS, wrapped.size)
+        wrapped.forEach { assertTrue("$language: $it", it.whole) }
+    }
+
+    /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
+    private fun show(fontScale: Float) {
         AppLocale.load(
             FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
         )
-        val app = RuntimeEnvironment.getApplication()
-        FormatSymbols.load(app.resources)
+        FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
         val stats = listOfNotNull(
             ActivityFormat.distance(2_300.0)?.let { StatItem(R.string.act_stat_distance, it) },
             ActivityFormat.duration(565.0)?.let { StatItem(R.string.act_stat_duration, it) },
@@ -103,29 +146,20 @@ class RowingSplitRenderTest(private val language: String) {
             utcOffsetSeconds = null,
         )!!
         compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                Column(
-                    Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = SaltboardSpacing.gutter),
-                ) {
-                    StatsGrid(stats, null, Color.Blue, false, CardDecoration.None)
-                    LapsCard(laps, Color.Blue, Color.Red, selected = null, onSelect = {})
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    Column(
+                        Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = SaltboardSpacing.gutter),
+                    ) {
+                        StatsGrid(stats, null, Color.Blue, false, CardDecoration.None)
+                        LapsCard(laps, Color.Blue, Color.Red, selected = null, onSelect = {})
+                    }
                 }
             }
         }
-        val texts = drawnTexts()
-        // The tile's value, "2:05 /500 m": the number, then the whole unit.
-        val value = requireNotNull(ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS))
-        val split = texts.single { Bidi.strip(it.text).startsWith(value.number) }
-        assertTrue(
-            "$language: $split",
-            Bidi.strip(split.text).replace('\u00A0', ' ').endsWith(value.unit),
-        )
-        assertTrue("$language: $split", split.whole && split.lines == 1)
-        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
-        val head = texts.single { it.text == header }
-        assertTrue("$language: $head", head.whole && head.lines <= 2)
     }
 
     /** One drawn text: its layout and whether any of it is cut. */
@@ -151,6 +185,9 @@ class RowingSplitRenderTest(private val language: String) {
     }
 
     companion object {
+        /** Laps of the synthetic rowing session. */
+        private const val LAPS = 5
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
