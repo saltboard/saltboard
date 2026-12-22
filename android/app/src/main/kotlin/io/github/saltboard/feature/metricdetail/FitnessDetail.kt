@@ -415,11 +415,10 @@ private fun ageDescription(values: List<Double>, range: DetailRange): String? {
 @Composable
 private fun withUsualRange(description: String, band: ClosedFloatingPointRange<Double>?): String {
     if (band == null) return description
-    val unit = stringResource(R.string.fitness_unit_vo2max_spoken)
     return describeUsualRange(
         description,
         Format.decimal(band.start),
-        "${Format.decimal(band.endInclusive)} $unit",
+        spokenMetricValue(DetailMetric.Vo2Max, band.endInclusive),
     )
 }
 

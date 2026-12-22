@@ -193,6 +193,7 @@
         <item quantity="many">%1$s mililitrów na kilogram na minutę</item>
         <item quantity="other">%1$s mililitra na kilogram na minutę</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililitra na kilogram na minutę</string>
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s rok</item>
         <item quantity="few">%1$s lata</item>

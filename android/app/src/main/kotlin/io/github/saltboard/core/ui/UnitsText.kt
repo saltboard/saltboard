@@ -174,6 +174,15 @@ fun spokenBpm(value: Number): String = spokenWhole(R.plurals.unit_spoken_bpm, va
 @Composable
 fun spokenWatts(value: Number): String = spokenWhole(R.plurals.unit_spoken_watts, value)
 
+/** A VO2max for screen readers, whole or with decimals: "43 millilitres per kilogram per minute". */
+@Composable
+fun spokenVo2max(number: String): String = spokenCount(
+    Format.pluralQuantity(number),
+    number,
+    R.plurals.unit_spoken_vo2max,
+    R.string.unit_spoken_vo2max_fraction,
+)
+
 /** [value] as a whole number in the words of [plural]. */
 @Composable
 private fun spokenWhole(@PluralsRes plural: Int, value: Number): String =

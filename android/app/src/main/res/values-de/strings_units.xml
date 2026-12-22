@@ -145,6 +145,7 @@
         <item quantity="one">%1$s Milliliter pro Kilogramm pro Minute</item>
         <item quantity="other">%1$s Milliliter pro Kilogramm pro Minute</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s Milliliter pro Kilogramm pro Minute</string>
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s Jahr</item>
         <item quantity="other">%1$s Jahre</item>

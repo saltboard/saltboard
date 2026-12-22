@@ -169,6 +169,7 @@
         <item quantity="many">%1$s de mililitros por quilograma por minuto</item>
         <item quantity="other">%1$s mililitros por quilograma por minuto</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililitros por quilograma por minuto</string>
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s ano</item>
         <item quantity="many">%1$s de anos</item>

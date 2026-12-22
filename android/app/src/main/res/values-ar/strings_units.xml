@@ -240,6 +240,7 @@
         <item quantity="many">&#x200F;%1$s مليلترًا لكل كيلوغرام في الدقيقة</item>
         <item quantity="other">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</string>
     <plurals name="unit_spoken_years">
         <item quantity="zero">&#x200F;%1$s سنة</item>
         <item quantity="one">سنة واحدة</item>

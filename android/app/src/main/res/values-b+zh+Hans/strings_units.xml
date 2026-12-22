@@ -120,6 +120,7 @@
     <plurals name="unit_spoken_vo2max">
         <item quantity="other">%1$s 毫升每千克每分钟</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s 毫升每千克每分钟</string>
     <plurals name="unit_spoken_years">
         <item quantity="other">%1$s 岁</item>
     </plurals>

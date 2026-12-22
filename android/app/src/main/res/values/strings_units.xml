@@ -171,6 +171,7 @@
         <item quantity="one">%1$s millilitre per kilogram per minute</item>
         <item quantity="other">%1$s millilitres per kilogram per minute</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s millilitres per kilogram per minute</string>
     <!-- TalkBack, a fitness age (%1$s, in the locale's digits) -->
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s year</item>

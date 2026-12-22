@@ -24,6 +24,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenMinuteCount
+import io.github.saltboard.core.ui.spokenVo2max
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import kotlin.math.abs
@@ -171,7 +172,7 @@ internal fun spokenMetricNumber(metric: DetailMetric, number: String): String = 
 
     DetailMetric.Weight -> spokenMeasure(Measure(number, LocalUnitSystem.current.weightUnit))
 
-    DetailMetric.Vo2Max -> spokenWhole(R.plurals.unit_spoken_vo2max, number)
+    DetailMetric.Vo2Max -> spokenVo2max(number)
 
     DetailMetric.FitnessAge -> spokenWhole(R.plurals.unit_spoken_years, number)
 

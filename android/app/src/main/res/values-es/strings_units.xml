@@ -166,6 +166,7 @@
         <item quantity="many">%1$s de mililitros por kilogramo por minuto</item>
         <item quantity="other">%1$s mililitros por kilogramo por minuto</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililitros por kilogramo por minuto</string>
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s año</item>
         <item quantity="many">%1$s de años</item>

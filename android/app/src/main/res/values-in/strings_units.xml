@@ -126,6 +126,7 @@
     <plurals name="unit_spoken_vo2max">
         <item quantity="other">%1$s mililiter per kilogram per menit</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililiter per kilogram per menit</string>
     <plurals name="unit_spoken_years">
         <item quantity="other">%1$s tahun</item>
     </plurals>

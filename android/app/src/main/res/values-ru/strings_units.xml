@@ -187,6 +187,7 @@
         <item quantity="many">%1$s миллилитров на килограмм в минуту</item>
         <item quantity="other">%1$s миллилитра на килограмм в минуту</item>
     </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s миллилитра на килограмм в минуту</string>
     <plurals name="unit_spoken_years">
         <item quantity="one">%1$s год</item>
         <item quantity="few">%1$s года</item>
