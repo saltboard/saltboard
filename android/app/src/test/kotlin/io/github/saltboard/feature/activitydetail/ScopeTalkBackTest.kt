@@ -9,11 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
@@ -129,6 +131,19 @@ class ScopeTalkBackTest {
             }
         }
         assertEquals(listOf(1, 2, 3), chosen)
+    }
+
+    /** The label between the arrows announces the scope once, not again by its visible text. */
+    @Test
+    fun theStepperReadsItsLabelOnce() {
+        val scopes = ScopeSet(ScopeNoun.Split, WholeNoun.Hike, (1..3).map(::scope))
+        show { RunStepper(scopes, selected = 2, onSelect = {}) }
+        val label = compose.onNode(isHeading(), useUnmergedTree = true).fetchSemanticsNode()
+        label.assertReadsOnly("Split 2 of 3. Stats show this split only.")
+        assertEquals(
+            LiveRegionMode.Polite,
+            label.config.getOrNull(SemanticsProperties.LiveRegion),
+        )
     }
 
     private fun scope(number: Int) = RunScope(

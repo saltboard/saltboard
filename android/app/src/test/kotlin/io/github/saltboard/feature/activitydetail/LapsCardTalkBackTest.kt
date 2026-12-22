@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
@@ -150,7 +151,8 @@ class LapsCardTalkBackTest {
             val spoken = it.talkBackText()
             assertTrue(spoken, "seconds" in spoken || "minute" in spoken)
         }
-        compose.onAllNodesWithContentDescription("Show lengths").onFirst().performClick()
+        compose.onAllNodesWithContentDescription("Show lengths", substring = true).onFirst()
+            .performClick()
         val length = compose.onAllNodes(
             hasContentDescription("Length 1,", substring = true),
             useUnmergedTree = true,
@@ -209,6 +211,52 @@ class LapsCardTalkBackTest {
         show("running", "fit_workout_synthetic.zip")
         assertRowReads("Interval 1, Run,", "400 meters")
         assertRowReads("Warm up,", "9 minutes 2 seconds")
+    }
+
+    /** The difference from the average is a time, never the "0:29" of a clock (#285). */
+    @Test
+    fun aLapReadsItsPaceDifferenceAsATime() {
+        show("running", "fit_run_laps_synthetic.zip")
+        assertRowReads("Lap 1,", "29 seconds faster than average")
+    }
+
+    /** Laps at 30.0 and 30.6 km/h: less than 0.5 from the average is still a difference. */
+    @Test
+    fun aLapReadsItsSpeedDifferenceWithItsUnit() {
+        val laps = listOf(10_000.0, 10_200.0).mapIndexed { i, meters ->
+            ActivityLap(i + 1, distanceMeters = meters, timerSeconds = 1_200.0)
+        }
+        show("road_biking", ActivityRuns(laps = laps))
+        assertRowReads("Lap 1,", "0.3 kilometers per hour slower than average")
+        assertRowReads("Lap 2,", "0.3 kilometers per hour faster than average")
+    }
+
+    /** A difference that rounds to nothing has no sign and reads as the average. */
+    @Test
+    fun aTinyPaceDifferenceIsZeroWithoutASign() {
+        val laps = listOf(300.0, 300.4, 300.2).mapIndexed { i, seconds ->
+            ActivityLap(i + 1, distanceMeters = 1_000.0, timerSeconds = seconds)
+        }
+        show("running", ActivityRuns(laps = laps))
+        listOf("\u22120:00", "+0:00").forEach {
+            compose.onNodeWithText(it, useUnmergedTree = true).assertDoesNotExist()
+        }
+        assertEquals(
+            3,
+            compose.onAllNodes(hasText("0:00"), useUnmergedTree = true).fetchSemanticsNodes().size,
+        )
+        assertRowReads("Lap 2,", "same as average")
+    }
+
+    /** The button names its interval and is a full 48 dp touch target (mdpi: 1 px = 1 dp). */
+    @Test
+    fun theLengthsButtonNamesItsIntervalAndIsLargeEnough() {
+        show("lap_swimming", "fit_pool_synthetic.zip")
+        val button = compose.onNodeWithContentDescription("Show lengths: Interval 1")
+        val size = button.fetchSemanticsNode().size
+        assertTrue("$size", size.width >= 48 && size.height >= 48)
+        button.performClick()
+        compose.onNodeWithContentDescription("Hide lengths: Interval 1").assertExists()
     }
 
     private fun assertRowReads(name: String, value: String) {

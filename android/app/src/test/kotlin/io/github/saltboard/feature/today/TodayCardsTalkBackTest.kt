@@ -98,6 +98,44 @@ class TodayCardsTalkBackTest {
     }
 
     @Test
+    fun theVitalsTilesReadTheirUnitsInWords() {
+        val vitals = VitalsModel(
+            restingHr = 52,
+            restingHrTrend = null,
+            restingHr7DayAvg = 53,
+            hrv = HrvTile(
+                lastNight = 42,
+                weeklyAvg = 45,
+                status = "BALANCED",
+                balancedLow = 38,
+                balancedUpper = 60,
+            ),
+            stress = StressTile(
+                average = 28,
+                band = StressBand.Low,
+                trend = null,
+                restPercent = null,
+                lowPercent = null,
+                mediumPercent = null,
+                highPercent = null,
+            ),
+        )
+        val tiles = show { VitalsRow(vitals, onOpen = { opened += it }) }
+        val spoken = tiles.map { it.talkBackText() }
+        listOf("52 beats per minute", "42 milliseconds", "Average 28").zip(spoken)
+            .forEach { (value, text) -> assertTrue("$value: $text", value in text) }
+        tiles.zip(listOf("52", "42", "28")).forEach { (tile, number) ->
+            val texts = tile.exposedTexts()
+            assertTrue("$texts", texts.none { number in it })
+        }
+        tiles.forEach { it.click() }
+        assertEquals(
+            listOf(DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Stress),
+            opened,
+        )
+    }
+
+    @Test
     fun theSleepCardReadsItsTimesInWordsOnce() {
         val sleep = SleepModel(
             score = 82,

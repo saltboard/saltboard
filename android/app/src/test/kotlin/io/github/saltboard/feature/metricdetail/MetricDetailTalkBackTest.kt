@@ -173,6 +173,40 @@ class MetricDetailTalkBackTest {
         node("Weight, ").assertReadsOnly("Weight, 2.4 kilograms lower")
     }
 
+    /** While the value loads the hero says so; "no data" is only for a day that has none (#285). */
+    @Test
+    fun aLoadingHeroDoesNotSayNoData() {
+        show { HeroRow(state(DetailMetric.HeartRate).copy(historyLoading = true)) {} }
+        val hero = node("loading")
+        val spoken = hero.talkBackText()
+        hero.assertReadsOnly(spoken)
+        assertTrue(spoken, spoken.endsWith(", loading"))
+        assertPolite(hero)
+    }
+
+    @Test
+    fun theHistoryTilesReadTheirUnitsInWords() {
+        val history = mapOf(today to 58.0, today.minusDays(1) to 52.0)
+        assertTilesRead(DetailMetric.HeartRate, history, "Min, 52 beats per minute")
+    }
+
+    @Test
+    fun theSleepHistoryTilesReadTheirDurationsInWords() {
+        val history = mapOf(today to 7.5, today.minusDays(1) to 6.2)
+        assertTilesRead(DetailMetric.Sleep, history, "Min, 6 hours 12 minutes")
+    }
+
+    private fun assertTilesRead(
+        metric: DetailMetric,
+        values: Map<LocalDate, Double>,
+        expected: String,
+    ) {
+        val state = state(metric, values)
+        val points = MetricDetailMath.series(metric, state.history, state.date, state.range)
+        show { HistoryCard(state, points, hasValues = true, onRange = {}, onShowDay = {}) }
+        node(expected).assertReadsOnly(expected)
+    }
+
     @Test
     fun theHistoryHeaderIsOneHeading() {
         show { HistoryHeader("6 Nov – 5 Dec") }
