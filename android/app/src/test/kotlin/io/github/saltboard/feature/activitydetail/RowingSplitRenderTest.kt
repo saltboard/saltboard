@@ -104,8 +104,9 @@ class RowingSplitRenderTest(private val language: String) {
         val texts = drawnTexts()
         val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
         listOf(app.getString(R.string.act_col_lap), header).forEach { label ->
-            val head = texts.single { it.text == label }
-            assertTrue("$language: $head", head.whole)
+            // Some languages title the card with the same word.
+            val drawn = texts.filter { it.text == label }
+            assertTrue("$language: $label $drawn", drawn.isNotEmpty() && drawn.all { it.whole })
         }
         val vsAverage = app.getString(R.string.act_col_vs_avg)
         val heartRate = app.getString(R.string.act_col_avg_hr)
