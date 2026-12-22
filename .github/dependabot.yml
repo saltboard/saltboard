@@ -12,7 +12,7 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    labels: ["dependencies", "type: chore", "status: needs triage"]
+    labels: ["dependencies", "type: chore"]
     commit-message:
       prefix: "build"
       include: scope
@@ -32,7 +32,7 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    labels: ["dependencies", "type: chore", "status: needs triage"]
+    labels: ["dependencies", "type: chore"]
     commit-message:
       prefix: "ci"
       include: scope
