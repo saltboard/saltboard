@@ -33,6 +33,7 @@
     <string name="today_ring_intensity_sub_week">minggu ini · dari %1$s</string>
     <string name="today_ring_intensity_sub_day">hari ini · dari %1$s</string>
     <string name="today_ring_bb_high_low">tinggi %1$s · rendah %2$s</string>
+    <string name="today_bb_high_low_spoken">tinggi %1$s, rendah %2$s</string>
     <string name="today_ring_a11y_steps">Langkah, %1$s dari %2$s</string>
     <string name="today_ring_a11y_steps_met">Langkah, %1$s dari %2$s, target tercapai</string>
     <string name="today_ring_a11y_intensity_week">Menit intensitas minggu ini, %1$s dari %2$s</string>

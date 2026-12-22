@@ -8,11 +8,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -28,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,6 +42,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
@@ -122,11 +127,7 @@ internal fun LapRow(
             Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
         ) {
             TableRow(Modifier) {
-                Row(
-                    Modifier.weight(head.first().weight),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-                ) {
+                LeadingRow(Modifier.weight(head.first().weight), large) {
                     LeadingCell(model, seg, color, accent, style, textColor, maxLines)
                 }
                 if (!large) {
@@ -151,11 +152,10 @@ internal fun LapRow(
                 }
             }
             if (large && values.size > 1) {
-                Text(
-                    labelledValues(head.drop(2), values.drop(1)),
-                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 36.dp),
+                LabelledValues(
+                    head.drop(2),
+                    values.drop(1),
+                    Modifier.padding(start = numberDiscSize() + SaltboardSpacing.xs),
                 )
             }
         }
@@ -190,13 +190,71 @@ internal fun scopeRowClickLabel(isSelected: Boolean, hasGps: Boolean): String = 
 )
 
 /**
- * The wrapped line of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header
+ * The wrapped values of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header
  * covers only the first two columns there, so each of the [values] carries its own column label
- * ([columns]); a label never parts from its value, and in Arabic the value stays one run.
+ * ([columns]). A line breaks only between the values, so a label stays whole and with its value;
+ * one wider than the line wraps between its words. In Arabic the value stays one run.
  */
-private fun labelledValues(columns: List<Cell>, values: List<String>): String =
-    columns.zip(values).filter { (_, value) -> value.isNotEmpty() }
-        .joinToString(" · ") { (column, value) -> "${column.text}\u00A0${Bidi.isolate(value)}" }
+@Composable
+private fun LabelledValues(columns: List<Cell>, values: List<String>, modifier: Modifier) {
+    val items = columns.zip(values).filter { (_, value) -> value.isNotEmpty() }
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        items.forEachIndexed { i, (column, value) ->
+            val dot = if (i < items.lastIndex) "\u00A0·" else ""
+            Text(
+                "${column.text}\u00A0${Bidi.isolate(value)}$dot",
+                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The leading cell's row; at a [large] font what does not fit beside the number goes under it. */
+@Composable
+private fun LeadingRow(modifier: Modifier, large: Boolean, content: @Composable () -> Unit) {
+    val spacing = Arrangement.spacedBy(SaltboardSpacing.xs)
+    val center = Alignment.CenterVertically
+    if (large) {
+        FlowRow(modifier, horizontalArrangement = spacing, itemVerticalAlignment = center) {
+            content()
+        }
+    } else {
+        Row(modifier, verticalAlignment = center, horizontalArrangement = spacing) { content() }
+    }
+}
+
+/** Height of a [NumberDisc]: 28 dp, or the line height of its number at a larger font. */
+@Composable
+private fun numberDiscSize(): Dp = with(LocalDensity.current) {
+    maxOf(28.dp, MaterialTheme.typography.labelLarge.lineHeight.toDp())
+}
+
+/**
+ * The [number] of a lap or run on a disc of [color]. The disc grows with the font and widens for a
+ * long number, so no digit is cut.
+ */
+@Composable
+internal fun NumberDisc(number: Int, color: Color) {
+    val size = numberDiscSize()
+    Box(
+        Modifier
+            .height(size)
+            .widthIn(min = size)
+            .clip(SaltboardCorners.Circle)
+            .background(color)
+            .padding(horizontal = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            Format.integer(number),
+            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+            color = if (color.luminance() > 0.45f) Color.Black else Color.White,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
 
 /**
  * Number disc (laps, splits, intervals) or the step name (workouts), plus "★ Fastest" / the stub's
@@ -225,18 +283,7 @@ private fun LeadingCell(
         )
         return
     }
-    val label = Format.integer(seg.number ?: (seg.index + 1))
-    val disc = if (seg.isFastest) accent else color
-    Box(
-        Modifier.size(28.dp).clip(SaltboardCorners.Circle).background(disc),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-            color = if (disc.luminance() > 0.45f) Color.Black else Color.White,
-        )
-    }
+    NumberDisc(seg.number ?: (seg.index + 1), if (seg.isFastest) accent else color)
     when {
         seg.isFastest -> Text(
             "★ " + stringResource(R.string.act_laps_fastest),

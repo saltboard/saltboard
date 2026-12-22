@@ -32,6 +32,7 @@
     <string name="today_ring_intensity_sub_week">за неделю · из %1$s</string>
     <string name="today_ring_intensity_sub_day">сегодня · из %1$s</string>
     <string name="today_ring_bb_high_low">макс. %1$s · мин. %2$s</string>
+    <string name="today_bb_high_low_spoken">максимум %1$s, минимум %2$s</string>
     <string name="today_ring_a11y_steps">Шаги, %1$s из %2$s</string>
     <string name="today_ring_a11y_steps_met">Шаги, %1$s из %2$s, цель достигнута</string>
     <string name="today_ring_a11y_intensity_week">Минуты интенсивности за неделю, %1$s из %2$s</string>

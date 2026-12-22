@@ -30,6 +30,7 @@
     <string name="today_ring_intensity_sub_week">今週 · 目標 %1$s</string>
     <string name="today_ring_intensity_sub_day">今日 · 目標 %1$s</string>
     <string name="today_ring_bb_high_low">最高 %1$s · 最低 %2$s</string>
+    <string name="today_bb_high_low_spoken">最高 %1$s、最低 %2$s</string>
     <string name="today_ring_a11y_steps">歩数、%1$s、目標 %2$s</string>
     <string name="today_ring_a11y_steps_met">歩数、%1$s、目標 %2$s、目標達成</string>
     <string name="today_ring_a11y_intensity_week">今週の強度の高い運動時間、%1$s、目標 %2$s</string>

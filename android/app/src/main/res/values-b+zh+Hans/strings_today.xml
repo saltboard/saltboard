@@ -30,6 +30,7 @@
     <string name="today_ring_intensity_sub_week">本周 · 目标 %1$s</string>
     <string name="today_ring_intensity_sub_day">今天 · 目标 %1$s</string>
     <string name="today_ring_bb_high_low">最高 %1$s · 最低 %2$s</string>
+    <string name="today_bb_high_low_spoken">最高 %1$s，最低 %2$s</string>
     <string name="today_ring_a11y_steps">步数，%1$s，目标 %2$s</string>
     <string name="today_ring_a11y_steps_met">步数，%1$s，目标 %2$s，已达标</string>
     <string name="today_ring_a11y_intensity_week">本周强度分钟数，%1$s，目标 %2$s</string>

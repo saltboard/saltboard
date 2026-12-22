@@ -183,7 +183,7 @@
         <item quantity="one">واط واحد</item>
         <item quantity="two">واطان</item>
         <item quantity="few">&#x200F;%1$s واط</item>
-        <item quantity="many">&#x200F;%1$s واط</item>
+        <item quantity="many">&#x200F;%1$s واطًا</item>
         <item quantity="other">&#x200F;%1$s واط</item>
     </plurals>
     <plurals name="unit_spoken_hours">

@@ -138,12 +138,33 @@ class RowingSplitRenderTest(private val language: String) {
         discs.forEach { assertTrue("$language: $it", it.fitsHeight) }
     }
 
-    /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
-    private fun show(fontScale: Float) {
+    /** Two and three digits widen the disc instead of losing their sides. */
+    @Test
+    fun atDoubleFontLongLapNumbersFitTheirDiscs() {
+        loadLanguage()
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    Column { LONG_NUMBERS.forEach { NumberDisc(it, Color.Blue) } }
+                }
+            }
+        }
+        val discs = drawnTexts()
+        assertEquals(language, LONG_NUMBERS.size, discs.size)
+        discs.forEach { assertTrue("$language: $it", it.fitsHeight && it.fitsWidth) }
+    }
+
+    private fun loadLanguage() {
         AppLocale.load(
             FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
         )
         FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
+    }
+
+    /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
+    private fun show(fontScale: Float) {
+        loadLanguage()
         val stats = listOfNotNull(
             ActivityFormat.distance(2_300.0)?.let { StatItem(R.string.act_stat_distance, it) },
             ActivityFormat.duration(565.0)?.let { StatItem(R.string.act_stat_duration, it) },
@@ -201,6 +222,10 @@ class RowingSplitRenderTest(private val language: String) {
         /** Whether the box is as tall as the text needs. */
         val fitsHeight = layout.multiParagraph.height <= layout.size.height + 0.5f
 
+        /** Whether the box is as wide as the text needs on one line. */
+        val fitsWidth =
+            layout.multiParagraph.intrinsics.maxIntrinsicWidth <= layout.size.width + 0.5f
+
         /** Whether every line ends where [locale] lets a line break. */
         fun breaksBetweenWords(locale: Locale): Boolean =
             ChoiceLabelFit.fits(layout, Int.MAX_VALUE, locale)
@@ -218,7 +243,8 @@ class RowingSplitRenderTest(private val language: String) {
 
         override fun toString(): String = "\"$text\": $lines line(s), ellipsized $ellipsized, " +
             "lines from ${(0 until lines).map { layout.getLineStart(it) }}, " +
-            "height ${layout.multiParagraph.height} in ${layout.size.height}, whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +
+            "height ${layout.multiParagraph.height} in ${layout.size.height}, " +
+            "whole $whole, needs ${layout.multiParagraph.intrinsics.maxIntrinsicWidth} of " +
             "${layout.layoutInput.constraints.maxWidth} px"
     }
 
@@ -236,6 +262,8 @@ class RowingSplitRenderTest(private val language: String) {
     companion object {
         /** Laps of the synthetic rowing session. */
         private const val LAPS = 5
+
+        private val LONG_NUMBERS = listOf(10, 42, 118)
 
         /** A "label value" part of a " · " list, without the spaces around it. */
         private val PART = Regex("""[^·\s\u00A0](?:[^·]*[^·\s\u00A0])?""")

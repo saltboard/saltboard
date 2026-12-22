@@ -228,7 +228,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - More than 12 rows: show the first 10 and a `TextButton` "Show all (42)" that expands in place.
 - At `fontScale` above 1.3, each row becomes two lines (number + main value, then the secondary values), like `RunRowItem`.
   The header row then names the first two columns, and each wrapped value carries its own column label
-  ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning.
+  ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning. A line breaks only between the values, never
+  inside a label, and the number's disc grows with the font.
 - TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats per
   minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
   seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50

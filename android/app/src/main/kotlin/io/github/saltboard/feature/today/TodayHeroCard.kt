@@ -260,7 +260,7 @@ internal fun HeroCard(
                     goal = 100,
                     missingUnit = bbMissingUnit,
                     color = series.seriesBattery,
-                    // With the "high 88 · low 31" line under the ring.
+                    // With the "high 88 · low 31" line under the ring, in whole words.
                     description = (
                         hero.bodyBattery?.let {
                             stringResource(
@@ -273,7 +273,7 @@ internal fun HeroCard(
                             stringResource(R.string.today_ring_body_battery),
                             spokenReason,
                         )
-                        ).withSentence(bbHighLow),
+                        ).withSentence(spokenHighLow(high, low)),
                     animateFill = fillNow,
                     countUp = countNow,
                     showGoal = false,

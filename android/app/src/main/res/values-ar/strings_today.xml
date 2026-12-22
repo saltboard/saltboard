@@ -39,6 +39,7 @@
     <string name="today_ring_intensity_sub_week">هذا الأسبوع · من %1$s</string>
     <string name="today_ring_intensity_sub_day">اليوم · من %1$s</string>
     <string name="today_ring_bb_high_low">الأعلى %1$s · الأدنى %2$s</string>
+    <string name="today_bb_high_low_spoken">الأعلى %1$s، الأدنى %2$s</string>
     <string name="today_ring_a11y_steps">الخطوات، %1$s من %2$s</string>
     <string name="today_ring_a11y_steps_met">الخطوات، %1$s من %2$s، تحقق الهدف</string>
     <string name="today_ring_a11y_intensity_week">دقائق الشدة هذا الأسبوع، %1$s من %2$s</string>

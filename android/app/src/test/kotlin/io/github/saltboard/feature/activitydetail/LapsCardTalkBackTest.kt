@@ -245,8 +245,9 @@ class LapsCardTalkBackTest {
         // The first two columns keep their header; the wrapped values carry their labels.
         compose.onNodeWithText("Lap", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Pace /km", useUnmergedTree = true).assertExists()
-        val wrapped = "vs avg\u00A0\u22120:29 · Avg HR\u00A0147"
-        compose.onNodeWithText(wrapped, useUnmergedTree = true).assertExists()
+        listOf("vs avg\u00A0\u22120:29\u00A0·", "Avg HR\u00A0147").forEach {
+            compose.onNodeWithText(it, useUnmergedTree = true).assertExists()
+        }
     }
 
     private fun show(

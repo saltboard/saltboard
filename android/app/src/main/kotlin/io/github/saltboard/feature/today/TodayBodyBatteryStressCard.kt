@@ -107,25 +107,21 @@ internal fun BodyBatteryStressCard(
     }
 }
 
-/** "Body Battery & stress, Charged 60, Drained 45, high 60 · low 20": all this half shows. */
+/** "Body Battery & stress, Charged 60, Drained 45, highest 88, lowest 31": all this half shows. */
 @Composable
-private fun bodyBatteryDescription(tile: BodyBatteryTile?): String {
-    val high = tile?.high
-    val low = tile?.low
-    return listOfNotNull(
-        stringResource(R.string.today_bb_stress_title),
-        tile?.charged?.let { "${stringResource(R.string.today_bb_charged)} ${Format.integer(it)}" },
-        tile?.drained?.let { "${stringResource(R.string.today_bb_drained)} ${Format.integer(it)}" },
-        if (high != null && low != null) {
-            stringResource(
-                R.string.today_ring_bb_high_low,
-                Format.integer(high),
-                Format.integer(low),
-            )
-        } else {
-            null
-        },
-    ).joinToString(", ")
+private fun bodyBatteryDescription(tile: BodyBatteryTile?): String = listOfNotNull(
+    stringResource(R.string.today_bb_stress_title),
+    tile?.charged?.let { "${stringResource(R.string.today_bb_charged)} ${Format.integer(it)}" },
+    tile?.drained?.let { "${stringResource(R.string.today_bb_drained)} ${Format.integer(it)}" },
+    spokenHighLow(tile?.high, tile?.low),
+).joinToString(", ")
+
+/** The day's Body Battery range for screen readers, "highest 88, lowest 31"; null without both. */
+@Composable
+internal fun spokenHighLow(high: Int?, low: Int?): String? = if (high != null && low != null) {
+    stringResource(R.string.today_bb_high_low_spoken, Format.integer(high), Format.integer(low))
+} else {
+    null
 }
 
 @Composable
