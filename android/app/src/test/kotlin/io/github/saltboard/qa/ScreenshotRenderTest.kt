@@ -246,7 +246,9 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         /** The tab a cold start opens on: the screen's own tab, or the one it is pushed on. */
         fun startTab(screen: QaScreen): String = when (screen.kind) {
             QaScreen.Kind.Week, QaScreen.Kind.ActivitiesFiltered -> TopLevelDestination.Week
+
             QaScreen.Kind.Month, QaScreen.Kind.Day -> TopLevelDestination.Month
+
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
