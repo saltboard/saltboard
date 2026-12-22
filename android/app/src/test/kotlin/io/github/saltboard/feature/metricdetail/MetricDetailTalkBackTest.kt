@@ -1,0 +1,208 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import io.github.saltboard.core.metric.ClockWindow
+import io.github.saltboard.core.metric.CoachNight
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.SleepCoach
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.assertReadsOnly
+import io.github.saltboard.testing.talkBackText
+import java.time.LocalDate
+import java.time.LocalTime
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * What TalkBack reads on the metric details (#278): the heroes, the Sleep Coach figures, the
+ * composition change and the History header once, with units in words and everything they show;
+ * the heroes stay polite live regions and the header a heading. Synthetic values.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    qualifiers = "en-rGB-w411dp-h2400dp-mdpi",
+    application = android.app.Application::class,
+)
+class MetricDetailTalkBackTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val today = LocalDate.parse("2026-12-05")
+
+    @Before
+    fun setUp() {
+        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
+    }
+
+    @After
+    fun tearDown() {
+        AppLocale.unload()
+    }
+
+    @Test
+    fun theHeroReadsTheValueAndTheChangeAgainstTheUsual() {
+        val usual = (1L..28L).associate { today.minusDays(it) to 50.0 }
+        show { HeroRow(state(DetailMetric.HeartRate, usual + (today to 58.0))) {} }
+        val hero = node("58 beats per minute")
+        val spoken = hero.talkBackText()
+        hero.assertReadsOnly(spoken)
+        // The line under the value is part of what is read, not only of what is drawn.
+        assertTrue(spoken, "+8 · higher than your usual (50)" in spoken)
+        assertPolite(hero)
+    }
+
+    @Test
+    fun theSleepHeroReadsItsDurationInWords() {
+        val history = HistoryData(
+            primary = mapOf(today to 7.5),
+            labels = mapOf(today to "GOOD"),
+        )
+        show { HeroRow(state(DetailMetric.Sleep).copy(history = history)) {} }
+        val hero = node("7 hours 30 minutes")
+        hero.assertReadsOnly(hero.talkBackText())
+        assertPolite(hero)
+    }
+
+    @Test
+    fun theWeightHeroReadsItsMassesInWords() {
+        val weighIn = WeightEntry(
+            calendarDate = "2026-12-03",
+            weight = 80_400.0,
+            bodyFat = 25.1,
+            muscleMass = 41_600.0,
+        )
+        show { HeroRow(state(DetailMetric.Weight).copy(weighIns = listOf(weighIn))) {} }
+        val hero = node("80.4 kilograms")
+        val spoken = hero.talkBackText()
+        hero.assertReadsOnly(spoken)
+        assertTrue(spoken, "Muscle 41.6 kilograms" in spoken)
+        assertPolite(hero)
+    }
+
+    @Test
+    fun theFitnessHeroReadsItsUnitInWords() {
+        val history = HistoryData(
+            primary = mapOf(today.minusDays(9) to 42.2),
+            display = mapOf(today.minusDays(9) to 42.0),
+        )
+        show { FitnessHero(state(DetailMetric.Vo2Max).copy(history = history)) }
+        val hero = node("42 millilitres per kilogram per minute")
+        hero.assertReadsOnly(hero.talkBackText())
+        assertPolite(hero)
+    }
+
+    /** The arrow of a change is drawn only, so its direction is read in words. */
+    @Test
+    fun theFitnessHeroReadsWhetherTheValueWentUp() {
+        assertFitnessChange(DetailMetric.Vo2Max, from = 40.5, to = 42.2, "1.7 higher in 30 days")
+    }
+
+    @Test
+    fun theFitnessHeroReadsWhetherTheValueWentDown() {
+        assertFitnessChange(DetailMetric.FitnessAge, from = 38.0, to = 36.5, "1.5 lower in 30 days")
+    }
+
+    private fun assertFitnessChange(
+        metric: DetailMetric,
+        from: Double,
+        to: Double,
+        expected: String,
+    ) {
+        val values = mapOf(today.minusDays(29) to from, today to to)
+        val history = HistoryData(primary = values, display = values)
+        show { FitnessHero(state(metric).copy(history = history)) }
+        val hero = node(expected)
+        hero.assertReadsOnly(hero.talkBackText())
+    }
+
+    @Test
+    fun theSleepCoachReadsItsTimesInWords() {
+        val coach = SleepCoach(
+            night = CoachNight.Tonight,
+            needMinutes = 460,
+            baselineMinutes = 480,
+            bedtime = ClockWindow(LocalTime.of(22, 40), LocalTime.of(23, 0)),
+            reasons = emptyList(),
+            timing = null,
+        )
+        show { SleepCoachCard(coach, today) }
+        val figures = node("Garmin sleep need")
+        val spoken = figures.talkBackText()
+        figures.assertReadsOnly(spoken)
+        assertTrue(spoken, "Garmin sleep need 7 hours 40 minutes" in spoken)
+        assertTrue(spoken, "\u221220 minutes vs your baseline 8 hours" in spoken)
+    }
+
+    @Test
+    fun aCompositionChangeReadsItsMassInWords() {
+        // Three weigh-ins at each end of 90 days: 2.4 kg less fat, the same muscle.
+        val early = (0L..2L).map { today.minusDays(80 + it) }
+        val late = (0L..2L).map { today.minusDays(it) }
+        val history = HistoryData(
+            primary = early.associateWith { 80.0 } + late.associateWith { 77.6 },
+            bodyFat = early.associateWith { 25.0 } + late.associateWith { 22.680412 },
+        )
+        show {
+            CompositionChangeCard(
+                state(DetailMetric.Weight).copy(range = DetailRange.D90, history = history),
+            )
+        }
+        node("Fat mass, ").assertReadsOnly("Fat mass, 2.4 kilograms lower")
+        node("Weight, ").assertReadsOnly("Weight, 2.4 kilograms lower")
+    }
+
+    @Test
+    fun theHistoryHeaderIsOneHeading() {
+        show { HistoryHeader("6 Nov – 5 Dec") }
+        val header = node("History, ")
+        header.assertReadsOnly("History, 6 Nov – 5 Dec")
+        assertTrue(header.config.contains(SemanticsProperties.Heading))
+    }
+
+    private fun state(metric: DetailMetric, values: Map<LocalDate, Double> = emptyMap()) =
+        MetricDetailUiState(
+            metric = metric,
+            date = today,
+            today = today,
+            range = DetailRange.D30,
+            history = HistoryData(primary = values),
+            historyLoading = false,
+        )
+
+    private fun assertPolite(node: SemanticsNode) = assertEquals(
+        LiveRegionMode.Polite,
+        node.config.getOrNull(SemanticsProperties.LiveRegion),
+    )
+
+    private fun show(content: @Composable () -> Unit) {
+        compose.setContent { SaltboardTheme(darkTheme = false, dynamicColor = false) { content() } }
+    }
+
+    /** The node whose description holds [part], as accessibility gets it. */
+    private fun node(part: String): SemanticsNode = compose.onNode(
+        hasContentDescription(part, substring = true),
+        useUnmergedTree = true,
+    ).fetchSemanticsNode()
+}

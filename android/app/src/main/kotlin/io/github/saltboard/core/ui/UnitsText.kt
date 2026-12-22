@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui
 
+import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.res.booleanResource
@@ -11,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
+import kotlin.math.roundToLong
 
 /**
  * The user's [UnitSystem] (Settings → Units, docs/ux-units.md), provided at the root of the
@@ -132,25 +134,45 @@ fun spokenValue(number: String, symbol: String): String =
 fun spokenPacePerMeters(time: String, meters: Long): String =
     stringResource(R.string.unit_spoken_per_meters, time, Format.digits(meters))
 
+/** A heart rate for screen readers: "158 beats per minute", never the symbol "bpm". */
+@Composable
+fun spokenBpm(value: Number): String = spokenWhole(R.plurals.unit_spoken_bpm, value)
+
+/** A power for screen readers: "162 watts", never the symbol "W". */
+@Composable
+fun spokenWatts(value: Number): String = spokenWhole(R.plurals.unit_spoken_watts, value)
+
+/** [value] as a whole number in the words of [plural]. */
+@Composable
+private fun spokenWhole(@PluralsRes plural: Int, value: Number): String {
+    val number = Format.integer(value)
+    return pluralStringResource(plural, Format.pluralQuantity(number) ?: 0, number)
+}
+
 /**
  * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
- * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine); a time that
- * rounds to 0 minutes reads as [spokenNoMinutes].
+ * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine). With
+ * [withSeconds] the seconds follow, for times drawn as a clock: `8:32` is "8 minutes 32 seconds",
+ * not a time of day. Zero parts are left out; a time without any reads as [spokenNoMinutes].
  */
 @Composable
-fun spokenDuration(seconds: Double): String {
+fun spokenDuration(seconds: Double, withSeconds: Boolean = false): String {
     val (hours, minutes) = Format.hoursMinutes(seconds)
-    val h = hours.toInt()
-    val m = minutes.toInt()
-    if (h == 0 && m == 0) return spokenNoMinutes(seconds)
-    val hoursText = pluralStringResource(R.plurals.unit_spoken_hours, h, h)
-    val minutesText = pluralStringResource(R.plurals.unit_spoken_minutes, m, m)
-    return when {
-        h == 0 -> minutesText
-        m == 0 -> hoursText
-        else -> "$hoursText $minutesText"
-    }
+    val rest = if (withSeconds) seconds.roundToLong() % SECONDS_PER_MINUTE else 0L
+    val parts = listOfNotNull(
+        spokenPart(R.plurals.unit_spoken_hours, hours),
+        spokenPart(R.plurals.unit_spoken_minutes, minutes),
+        spokenPart(R.plurals.unit_spoken_seconds, rest),
+    )
+    return if (parts.isEmpty()) spokenNoMinutes(seconds) else parts.joinToString(" ")
 }
+
+private const val SECONDS_PER_MINUTE = 60L
+
+/** [count] in the words of [plural]; null for 0. */
+@Composable
+private fun spokenPart(@PluralsRes plural: Int, count: Long): String? =
+    if (count == 0L) null else pluralStringResource(plural, count.toInt(), count.toInt())
 
 /**
  * A time of [seconds] that rounds to 0 whole minutes, for screen readers: "no time" when it is 0,

@@ -97,11 +97,14 @@ data class ActivityDetailUi(
 ) {
     val hasTrack: Boolean get() = track.size >= 2
 
+    /** What the whole activity is called: a session with runs (wakesurf), else by its sport. */
+    val whole: WholeNoun get() = if (runs != null) WholeNoun.Session else WholeNoun.of(typeKey)
+
     /** The scope bar: runs win over laps; null with fewer than 2 entries. */
     val scopeSet: ScopeSet?
         get() {
             runs?.let { r ->
-                return ScopeSet(ScopeNoun.Run, WholeNoun.Session, r.scopes).takeIf {
+                return ScopeSet(ScopeNoun.Run, whole, r.scopes).takeIf {
                     it.count >
                         1
                 }
@@ -111,26 +114,6 @@ data class ActivityDetailUi(
                 LapCardKind.Laps -> ScopeNoun.Lap
                 LapCardKind.Splits -> ScopeNoun.Split
                 LapCardKind.Intervals -> ScopeNoun.Interval
-            }
-            val whole = when (l.model.sport) {
-                LapSport.Run, LapSport.Treadmill -> WholeNoun.Run
-
-                LapSport.WalkHike -> if (typeKey.lowercase().contains(
-                        "hik",
-                    )
-                ) {
-                    WholeNoun.Hike
-                } else {
-                    WholeNoun.Walk
-                }
-
-                LapSport.Cycling -> WholeNoun.Ride
-
-                LapSport.PoolSwim, LapSport.OpenWater -> WholeNoun.Swim
-
-                LapSport.Rowing -> WholeNoun.Session
-
-                LapSport.Other -> WholeNoun.Activity
             }
             return ScopeSet(noun, whole, l.scopes).takeIf { it.count > 1 }
         }

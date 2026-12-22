@@ -99,7 +99,6 @@
     <string name="act_run_longest">Längster</string>
     <string name="act_run_avg">Ø %1$s</string>
     <string name="act_run_max">max. %1$s</string>
-    <string name="act_run_selected">Auf der Karte gezeigt</string>
 
     <string name="act_scope_session_cd">Ganze Session</string>
     <string name="act_map_of_run">Karte von Run %1$d</string>

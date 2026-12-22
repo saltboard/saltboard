@@ -6,13 +6,11 @@ package io.github.saltboard.feature.activitydetail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,19 +18,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.theme.SaltboardCorners
+import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
@@ -89,7 +88,6 @@ internal fun RunsCard(
                         row,
                         color,
                         selected == row.number,
-                        clickable = true,
                         onSelect = onSelect,
                     )
                 }
@@ -98,48 +96,46 @@ internal fun RunsCard(
     }
 }
 
+/** "Run 1, longest, 1.20 kilometers, 2 minutes 32 seconds, avg 28.1 kilometers per hour, …". */
+@Composable
+private fun runDescription(row: RunRow): String = listOfNotNull(
+    stringResource(R.string.act_run_number, row.number),
+    if (row.isLongest) stringResource(R.string.act_run_longest).lowercase() else null,
+    row.distance?.let { spokenValue(it.number, it.unit) },
+    row.durationSeconds?.let { spokenDuration(it, withSeconds = true) },
+    row.avgSpeed?.let {
+        stringResource(R.string.act_run_avg, spokenValue(it.number, it.unit))
+    },
+    row.maxSpeed?.let {
+        stringResource(R.string.act_run_max, spokenValue(it.number, it.unit))
+    },
+).joinToString(", ")
+
 @Composable
 private fun RunRowItem(
     row: RunRow,
     color: Color,
     isSelected: Boolean,
-    clickable: Boolean,
     onSelect: (Int) -> Unit,
 ) {
     val markerColor = if (row.isLongest) LONGEST_RUN_ACCENT else color
-    val selectedLabel = stringResource(R.string.act_run_selected)
+    val clickLabel = scopeRowClickLabel(isSelected, row.hasGps)
+    val spoken = runDescription(row)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
                 if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
             )
-            .then(
-                if (clickable) {
-                    Modifier.clickable(role = Role.Button) {
-                        onSelect(row.number)
-                    }
-                } else {
-                    Modifier
-                },
-            )
+            .clickable(onClickLabel = clickLabel, role = Role.Button) { onSelect(row.number) }
+            .semantics { selected = isSelected }
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
-            .semantics(mergeDescendants = true) {
-                if (isSelected) stateDescription = selectedLabel
-            },
+            // After the click and the state, which it would clear: the values are read in words.
+            .clearAndSetSemantics { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
-        Box(
-            Modifier.size(28.dp).clip(SaltboardCorners.Circle).background(markerColor),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                Format.integer(row.number),
-                style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-                color = if (markerColor.luminance() > 0.45f) Color.Black else Color.White,
-            )
-        }
+        NumberDisc(row.number, markerColor)
         Column(Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -147,7 +143,7 @@ private fun RunRowItem(
             ) {
                 val main = listOfNotNull(
                     row.distance?.let { "${it.number} ${it.unit}" },
-                    row.duration,
+                    row.durationSeconds?.let(Format::clock),
                 ).joinToString(" · ")
                 Text(
                     main.ifEmpty { stringResource(R.string.act_run_number, row.number) },

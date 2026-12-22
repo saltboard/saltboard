@@ -30,7 +30,7 @@
     <string name="act_laps_workout">ウォッチのワークアウトステップ</string>
     <string name="act_laps_pool">プール %1$s</string>
     <string name="act_laps_tap_lap">ラップをタップして注目</string>
-    <string name="act_laps_tap_km">km をタップ</string>
+    <string name="act_laps_tap_split">スプリットをタップして注目</string>
     <string name="act_laps_tap_interval">インターバルをタップしてレングスを表示</string>
     <string name="act_laps_faster">速い</string>
     <string name="act_laps_slower">遅い</string>
@@ -62,30 +62,30 @@
     <string name="act_step_rest">休憩</string>
     <string name="act_step_work">運動</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="other">%1$d ラップをすべて表示</item>
-    </plurals>
+    <string name="act_laps_show_all">すべて表示 (%1$d)</string>
     <string name="act_laps_show_lengths">レングスを表示</string>
     <string name="act_laps_hide_lengths">レングスを隠す</string>
     <string name="act_lap_faster_by">平均より %1$s 速い</string>
     <string name="act_lap_slower_by">平均より %1$s 遅い</string>
     <string name="act_lap_same_as_avg">平均と同じ</string>
-    <string name="act_lap_hr_spoken">心拍数 %1$d</string>
+    <string name="act_lap_hr_spoken">心拍数 %1$s</string>
+    <string name="act_lap_power_spoken">平均パワー %1$s</string>
+    <string name="act_lap_climb_spoken">上り %1$s、下り %2$s</string>
+    <string name="act_lap_show_on_map">地図に表示</string>
+    <string name="act_lap_show_whole">アクティビティ全体を表示</string>
     <string name="act_laps_chart_description">平均 %2$s と比較した%1$s。</string>
     <string name="act_laps_chart_fastest">最速の%1$s %2$d、%3$s、%4$s。</string>
     <string name="act_laps_chart_slowest">最遅の%1$s %2$d、%3$s。</string>
-    <string name="act_laps_chart_pace">ラップペース</string>
-    <string name="act_laps_chart_speed">ラップ速度</string>
     <string name="act_stat_lap_calories">カロリー · ラップ合計</string>
     <string name="act_scope_next">次の%1$s</string>
     <string name="act_scope_previous">前の%1$s</string>
     <string name="act_noun_run">ライド</string>
     <string name="act_noun_lap">ラップ</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">スプリット</string>
     <string name="act_noun_interval">インターバル</string>
     <string name="act_noun_run_title">ライド</string>
     <string name="act_noun_lap_title">ラップ</string>
-    <string name="act_noun_split_title">km</string>
+    <string name="act_noun_split_title">スプリット</string>
     <string name="act_noun_interval_title">インターバル</string>
     <string name="act_lap_no_gps">このラップには GPS がありません</string>
     <string name="act_split_no_gps">このスプリットには GPS がありません</string>
@@ -97,6 +97,13 @@
     <string name="act_map_no_route_lap">ラップ %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_split">スプリット %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_interval">インターバル %1$d のルートは地図に表示されていません</string>
+    <string name="act_map_of_whole_session">セッション全体の地図</string>
+    <string name="act_map_of_whole_run">ランニング全体の地図</string>
+    <string name="act_map_of_whole_walk">ウォーキング全体の地図</string>
+    <string name="act_map_of_whole_hike">ハイキング全体の地図</string>
+    <string name="act_map_of_whole_ride">ライド全体の地図</string>
+    <string name="act_map_of_whole_swim">スイム全体の地図</string>
+    <string name="act_map_of_whole_activity">アクティビティ全体の地図</string>
     <string name="act_whole_session">セッション</string>
     <string name="act_whole_run">ランニング全体</string>
     <string name="act_whole_walk">ウォーキング全体</string>
@@ -111,7 +118,7 @@
         <item quantity="other">%1$d ラップ</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="other">%1$d km</item>
+        <item quantity="other">%1$d スプリット</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="other">%1$d インターバル</item>

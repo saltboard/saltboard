@@ -93,7 +93,6 @@
     <string name="act_run_longest">最長</string>
     <string name="act_run_avg">平均 %1$s</string>
     <string name="act_run_max">最大 %1$s</string>
-    <string name="act_run_selected">已在地圖上顯示</string>
     <string name="act_scope_session_cd">整個訓練</string>
     <string name="act_map_of_run">第 %1$d 趟的地圖</string>
     <string name="act_run_no_gps">這一趟沒有 GPS</string>

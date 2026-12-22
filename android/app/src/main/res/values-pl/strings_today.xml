@@ -35,6 +35,7 @@
     <string name="today_ring_intensity_sub_week">w tym tygodniu · z %1$s</string>
     <string name="today_ring_intensity_sub_day">dziś · z %1$s</string>
     <string name="today_ring_bb_high_low">maks. %1$s · min. %2$s</string>
+    <string name="today_bb_high_low_spoken">najwyżej %1$s, najniżej %2$s</string>
     <string name="today_ring_a11y_steps">Kroki, %1$s z %2$s</string>
     <string name="today_ring_a11y_steps_met">Kroki, %1$s z %2$s, cel osiągnięty</string>
     <string name="today_ring_a11y_intensity_week">Minuty intensywności w tym tygodniu, %1$s z %2$s</string>
@@ -108,7 +109,7 @@
     <string name="today_sleep_score_qualifier">Ocena · %1$s</string>
     <string name="today_sleep_bed_wake">%1$s – %2$s</string>
     <string name="today_sleep_need_met">Potrzeba snu wg Garmina %1$s · spełniona</string>
-    <string name="today_sleep_need_short">Potrzeba snu wg Garmina %1$s · brakuje %2$s</string>
+    <string name="today_sleep_need_short">Potrzeba snu wg Garmina %1$s · brakuje: %2$s</string>
     <string name="today_sleep_tonight">Dziś w nocy: potrzeba snu wg Garmina %1$s</string>
     <string name="today_sleep_tonight_bedtime">Dziś w nocy: potrzeba snu wg Garmina %1$s · do łóżka %2$s</string>
     <string name="today_sleep_not_synced">Ostatniej nocy nie ma jeszcze w Garminie. Otwórz Garmin Connect, aby zsynchronizować zegarek, a potem przeciągnij w dół, aby odświeżyć.</string>

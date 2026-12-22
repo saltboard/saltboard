@@ -105,7 +105,6 @@
     <string name="act_run_longest">Самый длинный</string>
     <string name="act_run_avg">сред. %1$s</string>
     <string name="act_run_max">макс. %1$s</string>
-    <string name="act_run_selected">Показан на карте</string>
 
     <string name="act_scope_session_cd">Вся сессия</string>
     <string name="act_map_of_run">Карта заезда %1$d</string>

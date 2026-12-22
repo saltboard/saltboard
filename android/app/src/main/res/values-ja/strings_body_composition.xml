@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">体脂肪率・筋肉・体水分率は Garmin Index 体重計から取得されます。手動入力は体重のみです。</string>
     <string name="composition_change_title">体組成の変化</string>
     <string name="composition_fat_mass">脂肪量</string>
-    <string name="composition_change_lower">%1$s 減</string>
-    <string name="composition_change_higher">%1$s 増</string>
+    <string name="change_lower">%1$s 減</string>
+    <string name="change_higher">%1$s 増</string>
     <string name="composition_change_same">ほぼ同じ</string>
     <string name="composition_change_needs">体脂肪付きの計測が %1$s 回、%2$s 週間以上の間隔で必要です。</string>
     <string name="composition_change_caption">%1$s · 体脂肪付き計測の最初と最後の %2$s 回の平均</string>

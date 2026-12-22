@@ -41,14 +41,14 @@
     <string name="act_laps_workout">Kroki treningu z zegarka</string>
     <string name="act_laps_pool">Basen %1$s</string>
     <string name="act_laps_tap_lap">dotknij okrążenia, aby je wyróżnić</string>
-    <string name="act_laps_tap_km">dotknij kilometra</string>
+    <string name="act_laps_tap_split">dotknij odcinka, aby go wyróżnić</string>
     <string name="act_laps_tap_interval">dotknij interwału, aby zobaczyć długości</string>
     <string name="act_laps_faster">szybciej</string>
     <string name="act_laps_slower">wolniej</string>
     <string name="act_laps_elevation_note">Cień = profil wysokości</string>
     <string name="act_laps_grey_note">Szare = rozgrzewka, regeneracja, schłodzenie</string>
     <string name="act_laps_rest_note">Szare = odpoczynek</string>
-    <string name="act_laps_fastest">Najszybsze</string>
+    <string name="act_laps_fastest">Najszybciej</string>
     <!-- Column headers -->
     <string name="act_col_lap">Okr.</string>
     <string name="act_col_km">km</string>
@@ -75,35 +75,32 @@
     <string name="act_step_rest">Odpoczynek</string>
     <string name="act_step_work">Praca</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="one">Pokaż %1$d okrążenie</item>
-        <item quantity="few">Pokaż wszystkie %1$d okrążenia</item>
-        <item quantity="many">Pokaż wszystkie %1$d okrążeń</item>
-        <item quantity="other">Pokaż wszystkie %1$d okrążenia</item>
-    </plurals>
+    <string name="act_laps_show_all">Pokaż wszystkie (%1$d)</string>
     <string name="act_laps_show_lengths">Pokaż długości</string>
     <string name="act_laps_hide_lengths">Ukryj długości</string>
     <!-- TalkBack -->
     <string name="act_lap_faster_by">%1$s szybciej niż średnio</string>
     <string name="act_lap_slower_by">%1$s wolniej niż średnio</string>
     <string name="act_lap_same_as_avg">tak jak średnio</string>
-    <string name="act_lap_hr_spoken">tętno %1$d</string>
+    <string name="act_lap_hr_spoken">tętno %1$s</string>
+    <string name="act_lap_power_spoken">średnia moc %1$s</string>
+    <string name="act_lap_climb_spoken">podejście %1$s, zejście %2$s</string>
+    <string name="act_lap_show_on_map">Pokaż na mapie</string>
+    <string name="act_lap_show_whole">Pokaż całą aktywność</string>
     <string name="act_laps_chart_description">%1$s w porównaniu ze średnią %2$s.</string>
     <string name="act_laps_chart_fastest">Najszybciej: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Najwolniej: %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Tempo okrążeń</string>
-    <string name="act_laps_chart_speed">Prędkość okrążeń</string>
     <string name="act_stat_lap_calories">Kalorie · suma okrążeń</string>
     <string name="act_scope_next">Dalej: %1$s</string>
     <string name="act_scope_previous">Wstecz: %1$s</string>
     <!-- Scope bar nouns -->
     <string name="act_noun_run">przejazd</string>
     <string name="act_noun_lap">okrążenie</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">odcinek</string>
     <string name="act_noun_interval">interwał</string>
     <string name="act_noun_run_title">Przejazd</string>
     <string name="act_noun_lap_title">Okrążenie</string>
-    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_split_title">Odcinek</string>
     <string name="act_noun_interval_title">Interwał</string>
     <string name="act_lap_no_gps">Brak GPS dla tego okrążenia</string>
     <string name="act_split_no_gps">Brak GPS dla tego odcinka</string>
@@ -115,6 +112,13 @@
     <string name="act_map_no_route_lap">Brak trasy na mapie dla okrążenia %1$d</string>
     <string name="act_map_no_route_split">Brak trasy na mapie dla odcinka %1$d</string>
     <string name="act_map_no_route_interval">Brak trasy na mapie dla interwału %1$d</string>
+    <string name="act_map_of_whole_session">Mapa całej sesji</string>
+    <string name="act_map_of_whole_run">Mapa całego biegu</string>
+    <string name="act_map_of_whole_walk">Mapa całego spaceru</string>
+    <string name="act_map_of_whole_hike">Mapa całej wędrówki</string>
+    <string name="act_map_of_whole_ride">Mapa całej jazdy</string>
+    <string name="act_map_of_whole_swim">Mapa całego pływania</string>
+    <string name="act_map_of_whole_activity">Mapa całej aktywności</string>
     <string name="act_whole_session">Sesja</string>
     <string name="act_whole_run">Cały bieg</string>
     <string name="act_whole_walk">Cały spacer</string>
@@ -135,10 +139,10 @@
         <item quantity="other">%1$d okrążenia</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="one">%1$d km</item>
-        <item quantity="few">%1$d km</item>
-        <item quantity="many">%1$d km</item>
-        <item quantity="other">%1$d km</item>
+        <item quantity="one">%1$d odcinek</item>
+        <item quantity="few">%1$d odcinki</item>
+        <item quantity="many">%1$d odcinków</item>
+        <item quantity="other">%1$d odcinka</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="one">%1$d interwał</item>

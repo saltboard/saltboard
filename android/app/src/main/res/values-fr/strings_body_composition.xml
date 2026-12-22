@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">La masse grasse, le muscle et l’eau corporelle viennent d’une balance Garmin Index. Les saisies manuelles n’ont que le poids.</string>
     <string name="composition_change_title">Évolution de la composition corporelle</string>
     <string name="composition_fat_mass">Masse grasse (kg)</string>
-    <string name="composition_change_lower">%1$s de moins</string>
-    <string name="composition_change_higher">%1$s de plus</string>
+    <string name="change_lower">%1$s de moins</string>
+    <string name="change_higher">%1$s de plus</string>
     <string name="composition_change_same">À peu près pareil</string>
     <string name="composition_change_needs">Il faut %1$s pesées avec masse grasse, à au moins %2$s semaines d’écart.</string>
     <string name="composition_change_caption">%1$s · moyennes des %2$s premières et dernières pesées avec masse grasse</string>

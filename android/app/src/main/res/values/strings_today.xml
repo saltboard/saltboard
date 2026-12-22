@@ -39,6 +39,8 @@
     <string name="today_ring_intensity_sub_week">this week · of %1$s</string>
     <string name="today_ring_intensity_sub_day">today · of %1$s</string>
     <string name="today_ring_bb_high_low">high %1$s · low %2$s</string>
+    <!-- TalkBack's form of today_ring_bb_high_low: whole words, never "min", which may be read as minutes. -->
+    <string name="today_bb_high_low_spoken">highest %1$s, lowest %2$s</string>
     <string name="today_ring_a11y_steps">Steps, %1$s of %2$s</string>
     <string name="today_ring_a11y_steps_met">Steps, %1$s of %2$s, goal met</string>
     <string name="today_ring_a11y_intensity_week">Intensity minutes this week, %1$s of %2$s</string>

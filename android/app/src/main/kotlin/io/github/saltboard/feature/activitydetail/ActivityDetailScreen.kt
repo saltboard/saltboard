@@ -336,10 +336,11 @@ private fun DetailContent(
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 // Transparent window onto the header. The map takes no scroll gestures; a tap opens it full screen.
                 val openMapLabel = stringResource(R.string.act_open_map)
-                // A selected entry without GPS says so: the map draws no route for it (#274).
+                // "Map of the whole walk", or the selected entry's; one without GPS says so, as the
+                // map draws no route for it (#274).
                 val mapLabel = runScope?.let { scope ->
-                    scopeNoun.mapLabel(scope)?.let { stringResource(it, scope.number) }
-                }
+                    stringResource(scopeNoun.mapLabel(scope), scope.number)
+                } ?: stringResource(ui.whole.mapOf)
                 val loadingMapLabel = stringResource(R.string.act_loading_map)
                 Spacer(
                     Modifier
@@ -352,13 +353,7 @@ private fun DetailContent(
                                         fullScreenMap =
                                             true
                                     }
-                                    .semantics {
-                                        if (mapLabel !=
-                                            null
-                                        ) {
-                                            contentDescription = mapLabel
-                                        }
-                                    }
+                                    .semantics { contentDescription = mapLabel }
                             } else if (layout.mapPending) {
                                 // One TalkBack node for the loading map (ux-empty-states.md 2).
                                 Modifier.semantics { contentDescription = loadingMapLabel }

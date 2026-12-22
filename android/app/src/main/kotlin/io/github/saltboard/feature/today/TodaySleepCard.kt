@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -83,31 +85,9 @@ internal fun SleepCard(
             SaltboardTheme.colors.seriesBattery,
         ),
     ).filter { it.second > 0 }
-    val need = sleep.needMinutes
-    val needLine = when {
-        need == null -> null
-
-        sleep.needMet == true -> stringResource(R.string.today_sleep_need_met, minutesText(need))
-
-        else -> stringResource(
-            R.string.today_sleep_need_short,
-            minutesText(need),
-            minutesText(sleep.needShortMinutes ?: 0),
-        )
-    }
+    val needLine = needText(sleep) { minutesText(it) }
     val is24Hour = is24HourClock()
-    val tonight = sleep.tonightNeedMinutes?.takeIf { showTonight }?.let { need ->
-        val bed = sleep.tonightBedtime
-        if (bed == null) {
-            stringResource(R.string.today_sleep_tonight, minutesText(need))
-        } else {
-            stringResource(
-                R.string.today_sleep_tonight_bedtime,
-                minutesText(need),
-                Format.timeWindow(bed.start, bed.end, is24Hour),
-            )
-        }
-    }
+    val tonight = if (showTonight) tonightText(sleep, is24Hour) { minutesText(it) } else null
     val bedWake = if (sleep.bedtime != null && sleep.wake != null) {
         stringResource(
             R.string.today_sleep_bed_wake,
@@ -117,17 +97,18 @@ internal fun SleepCard(
     } else {
         null
     }
+    // Everything the card shows, with its times in words: TalkBack reads only this.
     val description = listOfNotNull(
-        stringResource(R.string.today_sleep_card_a11y, Format.duration(sleep.sleepSeconds)),
+        stringResource(R.string.today_sleep_card_a11y, spokenSleep(sleep.sleepSeconds)),
+        bedWake,
         sleep.score?.let {
             "${stringResource(R.string.today_sleep_score)} ${Format.integer(it)}"
-        },
+        } ?: stringResource(R.string.today_sleep_no_score),
         qualifier,
-        needLine,
-        stages.joinToString(", ") {
-            "${it.first} ${shortDuration(it.second)}"
-        }.takeIf { it.isNotEmpty() },
-        tonight,
+        needText(sleep) { spokenSleep(it * 60) },
+        stages.map { "${it.first} ${spokenSleep(it.second)}" }
+            .joinToString(", ").takeIf { it.isNotEmpty() },
+        if (showTonight) tonightText(sleep, is24Hour) { spokenSleep(it * 60) } else null,
     ).joinToString(". ")
     SaltboardCard(
         modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
@@ -145,7 +126,8 @@ internal fun SleepCard(
                     SaltboardSpacing.cardPadding,
                 )
                 .padding(SaltboardSpacing.cardPadding)
-                .semantics(mergeDescendants = true) { contentDescription = description },
+                // The click is on the card; this column hands TalkBack one text, read once.
+                .clearAndSetSemantics { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -334,7 +316,49 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
     }
 }
 
-/** Plain `7h 20m` for lines and the TalkBack text. */
+/**
+ * Garmin's sleep need and whether the night met it, with each number of minutes written by
+ * [duration] (symbols on screen, words for TalkBack); null without a need.
+ */
+@Composable
+private fun needText(sleep: SleepModel, duration: @Composable (Int) -> String): String? {
+    val need = sleep.needMinutes ?: return null
+    return if (sleep.needMet == true) {
+        stringResource(R.string.today_sleep_need_met, duration(need))
+    } else {
+        stringResource(
+            R.string.today_sleep_need_short,
+            duration(need),
+            duration(sleep.needShortMinutes ?: 0),
+        )
+    }
+}
+
+/** Tonight's sleep need and bedtime window, written as [needText]; null without a need. */
+@Composable
+private fun tonightText(
+    sleep: SleepModel,
+    is24Hour: Boolean,
+    duration: @Composable (Int) -> String,
+): String? {
+    val need = sleep.tonightNeedMinutes ?: return null
+    val bed = sleep.tonightBedtime
+        ?: return stringResource(R.string.today_sleep_tonight, duration(need))
+    return stringResource(
+        R.string.today_sleep_tonight_bedtime,
+        duration(need),
+        Format.timeWindow(bed.start, bed.end, is24Hour),
+    )
+}
+
+/** [seconds] in words for TalkBack, rounded as the card shows them ([sleepHoursMinutes]). */
+@Composable
+private fun spokenSleep(seconds: Int): String {
+    val (hours, minutes) = sleepHoursMinutes(seconds)
+    return spokenDuration((hours * 60 + minutes) * 60.0)
+}
+
+/** Plain `7h 20m` for the visible lines. */
 private fun shortDuration(seconds: Int): String {
     val (hours, minutes) = sleepHoursMinutes(seconds)
     return Format.hoursMinutesText(hours, minutes)

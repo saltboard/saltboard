@@ -167,7 +167,8 @@ class QaScrollRenderTest {
      */
     private fun onScreen(text: String, substring: Boolean = false): Boolean {
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        return compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes()
+        return compose.onAllNodes(hasText(text, substring = substring), useUnmergedTree = true)
+            .fetchSemanticsNodes()
             .map { it.boundsInRoot }
             .any { it.height > 1f && it.top >= window.top && it.bottom <= window.bottom }
     }
@@ -175,7 +176,8 @@ class QaScrollRenderTest {
     /** Whether a node holding [text] starts inside the window (a long text runs on below it). */
     private fun startsOnScreen(text: String): Boolean {
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        return compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes()
+        return compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes()
             .map { it.boundsInRoot }
             .any { it.height > 1f && it.top >= window.top && it.top < window.bottom }
     }

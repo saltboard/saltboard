@@ -97,7 +97,7 @@ class WeightHeroTest {
             .performClick()
         assertEquals(1, retries)
         // A failure is never "none", and it offers no hint.
-        compose.onNodeWithText(none).assertDoesNotExist()
+        compose.onNodeWithText(none, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText(string(R.string.weight_add_hint_button)).assertDoesNotExist()
     }
 
@@ -112,8 +112,11 @@ class WeightHeroTest {
     @Test
     fun noneOnAPastDayKeepsTheUsualGapAndNoHint() {
         show(weightState(WeighInSearchState.None, date = today.minusDays(40)))
-        compose.onNodeWithText(none).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.metric_gap_no_reading_day)).assertExists()
+        compose.onNodeWithText(none, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText(
+            string(R.string.metric_gap_no_reading_day),
+            useUnmergedTree = true,
+        ).assertExists()
         compose.onNodeWithText(string(R.string.weight_add_hint_button)).assertDoesNotExist()
     }
 
@@ -121,8 +124,9 @@ class WeightHeroTest {
     fun theLoadingPlaceholderKeepsTheHeroHeight() {
         show(weightState(WeighInSearchState.Searching))
         // The placeholder stands in for the line: no reason is shown or read yet.
-        compose.onNodeWithText(string(R.string.metric_gap_not_synced)).assertDoesNotExist()
-        compose.onNodeWithText(failed).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.metric_gap_not_synced), useUnmergedTree = true)
+            .assertDoesNotExist()
+        compose.onNodeWithText(failed, useUnmergedTree = true).assertDoesNotExist()
         val loading = heroHeight()
         state = weightState(WeighInSearchState.Failed)
         compose.waitForIdle()

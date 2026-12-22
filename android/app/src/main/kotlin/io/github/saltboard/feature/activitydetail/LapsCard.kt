@@ -24,21 +24,18 @@ import io.github.saltboard.core.ui.chart.DivergingBar
 import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** One-word noun for a lap of [model] ("lap", "km", "mile", "interval"). */
+/** One-word noun for a lap of [model] ("lap", "split", "interval"). */
 @Composable
 private fun lapNoun(model: LapsModel): String = when (model.kind) {
     LapCardKind.Laps -> stringResource(R.string.act_noun_lap)
-
-    LapCardKind.Splits -> stringResource(
-        model.imperial(R.string.act_noun_split, R.string.act_noun_split_mi),
-    )
-
+    LapCardKind.Splits -> stringResource(R.string.act_noun_split)
     LapCardKind.Intervals -> stringResource(R.string.act_noun_interval)
 }
 
@@ -129,14 +126,23 @@ private fun LapsTitle(model: LapsModel) {
 
 /** "100 m", "1 km", "1.50 km"; "1 mi", "0.25 mi", "328 ft" in imperial [units]. */
 internal fun distanceText(meters: Double, units: UnitSystem): String =
+    lapDistance(meters, units)?.let { Bidi.isolate("${it.number} ${it.unit}") } ?: ""
+
+/** [distanceText] for screen readers: "100 meters", "1 kilometer"; null without a distance. */
+@Composable
+internal fun spokenDistance(meters: Double, units: UnitSystem): String? =
+    lapDistance(meters, units)?.let { spokenValue(it.number, it.unit) }
+
+/** A lap's distance: whole kilometers or miles without decimals, otherwise as in the stats. */
+private fun lapDistance(meters: Double, units: UnitSystem): StatValue? =
     ActivityFormat.distance(meters, units)?.let {
         val whole = units.distance(meters)
         if (it.unit == units.distanceUnit.symbol && abs(whole - whole.roundToInt()) < 1e-6) {
-            Bidi.isolate("${Format.integer(whole)} ${it.unit}")
+            it.copy(number = Format.integer(whole))
         } else {
-            Bidi.isolate("${it.number} ${it.unit}")
+            it
         }
-    } ?: ""
+    }
 
 /**
  * Units of lap distances: the card's, except swims and rowing, whose paces are per meters
@@ -166,11 +172,7 @@ private fun lapsSubtitle(model: LapsModel): String {
     }
     val hint = when {
         model.columns == LapColumns.Pool -> stringResource(R.string.act_laps_tap_interval)
-
-        model.kind == LapCardKind.Splits -> stringResource(
-            model.imperial(R.string.act_laps_tap_km, R.string.act_laps_tap_mi),
-        )
-
+        model.kind == LapCardKind.Splits -> stringResource(R.string.act_laps_tap_split)
         else -> stringResource(R.string.act_laps_tap_lap)
     }
     return listOfNotNull(source, hint).joinToString(" · ")
@@ -249,9 +251,9 @@ private fun LapChart(
                 if (axis ==
                     LapAxis.Speed
                 ) {
-                    R.string.act_laps_chart_speed
+                    R.string.act_chart_speed
                 } else {
-                    R.string.act_laps_chart_pace
+                    R.string.act_chart_pace
                 },
             ),
             axisText(axis, chart.average),

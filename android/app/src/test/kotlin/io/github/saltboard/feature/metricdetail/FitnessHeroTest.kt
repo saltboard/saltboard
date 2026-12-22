@@ -66,6 +66,7 @@ class FitnessHeroTest {
         show("2026-08-01" to 41, "2026-11-12" to 42, "2026-11-26" to 42)
         compose.onNodeWithText(
             string(R.string.fitness_vo2_changed, "41", "42", short("2026-11-12")),
+            useUnmergedTree = true,
         ).assertExists()
         compose.onNode(
             hasContentDescription(
@@ -81,8 +82,10 @@ class FitnessHeroTest {
     fun staleHeroSaysSinceWhenAndOffersTheInfoSheet() {
         // 26 Sep is 70 days before 5 Dec: more than 60.
         show("2026-07-01" to 42, "2026-09-26" to 42)
-        compose.onNodeWithText(string(R.string.fitness_vo2_stale, short("2026-09-26")))
-            .assertExists()
+        compose.onNodeWithText(
+            string(R.string.fitness_vo2_stale, short("2026-09-26")),
+            useUnmergedTree = true,
+        ).assertExists()
         val spoken = listOf(
             string(R.string.fitness_vo2_no_change_since, long("2026-07-01")),
             string(R.string.fitness_vo2_stale, long("2026-09-26")),
@@ -95,9 +98,13 @@ class FitnessHeroTest {
     @Test
     fun anEstimateOlderThanTwelveMonthsNamesItsDateOnce() {
         show("2025-10-01" to 42)
-        compose.onNodeWithText(string(R.string.fitness_vo2_stale, short("2025-10-01")))
-            .assertExists()
-        compose.onNodeWithText(string(R.string.fitness_vo2_no_change_since, short("2025-10-01")))
-            .assertDoesNotExist()
+        compose.onNodeWithText(
+            string(R.string.fitness_vo2_stale, short("2025-10-01")),
+            useUnmergedTree = true,
+        ).assertExists()
+        compose.onNodeWithText(
+            string(R.string.fitness_vo2_no_change_since, short("2025-10-01")),
+            useUnmergedTree = true,
+        ).assertDoesNotExist()
     }
 }

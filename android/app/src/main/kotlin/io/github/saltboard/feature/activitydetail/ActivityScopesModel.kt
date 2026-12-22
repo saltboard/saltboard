@@ -23,10 +23,12 @@ import java.time.ZoneOffset
 data class RunRow(
     val number: Int,
     val distance: StatValue?,
-    val duration: String?,
+    val durationSeconds: Double?,
     val avgSpeed: StatValue?,
     val maxSpeed: StatValue?,
     val isLongest: Boolean,
+    /** Whether the map can draw the run: it has a valid GPS point. */
+    val hasGps: Boolean,
 )
 
 /** The "Runs" section: summary tiles, one row per run and the segments for the map. */
@@ -91,16 +93,36 @@ enum class ScopeNoun(
     ),
 }
 
-/** The map's TalkBack label for [scope] (null = the whole activity, no label of its own). */
+/** The map's TalkBack label for the selected [scope]; the whole activity's is [WholeNoun.mapOf]. */
 @StringRes
-fun ScopeNoun.mapLabel(scope: RunScope?): Int? = when {
-    scope == null -> null
-    scope.hasGps -> mapOf
-    else -> noRoute
-}
+fun ScopeNoun.mapLabel(scope: RunScope): Int = if (scope.hasGps) mapOf else noRoute
 
-/** What the whole-activity scope is called: "Session" for wakesurf, "Whole run", "Whole ride", ... */
-enum class WholeNoun { Session, Run, Walk, Hike, Ride, Swim, Activity }
+/**
+ * What the whole-activity scope is called: "Session" for wakesurf, "Whole run", "Whole ride", ...
+ * [mapOf] is the map's TalkBack label while nothing is selected ("Map of the whole walk").
+ */
+enum class WholeNoun(@param:StringRes val mapOf: Int) {
+    Session(R.string.act_map_of_whole_session),
+    Run(R.string.act_map_of_whole_run),
+    Walk(R.string.act_map_of_whole_walk),
+    Hike(R.string.act_map_of_whole_hike),
+    Ride(R.string.act_map_of_whole_ride),
+    Swim(R.string.act_map_of_whole_swim),
+    Activity(R.string.act_map_of_whole_activity),
+    ;
+
+    companion object {
+        /** The noun of an activity of Garmin type [typeKey], by its [LapSport]. */
+        fun of(typeKey: String): WholeNoun = when (LapSport.of(typeKey)) {
+            LapSport.Run, LapSport.Treadmill -> Run
+            LapSport.WalkHike -> if ("hik" in typeKey.lowercase()) Hike else Walk
+            LapSport.Cycling -> Ride
+            LapSport.PoolSwim, LapSport.OpenWater -> Swim
+            LapSport.Rowing -> Session
+            LapSport.Other -> Activity
+        }
+    }
+}
 
 /**
  * The scope bar's entries (ux-activity-extras.md §7, reused for laps in docs/ux-activity-extras.md 2.3): one [RunScope]
@@ -151,10 +173,11 @@ fun buildRunsUi(
         RunRow(
             number = run.number,
             distance = f.distance(run.distanceMeters, units),
-            duration = run.durationSeconds?.takeIf { it > 0.0 }?.let(Format::clock),
+            durationSeconds = run.durationSeconds?.takeIf { it > 0.0 },
             avgSpeed = f.speed(run.avgSpeed, units),
             maxSpeed = f.speed(run.maxSpeed, units),
             isLongest = run.number == longest,
+            hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
         )
     }
     val mapRuns = runs.runs.map { run ->

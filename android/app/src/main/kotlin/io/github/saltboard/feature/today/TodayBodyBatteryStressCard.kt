@@ -19,8 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -47,6 +47,7 @@ internal fun BodyBatteryStressCard(
 ) {
     val bb = model.bodyBattery
     val stress = model.stress?.takeIf { it.restPercent != null }
+    val spoken = bodyBatteryDescription(bb)
     SaltboardCard {
         Column(Modifier.padding(vertical = SaltboardSpacing.xs)) {
             Column(
@@ -59,7 +60,8 @@ internal fun BodyBatteryStressCard(
                         horizontal = SaltboardSpacing.cardPadding,
                         vertical = SaltboardSpacing.xs,
                     )
-                    .semantics(mergeDescendants = true) {},
+                    // After the click, which it would clear: the figures are read once, in words.
+                    .clearAndSetSemantics { contentDescription = spoken },
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -105,6 +107,23 @@ internal fun BodyBatteryStressCard(
     }
 }
 
+/** "Body Battery & stress, Charged 60, Drained 45, highest 88, lowest 31": all this half shows. */
+@Composable
+private fun bodyBatteryDescription(tile: BodyBatteryTile?): String = listOfNotNull(
+    stringResource(R.string.today_bb_stress_title),
+    tile?.charged?.let { "${stringResource(R.string.today_bb_charged)} ${Format.integer(it)}" },
+    tile?.drained?.let { "${stringResource(R.string.today_bb_drained)} ${Format.integer(it)}" },
+    spokenHighLow(tile?.high, tile?.low),
+).joinToString(", ")
+
+/** The day's Body Battery range for screen readers, "highest 88, lowest 31"; null without both. */
+@Composable
+internal fun spokenHighLow(high: Int?, low: Int?): String? = if (high != null && low != null) {
+    stringResource(R.string.today_bb_high_low_spoken, Format.integer(high), Format.integer(low))
+} else {
+    null
+}
+
 @Composable
 private fun BigStat(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
@@ -138,7 +157,8 @@ private fun StressSplit(stress: StressTile, onClick: () -> Unit) {
             .fillMaxWidth()
             .viewTrendClickable(MaterialTheme.shapes.large, onClick)
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
-            .semantics(mergeDescendants = true) { contentDescription = line },
+            // After the click, which it would clear: the line is read once.
+            .clearAndSetSemantics { contentDescription = line },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {
         SaltboardStackedBar(

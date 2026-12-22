@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -120,7 +119,8 @@ internal fun CaloriesRow(
                         onOpen(DetailMetric.ActiveKcal)
                     })
                     .heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = spoken },
+                    // After the click, which it would clear: the visible "kcal" is never read.
+                    .clearAndSetSemantics { contentDescription = spoken },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
             ) {
@@ -182,9 +182,7 @@ internal fun CaloriesRow(
                         onOpen(DetailMetric.Distance)
                     })
                     .heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = distanceDescription
-                    },
+                    .clearAndSetSemantics { contentDescription = distanceDescription },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
             ) {

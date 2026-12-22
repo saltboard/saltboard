@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
@@ -99,19 +98,32 @@ class ActivityRowLocaleTest(
                 }
             }
         }
-        compose.onNodeWithText(walk, substring = true).assertExists()
-        compose.onNodeWithText(swim, substring = true).assertExists()
+        // Drawn with the symbol; TalkBack hears the same number, in the locale's digits and
+        // separators, with the unit in words (#278).
+        assertEquals(walk, rowDistance(rows[0])?.text)
+        assertEquals(swim, rowDistance(rows[1])?.text)
+        listOf(walk, swim).forEachIndexed { i, text ->
+            val spoken = rowNode("Activity ${i + 1}").talkBackText()
+            val number = Bidi.strip(text).substringBeforeLast(' ')
+            assertTrue("$number: $spoken", number in spoken)
+            // The symbol itself, not the start of the word ("1,500 m" in "1,500 meters").
+            val symbol = Regex(Regex.escape(text) + """(?!\p{L})""")
+            assertFalse(spoken, symbol.containsMatchIn(spoken))
+        }
         // The split is drawn as the symbol, and TalkBack hears it in words, never the symbol.
-        assertEquals(split, keyMetric(rows[2]))
-        val row = compose.onAllNodes(
-            hasClickAction() and hasAnyDescendant(hasText("Activity 3")),
-            useUnmergedTree = true,
-        ).onFirst().fetchSemanticsNode()
+        assertEquals(split, rowMetric(rows[2])?.text)
+        val row = rowNode("Activity 3")
         val spoken = row.talkBackText()
         assertTrue(spoken, spokenSplit in spoken)
         assertFalse(spoken, split in spoken)
         assertFalse(row.exposedTexts().toString(), row.exposedTexts().any { split in it })
     }
+
+    /** The row of the activity [name], as accessibility gets it. */
+    private fun rowNode(name: String) = compose.onAllNodes(
+        hasClickAction() and hasAnyDescendant(hasText(name)),
+        useUnmergedTree = true,
+    ).onFirst().fetchSemanticsNode()
 
     private fun item(id: Long, type: String, meters: Double) = ActivityListItem(
         activityId = id,

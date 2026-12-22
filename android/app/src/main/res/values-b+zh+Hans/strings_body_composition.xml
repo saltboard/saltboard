@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">体脂率、肌肉和身体水分数据来自 Garmin Index 体重秤。手动记录只有体重。</string>
     <string name="composition_change_title">身体成分变化</string>
     <string name="composition_fat_mass">脂肪量</string>
-    <string name="composition_change_lower">减少 %1$s</string>
-    <string name="composition_change_higher">增加 %1$s</string>
+    <string name="change_lower">减少 %1$s</string>
+    <string name="change_higher">增加 %1$s</string>
     <string name="composition_change_same">基本不变</string>
     <string name="composition_change_needs">需要 %1$s 次带体脂的称重，且相隔至少 %2$s 周。</string>
     <string name="composition_change_caption">%1$s · 前后各 %2$s 次带体脂称重的平均值</string>

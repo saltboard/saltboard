@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +50,7 @@ import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -56,6 +58,7 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
 import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import java.time.LocalDate
+import kotlin.math.abs
 
 /**
  * Garmin Sleep Coach card on the Sleep detail (docs/ux-sleep-coach.md): Garmin's sleep need for
@@ -71,19 +74,11 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
     val is24Hour = is24HourClock()
     var showInfo by rememberSaveable { mutableStateOf(false) }
     val needText = Format.duration(coach.needMinutes * 60)
-    val delta = coach.deltaMinutes
-    val baselineLine = coach.baselineMinutes?.let { baseline ->
-        val baselineText = Format.duration(baseline * 60)
-        if (delta == 0) {
-            stringResource(R.string.sleep_coach_same_as_baseline, baselineText)
-        } else {
-            stringResource(
-                R.string.sleep_coach_vs_baseline,
-                Format.signedMinutes(delta ?: 0),
-                baselineText,
-            )
-        }
-    }
+    val baselineLine = baselineText(
+        coach,
+        duration = { Format.duration(it * 60) },
+        signed = { Format.signedMinutes(it) },
+    )
     val bedtimeLine = coach.bedtime?.let {
         stringResource(
             R.string.sleep_coach_bedtime,
@@ -98,10 +93,16 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
     }
     val reasons = coach.reasons.map { stringResource(it.textRes()) }
     val needLabel = stringResource(R.string.sleep_coach_need_label)
+    // Garmin's times in words: TalkBack reads only this for the figures below the title.
+    val spokenBaseline = baselineText(
+        coach,
+        duration = { spokenDuration(it * 60.0) },
+        signed = { signed(it.toDouble(), spokenDuration(abs(it) * 60.0)) },
+    )
     val spoken = listOfNotNull(
         nightLabel,
-        "$needLabel $needText",
-        baselineLine,
+        "$needLabel ${spokenDuration(coach.needMinutes * 60.0)}",
+        spokenBaseline,
         bedtimeLine,
         reasons.joinToString(". ").takeIf { it.isNotEmpty() },
         timingLine,
@@ -137,7 +138,7 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
                 }
             }
             Column(
-                Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
+                Modifier.clearAndSetSemantics { contentDescription = spoken },
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
@@ -164,6 +165,26 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
         }
     }
     if (showInfo) SleepCoachInfoSheet(coach.timing, is24Hour) { showInfo = false }
+}
+
+/**
+ * The need against the baseline ("−20m vs your baseline 8h 00m"), or that they are the same;
+ * null without a baseline. [duration] writes minutes and [signed] the signed difference, in
+ * symbols for the screen and in words for TalkBack.
+ */
+@Composable
+private fun baselineText(
+    coach: SleepCoach,
+    duration: @Composable (Int) -> String,
+    signed: @Composable (Int) -> String,
+): String? {
+    val baseline = coach.baselineMinutes ?: return null
+    val delta = coach.deltaMinutes ?: 0
+    return if (delta == 0) {
+        stringResource(R.string.sleep_coach_same_as_baseline, duration(baseline))
+    } else {
+        stringResource(R.string.sleep_coach_vs_baseline, signed(delta), duration(baseline))
+    }
 }
 
 /** The moon in a 16 % tint of the sleep series colour, clipped to the M3E `Cookie9Sided`. */

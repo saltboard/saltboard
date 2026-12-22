@@ -131,17 +131,20 @@
     <string name="unit_word_mph">мили в час</string>
 
     <string name="act_splits_per_mi">на милю</string>
-    <string name="act_laps_tap_mi">нажмите на милю</string>
     <string name="act_col_mi">ми</string>
     <string name="act_col_pace_mi">Темп /ми</string>
     <string name="act_col_mph">ми/ч</string>
-    <string name="act_noun_split_mi">миля</string>
-    <string name="act_noun_split_title_mi">Миля</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="one">%1$d миля</item>
-        <item quantity="few">%1$d мили</item>
-        <item quantity="many">%1$d миль</item>
-        <item quantity="other">%1$d мили</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">%1$s удар в минуту</item>
+        <item quantity="few">%1$s удара в минуту</item>
+        <item quantity="many">%1$s ударов в минуту</item>
+        <item quantity="other">%1$s удара в минуту</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s ватт</item>
+        <item quantity="few">%1$s ватта</item>
+        <item quantity="many">%1$s ватт</item>
+        <item quantity="other">%1$s ватта</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d час</item>
@@ -154,6 +157,12 @@
         <item quantity="few">%d минуты</item>
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минуты</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунды</item>
+        <item quantity="many">%d секунд</item>
+        <item quantity="other">%d секунды</item>
     </plurals>
     <string name="unit_spoken_no_time">ноль минут</string>
     <string name="unit_spoken_under_a_minute">меньше минуты</string>

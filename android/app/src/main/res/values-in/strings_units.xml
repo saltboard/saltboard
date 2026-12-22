@@ -97,20 +97,23 @@
     <string name="unit_word_mph">mil per jam</string>
 
     <string name="act_splits_per_mi">per mil</string>
-    <string name="act_laps_tap_mi">ketuk satu mil</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Pace /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">mil</string>
-    <string name="act_noun_split_title_mi">Mil</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="other">%1$d mil</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="other">%1$s denyut per menit</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="other">%1$s watt</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d jam</item>
     </plurals>
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d menit</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="other">%d detik</item>
     </plurals>
     <string name="unit_spoken_no_time">nol menit</string>
     <string name="unit_spoken_under_a_minute">kurang dari satu menit</string>

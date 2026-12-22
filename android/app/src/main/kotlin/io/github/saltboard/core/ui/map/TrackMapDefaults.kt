@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.map
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -21,5 +22,22 @@ object TrackMapDefaults {
     const val MAX_ZOOM = 17.0
 }
 
-/** Opacity of the whole track under a selected lap: muted to 55% (docs/ux-activity-extras.md 2.3). */
-internal const val LAP_CONTEXT_OPACITY = 0.55f
+/**
+ * The casing under every line of the track: white on the light basemap, near black on the [dark]
+ * one, so the line keeps its contrast over roads and water of its own colour.
+ */
+internal fun trackCasing(dark: Boolean): Color = if (dark) Color(0xFF0F1514) else Color.White
+
+/**
+ * Widths (dp) of the track's line and casing: plain or a selected lap ([LINE], [CASING]), and
+ * dimmed as context under a lap or between wakesurf runs ([CONTEXT_LINE], [CONTEXT_CASING],
+ * docs/ux-activity-extras.md 2.3 and 7).
+ * The context is dimmed by its width and its muted `outline` colour, never by opacity: a
+ * translucent line falls below 3:1 against the basemaps (WCAG 1.4.11, `LapContextContrastTest`).
+ */
+internal object TrackWidths {
+    const val LINE = 5f
+    const val CASING = 7f
+    const val CONTEXT_LINE = 3f
+    const val CONTEXT_CASING = 5f
+}

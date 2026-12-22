@@ -21,5 +21,4 @@
         <item quantity="other">%1$s quilómetros por hora</item>
     </plurals>
     <string name="unit_spoken_per_km" tools:ignore="Typos">%1$s por quilómetro</string>
-    <string name="act_laps_tap_mi">toque numa milha</string>
 </resources>

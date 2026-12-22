@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
@@ -164,29 +163,9 @@ internal fun LapTable(
         model.segments
     }
     Column {
-        if (!large) {
-            TableRow(
-                Modifier.padding(
-                    horizontal = SaltboardSpacing.cardPadding,
-                ).heightIn(min = 32.dp).clearAndSetSemantics {
-                },
-            ) {
-                head.forEachIndexed { i, cell ->
-                    Text(
-                        cell.text,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
-                        // Two lines before an ellipsis: a header wraps ("Split" over "/500 m")
-                        // rather than lose its unit in a narrow column.
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(cell.weight),
-                    )
-                }
-                if (model.columns == LapColumns.Pool) Box(Modifier.width(40.dp))
-            }
-        }
+        // At a large font a row shows its first two columns on the first line; the others wrap
+        // under it with their labels (LapRow), so the header names only those two.
+        HeaderRow(if (large) listOf(head[0], head[1].copy(weight = 1f)) else head, model, large)
         rows.forEach { seg ->
             when {
                 model.columns == LapColumns.Pool && seg.role == SegmentRole.Rest -> RestDivider(seg)
@@ -202,7 +181,9 @@ internal fun LapTable(
                         },
                         onSelect = onSelect,
                     )
-                    if (expanded == seg.index) seg.lengths.forEach { LengthRowItem(it, head) }
+                    if (expanded == seg.index) {
+                        seg.lengths.forEach { LengthRowItem(it, head, large) }
+                    }
                 }
             }
         }
@@ -213,14 +194,36 @@ internal fun LapTable(
                 modifier = Modifier.padding(horizontal = SaltboardSpacing.xs),
             ) {
                 Text(
-                    pluralStringResource(
-                        R.plurals.act_laps_show_all,
-                        model.segments.size,
-                        model.segments.size,
-                    ),
+                    stringResource(R.string.act_laps_show_all, model.segments.size),
                 )
             }
         }
+    }
+}
+
+/** The column labels [head]; hidden from TalkBack, which reads each row in full. */
+@Composable
+private fun HeaderRow(head: List<Cell>, model: LapsModel, large: Boolean) {
+    TableRow(
+        Modifier
+            .padding(horizontal = SaltboardSpacing.cardPadding)
+            .heightIn(min = 32.dp)
+            .clearAndSetSemantics {},
+    ) {
+        head.forEachIndexed { i, cell ->
+            Text(
+                cell.text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
+                // Two lines before an ellipsis: a header wraps ("Split" over "/500 m") rather
+                // than lose its unit in a narrow column. At a large font it wraps as needed.
+                maxLines = if (large) Int.MAX_VALUE else 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(cell.weight),
+            )
+        }
+        if (model.columns == LapColumns.Pool) Box(Modifier.width(40.dp))
     }
 }
 

@@ -42,7 +42,7 @@
     <!-- "Pool 25 m" -->
     <string name="act_laps_pool">Pool %1$s</string>
     <string name="act_laps_tap_lap">tap a lap to focus it</string>
-    <string name="act_laps_tap_km">tap a km</string>
+    <string name="act_laps_tap_split">tap a split to focus it</string>
     <string name="act_laps_tap_interval">tap an interval for its lengths</string>
     <string name="act_laps_faster">faster</string>
     <string name="act_laps_slower">slower</string>
@@ -78,23 +78,25 @@
     <string name="act_step_work">Work</string>
     <!-- "1 · Run" -->
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="one">Show all %1$d lap</item>
-        <item quantity="other">Show all %1$d laps</item>
-    </plurals>
+    <string name="act_laps_show_all">Show all (%1$d)</string>
     <string name="act_laps_show_lengths">Show lengths</string>
     <string name="act_laps_hide_lengths">Hide lengths</string>
     <!-- TalkBack -->
     <string name="act_lap_faster_by">%1$s faster than average</string>
     <string name="act_lap_slower_by">%1$s slower than average</string>
     <string name="act_lap_same_as_avg">same as average</string>
-    <string name="act_lap_hr_spoken">heart rate %1$d</string>
+    <!-- %1$s = "158 beats per minute" (unit_spoken_bpm) -->
+    <string name="act_lap_hr_spoken">heart rate %1$s</string>
+    <!-- %1$s = "162 watts" (unit_spoken_watts); %1$s and %2$s = "50 meters" (a hike lap's climb) -->
+    <string name="act_lap_power_spoken">average power %1$s</string>
+    <string name="act_lap_climb_spoken">ascent %1$s, descent %2$s</string>
+    <!-- What a tap on a lap or run row does: the lap on the map, or back from it (also without a map). -->
+    <string name="act_lap_show_on_map">Show on map</string>
+    <string name="act_lap_show_whole">Show the whole activity</string>
     <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
     <string name="act_laps_chart_description">%1$s compared with the %2$s average.</string>
     <string name="act_laps_chart_fastest">Fastest %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Slowest %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Lap pace</string>
-    <string name="act_laps_chart_speed">Lap speed</string>
     <string name="act_stat_lap_calories">Calories · lap total</string>
     <string name="act_scope_next">Next %1$s</string>
     <string name="act_scope_previous">Previous %1$s</string>
@@ -102,11 +104,11 @@
     <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
     <string name="act_noun_run">run</string>
     <string name="act_noun_lap">lap</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
     <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Lap</string>
-    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Interval</string>
     <string name="act_lap_no_gps">No GPS for this lap</string>
     <string name="act_split_no_gps">No GPS for this split</string>
@@ -119,6 +121,14 @@
     <string name="act_map_no_route_lap">No route on the map for lap %1$d</string>
     <string name="act_map_no_route_split">No route on the map for split %1$d</string>
     <string name="act_map_no_route_interval">No route on the map for interval %1$d</string>
+    <!-- The map's TalkBack label while nothing is selected, by the sport (#282). -->
+    <string name="act_map_of_whole_session">Map of the whole session</string>
+    <string name="act_map_of_whole_run">Map of the whole run</string>
+    <string name="act_map_of_whole_walk">Map of the whole walk</string>
+    <string name="act_map_of_whole_hike">Map of the whole hike</string>
+    <string name="act_map_of_whole_ride">Map of the whole ride</string>
+    <string name="act_map_of_whole_swim">Map of the whole swim</string>
+    <string name="act_map_of_whole_activity">Map of the whole activity</string>
     <string name="act_whole_session">Session</string>
     <string name="act_whole_run">Whole run</string>
     <string name="act_whole_walk">Whole walk</string>
@@ -135,8 +145,8 @@
         <item quantity="other">%1$d laps</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="one">%1$d km</item>
-        <item quantity="other">%1$d km</item>
+        <item quantity="one">%1$d split</item>
+        <item quantity="other">%1$d splits</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="one">%1$d interval</item>

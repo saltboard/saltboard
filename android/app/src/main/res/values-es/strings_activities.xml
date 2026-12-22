@@ -102,7 +102,6 @@
     <string name="act_run_longest">Más larga</string>
     <string name="act_run_avg">media %1$s</string>
     <string name="act_run_max">máx. %1$s</string>
-    <string name="act_run_selected">En el mapa</string>
 
     <string name="act_scope_session_cd">Sesión completa</string>
     <string name="act_map_of_run">Mapa de la pasada %1$d</string>

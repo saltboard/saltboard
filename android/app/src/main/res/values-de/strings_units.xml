@@ -107,15 +107,16 @@
     <string name="unit_word_mph">Meilen pro Stunde</string>
 
     <string name="act_splits_per_mi">pro Meile</string>
-    <string name="act_laps_tap_mi">Meile antippen</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Pace /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">Meile</string>
-    <string name="act_noun_split_title_mi">Meile</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="one">%1$d Meile</item>
-        <item quantity="other">%1$d Meilen</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">%1$s Schlag pro Minute</item>
+        <item quantity="other">%1$s Schläge pro Minute</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s Watt</item>
+        <item quantity="other">%1$s Watt</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d Stunde</item>
@@ -124,6 +125,10 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="one">%d Minute</item>
         <item quantity="other">%d Minuten</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d Sekunde</item>
+        <item quantity="other">%d Sekunden</item>
     </plurals>
     <string name="unit_spoken_no_time">keine Minute</string>
     <string name="unit_spoken_under_a_minute">unter einer Minute</string>

@@ -17,6 +17,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.components.FitnessCard
 import io.github.saltboard.core.ui.components.LastWeighInLine
+import io.github.saltboard.core.ui.components.fitnessChangeAmount
 import io.github.saltboard.core.ui.components.lastWeighInText
 import java.time.LocalDate
 
@@ -29,13 +30,13 @@ internal fun TrendsFitnessCard(model: FitnessCardModel) {
     val open = LocalOpenMetric.current
     FitnessCard(
         model = model,
-        changeText = { change ->
+        changeText = { change, spoken ->
             if (change.direction == Direction.Same) {
                 stringResource(R.string.fitness_change_same_short)
             } else {
                 stringResource(
                     R.string.fitness_change_this_period,
-                    Format.decimal(kotlin.math.abs(change.delta)),
+                    fitnessChangeAmount(change, spoken),
                 )
             }
         },

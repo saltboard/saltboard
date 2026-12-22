@@ -83,7 +83,7 @@ class LapWithoutGpsMapTest {
 
     @Test
     fun theMapLabelSaysWhenNoRouteIsShownForTheLap() {
-        assertNull(ScopeNoun.Lap.mapLabel(null))
+        assertEquals(R.string.act_map_of_whole_walk, WholeNoun.of("walking").mapOf)
         assertEquals(R.string.act_map_of_lap, ScopeNoun.Lap.mapLabel(laps.scopes[0]))
         assertEquals(R.string.act_map_no_route_lap, ScopeNoun.Lap.mapLabel(laps.scopes[1]))
         assertEquals(R.string.act_map_of_lap, ScopeNoun.Lap.mapLabel(laps.scopes[2]))

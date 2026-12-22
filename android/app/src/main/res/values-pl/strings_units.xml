@@ -138,17 +138,20 @@
 
     <!-- Imperial variants of the laps card -->
     <string name="act_splits_per_mi">na milę</string>
-    <string name="act_laps_tap_mi">dotknij mili</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Tempo /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">mila</string>
-    <string name="act_noun_split_title_mi">Mila</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="one">%1$d mila</item>
-        <item quantity="few">%1$d mile</item>
-        <item quantity="many">%1$d mil</item>
-        <item quantity="other">%1$d mili</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">%1$s uderzenie na minutę</item>
+        <item quantity="few">%1$s uderzenia na minutę</item>
+        <item quantity="many">%1$s uderzeń na minutę</item>
+        <item quantity="other">%1$s uderzenia na minutę</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s wat</item>
+        <item quantity="few">%1$s waty</item>
+        <item quantity="many">%1$s watów</item>
+        <item quantity="other">%1$s wata</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d godzina</item>
@@ -161,6 +164,12 @@
         <item quantity="few">%d minuty</item>
         <item quantity="many">%d minut</item>
         <item quantity="other">%d minuty</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d sekunda</item>
+        <item quantity="few">%d sekundy</item>
+        <item quantity="many">%d sekund</item>
+        <item quantity="other">%d sekundy</item>
     </plurals>
     <string name="unit_spoken_no_time">zero minut</string>
     <string name="unit_spoken_under_a_minute">poniżej minuty</string>

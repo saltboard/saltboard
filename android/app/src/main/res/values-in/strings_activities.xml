@@ -98,7 +98,6 @@
     <string name="act_run_longest">Terpanjang</string>
     <string name="act_run_avg">rata-rata %1$s</string>
     <string name="act_run_max">maks. %1$s</string>
-    <string name="act_run_selected">Ditampilkan di peta</string>
 
     <string name="act_scope_session_cd">Seluruh sesi</string>
     <string name="act_map_of_run">Peta putaran %1$d</string>

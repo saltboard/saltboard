@@ -107,7 +107,6 @@
     <string name="act_run_longest">Mais longa</string>
     <string name="act_run_avg">méd. %1$s</string>
     <string name="act_run_max">máx. %1$s</string>
-    <string name="act_run_selected">Mostrada no mapa</string>
 
     <string name="act_scope_session_cd">Sessão inteira</string>
     <string name="act_map_of_run">Mapa da corrida %1$d</string>

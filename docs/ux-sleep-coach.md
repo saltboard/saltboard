@@ -57,8 +57,8 @@ synced the night); the Day card then stays hidden as before.
   A bedtime window that is empty, reversed or longer than 6 h is treated as not sane.
 - Wording stays Garmin's: every figure says "Garmin", no "target", no advice of Saltboard's own, no warning colour
   for "not aligned" (it states a fact; `ux-home.md` §5.3 D5).
-- TalkBack: header is a heading; the body is one merged node ("Tonight. Garmin sleep need 7h 10m. −20m vs your
-  baseline 7h 30m. Garmin suggests bed 12:50–1:10 AM. …").
+- TalkBack: header is a heading; the body is one text ("Tonight. Garmin sleep need 7 hours 10 minutes. −20 minutes
+  vs your baseline 7 hours 30 minutes. Garmin suggests bed 12:50–1:10 AM. …").
 - The About card keeps the general sleep-need text; the adjustment lines are on this card.
 
 **Info sheet (ⓘ):** Garmin's sleep-need explanation (not medical advice), what the baseline is, what the bedtime

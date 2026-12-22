@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,27 +23,36 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.map.TrackGeometry
+import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenPacePerMeters
+import io.github.saltboard.core.ui.spokenWatts
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -84,7 +94,10 @@ internal fun LapRow(
         MaterialTheme.colorScheme.onSurface
     }
     val spoken = rowDescription(model, seg)
-    val selectedLabel = stringResource(R.string.act_run_selected)
+    val hasGps = remember(seg) { TrackGeometry.validPoints(seg.lats, seg.lons).isNotEmpty() }
+    val clickLabel = scopeRowClickLabel(isSelected, hasGps)
+    // At a large font the leading cell's text wraps instead of being cut.
+    val maxLines = if (large) Int.MAX_VALUE else 1
     Row(
         Modifier
             .fillMaxWidth()
@@ -95,7 +108,11 @@ internal fun LapRow(
                 if (number !=
                     null
                 ) {
-                    Modifier.clickable(role = Role.Button) { onSelect(number) }
+                    Modifier
+                        .clickable(onClickLabel = clickLabel, role = Role.Button) {
+                            onSelect(number)
+                        }
+                        .semantics { selected = isSelected }
                 } else {
                     Modifier
                 },
@@ -105,18 +122,11 @@ internal fun LapRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.weight(1f).clearAndSetSemantics {
-                contentDescription = spoken
-                if (isSelected) stateDescription = selectedLabel
-            },
+            Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
         ) {
             TableRow(Modifier) {
-                Row(
-                    Modifier.weight(head.first().weight),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-                ) {
-                    LeadingCell(model, seg, color, accent, style, textColor)
+                LeadingRow(Modifier.weight(head.first().weight), large) {
+                    LeadingCell(model, seg, color, accent, style, textColor, maxLines)
                 }
                 if (!large) {
                     values.forEachIndexed { i, text ->
@@ -140,12 +150,7 @@ internal fun LapRow(
                 }
             }
             if (large && values.size > 1) {
-                Text(
-                    values.drop(1).filter { it.isNotEmpty() }.joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 36.dp),
-                )
+                LabelledValues(head.drop(2), values.drop(1))
             }
         }
         if (model.columns == LapColumns.Pool) {
@@ -165,7 +170,84 @@ internal fun LapRow(
     }
 }
 
-/** Number disc (laps, km, intervals) or the step name (workouts), plus "★ Fastest" / the stub's distance. */
+/**
+ * What a tap on a lap or run row does, for TalkBack: shows it on the map (only its details when it
+ * has no GPS point to draw), or shows the whole activity again when it [isSelected].
+ */
+@Composable
+internal fun scopeRowClickLabel(isSelected: Boolean, hasGps: Boolean): String = stringResource(
+    when {
+        isSelected -> R.string.act_lap_show_whole
+        hasGps -> R.string.act_lap_show_on_map
+        else -> R.string.act_stat_info_action
+    },
+)
+
+/**
+ * The wrapped values of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header
+ * covers only the first two columns there, so each of the [values] carries its own column label
+ * ([columns]). A line breaks only between the values, so a label stays whole and with its value;
+ * one wider than the line wraps between its words. In Arabic the value stays one run.
+ */
+@Composable
+private fun LabelledValues(columns: List<Cell>, values: List<String>) {
+    val items = columns.zip(values).filter { (_, value) -> value.isNotEmpty() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        items.forEachIndexed { i, (column, value) ->
+            val dot = if (i < items.lastIndex) "\u00A0·" else ""
+            Text(
+                "${column.text}\u00A0${Bidi.isolate(value)}$dot",
+                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The leading cell's row; at a [large] font what does not fit beside the number goes under it. */
+@Composable
+private fun LeadingRow(modifier: Modifier, large: Boolean, content: @Composable () -> Unit) {
+    val spacing = Arrangement.spacedBy(SaltboardSpacing.xs)
+    val center = Alignment.CenterVertically
+    if (large) {
+        FlowRow(modifier, horizontalArrangement = spacing, itemVerticalAlignment = center) {
+            content()
+        }
+    } else {
+        Row(modifier, verticalAlignment = center, horizontalArrangement = spacing) { content() }
+    }
+}
+
+/**
+ * The [number] of a lap or run on a disc of [color], 28 dp or as large as the measured number needs
+ * at a larger font; a long number widens it, so no digit is cut.
+ */
+@Composable
+internal fun NumberDisc(number: Int, color: Color) {
+    Text(
+        Format.integer(number),
+        style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+        color = if (color.luminance() > 0.45f) Color.Black else Color.White,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
+            .clip(SaltboardCorners.Circle)
+            .background(color)
+            .layout { measurable, _ ->
+                val text = measurable.measure(Constraints())
+                val height = maxOf(28.dp.roundToPx(), text.height)
+                val width = maxOf(height, text.width + 4.dp.roundToPx())
+                layout(width, height) {
+                    text.place((width - text.width) / 2, (height - text.height) / 2)
+                }
+            },
+    )
+}
+
+/**
+ * Number disc (laps, splits, intervals) or the step name (workouts), plus "★ Fastest" / the stub's
+ * distance, on at most [maxLines] lines.
+ */
 @Composable
 private fun LeadingCell(
     model: LapsModel,
@@ -174,32 +256,28 @@ private fun LeadingCell(
     accent: Color,
     style: TextStyle,
     textColor: Color,
+    maxLines: Int,
 ) {
     if (model.columns == LapColumns.Workout) {
         val name = seg.stepName ?: stepRoleName(seg.role)
         val text =
             seg.stepOrdinal?.let { stringResource(R.string.act_step_numbered, it, name) } ?: name
-        Text(text, style = style, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text,
+            style = style,
+            color = textColor,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
         return
     }
-    val label = Format.integer(seg.number ?: (seg.index + 1))
-    val disc = if (seg.isFastest) accent else color
-    Box(
-        Modifier.size(28.dp).clip(SaltboardCorners.Circle).background(disc),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-            color = if (disc.luminance() > 0.45f) Color.Black else Color.White,
-        )
-    }
+    NumberDisc(seg.number ?: (seg.index + 1), if (seg.isFastest) accent else color)
     when {
         seg.isFastest -> Text(
             "★ " + stringResource(R.string.act_laps_fastest),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = maxLines,
         )
 
         model.columns == LapColumns.Pool -> seg.distanceMeters?.let {
@@ -207,7 +285,7 @@ private fun LeadingCell(
                 distanceText(it, UnitSystem.Metric),
                 style = style,
                 color = textColor,
-                maxLines = 1,
+                maxLines = maxLines,
             )
         }
 
@@ -216,7 +294,7 @@ private fun LeadingCell(
                 distanceText(it, model.units),
                 style = MaterialTheme.typography.labelMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = maxLines,
             )
         }
     }
@@ -233,16 +311,14 @@ private fun stepRoleName(role: SegmentRole): String = stringResource(
     },
 )
 
-/** "Lap 8, fastest, 1 km, 7:41 /km, 43 seconds faster than average, heart rate 158" (2.5). */
+/**
+ * "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats
+ * per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration,
+ * and the value only its table shows ([columnFact]).
+ */
 @Composable
 private fun rowDescription(model: LapsModel, seg: LapSegment): String {
-    val noun = lapNounTitle(model)
     val axis = model.axis
-    val name = if (model.columns == LapColumns.Workout) {
-        seg.stepName ?: stepRoleName(seg.role)
-    } else {
-        "$noun ${Format.integer(seg.number ?: (seg.index + 1))}"
-    }
     val pace = axis.of(seg.speed, model.units)?.let { v ->
         when (axis) {
             LapAxis.Pace -> spokenMeasure(Measure(axisText(axis, v), model.units.paceUnit))
@@ -255,19 +331,58 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
         }
     }
     return listOfNotNull(
-        name,
+        rowName(model, seg),
         if (seg.isFastest) stringResource(R.string.act_laps_fastest).lowercase() else null,
-        seg.distanceMeters?.let { distanceText(it, model.lengthUnits) },
-        seg.seconds?.let(Format::clock)?.takeIf { model.columns != LapColumns.UniformPace },
+        seg.distanceMeters?.let { spokenDistance(it, model.lengthUnits) },
+        seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
+            ?.let { spokenDuration(it, withSeconds = true) },
         pace,
         if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage) else null,
-        seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, it) },
+        seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
+        columnFact(model, seg),
     ).joinToString(", ")
 }
 
-/** Non-interactive "Rest 0:30" divider between pool intervals. */
+/** "Lap 8"; in a workout "Interval 1, Run" for a numbered step, or only its name ("Warm-up"). */
+@Composable
+private fun rowName(model: LapsModel, seg: LapSegment): String {
+    val noun = lapNounTitle(model)
+    if (model.columns != LapColumns.Workout) {
+        return stringResource(R.string.act_scope_entry, noun, seg.number ?: (seg.index + 1))
+    }
+    val step = seg.stepName ?: stepRoleName(seg.role)
+    val numbered = seg.stepOrdinal?.let { stringResource(R.string.act_scope_entry, noun, it) }
+    return listOfNotNull(numbered, step).joinToString(", ")
+}
+
+/**
+ * The value only the table of [model]'s sport shows, in words: a ride's average power, a walk's
+ * ascent and descent, a pool interval's SWOLF; null for the others.
+ */
+@Composable
+private fun columnFact(model: LapsModel, seg: LapSegment): String? = when (model.columns) {
+    LapColumns.Cycling ->
+        seg.power?.takeIf { model.hasPower }
+            ?.let { stringResource(R.string.act_lap_power_spoken, spokenWatts(it)) }
+
+    LapColumns.WalkHike -> {
+        val (up, down) = climb(seg, model.units)
+        stringResource(R.string.act_lap_climb_spoken, spokenMeasure(up), spokenMeasure(down))
+    }
+
+    LapColumns.Pool ->
+        seg.swolf?.let { "${stringResource(R.string.act_col_swolf)} ${Format.integer(it)}" }
+
+    else -> null
+}
+
+/** Non-interactive "Rest 0:30" divider between pool intervals, read as "Rest 30 seconds". */
 @Composable
 internal fun RestDivider(seg: LapSegment) {
+    val spoken = stringResource(
+        R.string.act_lap_rest,
+        seg.seconds?.let { spokenDuration(it, withSeconds = true) } ?: MISSING,
+    )
     Row(
         Modifier.fillMaxWidth().heightIn(
             min = 32.dp,
@@ -277,6 +392,7 @@ internal fun RestDivider(seg: LapSegment) {
     ) {
         Text(
             stringResource(R.string.act_lap_rest, seg.seconds?.let(Format::clock) ?: MISSING),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -284,15 +400,25 @@ internal fun RestDivider(seg: LapSegment) {
     }
 }
 
-/** A pool length under its expanded interval: 32 dp, time, stroke-free, SWOLF. */
+/**
+ * A pool length under its expanded interval: 32 dp, time, stroke-free, SWOLF; read as one text,
+ * "Length 1, 27 seconds, SWOLF 38". At a [large] font, without that column's header, the SWOLF
+ * carries its label.
+ */
 @Composable
-internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
+internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) {
+    val swolfLabel = stringResource(R.string.act_col_swolf)
+    val spoken = listOfNotNull(
+        stringResource(R.string.act_lap_length, length.number),
+        length.seconds?.let { spokenDuration(it, withSeconds = true) },
+        length.swolf?.let { "$swolfLabel ${Format.integer(it)}" },
+    ).joinToString(", ")
     TableRow(
         Modifier.heightIn(min = 32.dp).padding(
             start = 52.dp,
             end =
                 SaltboardSpacing.cardPadding + 40.dp + SaltboardSpacing.xs,
-        ),
+        ).clearAndSetSemantics { contentDescription = spoken },
     ) {
         val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
         val c = MaterialTheme.colorScheme.onSurfaceVariant
@@ -309,13 +435,15 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
             textAlign = TextAlign.End,
             modifier = Modifier.weight(head[1].weight),
         )
-        Box(Modifier.weight(head[2].weight))
+        if (!large) Box(Modifier.weight(head[2].weight))
+        val swolfWeight = head[3].weight + if (large) head[2].weight else 0f
+        val swolf = length.swolf?.let(Format::integer) ?: MISSING
         Text(
-            length.swolf?.let(Format::integer) ?: MISSING,
+            if (large) "$swolfLabel $swolf" else swolf,
             style = style,
             color = c,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(head[3].weight),
+            modifier = Modifier.weight(swolfWeight),
         )
     }
 }
@@ -323,11 +451,7 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>) {
 @Composable
 private fun lapNounTitle(model: LapsModel): String = when (model.kind) {
     LapCardKind.Laps -> stringResource(R.string.act_noun_lap_title)
-
-    LapCardKind.Splits -> stringResource(
-        model.imperial(R.string.act_noun_split_title, R.string.act_noun_split_title_mi),
-    )
-
+    LapCardKind.Splits -> stringResource(R.string.act_noun_split_title)
     LapCardKind.Intervals -> stringResource(R.string.act_noun_interval_title)
 }
 
@@ -367,10 +491,14 @@ private const val MISSING = "–"
 
 /** "12 / 8 m" or "39 / 26 ft": a lap's ascent and descent in [units]. */
 private fun climbText(seg: LapSegment, units: UnitSystem): String {
-    val up = Format.elevationMeasure((seg.ascent ?: 0).toDouble(), units)
-    val down = Format.elevationMeasure((seg.descent ?: 0).toDouble(), units)
+    val (up, down) = climb(seg, units)
     return "${up.number} / ${down.text}"
 }
+
+/** A lap's ascent and descent in [units]; 0 when the lap has none. */
+private fun climb(seg: LapSegment, units: UnitSystem): Pair<Measure, Measure> =
+    Format.elevationMeasure((seg.ascent ?: 0).toDouble(), units) to
+        Format.elevationMeasure((seg.descent ?: 0).toDouble(), units)
 
 /** "−0:43" / "+0:20" (true minus sign), or "+1.2" km/h or mph. */
 private fun signedText(axis: LapAxis, delta: Double): String {

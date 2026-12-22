@@ -163,7 +163,7 @@ drives the whole screen:
 
 | Element | Whole activity | Lap N |
 |---|---|---|
-| Map | full track | full track in `outline` at 55% over a thin casing (it stays visible as context), lap N in the activity color with its own start dot and end flag; camera fits lap N, however few its GPS points (indoor drift included; a single fix gets the dot and the flag) |
+| Map | full track | full track in `outline`, opaque, 3 dp over a 5 dp casing (it stays visible as context, at least 3:1 against the land, parks, buildings and roads of both basemaps and against its casing; on light water the white casing carries it), lap N in the activity color with its own start dot and end flag; camera fits lap N, however few its GPS points (indoor drift included; a single fix gets the dot and the flag) |
 | Stats grid | session stats | Distance, Time, Pace (or Speed), Avg/Max HR, Elev. gain (or Avg power, or SWOLF) for the lap |
 | Calories | breakdown tile | plain tile with the lap's `total_calories`, labelled "lap total · no breakdown" |
 | Sweat loss | tile | hidden (Garmin gives a total only) |
@@ -176,7 +176,10 @@ window, `FitLaps`), so a lap with any fix has GPS. A selected lap, split or inte
 segment, start dot or end flag: the full track stays muted as context, framed as for the whole activity, never drawn as if
 it were the lap (a wakesurf run without GPS keeps the session map, §7). The note "No GPS for this lap" explains it, in the
 sport's segment noun (lap, split, interval; "run" only for wakesurf runs); TalkBack reads the map as "No route on the map
-for lap 3" instead of "Map of lap 3", and the stepper's announcement ends with the same note (#274).
+for lap 3" instead of "Map of lap 3", and the stepper's announcement ends with the same note (#274). With nothing
+selected it reads the whole activity in the sport's noun: "Map of the whole walk" (`WholeNoun.mapOf`).
+A computed split is called a **split** in the scope bar, the stepper, the map's label, the notes and the table's rows,
+in both unit systems; the card's title ("Splits per km") and the table's first column header say how long one is.
 Tapping a row or a bar selects that lap and scrolls to the top. Tapping the selected one returns to the whole activity. Motion,
 rotation survival and TalkBack are the same as for runs.
 
@@ -200,7 +203,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Interaction:** tap a bar to select the lap (the same as the chip). Drag to scrub, with the `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
-- Height 170 dp. TalkBack summary: "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest
+- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest
   lap 6, 8:44." Custom actions "Next lap" and "Previous lap" are available.
 
 ### 2.5 Table
@@ -222,11 +225,17 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   - Structured workouts: step names ("Warm-up", "1 · Run", "Recover", …). Work steps use `bodyLarge` at 48 dp, other steps
     use `bodyMedium` in `onSurfaceVariant` at 36 dp (not tappable).
 - "vs avg" is written "−0:43" or "+0:20" (a true minus sign) and reads "43 seconds faster than average". It is never colored alone.
-- More than 12 rows: show the first 10 and a `TextButton` "Show all 42 laps" that expands in place.
+- More than 12 rows: show the first 10 and a `TextButton` "Show all (42)" that expands in place.
 - At `fontScale` above 1.3, each row becomes two lines (number + main value, then the secondary values), like `RunRowItem`.
-- TalkBack per row: "Lap 8, fastest, 1 kilometre, 7 minutes 41 seconds per kilometre, 43 seconds faster than average, heart
-  rate 158". A pace per meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap,
-  "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is announced.
+  The header row then names the first two columns, and each wrapped value carries its own column label
+  ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning. A line breaks only between the values, never
+  inside a label, and the number's disc grows with the font.
+- TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats per
+  minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
+  seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
+  meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". The row's action says what
+  a tap does ("Show on map", "Show details" for a lap without GPS, "Show the whole activity" on the selected row). A pace per
+  meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
 
 ---
 
@@ -559,4 +568,4 @@ Camera `easeCamera` 400 ms; run lines fade (`defaultEffectsSpec`); stats and cha
 
 ### 7.5 TalkBack
 
-Chips read "Whole session" / "Run 3, longest" with the "Selected" state. The scope label is `liveRegion = Polite` ("Run 3 of 5, longest. Stats show this run only.") and the grid's `heading()`. Map: "Map of run 3".
+Chips read "Whole session" / "Run 3, longest" with the "Selected" state. The scope label is `liveRegion = Polite` ("Run 3 of 5, longest. Stats show this run only.") and the grid's `heading()`. Map: "Map of the whole session" / "Map of run 3".

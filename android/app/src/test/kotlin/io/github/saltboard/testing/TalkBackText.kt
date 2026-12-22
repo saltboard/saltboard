@@ -6,6 +6,8 @@ package io.github.saltboard.testing
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 /**
  * What TalkBack announces for this node of the **unmerged** tree, as Compose hands it to Android
@@ -42,3 +44,13 @@ private fun SemanticsNode.accessibilityChildren(): List<SemanticsNode> =
 fun SemanticsNode.exposedTexts(): List<String> =
     config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
         accessibilityChildren().flatMap { it.exposedTexts() }
+
+/**
+ * Fails unless TalkBack reads this node as exactly [spoken], once, and the node and its children
+ * hand it no text of their own: a visible unit symbol never reaches a screen reader.
+ */
+fun SemanticsNode.assertReadsOnly(spoken: String) {
+    assertEquals(spoken, talkBackText())
+    val texts = exposedTexts()
+    assertTrue("exposed: $texts", texts.isEmpty())
+}

@@ -32,6 +32,7 @@
     <string name="today_ring_intensity_sub_week">Woche · von %1$s</string>
     <string name="today_ring_intensity_sub_day">heute · von %1$s</string>
     <string name="today_ring_bb_high_low">max. %1$s · min. %2$s</string>
+    <string name="today_bb_high_low_spoken">Höchstwert %1$s, Tiefstwert %2$s</string>
     <string name="today_ring_a11y_steps">Schritte, %1$s von %2$s</string>
     <string name="today_ring_a11y_steps_met">Schritte, %1$s von %2$s, Ziel erreicht</string>
     <string name="today_ring_a11y_intensity_week">Intensitätsminuten diese Woche, %1$s von %2$s</string>

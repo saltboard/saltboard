@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.model.ActivityListItem
@@ -183,7 +184,7 @@ class ActivityDetailModelTest {
         )
         assertEquals(listOf(5), ui.rows.filter { it.isLongest }.map { it.number })
         assertEquals(listOf(5), ui.mapRuns.filter { it.highlight }.map { it.number })
-        assertEquals("3:01", ui.rows.last().duration)
+        assertEquals("3:01", Format.clock(ui.rows.last().durationSeconds))
         assertNull(buildRunsUi(ActivityRuns(), 850.0))
     }
 

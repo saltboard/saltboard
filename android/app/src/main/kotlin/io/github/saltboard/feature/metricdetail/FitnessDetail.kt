@@ -28,6 +28,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -142,12 +143,12 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     val spoken = listOfNotNull(
         stringResource(metric.titleRes()),
         "$number ${unitSpoken(metric) ?: unit}",
-        changeText,
+        change?.let { fitnessChangeText(it, state.range, spoken = true) },
     ) + lines.map { it.spoken }
     val description = spoken.joinToString(", ")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(
-            modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {
+            modifier = Modifier.weight(1f).clearAndSetSemantics {
                 liveRegion = LiveRegionMode.Polite
                 contentDescription = description
             },

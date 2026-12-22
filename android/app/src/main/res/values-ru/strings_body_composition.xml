@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">Жир, мышцы и воду измеряют весы Garmin Index. В ручных записях есть только вес.</string>
     <string name="composition_change_title">Изменение состава тела</string>
     <string name="composition_fat_mass">Жировая масса</string>
-    <string name="composition_change_lower">на %1$s меньше</string>
-    <string name="composition_change_higher">на %1$s больше</string>
+    <string name="change_lower">на %1$s меньше</string>
+    <string name="change_higher">на %1$s больше</string>
     <string name="composition_change_same">Примерно так же</string>
     <string name="composition_change_needs">Нужно %1$s взвешиваний с жиром, с разницей не меньше %2$s недель.</string>
     <string name="composition_change_caption">%1$s · средние первых и последних %2$s взвешиваний с жиром</string>

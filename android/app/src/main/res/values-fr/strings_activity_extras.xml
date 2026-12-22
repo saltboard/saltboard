@@ -26,7 +26,7 @@
     <string name="act_stat_info_action">Afficher les détails</string>
 
     <string name="act_laps_title">Circuits</string>
-    <string name="act_splits_title">Fractionnés</string>
+    <string name="act_splits_title">Splits</string>
     <string name="act_intervals_title">Intervalles</string>
     <string name="act_splits_per_km">par km</string>
     <string name="act_intervals_repeat">%1$d × %2$s</string>
@@ -36,7 +36,7 @@
     <string name="act_laps_workout">Étapes de l’entraînement de la montre</string>
     <string name="act_laps_pool">Bassin de %1$s</string>
     <string name="act_laps_tap_lap">touchez un circuit pour le mettre en avant</string>
-    <string name="act_laps_tap_km">touchez un km</string>
+    <string name="act_laps_tap_split">touchez un split pour le mettre en avant</string>
     <string name="act_laps_tap_interval">touchez un intervalle pour voir ses longueurs</string>
     <string name="act_laps_faster">plus rapide</string>
     <string name="act_laps_slower">plus lent</string>
@@ -68,44 +68,49 @@
     <string name="act_step_rest">Repos</string>
     <string name="act_step_work">Effort</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
-    <plurals name="act_laps_show_all">
-        <item quantity="one">Afficher %1$d circuit</item>
-        <item quantity="many">Afficher les %1$d de circuits</item>
-        <item quantity="other">Afficher les %1$d circuits</item>
-    </plurals>
+    <string name="act_laps_show_all">Tout afficher (%1$d)</string>
     <string name="act_laps_show_lengths">Afficher les longueurs</string>
     <string name="act_laps_hide_lengths">Masquer les longueurs</string>
     <string name="act_lap_faster_by">%1$s plus rapide que la moyenne</string>
     <string name="act_lap_slower_by">%1$s plus lent que la moyenne</string>
     <string name="act_lap_same_as_avg">égal à la moyenne</string>
-    <string name="act_lap_hr_spoken">fréquence cardiaque %1$d</string>
+    <string name="act_lap_hr_spoken">fréquence cardiaque %1$s</string>
+    <string name="act_lap_power_spoken">puissance moyenne %1$s</string>
+    <string name="act_lap_climb_spoken">dénivelé positif %1$s, négatif %2$s</string>
+    <string name="act_lap_show_on_map">Afficher sur la carte</string>
+    <string name="act_lap_show_whole">Afficher toute l’activité</string>
     <string name="act_laps_chart_description">%1$s comparée à la moyenne de %2$s.</string>
     <string name="act_laps_chart_fastest">Le plus rapide : %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Le plus lent : %1$s %2$d, %3$s.</string>
-    <string name="act_laps_chart_pace">Allure par circuit</string>
-    <string name="act_laps_chart_speed">Vitesse par circuit</string>
     <string name="act_stat_lap_calories">Calories · total du circuit</string>
     <string name="act_scope_next">Suivant : %1$s</string>
     <string name="act_scope_previous">Précédent : %1$s</string>
 
     <string name="act_noun_run">run</string>
     <string name="act_noun_lap">circuit</string>
-    <string name="act_noun_split">km</string>
+    <string name="act_noun_split">split</string>
     <string name="act_noun_interval">intervalle</string>
     <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Circuit</string>
-    <string name="act_noun_split_title">Km</string>
+    <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Intervalle</string>
     <string name="act_lap_no_gps">Pas de GPS pour ce circuit</string>
-    <string name="act_split_no_gps">Pas de GPS pour ce fractionné</string>
+    <string name="act_split_no_gps">Pas de GPS pour ce split</string>
     <string name="act_interval_no_gps">Pas de GPS pour cet intervalle</string>
     <string name="act_map_of_lap">Carte du circuit %1$d</string>
-    <string name="act_map_of_split">Carte du fractionné %1$d</string>
+    <string name="act_map_of_split">Carte du split %1$d</string>
     <string name="act_map_of_interval">Carte de l’intervalle %1$d</string>
     <string name="act_map_no_route_run">Aucun tracé sur la carte pour le run %1$d</string>
     <string name="act_map_no_route_lap">Aucun tracé sur la carte pour le circuit %1$d</string>
-    <string name="act_map_no_route_split">Aucun tracé sur la carte pour le fractionné %1$d</string>
+    <string name="act_map_no_route_split">Aucun tracé sur la carte pour le split %1$d</string>
     <string name="act_map_no_route_interval">Aucun tracé sur la carte pour l’intervalle %1$d</string>
+    <string name="act_map_of_whole_session">Carte de toute la séance</string>
+    <string name="act_map_of_whole_run">Carte de toute la course</string>
+    <string name="act_map_of_whole_walk">Carte de toute la marche</string>
+    <string name="act_map_of_whole_hike">Carte de toute la randonnée</string>
+    <string name="act_map_of_whole_ride">Carte de toute la sortie</string>
+    <string name="act_map_of_whole_swim">Carte de toute la nage</string>
+    <string name="act_map_of_whole_activity">Carte de toute l’activité</string>
     <string name="act_whole_session">Séance</string>
     <string name="act_whole_run">Course entière</string>
     <string name="act_whole_walk">Marche entière</string>
@@ -124,9 +129,9 @@
         <item quantity="other">%1$d circuits</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="one">%1$d km</item>
-        <item quantity="many">%1$d km</item>
-        <item quantity="other">%1$d km</item>
+        <item quantity="one">%1$d split</item>
+        <item quantity="many">%1$d de splits</item>
+        <item quantity="other">%1$d splits</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="one">%1$d intervalle</item>

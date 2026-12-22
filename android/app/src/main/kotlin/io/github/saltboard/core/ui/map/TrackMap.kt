@@ -58,7 +58,7 @@ import org.maplibre.geojson.Point
  *   scope, fit to the whole track ([trackSelection], [cameraBounds]).
  * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): [lapMapLook]. The whole track is
  *   drawn normally and the [runs] stay hidden until one is selected; then the track is muted
- *   ([transitColor] at 55%) under the selected lap, which gets its own start dot and end flag
+ *   ([transitColor], thinner) under the selected lap, which gets its own start dot and end flag
  *   and the camera, however few its GPS points. A selected lap without any GPS point draws no
  *   segment and no start dot or end flag: the muted track stays as context, framed as for the
  *   whole activity. No numbered markers.
@@ -134,7 +134,7 @@ private fun MapLibreTrackMap(
     val layoutDirection = LocalLayoutDirection.current
     val dark = isSystemInDarkTheme()
     val geometry = remember(track) { TrackGeometry.of(track) }
-    val casingColor = if (dark) Color(0xFF0F1514) else Color.White
+    val casingColor = trackCasing(dark)
     val paddingPx = with(density) {
         intArrayOf(
             cameraPadding.calculateStartPadding(layoutDirection).roundToPx(),
@@ -356,7 +356,9 @@ private class TrackMapController(private val context: Context, private val mapVi
             style.addLayer(
                 LineLayer(LAYER_CASING, SOURCE_TRACK).withProperties(
                     PropertyFactory.lineColor(s.casingArgb),
-                    PropertyFactory.lineWidth(if (hasRuns) 5f else 7f),
+                    PropertyFactory.lineWidth(
+                        if (hasRuns) TrackWidths.CONTEXT_CASING else TrackWidths.CASING,
+                    ),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
@@ -365,8 +367,9 @@ private class TrackMapController(private val context: Context, private val mapVi
                 LineLayer(LAYER_LINE, SOURCE_TRACK).withProperties(
                     // With runs, the session line is only the transit between them: thin and muted.
                     PropertyFactory.lineColor(if (hasRuns) s.transitArgb else s.lineArgb),
-                    PropertyFactory.lineWidth(if (hasRuns) 3f else 5f),
-                    PropertyFactory.lineOpacity(if (hasRuns) 0.7f else 1f),
+                    PropertyFactory.lineWidth(
+                        if (hasRuns) TrackWidths.CONTEXT_LINE else TrackWidths.LINE,
+                    ),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
@@ -393,7 +396,7 @@ private class TrackMapController(private val context: Context, private val mapVi
                 style.addLayer(
                     LineLayer("$LAYER_RUN_CASING$id", "$SOURCE_RUN$id").withProperties(
                         PropertyFactory.lineColor(s.casingArgb),
-                        PropertyFactory.lineWidth(7f),
+                        PropertyFactory.lineWidth(TrackWidths.CASING),
                         PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                         PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                     ),
@@ -401,7 +404,7 @@ private class TrackMapController(private val context: Context, private val mapVi
                 style.addLayer(
                     LineLayer("$LAYER_RUN_LINE$id", "$SOURCE_RUN$id").withProperties(
                         PropertyFactory.lineColor(color),
-                        PropertyFactory.lineWidth(5f),
+                        PropertyFactory.lineWidth(TrackWidths.LINE),
                         PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                         PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                     ),
@@ -510,12 +513,11 @@ private class TrackMapController(private val context: Context, private val mapVi
         // The rest of the track stays visible as context: a thinner casing keeps the muted line
         // apart from the basemap's roads.
         show(LAYER_CASING, true)
-        val casingWidth = if (dimmed) 5f else 7f
+        val casingWidth = if (dimmed) TrackWidths.CONTEXT_CASING else TrackWidths.CASING
         style.getLayer(LAYER_CASING)?.setProperties(PropertyFactory.lineWidth(casingWidth))
         style.getLayer(LAYER_LINE)?.setProperties(
             PropertyFactory.lineColor(if (dimmed) s.transitArgb else s.lineArgb),
-            PropertyFactory.lineWidth(if (dimmed) 3f else 5f),
-            PropertyFactory.lineOpacity(if (dimmed) LAP_CONTEXT_OPACITY else 1f),
+            PropertyFactory.lineWidth(if (dimmed) TrackWidths.CONTEXT_LINE else TrackWidths.LINE),
         )
         for (r in s.runs) {
             val visible = r.number == look.lap?.number

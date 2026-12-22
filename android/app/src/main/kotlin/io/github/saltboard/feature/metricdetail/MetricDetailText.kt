@@ -174,6 +174,3 @@ internal fun signed(delta: Double, magnitude: String): String = when {
  */
 internal fun eventImpactText(impact: Int): String =
     signed(impact.toDouble(), Format.integer(abs(impact)))
-
-internal fun formatDelta(metric: DetailMetric, delta: Double): String =
-    signed(delta, formatValue(metric, abs(delta)))

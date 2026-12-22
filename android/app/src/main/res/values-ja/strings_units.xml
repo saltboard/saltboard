@@ -91,20 +91,23 @@
     <string name="unit_word_lb">ポンド</string>
     <string name="unit_word_mph">マイル毎時</string>
     <string name="act_splits_per_mi">マイルごと</string>
-    <string name="act_laps_tap_mi">マイルをタップ</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">ペース /mi</string>
     <string name="act_col_mph">mph</string>
-    <string name="act_noun_split_mi">マイル</string>
-    <string name="act_noun_split_title_mi">マイル</string>
-    <plurals name="act_count_splits_mi">
-        <item quantity="other">%1$d マイル</item>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="other">毎分 %1$s 拍</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="other">%1$s ワット</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d 時間</item>
     </plurals>
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="other">%d 秒</item>
     </plurals>
     <string name="unit_spoken_no_time">なし</string>
     <string name="unit_spoken_under_a_minute">一分未満</string>
