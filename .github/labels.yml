@@ -5,7 +5,8 @@
 # docs/public-repo-setup.md; edit here first, then apply the change with `gh label edit`.
 # Work starts only on issues labelled "status: accepted".
 
-# Status: where the issue is in the workflow.
+# Status: where the issue is in the workflow. For issues only, never pull requests: a pull request, a Dependabot
+# update included, is decided by its review.
 - name: "status: needs triage"
   color: "fbca04"
   description: "New; a maintainer has not reviewed it yet"

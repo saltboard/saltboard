@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Dependency updates. Every update PR goes through CI, the allowlist check and the pr-review skill (a new
-# transitive dependency or host fails the allowlist check until reviewed). A Gradle update also needs its new
-# dependency checksums committed by a maintainer (CONTRIBUTING.md "Dependency verification").
+# transitive dependency, host or permission fails the allowlist check until reviewed). A Gradle update also needs
+# its new dependency checksums committed by a maintainer (CONTRIBUTING.md "Dependency verification").
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -12,7 +12,7 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    labels: ["dependencies", "type: chore", "status: needs triage"]
+    labels: ["dependencies", "type: chore"]
     commit-message:
       prefix: "build"
       include: scope
@@ -32,7 +32,7 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    labels: ["dependencies", "type: chore", "status: needs triage"]
+    labels: ["dependencies", "type: chore"]
     commit-message:
       prefix: "ci"
       include: scope

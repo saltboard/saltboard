@@ -112,9 +112,9 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   apply is not a checkbox (neither ticked nor unticked) but a line with a one-line reason in a collapsed
   `<details><summary>Not applicable (N)</summary>` list under the checklist (pattern in the PR template), so a
   merged PR has no unticked checklist box.
-- **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title =
-  commit message. Commit messages, trailers, PR text, issues and comments carry no AI session links (see
-  Privacy and security).
+- **Conventional Commits** for commits and PR titles (`type(scope)!: description`); squash merge, PR title = commit
+  message, with an empty body (`--body ""` from the CLI or API). Commit messages, trailers, PR text, issues and
+  comments carry no AI session links (see Privacy and security).
 - **Before every merge**: the `pr-review` skill (which always runs `security-audit` and `licence-audit` in PR
   mode) and green CI. Both audits scale to what the PR touches: the full audit when a changed file or line
   matches a trigger (the lists are kept only in the skills: `security-audit` section 1 Mode A, `licence-audit`

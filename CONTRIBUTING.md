@@ -21,14 +21,16 @@ you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 | Group | Labels | Meaning |
 |---|---|---|
-| Status | `status: needs triage`, `status: accepted`, `status: in progress`, `status: blocked` | where the issue is in the workflow |
+| Status | `status: needs triage`, `status: accepted`, `status: in progress`, `status: blocked` | where the issue is in the workflow (issues only) |
 | Priority | `priority: high`, `priority: medium`, `priority: low` | set during triage |
 | Type | `type: bug`, `type: feature`, `type: docs`, `type: chore`, `type: question` | what kind of work |
 | Resolution | `resolution: invalid`, `resolution: duplicate`, `resolution: wontfix`, `resolution: already fixed` | why an issue was closed without a new change |
 | Other | `good first issue`, `help wanted`, `needs owner check`, `qa`, `idea` | newcomer-friendly; maintainers want help; the owner is asked to check something on a phone that no pull request's "Owner check" section covers; a QA issue that collects the Owner check items of a batch of pull requests (see Pull requests); an idea for later (not scheduled) |
 
-A closed issue carries no `status:` label: the `issue-status-labels.yml` workflow removes them when the issue is
-closed and sets `status: needs triage` when it is reopened. "Done" is the closed state with reason *completed*.
+`status:` labels are for issues only, never for pull requests: a pull request, a Dependabot update included, is
+decided by its review. A closed issue carries no `status:` label: the `issue-status-labels.yml` workflow removes
+them when the issue is closed and sets `status: needs triage` when it is reopened. "Done" is the closed state with
+reason *completed*.
 
 The full list with colours is [.github/labels.yml](.github/labels.yml).
 
@@ -246,10 +248,11 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
 
 ## Checks and how to run them locally
 
-CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The Gradle checks
-run in two parallel jobs, **Android lint** (style, detekt, Android Lint) and **Android tests** (unit tests, coverage, build,
-runtime dependency allowlist); the required **Android** check passes only when both succeed. The Gradle project is
-`android/`; there is no Gradle wrapper jar, use Gradle 9.6.1 (or Android Studio) and JDK 21.
+CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The
+Gradle checks run in two parallel jobs, **Android lint** (style, detekt, Android Lint) and **Android tests** (unit
+tests, coverage, build, runtime dependency and permission allowlist); the required **Android** check passes only
+when both succeed. The Gradle project is `android/`; there is no Gradle wrapper jar, use Gradle 9.6.1 (or Android
+Studio) and JDK 21.
 
 | Check | Command (from `android/` unless noted) | Fix |
 |---|---|---|
@@ -269,7 +272,7 @@ runtime dependency allowlist); the required **Android** check passes only when b
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
-| Network hosts and dependencies | repo root: `tools/check-allowlist.sh` | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
+| Network hosts, dependencies and permissions | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and permissions; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.

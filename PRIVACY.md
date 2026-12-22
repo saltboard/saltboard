@@ -1,13 +1,13 @@
 # Privacy
 
-Last updated: 2026-12-18.
+Last updated: 2026-12-22.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
 your phone and stays there.
 
 This page describes the Android app as built from this repository. It is checked on every pull request (the
-`pr-review` and `security-audit` skills, and the host/dependency allowlist check in CI).
+`pr-review` and `security-audit` skills, and the allowlist check of hosts, dependencies and permissions in CI).
 
 ## What is stored on your phone
 
@@ -110,8 +110,21 @@ screen lock: anyone who can unlock it can open Saltboard.
 
 ## Permissions
 
-`INTERNET` and `ACCESS_NETWORK_STATE` (to skip refreshes when offline, metered or in Data Saver). No location,
-contacts, storage, camera, microphone or notification permissions.
+All the permissions the app has, including those its libraries add. Android grants them without asking, and none
+gives access to personal data on your phone:
+
+- `INTERNET`: the connections listed under "Network connections".
+- `ACCESS_NETWORK_STATE`: to see whether the phone is online. Saltboard loads less in advance on a metered connection
+  (such as mobile data), and nothing in advance when offline or in Data Saver. The map loads missing parts when the
+  connection returns.
+- `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE`: added by WorkManager, the Android library that runs
+  the hourly background refresh. It declares them to schedule work again after a restart, to keep the phone awake and
+  for long-running work. Saltboard uses no long-running (foreground) work.
+- `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, with the app's own name in front: added by an Android library to keep
+  other apps from sending messages to Saltboard's internal receivers.
+
+No location, Wi-Fi, contacts, storage, camera, microphone or notification permissions. CI compares this set with the
+built app ([privacy/permissions.txt](privacy/permissions.txt)), so a library cannot add one unnoticed.
 
 ## Your rights
 

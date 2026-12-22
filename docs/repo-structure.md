@@ -18,7 +18,7 @@ saltboard/
 │   │                               previews, QA screenshots (callable render: qa-render.yml)
 │   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
 ├── audits/                         dated AI audit reports (audits/README.md)
-├── privacy/                        allowed network hosts, links and dependencies, denied SDKs (privacy check)
+├── privacy/                        allowed network hosts, links, dependencies and permissions, denied SDKs (privacy check)
 ├── docs/                           shared specs (platform-neutral): index in docs/README.md; product.md,
 │                                   health.md, ux-*.md, setup guides, this file
 │   └── adr/                        architecture decision records (NNNN-title.md)

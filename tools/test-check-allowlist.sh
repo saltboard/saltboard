@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-# Tests for the SDK denylist part of tools/check-allowlist.sh, each in a throwaway copy of the repository's
-# privacy/ lists with synthetic build files and module lists. Run: tools/test-check-allowlist.sh
+# Tests for the SDK denylist and permission parts of tools/check-allowlist.sh, each in a throwaway copy of the
+# repository's privacy/ lists with synthetic build files, module lists and merged manifests. Run: tools/test-check-allowlist.sh
 set -eu
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -68,6 +68,70 @@ expect denied heap-runtime "io.heap.core:heap-android-core:1.0.0"
 
 new_tree embrace-runtime ''
 expect denied embrace-runtime "io.embrace:embrace-android-sdk:1.0.0"
+
+# Permissions of the merged manifest, against a list of its own so that the cases do not follow privacy/permissions.txt.
+new_tree permissions ''
+cat > "$work/permissions/privacy/permissions.txt" <<'TXT'
+# A reason.
+android.permission.INTERNET
+${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+TXT
+: > "$work/no-modules.txt"
+
+# manifest <name> <app id> <element...>: a merged manifest; the elements go inside <manifest>.
+manifest() {
+  file="$work/$1.xml"
+  { printf '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="%s">\n' "$2"
+    shift 2
+    printf '%s\n' "$@" '<application />' '</manifest>'; } > "$file"
+}
+
+# expect_manifests <regex of the error, or ok> <name>...: the script's result for the merged manifests <name>...
+expect_manifests() {
+  want=$1
+  shift
+  label=$*
+  for name in "$@"; do
+    set -- "$@" "$work/$name.xml"
+    shift
+  done
+  if sh "$work/permissions/tools/check-allowlist.sh" "$work/no-modules.txt" "$@" > "$work/manifest.log" 2>&1; then
+    got=ok
+  else
+    got=$(grep '^::error::' "$work/manifest.log" || echo "failure without an error line")
+  fi
+  # One error line at most, so that a case never passes because of another error.
+  if [ "$(printf '%s\n' "$got" | wc -l)" = 1 ] && printf '%s' "$got" | grep -qE "^(::error::)?$want"; then
+    echo "ok   manifest $label: $got"
+  else
+    echo "FAIL manifest $label: expected $want, got $got"
+    cat "$work/manifest.log"
+    failures=$((failures + 1))
+  fi
+}
+
+internet='<uses-permission android:name="android.permission.INTERNET" />'
+receiver() { echo "<uses-permission android:name=\"$1.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\" />"; }
+
+manifest release app.example "$internet" "$(receiver app.example)" \
+  '<uses-feature android:name="android.hardware.wifi" android:required="false" />'
+manifest dev app.example.dev "$internet" "$(receiver app.example.dev)"
+expect_manifests ok release dev
+
+manifest library app.example "$internet" "$(receiver app.example)" \
+  '<uses-permission' '    android:name="android.permission.ACCESS_FINE_LOCATION" />'
+expect_manifests 'Permission not in .*ACCESS_FINE_LOCATION' release library
+
+manifest sdk23 app.example "$internet" "$(receiver app.example)" \
+  '<uses-permission-sdk-23 android:name="android.permission.CAMERA" />'
+expect_manifests 'Permission not in .*CAMERA' sdk23
+
+manifest stale app.example "$(receiver app.example)"
+expect_manifests 'privacy/permissions.txt lists .*INTERNET' stale
+
+manifest empty app.example
+expect_manifests 'Cannot read' empty
+expect_manifests 'Cannot read' missing
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures test(s) failed" >&2

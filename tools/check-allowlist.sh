@@ -6,9 +6,11 @@
 #  1. the app source mentions a host that is in neither privacy/hosts.txt (hosts the app connects
 #     to, described in PRIVACY.md) nor links.txt (browser links, licence URLs);
 #  2. a build file or the resolved release runtime classpath contains a denylisted tracking/ads/crash SDK;
-#  3. (with a module list) a runtime dependency group is not in dependencies.txt.
-# Usage: tools/check-allowlist.sh [modules.txt]   (modules.txt: "group:artifact:version" per line, as written
-# by the CI step "Runtime dependency list").
+#  3. (with a module list) a runtime dependency group is not in dependencies.txt;
+#  4. (with merged manifests) the permissions a merged manifest requests are not exactly those of permissions.txt.
+# Usage: tools/check-allowlist.sh [modules.txt [AndroidManifest.xml ...]]   (modules.txt: "group:artifact:version"
+# per line, as written by the CI step "Runtime dependencies and allowlist"; the manifests: the merged ones of the
+# CI step "Merged manifest permissions (allowlist)", never the app's source manifest).
 set -eu
 cd "$(dirname "$0")/.."
 list() { grep -vE '^\s*(#|$)' "privacy/$1"; }
@@ -62,6 +64,45 @@ if [ "${1:-}" != "" ]; then
     fi
   done
 fi
+
+# 4. Permissions of the merged manifests (optional, from CI). <uses-feature> is not compared: a feature gives the
+# app no access to anything, and the permission that comes with it is caught here.
+[ "$#" -gt 0 ] && shift
+for manifest in "$@"; do
+  # An unreadable manifest, or one without an app id or any permission, is an error, never an empty list.
+  if ! requested=$(python3 -I - "$manifest" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+app_id = root.get("package")
+name = "{http://schemas.android.com/apk/res/android}name"
+# uses-permission and its variant uses-permission-sdk-23.
+found = {e.get(name) for e in root if e.tag.startswith("uses-permission")}
+if not app_id or not found or None in found:
+    sys.exit("no package, no permission or a permission without a name")
+for permission in sorted(found):
+    prefix = app_id + "."
+    print("${applicationId}." + permission[len(prefix):] if permission.startswith(prefix) else permission)
+PY
+  ); then
+    echo "::error::Cannot read the permissions of the merged manifest $manifest"
+    fail=1
+    continue
+  fi
+  echo "Permissions in $manifest:"
+  printf '%s\n' "$requested" | sed 's/^/  /'
+  for p in $requested; do
+    list permissions.txt | grep -qxF "$p" && continue
+    echo "::error::Permission not in privacy/permissions.txt: $p ($manifest). Remove it in the app's manifest with tools:node=\"remove\", or list it after a privacy review (privacy/README.md)."
+    fail=1
+  done
+  for p in $(list permissions.txt); do
+    printf '%s\n' "$requested" | grep -qxF "$p" && continue
+    echo "::error::privacy/permissions.txt lists a permission the merged manifest does not request: $p ($manifest). Delete the entry there and in PRIVACY.md."
+    fail=1
+  done
+done
 
 [ "$fail" = 0 ] && echo "check-allowlist: OK"
 exit "$fail"

@@ -4,12 +4,12 @@
 name: CI
 
 # Pull requests and main: Kotlin style, detekt, Android Lint, unit tests, debug build, the privacy allowlist
-# (hosts, dependencies, tracking SDKs) and the repository checks (workflows, licence headers, YAML, Markdown,
-# paths). No APK is published here: a PR's installable "Saltboard Dev" APK is built only on demand ("/build"
+# (hosts, dependencies, permissions, tracking SDKs) and the repository checks (workflows, licence headers, YAML,
+# Markdown, paths). No APK is published here: a PR's installable "Saltboard Dev" APK is built only on demand ("/build"
 # comment, dev-build-command.yml).
 # Required checks for merging (docs/public-repo-setup.md): "Android" and "Repository checks". "Android" is a
 # gate over two parallel jobs, "Android lint" (style, detekt, Android Lint) and "Android tests" (unit tests,
-# coverage, debug build, runtime dependency allowlist).
+# coverage, debug build, runtime dependency and permission allowlist).
 
 on:
   pull_request:
@@ -154,6 +154,21 @@ jobs:
           PY
           echo "$(wc -l < build/deps/modules.txt) runtime modules"
           ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt"
+
+      # What an APK asks for is the merged manifest: the app's and every library's. All builds that ship are checked:
+      # release (stable, nightly, canary) and the dev builds, release and debug with -PprBuild=true. The plain debug
+      # build is what local builds install. The manifests are kept in the "reports" artifact.
+      - name: Merged manifest permissions (allowlist)
+        run: |
+          mkdir -p build/deps/manifests
+          for dev in false true; do
+            gradle --no-daemon -q -PprBuild="$dev" :app:processReleaseMainManifest :app:processDebugMainManifest
+            for type in Release Debug; do
+              cp "app/build/intermediates/merged_manifest/${type,,}/process${type}MainManifest/AndroidManifest.xml" \
+                "build/deps/manifests/${type,,}-dev-$dev.xml"
+            done
+          done
+          ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt" "$PWD"/build/deps/manifests/*.xml
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
