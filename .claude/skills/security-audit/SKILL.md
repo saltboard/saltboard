@@ -90,14 +90,14 @@ grep -niE 'telemetry|analytics|crash[ -]?report' /tmp/added.txt
 grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|keyPassword|BEGIN ([A-Z]+ )?PRIVATE' /tmp/added-all.txt
 ```
 
-It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI
-check "Network hosts and tracking SDKs (allowlist)" is green); no tracking, analytics or crash-reporting SDK
-(first two greps: the tracker prefixes of `privacy/denylist.txt`, the one tracker list (2.4), which CI also
-checks, and the words that name such code); no logging of data (no trigger line matched); no secret or real
-personal data (third grep, over every added line including Markdown, and changed fixtures are synthetic).
-Read every hit in context: a hit that is a real SDK, secret or personal data, or that cannot be ruled out,
-turns the run into the full audit with the hit as its trigger; a hit that is only a word in a comment, a test
-name or documentation is noted and the quick check stands.
+It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI checks
+"Network hosts and tracking SDKs (allowlist)" and "Merged manifest permissions (allowlist)" are green); no
+tracking, analytics or crash-reporting SDK (first two greps: the tracker prefixes of `privacy/denylist.txt`, the
+one tracker list (2.4), which CI also checks, and the words that name such code); no logging of data (no trigger
+line matched); no secret or real personal data (third grep, over every added line including Markdown, and changed
+fixtures are synthetic). Read every hit in context: a hit that is a real SDK, secret or personal data, or that
+cannot be ruled out, turns the run into the full audit with the hit as its trigger; a hit that is only a word in a
+comment, a test name or documentation is noted and the quick check stands.
 
 **Full audit** (a trigger matched):
 
@@ -124,8 +124,9 @@ Before every stable release, after big refactors, or when asked. Always the full
 the quick check of Mode A apply only to pull requests.
 
 1. Every section of 2 over the whole tree at a named commit, plus the CI workflows (`.github/workflows/`).
-2. Needs CI artefacts for the merged manifest and the resolved runtime dependency list (the `reports`
-   artifact of the "CI" workflow, `android/build/deps/`); if they are not available, mark those checks "needs CI".
+2. Needs CI artefacts for the merged manifest and the resolved runtime dependency list (the `reports` artifact of
+   the "CI" workflow, `android/build/deps/`, manifests in `manifests/`); if they are not available, mark those
+   checks "needs CI".
 3. Follow the audit process in `audits/README.md`: open an audit issue (`type: chore`) for the run and give
    the results to the owner first. High/Critical findings go through a private GitHub security advisory
    (`SECURITY.md`) and stay out of every public issue, comment and file until they are fixed. Each Medium/Low
@@ -220,10 +221,13 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
 
 ### 2.5 Permissions
 
-- Manifest (and merged manifest in CI): today `INTERNET`, `ACCESS_NETWORK_STATE`, plus WorkManager's
-  merged ones (`WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`). Every new permission is a
-  finding until justified; location, contacts, storage, `QUERY_ALL_PACKAGES`, `READ_PHONE_STATE`,
-  `AD_ID` (`com.google.android.gms.permission.AD_ID`) are High.
+- `privacy/permissions.txt` is the one list of the permissions the app may request, with the reason for each; this
+  skill keeps no list of its own. CI ("Merged manifest permissions (allowlist)", `tools/check-allowlist.sh`) fails
+  when the merged manifest of a build that ships requests anything else, and `PRIVACY.md` ("Permissions") names
+  every entry. A library permission the app does not need is removed in the app's manifest with
+  `tools:node="remove"`; deleting such a line needs the same review as a new permission. Every new permission is a
+  finding until justified; location, contacts, storage, `QUERY_ALL_PACKAGES`, `READ_PHONE_STATE`, `AD_ID`
+  (`com.google.android.gms.permission.AD_ID`) are High.
 
 ### 2.6 Exported components, intents, deep links
 
@@ -271,7 +275,8 @@ or data sent to a third party is **Critical**.
   "heartbeat", "beacon", "track", "event" in network code), extra headers or query parameters with device,
   locale, app or user details beyond the documented User-Agent, `Referer`, remote config or feature-flag
   fetches, crash/ANR upload, log upload.
-- **Permissions**: any new `<uses-permission>` (also merged from libraries) and any new `<queries>` entry.
+- **Permissions**: any new entry in `privacy/permissions.txt` (2.5; it covers those merged from libraries) and any
+  new `<queries>` entry.
 - **Outgoing links**: links opened in the browser carry no personal data in the URL (ids, dates, values).
 - **Update check** (when it exists): default Off, once a day at most, no identifiers, only the GitHub
   releases endpoint of `saltboard/saltboard`.

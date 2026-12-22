@@ -35,8 +35,8 @@ being rooted or compromised, and denial of service against Garmin through a user
 
 - Key and token encrypted with an Android Keystore key (AES-256-GCM, StrongBox when available); see
   [PRIVACY.md](PRIVACY.md).
-- Every pull request goes through the `security-audit` skill (`.claude/skills/security-audit/SKILL.md`) and a
-  CI check that fails on new network hosts, tracking SDKs or dependencies outside the allowlist.
+- Every pull request goes through the `security-audit` skill (`.claude/skills/security-audit/SKILL.md`) and a CI
+  check that fails on new network hosts, tracking SDKs, and dependencies or permissions outside the allowlist.
 - GitHub secret scanning with push protection, Dependabot and CodeQL are enabled.
 - Release APKs are signed with a private key that is never committed ([android/docs/release-signing.md](android/docs/release-signing.md));
   release notes publish the certificate fingerprint. Dev builds of pull requests ("Saltboard Dev", a separate app

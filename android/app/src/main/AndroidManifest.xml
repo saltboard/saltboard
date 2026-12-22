@@ -7,6 +7,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Declared by the MapLibre SDK for its "my location" component, which the app never activates: tracks come
+         from Garmin data. MapLibre's connectivity check needs only ACCESS_NETWORK_STATE. CI compares the merged
+         manifest with privacy/permissions.txt, so a permission a library adds fails there. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
+    <uses-feature android:name="android.hardware.wifi" tools:node="remove" />
+
     <application
         android:name=".SaltboardApplication"
         android:allowBackup="false"
