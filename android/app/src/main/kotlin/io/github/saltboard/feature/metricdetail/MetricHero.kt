@@ -155,16 +155,10 @@ private fun Hero(state: MetricDetailUiState) {
     } else {
         emptyList()
     }
-    // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol.
-    val spokenUnit = unitSpoken(metric) ?: unitOf(metric)
-    val spokenValue = when {
-        value == null -> gap ?: stringResource(R.string.metric_no_data_day)
-
-        // Hours: "7 hours 30 minutes", never "7h 30m".
-        metric == DetailMetric.Sleep -> spokenDuration(value * 3600)
-
-        else -> listOfNotNull(formatValue(metric, value), spokenUnit).joinToString(" ")
-    }
+    // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol. Without a
+    // value and a reason for the gap the value is still loading ([heroGapLine]).
+    val spokenValue = value?.let { spokenMetricValue(metric, it) }
+        ?: gap ?: stringResource(R.string.metric_loading_value)
     // The line under the value when there is no word of Garmin's: against the usual, or why not.
     val change = MetricDetailMath.changeVsUsual(metric, value, baseline)
         .takeIf { gap == null && qualifier == null && value != null }

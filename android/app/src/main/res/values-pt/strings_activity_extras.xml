@@ -72,8 +72,8 @@
     <string name="act_step_work">Esforço</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Mostrar tudo (%1$d)</string>
-    <string name="act_laps_show_lengths">Mostrar extensões</string>
-    <string name="act_laps_hide_lengths">Ocultar extensões</string>
+    <string name="act_laps_show_lengths">Mostrar extensões: %1$s</string>
+    <string name="act_laps_hide_lengths">Ocultar extensões: %1$s</string>
     <string name="act_lap_faster_by">%1$s mais rápido que a média</string>
     <string name="act_lap_slower_by">%1$s mais lento que a média</string>
     <string name="act_lap_same_as_avg">igual à média</string>

@@ -13,7 +13,7 @@
     <string name="metric_title_hrv">ВСР</string>
     <string name="metric_title_spo2">Кислород в крови (SpO2)</string>
 
-    <string name="metric_no_data_day">Нет данных за этот день</string>
+    <string name="metric_loading_value">загрузка</string>
     <string name="metric_gap_not_synced">Ещё не синхронизировано</string>
     <string name="metric_gap_no_reading_day">Нет измерений за этот день</string>
     <string name="metric_gap_no_reading_night">Нет измерений за эту ночь</string>
@@ -84,13 +84,6 @@
     <string name="metric_min">Мин.</string>
     <string name="metric_avg">Сред.</string>
     <string name="metric_max">Макс.</string>
-
-    <string name="metric_unit_bpm_spoken">ударов в минуту</string>
-    <string name="metric_unit_ms_spoken">миллисекунд</string>
-    <string name="metric_unit_percent_spoken">процентов</string>
-    <string name="metric_unit_min_spoken">минут</string>
-    <string name="metric_unit_km_spoken">километров</string>
-    <string name="metric_unit_kg_spoken">килограммов</string>
 
     <string name="metric_about_title">Об этом показателе</string>
     <string name="metric_about_heart_rate">Пульс в покое — ваш самый низкий типичный пульс в состоянии покоя, измеренный за день. График «День» показывает пульс в течение всего дня.</string>

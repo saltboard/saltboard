@@ -10,7 +10,6 @@
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">العمر اللياقي</string>
     <string name="fitness_unit_years">سنة</string>
-    <string name="fitness_unit_vo2max_spoken">مليلتر لكل كيلوغرام في الدقيقة</string>
     <string name="fitness_updated">التحديث %1$s · %2$s</string>
     <string name="fitness_age_updated">تم التحديث %1$s</string>
     <string name="fitness_sport_run">الجري</string>

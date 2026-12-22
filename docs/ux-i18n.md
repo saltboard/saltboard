@@ -253,12 +253,17 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   argument the code passes (`trends_coverage_days` agrees with the total, `%2$d`).
 - Android plurals take whole numbers only. Values with decimals (spoken units `6.4 kilometers`) use a separate
   `_fraction` string, because many languages have a fraction form that no whole number reaches (Polish
-  `6,4 kilometra`); `Format.pluralQuantity` decides (null = has decimals).
-- Never build a plural in code (`if (n == 1)`), never pass a fixed quantity.
+  `6,4 kilometra`); `Format.pluralQuantity` decides (null = has decimals). Where decimals below 2 are singular
+  (`unit_spoken_below_two_singular`: French `1,5 kilomètre`, Brazilian `1,5 quilômetro`, not European Portuguese),
+  spoken units read them with the plural's "one" form.
+- Never build a plural in code (`if (n == 1)`), never pass a fixed quantity. The one exception is
+  `core/ui/UnitsText.kt`, which picks the form of zero and of decimals by the two `unit_spoken_…` flags.
+- A spoken unit is written in the form that stands after a number alone (Polish `1 sekunda`). A sentence that would
+  need another case puts it after a colon (`szybciej niż średnio, różnica: %1$s`).
 - Zero: in Portuguese and French CLDR "one" covers 0, so a plural reads 0 in the singular ("0 minuto"). Code
   handles 0 where it is spoken: a time that rounds to 0 minutes reads "under a minute" or "no time"
   (`spokenNoMinutes`), and spoken units read 0 with their `_fraction` text where `unit_spoken_zero_plural` is
-  true (Portuguese "0 metros"; French keeps "0 mètre").
+  true (Portuguese "0 metros", "0 minutos"; French keeps "0 mètre").
 - Gendered agreement (Polish `następne okrążenie` / `następny przejazd`): strings that combine a noun from
   another string with an adjective use a colon form (`Dalej: %1$s`), and second-person text avoids gendered
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.

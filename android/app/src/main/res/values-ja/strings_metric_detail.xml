@@ -11,7 +11,7 @@
     <string name="metric_title_heart_rate">心拍数</string>
     <string name="metric_title_hrv">HRV</string>
     <string name="metric_title_spo2">血中酸素（SpO2）</string>
-    <string name="metric_no_data_day">この日のデータはありません</string>
+    <string name="metric_loading_value">読み込み中</string>
     <string name="metric_gap_not_synced">まだ同期されていません</string>
     <string name="metric_gap_no_reading_day">この日の計測はありません</string>
     <string name="metric_gap_no_reading_night">この夜の計測はありません</string>
@@ -72,12 +72,6 @@
     <string name="metric_min">最低</string>
     <string name="metric_avg">平均</string>
     <string name="metric_max">最高</string>
-    <string name="metric_unit_bpm_spoken">拍/分</string>
-    <string name="metric_unit_ms_spoken">ミリ秒</string>
-    <string name="metric_unit_percent_spoken">パーセント</string>
-    <string name="metric_unit_min_spoken">分</string>
-    <string name="metric_unit_km_spoken">キロメートル</string>
-    <string name="metric_unit_kg_spoken">キログラム</string>
     <string name="metric_about_title">この指標について</string>
     <string name="metric_about_heart_rate">安静時心拍数は、一日のうち安静にしているときの典型的な最低心拍数です。「日」のグラフには終日の心拍数が表示されます。</string>
     <string name="metric_about_hrv">睡眠中の心拍の間隔のばらつきです。普段より高い場合、一般によく回復していることを示します。</string>

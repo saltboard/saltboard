@@ -203,13 +203,14 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Interaction:** tap a bar to select the lap (the same as the chip). Drag to scrub, with the `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
-- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest
+- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
   lap 6, 8:44." Custom actions "Next lap" and "Previous lap" are available.
 
 ### 2.5 Table
 
 - Rows are **48 dp minimum** (they are tap targets). The row starts with a number disc in the activity color, like run rows; the fastest lap's
-  disc uses the longest-run accent, and the row shows "★ Fastest" as text. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
+  disc uses the longest-run accent, and the row shows "★ Fastest" as text, whole in
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per

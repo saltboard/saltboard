@@ -19,9 +19,13 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenMinuteCount
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.unitWord
 import kotlin.math.abs
 
 /**
@@ -137,18 +141,41 @@ internal fun unitOf(metric: DetailMetric): String? = when (metric) {
     else -> null
 }
 
-/** Units spelled out for TalkBack (design.md 8). */
+/**
+ * [value] of [metric] for TalkBack (design.md 8): "52 beats per minute", "7 hours 30 minutes",
+ * never a symbol, in the grammatical form the shown number needs (docs/ux-i18n.md 4).
+ */
 @Composable
-internal fun unitSpoken(metric: DetailMetric): String? = when (metric) {
-    DetailMetric.HeartRate -> stringResource(R.string.metric_unit_bpm_spoken)
-    DetailMetric.Hrv -> stringResource(R.string.metric_unit_ms_spoken)
-    DetailMetric.Spo2 -> stringResource(R.string.metric_unit_percent_spoken)
-    DetailMetric.Intensity -> stringResource(R.string.metric_unit_min_spoken)
-    DetailMetric.Distance -> unitWord(LocalUnitSystem.current.distanceUnit)
-    DetailMetric.Weight -> unitWord(LocalUnitSystem.current.weightUnit)
-    DetailMetric.Vo2Max -> stringResource(R.string.fitness_unit_vo2max_spoken)
-    DetailMetric.FitnessAge -> stringResource(R.string.fitness_unit_years)
-    else -> null
+internal fun spokenMetricValue(metric: DetailMetric, value: Double): String =
+    if (metric == DetailMetric.Sleep) {
+        spokenDuration(value * 3600)
+    } else {
+        spokenMetricNumber(metric, formatValue(metric, value))
+    }
+
+/** A shown [number] of [metric] (any but sleep) with its unit in words ([spokenMetricValue]). */
+@Composable
+internal fun spokenMetricNumber(metric: DetailMetric, number: String): String = when (metric) {
+    DetailMetric.HeartRate -> spokenWhole(R.plurals.unit_spoken_bpm, number)
+
+    DetailMetric.Hrv -> spokenWhole(R.plurals.unit_spoken_ms, number)
+
+    DetailMetric.Spo2 -> spokenWhole(R.plurals.unit_spoken_percent, number)
+
+    DetailMetric.Intensity -> spokenMinuteCount(number)
+
+    DetailMetric.ActiveKcal -> spokenWhole(R.plurals.unit_spoken_kcal, number)
+
+    DetailMetric.Distance ->
+        spokenMeasure(Measure(number, LocalUnitSystem.current.distanceUnit))
+
+    DetailMetric.Weight -> spokenMeasure(Measure(number, LocalUnitSystem.current.weightUnit))
+
+    DetailMetric.Vo2Max -> spokenWhole(R.plurals.unit_spoken_vo2max, number)
+
+    DetailMetric.FitnessAge -> spokenWhole(R.plurals.unit_spoken_years, number)
+
+    DetailMetric.BodyBattery, DetailMetric.Stress, DetailMetric.Sleep, DetailMetric.Steps -> number
 }
 
 /** Sleep values are hours -> "7h 32m"; distance and weight 1 decimal; everything else integer. */

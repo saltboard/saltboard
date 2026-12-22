@@ -10,6 +10,7 @@
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">rpm</string>
     <string name="unit_spm_spoken">steps per minute</string>
+    <string name="unit_strokes_per_minute_spoken">strokes per minute</string>
     <string name="unit_rpm_spoken">revolutions per minute</string>
     <string name="unit_bpm_spoken">beats per minute</string>
     <!-- Summary under a chart title: average, lowest and highest value with their unit. -->

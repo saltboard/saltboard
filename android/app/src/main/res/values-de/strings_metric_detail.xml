@@ -13,7 +13,7 @@
     <string name="metric_title_hrv">HFV</string>
     <string name="metric_title_spo2">Blutsauerstoff (SpO2)</string>
 
-    <string name="metric_no_data_day">Keine Daten für diesen Tag</string>
+    <string name="metric_loading_value">wird geladen</string>
     <string name="metric_gap_not_synced">Noch nicht synchronisiert</string>
     <string name="metric_gap_no_reading_day">Kein Messwert für diesen Tag</string>
     <string name="metric_gap_no_reading_night">Kein Messwert für diese Nacht</string>
@@ -80,13 +80,6 @@
     <string name="metric_min">Min.</string>
     <string name="metric_avg">Ø</string>
     <string name="metric_max">Max.</string>
-
-    <string name="metric_unit_bpm_spoken">Schläge pro Minute</string>
-    <string name="metric_unit_ms_spoken">Millisekunden</string>
-    <string name="metric_unit_percent_spoken">Prozent</string>
-    <string name="metric_unit_min_spoken">Minuten</string>
-    <string name="metric_unit_km_spoken">Kilometer</string>
-    <string name="metric_unit_kg_spoken">Kilogramm</string>
 
     <string name="metric_about_title">Über diesen Wert</string>
     <string name="metric_about_heart_rate">Die Ruheherzfrequenz ist deine niedrigste typische Herzfrequenz in Ruhe, gemessen über den Tag. Das Tagesdiagramm zeigt deine Herzfrequenz über den ganzen Tag.</string>

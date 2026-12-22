@@ -87,9 +87,6 @@
     <plurals name="unit_spoken_fahrenheit">
         <item quantity="other">%1$s 华氏度</item>
     </plurals>
-    <string name="unit_word_mi">英里</string>
-    <string name="unit_word_lb">磅</string>
-    <string name="unit_word_mph">英里/小时</string>
     <string name="act_splits_per_mi">每英里</string>
     <string name="act_col_mi">英里</string>
     <string name="act_col_pace_mi">配速 /英里</string>
@@ -111,4 +108,19 @@
     </plurals>
     <string name="unit_spoken_no_time">零分钟</string>
     <string name="unit_spoken_under_a_minute">不到一分钟</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="other">%1$s 毫秒</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="other">百分之 %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="other">%1$s 千卡</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="other">%1$s 毫升每千克每分钟</item>
+    </plurals>
+    <plurals name="unit_spoken_years">
+        <item quantity="other">%1$s 岁</item>
+    </plurals>
 </resources>

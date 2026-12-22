@@ -9,7 +9,6 @@
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Fitness age</string>
     <string name="fitness_unit_years">years</string>
-    <string name="fitness_unit_vo2max_spoken">millilitres per kilogram per minute</string>
     <string name="fitness_updated">Updated %1$s · %2$s</string>
     <string name="fitness_age_updated">Updated %1$s</string>
     <string name="fitness_sport_run">run</string>

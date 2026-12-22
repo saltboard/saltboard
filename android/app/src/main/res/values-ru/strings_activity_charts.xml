@@ -10,6 +10,7 @@
     <string name="unit_spm">ш/мин</string>
     <string name="unit_rpm">об/мин</string>
     <string name="unit_spm_spoken">шагов в минуту</string>
+    <string name="unit_strokes_per_minute_spoken">гребков в минуту</string>
     <string name="unit_rpm_spoken">оборотов в минуту</string>
     <string name="unit_bpm_spoken">ударов в минуту</string>
     <string name="act_chart_summary">Сред. %1$s · мин. %2$s · макс. %3$s</string>

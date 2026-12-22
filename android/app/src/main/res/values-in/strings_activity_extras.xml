@@ -68,8 +68,8 @@
     <string name="act_step_work">Kerja</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Tampilkan semua (%1$d)</string>
-    <string name="act_laps_show_lengths">Tampilkan panjang kolam</string>
-    <string name="act_laps_hide_lengths">Sembunyikan panjang kolam</string>
+    <string name="act_laps_show_lengths">Tampilkan panjang kolam: %1$s</string>
+    <string name="act_laps_hide_lengths">Sembunyikan panjang kolam: %1$s</string>
     <string name="act_lap_faster_by">%1$s lebih cepat dari rata-rata</string>
     <string name="act_lap_slower_by">%1$s lebih lambat dari rata-rata</string>
     <string name="act_lap_same_as_avg">sama dengan rata-rata</string>

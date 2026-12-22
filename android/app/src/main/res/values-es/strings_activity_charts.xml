@@ -10,6 +10,7 @@
     <string name="unit_spm">pasos/min</string>
     <string name="unit_rpm">rpm</string>
     <string name="unit_spm_spoken">pasos por minuto</string>
+    <string name="unit_strokes_per_minute_spoken">brazadas por minuto</string>
     <string name="unit_rpm_spoken">revoluciones por minuto</string>
     <string name="unit_bpm_spoken">pulsaciones por minuto</string>
     <string name="act_chart_summary">Media %1$s · mín. %2$s · máx. %3$s</string>

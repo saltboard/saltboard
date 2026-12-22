@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /**
@@ -30,6 +31,8 @@ val LocalUnitSystem = compositionLocalOf { UnitSystem.Metric }
  * whole counts and many languages have a separate form for fractions (Polish "6,4 kilometra").
  * Zero uses the `_fraction` text too in languages whose CLDR "one" covers 0 but that say 0 in the
  * plural (`unit_spoken_zero_plural`: Portuguese "0 metros", not "0 metro"; docs/ux-i18n.md 4).
+ * Decimals below 2 take the "one" form where the language has them in the singular
+ * (`unit_spoken_below_two_singular`: French "1,5 kilomètre").
  */
 @Composable
 fun spokenMeasure(measure: Measure): String {
@@ -112,19 +115,48 @@ fun spokenMeasure(measure: Measure): String {
     }
 }
 
-/** [plural] for a whole count [q], else the [fraction] text; both get [number] as `%1$s`. */
+/**
+ * [plural] for a whole count [q] and for decimals the language reads in the singular
+ * ([isSingularFraction]), else the [fraction] text; all get [number] as `%1$s`.
+ */
 @Composable
-private fun spokenCount(q: Int?, number: String, plural: Int, fraction: Int): String =
-    if (q != null) pluralStringResource(plural, q, number) else stringResource(fraction, number)
+private fun spokenCount(q: Int?, number: String, plural: Int, fraction: Int): String = when {
+    q != null -> pluralStringResource(plural, q, number)
+    isSingularFraction(number) -> pluralStringResource(plural, 1, number)
+    else -> stringResource(fraction, number)
+}
+
+/**
+ * Whether [number] has decimals and takes the singular in the app's language: below 2 in French
+ * and Brazilian Portuguese ("1,5 kilomètre"), except a zero that the language says in the plural.
+ */
+@Composable
+private fun isSingularFraction(number: String): Boolean {
+    val value = Format.fraction(number) ?: return false
+    val zeroPlural = booleanResource(R.bool.unit_spoken_zero_plural)
+    return booleanResource(R.bool.unit_spoken_below_two_singular) &&
+        abs(value) < 2.0 && !(value == 0.0 && zeroPlural)
+}
 
 /**
  * A [number] and a unit [symbol] as screen readers should hear them: spelled out when the symbol
- * is a [MeasureUnit] ("3.84 miles"), otherwise as written ("158 bpm", "12").
+ * is a [MeasureUnit] ("3.84 miles") or another unit the app draws ("158 beats per minute", "162
+ * watts"), otherwise as written ("12").
  */
 @Composable
-fun spokenValue(number: String, symbol: String): String =
-    MeasureUnit.fromSymbol(symbol)?.let { spokenMeasure(Measure(number, it)) }
-        ?: "$number $symbol".trim()
+fun spokenValue(number: String, symbol: String): String {
+    MeasureUnit.fromSymbol(symbol)?.let { return spokenMeasure(Measure(number, it)) }
+    return when (symbol) {
+        Format.bpmSymbol() -> spokenWhole(R.plurals.unit_spoken_bpm, number)
+        Format.kcalSymbol() -> spokenWhole(R.plurals.unit_spoken_kcal, number)
+        Format.minutesSymbol() -> spokenMinuteCount(number)
+        WATT_SYMBOL -> spokenWhole(R.plurals.unit_spoken_watts, number)
+        else -> "$number $symbol".trim()
+    }
+}
+
+/** The symbol of a power, the same in every language. */
+const val WATT_SYMBOL = "W"
 
 /**
  * A pace of [time] per [meters] meters for screen readers: "2:05 per 500 meters", "3:31 per 100
@@ -144,10 +176,38 @@ fun spokenWatts(value: Number): String = spokenWhole(R.plurals.unit_spoken_watts
 
 /** [value] as a whole number in the words of [plural]. */
 @Composable
-private fun spokenWhole(@PluralsRes plural: Int, value: Number): String {
-    val number = Format.integer(value)
-    return pluralStringResource(plural, Format.pluralQuantity(number) ?: 0, number)
+private fun spokenWhole(@PluralsRes plural: Int, value: Number): String =
+    spokenWhole(plural, Format.integer(value))
+
+/** A whole [number], already formatted, in the words of [plural]. */
+@Composable
+fun spokenWhole(@PluralsRes plural: Int, number: String): String =
+    pluralStringResource(plural, spokenQuantity(number), number)
+
+/**
+ * A count of minutes that stays a count, however long ("150 minutes" of intensity), where
+ * [spokenDuration] would say hours.
+ */
+@Composable
+fun spokenMinuteCount(number: String): String = pluralStringResource(
+    R.plurals.unit_spoken_minutes,
+    spokenQuantity(number),
+    Format.pluralQuantity(number) ?: 0,
+)
+
+/**
+ * The quantity that picks the plural form of a whole [number]. Zero counts as [PLURAL_QUANTITY]
+ * where the language says 0 in the plural although CLDR "one" covers it (Portuguese "0 minutos").
+ */
+@Composable
+private fun spokenQuantity(number: String): Int {
+    val quantity = Format.pluralQuantity(number) ?: 0
+    val zeroPlural = booleanResource(R.bool.unit_spoken_zero_plural)
+    return if (quantity == 0 && zeroPlural) PLURAL_QUANTITY else quantity
 }
+
+/** A quantity whose plural form is "other" in every language with `unit_spoken_zero_plural`. */
+private const val PLURAL_QUANTITY = 2
 
 /**
  * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
@@ -183,14 +243,3 @@ private fun spokenPart(@PluralsRes plural: Int, count: Long): String? =
 fun spokenNoMinutes(seconds: Double): String = stringResource(
     if (seconds > 0.0) R.string.unit_spoken_under_a_minute else R.string.unit_spoken_no_time,
 )
-
-/** The unit as a plain word for chart and metric descriptions ("kilometers", "pounds"). */
-@Composable
-fun unitWord(unit: MeasureUnit): String = when (unit) {
-    MeasureUnit.Kilometer -> stringResource(R.string.metric_unit_km_spoken)
-    MeasureUnit.Mile -> stringResource(R.string.unit_word_mi)
-    MeasureUnit.Kilogram -> stringResource(R.string.metric_unit_kg_spoken)
-    MeasureUnit.Pound -> stringResource(R.string.unit_word_lb)
-    MeasureUnit.MilePerHour -> stringResource(R.string.unit_word_mph)
-    else -> unit.symbol
-}

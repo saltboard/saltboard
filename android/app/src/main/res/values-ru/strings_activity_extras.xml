@@ -71,10 +71,10 @@
     <string name="act_step_work">Работа</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Показать все (%1$d)</string>
-    <string name="act_laps_show_lengths">Показать отрезки</string>
-    <string name="act_laps_hide_lengths">Скрыть отрезки</string>
-    <string name="act_lap_faster_by">на %1$s быстрее среднего</string>
-    <string name="act_lap_slower_by">на %1$s медленнее среднего</string>
+    <string name="act_laps_show_lengths">Показать отрезки: %1$s</string>
+    <string name="act_laps_hide_lengths">Скрыть отрезки: %1$s</string>
+    <string name="act_lap_faster_by">быстрее среднего, разница: %1$s</string>
+    <string name="act_lap_slower_by">медленнее среднего, разница: %1$s</string>
     <string name="act_lap_same_as_avg">как в среднем</string>
     <string name="act_lap_hr_spoken">пульс %1$s</string>
     <string name="act_lap_power_spoken">средняя мощность %1$s</string>

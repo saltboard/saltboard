@@ -69,8 +69,8 @@
     <string name="act_step_work">Effort</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Tout afficher (%1$d)</string>
-    <string name="act_laps_show_lengths">Afficher les longueurs</string>
-    <string name="act_laps_hide_lengths">Masquer les longueurs</string>
+    <string name="act_laps_show_lengths">Afficher les longueurs : %1$s</string>
+    <string name="act_laps_hide_lengths">Masquer les longueurs : %1$s</string>
     <string name="act_lap_faster_by">%1$s plus rapide que la moyenne</string>
     <string name="act_lap_slower_by">%1$s plus lent que la moyenne</string>
     <string name="act_lap_same_as_avg">égal à la moyenne</string>

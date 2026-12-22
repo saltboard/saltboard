@@ -13,7 +13,7 @@
     <string name="metric_title_hrv">VFC</string>
     <string name="metric_title_spo2">Oxygène sanguin (SpO2)</string>
 
-    <string name="metric_no_data_day">Aucune donnée pour ce jour</string>
+    <string name="metric_loading_value">chargement</string>
     <string name="metric_gap_not_synced">Pas encore synchronisé</string>
     <string name="metric_gap_no_reading_day">Aucune mesure pour ce jour</string>
     <string name="metric_gap_no_reading_night">Aucune mesure pour cette nuit</string>
@@ -82,13 +82,6 @@
     <string name="metric_min">Min</string>
     <string name="metric_avg">Moy.</string>
     <string name="metric_max">Max</string>
-
-    <string name="metric_unit_bpm_spoken">battements par minute</string>
-    <string name="metric_unit_ms_spoken">millisecondes</string>
-    <string name="metric_unit_percent_spoken">pour cent</string>
-    <string name="metric_unit_min_spoken">minutes</string>
-    <string name="metric_unit_km_spoken">kilomètres</string>
-    <string name="metric_unit_kg_spoken">kilogrammes</string>
 
     <string name="metric_about_title">À propos de cette mesure</string>
     <string name="metric_about_heart_rate">La FC au repos est votre fréquence cardiaque typique la plus basse au repos, mesurée sur la journée. Le graphique Jour montre votre fréquence cardiaque sur toute la journée.</string>

@@ -15,6 +15,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -70,10 +71,14 @@ fun ClockFormatToggle(
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
                     this.selected = checked
-                    contentDescription = description
                 },
             ) {
-                Text(label, maxLines = 1)
+                // On the label, not the button: TalkBack would read both.
+                Text(
+                    label,
+                    maxLines = 1,
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+                )
             }
         }
     }

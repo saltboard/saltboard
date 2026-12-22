@@ -76,11 +76,11 @@
     <string name="act_step_work">Praca</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Pokaż wszystkie (%1$d)</string>
-    <string name="act_laps_show_lengths">Pokaż długości</string>
-    <string name="act_laps_hide_lengths">Ukryj długości</string>
+    <string name="act_laps_show_lengths">Pokaż długości: %1$s</string>
+    <string name="act_laps_hide_lengths">Ukryj długości: %1$s</string>
     <!-- TalkBack -->
-    <string name="act_lap_faster_by">%1$s szybciej niż średnio</string>
-    <string name="act_lap_slower_by">%1$s wolniej niż średnio</string>
+    <string name="act_lap_faster_by">szybciej niż średnio, różnica: %1$s</string>
+    <string name="act_lap_slower_by">wolniej niż średnio, różnica: %1$s</string>
     <string name="act_lap_same_as_avg">tak jak średnio</string>
     <string name="act_lap_hr_spoken">tętno %1$s</string>
     <string name="act_lap_power_spoken">średnia moc %1$s</string>

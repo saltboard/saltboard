@@ -116,9 +116,6 @@
         <item quantity="many">%1$s de graus Fahrenheit</item>
         <item quantity="other">%1$s graus Fahrenheit</item>
     </plurals>
-    <string name="unit_word_mi">milhas</string>
-    <string name="unit_word_lb">libras</string>
-    <string name="unit_word_mph">milhas por hora</string>
     <string name="act_splits_per_mi">por milha</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">Ritmo /mi</string>
@@ -152,4 +149,30 @@
     <string name="unit_spoken_under_a_minute">menos de um minuto</string>
     <!-- Portuguese says 0 in the plural ("0 metros"), though CLDR "one" covers 0. -->
     <bool name="unit_spoken_zero_plural">true</bool>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s milissegundo</item>
+        <item quantity="many">%1$s de milissegundos</item>
+        <item quantity="other">%1$s milissegundos</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s por cento</item>
+        <item quantity="many">%1$s por cento</item>
+        <item quantity="other">%1$s por cento</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s quilocaloria</item>
+        <item quantity="many">%1$s de quilocalorias</item>
+        <item quantity="other">%1$s quilocalorias</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s mililitro por quilograma por minuto</item>
+        <item quantity="many">%1$s de mililitros por quilograma por minuto</item>
+        <item quantity="other">%1$s mililitros por quilograma por minuto</item>
+    </plurals>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s ano</item>
+        <item quantity="many">%1$s de anos</item>
+        <item quantity="other">%1$s anos</item>
+    </plurals>
+    <bool name="unit_spoken_below_two_singular">true</bool>
 </resources>

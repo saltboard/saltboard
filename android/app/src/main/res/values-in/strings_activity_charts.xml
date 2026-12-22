@@ -11,6 +11,7 @@
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">rpm</string>
     <string name="unit_spm_spoken">langkah per menit</string>
+    <string name="unit_strokes_per_minute_spoken">stroke per menit</string>
     <string name="unit_rpm_spoken">putaran per menit</string>
     <string name="unit_bpm_spoken">denyut per menit</string>
     <string name="act_chart_summary">Rata-rata %1$s · terendah %2$s · tertinggi %3$s</string>

@@ -59,7 +59,7 @@ survives sign-out.
 - **Screen readers** never get symbols: "6.4 kilometers", "1 mile", "5:32 per mile", "77.2 fluid ounces",
   "82 degrees Fahrenheit", "154 beats per minute" (`spokenBpm`), "8 minutes 32 seconds" (`spokenDuration`; stats tiles,
   Today's distance and weight, totals lines, activity rows, lap and run rows, chart
-  descriptions, metric detail).
+  descriptions, metric detail, vitals tiles).
 - **Charts**: the values are converted before drawing, so axes, tooltips, min/avg/max and reference lines are in
   the chosen units (activity speed chart in km/h or mph, metric detail distance in km or mi and weight in kg or
   lb, lap chart in s/km or s/mi). Unit-less reference lines stay as they are (10,000 steps, 150 intensity

@@ -24,7 +24,7 @@
     <string name="share_hide_ends_hint">%1$s m sont coupés à chaque extrémité</string>
     <string name="share_show_place">Afficher le lieu</string>
     <string name="share_show_place_hint">« %1$s » sous la date</string>
-    <string name="share_privacy_note">L’image est créée sur ce téléphone et ne va que là où vous l’envoyez. Elle indique la date, pas l’heure de départ, et ne contient aucune donnée de localisation. Touchez une donnée de l’aperçu pour la changer.</string>
+    <string name="share_privacy_note">L’image est créée sur ce téléphone et ne va que là où vous l’envoyez. Elle indique la date, pas l’heure de départ, et ne contient aucune donnée de localisation cachée, mais une carte du tracé peut montrer où vous étiez. Touchez une donnée de l’aperçu pour la changer.</string>
     <string name="share_save">Enregistrer l’image</string>
     <string name="share_share">Partager…</string>
     <string name="share_saved">Enregistrée dans Photos</string>

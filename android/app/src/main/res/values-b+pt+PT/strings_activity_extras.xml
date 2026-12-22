@@ -15,8 +15,8 @@
     <string name="act_laps_rest_note">Cinzento = descanso</string>
     <string name="act_lap_length">Comprimento %1$d</string>
     <string name="act_step_cooldown">Arrefecimento</string>
-    <string name="act_laps_show_lengths">Mostrar comprimentos</string>
-    <string name="act_laps_hide_lengths">Ocultar comprimentos</string>
+    <string name="act_laps_show_lengths">Mostrar comprimentos: %1$s</string>
+    <string name="act_laps_hide_lengths">Ocultar comprimentos: %1$s</string>
     <string name="act_map_of_whole_hike">Mapa do percurso pedestre inteiro</string>
     <string name="act_map_of_whole_ride">Mapa do percurso de bicicleta inteiro</string>
     <string name="act_whole_hike">Percurso pedestre inteiro</string>

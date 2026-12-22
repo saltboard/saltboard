@@ -79,9 +79,12 @@
     <!-- "1 · Run" -->
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Show all (%1$d)</string>
-    <string name="act_laps_show_lengths">Show lengths</string>
-    <string name="act_laps_hide_lengths">Hide lengths</string>
+    <!-- TalkBack: %1$s = the interval of the row, "Interval 3" (act_scope_entry) -->
+    <string name="act_laps_show_lengths">Show lengths: %1$s</string>
+    <string name="act_laps_hide_lengths">Hide lengths: %1$s</string>
     <!-- TalkBack -->
+    <!-- TalkBack: %1$s = "29 seconds" or "0.4 kilometers per hour", in the form used after a number
+         alone. Languages that need another case there put it after a colon. -->
     <string name="act_lap_faster_by">%1$s faster than average</string>
     <string name="act_lap_slower_by">%1$s slower than average</string>
     <string name="act_lap_same_as_avg">same as average</string>

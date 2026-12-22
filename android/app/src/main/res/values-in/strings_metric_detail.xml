@@ -16,7 +16,7 @@
     <string name="metric_title_hrv">HRV</string>
     <string name="metric_title_spo2">Oksigen darah (SpO2)</string>
 
-    <string name="metric_no_data_day">Tidak ada data untuk hari tersebut</string>
+    <string name="metric_loading_value">memuat</string>
     <string name="metric_gap_not_synced">Belum disinkronkan</string>
     <string name="metric_gap_no_reading_day">Tidak ada pembacaan untuk hari tersebut</string>
     <string name="metric_gap_no_reading_night">Tidak ada pembacaan untuk malam tersebut</string>
@@ -81,13 +81,6 @@
     <string name="metric_min">Min.</string>
     <string name="metric_avg">Rata-rata</string>
     <string name="metric_max">Maks.</string>
-
-    <string name="metric_unit_bpm_spoken">denyut per menit</string>
-    <string name="metric_unit_ms_spoken">milidetik</string>
-    <string name="metric_unit_percent_spoken">persen</string>
-    <string name="metric_unit_min_spoken">menit</string>
-    <string name="metric_unit_km_spoken">kilometer</string>
-    <string name="metric_unit_kg_spoken">kilogram</string>
 
     <string name="metric_about_title">Tentang metrik ini</string>
     <string name="metric_about_heart_rate">Denyut jantung istirahat adalah denyut jantung terendah Anda yang umum saat beristirahat, diukur sepanjang hari. Grafik Hari menampilkan denyut jantung Anda sepanjang hari.</string>

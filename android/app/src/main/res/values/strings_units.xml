@@ -116,10 +116,6 @@
         <item quantity="one">%1$s degree Fahrenheit</item>
         <item quantity="other">%1$s degrees Fahrenheit</item>
     </plurals>
-    <!-- Unit words without a number (chart descriptions, metric detail) -->
-    <string name="unit_word_mi">miles</string>
-    <string name="unit_word_lb">pounds</string>
-    <string name="unit_word_mph">miles per hour</string>
 
     <!-- Imperial variants of the laps card (docs/ux-activity-extras.md 2) -->
     <string name="act_splits_per_mi">per mile</string>
@@ -155,4 +151,32 @@
     <!-- True where CLDR "one" covers 0 but the language says 0 in the plural: spoken units then read
          0 with their _fraction text ("0 metros", not "0 metro"; docs/ux-i18n.md 4). -->
     <bool name="unit_spoken_zero_plural">false</bool>
+    <!-- TalkBack, a heart rate variability (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s millisecond</item>
+        <item quantity="other">%1$s milliseconds</item>
+    </plurals>
+    <!-- TalkBack, a blood oxygen value (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s percent</item>
+        <item quantity="other">%1$s percent</item>
+    </plurals>
+    <!-- TalkBack, an energy (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s kilocalorie</item>
+        <item quantity="other">%1$s kilocalories</item>
+    </plurals>
+    <!-- TalkBack, a VO2max (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s millilitre per kilogram per minute</item>
+        <item quantity="other">%1$s millilitres per kilogram per minute</item>
+    </plurals>
+    <!-- TalkBack, a fitness age (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s year</item>
+        <item quantity="other">%1$s years</item>
+    </plurals>
+    <!-- True where a number with decimals below 2 takes the singular ("1,5 kilomètre"): spoken units
+         then read it with their "one" form (docs/ux-i18n.md 4). -->
+    <bool name="unit_spoken_below_two_singular">false</bool>
 </resources>

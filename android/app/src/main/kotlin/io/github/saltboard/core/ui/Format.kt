@@ -328,6 +328,19 @@ object Format {
         return parsed.toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
     }
 
+    /**
+     * The value of a formatted [number] with decimals ("1,5" in French -> 1.5); null for whole
+     * numbers, whose plural form [pluralQuantity] picks, and for anything else.
+     */
+    fun fraction(number: String): Double? {
+        val text = number.trim()
+        val locale = locale()
+        if (DecimalFormatSymbols.getInstance(locale).decimalSeparator !in text) return null
+        val position = ParsePosition(0)
+        val parsed = NumberFormat.getNumberInstance(locale).parse(text, position) ?: return null
+        return parsed.toDouble().takeIf { position.index == text.length }
+    }
+
     /** Heart rate -> `132 bpm` (one bidi isolate in RTL languages). */
     fun bpm(value: Number?): String =
         value?.let { Bidi.isolate("${integer(it)} ${symbols().bpm}") } ?: "–"

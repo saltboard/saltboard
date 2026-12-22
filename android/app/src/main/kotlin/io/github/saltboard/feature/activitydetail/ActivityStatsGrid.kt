@@ -220,8 +220,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
         StatInfo.UnreliableElevation -> stringResource(R.string.act_elevation_unreliable_note)
         else -> null
     }
-    val valueSpoken = item.value.perMeters?.let { spokenPacePerMeters(item.value.number, it) }
-        ?: spokenValue(item.value.number, item.value.unit)
+    val valueSpoken = spokenStat(item)
     val hasSheet = item.hasInfoSheet(surfArt)
     var showSheet by rememberSaveable(item.label) { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -285,6 +284,24 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
         }
     }
     if (showSheet) StatInfoSheet(item, surfArt) { showSheet = false }
+}
+
+/**
+ * The value of [item] in words. "spm" is steps or strokes per minute, which only the tile knows.
+ */
+@Composable
+private fun spokenStat(item: StatItem): String {
+    val value = item.value
+    value.perMeters?.let { return spokenPacePerMeters(value.number, it) }
+    if (value.unit != CADENCE_SYMBOL) return spokenValue(value.number, value.unit)
+    val words = stringResource(
+        if (item.label == R.string.act_stat_stroke_rate) {
+            R.string.unit_strokes_per_minute_spoken
+        } else {
+            R.string.unit_spm_spoken
+        },
+    )
+    return "${value.number} $words"
 }
 
 /** Inline-content id of the ⓘ after a tappable tile's label. */

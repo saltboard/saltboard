@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.units.UnitSystem
@@ -428,7 +429,9 @@ fun lapStats(
             ?.let {
                 StatItem(R.string.act_stat_elevation_gain, f.elevation(it.toDouble(), units))
             },
-        seg.power?.let { StatItem(R.string.act_stat_power, StatValue(Format.integer(it), "W")) },
+        seg.power?.let {
+            StatItem(R.string.act_stat_power, StatValue(Format.integer(it), WATT_SYMBOL))
+        },
         seg.swolf?.let { StatItem(R.string.act_stat_swolf, StatValue(Format.integer(it))) },
         seg.calories?.let {
             StatItem(

@@ -45,13 +45,11 @@ import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
-import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
@@ -84,7 +82,7 @@ internal fun HistoryCard(
     ) -> String = { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val band = MetricDetailMath.usualBand(metric, state.history, state.date, state.range)
-    val description = historyDescription(metric, points, unit, band, name)
+    val description = historyDescription(metric, points, band, name)
 
     val window = MetricDetailMath.window(state.date, state.range)
     SaltboardCard {
@@ -106,11 +104,8 @@ internal fun HistoryCard(
                 if (!state.historyLoading) {
                     val dash = stringResource(R.string.today_value_missing)
                     StatsTiles(
-                        listOf(
-                            stringResource(R.string.metric_min) to dash,
-                            stringResource(R.string.metric_avg) to dash,
-                            stringResource(R.string.metric_max) to dash,
-                        ),
+                        listOf(R.string.metric_min, R.string.metric_avg, R.string.metric_max)
+                            .map { StatsTile(stringResource(it), dash) },
                     )
                 }
                 return@Column
@@ -159,8 +154,11 @@ internal fun HistoryCard(
                         stringResource(R.string.metric_avg) to stats.avg,
                         stringResource(R.string.metric_max) to stats.max,
                     ).map { (label, v) ->
-                        label to
-                            listOfNotNull(formatValue(metric, v), unitText).joinToString(" ")
+                        StatsTile(
+                            label,
+                            listOfNotNull(formatValue(metric, v), unitText).joinToString(" "),
+                            spokenMetricValue(metric, v),
+                        )
                     },
                 )
             }
@@ -296,34 +294,6 @@ internal fun SelectedPointRow(
     }
 }
 
-/** Equal stats tiles (label over value) on `surfaceContainer`, inside the History card. */
-@Composable
-internal fun StatsTiles(tiles: List<Pair<String, String>>) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-    ) {
-        tiles.forEach { (label, value) ->
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(SaltboardSpacing.s)
-                    .semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AutoSizeNumber(value, style = MaterialTheme.typography.titleLarge.metricNumber())
-            }
-        }
-    }
-}
-
 @Composable
 internal fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
     val idx = points.indices.filter { points[it].secondary != null }
@@ -371,26 +341,27 @@ private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<D
 private fun historyDescription(
     metric: DetailMetric,
     points: List<HistoryPoint>,
-    unit: String,
     band: ClosedFloatingPointRange<Double>?,
     seriesName: String? = null,
 ): String {
     val stats = MetricDetailMath.stats(points.map { it.value })
     val name = seriesName ?: stringResource(metric.titleRes())
     if (stats == null) return stringResource(R.string.trends_chart_desc_empty, name)
-    val spokenUnit = unitSpoken(metric) ?: unit
-    fun v(x: Double) = "${formatValue(metric, x)} $spokenUnit".trim()
     val summary = pluralStringResource(
         R.plurals.metric_history_desc,
         points.size,
         name,
         points.size,
-        v(stats.avg),
-        v(stats.min),
-        v(stats.max),
+        spokenMetricValue(metric, stats.avg),
+        spokenMetricValue(metric, stats.min),
+        spokenMetricValue(metric, stats.max),
     )
     return band?.let {
-        describeUsualRange(summary, formatValue(metric, it.start), v(it.endInclusive))
+        describeUsualRange(
+            summary,
+            formatValue(metric, it.start),
+            spokenMetricValue(metric, it.endInclusive),
+        )
     } ?: summary
 }
 

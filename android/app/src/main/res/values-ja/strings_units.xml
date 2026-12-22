@@ -87,9 +87,6 @@
     <plurals name="unit_spoken_fahrenheit">
         <item quantity="other">華氏 %1$s 度</item>
     </plurals>
-    <string name="unit_word_mi">マイル</string>
-    <string name="unit_word_lb">ポンド</string>
-    <string name="unit_word_mph">マイル毎時</string>
     <string name="act_splits_per_mi">マイルごと</string>
     <string name="act_col_mi">mi</string>
     <string name="act_col_pace_mi">ペース /mi</string>
@@ -111,4 +108,19 @@
     </plurals>
     <string name="unit_spoken_no_time">なし</string>
     <string name="unit_spoken_under_a_minute">一分未満</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="other">%1$s ミリ秒</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="other">%1$s パーセント</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="other">%1$s キロカロリー</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="other">%1$s ミリリットル毎キログラム毎分</item>
+    </plurals>
+    <plurals name="unit_spoken_years">
+        <item quantity="other">%1$s 歳</item>
+    </plurals>
 </resources>

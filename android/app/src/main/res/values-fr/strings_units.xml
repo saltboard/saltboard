@@ -114,9 +114,6 @@
         <item quantity="many">%1$s de degrés Fahrenheit</item>
         <item quantity="other">%1$s degrés Fahrenheit</item>
     </plurals>
-    <string name="unit_word_mi">miles</string>
-    <string name="unit_word_lb">livres</string>
-    <string name="unit_word_mph">miles par heure</string>
 
     <string name="act_splits_per_mi">par mile</string>
     <string name="act_col_mi">mi</string>
@@ -151,4 +148,30 @@
     <string name="unit_spoken_under_a_minute">moins d’une minute</string>
     <!-- French keeps 0 in the singular ("0 mètre"), as CLDR "one" does. -->
     <bool name="unit_spoken_zero_plural">false</bool>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s milliseconde</item>
+        <item quantity="many">%1$s de millisecondes</item>
+        <item quantity="other">%1$s millisecondes</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s pour cent</item>
+        <item quantity="many">%1$s pour cent</item>
+        <item quantity="other">%1$s pour cent</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s kilocalorie</item>
+        <item quantity="many">%1$s de kilocalories</item>
+        <item quantity="other">%1$s kilocalories</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s millilitre par kilogramme par minute</item>
+        <item quantity="many">%1$s de millilitres par kilogramme par minute</item>
+        <item quantity="other">%1$s millilitres par kilogramme par minute</item>
+    </plurals>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s an</item>
+        <item quantity="many">%1$s d’ans</item>
+        <item quantity="other">%1$s ans</item>
+    </plurals>
+    <bool name="unit_spoken_below_two_singular">true</bool>
 </resources>

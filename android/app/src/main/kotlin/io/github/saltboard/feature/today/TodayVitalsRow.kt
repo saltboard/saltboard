@@ -45,6 +45,8 @@ import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -113,6 +115,7 @@ private fun VitalTileContent(
             label = stringResource(R.string.today_vitals_rhr),
             value = vitals.restingHr?.let { Format.integer(it) },
             unit = stringResource(R.string.unit_bpm),
+            spokenValue = vitals.restingHr?.let { spokenBpm(it) },
             missing = missing,
             onClick = { onOpen(DetailMetric.HeartRate) },
             labelLines = labelLines,
@@ -122,11 +125,13 @@ private fun VitalTileContent(
 
         VitalTile.Hrv -> {
             val hrv = vitals.hrv
+            val ms = (hrv?.lastNight ?: hrv?.weeklyAvg)?.let { Format.integer(it) }
             VitalCard(
                 icon = MetricGlyph.Hrv.mono,
                 label = stringResource(R.string.today_vitals_hrv),
-                value = (hrv?.lastNight ?: hrv?.weeklyAvg)?.let { Format.integer(it) },
+                value = ms,
                 unit = stringResource(R.string.unit_ms),
+                spokenValue = ms?.let { spokenWhole(R.plurals.unit_spoken_ms, it) },
                 missing = missing,
                 onClick = { onOpen(DetailMetric.Hrv) },
                 labelLines = labelLines,
@@ -142,6 +147,9 @@ private fun VitalTileContent(
                 label = stringResource(R.string.today_vitals_stress),
                 value = stress?.let { Format.integer(it.average) },
                 unit = stringResource(R.string.today_unit_avg),
+                spokenValue = stress?.let {
+                    "${stringResource(R.string.trends_average)} ${Format.integer(it.average)}"
+                },
                 missing = missing,
                 onClick = { onOpen(DetailMetric.Stress) },
                 labelLines = labelLines,
@@ -155,6 +163,7 @@ private fun VitalTileContent(
 /**
  * One vitals tile; a null [value] shows "—" (no unit) with the [missing] reason line under it.
  *
+ * @param spokenValue the [value] as TalkBack reads it, with its unit in words.
  * @param labelLines lines the label takes (1 or 2), shared by the row so the numbers line up.
  * @param onLabelLines reports how many lines this tile's label needs.
  */
@@ -164,6 +173,7 @@ private fun VitalCard(
     label: String,
     value: String?,
     unit: String,
+    spokenValue: String?,
     missing: MissingReason,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -229,6 +239,10 @@ private fun VitalCard(
                         unitStyle = MaterialTheme.typography.labelMedium,
                     ),
                     style = style,
+                    // The unit in words, never the symbol (#285).
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = spokenValue ?: value
+                    },
                 )
                 context()
             }

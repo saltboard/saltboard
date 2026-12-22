@@ -142,7 +142,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     }
     val spoken = listOfNotNull(
         stringResource(metric.titleRes()),
-        "$number ${unitSpoken(metric) ?: unit}",
+        spokenMetricNumber(metric, number),
         change?.let { fitnessChangeText(it, state.range, spoken = true) },
     ) + lines.map { it.spoken }
     val description = spoken.joinToString(", ")
@@ -346,10 +346,10 @@ internal fun FitnessHistoryCard(
                 val inRange = points.map { it.second }
                 StatsTiles(
                     listOf(
-                        stringResource(R.string.fitness_lowest) to Format.decimal(inRange.min()),
-                        stringResource(R.string.fitness_highest) to Format.decimal(inRange.max()),
-                        stringResource(R.string.fitness_updates) to Format.integer(inRange.size),
-                    ),
+                        R.string.fitness_lowest to Format.decimal(inRange.min()),
+                        R.string.fitness_highest to Format.decimal(inRange.max()),
+                        R.string.fitness_updates to Format.integer(inRange.size),
+                    ).map { (label, value) -> StatsTile(stringResource(label), value) },
                 )
             }
         }

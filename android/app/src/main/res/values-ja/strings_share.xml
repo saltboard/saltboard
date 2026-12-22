@@ -25,7 +25,7 @@
     <string name="share_hide_ends_hint">両端の %1$s m をカットします</string>
     <string name="share_show_place">地名を表示</string>
     <string name="share_show_place_hint">日付の下に「%1$s」</string>
-    <string name="share_privacy_note">画像はこのスマートフォン上で作成され、あなたが送った先にだけ届きます。開始時刻ではなく日付を表示し、位置データは含みません。プレビューの指標をタップすると入れ替えられます。</string>
+    <string name="share_privacy_note">画像はこのスマートフォン上で作成され、あなたが送った先にだけ届きます。開始時刻ではなく日付を表示し、隠れた位置データは含みませんが、ルートの地図からあなたのいた場所がわかることがあります。プレビューの指標をタップすると入れ替えられます。</string>
     <string name="share_save">画像を保存</string>
     <string name="share_share">共有…</string>
     <string name="share_saved">フォトに保存しました</string>
