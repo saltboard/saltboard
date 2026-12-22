@@ -28,7 +28,10 @@ import io.github.saltboard.core.metric.Vo2Tile
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.assertReadsOnly
+import io.github.saltboard.testing.talkBackText
 import java.time.LocalDate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -116,6 +119,20 @@ class FitnessCardRenderTest {
         compose.onNodeWithText(updated, useUnmergedTree = true).assertExists()
         compose.onNodeWithContentDescription(string(R.string.fitness_vo2_stale_why))
             .assertDoesNotExist()
+    }
+
+    @Test
+    fun eachTileIsReadOnceWithItsUnitInWords() {
+        show(stale = false)
+        val tiles = compose.onAllNodes(
+            hasContentDescription("42 millilitres per kilogram per minute", substring = true) or
+                hasContentDescription("35 years", substring = true),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertEquals(2, tiles.size)
+        tiles.forEach { it.assertReadsOnly(it.talkBackText()) }
+        // The VO2max tile still opens its detail.
+        assertTrue(tiles.first().config.contains(SemanticsActions.OnClick))
     }
 
     @Test

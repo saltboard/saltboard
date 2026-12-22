@@ -22,6 +22,7 @@ import io.github.saltboard.di.AppContainer
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
+import io.github.saltboard.testing.assertReadsOnly
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -76,6 +77,23 @@ class ActivityDetailMapRenderTest {
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
         assertNear(root.width, map.width)
         assertTrue("the header is ${map.height} of ${root.height}", map.height > root.height / 4)
+    }
+
+    @Test
+    fun theWholeActivitysMapHasALabelAndKeepsItsAction() {
+        open(QaDataSet.WalkWithIndoorLaps)
+        assertMapReads("Map of the whole walk")
+        QaLapSelector(compose) { settle(it) }.select(1)
+        assertMapReads("Map of lap 1")
+    }
+
+    /** The map area reads [label] once and still opens the full-screen map. */
+    private fun assertMapReads(label: String) {
+        val map = compose.onNodeWithContentDescription(label, useUnmergedTree = true)
+            .fetchSemanticsNode()
+        map.assertReadsOnly(label)
+        val openMap = compose.activity.getString(R.string.act_open_map)
+        assertEquals(openMap, map.config[SemanticsActions.OnClick].label)
     }
 
     @Test

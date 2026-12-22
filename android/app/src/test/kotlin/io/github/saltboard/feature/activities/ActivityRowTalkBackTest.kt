@@ -6,6 +6,7 @@ package io.github.saltboard.feature.activities
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasAnyDescendant
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.testing.FakeAppLanguage
@@ -34,9 +37,10 @@ import org.robolectric.annotation.Config
 
 /**
  * What TalkBack reads for a whole Activities row ([ActivityRow]), from the row's own node as
- * accessibility gets it (#268): the trailing pace of a swim and the split of a rowing session in
- * words ("3:04 per 100 meters"), and the visible symbol ("3:04 /100 m") nowhere in the row, so a
- * screen reader cannot pick it instead of the spoken form.
+ * accessibility gets it (#268, #278): the duration, the distance and the key metric of every sport
+ * in words ("3:04 per 100 meters", "28.8 kilometers per hour", "154 beats per minute"), and the
+ * visible symbol ("3:04 /100 m") nowhere in the row, so a screen reader cannot pick it instead of
+ * the spoken form.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -70,10 +74,36 @@ class ActivityRowTalkBackTest {
         assertRowReads(item(2, "rowing_v2", 4.0), "2:05 per 500 meters", "/500 m")
     }
 
+    @Test
+    fun aRunRowReadsItsPacePerMile() {
+        // 1,609.344 m in 480 s, in imperial units.
+        val run = item(5, "running", 1_609.344 / 480)
+        assertRowReads(run, "8:00 per mile", "/mi")
+    }
+
+    @Test
+    fun aRideRowReadsItsSpeedAndDistanceInWords() {
+        assertRowReads(item(6, "cycling", 8.0), "28.8 kilometers per hour", "km")
+    }
+
+    @Test
+    fun aHeartRateRowReadsBeatsPerMinute() {
+        val cardio = item(7, "indoor_cardio", 0.0).copy(distance = null, averageHR = 154.0)
+        assertRowReads(cardio, "154 beats per minute", "bpm")
+    }
+
+    @Test
+    fun theDurationAndTheDistanceAreReadInWords() {
+        assertRowReads(item(8, "walking", 1.3), "30 minutes, 2.3 kilometers", "km")
+    }
+
     private fun assertRowReads(item: ActivityListItem, spoken: String, symbol: String) {
         compose.setContent {
-            MaterialTheme {
-                Column { ActivityRow(item, index = 0, count = 1, onClick = {}) }
+            val units = if ("run" in item.typeKey) UnitSystem.Imperial else UnitSystem.Metric
+            CompositionLocalProvider(LocalUnitSystem provides units) {
+                MaterialTheme {
+                    Column { ActivityRow(item, index = 0, count = 1, onClick = {}) }
+                }
             }
         }
         val row = compose.onAllNodes(

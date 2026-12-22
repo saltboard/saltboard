@@ -8,22 +8,37 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -33,10 +48,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * What TalkBack reads in the laps card ([LapsCard]) of a rowing session and a pool swim (#260):
- * each lap's pace in words ("2:08 per 500 meters", "per 100 meters"), never the symbol; the
- * table's header shows "Split /500 m" for rowing, never for swims. Uses the synthetic FIT files
- * of fixtures/fit/make_synthetic_fit.py.
+ * What TalkBack reads in the laps card ([LapsCard]) (#260, #278): each lap's distance, time, pace
+ * and heart rate in words ("2:08 per 500 meters", "8 minutes 32 seconds"), never a symbol, what a
+ * tap on it does and whether it is selected; the table's header shows "Split /500 m" for rowing,
+ * never for swims, and at 200 % font the wrapped values keep their column labels. Uses the
+ * synthetic FIT files of fixtures/fit/make_synthetic_fit.py.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -97,8 +113,111 @@ class LapsCardTalkBackTest {
             .assertDoesNotExist()
     }
 
-    private fun show(type: String, fixture: String, units: UnitSystem = UnitSystem.Metric) {
-        val runs = fit(fixture)
+    @Test
+    fun aLapReadsItsDistanceAndHeartRateInWords() {
+        show("indoor_rowing", "fit_rowing_laps_synthetic.zip")
+        // Lap 5: 300 m at 148 beats per minute.
+        val lap = lapNode("Lap 5,")
+        val spoken = lap.talkBackText()
+        lap.assertReadsOnly(spoken)
+        listOf("300 meters", "heart rate 148 beats per minute").forEach {
+            assertTrue("$it: $spoken", it in spoken)
+        }
+    }
+
+    @Test
+    fun aMixedLapReadsItsTimeAsADuration() {
+        val laps = listOf(
+            ActivityLap(1, distanceMeters = 1_200.0, timerSeconds = 512.0),
+            ActivityLap(2, distanceMeters = 800.0, timerSeconds = 230.0),
+        )
+        show("running", ActivityRuns(laps = laps))
+        val lap = lapNode("Lap 1,")
+        val spoken = lap.talkBackText()
+        lap.assertReadsOnly(spoken)
+        assertTrue(spoken, "1.20 kilometers, 8 minutes 32 seconds" in spoken)
+    }
+
+    @Test
+    fun poolRestsAndLengthsReadTheirTimesInWords() {
+        show("lap_swimming", "fit_pool_synthetic.zip")
+        val rests = compose.onAllNodes(
+            hasText("Rest ", substring = true) or hasContentDescription("Rest ", substring = true),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertTrue(rests.isNotEmpty())
+        rests.forEach {
+            val spoken = it.talkBackText()
+            assertTrue(spoken, "seconds" in spoken || "minute" in spoken)
+        }
+        compose.onAllNodesWithContentDescription("Show lengths").onFirst().performClick()
+        val length = compose.onAllNodes(
+            hasContentDescription("Length 1,", substring = true),
+            useUnmergedTree = true,
+        ).onFirst().fetchSemanticsNode()
+        val spoken = length.talkBackText()
+        length.assertReadsOnly(spoken)
+        assertTrue(spoken, "seconds" in spoken && "SWOLF" in spoken)
+    }
+
+    /** The row says what a tap does and whether it is the shown lap, in the platform's words. */
+    @Test
+    fun aLapRowNamesItsActionAndItsSelectedState() {
+        val chosen = mutableListOf<Int>()
+        show("running", "fit_run_laps_synthetic.zip", selected = 2, onSelect = { chosen += it })
+        val (first, second) = compose.onAllNodes(
+            hasClickAction() and
+                hasAnyDescendant(hasContentDescription("Lap ", substring = true)),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
+        assertEquals("Show on map", first.config[SemanticsActions.OnClick].label)
+        assertEquals("Show the whole activity", second.config[SemanticsActions.OnClick].label)
+        assertEquals(false, first.config.getOrNull(SemanticsProperties.Selected))
+        assertEquals(true, second.config.getOrNull(SemanticsProperties.Selected))
+        listOf(first, second).forEach { row ->
+            assertNull(row.config.getOrNull(SemanticsProperties.StateDescription))
+            compose.runOnUiThread { row.config[SemanticsActions.OnClick].action!!.invoke() }
+        }
+        assertEquals(listOf(1, 2), chosen)
+    }
+
+    /** Without a route there is no map to show the lap on. */
+    @Test
+    fun aLapWithoutARouteDoesNotPromiseAMap() {
+        show("indoor_rowing", "fit_rowing_laps_synthetic.zip")
+        val rows = compose.onAllNodes(hasClickAction(), useUnmergedTree = true)
+            .fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
+        assertEquals(5, rows.size)
+        rows.forEach { assertEquals("Show details", it.config[SemanticsActions.OnClick].label) }
+    }
+
+    @Test
+    fun at200PercentFontEveryValueHasItsColumnLabel() {
+        show("running", "fit_run_laps_synthetic.zip", fontScale = 2f)
+        // The first two columns keep their header; the wrapped values carry their labels.
+        compose.onNodeWithText("Lap", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Pace /km", useUnmergedTree = true).assertExists()
+        val wrapped = "vs avg\u00A0\u22120:29 · Avg HR\u00A0147"
+        compose.onNodeWithText(wrapped, useUnmergedTree = true).assertExists()
+    }
+
+    private fun show(
+        type: String,
+        fixture: String,
+        units: UnitSystem = UnitSystem.Metric,
+        selected: Int? = null,
+        fontScale: Float = 1f,
+        onSelect: (Int) -> Unit = {},
+    ) = show(type, fit(fixture), units, selected, fontScale, onSelect)
+
+    private fun show(
+        type: String,
+        runs: ActivityRuns,
+        units: UnitSystem = UnitSystem.Metric,
+        selected: Int? = null,
+        fontScale: Float = 1f,
+        onSelect: (Int) -> Unit = {},
+    ) {
         val laps = buildLapsUi(
             buildLapsModel(type, runs, units),
             ScopeSeriesSource(null, runs),
@@ -107,9 +226,14 @@ class LapsCardTalkBackTest {
             utcOffsetSeconds = null,
         )!!
         compose.setContent {
-            MaterialTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LapsCard(laps, Color.Blue, Color.Red, selected = null, onSelect = {})
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, fontScale),
+            ) {
+                MaterialTheme {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        LapsCard(laps, Color.Blue, Color.Red, selected, onSelect)
+                    }
                 }
             }
         }
