@@ -52,6 +52,25 @@
         <item quantity="one">VO2max in %1$s: %2$d Schätzung, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
         <item quantity="other">VO2max in %1$s: %2$d Schätzungen, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">Laufen · %1$s</string>
+    <string name="fitness_vo2_history_cycling">Radfahren · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s ggü. den %2$s Tagen davor</string>
+    <string name="fitness_vo2_change_before_same">Etwa gleich wie in den %1$s Tagen davor</string>
+    <string name="fitness_vo2_medians">Typischer Wert der letzten %1$s Tage %2$s, davor %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s von %2$s bis %3$s (typischer Wert pro Jahr)</string>
+    <string name="fitness_vo2_change_years_same">Etwa gleich von %1$s bis %2$s (typischer Wert pro Jahr)</string>
+    <string name="fitness_vo2_estimates">Schätzungen</string>
+    <string name="fitness_vo2_year_median">Typischer Wert pro Jahr</string>
+    <string name="fitness_vo2_show_earlier">Frühere anzeigen</string>
+    <string name="fitness_vo2_loading_earlier">Ein früheres Jahr wird geladen</string>
+    <string name="fitness_vo2_first_estimate">Erste gefundene Schätzung: %1$s. Gesucht wurde zurück bis zum %2$s.</string>
+    <string name="fitness_vo2_none_found">Keine Schätzung gefunden. Gesucht wurde zurück bis zum %1$s.</string>
+    <string name="fitness_vo2_show_running">Schätzungen Laufen anzeigen</string>
+    <string name="fitness_vo2_show_cycling">Schätzungen Radfahren anzeigen</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2max, %1$s: %2$d Schätzung, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
+        <item quantity="other">VO2max, %1$s: %2$d Schätzungen, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmins Schätzung, wie viel Sauerstoff dein Körper bei voller Anstrengung maximal nutzen kann, pro Kilogramm Körpergewicht und Minute. Deine Uhr schätzt sie aus Herzfrequenz und Pace bei Läufen und Spaziergängen im Freien (oder Radfahrten mit Leistungsmesser). Wakesurf- und Schwimmeinheiten aktualisieren sie nicht. Höher bedeutet meist fitter; vergleiche mit deinem eigenen Trend.</string>
 
     <string name="fitness_age_line">Tatsächliches Alter %1$d · erreichbar %2$d · Garmin-Schätzung</string>

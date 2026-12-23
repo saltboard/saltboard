@@ -4,8 +4,10 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.time.DateRange
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -89,6 +91,28 @@ class SyntheticAccountTest {
                 it.generic?.calendarDate
             }.max() >= "${account.today.minusDays(3)}",
         )
+    }
+
+    @Test
+    fun vo2MaxRisesOverSixCalendarYearsWithRidesLongAgo() {
+        val account = account(QaDataSet.Vo2MaxSixYears)
+        val all = account.maxMetrics(DateRange(account.today.minusYears(8), account.today))
+        val runs = all.mapNotNull { it.generic }
+        assertEquals("${account.today.year - 5}", runs.first().calendarDate!!.take(4))
+        val rise = runs.takeLast(10).map { it.vo2MaxPreciseValue!! }.average() -
+            runs.take(10).map { it.vo2MaxPreciseValue!! }.average()
+        assertTrue("$rise", rise in 5.0..7.0)
+        // As often as Garmin updates it for a runner, at uneven distances.
+        val years = runs.groupingBy { it.calendarDate!!.take(4).toInt() }.eachCount()
+        (1..4).forEach {
+            val count = years.getValue(account.today.year - it)
+            assertTrue("$count", count in 30..60)
+        }
+        val days = runs.map { LocalDate.parse(it.calendarDate) }
+        assertTrue(days.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b) }.toSet().size > 5)
+        val rides = all.mapNotNull { it.cycling?.calendarDate }
+        assertEquals(4, rides.size)
+        assertTrue(rides.max() < "${account.today.minusYears(2)}")
     }
 
     @Test

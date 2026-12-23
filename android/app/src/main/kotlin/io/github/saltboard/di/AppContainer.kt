@@ -41,6 +41,8 @@ import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
 import io.github.saltboard.data.prefs.ShareOptionsStore
+import io.github.saltboard.data.prefs.StoredVo2HistoryDepth
+import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ShareExporter
@@ -218,6 +220,11 @@ open class AppContainer(context: Context) {
         DataStoreShareOptionsStore(appContext, sessionFence)
     }
 
+    /** How far back the VO2max history was read on request. */
+    val vo2HistoryDepth: Vo2HistoryDepth by lazy {
+        StoredVo2HistoryDepth(preferences, sessionFence)
+    }
+
     /**
      * Bounded cache size policy (architecture.md section 3, "Cache pruning"): leftover range
      * responses, the size budgets and abandoned temp files, and the share images. Run once per app
@@ -296,6 +303,7 @@ open class AppContainer(context: Context) {
             // No MapLibre without its native library, so no tile cache either.
             LocalDataWiper { if (mapEngine == MapEngine.MapLibre) clearMapTileCache(appContext) },
             shareOptions,
+            vo2HistoryDepth,
             // The network log (memory only) and its extended level.
             developerOptions,
         )

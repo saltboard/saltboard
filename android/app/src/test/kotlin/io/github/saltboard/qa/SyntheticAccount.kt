@@ -27,7 +27,6 @@ import io.github.saltboard.data.model.HydrationDayValues
 import io.github.saltboard.data.model.IndexedKey
 import io.github.saltboard.data.model.IntensityMinutesV2
 import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepScore
 import io.github.saltboard.data.model.SleepScores
@@ -418,16 +417,10 @@ class SyntheticAccount(
         HydrationDay("$it", HydrationDayValues(1_500.0 + 1_000 * noise(it, 15), 2_500.0))
     }
 
-    /** VO2max every third day; none in the last 75 days for [QaDataSet.Vo2MaxOlderThan60Days]. */
-    fun maxMetrics(range: DateRange): List<MaxMetDay> = days(range)
-        .filter { it.toEpochDay() % VO2_EVERY == 0L }
-        .filter {
-            dataSet != QaDataSet.Vo2MaxOlderThan60Days || it.isBefore(today.minusDays(VO2_GAP_DAYS))
-        }
-        .map {
-            val value = values[QaValue.Vo2Max] ?: (profile.vo2Max + noise(it, 16))
-            MaxMetDay(generic = MaxMetValue("$it", vo2MaxPreciseValue = value, vo2MaxValue = value))
-        }
+    /** The VO2max estimates ([SyntheticVo2]); the `vo2max` value replaces every running one. */
+    fun maxMetrics(range: DateRange): List<MaxMetDay> =
+        SyntheticVo2(dataSet, today, firstDay, profile.vo2Max, values[QaValue.Vo2Max], ::noise)
+            .days(range)
 
     /** A weigh-in every fourth day; one only, 2.5 years back, for [QaDataSet.WeighInYearsBack]. */
     fun weighIns(range: DateRange): List<WeightEntry> = days(range)
@@ -568,8 +561,6 @@ class SyntheticAccount(
         private const val SAMPLES_PER_DAY = 720
         private const val SAMPLE_MINUTES = 2L
         private const val HOURS_PER_DAY = 24
-        private const val VO2_EVERY = 3L
-        private const val VO2_GAP_DAYS = 75L
         private const val WEIGH_EVERY = 4L
         private const val WEIGH_IN_YEARS_BACK_DAYS = 912L
 

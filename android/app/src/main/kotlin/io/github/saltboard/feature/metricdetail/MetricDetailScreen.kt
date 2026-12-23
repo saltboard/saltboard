@@ -96,6 +96,7 @@ fun MetricDetailScreen(
             it.repository,
             clock = it.clock,
             prefetcher = it.prefetcher,
+            vo2Depth = it.vo2HistoryDepth,
         )
     }
     val loaded by viewModel.state.collectAsStateWithLifecycle()
@@ -165,7 +166,7 @@ fun MetricDetailScreen(
     ) { padding ->
         SaltboardScreenContent(padding) {
             SaltboardPullToRefreshBox(
-                isRefreshing = state.historyLoading && state.history.primary.isNotEmpty(),
+                isRefreshing = state.historyLoading && state.hasHistory,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -273,6 +274,9 @@ private fun LazyListScope.detailContent(
             item(key = "sleep-coach") { SleepCoachCard(coach, state.date) }
         }
     }
+    // VO2max: the word is explained before its long history.
+    val aboutFirst = metric == DetailMetric.Vo2Max
+    if (aboutFirst) item(key = "about") { AboutCard(metric) }
     if (state.error is GarminException.Network) item(key = "offline") { OfflineBanner() }
     partialRow(state, viewModel::retry)
     historyItems(state, viewModel, choices, showWeight)
@@ -281,10 +285,10 @@ private fun LazyListScope.detailContent(
         state.range,
         state.historyLoading,
         state.failedChunks,
-        hasAnyValue = state.history.primary.isNotEmpty(),
+        hasAnyValue = state.hasHistory,
     )
     if (whyEmpty) item(key = "why-empty") { WhyEmptyCard(metric) }
-    item(key = "about") { AboutCard(metric) }
+    if (!aboutFirst) item(key = "about") { AboutCard(metric) }
 }
 
 /** "Some days couldn't load" with Retry ([onRetry]) when history chunks failed. */
@@ -335,6 +339,7 @@ private fun LazyListScope.historyItems(
                 viewModel::setRange,
                 viewModel::setVo2Sport,
                 viewModel::showDate,
+                viewModel::showEarlierVo2,
             )
         }
         if (metric == DetailMetric.FitnessAge) {

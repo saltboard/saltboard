@@ -335,7 +335,11 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             QaScreen.Kind.ActivitiesFiltered -> filteredActivities(account)
 
             QaScreen.Kind.Metric -> checkNotNull(screen.metric).let {
-                MetricDetailRoute(it.name, "${account.today}", it.defaultRange.name)
+                MetricDetailRoute(
+                    it.name,
+                    "${account.today}",
+                    (screen.range ?: it.defaultRange).name,
+                )
             }
 
             // The app's own licence, the longest text.

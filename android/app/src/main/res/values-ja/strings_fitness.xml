@@ -49,6 +49,24 @@
     <plurals name="fitness_vo2_chart_desc">
         <item quantity="other">%1$sの VO2 Max：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</item>
     </plurals>
+    <string name="fitness_vo2_history_running">ランニング · %1$s</string>
+    <string name="fitness_vo2_history_cycling">サイクリング · %1$s</string>
+    <string name="fitness_vo2_change_before">その前の %2$s 日間と比べて %1$s</string>
+    <string name="fitness_vo2_change_before_same">その前の %1$s 日間とほぼ同じ</string>
+    <string name="fitness_vo2_medians">直近 %1$s 日間の代表的な値 %2$s、その前 %3$s</string>
+    <string name="fitness_vo2_change_years">%2$s 年から %3$s 年で %1$s（年ごとの代表的な値）</string>
+    <string name="fitness_vo2_change_years_same">%1$s 年から %2$s 年でほぼ横ばい（年ごとの代表的な値）</string>
+    <string name="fitness_vo2_estimates">推定値</string>
+    <string name="fitness_vo2_year_median">年ごとの代表的な値</string>
+    <string name="fitness_vo2_show_earlier">以前の分を表示</string>
+    <string name="fitness_vo2_loading_earlier">以前の年を読み込み中</string>
+    <string name="fitness_vo2_first_estimate">見つかった最初の推定：%1$s。%2$s までさかのぼって検索しました。</string>
+    <string name="fitness_vo2_none_found">推定値は見つかりませんでした。%1$s までさかのぼって検索しました。</string>
+    <string name="fitness_vo2_show_running">ランニングの推定値を表示</string>
+    <string name="fitness_vo2_show_cycling">サイクリングの推定値を表示</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="other">VO2 Max、%1$s：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</item>
+    </plurals>
     <string name="fitness_about_vo2">全力運動時に体が毎分使える酸素の最大量を、体重あたりで Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
     <string name="fitness_age_line">実年齢 %1$d · 達成可能 %2$d · Garmin の推定値</string>
     <string name="fitness_age_line_no_achievable">実年齢 %1$d · Garmin の推定値</string>

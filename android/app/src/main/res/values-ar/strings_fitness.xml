@@ -63,6 +63,29 @@
         <item quantity="many">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
         <item quantity="other">&#x200F;VO2max خلال %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">الجري · %1$s</string>
+    <string name="fitness_vo2_history_cycling">ركوب الدراجة · %1$s</string>
+    <string name="fitness_vo2_change_before">&#x200F;%1$s مقارنة بالأيام الـ%2$s السابقة</string>
+    <string name="fitness_vo2_change_before_same">تقريبًا كما في الأيام الـ%1$s السابقة</string>
+    <string name="fitness_vo2_medians">القيمة النموذجية لآخر %1$s يومًا %2$s، وقبلها %3$s</string>
+    <string name="fitness_vo2_change_years">&#x200F;%1$s من %2$s إلى %3$s (القيمة النموذجية لكل سنة)</string>
+    <string name="fitness_vo2_change_years_same">دون تغيير تقريبًا من %1$s إلى %2$s (القيمة النموذجية لكل سنة)</string>
+    <string name="fitness_vo2_estimates">التقديرات</string>
+    <string name="fitness_vo2_year_median">القيمة النموذجية لكل سنة</string>
+    <string name="fitness_vo2_show_earlier">عرض الأقدم</string>
+    <string name="fitness_vo2_loading_earlier">جارٍ تحميل سنة أقدم</string>
+    <string name="fitness_vo2_first_estimate">أول تقدير عُثر عليه: %1$s. شمل البحث البيانات منذ %2$s.</string>
+    <string name="fitness_vo2_none_found">لم يُعثر على أي تقدير. شمل البحث البيانات منذ %1$s.</string>
+    <string name="fitness_vo2_show_running">عرض تقديرات الجري</string>
+    <string name="fitness_vo2_show_cycling">عرض تقديرات ركوب الدراجة</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="zero">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="one">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="two">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="few">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="many">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+        <item quantity="other">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب والوتيرة أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). لا تحدّثها جلسات الويك سيرف والسباحة. القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
 
     <!-- Fitness age detail -->
