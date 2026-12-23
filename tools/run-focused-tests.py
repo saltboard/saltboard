@@ -79,8 +79,8 @@ def read_results(folder: Path) -> dict[str, str | None]:
         for case in ET.parse(file).getroot().iter("testcase"):
             if case.find("skipped") is None:
                 failure = case.find("failure")
-                message = None if failure is None else (failure.get("message") or "failed").strip().splitlines()[0][:300]
-                results[f"{case.get('classname')}.{case.get('name')}"] = message
+                lines = [] if failure is None else (failure.get("message") or "").strip().splitlines() or ["no message"]
+                results[f"{case.get('classname')}.{case.get('name')}"] = lines[0][:300] if lines else None
     return results
 
 

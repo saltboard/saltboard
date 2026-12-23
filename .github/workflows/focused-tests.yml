@@ -9,7 +9,8 @@ name: Focused tests
 # tools/test-run-focused-tests.py tests it.
 #
 # Security: read-only (`contents: read`), no secrets, and the Gradle cache is only read. The inputs reach the script
-# through environment variables, and it passes to Gradle only names of classes that it found in the test sources.
+# through environment variables, and it passes to Gradle only names of classes that it found in the test sources, with
+# a method name of letters, digits, `_` and `*`.
 
 on:
   workflow_dispatch:

@@ -284,6 +284,9 @@ It exits with 1 on findings, so it can be a git hook: a `.git/hooks/pre-push` wi
 `gradle/libs.versions.toml` updates the script's version and SHA-256 too; CI's "Style check script (tests)" fails
 until they match.
 
+Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
+not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
+
 ### Focused tests
 
 When CI fails in one or a few test classes, check the fix with the **Focused tests** workflow instead of a full CI
@@ -291,7 +294,7 @@ run: **Actions** → **Focused tests** → **Run workflow**, choose the branch a
 or commas. It compiles the app and runs only them, in about three minutes.
 
 - **Names**: `LoginViewModelTest`, some methods `ShareCardModelFormatTest.the*`, or several classes `Qa*Test`; at most 20
-  classes. A name that matches no test class fails at once.
+  classes. A name that matches no test class fails before the build.
 - **Repeat** (1 to 20) runs the tests that many times and reports how often each one failed: for a test that fails
   only now and then.
 - The log shows each failure with its stack trace; the job summary lists the failed tests.
@@ -300,12 +303,9 @@ or commas. It compiles the app and runs only them, in about three minutes.
 gh workflow run focused-tests.yml --ref <branch> -f classes="LoginViewModelTest TodayPartsTest" -f repeat=5
 ```
 
-It needs write access; on a fork, run it in the fork's Actions. It is no required check: push the fix as usual, and
+It needs write access; on a fork, run it in the fork's Actions. It is not a required check: push the fix as usual, and
 CI, which runs every test, stays the judge. The render tests (share previews, RTL previews, QA screenshots) run only
 in their own workflows. Locally: `TEST_CLASSES="LoginViewModelTest" tools/run-focused-tests.py`.
-
-Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
-not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
 
 ## Dependency verification
 

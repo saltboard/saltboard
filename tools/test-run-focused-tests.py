@@ -121,6 +121,11 @@ class RunFocusedTests(unittest.TestCase):
         self.assertIn("::error::a.sleep.SleepTest.naps failed in 2 of 3 rounds: expected:<1> 100 %25\n", log)
         self.assertIn("- a.sleep.SleepTest.naps failed in 2 of 3 rounds: expected:&lt;1&gt; 100 %\n", summary)
 
+    def test_a_failure_without_a_message_is_reported(self):
+        for message in ("", 'message=""', 'message=" &#10; "'):
+            _, log, _, _ = self.run_script("SleepTest", rounds=[(1, results((*SLEEP[:2], f"<failure {message}/>")))])
+            self.assertIn("::error::a.sleep.SleepTest.adds failed in 1 of 1 rounds: no message\n", log)
+
     def test_a_failed_build_ends_the_run(self):
         code, log, _, calls = self.run_script("SleepTest", "3", [(1, "")])
         self.assertEqual((code, len(calls)), (1, 1))
