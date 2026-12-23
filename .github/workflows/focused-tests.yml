@@ -12,6 +12,8 @@ name: Focused tests
 # through environment variables, and it passes to Gradle only names of classes that it found in the test sources.
 
 on:
+  push:
+    branches: [tmp/325]
   workflow_dispatch:
     inputs:
       classes:
@@ -35,6 +37,14 @@ jobs:
     name: Focused tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {c: "LoginViewModelTest TodayPartsTest", r: "5"}
+          - {c: "ProbeTest", r: "4"}
+          - {c: "LoginViewModelTset", r: "1"}
+          - {c: "LoginViewModelTest.gone", r: "3"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +62,10 @@ jobs:
 
       - name: Run the tests
         env:
-          TEST_CLASSES: ${{ inputs.classes }}
-          TEST_REPEAT: ${{ inputs.repeat }}
-        run: tools/run-focused-tests.py
+          TEST_CLASSES: ${{ matrix.c }}
+          TEST_REPEAT: ${{ matrix.r }}
+        run: date +%T.%N; tools/run-focused-tests.py; s=$?; date +%T; cat android/app/build/test-results/testDebugUnitTest/*.xml | grep '<testsuite ' ; exit $s
+        shell: bash {0}
+
+      - if: always()
+        run: cat $GITHUB_STEP_SUMMARY || true
