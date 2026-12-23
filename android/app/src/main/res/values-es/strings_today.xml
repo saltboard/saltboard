@@ -61,10 +61,6 @@
     <string name="hint_rate_limited_body_soon">Demasiadas solicitudes por ahora. Saltboard lo volverá a intentar en un momento.</string>
     <string name="hint_sleep_title">Sueño</string>
 
-    <string name="reason_not_synced">Sin sincronizar</string>
-    <string name="reason_no_reading">Sin lectura</string>
-    <string name="reason_offline">Sin conexión</string>
-    <string name="reason_not_loaded">No cargado</string>
     <string name="ring_reason_not_synced">sin sincr.</string>
     <string name="ring_reason_no_reading">sin lectura</string>
     <string name="ring_reason_offline">sin conexión</string>
@@ -121,13 +117,16 @@
     <string name="today_vitals_rhr">FC reposo</string>
     <string name="today_vitals_hrv">VFC</string>
     <string name="today_vitals_stress">Estrés</string>
-    <string name="today_unit_avg">med.</string>
-    <string name="today_vitals_below_usual">%1$s por debajo de lo habitual</string>
-    <string name="today_vitals_above_usual">%1$s por encima de lo habitual</string>
+    <string name="today_vitals_below_usual">%1$s bajo lo habitual</string>
+    <string name="today_vitals_above_usual">%1$s sobre lo habitual</string>
     <string name="today_vitals_about_usual">lo habitual</string>
-    <string name="today_vitals_trend_usual">habitual</string>
-    <string name="today_vitals_trend_above">sobre lo habitual</string>
-    <string name="today_vitals_trend_below">bajo lo habitual</string>
+    <string name="today_vitals_last_night">anoche</string>
+    <string name="today_vitals_that_night">esa noche</string>
+    <string name="today_vitals_seven_days">media %1$s días</string>
+    <string name="today_vitals_hrv_learning">Aprendiendo</string>
+    <string name="today_vitals_hrv_average">Media de %1$s días: %2$s</string>
+    <string name="today_vitals_of_max">de %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s de %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery y estrés</string>
     <string name="today_bb_charged">Cargado</string>

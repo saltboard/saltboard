@@ -45,6 +45,11 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 - Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt`; everything else
   calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
   `android/docs/design.md` §12.
+- Cards in the new look: colour by topic from `SaltboardTheme.topics`, within the colour budget (one strong hero, at
+  most three topic blocks in one viewport, a third of the cards neutral, heart never a red block), always with the
+  topic's name and badge shape; built from `TopicBadge`, `CardHeader`, `MetricTileRow`/`MetricTile` and `StatusLine`,
+  never a tile of your own; laid out by effective width (`CompactLayout.tileForm`), heights only as minimums
+  (`android/docs/design.md` §1, §2.1, §4.1).
 - Colours from `MaterialTheme.colorScheme` / `SaltboardTheme.colors`, spacing from `SaltboardSpacing`, charts only through
   `core/ui/chart`, maps only through `core/ui/map`. Light and dark, dynamic colour on and off.
 - MapLibre is called only behind the map engine (`LocalMapEngine` / `AppContainer.mapEngine`): a screen draws

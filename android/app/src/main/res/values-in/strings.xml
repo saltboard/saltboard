@@ -58,7 +58,7 @@
     <string name="unit_vo2max">ml/kg/mnt</string>
 
     <string name="hrv_balanced">Seimbang</string>
-    <string name="hrv_unbalanced">Tidak Seimbang</string>
+    <string name="hrv_unbalanced">Tidak imbang</string>
     <string name="hrv_low">Rendah</string>
     <string name="hrv_poor">Buruk</string>
     <string name="hrv_building">Menyusun rentang dasar</string>

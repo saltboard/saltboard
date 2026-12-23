@@ -68,6 +68,25 @@ class CompactLayoutTest {
         assertEquals(1, CompactLayout.gridColumns(0, 412f, 1f))
     }
 
+    @Test
+    fun effectiveWidthJoinsTheWindowAndTheTextSize() {
+        assertEquals(360f, CompactLayout.effectiveWidthDp(360f, 1f))
+        assertEquals(180f, CompactLayout.effectiveWidthDp(360f, 2f))
+    }
+
+    @Test
+    fun tilesLeaveTheSharedRowByEffectiveWidth() {
+        assertEquals(TileForm.SharedWithChevron, CompactLayout.tileForm(411f, 1f))
+        assertEquals(TileForm.SharedWithChevron, CompactLayout.tileForm(400f, 1f))
+        assertEquals(TileForm.Shared, CompactLayout.tileForm(399f, 1f))
+        assertEquals(TileForm.Shared, CompactLayout.tileForm(340f, 1f))
+        assertEquals(TileForm.OwnRow, CompactLayout.tileForm(339f, 1f))
+        assertEquals(TileForm.OwnRow, CompactLayout.tileForm(411f, 1.3f))
+        assertEquals(TileForm.OwnRow, CompactLayout.tileForm(240f, 1f))
+        assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.tileForm(411f, 2f))
+        assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.tileForm(239f, 1f))
+    }
+
     private companion object {
         const val TABS = 4
     }

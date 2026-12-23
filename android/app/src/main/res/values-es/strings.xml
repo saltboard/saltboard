@@ -58,7 +58,7 @@
     <string name="unit_vo2max">ml/kg/min</string>
 
     <string name="hrv_balanced">Equilibrado</string>
-    <string name="hrv_unbalanced">Desequilibrado</string>
+    <string name="hrv_unbalanced">Sin equilibrio</string>
     <string name="hrv_low">Bajo</string>
     <string name="hrv_poor">Deficiente</string>
     <string name="hrv_building">Estableciendo referencia</string>

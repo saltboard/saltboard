@@ -255,22 +255,24 @@ fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarC
 )
 
 /**
- * The one card surface of the app (design.md: filled Card, surfaceContainerLow, large shape).
- * Every screen uses this so Today, Week/Month, detail and Settings look the same.
+ * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
+ * large shape). Every screen uses this so Today, Week/Month, detail and Settings look the same.
  */
 @Composable
 fun SaltboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val tone = SaltboardTheme.topics.neutral
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = tone.container,
+            contentColor = tone.content,
         ),
         content = content,
     )
 }
 
-/** First load without cache: 3 skeleton cards (design.md 4). Blocks are Highest on a Low card, so they show. */
+/** First load without cache: 3 skeleton cards (design.md 4). Highest blocks show on the neutral card. */
 @Composable
 fun SkeletonCards(modifier: Modifier = Modifier) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -369,7 +371,8 @@ fun FullScreenState(
 // ---------------------------------------------------------------- numbers
 
 /**
- * Number in [numberStyle] followed by a smaller, regular-weight unit in onSurfaceVariant (design.md 2.2).
+ * Number in [numberStyle] followed by a smaller, regular-weight unit in [unitColor]
+ * (design.md 2.2).
  * The number span carries no absolute size: render it with `style = numberStyle`, so auto-size can shrink it.
  * The unit is sized relative to the number, so it shrinks with it.
  */
@@ -379,8 +382,9 @@ fun numberWithUnit(
     unit: String?,
     numberStyle: TextStyle,
     unitStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    unitColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): AnnotatedString {
-    val unitSpan = unitSpan(numberStyle, unitStyle)
+    val unitSpan = unitSpan(numberStyle, unitStyle).copy(color = unitColor)
     return buildAnnotatedString {
         withStyle(numberSpan(numberStyle)) { append(number) }
         if (!unit.isNullOrEmpty()) {

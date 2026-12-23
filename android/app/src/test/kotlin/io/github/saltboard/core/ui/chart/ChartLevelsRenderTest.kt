@@ -57,7 +57,7 @@ class ChartLevelsRenderTest {
             SaltboardTheme(darkTheme = dark, dynamicColor = false) {
                 level = MaterialTheme.colorScheme.onSurface
                 dot = SaltboardTheme.colors.seriesSteps
-                card = MaterialTheme.colorScheme.surfaceContainerLow
+                card = SaltboardTheme.topics.neutral.container
                 Column(Modifier.width(360.dp).background(card)) {
                     SaltboardLineChart(
                         x = (0 until DOTS).map { it.toDouble() },

@@ -10,7 +10,7 @@ SPDX-PackageName = "Saltboard"
 SPDX-PackageSupplier = "Bartłomiej Krukowski and the Saltboard contributors"
 SPDX-PackageDownloadLocation = "https://github.com/saltboard/saltboard"
 
-# Own files without comment syntax: docs, generated art (SVG, PNG previews), synthetic fixtures (JSON, FIT
+# Own files without comment syntax: docs, generated art and mockups (SVG, PNG, WebP), synthetic fixtures (JSON, FIT
 # zips), allowlists, release metadata, NOTICE and the lint baselines.
 [[annotations]]
 path = [
@@ -18,6 +18,7 @@ path = [
     "**/*.json",
     "**/*.svg",
     "**/*.png",
+    "**/*.webp",
     "**/*.zip",
     "**/.synthetic",
     "privacy/*.txt",

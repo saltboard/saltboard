@@ -62,10 +62,6 @@
     <string name="hint_rate_limited_body_soon">Terlalu banyak permintaan untuk saat ini. Saltboard akan segera mencoba lagi.</string>
     <string name="hint_sleep_title">Tidur</string>
 
-    <string name="reason_not_synced">Belum sinkron</string>
-    <string name="reason_no_reading">Tanpa data</string>
-    <string name="reason_offline">Offline</string>
-    <string name="reason_not_loaded">Tidak dimuat</string>
     <string name="ring_reason_not_synced">belum sinkron</string>
     <string name="ring_reason_no_reading">tanpa data</string>
     <string name="ring_reason_offline">offline</string>
@@ -122,13 +118,16 @@
     <string name="today_vitals_rhr">HR istirahat</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">Stres</string>
-    <string name="today_unit_avg">rata-rata</string>
     <string name="today_vitals_below_usual">%1$s di bawah biasanya</string>
     <string name="today_vitals_above_usual">%1$s di atas biasanya</string>
     <string name="today_vitals_about_usual">seperti biasanya</string>
-    <string name="today_vitals_trend_usual">seperti biasa</string>
-    <string name="today_vitals_trend_above">di atas biasanya</string>
-    <string name="today_vitals_trend_below">di bawah biasanya</string>
+    <string name="today_vitals_last_night">tadi malam</string>
+    <string name="today_vitals_that_night">malam itu</string>
+    <string name="today_vitals_seven_days">rerata %1$s hari</string>
+    <string name="today_vitals_hrv_learning">Kalibrasi</string>
+    <string name="today_vitals_hrv_average">Rata-rata %1$s hari: %2$s</string>
+    <string name="today_vitals_of_max">dari %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s dari %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery &amp; stres</string>
     <string name="today_bb_charged">Terisi</string>

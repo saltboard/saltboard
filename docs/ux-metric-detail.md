@@ -66,7 +66,7 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 - **Buttons:** M3E connected `ToggleButton`s (`ButtonGroupDefaults.connected*ButtonShapes()`), equal weight, full card
   width, 40 dp high with 48 dp touch targets, a check icon on the selected one, and a `SegmentTick` haptic on change.
   Only the ranges valid for the metric are shown (VO2max and fitness age: 30D/90D/1Y/All, `ux-fitness-metrics.md`).
-- **Stats tiles move into the card** (`surfaceContainer` on the card's `surfaceContainerLow`) because they are per range.
+- **Stats tiles move into the card** (`surfaceContainer` on the neutral card) because they are per range.
   Three share the row; where a third is too narrow for a value with its unit or for a word of a label (200 % font on a
   small phone), they stand below each other at the full width.
 - **While a range loads:** the card keeps its size; the chart area shows the skeleton, and the date label already shows the

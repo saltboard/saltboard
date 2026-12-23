@@ -12,6 +12,7 @@ repository root.
 | [health.md](health.md) | Health and metric rules: baselines, thresholds, wording, insights |
 | [ios-plan.md](ios-plan.md) | If we build an iOS app: feature rules, shared logic, CI, versioning |
 | [adr/](adr/README.md) | Architecture decision records: the "why" behind the big choices |
+| [design-review/2026-12-redesign.md](design-review/2026-12-redesign.md) | The redesign of December 2026: the direction, rules, objections and answers, mockups |
 | [app-versions.md](app-versions.md) | `app-versions.json`: the force-update file (minimum / recommended version, update pages) |
 
 ## UX specs (current behaviour, per screen)

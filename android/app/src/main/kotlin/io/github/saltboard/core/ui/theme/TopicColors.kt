@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import io.github.saltboard.core.ui.components.SaltboardShape
+
+/** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */
+enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
+
+/** The colours of one card: its [container], the text on it and the quieter text on it. */
+@Immutable
+data class CardTone(val container: Color, val content: Color, val secondaryContent: Color)
+
+/**
+ * One topic's tokens. A colour never stands alone: the name and the [badgeShape] come with it, as
+ * two topics can look the same to a colour-blind person (sleep and energy).
+ */
+@Immutable
+data class TopicColors(
+    /** The card filled with the topic's colour; the neutral card for a topic that has no block. */
+    val block: CardTone,
+    /** Fills the badge; at least 3:1 on [block] and on the neutral card. */
+    val accent: Color,
+    /** The glyph on [accent]. */
+    val onAccent: Color,
+    val badgeShape: SaltboardShape,
+) {
+    /** Bars and lines of the topic's charts: the accent, which stands out on either card. */
+    val series: Color get() = accent
+}
+
+/**
+ * Topic colours and the neutral card (android/docs/design.md §2.1), light and dark. They never
+ * follow the wallpaper, so a topic keeps its colour on every phone. TopicColorsTest checks the
+ * contrast of every pair and simulates colour blindness.
+ */
+@Immutable
+data class SaltboardTopicColors(
+    /** The card without a topic colour; the topic then shows in the badge alone. */
+    val neutral: CardTone,
+    private val topics: Map<Topic, TopicColors>,
+) {
+    fun of(topic: Topic): TopicColors = topics.getValue(topic)
+}
+
+private val LightNeutral = CardTone(Color(0xFFFFFFFF), Color(0xFF182028), Color(0xFF485058))
+private val DarkNeutral = CardTone(Color(0xFF1A2630), Color(0xFFE8F0F0), Color(0xFFB8C4C8))
+
+val SaltboardLightTopicColors = SaltboardTopicColors(
+    neutral = LightNeutral,
+    topics = mapOf(
+        Topic.Activity to lightTopic(
+            CardTone(Color(0xFFFFD890), Color(0xFF402800), Color(0xFF6A4F20)),
+            accent = Color(0xFFA85800),
+            SaltboardShape.Sunny,
+        ),
+        Topic.Sleep to lightTopic(
+            CardTone(Color(0xFFD8D0FF), Color(0xFF201850), Color(0xFF484076)),
+            accent = Color(0xFF6048C0),
+            SaltboardShape.Circle,
+        ),
+        // Heart cards stay neutral: a red block reads as an alarm.
+        Topic.Heart to lightTopic(
+            LightNeutral,
+            accent = Color(0xFFC03028),
+            SaltboardShape.Cookie4,
+        ),
+        Topic.Energy to lightTopic(
+            CardTone(Color(0xFFC0E0FF), Color(0xFF002848), Color(0xFF2A5070)),
+            accent = Color(0xFF0060C0),
+            SaltboardShape.Pill,
+        ),
+        Topic.Fitness to lightTopic(
+            CardTone(Color(0xFFC8F0B8), Color(0xFF103010), Color(0xFF385A35)),
+            accent = Color(0xFF287028),
+            SaltboardShape.Arch,
+        ),
+        Topic.Body to lightTopic(
+            CardTone(Color(0xFFE8E0D0), Color(0xFF302820), Color(0xFF585047)),
+            accent = Color(0xFF786048),
+            SaltboardShape.Square,
+        ),
+        Topic.Water to lightTopic(
+            CardTone(Color(0xFFA0F0E0), Color(0xFF003030), Color(0xFF235A57)),
+            accent = Color(0xFF007870),
+            SaltboardShape.Cookie9,
+        ),
+    ),
+)
+
+val SaltboardDarkTopicColors = SaltboardTopicColors(
+    neutral = DarkNeutral,
+    topics = mapOf(
+        Topic.Activity to darkTopic(
+            CardTone(Color(0xFF503000), Color(0xFFFFE0B0), Color(0xFFD8B989)),
+            accent = Color(0xFFFFB040),
+            SaltboardShape.Sunny,
+        ),
+        Topic.Sleep to darkTopic(
+            CardTone(Color(0xFF302860), Color(0xFFE0D8FF), Color(0xFFB9B1DC)),
+            accent = Color(0xFFB0A0FF),
+            SaltboardShape.Circle,
+        ),
+        Topic.Heart to darkTopic(
+            DarkNeutral,
+            accent = Color(0xFFFF9080),
+            SaltboardShape.Cookie4,
+        ),
+        Topic.Energy to darkTopic(
+            CardTone(Color(0xFF003060), Color(0xFFD0E8FF), Color(0xFFA2C0DC)),
+            accent = Color(0xFF70B0FF),
+            SaltboardShape.Pill,
+        ),
+        Topic.Fitness to darkTopic(
+            CardTone(Color(0xFF184018), Color(0xFFD0F8C8), Color(0xFFA8D0A1)),
+            accent = Color(0xFF80D870),
+            SaltboardShape.Arch,
+        ),
+        Topic.Body to darkTopic(
+            CardTone(Color(0xFF403830), Color(0xFFF0E8D8), Color(0xFFC9C1B3)),
+            accent = Color(0xFFD8B898),
+            SaltboardShape.Square,
+        ),
+        Topic.Water to darkTopic(
+            CardTone(Color(0xFF004040), Color(0xFFB8F8F0), Color(0xFF90D0C9)),
+            accent = Color(0xFF40D8C8),
+            SaltboardShape.Cookie9,
+        ),
+    ),
+)
+
+/** A light topic: a white glyph on the dark accent. */
+private fun lightTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
+    TopicColors(block, accent, onAccent = Color(0xFFFFFFFF), badgeShape)
+
+/** A dark topic: a near-black glyph on the bright accent. */
+private fun darkTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
+    TopicColors(block, accent, onAccent = Color(0xFF101818), badgeShape)
+
+val LocalSaltboardTopicColors = staticCompositionLocalOf { SaltboardLightTopicColors }

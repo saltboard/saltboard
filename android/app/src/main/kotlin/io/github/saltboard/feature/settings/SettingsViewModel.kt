@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  * it from `LocalSurfArt`, like every other screen.
  */
 data class SettingsUiState(
-    val useDynamicColor: Boolean = true,
+    val useDynamicColor: Boolean = AppPreferences.DEFAULT_DYNAMIC_COLOR,
     val useTranslucentBars: Boolean = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
     /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
     val useSmoothCorners: Boolean = AppPreferences.DEFAULT_SMOOTH_CORNERS,

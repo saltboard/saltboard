@@ -34,11 +34,11 @@ import io.github.saltboard.feature.update.UpdateGate
  */
 @Composable
 fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
+    // The look settings: their defaults until DataStore answers, so a cold start with nothing
+    // stored draws the default look from the first frame.
     val dynamicColor by container.preferences.useDynamicColor.collectAsStateWithLifecycle(
-        initialValue = true,
+        initialValue = AppPreferences.DEFAULT_DYNAMIC_COLOR,
     )
-    // The experimental looks: their defaults until DataStore answers, so a cold start with
-    // nothing stored draws the default look from the first frame.
     val translucentBars by container.preferences.useTranslucentBars.collectAsStateWithLifecycle(
         initialValue = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
     )

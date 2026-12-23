@@ -12,15 +12,17 @@ targets.
    the header card, §6.3) and never floats as a faint watermark on `surface`, where it reads as a rendering glitch.
 2. **Always background.** Art never carries information and never sits under a control, a chart or a number. Text sits
    on art only under the contrast rules of §3.
-3. **Two modes for background scenes:**
+3. **Colour is not art.** The coloured cards and badges of the topics (`android/docs/design.md` §2.1) carry
+   meaning, stay on with Illustrations off, and follow the colour budget, not the limits for tonal art below.
+4. **Two modes for background scenes:**
    - **Full**: the fixed surf palette (dawn/dusk sky, sun, aqua → deep-blue sea, sand, palm, amber/coral boards), used
      only where text does not overlap it (a text-safe zone, or text placed below it).
    - **Tonal**: shapes in `colorScheme.primary` blended into `surface`; follows dynamic colour and may sit behind text.
-4. **One motif vocabulary:** an island with a palm, two boards in the sand (the app icon's amber and coral boards), the
+5. **One motif vocabulary:** an island with a palm, two boards in the sand (the app icon's amber and coral boards), the
    sun on the horizon, layered waves. Sport scenes add one-colour figures (`design/sport-art/README.md`, Figure rules).
-5. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
+6. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
    entrance motion (§5.4), cards one roll-in (§6.1).
-6. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. Today
+7. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. Today
    is the one exception: the hero card's wave and the Sleep card's night sky (§6.4), two quiet tonal bands of one
    family.
 
@@ -223,7 +225,7 @@ The Sleep card carries the night, in the wave's family: flat tonal shapes, no fi
   may pass over the moon, which the tonal limits allow. The swell (10–12 dp, the row wave's two layers) stays inside
   the card's 16 dp bottom padding. In right to left the moon and stars sit at the end, now the left; the motif has no
   direction of its own.
-- **Paint:** `primary` blended into the card (`surfaceContainerLow`) as opaque colours: moon and stars 0.12, swell
+- **Paint:** `primary` blended into the neutral card as opaque colours: moon and stars 0.12, swell
   0.06 (back) and 0.10 (front), within the 0.16 cap and scaled down by `tonalAlphaScale` with dynamic colour; ≤ 1.3:1
   against the card in light and ≤ 1.4:1 in dark; `onSurfaceVariant` ≥ 7:1 over every shape.
 - **Size and motion:** no inset, so the card keeps its size with Illustrations on or off; static.

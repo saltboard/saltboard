@@ -37,6 +37,9 @@ enum class SaltboardHaptic(
 
     /** The drag along the floating tab bar ends and selects a tab: a light tick. */
     TabRelease(HapticFeedbackType.SegmentTick),
+
+    /** A tap on a metric tile opens its detail: the platform's click of a key. */
+    CardTap(HapticFeedbackType.VirtualKey),
 }
 
 /** Plays [haptic]. */
