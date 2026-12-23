@@ -64,8 +64,10 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 - The developer options' network log (#224) is memory only (`data.devlog.NetworkLog`): requests reach it only
   through `NetworkLogInterceptor` and cache decisions only through `GarminApiExecutor`; every entry and the
   copied text go through `LogMasking`. Never write it to disk, logcat, saved state or a navigation argument.
-- Manifest: only the launcher activity is exported; any new exported component, deep link, permission,
-  `PendingIntent` (must be `FLAG_IMMUTABLE`), WebView or `<queries>` entry needs a security review.
+- Manifest: the launcher activity is the only component the app itself exports. WorkManager and ProfileInstaller
+  add exported ones, each guarded by a system permission; `privacy/components.txt` lists all of them, every
+  provider and the `<queries>`, and CI compares it with the merged manifest. Any new exported component, provider, deep link,
+  permission, `PendingIntent` (must be `FLAG_IMMUTABLE`), WebView or `<queries>` entry needs a security review.
 
 ## Build and tests
 

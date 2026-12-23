@@ -222,7 +222,7 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
 ### 2.5 Permissions
 
 - `privacy/permissions.txt` is the one list of the permissions the app may request, with the reason for each; this
-  skill keeps no list of its own. CI ("Merged manifest permissions (allowlist)", `tools/check-allowlist.sh`) fails
+  skill keeps no list of its own. CI ("Merged manifests (allowlist)", `tools/check-allowlist.sh`) fails
   when the merged manifest of a build that ships requests anything else, and `PRIVACY.md` ("Permissions") names
   every entry. A library permission the app does not need is removed in the app's manifest with
   `tools:node="remove"`; deleting such a line needs the same review as a new permission. Every new permission is a
@@ -231,12 +231,18 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
 
 ### 2.6 Exported components, intents, deep links
 
-- Only `MainActivity` (launcher) is exported. `grep -n 'exported\|intent-filter\|<data ' app/src/main/AndroidManifest.xml`.
+- `privacy/components.txt` is the one list of what the merged manifest exports (with the guarding permission), its
+  providers and startup initializers, `<queries>` and declared permissions; the same CI step fails on any
+  difference. The app itself exports only `MainActivity` (launcher); WorkManager adds `SystemJobService`
+  (`BIND_JOB_SERVICE`, only the system) and `DiagnosticsReceiver`, ProfileInstaller adds `ProfileInstallReceiver`
+  (both `DUMP`: the system and adb). Debuggable builds also export two Compose tooling activities. A new exported component without a guard that only the system or the app itself can hold is a finding until
+  justified. A new provider or initializer runs code at every app start: read what it does.
+- Deep links are not in that list: `grep -n 'intent-filter\|<data ' app/src/main/AndroidManifest.xml`.
 - Deep links / app links: any `<data android:scheme>` must validate every parameter, never accept a key
   or a URL to load, and use `autoVerify` for https links.
 - `PendingIntent` must be `FLAG_IMMUTABLE`; implicit intents must not carry personal data; outgoing intents
   (`openInGarminConnect`, browser) use constant/https URLs only.
-- `<queries>` entries justified (today: Custom Tabs, and the one Garmin Connect package for "Open Garmin
+- `<queries>` entries justified (Custom Tabs, and the one Garmin Connect package for "Open Garmin
   Connect"; no broad `QUERY_ALL_PACKAGES`).
 
 ### 2.7 WebViews
@@ -276,7 +282,7 @@ or data sent to a third party is **Critical**.
   locale, app or user details beyond the documented User-Agent, `Referer`, remote config or feature-flag
   fetches, crash/ANR upload, log upload.
 - **Permissions**: any new entry in `privacy/permissions.txt` (2.5; it covers those merged from libraries) and any
-  new `<queries>` entry.
+  new provider, initializer or `<queries>` entry in `privacy/components.txt` (2.6).
 - **Outgoing links**: links opened in the browser carry no personal data in the URL (ids, dates, values).
 - **Update check** (when it exists): default Off, once a day at most, no identifiers, only the GitHub
   releases endpoint of `saltboard/saltboard`.
