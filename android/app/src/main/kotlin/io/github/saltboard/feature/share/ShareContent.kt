@@ -310,11 +310,7 @@ fun buildShareContent(
 }
 
 /** A pace of [mps] per [length] ([LengthPace]): `3:31 /100 m`, the split `2:05 /500 m`. */
-private fun pacePerLength(
-    kind: ShareMetricKind,
-    mps: Double?,
-    length: PaceLength,
-): ShareMetric? =
+private fun pacePerLength(kind: ShareMetricKind, mps: Double?, length: PaceLength): ShareMetric? =
     LengthPace.of(mps, length)?.let {
         ShareMetric(kind, clock(it.seconds), Format.paceLengthSymbol(length))
     }

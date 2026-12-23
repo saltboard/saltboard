@@ -239,7 +239,9 @@ fun buildLapsModel(
             }
 
         sport == LapSport.Rowing -> LapAxis.PacePer500m
+
         sport == LapSport.Cycling -> LapAxis.Speed
+
         else -> LapAxis.Pace
     }
     val pool = sport == LapSport.PoolSwim
