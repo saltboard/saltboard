@@ -489,7 +489,7 @@ class SyntheticAccount(
         // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
         val distance = when (kind) {
             SyntheticActivityKind.Strength -> null
-            SyntheticActivityKind.LapSwimming -> 1_500.0
+            SyntheticActivityKind.LapSwimming -> poolSwimMeters(newest)
             SyntheticActivityKind.IndoorRowing -> duration * 4.0
             else -> duration * 2.6
         }
@@ -498,12 +498,17 @@ class SyntheticAccount(
         return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
     }
 
+    /** A pool swim of 1,500 m; 1,500 yd for the newest one of [QaDataSet.YardPoolSwim]. */
+    private fun poolSwimMeters(newest: Boolean): Double =
+        if (newest && dataSet == QaDataSet.YardPoolSwim) 1_371.6 else 1_500.0
+
     /** The sport the data set gives its newest activity; null keeps the every-other-day rotation. */
     private fun newestKind(): SyntheticActivityKind? = when (dataSet) {
         QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
         QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
         QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
         QaDataSet.WalkWithIndoorLaps -> SyntheticActivityKind.Walking
+        QaDataSet.YardPoolSwim -> SyntheticActivityKind.LapSwimming
         else -> null
     }
 

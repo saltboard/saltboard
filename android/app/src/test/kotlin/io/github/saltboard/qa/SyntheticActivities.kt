@@ -79,6 +79,7 @@ data class SyntheticActivity(
                 anaerobicTrainingEffect = anaerobicTrainingEffect,
                 moderateIntensityMinutes = moderateIntensityMinutes,
                 vigorousIntensityMinutes = vigorousIntensityMinutes,
+                averageStrokeDistance = type.strokeMeters,
             ),
         )
     }
@@ -95,6 +96,8 @@ enum class SyntheticActivityKind(
     val title: String,
     val fitFixture: String,
     val parentTypeId: Int? = null,
+    /** Meters per stroke, for swims. */
+    val strokeMeters: Double? = null,
 ) {
     Running("running", 1, "Morning run", "fit_run_laps_synthetic.zip"),
     Walking("walking", 9, "Evening walk", "fit_walk_laps_synthetic.zip"),
@@ -105,7 +108,13 @@ enum class SyntheticActivityKind(
         "fit_wakesurf_synthetic.zip",
         parentTypeId = 228,
     ),
-    LapSwimming("lap_swimming", 27, "Pool swim", "fit_pool_synthetic.zip"),
+    LapSwimming(
+        "lap_swimming",
+        27,
+        "Pool swim",
+        "fit_pool_synthetic.zip",
+        strokeMeters = 1.85,
+    ),
     Strength("strength_training", 13, "Strength", "fit_workout_synthetic.zip"),
     Hiking("hiking", 3, "Hike", "fit_hike_synthetic.zip"),
 
@@ -119,6 +128,7 @@ enum class SyntheticActivityKind(
  */
 fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
     QaDataSet.WalkWithIndoorLaps -> "fit_walk_indoor_synthetic.zip"
+    QaDataSet.YardPoolSwim -> "fit_pool_yards_synthetic.zip"
     else -> null
 }
 

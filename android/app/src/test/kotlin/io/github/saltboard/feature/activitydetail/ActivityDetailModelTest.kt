@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
@@ -38,20 +39,20 @@ class ActivityDetailModelTest {
     fun pacePerMetersFromMovingSpeed() {
         // Real open-water swim: averageMovingSpeed 0.4730815 m/s -> 211.4 s per 100 m.
         assertEquals(
-            StatValue("3:31", "/100 m", perMeters = 100),
-            ActivityFormat.pacePerMeters(0.4730815201354541, 100),
+            StatValue("3:31", "/100 m", per = PaceLength.Swim100m),
+            ActivityFormat.pacePerLength(0.4730815201354541, PaceLength.Swim100m),
         )
         assertEquals(
-            StatValue("1:40", "/100 m", perMeters = 100),
-            ActivityFormat.pacePerMeters(1.0, 100),
+            StatValue("1:40", "/100 m", per = PaceLength.Swim100m),
+            ActivityFormat.pacePerLength(1.0, PaceLength.Swim100m),
         )
         // The rowing split: 4 m/s is 125 s per 500 m.
         assertEquals(
-            StatValue("2:05", "/500 m", perMeters = 500),
-            ActivityFormat.pacePerMeters(4.0, 500),
+            StatValue("2:05", "/500 m", per = PaceLength.Rowing500m),
+            ActivityFormat.pacePerLength(4.0, PaceLength.Rowing500m),
         )
-        assertNull(ActivityFormat.pacePerMeters(0.0, 100))
-        assertNull(ActivityFormat.pacePerMeters(null, 500))
+        assertNull(ActivityFormat.pacePerLength(0.0, PaceLength.Swim100m))
+        assertNull(ActivityFormat.pacePerLength(null, PaceLength.Rowing500m))
     }
 
     @Test

@@ -58,7 +58,7 @@ import io.github.saltboard.core.ui.art.cardDecoration
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.numberWithUnit
-import io.github.saltboard.core.ui.spokenPacePerMeters
+import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -295,7 +295,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
 @Composable
 private fun spokenStat(item: StatItem): String {
     val value = item.value
-    value.perMeters?.let { return spokenPacePerMeters(value.number, it) }
+    value.per?.let { return spokenPacePerLength(value.number, it) }
     if (value.unit != CADENCE_SYMBOL) return spokenValue(value.number, value.unit)
     return spokenWhole(
         if (item.label == R.string.act_stat_stroke_rate) {

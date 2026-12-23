@@ -6,6 +6,8 @@ package io.github.saltboard.core.ui
 import android.icu.text.DateIntervalFormat
 import android.icu.text.DateTimePatternGenerator
 import android.icu.util.DateInterval
+import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import java.text.DecimalFormatSymbols
@@ -295,10 +297,11 @@ object Format {
         Measure(integer(units.short(meters)), units.shortUnit)
 
     /**
-     * Meters as whole `m` in both unit systems (`1,500 m`): swims, whose distance is in the pool's
-     * unit.
+     * Meters as whole `m` or `yd` (`1,500 m`, `1,640 yd`) in both unit systems: swims, in the
+     * pool's [unit], and rowing.
      */
-    fun metersMeasure(meters: Double): Measure = Measure(integer(meters), MeasureUnit.Meter)
+    fun lengthMeasure(meters: Double, unit: LengthUnit = LengthUnit.Meters): Measure =
+        Measure(integer(meters / unit.meters), unit.measureUnit)
 
     /** A short length (stride) in `m` / `ft` with [digits] decimals: 1.12 m is 3.67 ft. */
     fun shortLengthMeasure(meters: Double, units: UnitSystem, digits: Int = 2): Measure =
@@ -362,11 +365,16 @@ object Format {
     fun bpmSymbol(): String = symbols().bpm
 
     /**
-     * The unit of a pace per [meters] meters, in the locale's words and digits: `/100 m` for swims,
-     * `/500 m` for the rowing split (`/١٠٠ م`, `/500米`). Meters in both unit systems: the pool's
-     * and the rower's (docs/ux-units.md 1).
+     * The unit of a pace per [length], in the locale's words and digits: `/100 m` or `/100 yd` for
+     * swims, `/500 m` for the rowing split (`/١٠٠ م`, `/500米`).
      */
-    fun perMetersSymbol(meters: Long): String = symbols().perMeters.format(locale(), digits(meters))
+    fun paceLengthSymbol(length: PaceLength): String {
+        val pattern = when (length.unit) {
+            LengthUnit.Meters -> symbols().perMeters
+            LengthUnit.Yards -> symbols().perYards
+        }
+        return pattern.format(locale(), digits(length.count))
+    }
 
     /** A chart axis number in thousands: [number] already scaled and formatted ("12" -> "12k"). */
     fun thousands(number: String): String = symbols().thousands.format(locale(), number)

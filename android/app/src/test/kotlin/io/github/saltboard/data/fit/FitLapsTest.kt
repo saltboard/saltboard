@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.model.ActivityRuns
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,6 +77,7 @@ class FitLapsTest {
     fun poolIntervalsCarryTheirLengths() {
         val fit = parse("fit_pool_synthetic.zip")
         assertEquals(25.0, fit.poolLengthMeters!!, 1e-9)
+        assertEquals(LengthUnit.Meters, fit.poolUnit)
         assertEquals(5, fit.laps.size)
         assertEquals(listOf(0, 1, 0, 1, 0), fit.laps.map { it.intensity })
         val first = fit.laps[0]
@@ -92,6 +94,29 @@ class FitLapsTest {
         assertNull(rest.swolf)
         // Pool swims have no records: no splits.
         assertTrue(fit.kmSplits.isEmpty())
+    }
+
+    /** A yard pool: the unit is recorded beside the length, which FIT keeps in meters. */
+    @Test
+    fun yardPoolRecordsItsUnit() {
+        val fit = parse("fit_pool_yards_synthetic.zip")
+        assertEquals(LengthUnit.Yards, fit.poolUnit)
+        assertEquals(22.86, fit.poolLengthMeters!!, 1e-9)
+        assertEquals(listOf(91.44, 0.0, 91.44, 0.0, 91.44), fit.laps.map { it.distanceMeters!! })
+        // The cache keeps the unit, so a cached swim opens in yards at once.
+        val cached = ActivityRuns.decodeCache(ActivityRuns.encodeCache(fit))
+        assertEquals(LengthUnit.Yards, cached?.poolUnit)
+    }
+
+    /** No unit in the file, or one that no pool has (2 nautical): not known, never guessed. */
+    @Test
+    fun poolUnitIsNeverGuessed() {
+        fun session(vararg fields: Pair<Int, Long>) =
+            listOf(FitParser.Message(FitRuns.MESG_SESSION, mapOf(*fields)))
+        assertNull(FitLaps.poolUnit(session(44 to 2_286L)))
+        assertNull(FitLaps.poolUnit(session(44 to 2_286L, 46 to 2L)))
+        assertNull(FitLaps.poolUnit(emptyList()))
+        assertNull(parse("fit_run_laps_synthetic.zip").poolUnit)
     }
 
     @Test

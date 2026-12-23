@@ -17,7 +17,9 @@ Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea 
 - fit_hike_synthetic.zip: a hike with one lap only and 3.38 km of records climbing and descending, so the app
   computes per-km splits (3 full km + a 380 m last split).
 - fit_pool_synthetic.zip: a 25 m pool swim, 3 intervals of 4 lengths with rest laps between them, an idle
-  length inside the rest laps, session.pool_length.
+  length inside the rest laps, session.pool_length and session.pool_length_unit = 0 (metric).
+- fit_pool_yards_synthetic.zip: the same shape in a 25 yd pool (22.86 m): 3 intervals of 100 yd (91.44 m) in 100,
+  99 and 97 s, session.pool_length_unit = 1 (statute).
 - fit_workout_synthetic.zip: a structured run workout (warm-up, 2 x (run 400 m + recover), cool-down) with
   named workout_step messages and lap.wkt_step_index.
 - fit_walk_laps_synthetic.zip: a walk with 3 laps whose `timestamp` is the session start in every lap (as a
@@ -226,6 +228,7 @@ LAP = [(253, UINT32), (254, UINT16), (2, UINT32), (7, UINT32), (8, UINT32), (9, 
        (15, UINT8), (16, UINT8), (19, UINT16), (21, UINT16), (22, UINT16), (23, ENUM), (24, ENUM), (32, UINT16),
        (35, UINT16), (71, UINT16)]
 SESSION = [(253, UINT32), (5, ENUM), (6, ENUM), (44, UINT16)]
+POOL_SESSION = [*SESSION, (46, ENUM)]  # 46: pool_length_unit, display_measure
 LENGTH = [(253, UINT32), (254, UINT16), (2, UINT32), (4, UINT32), (5, UINT16), (7, ENUM), (12, ENUM)]
 WORKOUT_STEP = [(254, UINT16), (0, STRING(16)), (7, ENUM)]
 
@@ -302,10 +305,19 @@ def hike() -> None:
 
 
 def pool() -> None:
-    """25 m pool: 3 intervals x 4 lengths (length times below), 30 s rest laps with one idle length each."""
-    start = fictional_start("pool", 6)
+    """25 m pool: 3 intervals x 4 lengths."""
+    pool_swim("pool", 6, 25.0, 0, [[26, 28, 29, 29], [26, 27, 28, 29], [25, 27, 28, 29]])
+
+
+def pool_yards() -> None:
+    """25 yd pool: 3 intervals x 4 lengths."""
+    pool_swim("pool_yards", 9, 25 * 0.9144, 1, [[24, 25, 25, 26], [24, 25, 25, 25], [23, 24, 25, 25]])
+
+
+def pool_swim(name: str, day: int, length_m: float, unit: int, intervals: list[list[int]]) -> None:
+    """A pool swim: `intervals` = the seconds of each length, 30 s rest laps with one idle length between them."""
+    start = fictional_start(name, day)
     w, fit_start = track_writer(start)
-    intervals = [[26, 28, 29, 29], [26, 27, 28, 29], [25, 27, 28, 29]]
     strokes = 10
     w.define(2, 101, LENGTH)
     w.define(3, 19, LAP)
@@ -321,7 +333,7 @@ def pool() -> None:
             length_index += 1
             t += sec
         laps.append({253: fit_start + t, 2: fit_start + lap_start, 7: (t - lap_start) * 1000, 8: (t - lap_start) * 1000,
-                     9: 100 * 100, 23: 0, 32: len(times), 35: first})
+                     9: int(round(len(times) * length_m * 100)), 23: 0, 32: len(times), 35: first})
         if n < len(intervals) - 1:
             w.message(2, LENGTH, {253: fit_start + t + 30, 254: length_index, 2: fit_start + t, 4: 30_000, 7: 0, 12: 0})
             laps.append({253: fit_start + t + 30, 2: fit_start + t, 7: 30_000, 8: 30_000, 9: 0, 23: 1, 32: 1,
@@ -331,10 +343,10 @@ def pool() -> None:
     for i, lap in enumerate(laps):
         lap[254] = i
         w.message(3, LAP, lap)
-    w.define(4, 18, SESSION)
-    w.message(4, SESSION, {253: fit_start + t, 5: 5, 6: 17, 44: 2500})
-    write_zip("fit_pool_synthetic.zip", w.file())
-    print("pool: interval times", [sum(x) for x in intervals], "swolf per length = seconds + 10")
+    w.define(4, 18, POOL_SESSION)
+    w.message(4, POOL_SESSION, {253: fit_start + t, 5: 5, 6: 17, 44: int(round(length_m * 100)), 46: unit})
+    write_zip(f"fit_{name}_synthetic.zip", w.file())
+    print(f"{name}: interval times", [sum(x) for x in intervals], "swolf per length = seconds + 10")
 
 
 def workout() -> None:
@@ -525,7 +537,7 @@ def run_charts() -> None:
 
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "workout", "rowing_laps", "walk_laps",
+    names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "pool_yards", "workout", "rowing_laps", "walk_laps",
                              "run_charts", "walk_indoor"]
     for name in names:
         globals()[name]()

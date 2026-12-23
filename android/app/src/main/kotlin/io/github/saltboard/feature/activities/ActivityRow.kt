@@ -36,7 +36,7 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenPacePerMeters
+import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.data.model.ActivityListItem
@@ -138,8 +138,8 @@ internal fun ActivityRow(
 /** [metric] in words: "3:31 per 100 meters", "21.4 kilometers per hour", "154 beats per minute". */
 @Composable
 private fun spokenKeyMetric(metric: RowMetric): String = when (metric) {
-    is RowMetric.PerMeters ->
-        spokenPacePerMeters(paceClock(metric.pace.seconds), metric.pace.meters)
+    is RowMetric.PerLength ->
+        spokenPacePerLength(paceClock(metric.pace.seconds), metric.pace.length)
 
     is RowMetric.Value -> spokenMeasure(metric.measure)
 

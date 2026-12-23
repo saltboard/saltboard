@@ -5,7 +5,6 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.annotation.StringRes
 import io.github.saltboard.R
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.map.TrackGeometry
@@ -386,14 +385,10 @@ fun lapStats(
     units: UnitSystem = model.units,
 ): List<StatItem> {
     val f = ActivityFormat
-    val swim = model.axis == LapAxis.PacePer100m
-    val perMeters = model.axis.perMeters
-    // Swims and rowing count meters in both unit systems, like their paces.
-    val distance = if (perMeters != null) {
-        f.meters(seg.distanceMeters)
-    } else {
-        f.distance(seg.distanceMeters, units)
-    }
+    val swim = model.sport == LapSport.PoolSwim || model.sport == LapSport.OpenWater
+    // Swims and rowing keep their own unit in both unit systems, like their paces.
+    val distance = model.axis.per?.let { f.length(seg.distanceMeters, it.unit) }
+        ?: f.distance(seg.distanceMeters, units)
     return listOfNotNull(
         distance?.let { StatItem(R.string.act_stat_distance, it) },
         f.duration(seg.seconds)?.let { StatItem(R.string.act_stat_duration, it) },
@@ -402,16 +397,15 @@ fun lapStats(
                 StatItem(R.string.act_stat_avg_pace, it)
             }
 
-            LapAxis.PacePer100m, LapAxis.PacePer500m -> perMeters?.let { meters ->
-                f.pacePerMeters(seg.speed, meters)?.let {
-                    StatItem(
-                        if (meters == ROWING_SPLIT_METERS) {
-                            R.string.act_stat_avg_split
-                        } else {
-                            R.string.act_stat_avg_pace
-                        },
-                        it,
-                    )
+            LapAxis.PacePer100m, LapAxis.PacePer100yd -> model.axis.per?.let { length ->
+                f.pacePerLength(seg.speed, length)?.let {
+                    StatItem(R.string.act_stat_avg_pace, it)
+                }
+            }
+
+            LapAxis.PacePer500m -> model.axis.per?.let { length ->
+                f.pacePerLength(seg.speed, length)?.let {
+                    StatItem(R.string.act_stat_avg_split, it)
                 }
             }
 

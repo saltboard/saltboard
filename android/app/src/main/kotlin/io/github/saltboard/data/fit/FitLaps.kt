@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ElevationProfile
 import io.github.saltboard.data.model.SwimLength
@@ -54,6 +55,7 @@ object FitLaps {
 
     // session fields
     private const val SESSION_POOL_LENGTH = 44
+    private const val SESSION_POOL_LENGTH_UNIT = 46
 
     // record fields
     private const val RECORD_LAT = 0
@@ -223,6 +225,20 @@ object FitLaps {
             it /
                 100.0
         }?.takeIf { it > 0.0 }
+
+    /**
+     * The unit the pool is measured in, from `session.pool_length_unit` (FIT `display_measure`:
+     * 0 metric, 1 statute); null when the file does not say. `pool_length` itself is always in
+     * meters.
+     */
+    fun poolUnit(messages: List<FitParser.Message>): LengthUnit? {
+        val session = messages.firstOrNull { it.global == FitRuns.MESG_SESSION }
+        return when (session?.get(SESSION_POOL_LENGTH_UNIT)) {
+            0L -> LengthUnit.Meters
+            1L -> LengthUnit.Yards
+            else -> null
+        }
+    }
 
     /**
      * The FIT laps in start order, with their lengths, workout step names and track.

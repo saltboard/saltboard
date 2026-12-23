@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import java.util.Locale
@@ -59,6 +60,14 @@ class UnitsFormatTest {
         assertEquals("6.7 mph", Format.speed(3.0, imperial))
         assertNull(Format.paceMeasure(0.0, imperial))
         assertEquals("–", Format.pace(null, imperial))
+    }
+
+    /** Swims and rowing: whole meters, or yards in a yard pool (1 yd = 0.9144 m). */
+    @Test
+    fun lengthInMetersOrYards() {
+        assertEquals("1,500 m", Format.lengthMeasure(1_500.0).text)
+        assertEquals("25 yd", Format.lengthMeasure(22.86, LengthUnit.Yards).text)
+        assertEquals("1,500 yd", Format.lengthMeasure(1_371.6, LengthUnit.Yards).text)
     }
 
     @Test

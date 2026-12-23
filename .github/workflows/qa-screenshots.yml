@@ -71,6 +71,7 @@ on:
           - wakesurf-session
           - rowing-with-laps
           - walk-with-indoor-laps
+          - yard-pool-swim
       state:
         description: State (what Garmin and the cache answer)
         type: choice

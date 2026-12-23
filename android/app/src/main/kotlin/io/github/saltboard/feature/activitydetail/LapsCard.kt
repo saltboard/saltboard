@@ -30,6 +30,7 @@ import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -110,7 +111,7 @@ private fun LapsTitle(model: LapsModel) {
         repeat != null -> stringResource(
             R.string.act_intervals_repeat,
             model.workCount,
-            distanceText(repeat, model.lengthUnits),
+            model.distanceText(repeat),
         )
 
         else -> Format.integer(model.selectable.size)
@@ -128,18 +129,26 @@ private fun LapsTitle(model: LapsModel) {
     }
 }
 
-/** "100 m", "1 km", "1.50 km"; "1 mi", "0.25 mi", "328 ft" in imperial [units]. */
-internal fun distanceText(meters: Double, units: UnitSystem): String =
-    lapDistance(meters, units)?.let { Bidi.isolate("${it.number} ${it.unit}") } ?: ""
+/**
+ * A distance in the laps' own unit: "100 m", "1 km", "1.50 km"; "1 mi", "0.25 mi", "328 ft" in
+ * imperial units; "100 yd" in a yard pool.
+ */
+internal fun LapsModel.distanceText(meters: Double): String =
+    lapDistance(meters)?.let { Bidi.isolate("${it.number} ${it.unit}") } ?: ""
 
 /** [distanceText] for screen readers: "100 meters", "1 kilometer"; null without a distance. */
 @Composable
-internal fun spokenDistance(meters: Double, units: UnitSystem): String? =
-    lapDistance(meters, units)?.let { spokenValue(it.number, it.unit) }
+internal fun LapsModel.spokenDistance(meters: Double): String? =
+    lapDistance(meters)?.let { spokenValue(it.number, it.unit) }
 
-/** A lap's distance: whole kilometers or miles without decimals, otherwise as in the stats. */
-private fun lapDistance(meters: Double, units: UnitSystem): StatValue? =
-    ActivityFormat.distance(meters, units)?.let {
+/**
+ * A lap's distance: whole yards in a yard pool, else in [lengthUnits], whole kilometers or miles
+ * without decimals, otherwise as in the stats.
+ */
+private fun LapsModel.lapDistance(meters: Double): StatValue? {
+    if (axis.per?.unit == LengthUnit.Yards) return ActivityFormat.length(meters, LengthUnit.Yards)
+    val units = lengthUnits
+    return ActivityFormat.distance(meters, units)?.let {
         val whole = units.distance(meters)
         if (it.unit == units.distanceUnit.symbol && abs(whole - whole.roundToInt()) < 1e-6) {
             it.copy(number = Format.integer(whole))
@@ -147,19 +156,20 @@ private fun lapDistance(meters: Double, units: UnitSystem): StatValue? =
             it
         }
     }
+}
 
 /**
- * Units of lap distances: the card's, except swims and rowing, whose paces are per meters
- * ([LapAxis.perMeters]): their laps stay in meters in both unit systems, like the lap's stats.
+ * Units of lap distances: the card's, except swims and rowing, whose paces are per a fixed length
+ * ([LapAxis.per]): their laps never follow the setting, like the lap's stats.
  */
 internal val LapsModel.lengthUnits: UnitSystem
-    get() = if (axis.perMeters != null) UnitSystem.Metric else units
+    get() = if (axis.per != null) UnitSystem.Metric else units
 
 @Composable
 private fun lapsSubtitle(model: LapsModel): String {
     val source = when {
         model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
-            stringResource(R.string.act_laps_pool, distanceText(it, UnitSystem.Metric))
+            stringResource(R.string.act_laps_pool, model.distanceText(it))
         }
 
         model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
@@ -168,8 +178,7 @@ private fun lapsSubtitle(model: LapsModel): String {
 
         model.autoLapMeters != null -> stringResource(
             R.string.act_laps_auto,
-            // In the laps' own units: meters for swims and rowing ("every 500 m").
-            distanceText(model.autoLapMeters, model.lengthUnits),
+            model.distanceText(model.autoLapMeters),
         )
 
         else -> stringResource(R.string.act_laps_button)

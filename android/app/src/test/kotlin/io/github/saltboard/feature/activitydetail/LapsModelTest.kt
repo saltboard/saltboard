@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
@@ -227,7 +228,7 @@ class LapsModelTest {
             assertEquals(
                 StatItem(
                     R.string.act_stat_avg_split,
-                    StatValue("2:08", "/500 m", perMeters = 500),
+                    StatValue("2:08", "/500 m", per = PaceLength.Rowing500m),
                 ),
                 stats.first { it.label == R.string.act_stat_avg_split },
             )

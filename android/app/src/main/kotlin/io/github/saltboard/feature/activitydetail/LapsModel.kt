@@ -3,9 +3,9 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
-import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.isRowing
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRuns
@@ -64,14 +64,16 @@ enum class LapColumns { UniformPace, MixedPace, Cycling, WalkHike, Pool, Workout
 
 /**
  * Unit of the chart and the "vs avg" column: seconds per km or mile ([Pace]), km/h or mph
- * ([Speed]) in the user's units, or seconds per [perMeters] meters in both unit systems: per 100 m
- * for swims ([PacePer100m], the pool's unit), per 500 m for rowing ([PacePer500m], the split).
+ * ([Speed]) in the user's units, or seconds per a fixed length ([per]) in both unit systems: per
+ * 100 m or 100 yd for swims by the pool's unit ([PacePer100m], [PacePer100yd]), per 500 m for
+ * rowing ([PacePer500m], the split).
  */
-enum class LapAxis(val perMeters: Long? = null) {
+enum class LapAxis(val per: PaceLength? = null) {
     Pace,
     Speed,
-    PacePer100m(SWIM_PACE_METERS),
-    PacePer500m(ROWING_SPLIT_METERS),
+    PacePer100m(PaceLength.Swim100m),
+    PacePer100yd(PaceLength.Swim100yd),
+    PacePer500m(PaceLength.Rowing500m),
     ;
 
     /** Lower is faster for paces, higher for speed. */
@@ -83,19 +85,19 @@ enum class LapAxis(val perMeters: Long? = null) {
         return when (this) {
             Pace -> units.paceSeconds(v)
             Speed -> units.speed(v)
-            PacePer100m, PacePer500m -> perMeters?.let { it / v }
+            PacePer100m, PacePer100yd, PacePer500m -> per?.let { it.meters / v }
         }
     }
 
     /**
      * Chart span step: the half-height is rounded up to a multiple of it (15 s per km or mile,
-     * 1 km/h or mph, 2 s/100 m, 5 s/500 m).
+     * 1 km/h or mph, 2 s/100 m or yd, 5 s/500 m).
      */
     val spanStep: Double
         get() = when (this) {
             Pace -> 15.0
             Speed -> 1.0
-            PacePer100m -> 2.0
+            PacePer100m, PacePer100yd -> 2.0
             PacePer500m -> 5.0
         }
 }
@@ -230,7 +232,12 @@ fun buildLapsModel(
     if (source.size < 2) return null
 
     val axis = when {
-        sport == LapSport.PoolSwim || sport == LapSport.OpenWater -> LapAxis.PacePer100m
+        sport == LapSport.PoolSwim || sport == LapSport.OpenWater ->
+            when (ActivityRuns.swimUnit(typeKey, fit)) {
+                LengthUnit.Meters -> LapAxis.PacePer100m
+                LengthUnit.Yards -> LapAxis.PacePer100yd
+            }
+
         sport == LapSport.Rowing -> LapAxis.PacePer500m
         sport == LapSport.Cycling -> LapAxis.Speed
         else -> LapAxis.Pace

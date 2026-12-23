@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.fit.GarminProductNames
@@ -147,6 +148,28 @@ class ShareContentTest {
         assertEquals(ShareMetric(ShareMetricKind.Distance, "1,200", "m"), c.hero)
         assertEquals(ShareMetric(ShareMetricKind.Intervals, "6 × 100", "m", 6), c.metrics[2])
         assertEquals("1:52", c.metrics[1].number) // 100 / 0.89 m/s
+    }
+
+    /** A yard pool in both unit systems: distance, converted pace and intervals in yards. */
+    @Test
+    fun yardPoolSwimIsInYards() {
+        val lengths = List(4) { SwimLength(it + 1, timerSeconds = 25.0, strokes = 10) }
+        val laps = List(3) {
+            ActivityLap(it + 1, distanceMeters = 91.44, timerSeconds = 100.0, lengths = lengths)
+        }
+        val summary =
+            ActivitySummary(distance = 274.32, duration = 360.0, averageMovingSpeed = 0.9144)
+        UnitSystem.entries.forEach { units ->
+            val c = buildShareContent(
+                activity("lap_swimming", summary),
+                null,
+                ActivityRuns(laps = laps, poolUnit = LengthUnit.Yards),
+                units,
+            )
+            assertEquals(ShareMetric(ShareMetricKind.Distance, "300", "yd"), c.hero)
+            assertEquals(ShareMetric(ShareMetricKind.Pace100, "1:40", "/100 yd"), c.metrics[1])
+            assertEquals(ShareMetric(ShareMetricKind.Intervals, "3 × 100", "yd", 3), c.metrics[2])
+        }
     }
 
     @Test

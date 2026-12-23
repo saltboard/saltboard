@@ -109,6 +109,12 @@ enum class QaDataSet(val key: String) {
      * comes from the FIT file: lap 2 has no GPS point and lap 3 only three drifting fixes (#274).
      */
     WalkWithIndoorLaps("walk-with-indoor-laps"),
+
+    /**
+     * Typical data; the newest activity is a 1,500 yd swim in a 25 yd pool, whose FIT file records
+     * the pool in yards (#277).
+     */
+    YardPoolSwim("yard-pool-swim"),
     ;
 
     companion object {

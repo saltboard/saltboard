@@ -7,14 +7,15 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.HotSeason
-import io.github.saltboard.core.metric.MetersPace
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.LengthPace
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
@@ -136,13 +137,14 @@ object ActivityFormat {
         }
 
     /**
-     * m/s -> a pace per [meters] ([MetersPace]): the swim pace `3:31` `/100 m`, the rowing split
-     * `2:05` `/500 m` (meters in both unit systems). The value carries [meters], so TalkBack reads
-     * it in words ([StatValue.perMeters]). Null for missing or non-positive speed.
+     * m/s -> a pace per [length] ([LengthPace]): the swim pace `3:31` `/100 m` or `/100 yd`, the
+     * rowing split `2:05` `/500 m` (the same in both unit systems). The value carries [length], so
+     * TalkBack reads it in words ([StatValue.per]). Null for missing or non-positive speed.
      */
-    fun pacePerMeters(mps: Double?, meters: Long): StatValue? = MetersPace.of(mps, meters)?.let {
-        StatValue(minutesSeconds(it.seconds), Format.perMetersSymbol(meters), perMeters = meters)
-    }
+    fun pacePerLength(mps: Double?, length: PaceLength): StatValue? =
+        LengthPace.of(mps, length)?.let {
+            StatValue(minutesSeconds(it.seconds), Format.paceLengthSymbol(length), per = length)
+        }
 
     /** m/s -> km/h or mph with one decimal. */
     fun speed(mps: Double?, units: UnitSystem = UnitSystem.Metric): StatValue? =
@@ -167,9 +169,9 @@ object ActivityFormat {
     /** A [Measure] as a stats tile value. */
     private fun Measure.stat(): StatValue = StatValue(number, unit.symbol)
 
-    /** Meters, always in m (swims). */
-    fun meters(meters: Double?): StatValue? =
-        meters?.takeIf { it > 0.0 }?.let { Format.metersMeasure(it).stat() }
+    /** Meters -> whole m or yd by [unit], in both unit systems (swims, rowing laps). */
+    fun length(meters: Double?, unit: LengthUnit): StatValue? =
+        meters?.takeIf { it > 0.0 }?.let { Format.lengthMeasure(it, unit).stat() }
 
     fun duration(seconds: Double?): StatValue? = seconds?.takeIf {
         it > 0.0
@@ -272,9 +274,16 @@ fun buildActivityDetailUi(
     val openWater = activity.typeKey.lowercase().contains("open_water")
     val elevationUnreliable = summary.elevationUnreliable || runs?.altitudeUnreliable == true
     val stats = withSplitTile(
-        statsFor(kind, summary, openWater, elevationUnreliable, units),
+        statsFor(
+            kind,
+            summary,
+            openWater,
+            elevationUnreliable,
+            units,
+            ActivityRuns.swimUnit(activity.typeKey, runs),
+        ),
         if (isRowing(activity.typeKey)) {
-            ActivityFormat.pacePerMeters(movingSpeedOf(summary), ROWING_SPLIT_METERS)
+            ActivityFormat.pacePerLength(movingSpeedOf(summary), PaceLength.Rowing500m)
         } else {
             null
         },

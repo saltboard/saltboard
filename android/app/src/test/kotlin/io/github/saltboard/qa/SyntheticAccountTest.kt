@@ -134,6 +134,13 @@ class SyntheticAccountTest {
         assertEquals("fit_walk_indoor_synthetic.zip", walks.first().fitFixture)
         assertEquals(walks.first(), account(QaDataSet.WalkWithIndoorLaps).activities.first())
         assertTrue(walks.drop(1).all { it.fitFixture == it.type.fitFixture })
+        // The yard pool is the newest swim's alone; older swims stay in a 25 m pool.
+        val swims = account(QaDataSet.YardPoolSwim).activities
+            .filter { it.type == SyntheticActivityKind.LapSwimming }
+        assertEquals("fit_pool_yards_synthetic.zip", swims.first().fitFixture)
+        assertEquals(1_371.6, swims.first().distanceMeters!!, 1e-9)
+        assertEquals(swims.first(), account(QaDataSet.YardPoolSwim).activities.first())
+        assertTrue(swims.drop(1).all { it.fitFixture == it.type.fitFixture })
     }
 
     @Test

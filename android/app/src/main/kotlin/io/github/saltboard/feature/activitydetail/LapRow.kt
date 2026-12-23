@@ -55,7 +55,7 @@ import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenPacePerMeters
+import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenWatts
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -136,7 +136,8 @@ internal fun LapRow(
         val cells: @Composable (Boolean) -> Unit = { markBelow ->
             Column {
                 TableRow(Modifier) {
-                    LeadingRow(Modifier.weight(head.first().weight), large) {
+                    val wraps = large || model.columns == LapColumns.Pool
+                    LeadingRow(Modifier.weight(head.first().weight), wraps) {
                         LeadingCell(
                             model,
                             seg,
@@ -237,12 +238,15 @@ private fun LabelledValues(columns: List<Cell>, values: List<String>) {
     }
 }
 
-/** The leading cell's row; at a [large] font what does not fit beside the number goes under it. */
+/**
+ * The leading cell's row; when it [wraps] (a large font, or a pool's distance: "100 yd" is a long
+ * word in some languages) what does not fit beside the number goes under it.
+ */
 @Composable
-private fun LeadingRow(modifier: Modifier, large: Boolean, content: @Composable () -> Unit) {
+private fun LeadingRow(modifier: Modifier, wraps: Boolean, content: @Composable () -> Unit) {
     val spacing = Arrangement.spacedBy(SaltboardSpacing.xs)
     val center = Alignment.CenterVertically
-    if (large) {
+    if (wraps) {
         FlowRow(modifier, horizontalArrangement = spacing, itemVerticalAlignment = center) {
             content()
         }
@@ -312,7 +316,7 @@ private fun LeadingCell(
 
         model.columns == LapColumns.Pool -> seg.distanceMeters?.let {
             Text(
-                distanceText(it, UnitSystem.Metric),
+                model.distanceText(it),
                 style = style,
                 color = textColor,
                 maxLines = maxLines,
@@ -321,7 +325,7 @@ private fun LeadingCell(
 
         seg.isStub && model.columns == LapColumns.UniformPace -> seg.distanceMeters?.let {
             Text(
-                distanceText(it, model.units),
+                model.distanceText(it),
                 style = MaterialTheme.typography.labelMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = maxLines,
@@ -398,8 +402,8 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
             LapAxis.Pace -> spokenMeasure(Measure(axisText(axis, v), model.units.paceUnit))
 
             // In words, never the symbol: TalkBack reads "/100 m" as a slash and letters.
-            LapAxis.PacePer100m, LapAxis.PacePer500m ->
-                axis.perMeters?.let { spokenPacePerMeters(axisText(axis, v), it) }
+            LapAxis.PacePer100m, LapAxis.PacePer100yd, LapAxis.PacePer500m ->
+                axis.per?.let { spokenPacePerLength(axisText(axis, v), it) }
 
             LapAxis.Speed -> spokenMeasure(Measure(axisText(axis, v), model.units.speedUnit))
         }
@@ -407,7 +411,7 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     return listOfNotNull(
         rowName(model, seg),
         if (seg.isFastest) stringResource(R.string.act_laps_fastest).lowercase() else null,
-        seg.distanceMeters?.let { spokenDistance(it, model.lengthUnits) },
+        seg.distanceMeters?.let { model.spokenDistance(it) },
         seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
             ?.let { spokenDuration(it, withSeconds = true) },
         pace,
@@ -534,7 +538,7 @@ private fun valueCells(model: LapsModel, seg: LapSegment): List<String> {
     val axis = model.axis
     val pace = axis.of(seg.speed, model.units)?.let { axisText(axis, it) } ?: MISSING
     val time = seg.seconds?.let(Format::clock) ?: MISSING
-    val dist = seg.distanceMeters?.let { distanceText(it, model.lengthUnits) } ?: MISSING
+    val dist = seg.distanceMeters?.let { model.distanceText(it) } ?: MISSING
     val hr = seg.avgHr?.let(Format::integer) ?: MISSING
     val vs = seg.vsAverage?.let { signedText(axis, it) } ?: MISSING
     return when (model.columns) {

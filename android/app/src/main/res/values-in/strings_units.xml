@@ -27,11 +27,13 @@
     <string name="unit_symbol_mi">mi</string>
     <string name="unit_symbol_m">m</string>
     <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_yd">yd</string>
     <string name="unit_symbol_kmh">km/jam</string>
     <string name="unit_symbol_mph">mph</string>
     <string name="unit_symbol_per_km">/km</string>
     <string name="unit_symbol_per_mi">/mi</string>
     <string name="unit_symbol_per_meters">/%1$s m</string>
+    <string name="unit_symbol_per_yards">/%1$s yd</string>
     <string name="unit_symbol_kg">kg</string>
     <string name="unit_symbol_lb">lb</string>
     <string name="unit_symbol_ml">ml</string>
@@ -44,6 +46,7 @@
     <string name="unit_spoken_mi_fraction">%1$s mil</string>
     <string name="unit_spoken_m_fraction">%1$s meter</string>
     <string name="unit_spoken_ft_fraction">%1$s kaki</string>
+    <string name="unit_spoken_yd_fraction">%1$s yard</string>
     <string name="unit_spoken_kmh_fraction">%1$s kilometer per jam</string>
     <string name="unit_spoken_mph_fraction">%1$s mil per jam</string>
     <string name="unit_spoken_kg_fraction">%1$s kilogram</string>
@@ -65,6 +68,9 @@
     <plurals name="unit_spoken_ft">
         <item quantity="other">%1$s kaki</item>
     </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="other">%1$s yard</item>
+    </plurals>
     <plurals name="unit_spoken_kmh">
         <item quantity="other">%1$s kilometer per jam</item>
     </plurals>
@@ -74,6 +80,7 @@
     <string name="unit_spoken_per_km">%1$s per kilometer</string>
     <string name="unit_spoken_per_mi">%1$s per mil</string>
     <string name="unit_spoken_per_meters">%1$s per %2$s meter</string>
+    <string name="unit_spoken_per_yards">%1$s per %2$s yard</string>
     <plurals name="unit_spoken_kg">
         <item quantity="other">%1$s kilogram</item>
     </plurals>

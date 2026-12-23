@@ -10,6 +10,8 @@ import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
@@ -66,6 +68,13 @@ fun spokenMeasure(measure: Measure): String {
             n,
             R.plurals.unit_spoken_ft,
             R.string.unit_spoken_ft_fraction,
+        )
+
+        MeasureUnit.Yard -> spokenCount(
+            q,
+            n,
+            R.plurals.unit_spoken_yd,
+            R.string.unit_spoken_yd_fraction,
         )
 
         MeasureUnit.KilometerPerHour ->
@@ -159,12 +168,18 @@ fun spokenValue(number: String, symbol: String): String {
 const val WATT_SYMBOL = "W"
 
 /**
- * A pace of [time] per [meters] meters for screen readers: "2:05 per 500 meters", "3:31 per 100
- * meters" (TalkBack reads `/500 m` as a slash and letters); [meters] in the locale's digits.
+ * A pace of [time] per [length] for screen readers: "2:05 per 500 meters", "3:31 per 100 yards"
+ * (TalkBack reads `/500 m` as a slash and letters), the count in the locale's digits.
  */
 @Composable
-fun spokenPacePerMeters(time: String, meters: Long): String =
-    stringResource(R.string.unit_spoken_per_meters, time, Format.digits(meters))
+fun spokenPacePerLength(time: String, length: PaceLength): String = stringResource(
+    when (length.unit) {
+        LengthUnit.Meters -> R.string.unit_spoken_per_meters
+        LengthUnit.Yards -> R.string.unit_spoken_per_yards
+    },
+    time,
+    Format.digits(length.count),
+)
 
 /** A heart rate for screen readers: "158 beats per minute", never the symbol "bpm". */
 @Composable
