@@ -251,6 +251,7 @@ jobs:
           import re
           import shutil
           import stat
+          import time
           import urllib.error
           import urllib.request
           import zipfile
@@ -328,14 +329,17 @@ jobs:
                   raise ValueError("the commit has no dependency checksums")
               known = set(re.findall(r'<(?:sha256|also-trust) value="([0-9a-f]{64})"', CHECKSUMS.read_text("utf-8")))
               artifact, digest = os.environ["DEPENDENCY_STORE"].split("@sha256:")
+              start = time.monotonic()
               download(artifact, digest, TEMP / "dependency-store.zip")
+              downloaded = time.monotonic()
               with zipfile.ZipFile(TEMP / "dependency-store.zip") as archive:
                   kept, left_out = unpack(archive, TEMP / "dependency-store", known)
               if MODULES.exists():
                   raise ValueError("Gradle already has downloads")
               MODULES.parent.mkdir(parents=True, exist_ok=True)
               (TEMP / "dependency-store").rename(MODULES)
-              print(f"{kept} files from the dependency store, {left_out} without a checksum of this commit left out.")
+              print(f"{kept} files from the dependency store, {left_out} without a checksum of this commit left out;"
+                    f" downloaded in {downloaded - start:.0f} s, unpacked in {time.monotonic() - downloaded:.0f} s.")
           except Exception as error:
               print(f"::warning::Without the dependency store, everything is downloaded: {error}")
           finally:
