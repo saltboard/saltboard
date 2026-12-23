@@ -291,13 +291,17 @@ dependencies {
 // directory (robolectric.dependency.dir), so it never downloads them itself. A test on an SDK level
 // that is not listed here fails with "Path is not a file": add its jar to the version catalog.
 // One configuration per SDK level: in one configuration Gradle would keep only the highest version
-// of the module.
+// of the module. The QA screenshots (-PqaScreenshots) run on one level only (QaWorkflowTest compares it with
+// ScreenshotRenderTest), so a render downloads, and its dependency store holds, no other jar.
+val qaScreenshotsSdk = 35
 val robolectricAndroidAll: List<Configuration> =
     mapOf(
         31 to libs.android.all.instrumented.sdk31,
         33 to libs.android.all.instrumented.sdk33,
         35 to libs.android.all.instrumented.sdk35,
-    ).map { (sdk, jar) ->
+    ).filterKeys {
+        it == qaScreenshotsSdk || !project.hasProperty("qaScreenshots")
+    }.map { (sdk, jar) ->
         configurations.create("robolectricAndroidAll$sdk") { isTransitive = false }.also {
             dependencies.add(it.name, jar)
         }
@@ -357,6 +361,7 @@ val qaScreenshotInputs = listOf(
     "SEED",
     "VALUES",
     "SCROLL_TO",
+    "SETS",
 )
 tasks.withType<Test>().configureEach {
     // The jars are an input: the tests depend on the sync and rerun when a jar changes.

@@ -7,6 +7,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 /**
  * The choices of `.github/workflows/qa-screenshots.yml` match what the render test knows: every
@@ -103,6 +104,14 @@ class QaWorkflowTest {
         assertEquals(listOf(QaWindow(411, 914)), request.system.screens)
     }
 
+    /** Gradle resolves the framework jar of one SDK level for a render: the one it runs on. */
+    @Test
+    fun theRenderRunsOnTheSdkGradleResolves() {
+        val sdk = SDK.find(File("build.gradle.kts").readText())?.groupValues?.get(1)?.toInt()
+        val config = ScreenshotRenderTest::class.java.getAnnotation(Config::class.java)
+        assertEquals(listOf(sdk), config?.sdk?.toList())
+    }
+
     /** Images leave a run only as its artifact: no workflow that renders them can write (#184). */
     @Test
     fun theRenderWorkflowsCannotWriteToTheRepository() {
@@ -122,6 +131,7 @@ class QaWorkflowTest {
         val DEFAULT = Regex("^ {8}default: (.+)$")
         val QUOTED = Regex("\"([A-Z_]+)\"")
         val INPUTS_DECLARATION = Regex("^val qaScreenshotInputs\\b[^)]*", RegexOption.MULTILINE)
+        val SDK = Regex("^val qaScreenshotsSdk = (\\d+)$", RegexOption.MULTILINE)
         val SETTINGS_KEYS = Regex("^  SETTINGS_KEYS: (.+)$")
 
         /** `"key":{n}` of the settings format string; argument `n` is `toJSON(inputs.key …)`. */

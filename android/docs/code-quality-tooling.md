@@ -93,7 +93,8 @@ resolves them, one configuration per level (`robolectricAndroidAll<level>` in `a
 configuration keeps only the highest version of a module; versions in `gradle/libs.versions.toml`), so dependency
 verification checks their SHA-256 like every other artifact (CONTRIBUTING.md "Dependency verification"). The
 `robolectricJars` task copies them into `app/build/robolectric-android-all`, which every test task hands to
-Robolectric as `robolectric.dependency.dir`, so Robolectric never downloads a jar itself (#209). `RobolectricJarsTest`
+Robolectric as `robolectric.dependency.dir`, so Robolectric never downloads a jar itself (#209). With `-PqaScreenshots`
+only the level of `ScreenshotRenderTest` is resolved, which keeps the renders' downloads small. `RobolectricJarsTest`
 fails when the property is missing or an SDK level used in the tests has no jar. The jar versions belong to the
 Robolectric version (its `AndroidSdk.kt`): a Robolectric update that changes them updates the catalog entries and
 their checksums in the same pull request; Dependabot leaves the jars alone.
