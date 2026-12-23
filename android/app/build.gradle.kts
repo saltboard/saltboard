@@ -394,9 +394,8 @@ tasks.withType<Test>().configureEach {
         // The test classes are spread over parallel processes, one per core. At most four: with the
         // Gradle and Kotlin daemons (gradle.properties) they fit into the 16 GB of a CI runner. A
         // class stays in one process, and each process loads Robolectric's Android framework itself.
-        maxParallelForks = 1
+        maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         maxHeapSize = "512m"
         jvmArgs(System.getenv("TEST_JVM_ARGS").orEmpty().split(" ").filter { it.isNotBlank() })
-        System.getenv("ARENA")?.takeIf { it.isNotBlank() }?.let { environment("MALLOC_ARENA_MAX", it) }
     }
 }
