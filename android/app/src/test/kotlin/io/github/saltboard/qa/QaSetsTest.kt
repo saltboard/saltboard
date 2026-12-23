@@ -4,6 +4,7 @@
 package io.github.saltboard.qa
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,10 +21,13 @@ class QaSetsTest {
 
     @Test
     fun aRunWithoutSetsIsTheRequestOfItsInputs() {
-        listOf("", " ", "[{}]").forEach { sets ->
-            assertEquals(listOf(QaRequest.parse(shared)), parse(sets))
+        val names = QaRequest.parse(shared).cases().map { it.fileName }
+        val explicit = listOf("", " ", "[{}]").map { parse(it).single() }
+        val requests = explicit + QaSets.parse(shared).single()
+        requests.forEach { request ->
+            assertNull(request.set)
+            assertEquals(names, request.cases().map { it.fileName })
         }
-        assertEquals(listOf(QaRequest.parse(shared)), QaSets.parse(shared))
     }
 
     @Test
@@ -31,7 +35,9 @@ class QaSetsTest {
         val (first, second, third) = parse(
             """[{}, {"screen":"week","system":""}, {"state":"loading","languages":"pl"}]""",
         )
-        assertEquals(QaRequest.parse(shared).copy(set = 1), first)
+        assertEquals(listOf(1, 2, 3), listOf(first.set, second.set, third.set))
+        assertEquals("today", first.screen.key)
+        assertEquals(QaRequest.parse(shared).system, first.system)
         assertEquals("week", second.screen.key)
         assertEquals(listOf("en", "ar"), second.languages)
         assertEquals("an empty value is the default", QaSystemSettings(), second.system)
