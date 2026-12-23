@@ -109,6 +109,26 @@ echo "# changed" >> android/config/detekt/detekt.yml
 check "changed settings check every file" 1 "Old.kt (formatted)" "$base"
 git checkout -q android/config/detekt/detekt.yml
 
+# A name that ktlint would read as an option never reaches it: this one would load a file as code.
+touch "android/--ruleset=evil.gradle.kts" android/evil.gradle.kts
+check "a file name that reads as an option is refused" 2 "Not checked" "$base"
+rm "android/--ruleset=evil.gradle.kts" android/evil.gradle.kts
+mkdir "$src/a b"
+kotlin "a b/New.kt" 'fun new(a: Int) = a'
+check "a file name with a space is refused" 2 "Not checked" "$base"
+rm -r "$src/a b"
+
+# In a linked worktree git runs hooks with GIT_DIR set.
+git worktree add -q "$work/linked" HEAD
+cp tools/check-style.sh "$work/linked/tools/"
+(
+  cd "$work/linked"
+  GIT_DIR=$(git rev-parse --absolute-git-dir)
+  export GIT_DIR
+  check "in a hook of a linked worktree only changed files are checked" 0 "no findings in 0 files" HEAD
+  exit "$failures"
+) || failures=$?
+
 kotlin New.kt 'fun new(a: Int) = a'
 mkdir -p "$work/cache/saltboard-style"
 echo broken > "$work/cache/saltboard-style/$(sed -n 's/^ktlint_version=/ktlint-/p' tools/check-style.sh)"

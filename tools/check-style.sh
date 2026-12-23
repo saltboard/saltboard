@@ -16,6 +16,8 @@
 # ${XDG_CACHE_HOME:-~/.cache}/saltboard-style and run only when their SHA-256 matches the one below.
 set -eu
 cd "$(dirname "$0")/.."
+# Git sets these for a hook of a linked worktree; the paths below are relative to this folder instead.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 # The versions of android/gradle/libs.versions.toml (tools/test-check-style.sh compares them).
 ktlint_version=1.8.0
@@ -81,6 +83,14 @@ grep -E '^(app|build-logic)/src/.*\.kt$' "$work/changed" | grep -v '^app/src/gen
 grep -E '^((app|build-logic)/)?[^/]*\.gradle\.kts$' "$work/changed" > "$work/scripts" || true
 grep -E '^(app/src/(main|test)|build-logic/src/main)/kotlin/' "$work/kotlin" > "$work/detekt" || true
 cat "$work/kotlin" "$work/scripts" > "$work/style"
+
+# The names become arguments of ktlint and detekt: one that reads as an option ("--ruleset=x.gradle.kts" loads
+# that file as code), a pattern or a list is refused.
+if LC_ALL=C grep -E '^-|[^A-Za-z0-9_./+-]' "$work/style" > "$work/names"; then
+  echo "Not checked, because of these file names (allowed: letters, digits and _ . / + -, no leading -):" >&2
+  cat "$work/names" >&2
+  exit 2
+fi
 
 if [ -s "$work/style" ]; then
   # Spotless compares each file with what `ktlint --format` makes of it, so the same is done on a copy.
