@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.joined
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.repository.JoinedSession
+import io.github.saltboard.data.repository.SessionLoad
+import io.github.saltboard.feature.joined.JoinedTestSessions.first
+import io.github.saltboard.feature.joined.JoinedTestSessions.listed
+import io.github.saltboard.feature.joined.JoinedTestSessions.second
+import io.github.saltboard.testing.FakeAppLanguage
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The joined view as it is used and as TalkBack reads it. Made-up sessions. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    qualifiers = "en-rUS-w411dp-h914dp-mdpi",
+    application = android.app.Application::class,
+)
+class JoinedScreenRenderTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val taps = mutableListOf<String>()
+
+    @Before
+    fun setUp() {
+        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
+    }
+
+    @After
+    fun tearDown() {
+        AppLocale.unload()
+    }
+
+    private fun show(second: SessionLoad = JoinedTestSessions.second, fontScale: Float = 1f) {
+        val sessions = listOf(
+            JoinedSession(first, listed(first.activity), 1L),
+            JoinedSession(second, listed(JoinedTestSessions.second.activity), 2L),
+        )
+        val state = JoinedUiState(joinedUi(sessions, UnitSystem.Metric))
+        compose.setContent {
+            val density = Density(LocalDensity.current.density, fontScale)
+            CompositionLocalProvider(LocalDensity provides density) {
+                SaltboardTheme(dynamicColor = false) {
+                    JoinedScreenContent(
+                        state,
+                        JoinedActions(
+                            onOpenActivity = { taps += "open $it" },
+                            onShare = { taps += "share" },
+                            onSeparate = { taps += "separate" },
+                            onRetry = { taps += "retry" },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /** The content description that starts with [start]: one TalkBack stop. */
+    private fun read(start: String): String = compose
+        .onAllNodes(hasContentDescription(start, substring = true))
+        .fetchSemanticsNodes()
+        .mapNotNull { it.config.getOrNull(SemanticsProperties.ContentDescription)?.first() }
+        .single { it.startsWith(start) }
+
+    @Test
+    fun theNumbersAreOneStopWithThePartOfEachMaximum() {
+        show()
+        val whole = read("Whole, ")
+        assertTrue(whole, "17" in whole)
+        assertTrue(whole, "22.3 kilometers per hour in part 2" in whole)
+        assertTrue(whole, "in part 1" in whole)
+        assertFalse("symbols: $whole", "km/h" in whole)
+    }
+
+    @Test
+    fun theTableReadsARowAtATime() {
+        show()
+        val row = read("Max speed, Part 1: ")
+        assertTrue(row, "Part 2: 22.3 kilometers per hour" in row)
+        assertTrue(row, "Whole: 22.3 kilometers per hour" in row)
+    }
+
+    @Test
+    fun mapAndChartHaveAText() {
+        show()
+        assertEquals("Map with the tracks of 2 parts", read("Map with"))
+        val chart = read("Heart rate of 2 parts")
+        assertTrue(chart, "152 beats per minute" in chart)
+        assertTrue(chart, "gap for each break" in chart)
+    }
+
+    /** One choice changes the numbers and the map, and leads to that part's own detail. */
+    @Test
+    fun aPartCanBeChosenAndOpened() {
+        show()
+        compose.onAllNodes(hasText("Part 2") and hasClickAction()).onFirst().performClick()
+        assertTrue(read("Part 2, ").isNotEmpty())
+        assertEquals("Map with the track of part 2", read("Map with"))
+        compose.onNodeWithText("Details of part 2").performScrollTo().performClick()
+        assertEquals(listOf("open 2"), taps)
+    }
+
+    @Test
+    fun shareAndSeparateAreInReach() {
+        show()
+        compose.onAllNodes(hasText("Share", substring = true) and hasClickAction()).onFirst()
+            .performClick()
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.onNodeWithText("Join with…").assertDoesNotExist()
+        compose.onNodeWithText("Separate sessions").performClick()
+        assertEquals(listOf("share", "separate"), taps)
+    }
+
+    @Test
+    fun aMissingPartIsNamedAndTheOtherOneShown() {
+        show(second = SessionLoad.Missing)
+        compose.onNodeWithText("Part 2 isn't on this phone yet", substring = true).assertExists()
+        compose.onNodeWithText("Retry").performScrollTo().performClick()
+        assertEquals(listOf("retry"), taps)
+        val row = read("Max speed, Part 1: ")
+        assertTrue(row, row.endsWith("Part 2: no value, Whole: no value"))
+    }
+
+    /** At 200 % each number has a line of its own; the texts and actions are the same. */
+    @Test
+    fun aLargeFontKeepsEverything() {
+        show(fontScale = 2f)
+        assertTrue(read("Max speed, Part 1: ").isNotEmpty())
+        compose.onNodeWithText("From start to finish", substring = true, useUnmergedTree = true)
+            .assertExists()
+    }
+
+    @Test
+    fun theTableStacksWhereItsColumnsDoNotFit() {
+        assertTrue(tableFits(411f, parts = 3))
+        assertFalse(tableFits(411f, parts = 4))
+        assertTrue(tableFits(360f, parts = 2))
+        assertFalse(tableFits(205f, parts = 2))
+    }
+}
