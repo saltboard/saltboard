@@ -51,7 +51,7 @@
         <item quantity="one">Heart rate of %1$s part over the time of day: average %2$s, highest %3$s beats per minute</item>
         <item quantity="other">Heart rate of %1$s parts over the time of day, with a gap for each break: average %2$s, highest %3$s beats per minute</item>
     </plurals>
-    <string name="joined_part_missing">Part %1$s isn\'t on this phone yet. Its numbers and the totals are missing until it is loaded.</string>
+    <string name="joined_part_missing">Part %1$s isn\'t completely on this phone yet. The missing details follow once it\'s loaded.</string>
     <string name="joined_part_details">Details of part %1$s</string>
     <!-- Read by TalkBack for a dash in the table -->
     <string name="joined_no_value">no value</string>

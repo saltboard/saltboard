@@ -63,6 +63,16 @@ class JoinedScreenRenderTest {
         AppLocale.unload()
     }
 
+    /** The date stands on a line of its own, also in languages with lower-case days. */
+    @Test
+    fun theDateLineStartsWithACapital() {
+        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        show()
+        val line = compose.onNodeWithText("5 marca", substring = true, useUnmergedTree = true)
+            .fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        assertTrue(line, line.startsWith("Środa, 5 marca"))
+    }
+
     private fun show(second: SessionLoad = JoinedTestSessions.second, fontScale: Float = 1f) {
         val sessions = listOf(
             JoinedSession(first, listed(first.activity), 1L),
@@ -147,7 +157,10 @@ class JoinedScreenRenderTest {
     @Test
     fun aMissingPartIsNamedAndTheOtherOneShown() {
         show(second = SessionLoad.Missing)
-        compose.onNodeWithText("Part 2 isn't on this phone yet", substring = true).assertExists()
+        compose.onNodeWithText(
+            "Part 2 isn't completely on this phone yet",
+            substring = true,
+        ).assertExists()
         compose.onNodeWithText("Retry").performScrollTo().performClick()
         assertEquals(listOf("retry"), taps)
         val row = read("Fastest wave, Part 1: ")

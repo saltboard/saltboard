@@ -53,7 +53,7 @@
         <item quantity="many">Tętno w %1$s częściach według godziny, z luką na każdą przerwę: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
         <item quantity="other">Tętno w %1$s częściach według godziny, z luką na każdą przerwę: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
     </plurals>
-    <string name="joined_part_missing">Części %1$s nie ma jeszcze w telefonie. Do czasu wczytania brakuje jej liczb i sum.</string>
+    <string name="joined_part_missing">Części %1$s nie ma jeszcze w całości w telefonie. Brakujące dane pojawią się po jej wczytaniu.</string>
     <string name="joined_part_details">Szczegóły części %1$s</string>
     <string name="joined_no_value">brak wartości</string>
     <string name="joined_more">Więcej opcji</string>

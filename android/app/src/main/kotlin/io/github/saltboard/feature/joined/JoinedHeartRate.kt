@@ -7,11 +7,14 @@ import io.github.saltboard.core.ui.chart.ChartPart
 import io.github.saltboard.core.ui.chart.ChartPause
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.repository.SessionLoad
-import java.time.ZoneOffset
 
-/** The heart rate of one session: parallel lists of the time (Unix epoch s) and bpm. */
+/**
+ * The heart rate of one session: parallel lists of the time since its start (s) and bpm. Counted
+ * from the start, as on the activity's own detail, so a file whose clock differs from Garmin's
+ * start still lies in its place.
+ */
 data class PartHeartRate(
-    val epochSeconds: List<Double> = emptyList(),
+    val seconds: List<Double> = emptyList(),
     val bpm: List<Double> = emptyList(),
 ) {
     val isEmpty: Boolean get() = bpm.size < 2
@@ -20,20 +23,17 @@ data class PartHeartRate(
         /** The details' heart rate, else the FIT file's; nothing without either. */
         fun of(session: SessionLoad.Ready?): PartHeartRate {
             val details = session?.details
-                ?.xy(ActivityDetails.KEY_TIMESTAMP, ActivityDetails.KEY_HEART_RATE).orEmpty()
+                ?.xy(ActivityDetails.KEY_ELAPSED, ActivityDetails.KEY_HEART_RATE).orEmpty()
                 .filter { (_, bpm) -> bpm > 0.0 }
-                .sortedBy { (millis, _) -> millis }
+                .sortedBy { (seconds, _) -> seconds }
             if (details.size >= 2) {
-                return PartHeartRate(details.map { it.first / 1_000 }, details.map { it.second })
+                return PartHeartRate(details.map { it.first }, details.map { it.second })
             }
             val streams = session?.fit?.streams ?: return PartHeartRate()
             val points = streams.seconds.zip(streams.heartRate).mapNotNull { (second, bpm) ->
                 bpm?.takeIf { it > 0 }?.let { second.toDouble() to it.toDouble() }
             }
-            return PartHeartRate(
-                points.map { streams.startEpochSeconds + it.first },
-                points.map { it.second },
-            )
+            return PartHeartRate(points.map { it.first }, points.map { it.second })
         }
     }
 }
@@ -65,8 +65,7 @@ fun joinedHeartRate(parts: List<JoinedPart>): JoinedHeartRate? {
         val from = end + pause.coerceAtMost(longest) / SECONDS_PER_MINUTE
         if (n > 0 && pause > 0.0) pauses += ChartPause(end..from, pause)
         val to = from + span.elapsedSeconds / SECONDS_PER_MINUTE
-        val start = span.start.toEpochSecond(ZoneOffset.UTC)
-        val x = part.heartRate.epochSeconds.map { from + (it - start) / SECONDS_PER_MINUTE }
+        val x = part.heartRate.seconds.map { from + it / SECONDS_PER_MINUTE }
         val inside = x.indices.filter { x[it] in from..to }
         placed += ChartPart(
             index = index,

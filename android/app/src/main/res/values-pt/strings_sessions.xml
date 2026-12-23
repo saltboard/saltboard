@@ -50,7 +50,7 @@
         <item quantity="many">Frequência cardíaca de %1$s de partes ao longo do horário, com uma lacuna em cada intervalo: média %2$s, máxima %3$s batimentos por minuto</item>
         <item quantity="other">Frequência cardíaca de %1$s partes ao longo do horário, com uma lacuna em cada intervalo: média %2$s, máxima %3$s batimentos por minuto</item>
     </plurals>
-    <string name="joined_part_missing">A parte %1$s ainda não está neste celular. Os dados dela e os totais faltam até que seja carregada.</string>
+    <string name="joined_part_missing">A parte %1$s ainda não está completa neste celular. Os dados que faltam aparecem quando ela for carregada.</string>
     <string name="joined_part_details">Detalhes da parte %1$s</string>
     <string name="joined_no_value">sem valor</string>
     <string name="joined_more">Mais opções</string>

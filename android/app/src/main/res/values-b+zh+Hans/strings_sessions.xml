@@ -39,7 +39,7 @@
     <plurals name="joined_hr_description">
         <item quantity="other">%1$s 段活动按时刻显示的心率，休息处留空：平均 %2$s，最高 %3$s 次/分钟</item>
     </plurals>
-    <string name="joined_part_missing">第 %1$s 段尚未保存在此手机上。加载完成前，它的数据和总计都不会显示。</string>
+    <string name="joined_part_missing">第 %1$s 段尚未完整保存在此手机上。缺少的数据会在加载后显示。</string>
     <string name="joined_part_details">第 %1$s 段详情</string>
     <string name="joined_no_value">无数据</string>
     <string name="joined_more">更多选项</string>

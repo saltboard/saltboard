@@ -48,7 +48,7 @@
         <item quantity="many">Fréquence cardiaque de %1$s de parties selon l’heure, avec un vide à chaque pause : moyenne %2$s, maximum %3$s battements par minute</item>
         <item quantity="other">Fréquence cardiaque de %1$s parties selon l’heure, avec un vide à chaque pause : moyenne %2$s, maximum %3$s battements par minute</item>
     </plurals>
-    <string name="joined_part_missing">La partie %1$s n’est pas encore sur ce téléphone. Ses valeurs et les totaux manquent tant qu’elle n’est pas chargée.</string>
+    <string name="joined_part_missing">La partie %1$s n’est pas encore entièrement sur ce téléphone. Les données manquantes s’afficheront une fois qu’elle sera chargée.</string>
     <string name="joined_part_details">Détails de la partie %1$s</string>
     <string name="joined_no_value">aucune valeur</string>
     <string name="joined_more">Plus d’options</string>

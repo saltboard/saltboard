@@ -53,7 +53,7 @@
         <item quantity="many">Пульс в %1$s частях по времени суток, с разрывом на каждый перерыв: средний %2$s, максимальный %3$s ударов в минуту</item>
         <item quantity="other">Пульс в %1$s части по времени суток, с разрывом на каждый перерыв: средний %2$s, максимальный %3$s ударов в минуту</item>
     </plurals>
-    <string name="joined_part_missing">Части %1$s ещё нет на телефоне. Пока она не загружена, её показателей и общих итогов нет.</string>
+    <string name="joined_part_missing">Часть %1$s ещё не полностью загружена на телефон. Недостающие данные появятся после загрузки.</string>
     <string name="joined_part_details">Подробнее о части %1$s</string>
     <string name="joined_no_value">нет значения</string>
     <string name="joined_more">Другие действия</string>

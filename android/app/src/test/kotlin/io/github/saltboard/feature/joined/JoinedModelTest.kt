@@ -266,6 +266,21 @@ class JoinedModelTest {
         assertEquals(100.0, chart.parts[1].y.first(), 0.0)
     }
 
+    /** A watch with a wrong clock: the file's own date and time place nothing outside its part. */
+    @Test
+    fun aFileFromAnotherDayKeepsItsHeartRate() {
+        fun off(load: SessionLoad.Ready) = load.copy(
+            fit = load.fit?.copy(
+                streams = load.fit?.streams?.let {
+                    it.copy(startEpochSeconds = it.startEpochSeconds - 86_400)
+                },
+            ),
+        )
+        val right = checkNotNull(ui(first, second).heartRate)
+        assertEquals(right, ui(off(first), off(second)).heartRate)
+        assertEquals(listOf(46, 46), right.parts.map { it.y.size })
+    }
+
     /** Joined by hand with hours between them, the parts still fill the chart. */
     @Test
     fun aLongBreakIsDrawnNoLongerThanTheLongestPart() {

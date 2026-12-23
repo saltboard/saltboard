@@ -39,7 +39,7 @@
     <plurals name="joined_hr_description">
         <item quantity="other">%1$s パートの時刻ごとの心拍数（休憩は空白）：平均 %2$s、最高 %3$s 拍/分</item>
     </plurals>
-    <string name="joined_part_missing">パート %1$s はまだこのスマートフォンにありません。読み込まれるまで、その数値と合計は表示されません。</string>
+    <string name="joined_part_missing">パート %1$s はまだ一部がこのスマートフォンにありません。足りないデータは読み込み後に表示されます。</string>
     <string name="joined_part_details">パート %1$s の詳細</string>
     <string name="joined_no_value">値なし</string>
     <string name="joined_more">その他のオプション</string>

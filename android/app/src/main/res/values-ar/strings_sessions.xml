@@ -63,7 +63,7 @@
         <item quantity="many">نبض القلب في %1$s جزءًا حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
         <item quantity="other">نبض القلب في %1$s جزء حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
     </plurals>
-    <string name="joined_part_missing">الجزء %1$s ليس على هذا الهاتف بعد. أرقامه والمجاميع غير متاحة حتى يتم تحميله.</string>
+    <string name="joined_part_missing">الجزء %1$s ليس كاملًا على هذا الهاتف بعد. ستظهر البيانات الناقصة بعد تحميله.</string>
     <string name="joined_part_details">تفاصيل الجزء %1$s</string>
     <string name="joined_no_value">لا توجد قيمة</string>
     <string name="joined_more">خيارات أخرى</string>

@@ -38,7 +38,7 @@
     <plurals name="joined_hr_description">
         <item quantity="other">Detak jantung %1$s bagian menurut jam, dengan celah di setiap jeda: rata-rata %2$s, tertinggi %3$s denyut per menit</item>
     </plurals>
-    <string name="joined_part_missing">Bagian %1$s belum ada di ponsel ini. Angkanya dan totalnya belum tersedia sampai bagian ini dimuat.</string>
+    <string name="joined_part_missing">Bagian %1$s belum sepenuhnya ada di ponsel ini. Data yang kurang akan muncul setelah bagian ini dimuat.</string>
     <string name="joined_part_details">Detail bagian %1$s</string>
     <string name="joined_no_value">tidak ada nilai</string>
     <string name="joined_more">Opsi lainnya</string>

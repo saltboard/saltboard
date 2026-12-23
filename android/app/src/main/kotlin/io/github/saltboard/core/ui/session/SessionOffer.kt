@@ -34,6 +34,7 @@ import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.spokenMinuteCount
+import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.ceil
@@ -140,7 +141,7 @@ private fun offerText(
         }
         pluralStringResource(R.plurals.sessions_offer_apart, count, sport, number, pause)
     }
-    return text.replaceFirstChar { it.titlecase(Format.locale()) }
+    return startCased(text)
 }
 
 /** A break in whole minutes; a shorter one counts as one. */

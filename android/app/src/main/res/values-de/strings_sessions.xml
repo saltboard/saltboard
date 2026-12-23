@@ -43,7 +43,7 @@
         <item quantity="one">Herzfrequenz von %1$s Teil nach Uhrzeit: Durchschnitt %2$s, höchste %3$s Schläge pro Minute</item>
         <item quantity="other">Herzfrequenz von %1$s Teilen nach Uhrzeit, mit einer Lücke für jede Pause: Durchschnitt %2$s, höchste %3$s Schläge pro Minute</item>
     </plurals>
-    <string name="joined_part_missing">Teil %1$s ist noch nicht auf diesem Handy. Seine Werte und die Summen fehlen, bis er geladen ist.</string>
+    <string name="joined_part_missing">Teil %1$s ist noch nicht vollständig auf diesem Handy. Die fehlenden Daten erscheinen, sobald er geladen ist.</string>
     <string name="joined_part_details">Details zu Teil %1$s</string>
     <string name="joined_no_value">kein Wert</string>
     <string name="joined_more">Weitere Optionen</string>

@@ -48,7 +48,7 @@
         <item quantity="many">Frecuencia cardíaca de %1$s de partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s latidos por minuto</item>
         <item quantity="other">Frecuencia cardíaca de %1$s partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s latidos por minuto</item>
     </plurals>
-    <string name="joined_part_missing">La parte %1$s aún no está en este teléfono. Faltan sus datos y los totales hasta que se cargue.</string>
+    <string name="joined_part_missing">La parte %1$s aún no está completa en este teléfono. Los datos que faltan aparecerán cuando se cargue.</string>
     <string name="joined_part_details">Detalles de la parte %1$s</string>
     <string name="joined_no_value">sin valor</string>
     <string name="joined_more">Más opciones</string>

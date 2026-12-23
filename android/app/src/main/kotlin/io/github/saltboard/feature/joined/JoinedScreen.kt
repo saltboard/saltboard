@@ -71,6 +71,7 @@ import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.session.SessionPickerDialog
 import io.github.saltboard.core.ui.session.partName
 import io.github.saltboard.core.ui.session.sessionTitle
+import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 
@@ -228,7 +229,7 @@ private fun JoinedCards(ui: JoinedUi, actions: JoinedActions) {
 @Composable
 private fun subtitle(ui: JoinedUi): String {
     val date = ui.date?.let { Format.date(it, DateSkeleton.WEEKDAY_DAY_MONTH_LONG) }.orEmpty()
-    return sessionTitle(date, ui.parts.size)
+    return startCased(sessionTitle(date, ui.parts.size))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
