@@ -272,7 +272,7 @@ Studio) and JDK 21.
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
-| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
+| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
@@ -306,9 +306,10 @@ builds resolve: plugins, the build, release runtime and test classpaths, Robolec
   downloads that remain.
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
-checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
-the Gradle build or the Gradle version it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home
-and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
+checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that can
+change the dependencies (`tools/dependency-changes.py`: the version catalog, the Gradle version, build scripts
+except parts that declare no dependency) it runs `tools/write-verification-metadata.sh` with an empty Gradle User
+Home and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
 artifact and fails. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
 code: use them for Dependabot and maintainers' pull requests; a contributor commits the checksums from their own
 run. Then:
@@ -340,7 +341,7 @@ the job runs the pull request's code, so it has a read-only token and never push
 workflow token would not start CI again, so automating it would need a long-lived write token.
 
 **Locally** (JDK 21, Gradle 9.6.1, Android SDK), from the repository root: `tools/write-verification-metadata.sh`
-adds what the CI and release builds resolve; for a task it does not run (for example a build with
+adds what the CI and release builds resolve, without building; for a build it does not cover (for example one with
 `-PfitProductNames=true`, which resolves the Garmin FIT SDK), run that task with
 `gradle --write-verification-metadata sha256 <task>` from `android/`. Gradle only adds entries and keeps the
 `<configuration>` block. To drop entries of versions no longer used, delete the `<component>` elements and run the
