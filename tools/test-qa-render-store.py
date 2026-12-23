@@ -11,15 +11,18 @@ Run: tools/test-qa-render-store.py
 import hashlib
 import http.server
 import io
+import json
 import os
 import pathlib
 import re
+import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import textwrap
 import threading
+import time
 import unittest
 import zipfile
 
@@ -61,10 +64,18 @@ def entry(name, mode):
 
 
 class Api(http.server.BaseHTTPRequestHandler):
-    """`…/artifacts/<id>/zip` redirects to a download address that serves `Api.content`."""
+    """`…/artifacts/<id>/zip` redirects to a download address that serves `Api.content` in the asked ranges."""
 
     content = b""
     authorization = {}
+    # The ranges asked for, how many answers are cut in half, whether ranges are served and the size it claims.
+    ranges = []
+    cuts = 0
+    serves_ranges = True
+    size = None
+    # Added to the start a range answer claims, and the seconds before each byte it sends.
+    shift = 0
+    delay = 0
 
     def do_GET(self):
         Api.authorization[self.path] = self.headers.get("Authorization")
@@ -73,12 +84,31 @@ class Api(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/signed")
             self.end_headers()
         elif self.path == "/signed":
-            self.send_response(200)
-            self.send_header("Content-Length", str(len(Api.content)))
+            start, end = map(int, re.fullmatch(r"bytes=([0-9]+)-([0-9]+)", self.headers["Range"]).groups())
+            Api.ranges.append((start, end))
+            content = Api.content[start:end + 1] if Api.serves_ranges else Api.content
+            self.send_response(206 if Api.serves_ranges else 200)
+            if Api.serves_ranges:
+                self.send_header("Content-Range", f"bytes {start + Api.shift}-{end}/{Api.size or len(Api.content)}")
+            self.send_header("Content-Length", str(len(content)))
             self.end_headers()
-            self.wfile.write(Api.content)
+            if len(content) > 1 and Api.cuts > 0:
+                Api.cuts -= 1
+                content = content[:len(content) // 2]
+            if Api.delay and len(content) > 1:
+                self.trickle(content)
+            else:
+                self.wfile.write(content)
         else:
             self.send_error(404)
+
+    def trickle(self, content):
+        try:
+            for byte in content:
+                self.wfile.write(bytes([byte]))
+                time.sleep(Api.delay)
+        except OSError:  # the step has gone away
+            self.close_connection = True
 
     def log_message(self, *args):
         pass
@@ -105,19 +135,28 @@ class StoreTest(unittest.TestCase):
         self.list = self.root / "work/android/gradle/verification-metadata.xml"
         self.list.write_bytes(checksums(JAR, POM))
 
-    def run_step(self, step, **env):
+    def run_step(self, step, constants=None, **env):
+        """Runs a step, with other values for some of its constants."""
         (self.root / "output").write_text("")
+        source = script(step)
+        for name, value in (constants or {}).items():
+            source, count = re.subn(rf"^{name} = .+$", f"{name} = {value}", source, flags=re.MULTILINE)
+            self.assertEqual(count, 1, name)
         return subprocess.run(
-            [sys.executable, "-I", "-c", script(step)], cwd=self.root / "work", capture_output=True, text=True,
+            [sys.executable, "-I", "-c", source], cwd=self.root / "work", capture_output=True, text=True,
             env={"HOME": str(self.root / "home"), "RUNNER_TEMP": str(self.root / "temp"), "GH_TOKEN": "synthetic",
                  "GITHUB_API_URL": f"http://127.0.0.1:{self.server.server_port}", "GITHUB_REPOSITORY": "owner/caller",
                  "GITHUB_OUTPUT": str(self.root / "output"), "GRADLE_VERSION": "9.6.1", **env})
 
-    def take(self, content, artifact=7, digest=None):
-        Api.content = content
-        Api.authorization = {}
+    def take(self, content, artifact=7, digest=None, range_size=None, max_seconds=None, cuts=0, serves_ranges=True,
+             size=None, shift=0, delay=0):
+        Api.content, Api.cuts, Api.serves_ranges, Api.size = content, cuts, serves_ranges, size
+        Api.shift, Api.delay = shift, delay
+        Api.authorization, Api.ranges = {}, []
         digest = digest or hashlib.sha256(content).hexdigest()
-        result = self.run_step("Take the dependency store", DEPENDENCY_STORE=f"{artifact}@sha256:{digest}")
+        constants = {"RANGE": range_size, "MAX_SECONDS": max_seconds}
+        result = self.run_step("Take the dependency store", {name: value for name, value in constants.items() if value},
+                               DEPENDENCY_STORE=f"{artifact}@sha256:{digest}")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list((self.root / "temp").iterdir()), [], "nothing stays in the temporary folder")
         return result.stdout
@@ -136,6 +175,41 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(self.files(), STORE)
         self.assertEqual(Api.authorization, {
             "/repos/owner/caller/actions/artifacts/7/zip": "Bearer synthetic", "/signed": None})
+
+    def test_downloads_in_ranges(self):
+        content = archive(STORE.items())
+        self.take(content, range_size=100)
+        self.assertEqual(self.files(), STORE)
+        last = len(content) - 1
+        self.assertEqual(sorted(Api.ranges), sorted(
+            [(0, 0), *((start, min(start + 99, last)) for start in range(0, last + 1, 100))]))
+        self.assertIsNone(Api.authorization["/signed"], "no range request carries the token")
+
+    def test_goes_on_after_a_lost_connection_but_not_for_ever(self):
+        content = archive(STORE.items())
+        self.take(content, cuts=2)
+        self.assertEqual(self.files(), STORE)
+        self.assertEqual(len(Api.ranges), 4)
+        self.assertEqual(Api.ranges[2][0], len(content) // 2)
+        shutil.rmtree(self.modules)
+        self.assert_left_out(self.take(content, cuts=3), "the download was cut")
+        self.assert_left_out(self.take(content, range_size=100, cuts=10**6), "the download was cut")
+
+    def test_a_changed_range_fails_the_digest_of_the_whole_file(self):
+        content = archive(STORE.items())
+        digest = hashlib.sha256(content).hexdigest()
+        self.assert_left_out(self.take(content.replace(JAR, JAR.upper()), digest=digest, range_size=100),
+                             "another digest")
+
+    def test_refuses_an_address_without_ranges_and_a_file_that_is_too_large(self):
+        content = archive(STORE.items())
+        self.assert_left_out(self.take(content, serves_ranges=False), "serves no ranges")
+        self.assert_left_out(self.take(content, shift=1), "serves no ranges")
+        self.assert_left_out(self.take(content, size=3 * 2**30 + 1), "larger than allowed")
+        self.assertEqual(Api.ranges, [(0, 0)], "nothing of a file that is too large is downloaded")
+
+    def test_gives_up_a_download_that_never_ends(self):
+        self.assert_left_out(self.take(archive(STORE.items()), max_seconds=1, delay=0.05), "takes longer than 1 s")
 
     def test_leaves_out_files_without_a_checksum_of_the_commit(self):
         self.list.write_bytes(checksums(JAR))
@@ -212,8 +286,9 @@ class StoreTest(unittest.TestCase):
         digest = hashlib.sha256(self.list.read_bytes()).hexdigest()
         self.assertEqual((self.root / "output").read_text(), f"name=dependencies-9.6.1-{digest}\n")
 
-    def inputs(self, store, repository="saltboard/saltboard-qa-media", ref="refs/heads/main", event="schedule"):
-        env = {"SHA": "a" * 40, "SETTINGS": "{}", "ARTIFACT_NAME": "name", "RETENTION_DAYS": "1",
+    def inputs(self, store, repository="saltboard/saltboard-qa-media", ref="refs/heads/main", event="schedule",
+               settings="{}"):
+        env = {"SHA": "a" * 40, "SETTINGS": settings, "ARTIFACT_NAME": "name", "RETENTION_DAYS": "1",
                "DEPENDENCY_STORE": store, "GITHUB_REPOSITORY": repository, "GITHUB_REF": ref, "GITHUB_SHA": "a" * 40,
                "GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": str(self.root / "output"), "PATH": os.environ["PATH"]}
         for name in ("SOURCE_REPOSITORY", "STORE_REPOSITORY", "SETTINGS_KEYS"):
@@ -238,6 +313,19 @@ class StoreTest(unittest.TestCase):
                       f"7@sha256:{'0' * 64}\nwrite", "write "):
             with self.subTest(store):
                 self.assertFalse(self.inputs(store))
+
+    def test_the_sets_setting(self):
+        def accepts(sets):
+            return self.inputs("none", settings=json.dumps({"languages": "en", "sets": sets}))
+
+        for sets in ("", " ", "[{}]", "[{},{}]", '[{"screen":"week","system":""},{"screen":"week"}]'):
+            with self.subTest(sets):
+                self.assertTrue(accepts(sets))
+        for sets in ('[{"screen":"week","screen":"today"}]', '[{},{"seed":"1","\\u0073eed":"2"}]', "[{}] [{}]", "[{}",
+                     r'[{"screen":"a\n::error::b"}]', r'[{"a\tb":"c"}]', r'[{"screen":"\u0000"}]', '[{"screen":"a\nb"}]',
+                     "[" * 20000):
+            with self.subTest(sets[:40]):
+                self.assertFalse(accepts(sets))
 
 
 if __name__ == "__main__":

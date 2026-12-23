@@ -204,4 +204,5 @@ enum class QaState(val key: String) {
 }
 
 /** A workflow input the job cannot use; its message says what is wrong and what is allowed. */
-class QaInputException(message: String) : IllegalArgumentException(message)
+class QaInputException(message: String, cause: Throwable? = null) :
+    IllegalArgumentException(message, cause)

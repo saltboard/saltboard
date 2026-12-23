@@ -1,9 +1,9 @@
 # QA screenshots
 
-The **QA screenshots** workflow (`.github/workflows/qa-screenshots.yml`) renders one screen of the app with synthetic
-data, in a chosen state, with chosen app settings and phone settings, and uploads the PNGs as a zip artifact. It saves
-the manual work of checking a screen in many languages, font sizes and settings on a phone, and it never needs the
-owner's own data: everything shown is made up.
+The **QA screenshots** workflow (`.github/workflows/qa-screenshots.yml`) renders a screen of the app with synthetic
+data, in a chosen state, with chosen app settings and phone settings, or [several such sets](#several-sets-in-one-run)
+in one run, and uploads the PNGs as a zip artifact. It saves the manual work of checking a screen in many languages,
+font sizes and settings on a phone, and it never needs the owner's own data: everything shown is made up.
 
 It never runs on its own: the owner (or an agent through the REST API) starts it when needed. The rendering itself is
 a callable workflow, `.github/workflows/qa-render.yml` ([below](#the-callable-render-qa-renderyml)), which the QA
@@ -35,6 +35,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
 | `values` | Explicit values as `key=value` items separated by commas or spaces, e.g. `steps=123456, resting_hr=38, sleep_score=0`; [Seed and values](#seed-and-values) | none |
 | `scroll_to` | Where the screen is scrolled before the capture, a comma list with one screenshot per position: `top`, `end`, an offset in dp (`1800`) or a card key (`weight`, `body-battery`); [Scroll positions](#scroll-positions) | `top` |
+| `sets` | Several sets of the inputs above in one run, as a JSON list; [Several sets in one run](#several-sets-in-one-run) | one set, the inputs above |
 
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
@@ -57,7 +58,29 @@ is shown with a US region, so imperial). A key that is not given keeps the app's
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
-makes at most 200 (Publish evidence takes at most 50).
+makes at most 200 (Publish evidence takes at most 70).
+
+### Several sets in one run
+
+Preparing the build takes most of a run, whatever it renders. So a run that has more to show than one screen, state or
+combination takes `sets`: a JSON list of 1 to 9 objects of strings. Each object is a set and names only the inputs in
+which it differs; everything else comes from the run's other inputs, and `""` is the render's default. This run renders
+Today in two languages, Week in the same two, and the skeletons of Today in English:
+
+```sh
+gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/dispatches \
+  -f ref=main -f 'inputs[languages]=en, ar' \
+  -f 'inputs[sets]=[{}, {"screen":"week"}, {"state":"loading","languages":"en"}]'
+```
+
+- A set can name `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values` and `scroll_to`.
+  A named input replaces the shared one as a whole: `"system":"theme=dark"` has the default window, not the shared one.
+- A name that appears twice in a set, or a control character, refuses the run before the build is prepared.
+- Each set is checked like a run of its own, and a message names it (`Set 2: Unknown screen …`). One bad set or one
+  image that fails fails the run, which then uploads no images.
+- With two or more sets, a file name starts with its set (`set2_week_typical-day_…`), because two sets may differ only
+  in what a name does not show, such as `app_settings`. The limit of images counts all sets together.
+- `seed=random` is one of the run's other inputs, not of a set: every set then shares the number.
 
 ### Data sets
 
@@ -261,7 +284,8 @@ media repository's `README.md` and `AGENTS.md`.
   (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). Share
   choices are named there too, the sport first, then `2-parts` and `named` when chosen, the style, format and background, and the scene only when it is chosen:
   `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.png`, with the image's size in px
-  in place of the window. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
+  in place of the window. In a run of [several sets](#several-sets-in-one-run) the set comes first:
+  `set2_week_typical-day_loaded_en_fs100_411x914_light.png`. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
   `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
 
 ## The callable render (`qa-render.yml`)
@@ -273,7 +297,7 @@ It publishes nothing and has no outputs: the caller knows the artifact name, bec
 | Input | What | Default |
 |---|---|---|
 | `sha` | The full 40-character commit to render: reachable from a branch or tag of `saltboard/saltboard`, or the current head of one of its open pull requests (below); called from this repository, the calling run's own commit. After checkout `git rev-parse HEAD` must equal it | required |
-| `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
+| `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to`, `sets` (the inputs above, same values; `sets` is a string that holds the JSON list); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
 | `dependency_store` | The [dependency store](#dependency-store): `none`; `<artifact id>@sha256:<digest>`, an artifact of the calling repository; or `write`, only for the QA media repository's store workflow | `none` |
@@ -323,25 +347,28 @@ jobs:
 - **Older commits.** The contract only grows: new inputs and settings keys are optional, and nothing is renamed or
   removed, neither in the inputs nor in what the render needs from the commit (the `QA_SCREENSHOT_*` variables,
   `-PqaScreenshots`, the `ScreenshotRenderTest` filter, `app/build/qa-screenshots/`). A commit older than a settings
-  key does not read it: a non-empty value for such a key refuses the run instead of being ignored, and a commit
-  without `qaScreenshotInputs` cannot be rendered at all.
+  key does not read it: a non-empty value for such a key (`sets` included) refuses the run instead of being ignored,
+  and a commit without `qaScreenshotInputs` cannot be rendered at all.
 
 ### Dependency store
 
-A render starts on an empty machine and downloads about 1.1 GB of Gradle dependencies. Maven Central answers runners
+A render starts on an empty machine and downloads close to 1 GB of Gradle dependencies. Maven Central answers runners
 that ask too often with HTTP 429, for longer than Gradle's retries last, and the render fails although nothing is wrong
 with the code. The Gradle Plugin Portal is no way around it, because it redirects to Maven Central. The dependency store
 removes these downloads:
 
 - **Contents.** The store is an artifact named `dependencies-<Gradle version>-<SHA-256 of
   android/gradle/verification-metadata.xml>` with Gradle's folder `modules-2`: the downloaded files (`files-2.1`) and
-  Gradle's index of them (`metadata-*`). It holds no init scripts, compiled outputs, transforms or build cache.
+  Gradle's index of them (`metadata-*`). It holds no init scripts, compiled outputs, transforms or build cache. Of
+  Robolectric's Android framework jars only the one of the render's SDK level is in it, because with `-PqaScreenshots`
+  Gradle resolves no other; an older commit that resolves all three downloads the other two itself.
 - **Writing.** A scheduled workflow of the QA media repository renders one screen of `main` with
   `dependency_store: write` and keeps what Gradle downloaded. The render refuses `write` for any other repository,
   branch, event or commit, and always starts it from an empty Gradle home, never from an earlier store.
-- **Reading.** Before any code of the commit runs, a step downloads the artifact, compares its digest with the one the
-  caller passed, unpacks it into a new folder (regular files with the expected names only; anything else refuses the
-  whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
+- **Reading.** Before any code of the commit runs, a step downloads the artifact in ranges over six connections, because
+  one connection is often slow while several renders download, and gives up after ten minutes. It compares the digest
+  of the whole file with the one the caller passed, unpacks it into a new folder (regular files with the expected names
+  only; anything else refuses the whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
   every file again when it uses it and downloads what is missing, for example a dependency the pull request adds.
 - **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
   everything. This repository's own **QA screenshots** workflow uses none.
@@ -368,8 +395,8 @@ graphics, like the share previews (`code-quality-tooling.md` section 3); it is e
 and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENSHOT_*` environment variables
 (`qa-render.yml` sets them) to the test as system properties. The test:
 
-1. parses and checks the inputs (`QaRequest`, `QaAppSettings`, `QaShare`, `QaSystemSettings`); a bad input fails before anything
-   is rendered;
+1. parses and checks the inputs (`QaSets`, `QaRequest`, `QaAppSettings`, `QaShare`, `QaSystemSettings`); a bad input fails
+   before anything is rendered;
 2. sets the phone's language, layout direction, window, density, theme, font scale, Battery Saver and Reduce
    transparency before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by

@@ -3,12 +3,12 @@
 
 name: QA screenshots
 
-# Renders one screen of the app with synthetic data, in a chosen state, with chosen app and phone settings, on the
-# JVM (Robolectric native graphics, ScreenshotRenderTest), one PNG per language x font scale x window x theme, or
-# the share image in chosen variants, and uploads them as a zip artifact (android/docs/qa-screenshots.md). Manual
-# only: the owner, or an agent through the REST API, starts it from the Actions tab; it renders the branch or tag
-# chosen under "Use workflow from". Never runs on pull requests or pushes. The rendering itself is the callable
-# qa-render.yml, which the QA media repository calls too.
+# Renders a screen of the app with synthetic data, in a chosen state, with chosen app and phone settings, or several
+# such sets of settings in one run (`sets`), on the JVM (Robolectric native graphics, ScreenshotRenderTest), one PNG
+# per language x font scale x window x theme, or the share image in chosen variants, and uploads them as a zip artifact
+# (android/docs/qa-screenshots.md). Manual only: the owner, or an agent through the REST API, starts it from the
+# Actions tab; it renders the branch or tag chosen under "Use workflow from". Never runs on pull requests or pushes.
+# The rendering itself is the callable qa-render.yml, which the QA media repository calls too.
 # Security: it runs the checked-out code (Gradle) with a read-only token and no secrets, and nothing here can write to
 # the repository: images leave the run only as its artifact, and evidence goes to the QA media repository. Inputs reach
 # the shell only through environment variables. Screenshots show what a public build shows, without Garmin model names
@@ -114,6 +114,10 @@ on:
         description: "Scroll positions, one image each: top, end, an offset in dp or a card key (e.g. weight, end)"
         type: string
         default: ""
+      sets:
+        description: 'Several sets in one run: JSON list of what differs from the inputs above, e.g. [{},{"screen":"week"}]'
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -130,8 +134,9 @@ jobs:
       # (null) becomes "". QaWorkflowTest checks that every settings key is here.
       settings: >-
         ${{ format('{{"screen":{0},"data_set":{1},"state":{2},"app_settings":{3},"languages":{4},"system":{5},
-        "seed":{6},"values":{7},"scroll_to":{8}}}',
+        "seed":{6},"values":{7},"scroll_to":{8},"sets":{9}}}',
         toJSON(inputs.screen || ''), toJSON(inputs.data_set || ''), toJSON(inputs.state || ''),
         toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || ''),
-        toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || '')) }}
+        toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || ''),
+        toJSON(inputs.sets || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
