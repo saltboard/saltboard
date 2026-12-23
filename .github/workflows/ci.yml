@@ -3,72 +3,91 @@
 
 name: CI
 
+# Pull requests and main: Kotlin style, detekt, Android Lint, unit tests, debug build, the privacy allowlist
+# (hosts, dependencies, permissions, tracking SDKs) and the repository checks (workflows, licence headers, YAML,
+# Markdown, paths). No APK is published here: a PR's installable "Saltboard Dev" APK is built only on demand ("/build"
+# comment, dev-build-command.yml).
+# Required checks for merging (docs/public-repo-setup.md): "Android" and "Repository checks". "Android" is a
+# gate over two parallel jobs, "Android lint" (style, detekt, Android Lint) and "Android tests" (unit tests,
+# coverage, debug build, runtime dependency and permission allowlist).
+
 on:
+  pull_request:
   push:
     branches: [tmp/323]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
 jobs:
-  metadata:
-    name: Metadata
+  verification:
+    name: Dependency verification
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Can the dependencies change?
+        id: changed
+        env:
+          BASE_SHA: 9c11ae35734c0357be83b85a3825224ade57ef4b
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
+          changes=$(tools/dependency-changes.py "$BASE_SHA")
+          if [ -n "$changes" ] || [ ! -f android/gradle/verification-metadata.xml ]; then
+            printf 'The dependencies can change:\n%s\n' "${changes:-the checksum file is missing}"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing that can change the dependencies: nothing to write."
+          fi
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.changed.outputs.run == 'true'
         with:
           distribution: temurin
           java-version: "21"
+
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.changed.outputs.run == 'true'
         with:
-          gradle-version: "9.6.1"
+          gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
-      - name: Write from an empty list
+
+      # A failing task (a style finding) is reported by "Android"; here --continue lets the others still resolve
+      # their dependencies, and only a changed file fails the job.
+      - name: Write the checksums
+        id: write
+        if: steps.changed.outputs.run == 'true'
         run: |
-          f=android/gradle/verification-metadata.xml
-          cp "$f" /tmp/before.xml
-          python3 - "$f" <<'PY'
-          import re, sys
-          p = sys.argv[1]
-          s = open(p).read()
-          open(p, 'w').write(re.sub(r'<components>.*</components>', '<components>\n   </components>', s, flags=re.S))
-          PY
-          start=$(date +%s)
-          tools/write-verification-metadata.sh > /tmp/gradle.log 2>&1 || tail -30 /tmp/gradle.log
-          echo "SECONDS $(( $(date +%s) - start ))"
-          echo "SHA256 $(sha256sum < "$f")"
-          grep 'android-all-instrumented.*jar' "$f"
-          diff /tmp/before.xml "$f" || true
-          sudo pwd > /dev/null
-  workers:
-    name: Workers
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          tools/write-verification-metadata.sh || echo "::warning::Some tasks failed; see the Android jobs."
+          if git ls-files --error-unmatch android/gradle/verification-metadata.xml > /dev/null 2>&1 \
+            && git diff --quiet -- android/gradle/verification-metadata.xml; then
+            echo "android/gradle/verification-metadata.xml is up to date."
+          else
+            # The new entries, for the review (a new file appears whole).
+            git add --intent-to-add android/gradle/verification-metadata.xml
+            git --no-pager diff -- android/gradle/verification-metadata.xml
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.write.outputs.changed == 'true'
         with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: "9.6.1"
-          cache-disabled: true
-      - name: Processes
-        working-directory: android
+          name: verification-metadata
+          path: android/gradle/verification-metadata.xml
+
+      - name: Checksums to commit
+        if: steps.write.outputs.changed == 'true'
         run: |
-          nproc
-          for n in 4 2; do
-            (while true; do pgrep -fc '[w]orker.org.gradle.process.internal.worker.GradleWorkerMain' || true; sleep 1; done) > "/tmp/n$n" &
-            monitor=$!
-            gradle --max-workers=$n testDebugUnitTest --rerun-tasks --tests '*.core.metric.*' --tests '*.core.ui.*' > "/tmp/log$n" 2>&1 || tail -30 "/tmp/log$n"
-            kill "$monitor"
-            echo "WORKERS max-workers=$n processes=$(sort -n "/tmp/n$n" | tail -1)"
-          done
-          pgrep -af GradleWorker | cut -c1-200 | head -3 || true
+          msg="New dependency checksums: download the 'verification-metadata' artifact, review the new entries and"
+          echo "::error file=android/gradle/verification-metadata.xml::$msg commit it (CONTRIBUTING.md, Dependency verification)."
+          exit 1
