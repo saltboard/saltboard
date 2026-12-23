@@ -231,12 +231,13 @@ library that phones home by default (map SDKs, font loaders, update checkers) (M
 
 ### 2.6 Exported components, intents, deep links
 
-- `privacy/components.txt` is the one list of what the merged manifest exports (with the guarding permission), its
-  providers and startup initializers, `<queries>` and declared permissions; the same CI step fails on any
+- `privacy/components.txt` is the one list of what the merged manifest exports (with the guarding permission),
+  its providers and startup initializers, `<queries>` and declared permissions; the same CI step fails on any
   difference. The app itself exports only `MainActivity` (launcher); WorkManager adds `SystemJobService`
-  (`BIND_JOB_SERVICE`, only the system) and `DiagnosticsReceiver`, ProfileInstaller adds `ProfileInstallReceiver`
-  (both `DUMP`: the system and adb). Debuggable builds also export two Compose tooling activities. A new exported component without a guard that only the system or the app itself can hold is a finding until
-  justified. A new provider or initializer runs code at every app start: read what it does.
+  (`BIND_JOB_SERVICE`, only the system) and `DiagnosticsReceiver`, ProfileInstaller adds
+  `ProfileInstallReceiver` (both `DUMP`: the system and adb). Debuggable builds also export two Compose
+  tooling activities. A new exported component without a guard that only the system or the app itself can hold
+  is a finding until justified. A new provider or initializer runs code at every app start: read what it does.
 - Deep links are not in that list: `grep -n 'intent-filter\|<data ' app/src/main/AndroidManifest.xml`.
 - Deep links / app links: any `<data android:scheme>` must validate every parameter, never accept a key
   or a URL to load, and use `autoVerify` for https links.
