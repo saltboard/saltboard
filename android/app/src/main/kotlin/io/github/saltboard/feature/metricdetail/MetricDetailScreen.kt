@@ -45,6 +45,7 @@ import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
@@ -142,10 +143,12 @@ fun MetricDetailScreen(
                     canGoBack = state.canGoBack,
                     canGoForward = !state.isToday,
                     labels = dayBarLabels(state.date),
-                    onOpenPicker = { showPicker = true },
-                    onPrevious = viewModel::previousDay,
-                    onNext = viewModel::nextDay,
-                    onGoToCurrent = viewModel::goToToday,
+                    actions = BarPeriodActions(
+                        onOpenPicker = { showPicker = true },
+                        onPrevious = viewModel::previousDay,
+                        onNext = viewModel::nextDay,
+                        onGoToCurrent = viewModel::goToToday,
+                    ),
                 ),
                 onBack = onBack,
                 scroll = topBarScroll,

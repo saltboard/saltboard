@@ -20,7 +20,7 @@ repository root.
 | Doc | Screen or feature |
 |---|---|
 | [ux-home.md](ux-home.md) | Today |
-| [ux-period-navigation.md](ux-period-navigation.md) | Period top bar, swipe, pickers, relaunch (Today, Week, Month) |
+| [ux-period-navigation.md](ux-period-navigation.md) | Top bar, swipe, pickers, relaunch (Today, Week, Month) |
 | [ux-empty-states.md](ux-empty-states.md) | Empty, zero and not-synced states |
 | [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen, including the latest weigh-in and body composition |
 | [ux-fitness-metrics.md](ux-fitness-metrics.md) | VO2max and fitness age |

@@ -34,9 +34,11 @@ import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
+import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.CountUp
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.RefreshMessages
@@ -149,10 +151,12 @@ fun TodayScreen(
                     canGoBack = state.date.isAfter(oldest),
                     canGoForward = state.canGoForward,
                     labels = dayBarLabels(state.date),
-                    onOpenPicker = { showPicker = true },
-                    onPrevious = viewModel::previousDay,
-                    onNext = viewModel::nextDay,
-                    onGoToCurrent = viewModel::goToToday,
+                    actions = BarPeriodActions(
+                        onOpenPicker = { showPicker = true },
+                        onPrevious = viewModel::previousDay,
+                        onNext = viewModel::nextDay,
+                        onGoToCurrent = viewModel::goToToday,
+                    ),
                 ),
                 onBack = onBack,
                 onSettings = if (onBack == null) onOpenSettings else null,
@@ -319,11 +323,6 @@ private fun DayContent(
     LaunchedEffect(day) { if (animateFill) onRingsFilled(day) }
     TodayUpdatedAnnouncement(day, dayState.hint)
     val countUp = rememberHintReplaced(day, dayState.hint)
-    val status = rememberSourceStatus(
-        state.shownUpdatedAtMillis,
-        state.offline,
-        refreshing = state.content.isRefreshing,
-    )
     DayCards(
         model,
         state,
@@ -332,8 +331,6 @@ private fun DayContent(
         animateFill,
         countUp,
         listState,
-        // The hint card explains a day that could not be loaded; the line does not repeat it.
-        sourceStatus = status.takeUnless { dayState.isUnreachable },
         onOpenMetric,
         onRefresh,
         onOpenActivity,
@@ -394,6 +391,18 @@ private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
         item(key = "skeleton") { TodaySkeleton(Modifier.loadingCard(label)) }
     }
 }
+
+/**
+ * What the attribution line says about the shown day next to its source; nothing about a day that
+ * could not be loaded, which the hint card explains.
+ */
+@Composable
+internal fun daySourceStatus(state: TodayUiState, dayState: DayDataState): SourceStatus? =
+    rememberSourceStatus(
+        state.shownUpdatedAtMillis,
+        state.offline,
+        refreshing = state.content.isRefreshing,
+    ).takeUnless { dayState.isUnreachable }
 
 /**
  * Content padding of the day list. Shared by [DayCards] and [TodayLoading] so the skeleton and the

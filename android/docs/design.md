@@ -175,8 +175,8 @@ cycling, and `rowing` on the water stays a water sport. A type can have its own 
 | Secondary stat label ("Avg HR") | `labelMedium` | `onSurfaceVariant`, sentence case |
 | Chart axis labels | `labelSmall` | `onSurfaceVariant`, `tnum` |
 | Body/explanations (sheets) | `bodyLarge` / `bodyMedium` | — |
-| Period title in top bar ("December", "1 – 7 Dec", "Today") | `titleLarge` | `tnum`, one line, `TextAutoSize` down to `titleMedium` |
-| Top bar subtitle ("This month", date) | the `TopAppBar` `subtitle` slot style | set by the component |
+| Title of the main top bar ("Today", "This week", "Dec 21") | `titleLarge` | `tnum`; smaller down to `titleMedium`, then it wraps |
+| Date under it ("Wednesday, Dec 23") | `bodyMedium` | `onSurface`; wraps |
 
 Unit rule: a unit is **at least two type-scale steps smaller** than its number and never bold.
 Durations are written `7h 32m`, with each unit set smaller. Use emphasized/expressive weights (600) only for numbers and
@@ -288,8 +288,8 @@ never for body text.
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
 | App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise | stable |
-| Top bar (Today, Week, Month, Day) | `SaltboardPeriodTopBar`: **pinned** `TopAppBar(title, subtitle, …)` (`pinnedScrollBehavior`, never collapses). Title: tappable period title + `arrow_drop_down` (opens the picker, `Role.Button`); subtitle: period subtitle + channel `Badge` ("BETA"/"NIGHTLY"/"CANARY"/"DEV", none on a stable release; `ChannelBadge`) (also opens the picker). Each slot animates. Actions `⟲` (only off the current period) `‹` `›` `⚙` (`⚙` moves into a `⋮` menu at `fontScale > 1.3`) with `saltboardIconButtonShapes()` (morph on press); ‹ › grouped. Spec: `docs/ux-period-navigation.md` | stable |
-| Top bar (Activities, Settings) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge; small `TopAppBar` without a scroll behavior | stable |
+| Top bar (Today, Week, Month, Activities; Day and metric details with a back arrow) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
+| Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
 | Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week, Month and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
@@ -303,9 +303,9 @@ never for body text.
 | Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |
 | Background refresh (automatic) | `SaltboardRefreshBar`: the surf wave as a 16 dp full-width bar (primary on `secondaryContainer`) under the top bar, never together with the pull indicator | custom |
 | First-load / blocking | `SaltboardContainedLoadingIndicator` (surf wave in a 48 dp `primaryContainer` circle: first load, load more); `SaltboardLoadingIndicator` (uncontained) inside buttons (Login sign-in) | custom |
-| Skeletons | `Card` with `surfaceContainerHighest` blocks, shimmer via `defaultEffectsSpec` alpha | custom |
-| Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action | stable |
-| Offline | Full-width banner row (`surfaceContainerHighest`, `cloud_off` icon) under the top bar and the attribution line | custom |
+| Skeletons | `Card` with `surfaceContainerHighest` pills that do not touch, in the size of the text they stand for (`SkeletonText`, `SkeletonLine`), shimmer via `defaultEffectsSpec` alpha | custom |
+| Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action, through `RefreshMessages` | stable |
+| Attribution line with the state of the data | `DataSourceLine`: "Data from Garmin", then the age or "Offline" (`cloud_off` icon) in `onSurface`, and the channel badge at the end. A tap refreshes. Each state of the data is said in one place: `docs/ux-empty-states.md` §1.1 | custom |
 | Login buttons | `Button` (Sign in), `OutlinedButton` with `open_in_new` (Create a key) | stable |
 | Key field | `OutlinedTextField` (expressive `roundedShape`), `PasswordVisualTransformation`, trailing paste + visibility icons | stable |
 | Settings | `ListItem`s in `Card` groups; `Switch` for dynamic color; `AlertDialog` for log out | stable |
@@ -438,13 +438,14 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
-| Period top bar (Today, Week, Month, Day, metric detail) | The title stays on one line: `TextAutoSize` from `titleLarge` down to `titleMedium`, then an ellipsis, so a cut title always shows that it is cut ("Body Batt…", never "Body"). Not two lines: the pinned bar has a fixed height that also holds the subtitle, and a two-line title would push it out at 200 % font. TalkBack reads the whole title. |
-| Other top app bars, dialogs, sheets | M3E components wrap their titles; the period bar has its own large-font layout (previews at 360 dp, 200 %). |
+| Main top bar (`SaltboardMainTopBar`) | By **effective width** (`CompactLayout.topBarForm`): from 340 dp one row of 64 dp; below 340 dp the arrows stand under the date; below 240 dp the bar scrolls away with the content (`rememberTopBarScroll`), with the arrows beside the title while they fit. Heights are minimums. A long title gets smaller down to `titleMedium`, then wraps between words; never an ellipsis. |
+| Other top app bars, dialogs, sheets | M3E components wrap their titles. |
 
 `CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font,
 and the navigation rail on a wide window. `MetricTitlesRenderTest` renders the History card header in German and French
-at 100 % and 200 % font and the period top bar with every metric title in all 12 languages at 200 % font, on 360 dp:
-no line ends inside a word (`ChoiceLabelFit`), and a title is whole or ellipsized, never cut silently.
+at 100 % and 200 % font and the top bar with every metric title in all 12 languages, on 360 dp: no line ends inside a
+word (`ChoiceLabelFit`), and no title is cut. `MainTopBarRenderTest` and `DataSourceLineRenderTest` do the same for
+the main screens' top bar and the attribution line, in every language at 320, 360 and 411 dp and 100, 130 and 200 %.
 
 ## 5. Charts (Compose Canvas)
 

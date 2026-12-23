@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.TextAutoSizeLayoutScope
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
@@ -83,7 +83,7 @@ internal fun BarTitleBlock(
         Modifier.clickable(
             role = Role.Button,
             onClickLabel = period.labels.openPicker,
-            onClick = period.onOpenPicker,
+            onClick = period.actions.onOpenPicker,
         )
     }
     Column(
@@ -98,7 +98,7 @@ internal fun BarTitleBlock(
                     if (currentAction && !period.isCurrent) {
                         customActions = listOf(
                             CustomAccessibilityAction(period.labels.goToCurrent) {
-                                period.onGoToCurrent()
+                                period.actions.onGoToCurrent()
                                 true
                             },
                         )

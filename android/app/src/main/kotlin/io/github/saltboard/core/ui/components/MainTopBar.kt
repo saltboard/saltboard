@@ -198,13 +198,8 @@ private fun StackedBar(
     ) {
         val back = if (onBack != null) ButtonSize else 0.dp
         val settings = if (onSettings != null) ButtonSize else 0.dp
-        val steps = if (period != null) ButtonSize * 2 + STEP_GAP else 0.dp
-        val measurer = rememberTextMeasurer()
-        val titleWidth = with(LocalDensity.current) {
-            measurer.measure(text.title, barTitleStyle(), softWrap = false).size.width.toDp()
-        } + if (period != null) PICKER_ICON_SIZE else 0.dp
-        val stepsInRow = stepsMayShareRow && period != null &&
-            back + titleWidth + steps + settings <= maxWidth
+        val stepsInRow = period != null && stepsMayShareRow &&
+            back + wholeTitleWidth(text.title) + StepsWidth + settings <= maxWidth
         val showCurrent = period?.isCurrent == false && !stepsInRow
         Column {
             Row {
@@ -214,7 +209,7 @@ private fun StackedBar(
                     period,
                     currentAction = !showCurrent,
                     // The buttons lie over the end of the title's row; the date runs under them.
-                    titleEnd = settings + if (stepsInRow) steps else 0.dp,
+                    titleEnd = settings + if (stepsInRow) StepsWidth else 0.dp,
                     titleMinHeight = ButtonSize,
                     modifier = Modifier.weight(1f),
                 )
@@ -226,11 +221,28 @@ private fun StackedBar(
                 }
             }
         }
-        Row(Modifier.align(Alignment.TopEnd).height(ButtonSize)) {
-            if (period != null && stepsInRow) StepButtons(period)
-            if (onSettings != null) SettingsButton(onSettings)
-        }
+        TitleRowButtons(
+            period.takeIf { stepsInRow },
+            onSettings,
+            Modifier.align(Alignment.TopEnd).height(ButtonSize),
+        )
     }
+}
+
+/** The buttons at the end of the title's row: the arrows of [steps], if any, then the settings. */
+@Composable
+private fun TitleRowButtons(steps: BarPeriod?, onSettings: (() -> Unit)?, modifier: Modifier) {
+    Row(modifier) {
+        if (steps != null) StepButtons(steps)
+        if (onSettings != null) SettingsButton(onSettings)
+    }
+}
+
+/** What [title] and the ▾ behind it take on one line at the full size. */
+@Composable
+private fun wholeTitleWidth(title: String): Dp {
+    val measured = rememberTextMeasurer().measure(title, barTitleStyle(), softWrap = false)
+    return with(LocalDensity.current) { measured.size.width.toDp() } + PICKER_ICON_SIZE
 }
 
 /** The title starts on the content's edge; a back arrow brings its own inset. */
@@ -250,7 +262,7 @@ private fun SettingsButton(onClick: () -> Unit) =
 
 @Composable
 private fun CurrentButton(period: BarPeriod) =
-    BarButton(Icons.Filled.Today, period.labels.goToCurrent, period.onGoToCurrent)
+    BarButton(Icons.Filled.Today, period.labels.goToCurrent, period.actions.onGoToCurrent)
 
 /** ‹ and ›: close together, so they read as one control. */
 @Composable
@@ -259,13 +271,13 @@ private fun StepButtons(period: BarPeriod) {
         BarButton(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             period.labels.previous,
-            period.onPrevious,
+            period.actions.onPrevious,
             enabled = period.canGoBack,
         )
         BarButton(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             period.labels.next,
-            period.onNext,
+            period.actions.onNext,
             enabled = period.canGoForward,
         )
     }
@@ -292,6 +304,9 @@ private val STEP_GAP = 2.dp
 /** What a button takes in the bar: its touch target. */
 private val ButtonSize = SaltboardSizes.minTouchTarget
 
+/** What ‹ and › take together. */
+private val StepsWidth = ButtonSize * 2 + STEP_GAP
+
 // ---------------------------------------------------------------- previews
 
 /** Today, a past day and Activities, one under the other. */
@@ -307,10 +322,12 @@ private fun MainTopBarPreviews() {
             canGoBack = true,
             canGoForward = !current,
             labels = BarPeriodLabels("Choose a day", "Previous day", "Next day", "Go to today"),
-            onOpenPicker = {},
-            onPrevious = {},
-            onNext = {},
-            onGoToCurrent = {},
+            actions = BarPeriodActions(
+                onOpenPicker = {},
+                onPrevious = {},
+                onNext = {},
+                onGoToCurrent = {},
+            ),
         ),
         onSettings = {},
     )

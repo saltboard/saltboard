@@ -121,10 +121,12 @@ class MainTopBarRenderTest(private val language: String) {
                 canGoBack = true,
                 canGoForward = name !in CURRENT,
                 labels = BarPeriodLabels(PICK, PREVIOUS, NEXT, GO_TO_CURRENT),
-                onOpenPicker = {},
-                onPrevious = {},
-                onNext = {},
-                onGoToCurrent = {},
+                actions = BarPeriodActions(
+                    onOpenPicker = {},
+                    onPrevious = {},
+                    onNext = {},
+                    onGoToCurrent = {},
+                ),
             ),
             onSettings = {},
         )
@@ -153,12 +155,22 @@ class MainTopBarRenderTest(private val language: String) {
             assertInside("$where: $label", box, bar.boundsInRoot)
             texts.forEach { assertFalse("$where: $label", it.boundsInRoot.overlaps(box)) }
         }
-        if (name == ACTIVITIES) return
-        val date = texts.last().boundsInRoot
         val steps = buttons.drop(1).map { it.second }
+        checkSteps(where, size, bar.boundsInRoot, title, texts.last().boundsInRoot, steps)
+    }
+
+    /** The arrows stand where the bar's form puts them; [steps] is empty on Activities. */
+    private fun checkSteps(
+        where: String,
+        size: WindowSize,
+        bar: Rect,
+        title: Rect,
+        date: Rect,
+        steps: List<Rect>,
+    ) {
         when (CompactLayout.topBarForm(size.widthDp.toFloat(), size.fontScale)) {
             TopBarForm.OneRow -> steps.forEach {
-                assertEquals("$where: one row", bar.boundsInRoot.center.y, it.center.y, 1f)
+                assertEquals("$where: one row", bar.center.y, it.center.y, 1f)
             }
 
             TopBarForm.StepsBelow -> steps.forEach {

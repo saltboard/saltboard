@@ -28,7 +28,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 |---|---|---|
 | `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
-| `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start` (below) | `loaded` |
+| `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)) | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
@@ -213,12 +213,18 @@ and every other input as any screen. Saving, the share sheet and swiping between
 
 | State | What Garmin and the cache answer |
 |---|---|
-| `loaded` | Everything is cached and fresh ("Updated 2 min ago") |
+| `loaded` | Everything is cached and two minutes old: no age is shown |
 | `loading` | Nothing is cached and no request answers: the skeletons |
 | `failed` | Nothing is cached and every request fails with HTTP 500 |
 | `offline` | No connection: the cached data from three hours ago, marked offline |
 | `429` | Nothing is cached and Garmin answers HTTP 429 (ten minutes' cool-down) |
-| `cold-start` | The app opened again after a night: the cached data from ten hours ago at once, the refresh behind it in flight |
+| `cold-start` | The app opened again after a night: the cached data from ten hours ago at once, the refresh behind it in flight (the wavy bar; Activities refreshes only on return and shows the age alone) |
+| `old` | The cached data from two days ago and no refresh: the age names the day |
+| `refresh-failed` | The cached data from three hours ago; the job then refreshes the screen as a pull does, and Garmin answers HTTP 500: the snackbar and the age |
+| `refresh-429` | The same, but Garmin answers the refresh with HTTP 429 |
+
+The two `refresh-` states need a screen whose attribution line refreshes: Today, Week, Month, Day, Activities and the
+metric details; another screen fails the run.
 
 ## Destinations
 

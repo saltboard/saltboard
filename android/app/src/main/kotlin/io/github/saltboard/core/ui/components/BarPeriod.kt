@@ -24,6 +24,11 @@ class BarPeriod(
     val canGoBack: Boolean,
     val canGoForward: Boolean,
     val labels: BarPeriodLabels,
+    val actions: BarPeriodActions,
+)
+
+/** What the bar's title and buttons do. */
+class BarPeriodActions(
     val onOpenPicker: () -> Unit,
     val onPrevious: () -> Unit,
     val onNext: () -> Unit,

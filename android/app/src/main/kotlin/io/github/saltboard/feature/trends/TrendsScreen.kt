@@ -53,6 +53,7 @@ import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.RefreshMessages
@@ -158,10 +159,12 @@ fun TrendsScreen(
                     canGoBack = state.canGoBack,
                     canGoForward = state.canGoForward,
                     labels = barLabels(state),
-                    onOpenPicker = { showPicker = true },
-                    onPrevious = viewModel::previous,
-                    onNext = viewModel::next,
-                    onGoToCurrent = viewModel::showToday,
+                    actions = BarPeriodActions(
+                        onOpenPicker = { showPicker = true },
+                        onPrevious = viewModel::previous,
+                        onNext = viewModel::next,
+                        onGoToCurrent = viewModel::showToday,
+                    ),
                 ),
                 onSettings = onOpenSettings,
                 scroll = topBarScroll,

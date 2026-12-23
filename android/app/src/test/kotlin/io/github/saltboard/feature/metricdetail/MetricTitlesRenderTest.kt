@@ -37,6 +37,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.BarPeriodLabels
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -258,10 +259,12 @@ class MetricTitlesRenderTest {
                 canGoBack = true,
                 canGoForward = true,
                 labels = BarPeriodLabels("Pick", "Previous", "Next", "Today"),
-                onOpenPicker = {},
-                onPrevious = {},
-                onNext = {},
-                onGoToCurrent = {},
+                actions = BarPeriodActions(
+                    onOpenPicker = {},
+                    onPrevious = {},
+                    onNext = {},
+                    onGoToCurrent = {},
+                ),
             ),
             onBack = {},
         )

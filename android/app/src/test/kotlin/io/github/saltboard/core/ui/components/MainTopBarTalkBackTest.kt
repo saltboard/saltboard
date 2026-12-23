@@ -64,10 +64,12 @@ class MainTopBarTalkBackTest {
                         canGoBack = true,
                         canGoForward = !isCurrent,
                         labels = dayBarLabels(LocalDate.parse("2026-12-21")),
-                        onOpenPicker = { done += "picker" },
-                        onPrevious = { done += "previous" },
-                        onNext = { done += "next" },
-                        onGoToCurrent = { done += "current" },
+                        actions = BarPeriodActions(
+                            onOpenPicker = { done += "picker" },
+                            onPrevious = { done += "previous" },
+                            onNext = { done += "next" },
+                            onGoToCurrent = { done += "current" },
+                        ),
                     ),
                     onSettings = { done += "settings" },
                 )

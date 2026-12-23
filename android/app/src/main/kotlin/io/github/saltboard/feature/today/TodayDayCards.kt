@@ -23,7 +23,6 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalShowWeight
-import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.FitnessCard
@@ -49,7 +48,6 @@ internal fun DayCards(
     animateFill: Boolean,
     countUp: Boolean,
     listState: LazyListState,
-    sourceStatus: SourceStatus?,
     onOpen: (DetailMetric) -> Unit,
     onRefresh: () -> Unit,
     onOpenActivity: (Long) -> Unit,
@@ -66,6 +64,7 @@ internal fun DayCards(
     val unreachable = dayState.isUnreachable
     val showWeight = LocalShowWeight.current
     val motion = MaterialTheme.motionScheme
+    val sourceStatus = daySourceStatus(state, dayState)
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),

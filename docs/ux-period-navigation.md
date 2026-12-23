@@ -1,40 +1,61 @@
 # Period navigation (Today, Week, Month)
 
-How Today, Week and Month move between periods: a pinned top bar, swipe, pickers and the Month calendar.
+How Today, Week and Month move between periods: the top bar, swipe, pickers and the Month calendar.
 
-## 1. Pinned period top bar (`SaltboardPeriodTopBar`, all three tabs)
+## 1. The top bar (`SaltboardMainTopBar`)
+
+One bar for Today, Week, Month and Activities, and for the screens pushed on them that show a day (Day, metric
+details). It lies on the page's colour, without a divider.
 
 ```text
 ┌──────────────────────────────────────────┐
-│ December ▾                  ⟲   ‹   ›  ⚙ │
-│ This month · BETA                        │
+│ Today ▾                        ‹   ›   ⚙ │
+│ Wednesday, Dec 23                        │
 └──────────────────────────────────────────┘
+  ⌚ Data from Garmin · as of 06:40     DEV
 ```
 
-- **Component:** `TopAppBar` with `subtitle` and `pinnedScrollBehavior`. It never collapses, so the arrows are always reachable. Remove the content steppers.
-- **Title:** `titleLarge` with `tnum`, one line, `TextAutoSize` down to `titleMedium`, then an `arrow_drop_down` icon. The whole title is one clickable (`Role.Button`, ≥ 48 dp) that opens the picker.
-  A title that still does not fit ends in an ellipsis ("Body Batt…"), so a cut title always shows that it is cut
-  (`android/docs/design.md` §4.1); TalkBack reads the whole title. The same bar is the metric detail's top bar.
+The title is the period's name when it has one, with the whole date under it. An older period has its date as the
+title, and the second line holds what the title leaves out. The year is in the title only when it is not the current one
+(day), or when a week lies in two years.
 
-| | Title | Subtitle |
+| | Title | Second line |
 |---|---|---|
-| Day | "Today", "Yesterday", "Wed, 3 Dec", "Wed, 3 Dec 2025" | date if title is relative, else "Day" |
-| Week | "1 – 7 Dec", "29 Dec 2025 – 4 Jan 2026" | "This week" / "Last week" / "Week" |
-| Month | "December", "October 2025" | "This month" / "Last month" / "Month" |
+| Day | "Today", "Yesterday" | "Wednesday, Dec 23" |
+| | "Dec 21", "Dec 21, 2025" | "Monday" |
+| Week | "This week", "Last week" | "Dec 21 – 27" |
+| | "Dec 7 – 13" | "2026" |
+| | "Dec 28, 2026 – Jan 3, 2027" | none |
+| Month | "This month", "Last month" | "December 2026" |
+| | "October" | "2025" |
+| Activities | "Activities", no ▾ | "Newest first" |
+| Metric detail | the metric | "Today · Wed, Dec 23" |
 
-Add the year only when it is not the current year. The channel tag ("BETA", "NIGHTLY", "CANARY", "DEV"; none
-on a stable release) is a `Badge` in the subtitle.
+Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start with a capital letter in every language.
 
-- **Subtitle row:** `period text · Updated 3 min ago  BETA`. The freshness part shows only for live data (Today,
-  this week, this month). The channel badge keeps its intrinsic width and never wraps; when the row is too narrow the
-  period text ellipsizes first (down to a short minimum), then the freshness text, and if even that does not fit the
-  freshness part is dropped. The "·" separator is drawn only between two present parts.
+- **Title and date** are one button that opens the picker, and one TalkBack stop: a heading, read as "Today, Wednesday,
+  Dec 23", and read again (politely) when the period changes.
+- **`‹` and `›`** (48 dp) go one period back and forward. `‹` is disabled at the 3-year limit, `›` at the current
+  period. TalkBack names where they go: "Previous day, Tuesday, December 22".
+- **`⟲`** "Go to today" / "Go to this week" / "Go to this month", off the current period only. It needs room for a fourth
+  button: an effective width of 400 dp, or the row of arrows under the date. Elsewhere the way back is the picker's
+  "Today", a tap on the selected tab, and an action of the title for TalkBack.
+- **`⚙`** "Settings", at every size; a screen with a back arrow has none.
 
-- **Actions** (48 dp `IconButton`s):
-  - `⟲` (`today` icon), only when off the current period: "Go to today" / "Go to this week" / "Go to this month".
-  - `‹` "Previous day/week/month", disabled at the 3-year limit.
-  - `›` "Next day/week/month", **disabled at the current period**. TalkBack still reads "Next month, disabled".
-  - `⚙` "Settings". At `fontScale > 1.3` it moves into a `⋮` overflow menu.
+**Form**, by effective width (window width ÷ font scale, `CompactLayout.topBarForm`):
+
+| Effective width | Form |
+|---|---|
+| from 340 dp | One row of 64 dp, the same height for every period, and taller with larger text. It stays. |
+| 240 to 340 dp | The arrows stand under the date, which has the whole width. It stays. |
+| below 240 dp | The bar scrolls away with the content and is back at the top of the list (also after a tap on the selected tab). The arrows stand beside the title while both fit, otherwise under the date. |
+
+Nothing is cut: a long title gets smaller, from `titleLarge` to `titleMedium`, and then wraps between words; the date
+wraps.
+
+**The age of the data** is not in the bar but in the attribution line under it (`DataSourceLine`,
+`ux-empty-states.md` §1.1), with the channel badge of a build that is not a stable release.
+
 - **Reselect:** tapping the active nav tab jumps to the current period. If already there, it scrolls to the top.
 
 ## 2. Swipe
@@ -54,13 +75,13 @@ Week, Month and the metric details (`ux-metric-detail.md`) get Today's reversed 
 
 ## 4. Title animation
 
-`AnimatedContent`: a horizontal slide using `fastSpatialSpec` plus a fade using `defaultEffectsSpec`. Older periods enter from the start side and newer ones from the end side, matching the pager. The title snaps when animations are off. `liveRegion = Polite` on the title makes TalkBack announce the new period.
+`AnimatedContent`: a horizontal slide using `fastSpatialSpec` plus a fade using `defaultEffectsSpec`. Older periods enter from the start side and newer ones from the end side, matching the pager. The title snaps when animations are off. `liveRegion = Polite` on title and date makes TalkBack announce the new period once.
 
 ## 5. Tapping a day in the Month calendar
 
 **Push `DayRoute(date)` on the Month stack. Do not switch to the Today tab.**
 
-- `DayRoute` renders the Today content for that date. Its top bar has a back arrow ("Back"), the date as title, and the day arrows. The nav bar is hidden, as on Activity detail.
+- `DayRoute` renders the Today content for that date. Its top bar (section 1) has a back arrow ("Back") and no settings. The nav bar is hidden, as on Activity detail.
 - Back, including predictive back with a preview, returns to the same month and scroll position.
 - Not the Today tab: back would exit the app, and that tab would be moved off today.
 - **Cells:** 48 dp tall, `shapes.small`, ripple. Future days are not clickable. Days without data still open and show the empty state.
