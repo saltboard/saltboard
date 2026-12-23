@@ -42,7 +42,8 @@ class QaSetsTest {
 
     @Test
     fun theNumberKeepsTheFileNamesOfTheSetsApart() {
-        val requests = parse("""[{"app_settings":"units=metric"},{"app_settings":"units=imperial"}]""")
+        val requests =
+            parse("""[{"app_settings":"units=metric"},{"app_settings":"units=imperial"}]""")
         val names = requests.flatMap { it.cases() }.map { it.fileName }
         assertEquals(2 * 2 * 2, names.toSet().size)
         assertEquals("set1_today_typical-day_loaded_en_fs100_411x914_light.png", names.first())
