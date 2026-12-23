@@ -69,6 +69,8 @@ on:
           - weigh-in-years-back
           - run-with-laps
           - wakesurf-session
+          - two-wakesurf-sessions
+          - three-wakesurf-sessions
           - rowing-with-laps
           - walk-with-indoor-laps
           - yard-pool-swim

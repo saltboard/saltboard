@@ -99,6 +99,16 @@ enum class QaDataSet(val key: String) {
     WakesurfSession("wakesurf-session"),
 
     /**
+     * Typical data; the newest day has two wakesurf sessions with a short break (friends taking
+     * turns), which the Share screen offers to join. Offline the older one's FIT file is not on
+     * the phone.
+     */
+    TwoWakesurfSessions("two-wakesurf-sessions"),
+
+    /** Like [TwoWakesurfSessions], with three sessions in a row. */
+    ThreeWakesurfSessions("three-wakesurf-sessions"),
+
+    /**
      * Typical data; the newest activity is an indoor rowing session with a distance, its split per
      * 500 m and a FIT file with 500 m laps.
      */

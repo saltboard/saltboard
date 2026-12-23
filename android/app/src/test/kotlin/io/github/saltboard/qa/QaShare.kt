@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.first
  *
  * @property sport the synthetic activity; null on `share-screen`, which shows the data set's.
  * @property scene the local scene setting; null keeps the sport's own.
+ * @property parts how many joined sessions the image has; 1 is a single activity.
+ * @property showName "Show activity name".
  */
 data class QaShare(
     val sport: PreviewSport?,
@@ -29,11 +31,15 @@ data class QaShare(
     val format: ShareFormat,
     val background: ShareMapMode,
     val scene: SceneSetting?,
+    val parts: Int = 1,
+    val showName: Boolean = false,
 ) {
     /** The file name's `at-<name>` part: `run-match-theme-story-map`, `run-…-map-winter`. */
     val name: String
         get() = listOfNotNull(
             sport?.let { word(it) },
+            "$parts-parts".takeIf { parts > 1 },
+            "named".takeIf { showName },
             word(style),
             word(format),
             word(background),
@@ -61,6 +67,8 @@ data class QaShare(
         surfArt = preferences.surfArt.first(),
         showBrand = preferences.shareShowBrand.first(),
         deviceModel = null,
+        parts = parts,
+        showName = showName,
     )
 
     companion object {
@@ -69,13 +77,18 @@ data class QaShare(
         private const val FORMAT = "share_format"
         private const val BACKGROUND = "share_background"
         private const val SCENE = "share_scene"
+        private const val PARTS = "share_parts"
+        private const val NAME = "share_name"
 
         /** The `app_settings` keys of the share choices; none is a key of [AppPreferences]. */
-        val KEYS = listOf(SPORT, STYLE, FORMAT, BACKGROUND, SCENE)
+        val KEYS = listOf(SPORT, STYLE, FORMAT, BACKGROUND, SCENE, PARTS, NAME)
 
         /** The app settings that change the image itself. */
         private val IMAGE_SETTINGS =
             setOf("surf_mode", "surf_art", "share_show_brand", "use_smooth_corners")
+
+        /** Up to five parts: the fifth starts a second row under the strip. */
+        private val PART_COUNTS = 1..5
 
         private const val ALL = "all"
         private const val DEFAULT_SCENE = "default"
@@ -116,15 +129,15 @@ data class QaShare(
         fun variants(screen: QaScreen, choices: Map<String, String>): List<QaShare?> {
             val allowed = when (screen.kind) {
                 QaScreen.Kind.ShareImage -> KEYS
-                QaScreen.Kind.ShareScreen -> listOf(STYLE, FORMAT, BACKGROUND)
+                QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, SCENE)
                 else -> emptyList()
             }
             val unused = choices.keys - allowed.toSet()
             if (unused.isNotEmpty()) {
                 throw QaInputException(
                     "The screen ${screen.key} does not take ${unused.joinToString()}. " +
-                        "share-image takes ${KEYS.joinToString()}; share-screen takes $STYLE, " +
-                        "$FORMAT and $BACKGROUND.",
+                        "share-image takes ${KEYS.joinToString()}; share-screen takes the same " +
+                        "but $SPORT and $SCENE.",
                 )
             }
             val image = screen.kind == QaScreen.Kind.ShareImage
@@ -139,11 +152,18 @@ data class QaShare(
             val formats = values(choices, FORMAT, ShareFormat.entries, defaults.format)
             val backgrounds = values(choices, BACKGROUND, ShareMapMode.entries, defaults.mapMode)
             val scenes = scenes(choices)
+            val sessions = parts(choices).flatMap { parts ->
+                names(choices).map { parts to it }
+            }
             return sports.flatMap { sport ->
                 styles.flatMap { style ->
                     formats.flatMap { format ->
                         backgrounds.flatMap { background ->
-                            scenes.map { QaShare(sport, style, format, background, it) }
+                            scenes.flatMap { scene ->
+                                sessions.map { (parts, name) ->
+                                    QaShare(sport, style, format, background, scene, parts, name)
+                                }
+                            }
                         }
                     }
                 }
@@ -178,6 +198,24 @@ data class QaShare(
             }.distinct()
         }
 
+        private fun parts(choices: Map<String, String>): List<Int> =
+            choices[PARTS]?.split('.')?.map { count ->
+                count.toIntOrNull()?.takeIf { it in PART_COUNTS } ?: throw QaInputException(
+                    "$PARTS=$count: expected ${PART_COUNTS.joinToString()}, or several joined " +
+                        "with dots.",
+                )
+            }?.distinct() ?: listOf(1)
+
+        /** Whether "Show activity name" is on, for each listed `on` or `off`. */
+        private fun names(choices: Map<String, String>): List<Boolean> =
+            choices[NAME]?.split('.')?.map { value ->
+                when (value) {
+                    "on" -> true
+                    "off" -> false
+                    else -> throw QaInputException("$NAME=$value: expected on, off or on.off.")
+                }
+            }?.distinct() ?: listOf(false)
+
         private fun unknown(
             key: String,
             name: String,
@@ -196,6 +234,7 @@ data class QaShare(
          * and size, whatever the data set, the state or the phone.
          */
         fun checkInputs(request: QaRequest) {
+            checkParts(request)
             if (request.screen.kind != QaScreen.Kind.ShareImage) return
             val phone = request.system.copy(darkThemes = QaSystemSettings().darkThemes)
             val unused = listOfNotNull(
@@ -214,6 +253,19 @@ data class QaShare(
                 )
             }
             checkChoices(request)
+        }
+
+        /** Fails when the Share screen should join more sessions than the data set has. */
+        private fun checkParts(request: QaRequest) {
+            if (request.screen.kind != QaScreen.Kind.ShareScreen) return
+            val sessions = newestSessions(request.dataSet)
+            val parts = request.shares.maxOf { it?.parts ?: 1 }
+            if (parts > sessions) {
+                throw QaInputException(
+                    "$PARTS=$parts: the newest day of ${request.dataSet.key} has $sessions; " +
+                        "take two-wakesurf-sessions or three-wakesurf-sessions.",
+                )
+            }
         }
 
         /** Fails when one choice of [request] hides another that a file name would still claim. */
@@ -253,6 +305,7 @@ class QaShareOptionsStore(private val share: QaShare?) : ShareOptionsStore {
             style = it.style,
             mapMode = it.background,
             hideEnds = ShareOptionsPolicy.defaultHideEnds(sport),
+            showName = it.showName,
         ).encode()
     }
 

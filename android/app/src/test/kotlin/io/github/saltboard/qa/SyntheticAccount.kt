@@ -472,19 +472,24 @@ class SyntheticAccount(
         generateSequence(today) { it.minusDays(1) }
             .takeWhile(::hasDay)
             .mapNotNull(::activityOn)
+            .flatMap {
+                val outing = newestSessions(dataSet) > 1 && it.start.toLocalDate() == newestDay
+                if (outing) it.asOuting(newestSessions(dataSet)) else listOf(it)
+            }
             .toList()
     }
 
-    /** The day of the newest activity: today once the morning's session is over, else yesterday. */
-    private val newestActivityDay: LocalDate =
-        if (now.isAfter(today.atTime(ACTIVITY_START).plusHours(2))) today else today.minusDays(1)
+    /** The day of the newest activity: today once the morning's sessions are over, else yesterday. */
+    private val newestDay: LocalDate = today.atTime(ACTIVITY_START)
+        .plusHours(newestSessions(dataSet) + 1L)
+        .let { over -> if (now.isAfter(over)) today else today.minusDays(1) }
 
     /** The activity of [date], if any (every other day); the newest is the data set's own sport. */
     private fun activityOn(date: LocalDate): SyntheticActivity? {
-        val newest = date == newestActivityDay
-        val skipped = date.isAfter(newestActivityDay) || (!newest && date.toEpochDay() % 2 != 0L)
+        val newest = date == newestDay
+        val skipped = date.isAfter(newestDay) || (!newest && date.toEpochDay() % 2 != 0L)
         if (!hasDay(date) || skipped) return null
-        val kind = newestKind().takeIf { newest }
+        val kind = newestKind(dataSet).takeIf { newest }
             ?: SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
         val duration = 1_800.0 + 3_600 * noise(date, 19)
         // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
@@ -502,16 +507,6 @@ class SyntheticAccount(
     /** A pool swim of 1,500 m; 1,500 yd for the newest one of [QaDataSet.YardPoolSwim]. */
     private fun poolSwimMeters(newest: Boolean): Double =
         if (newest && dataSet == QaDataSet.YardPoolSwim) 1_371.6 else 1_500.0
-
-    /** The sport the data set gives its newest activity; null keeps the every-other-day rotation. */
-    private fun newestKind(): SyntheticActivityKind? = when (dataSet) {
-        QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
-        QaDataSet.WakesurfSession -> SyntheticActivityKind.Wakesurfing
-        QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
-        QaDataSet.WalkWithIndoorLaps -> SyntheticActivityKind.Walking
-        QaDataSet.YardPoolSwim -> SyntheticActivityKind.LapSwimming
-        else -> null
-    }
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }
 
