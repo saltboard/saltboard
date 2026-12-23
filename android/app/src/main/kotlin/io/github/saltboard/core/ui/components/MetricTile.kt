@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -136,15 +134,7 @@ private const val SAMPLE_NUMBER = 50
 /** The neutral card of a tile, with less padding in a shared row: there the width goes to text. */
 @Composable
 private fun TileRowScope.TileCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val tone = SaltboardTheme.topics.neutral
-    Card(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = tone.container,
-            contentColor = tone.content,
-        ),
-    ) {
+    SaltboardCard(modifier) {
         val padding = if (form.ownRow) {
             PaddingValues(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.s)
         } else {

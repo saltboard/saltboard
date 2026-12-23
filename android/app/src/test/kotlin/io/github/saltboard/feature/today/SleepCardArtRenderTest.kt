@@ -155,7 +155,7 @@ class SleepCardArtRenderTest {
     private fun Cards(dark: Boolean) {
         SaltboardTheme(darkTheme = dark, dynamicColor = false) {
             val scheme = MaterialTheme.colorScheme
-            card = scheme.surfaceContainerLow.toArgb()
+            card = SaltboardTheme.topics.neutral.container.toArgb()
             moon = nightSkyColors(card, scheme.primary.toArgb(), dark)[0]
             Column(Modifier.width(360.dp).padding(horizontal = SaltboardSpacing.gutter)) {
                 listOf(ART_ON to true, ART_OFF to false).forEach { (tag, art) ->

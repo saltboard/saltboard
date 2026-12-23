@@ -88,7 +88,7 @@ internal fun StatsGrid(
                 .cardDecoration(
                     decoration,
                     MaterialTheme.shapes.large,
-                    MaterialTheme.colorScheme.surfaceContainerLow,
+                    SaltboardTheme.topics.neutral.container,
                     contentBottomPadding = SaltboardSpacing.xs,
                 )
                 .padding(SaltboardSpacing.xs),

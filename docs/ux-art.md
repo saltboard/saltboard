@@ -225,7 +225,7 @@ The Sleep card carries the night, in the wave's family: flat tonal shapes, no fi
   may pass over the moon, which the tonal limits allow. The swell (10–12 dp, the row wave's two layers) stays inside
   the card's 16 dp bottom padding. In right to left the moon and stars sit at the end, now the left; the motif has no
   direction of its own.
-- **Paint:** `primary` blended into the card (`surfaceContainerLow`) as opaque colours: moon and stars 0.12, swell
+- **Paint:** `primary` blended into the neutral card as opaque colours: moon and stars 0.12, swell
   0.06 (back) and 0.10 (front), within the 0.16 cap and scaled down by `tonalAlphaScale` with dynamic colour; ≤ 1.3:1
   against the card in light and ≤ 1.4:1 in dark; `onSurfaceVariant` ≥ 7:1 over every shape.
 - **Size and motion:** no inset, so the card keeps its size with Illustrations on or off; static.

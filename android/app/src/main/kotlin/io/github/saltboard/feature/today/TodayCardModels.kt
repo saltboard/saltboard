@@ -102,12 +102,7 @@ data class HrvTile(
     val balancedUpper: Int?,
 )
 
-data class BodyBatteryTile(
-    val high: Int?,
-    val low: Int?,
-    val charged: Int?,
-    val drained: Int?,
-)
+data class BodyBatteryTile(val high: Int?, val low: Int?, val charged: Int?, val drained: Int?)
 
 enum class StressBand { Rest, Low, Medium, High }
 

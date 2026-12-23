@@ -21,9 +21,9 @@ class CardNightSkyTest {
         val dark: Boolean,
     )
 
-    // The fallback schemes' surfaceContainerLow, primary and onSurfaceVariant (theme/Color.kt).
-    private val light = Scheme(0xFFF1F4F3.toInt(), 0xFF006B5F.toInt(), 0xFF3F4947.toInt(), false)
-    private val dark = Scheme(0xFF1A2322.toInt(), 0xFF53DBC9.toInt(), 0xFFBEC9C5.toInt(), true)
+    // The neutral card (theme/TopicColors.kt) with the app's own schemes' primary and onSurfaceVariant (theme/Color.kt).
+    private val light = Scheme(0xFFFFFFFF.toInt(), 0xFF006B5F.toInt(), 0xFF3F4947.toInt(), false)
+    private val dark = Scheme(0xFF1A2630.toInt(), 0xFF53DBC9.toInt(), 0xFFBEC9C5.toInt(), true)
 
     private fun limit(dark: Boolean) =
         if (dark) TONAL_CONTRAST_LIMIT_DARK else TONAL_CONTRAST_LIMIT_LIGHT

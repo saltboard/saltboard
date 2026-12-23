@@ -53,7 +53,7 @@ import java.time.LocalTime
 
 // ---------------------------------------------------------------- shared bits
 
-/** Card with a title (design.md: filled Card, surfaceContainerLow, 16 dp padding), one TalkBack node. */
+/** Card with a title ([SaltboardCard], 16 dp padding), one TalkBack node. */
 @Composable
 internal fun TodayCard(
     title: String,
@@ -122,7 +122,7 @@ internal fun HeroSkeleton(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = SaltboardTheme.topics.neutral.container,
         ),
     ) {
         // Same padding and decoration inset as the loaded hero, but no wave: the heights match.

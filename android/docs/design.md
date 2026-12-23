@@ -54,7 +54,7 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
 **Brand seed: `#0E7C6B` "Lagoon".** It is a deep teal. It reads as water (wakesurfing, open water) and health without
 borrowing Garmin's blue or the clichéd fitness red/green. It also generates a calm neutral palette that suits dense data.
 Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `AppPreferences.DEFAULT_DYNAMIC_COLOR`; a
-stored choice is kept) and changes only the page, bars, buttons and the cards that have not moved to topic colours yet. The app's own schemes below follow M3
+stored choice is kept) and changes the page, bars and buttons, not the cards. The app's own schemes below follow M3
 tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
 
 | Role | Light | Dark |
@@ -71,13 +71,14 @@ tonal roles. Regenerate them with Material Theme Builder from the seed and keep 
 | surfaceContainerLow / – / High / Highest | `#F1F4F3` `#EBF0EF` `#E5EAE9` `#E0E3E2` | `#1A2322` `#212B2A` `#2B3534` `#353F3E` |
 
 **Dark surfaces are brand-tinted and stepped** (dark mode must look as colorful as light mode). The container
-levels are far enough apart that cards separate from the background: card (`surfaceContainerLow`) on `surface` 1.16:1,
-hero and tiles (`surfaceContainer`) 1.28:1, `surfaceContainerHighest` 1.71:1. `onSurface` stays 8.4:1 and `onSurfaceVariant`
+levels are far enough apart that blocks separate from the background: the neutral card (topic colors below) on `surface`
+1.21:1, `surfaceContainer` 1.28:1, `surfaceContainerHighest` 1.71:1. `onSurface` stays 8.4:1 and `onSurfaceVariant`
 6.4:1 even on `surfaceContainerHighest`. With dynamic color on, the dynamic roles keep the chrome (bars, buttons, surfaces).
 
 **Topic colors.** `SaltboardTheme.topics` (`core/ui/theme/TopicColors.kt`) holds the neutral card and, per topic, the
 filled card (`block`), the `accent` with the glyph colour on it (`onAccent`), the chart `series` (the accent) and the
-badge's shape. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
+badge's shape. **Every card of the app is the neutral card** (`SaltboardCard`, the Today hero, `MetricTile`) until its
+screen gives it a topic block, so two neutral surfaces never stand side by side. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
 
 | Topic | Badge shape | Light: container, text, quieter text · accent | Dark: container, text, quieter text · accent |
 |---|---|---|---|
@@ -224,8 +225,7 @@ never for body text.
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
-  (filled, `surfaceContainerLow`, `large`) at 0 dp. The Today hero is one tone higher (`surfaceContainer`) with `extraLarge`
-  corners at 0 dp; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
+  (filled, the neutral card of §2.1, `large`) at 0 dp. The Today hero is the same card with `extraLarge` corners; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
   with icons and text in `onSecondaryContainer`. No `ElevatedCard`.
   The top app bar takes `surfaceContainer` when scrolled. Sheets sit at level 1 tone.
 

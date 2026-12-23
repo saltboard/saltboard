@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.toArgb
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.contrastRatio
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -43,6 +44,31 @@ class TopicColorsTest {
                 assertContrast(3.0, tokens.series, card.container, "$name $topic series")
             }
             assertContrast(4.5, tokens.onAccent, tokens.accent, "$name $topic glyph")
+        }
+    }
+
+    /** Every card of the app is the neutral one, so its other colours are drawn on it too. */
+    @Test
+    fun theAppsOtherColoursReadOnTheNeutralCard() {
+        listOf(
+            Triple(SaltboardLightTopicColors, SaltboardLightColors, SaltboardLightExtendedColors),
+            Triple(SaltboardDarkTopicColors, SaltboardDarkColors, SaltboardDarkExtendedColors),
+        ).forEach { (topics, scheme, extended) ->
+            val card = topics.neutral.container
+            listOf(
+                scheme.onSurface,
+                scheme.onSurfaceVariant,
+                scheme.primary,
+                extended.trendGood,
+                extended.trendNeutral,
+                extended.trendWarn,
+                extended.trendBad,
+            ).forEach { assertContrast(4.5, it, card, "text $it") }
+            val series = extended.run {
+                listOf(seriesSteps, seriesIntensity, seriesBattery, seriesCalories)
+            }
+            val activities = ActivityGroup.entries.map { extended.forActivity(it) }
+            (series + activities).forEach { assertContrast(3.0, it, card, "graphic $it") }
         }
     }
 

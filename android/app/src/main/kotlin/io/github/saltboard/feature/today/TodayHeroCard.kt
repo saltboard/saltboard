@@ -117,11 +117,14 @@ internal fun HeroCard(
     LaunchedEffect(countUp) { if (countUp) countConsumed = true }
     val surfArt = LocalSurfArt.current
     val heroShape = MaterialTheme.shapes.extraLarge
-    val heroColor = MaterialTheme.colorScheme.surfaceContainer
+    val tone = SaltboardTheme.topics.neutral
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = heroShape,
-        colors = CardDefaults.cardColors(containerColor = heroColor),
+        colors = CardDefaults.cardColors(
+            containerColor = tone.container,
+            contentColor = tone.content,
+        ),
     ) {
         Column(
             Modifier
@@ -131,7 +134,7 @@ internal fun HeroCard(
                 .cardDecoration(
                     heroDecoration(surfArt),
                     heroShape,
-                    heroColor,
+                    tone.container,
                     HeroPadding.calculateBottomPadding(),
                 )
                 .padding(HeroPadding),

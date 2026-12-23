@@ -9,9 +9,9 @@ import org.junit.Test
 
 /** The sport bands of the stats card (docs/ux-art.md §6.2, design.md §10). */
 class CardBandTest {
-    // The app's fallback scheme (core/ui/theme/Color.kt), then saturated and grey wallpapers.
+    // The neutral card (theme/TopicColors.kt) and the app's own scheme (Color.kt), then saturated and grey wallpapers.
     private val light = CardWaveRoles(
-        card = 0xFFF1F4F3.toInt(),
+        card = 0xFFFFFFFF.toInt(),
         primary = 0xFF006B5F.toInt(),
         primaryContainer = 0xFF74F8E5.toInt(),
         tertiaryContainer = 0xFFCCE5FF.toInt(),
@@ -32,7 +32,7 @@ class CardBandTest {
         tertiary = 0xFF5E5E5E.toInt(),
     )
     private val dark = CardWaveRoles(
-        card = 0xFF1A2322.toInt(),
+        card = 0xFF1A2630.toInt(),
         primary = 0xFF53DBC9.toInt(),
         primaryContainer = 0xFF00574D.toInt(),
         tertiaryContainer = 0xFF2D4961.toInt(),

@@ -81,7 +81,7 @@ Nothing truncates (§9).
 │ Today ▾                       ‹   ›   ⚙  │ SaltboardPeriodTopBar (pinned)
 │ Thu, 3 Dec · Updated 3 min ago  BETA     │
 │ Data from Garmin · fēnix 7 Pro Solar     │ labelSmall, onSurfaceVariant
-│╭────────────────────────────────────────╮│ HERO: surfaceContainer, extraLarge (28)
+│╭────────────────────────────────────────╮│ HERO: neutral card, extraLarge (28)
 ││  ╭──────╮✕     ╭──────╮     ╭──────╮   ││ 3 rings, 104 dp, 11 dp stroke
 ││  │ 👣   │      │  ⚡   │     │  ▭   │   ││ icon 20 dp in series colour
 ││  │10,412│      │  95  │     │  62  │   ││ headlineSmall.metricNumber
@@ -93,7 +93,7 @@ Nothing truncates (§9).
 ││ ████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ ││ 10 dp stacked bar
 ││ ■ 283 active                ■ 1,749 resting │
 │╰────────────────────────────────────────╯│
-│╭ 🌙 Sleep  23:38 – 07:19             › ─╮│ card, surfaceContainerLow
+│╭ 🌙 Sleep  23:38 – 07:19             › ─╮│ neutral card
 ││ 7h 16m                              82  ││ displaySmall / headlineLarge
 ││ ✓ Garmin sleep need 7h 10m · met  Score · Good │
 ││ ██████▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓░░░          ││ stage bar 12 dp
@@ -116,7 +116,7 @@ Nothing truncates (§9).
 
 ### 5.1 Hero: rings with an identity
 
-- **One tonal card** (`surfaceContainer`, `shapes.extraLarge`, 0 dp elevation; this is the screen's one
+- **One neutral card** (`android/docs/design.md` §2.1, `shapes.extraLarge`, 0 dp elevation; this is the screen's one
   hero per design.md §1), padding 16 dp (12 dp at the sides so that three 104 dp rings fit on a 412 dp screen).
 - **Rings:** three equal columns, each 104 dp, with an 11 dp stroke, round caps, the start at 12 o'clock, and the
   track = series colour at 24% over `surfaceContainerHighest` (unchanged tokens). **Equal sizes:** no "hero ring"; the
@@ -335,8 +335,7 @@ later, so Today briefly shows a new run with the steps from before it.
   This is the same level as the existing light steps–battery pair (14). Calories is always labelled and never sits next to the steps
   ring in a chart. Add the row to design.md §2.1.
 
-- **Dark mode** uses the brand-tinted stepped surfaces. The hero (`surfaceContainer`) stays one step above the cards
-  (`surfaceContainerLow`). The resting segment is still a visible coral-brown at 35% (see `home-dark.png`).
+- **Dark mode** shows the hero and the cards on the same neutral surface. The resting segment is still a visible coral-brown at 35% (see `home-dark.png`).
 - The goal badge's boards keep the icon colours in both modes (identity art).
 
 ## 9. Accessibility
