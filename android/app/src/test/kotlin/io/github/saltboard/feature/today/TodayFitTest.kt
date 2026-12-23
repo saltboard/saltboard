@@ -13,13 +13,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.testing.HAS_LAYOUT
+import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertTextIsWhole
+import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
-import io.github.saltboard.testing.phoneLanguage
 import io.github.saltboard.testing.showInWindows
-import io.github.saltboard.testing.unloadLanguage
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,10 +33,7 @@ abstract class TodayFitTest(private val language: String) {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(phoneLanguage(language)).around(compose)
-
-    @After
-    fun tearDown() = unloadLanguage()
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     /**
      * Shows [cards] (name to card) in every size: no text is cut, breaks inside a word or leaves its
@@ -47,11 +43,11 @@ abstract class TodayFitTest(private val language: String) {
         cards: Map<String, @Composable () -> Unit>,
         skeletons: Map<String, @Composable () -> Unit> = emptyMap(),
     ) {
-        compose.showInWindows(language, SIZES) {
+        compose.showInWindows(WindowSize.PHONES) {
             cards.forEach { (name, card) -> Box(Modifier.testTag(name)) { card() } }
             skeletons.forEach { (name, card) -> Box(Modifier.testTag("$name loading")) { card() } }
         }
-        SIZES.forEach { size ->
+        WindowSize.PHONES.forEach { size ->
             cards.keys.forEach { name ->
                 val where = "$language $size $name"
                 val card = node(size, name)
@@ -81,10 +77,6 @@ abstract class TodayFitTest(private val language: String) {
             .fetchSemanticsNodes().single()
 
     companion object {
-        private val SIZES = listOf(320, 360, 411).flatMap { width ->
-            listOf(1f, 1.3f, 2f).map { WindowSize(width, it) }
-        }
-
         internal fun shippedLanguages(): List<Array<Any>> =
             AppLocale.SHIPPED.map { arrayOf<Any>(it) }
     }

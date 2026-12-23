@@ -15,14 +15,13 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.testing.HAS_LAYOUT
+import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertTextIsWhole
+import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
-import io.github.saltboard.testing.phoneLanguage
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
-import io.github.saltboard.testing.unloadLanguage
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,7 +46,7 @@ class VitalsRowRenderTest(private val language: String) {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(phoneLanguage(language)).around(compose)
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     /** The words the loading row stands in for. */
     private val usual = vitals(52, TrendDirection.Same, "BALANCED", StressBand.Low)
@@ -63,12 +62,9 @@ class VitalsRowRenderTest(private val language: String) {
         "missing" to VitalsModel(null, null, null, null, null),
     )
 
-    @After
-    fun tearDown() = unloadLanguage()
-
     @Test
     fun everyTileIsWhole() {
-        compose.showInWindows(language, SIZES) {
+        compose.showInWindows(SIZES) {
             rows.forEach { (name, vitals) ->
                 Box(Modifier.testTag(name)) { VitalsRow(vitals) }
             }
@@ -84,7 +80,7 @@ class VitalsRowRenderTest(private val language: String) {
 
     @Test
     fun theLoadingRowHasTheHeightOfTheUsualRow() {
-        compose.showInWindows(language, SIZES) {
+        compose.showInWindows(SIZES) {
             Box(Modifier.testTag("usual")) { VitalsRow(usual) }
             VitalsSkeleton(Modifier.testTag("skeleton"))
         }

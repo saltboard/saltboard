@@ -110,7 +110,7 @@
     <string name="today_activities_none_yet">No activities yet. Time to catch a wave?</string>
     <string name="today_updated_announcement">Today updated.</string>
 
-    <!-- Calories row (docs/ux-home.md section 5.2) -->
+    <!-- Calories (docs/ux-home.md section 5.4) -->
     <string name="today_calories_so_far">Calories so far</string>
     <string name="today_calories">Calories</string>
     <string name="today_calories_active">active</string>
@@ -142,7 +142,7 @@
     <string name="today_stress_medium">Medium</string>
     <string name="today_stress_high">High</string>
 
-    <!-- Vitals row (docs/ux-home.md section 5.4) -->
+    <!-- Vitals row (docs/ux-home.md section 5.6) -->
     <string name="today_vitals_rhr">Resting HR</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">Stress</string>

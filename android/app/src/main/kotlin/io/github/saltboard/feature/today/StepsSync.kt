@@ -27,7 +27,7 @@ enum class StepsSync {
 }
 
 /**
- * The pure rules of "Steps still syncing" (docs/ux-home.md section 5.7).
+ * The pure rules of "Steps still syncing" (docs/ux-home.md section 5.9).
  *
  * Detection: for today, the summary's `wellnessEndTimeGmt` is where its wellness data ends, the
  * last watch sync Garmin has processed (00:45 shortly after midnight in

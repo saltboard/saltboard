@@ -102,7 +102,7 @@
     <string name="today_activities_none_yet">لا توجد أنشطة بعد. حان وقت ركوب موجة؟</string>
     <string name="today_updated_announcement">تم تحديث اليوم.</string>
 
-    <!-- Calories row (docs/ux-home.md section 5.2) -->
+    <!-- Calories (docs/ux-home.md section 5.4) -->
     <string name="today_calories_so_far">السعرات حتى الآن</string>
     <string name="today_calories">السعرات</string>
     <string name="today_calories_active">نشطة</string>
@@ -132,7 +132,7 @@
     <string name="today_stress_medium">متوسط</string>
     <string name="today_stress_high">مرتفع</string>
 
-    <!-- Vitals row (docs/ux-home.md section 5.4) -->
+    <!-- Vitals row (docs/ux-home.md section 5.6) -->
     <string name="today_vitals_rhr">نبض الراحة</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">التوتر</string>

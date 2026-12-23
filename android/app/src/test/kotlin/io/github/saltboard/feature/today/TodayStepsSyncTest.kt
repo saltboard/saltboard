@@ -29,7 +29,7 @@ import org.junit.Test
 
 /**
  * Today fetches its summary again after a newer activity (1, 3 and 10 minutes) and says "Steps
- * still syncing" meanwhile (docs/ux-home.md section 5.7).
+ * still syncing" meanwhile (docs/ux-home.md section 5.9).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayStepsSyncTest {

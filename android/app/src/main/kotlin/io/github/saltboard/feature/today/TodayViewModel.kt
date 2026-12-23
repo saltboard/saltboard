@@ -394,7 +394,7 @@ class TodayViewModel(
 
     /**
      * Today's activities part arrived: without an activity, the newest one of any day is looked
-     * up for the "Latest activity" row (docs/ux-home.md section 5.5), beside the other parts.
+     * up for the "Latest activity" row (docs/ux-home.md section 5.2), beside the other parts.
      */
     private fun onActivities(date: LocalDate, refresh: Boolean) {
         val activities = partsOf(date).activities?.valueOrNull ?: return
@@ -404,7 +404,7 @@ class TodayViewModel(
     /**
      * Today's [loaded] parts have settled: when its newest activity is not in the summary yet (or,
      * when that cannot be told, the activity is new since the last load), the summary is fetched
-     * again after 1, 3 and 10 minutes (docs/ux-home.md section 5.7). A summary that caught up ends
+     * again after 1, 3 and 10 minutes (docs/ux-home.md section 5.9). A summary that caught up ends
      * it.
      */
     private fun onTodayLoaded(date: LocalDate, loaded: TodayParts) {
