@@ -4,10 +4,12 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,6 +19,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -70,8 +73,7 @@ fun TileRowScope.MetricTile(
             titleBelow = form.titleBelow,
             chevron = form.chevron,
             chevronTint = quiet,
-            titleLines = labelLines,
-            onTitleLines = { needLabelLines(it) },
+            titleModifier = Modifier.sharedLabelHeight(),
         )
         TileNumber(value, unit, if (muted) quiet else LocalContentColor.current, unitColor = quiet)
         status()
@@ -86,15 +88,22 @@ fun TileRowScope.MetricTile(
 fun TileRowScope.MetricTileSkeleton(label: String, unit: String, status: List<String>) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     TileCard(Modifier) {
-        Box(Modifier.size(TopicBadgeSize).clip(SaltboardTheme.corners.capsule).background(block))
+        val title = MaterialTheme.typography.titleSmall
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            Box(
+                Modifier
+                    .size(TopicBadgeSize)
+                    .clip(SaltboardTheme.corners.capsule)
+                    .background(block),
+            )
+            if (!form.titleBelow) SkeletonText(label, title)
+        }
         if (form.titleBelow) {
             Spacer(Modifier.height(SaltboardSpacing.xxs))
-            SkeletonText(
-                label,
-                MaterialTheme.typography.titleSmall,
-                minLines = labelLines,
-                onLines = { needLabelLines(it) },
-            )
+            SkeletonText(label, title, Modifier.sharedLabelHeight())
         }
         Box(Modifier.clearAndSetSemantics {}) {
             TileNumber(SAMPLE_NUMBER, unit, Color.Transparent, Color.Transparent)

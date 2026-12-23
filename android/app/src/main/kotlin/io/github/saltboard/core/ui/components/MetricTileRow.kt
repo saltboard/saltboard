@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,6 +16,8 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.TileForm
@@ -24,15 +27,19 @@ import io.github.saltboard.core.ui.windowWidthDp
 
 /** What the tiles of one [MetricTileRow] share. */
 class TileRowScope internal constructor(internal val form: TileForm) {
-    /**
-     * Lines every label takes: as many as the longest one needs, so the numbers under the labels
-     * line up.
-     */
-    internal var labelLines by mutableIntStateOf(1)
-        private set
+    /** Height (px) of the row's tallest label. */
+    private var labelHeight by mutableIntStateOf(0)
 
-    internal fun needLabelLines(lines: Int) {
-        labelLines = maxOf(labelLines, lines)
+    /**
+     * Gives the label of a tile in a shared row the height of the row's tallest one, so the
+     * numbers under them line up: a label can need two lines, and an Arabic line is taller than a
+     * Latin one ("HRV").
+     */
+    @Composable
+    internal fun Modifier.sharedLabelHeight(): Modifier {
+        if (form.ownRow) return this
+        val height = with(LocalDensity.current) { labelHeight.toDp() }
+        return onSizeChanged { labelHeight = maxOf(labelHeight, it.height) }.heightIn(min = height)
     }
 }
 

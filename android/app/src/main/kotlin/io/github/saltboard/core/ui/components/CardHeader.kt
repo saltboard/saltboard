@@ -25,8 +25,7 @@ import io.github.saltboard.core.ui.theme.Topic
  * @param titleBelow the title takes its own line under the badge: in a narrow tile, and where the
  *   text is so large that a card holds one item per line.
  * @param chevronTint the card's quieter text colour.
- * @param titleLines lines the title takes at least, so the tiles of a row can line up.
- * @param onTitleLines reports how many lines the title needs.
+ * @param titleModifier for the title on its own line, so the tiles of a row can line up.
  */
 @Composable
 fun CardHeader(
@@ -37,8 +36,7 @@ fun CardHeader(
     chevron: Boolean,
     chevronTint: Color,
     modifier: Modifier = Modifier,
-    titleLines: Int = 1,
-    onTitleLines: (Int) -> Unit = {},
+    titleModifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
         Row(
@@ -55,12 +53,7 @@ fun CardHeader(
             if (chevron) TrendChevron(tint = chevronTint)
         }
         if (titleBelow) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                minLines = titleLines,
-                onTextLayout = { onTitleLines(it.lineCount) },
-            )
+            Text(title, titleModifier, style = MaterialTheme.typography.titleSmall)
         }
     }
 }

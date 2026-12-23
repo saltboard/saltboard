@@ -83,18 +83,9 @@ fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.cha
  * laid out in [style] with a transparent colour over a `surfaceContainerHighest` block, so the
  * block has the real text's size, wrapping included, at any width, font scale and language.
  * Decorative: the loading card around it carries the TalkBack label.
- *
- * @param minLines lines the block takes at least.
- * @param onLines reports how many lines the text needs.
  */
 @Composable
-fun SkeletonText(
-    text: String,
-    style: TextStyle,
-    modifier: Modifier = Modifier,
-    minLines: Int = 1,
-    onLines: (Int) -> Unit = {},
-) {
+fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
     Box(modifier.clearAndSetSemantics {}) {
         Box(
             Modifier
@@ -102,13 +93,7 @@ fun SkeletonText(
                 .clip(MaterialTheme.shapes.extraSmall)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         )
-        Text(
-            text,
-            style = style,
-            color = Color.Transparent,
-            minLines = minLines,
-            onTextLayout = { onLines(it.lineCount) },
-        )
+        Text(text, style = style, color = Color.Transparent)
     }
 }
 

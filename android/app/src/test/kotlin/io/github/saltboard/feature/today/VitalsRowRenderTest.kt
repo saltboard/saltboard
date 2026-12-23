@@ -128,10 +128,12 @@ class VitalsRowRenderTest(private val language: String) {
             .groupBy { (node, _) -> tiles.indexOfFirst { node.isInside(it) } }
         val where = "$language $size $name"
         assertEquals(where, setOf(0, 1, 2), texts.keys)
-        texts.values.flatten().forEach { (node, layout) -> checkText(node, layout, where) }
+        val form = CompactLayout.tileForm(size.widthDp.toFloat(), size.fontScale)
+        texts.values.flatten().forEach { (node, layout) ->
+            checkText(node, layout, where, mayBeWiderThanTheScreen = form.ownRow)
+        }
 
         val sideBySide = tiles.map { it.positionInRoot.y }.distinct().size == 1
-        val form = CompactLayout.tileForm(size.widthDp.toFloat(), size.fontScale)
         if (form.ownRow) assertFalse(where, sideBySide)
         if (sideBySide) {
             assertEquals("$where: heights", 1, tiles.map { it.size.height }.distinct().size)
@@ -150,7 +152,12 @@ class VitalsRowRenderTest(private val language: String) {
     }
 
     /** The text's own size holds every line ([isInside] then keeps it in its tile). */
-    private fun checkText(node: SemanticsNode, layout: TextLayoutResult, where: String) {
+    private fun checkText(
+        node: SemanticsNode,
+        layout: TextLayoutResult,
+        where: String,
+        mayBeWiderThanTheScreen: Boolean,
+    ) {
         val what = "$where: \"${layout.layoutInput.text}\""
         val lines = 0 until layout.lineCount
         val width = lines.maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
@@ -160,6 +167,9 @@ class VitalsRowRenderTest(private val language: String) {
             "$what: ${layout.multiParagraph.height} in ${node.size}",
             layout.multiParagraph.height <= node.size.height + 0.5f,
         )
+        // "Несбалансированный" at 200 % is wider than a whole 320 dp phone: only then it wraps.
+        val longestWord = layout.multiParagraph.intrinsics.minIntrinsicWidth
+        if (mayBeWiderThanTheScreen && longestWord > node.size.width) return
         assertTrue(
             "$what breaks inside a word",
             ChoiceLabelFit.fits(layout, Int.MAX_VALUE, QaRequest.systemLocale(language)),

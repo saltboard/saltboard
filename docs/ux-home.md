@@ -220,12 +220,13 @@ Three neutral tiles (`MetricTileRow`, `MetricTile`; `android/docs/design.md` §2
 | Stress | `MetricGlyph.Stress`, energy (blue) | `23 of 100` | Garmin's word for the band: "Rest", "Low", "Medium" or "High" (health.md §2) |
 
 - **Layout:** the badge on the first line, the label on its own line, then the number and the verdict in words, without
-  arrows or status colours. Side by side the tiles have one height, and labels and numbers line up; a label that needs
-  two lines gives all three two.
+  arrows or status colours. Side by side the tiles have one height, and labels and numbers line up (all labels
+  take the height of the tallest).
 - **Width** (effective width = window ÷ font scale): from 400 dp the first line ends in a chevron; below 340 dp the
   tiles stand one under the other with the label beside the badge; below 240 dp the label is under the badge again. They
   also stand one under the other when a word does not fit a third of the row, as Russian "Сбалансированный".
-- **Nothing is cut:** a verdict takes the lines it needs and breaks only between words (`VitalsRowRenderTest`: every
+- **Nothing is cut:** a verdict takes the lines it needs and breaks only between words, except a word wider than the
+  whole screen (Russian "Несбалансированный" at 200 % on 320 dp) (`VitalsRowRenderTest`: every
   language at 320, 360 and 411 dp and 100, 130 and 200 % font).
 - **TalkBack** reads a tile once: "HRV, 44 milliseconds, Last night, 7-day average: Balanced". A tap plays one click.
 
