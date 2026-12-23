@@ -161,8 +161,8 @@ private fun restingHrReading(bpm: Int, trend: Trend?): Reading {
 /**
  * Last night's HRV, else Garmin's 7-day average; null when Garmin has neither. The first line names
  * which of the two the number is, the second is Garmin's status. The status speaks of the 7-day
- * average, not of the night: TalkBack and the detail say so, the tile has no room for it. Without
- * a status Garmin is still learning the person's usual.
+ * average, not of the night: TalkBack says so, the tile has no room for it. Without a status Garmin
+ * is still learning the person's usual.
  */
 @Composable
 private fun hrvReading(hrv: HrvTile, isToday: Boolean): Reading? {

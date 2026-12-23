@@ -215,7 +215,7 @@ Three neutral tiles (`MetricTileRow`, `MetricTile`; `android/docs/design.md` §2
 | Tile | Badge | Value | Verdict under it |
 |---|---|---|---|
 | Resting HR | `MetricGlyph.HeartRate`, heart (red) | `53 bpm` | "about usual", "3 below usual" or "5 above usual" (health.md §2); nothing while the usual is unknown |
-| HRV | `MetricGlyph.Hrv`, heart (red) | `44 ms` | "last night" ("that night" on an earlier day), then Garmin's status: "Balanced". The status belongs to the 7-day average; the tile has no room to say so, TalkBack and the HRV detail do. Without a status yet: "Learning". Without a value for the night the tile shows the 7-day average and says "7-day avg." |
+| HRV | `MetricGlyph.Hrv`, heart (red) | `44 ms` | "last night" ("that night" on an earlier day), then Garmin's status: "Balanced". The status belongs to the 7-day average; the tile has no room to say so: TalkBack says it, and the HRV detail draws the average in Garmin's band. Without a status yet: "Learning". Without a value for the night the tile shows the 7-day average and says "7-day avg." |
 | Stress | `MetricGlyph.Stress`, energy (blue) | `23` | "of 100", then Garmin's word for the band: "Rest", "Low", "Medium" or "High" (health.md §2) |
 
 - **Layout:** the badge on the first line, the label on its own line, then the number and the verdict in words, without

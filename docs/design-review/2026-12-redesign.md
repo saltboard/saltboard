@@ -69,8 +69,8 @@ doing over the years).
 ## Wording of the vitals
 
 - Resting heart rate: "53 bpm", "about usual".
-- HRV: "44 ms", "last night", "Balanced". Garmin's status belongs to the 7-day average, not to the night; the detail and
-  TalkBack say so, a third of the row has no room for it.
+- HRV: "44 ms", "last night", "Balanced". Garmin's status belongs to the 7-day average, not to the night. A third of
+  the row has no room to say so: TalkBack says it, and the detail draws the average in Garmin's band.
 - Stress: "23", "of 100" and the word of Garmin's band.
 - At most two lines under a number in a third of a 360 dp row, in every language: status words are short ("Баланс").
 - A comparison never sounds medical: Polish uses "niżej niż zwykle", not "poniżej normy".
@@ -83,7 +83,7 @@ doing over the years).
 | Drawings that are not about my session | One scene in the app; activities open with the track or the numbers |
 | The VO2max chart flatters: filled hill, cut axis, first estimate against the best | Labelled axis, no fill, one dot per estimate, medians against medians, running and cycling never mixed |
 | "34 % lower" counts an unfinished day | Completed days against the same days before |
-| Two HRV values under one name | Each is named; the detail and TalkBack say that the status goes with the average |
+| Two HRV values under one name | Each is named; TalkBack says that the status goes with the average, and the detail draws both |
 | Values without a time or a verdict | Body Battery names the time of an old sample; every number has its word |
 | A new user finds an empty Me | It shows what exists first and says when the rest comes |
 | Metrics are not explained | A plain subtitle on the tile where there is room; "About this metric" moves up in the detail |
