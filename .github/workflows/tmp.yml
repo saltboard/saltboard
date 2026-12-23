@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+name: Throwaway checksum test (#324)
+on:
+  push:
+    branches: [tmp/324-checksums]
+permissions:
+  contents: read
+jobs:
+  try:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [empty, no-file, no-file-old-script, no-version, style]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "9.6.1"
+          cache-disabled: true
+      - env:
+          CASE: ${{ matrix.case }}
+        run: |
+          f=android/gradle/verification-metadata.xml
+          cp $f /tmp/before.xml
+          case $CASE in
+            empty) python3 - <<'PY'
+          import re
+          p="android/gradle/verification-metadata.xml"; t=open(p).read()
+          open(p,"w").write(re.sub(r"<components>.*</components>","<components>\n   </components>",t,flags=re.S))
+          PY
+          ;;
+            no-file*) echo 'dependencies { testImplementation("junit:junit:4.13.2:nothing@jar") }' >> android/app/build.gradle.kts;;
+            no-version) echo 'dependencies { testImplementation("junit:junit:4.13.99") }' >> android/app/build.gradle.kts;;
+            style) echo 'val  a=1' >> android/app/src/main/kotlin/io/github/saltboard/MainActivity.kt;;
+          esac
+          script=tools/write-verification-metadata.sh
+          if [ "$CASE" = no-file-old-script ]; then
+            sed -i 's/ --init-script [^ ]*//; s/resolveDependencies spotlessKotlin spotlessKotlinGradle/help spotlessCheck/' $script
+            tail -5 $script
+          fi
+          status=0; SECONDS=0; $script || status=$?
+          echo "RESULT case=$CASE status=$status seconds=$SECONDS components=$(grep -c '<component ' $f)"
+          diff /tmp/before.xml $f && echo "RESULT identical" || true
