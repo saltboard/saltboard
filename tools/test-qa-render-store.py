@@ -14,6 +14,7 @@ import io
 import os
 import pathlib
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -61,10 +62,15 @@ def entry(name, mode):
 
 
 class Api(http.server.BaseHTTPRequestHandler):
-    """`…/artifacts/<id>/zip` redirects to a download address that serves `Api.content`."""
+    """`…/artifacts/<id>/zip` redirects to a download address that serves `Api.content` in the asked ranges."""
 
     content = b""
     authorization = {}
+    # The ranges asked for, how many answers are cut in half, whether ranges are served and the size it claims.
+    ranges = []
+    cuts = 0
+    serves_ranges = True
+    size = None
 
     def do_GET(self):
         Api.authorization[self.path] = self.headers.get("Authorization")
@@ -73,10 +79,18 @@ class Api(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/signed")
             self.end_headers()
         elif self.path == "/signed":
-            self.send_response(200)
-            self.send_header("Content-Length", str(len(Api.content)))
+            start, end = map(int, re.fullmatch(r"bytes=([0-9]+)-([0-9]+)", self.headers["Range"]).groups())
+            Api.ranges.append((start, end))
+            content = Api.content[start:end + 1] if Api.serves_ranges else Api.content
+            self.send_response(206 if Api.serves_ranges else 200)
+            if Api.serves_ranges:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{Api.size or len(Api.content)}")
+            self.send_header("Content-Length", str(len(content)))
             self.end_headers()
-            self.wfile.write(Api.content)
+            if len(content) > 1 and Api.cuts > 0:
+                Api.cuts -= 1
+                content = content[:len(content) // 2]
+            self.wfile.write(content)
         else:
             self.send_error(404)
 
@@ -105,19 +119,23 @@ class StoreTest(unittest.TestCase):
         self.list = self.root / "work/android/gradle/verification-metadata.xml"
         self.list.write_bytes(checksums(JAR, POM))
 
-    def run_step(self, step, **env):
+    def run_step(self, step, range_size=None, **env):
         (self.root / "output").write_text("")
+        source = script(step)
+        if range_size:
+            self.assertIn("RANGE = 32 * 2**20\n", source)
+            source = source.replace("RANGE = 32 * 2**20\n", f"RANGE = {range_size}\n")
         return subprocess.run(
-            [sys.executable, "-I", "-c", script(step)], cwd=self.root / "work", capture_output=True, text=True,
+            [sys.executable, "-I", "-c", source], cwd=self.root / "work", capture_output=True, text=True,
             env={"HOME": str(self.root / "home"), "RUNNER_TEMP": str(self.root / "temp"), "GH_TOKEN": "synthetic",
                  "GITHUB_API_URL": f"http://127.0.0.1:{self.server.server_port}", "GITHUB_REPOSITORY": "owner/caller",
                  "GITHUB_OUTPUT": str(self.root / "output"), "GRADLE_VERSION": "9.6.1", **env})
 
-    def take(self, content, artifact=7, digest=None):
-        Api.content = content
-        Api.authorization = {}
+    def take(self, content, artifact=7, digest=None, range_size=None, cuts=0, serves_ranges=True, size=None):
+        Api.content, Api.cuts, Api.serves_ranges, Api.size = content, cuts, serves_ranges, size
+        Api.authorization, Api.ranges = {}, []
         digest = digest or hashlib.sha256(content).hexdigest()
-        result = self.run_step("Take the dependency store", DEPENDENCY_STORE=f"{artifact}@sha256:{digest}")
+        result = self.run_step("Take the dependency store", range_size, DEPENDENCY_STORE=f"{artifact}@sha256:{digest}")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list((self.root / "temp").iterdir()), [], "nothing stays in the temporary folder")
         return result.stdout
@@ -136,6 +154,37 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(self.files(), STORE)
         self.assertEqual(Api.authorization, {
             "/repos/owner/caller/actions/artifacts/7/zip": "Bearer synthetic", "/signed": None})
+
+    def test_downloads_in_ranges(self):
+        content = archive(STORE.items())
+        self.take(content, range_size=100)
+        self.assertEqual(self.files(), STORE)
+        last = len(content) - 1
+        self.assertEqual(sorted(Api.ranges), sorted(
+            [(0, 0), *((start, min(start + 99, last)) for start in range(0, last + 1, 100))]))
+        self.assertIsNone(Api.authorization["/signed"], "no range request carries the token")
+
+    def test_goes_on_after_a_lost_connection_but_not_for_ever(self):
+        content = archive(STORE.items())
+        self.take(content, cuts=2)
+        self.assertEqual(self.files(), STORE)
+        self.assertEqual(len(Api.ranges), 4)
+        self.assertEqual(Api.ranges[2][0], len(content) // 2)
+        shutil.rmtree(self.modules)
+        self.assert_left_out(self.take(content, cuts=3), "the download was cut")
+        self.assert_left_out(self.take(content, range_size=100, cuts=10**6), "the download was cut")
+
+    def test_a_changed_range_fails_the_digest_of_the_whole_file(self):
+        content = archive(STORE.items())
+        digest = hashlib.sha256(content).hexdigest()
+        self.assert_left_out(self.take(content.replace(JAR, JAR.upper()), digest=digest, range_size=100),
+                             "another digest")
+
+    def test_refuses_an_address_without_ranges_and_a_file_that_is_too_large(self):
+        content = archive(STORE.items())
+        self.assert_left_out(self.take(content, serves_ranges=False), "serves no ranges")
+        self.assert_left_out(self.take(content, size=3 * 2**30 + 1), "larger than allowed")
+        self.assertEqual(Api.ranges, [(0, 0)], "nothing of a file that is too large is downloaded")
 
     def test_leaves_out_files_without_a_checksum_of_the_commit(self):
         self.list.write_bytes(checksums(JAR))

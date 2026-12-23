@@ -46,8 +46,8 @@ on:
       settings:
         description: >-
           Render settings as one JSON object of strings: screen, data_set, state, app_settings, languages, system,
-          seed, values, scroll_to (android/docs/qa-screenshots.md); a missing key takes the default, an unknown key
-          fails
+          seed, values, scroll_to, and sets for several sets of them in one run (android/docs/qa-screenshots.md); a
+          missing key takes the default, an unknown key fails
         type: string
         required: true
       artifact_name:
@@ -76,7 +76,7 @@ env:
   JAVA_VERSION: "21"
   # The settings keys it accepts; each one is passed to the render as QA_SCREENSHOT_<KEY> (QaWorkflowTest keeps the
   # list equal to qaScreenshotInputs of android/app/build.gradle.kts).
-  SETTINGS_KEYS: screen data_set state app_settings languages system seed values scroll_to
+  SETTINGS_KEYS: screen data_set state app_settings languages system seed values scroll_to sets
   OUT: android/app/build/qa-screenshots
   # The only repository whose runs may write a dependency store, and only on its main.
   STORE_REPOSITORY: saltboard/saltboard-qa-media
@@ -263,12 +263,16 @@ jobs:
           import urllib.error
           import urllib.request
           import zipfile
+          from concurrent import futures
 
           MODULES = pathlib.Path.home() / ".gradle/caches/modules-2"
           CHECKSUMS = pathlib.Path("android/gradle/verification-metadata.xml")
           TEMP = pathlib.Path(os.environ["RUNNER_TEMP"])
           MAX_BYTES = 3 * 2**30
           MAX_FILES = 20000
+          # One connection is often slow while several renders download, so ranges of the file come side by side.
+          CONNECTIONS = 6
+          RANGE = 32 * 2**20
           PART = r"(?!\.{1,2}/)[A-Za-z0-9._+-]+"
           DOWNLOAD = re.compile(rf"files-2\.1/(?:{PART}/){{3}}[0-9a-f]{{1,40}}/(?!\.{{1,2}}$)[A-Za-z0-9._+-]+")
           INDEX = re.compile(rf"metadata-[0-9]+\.[0-9]+/(?:{PART}/)*[A-Za-z0-9_-]+\.bin")
@@ -277,6 +281,16 @@ jobs:
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, *args, **kwargs):
                   return None
+
+
+          def fetch(address, start, end):
+              """The answer with the bytes `start` to `end` (not included) of the file at the signed address."""
+              headers = {"Range": f"bytes={start}-{end - 1}"}
+              response = urllib.request.urlopen(urllib.request.Request(address, headers=headers), timeout=60)
+              if response.status != 206 or not response.headers.get("Content-Range", "").startswith(f"bytes {start}-"):
+                  response.close()
+                  raise ValueError("the download address serves no ranges")
+              return response
 
 
           def download(artifact, digest, target):
@@ -291,16 +305,37 @@ jobs:
                   address = error.headers.get("Location", "") if error.code in (302, 307) else ""
                   if address.split(":")[0] != api.split(":")[0]:
                       raise ValueError(f"HTTP {error.code} without a download address") from None
-              found, size = hashlib.sha256(), 0
-              with urllib.request.urlopen(address, timeout=60) as response, target.open("xb") as out:
-                  while chunk := response.read(2**20):
-                      size += len(chunk)
-                      if size > MAX_BYTES:
-                          raise ValueError("larger than allowed")
-                      found.update(chunk)
-                      out.write(chunk)
-              if found.hexdigest() != digest:
-                  raise ValueError("another digest than the caller checked")
+              with fetch(address, 0, 1) as response:
+                  size = int(response.headers["Content-Range"].split("/")[1])
+              if size > MAX_BYTES:
+                  raise ValueError("larger than allowed")
+              target.touch(exist_ok=False)
+
+              def save(start):
+                  end = min(start + RANGE, size)
+                  for _ in range(3):  # after a lost connection, it goes on where it stopped
+                      try:
+                          with fetch(address, start, end) as response, target.open("r+b") as out:
+                              out.seek(start)
+                              while start < end and (chunk := response.read(min(2**20, end - start))):
+                                  start += out.write(chunk)
+                      except OSError as error:
+                          print(f"A part of the dependency store is asked for again: {error}")
+                      if start == end:
+                          return
+                  raise ValueError("the download was cut")
+
+              with futures.ThreadPoolExecutor(CONNECTIONS) as pool:
+                  jobs = [pool.submit(save, start) for start in range(0, size, RANGE)]
+                  try:
+                      for job in futures.as_completed(jobs):
+                          job.result()
+                  except Exception:
+                      pool.shutdown(cancel_futures=True)
+                      raise
+              with target.open("rb") as file:
+                  if hashlib.file_digest(file, "sha256").hexdigest() != digest:
+                      raise ValueError("another digest than the caller checked")
 
 
           def unpack(archive, target, known):
