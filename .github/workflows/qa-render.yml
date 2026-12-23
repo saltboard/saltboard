@@ -356,7 +356,7 @@ jobs:
           if [ -n "$RANDOM_SEED" ]; then
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
-          gradle ${{ contains(inputs.dependency_store, '@') && '--offline' || '' }} --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
 
       - name: Prepare the dependency store
         # What this run downloaded, from an empty Gradle home: the files with a checksum in
