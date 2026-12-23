@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -19,15 +20,18 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
 import io.github.saltboard.di.AppContainer
+import io.github.saltboard.feature.activitydetail.SCOPE_NEXT_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
 import io.github.saltboard.testing.assertReadsOnly
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -38,7 +42,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * Activity detail of an activity with a GPS track (the synthetic run's FIT file), drawn as the QA
@@ -83,7 +86,7 @@ class ActivityDetailMapRenderTest {
     fun theWholeActivitysMapHasALabelAndKeepsItsAction() {
         open(QaDataSet.WalkWithIndoorLaps)
         assertMapReads("Map of the whole walk")
-        QaLapSelector(compose) { settle(it) }.select(1)
+        QaLapSelector(compose, compose::settle).select(1)
         assertMapReads("Map of lap 1")
     }
 
@@ -100,7 +103,7 @@ class ActivityDetailMapRenderTest {
     fun aLapWithoutGpsSaysTheMapShowsNoRouteForIt() {
         // The walk that went indoors (#274), with its lap selected as the QA job selects it.
         open(QaDataSet.WalkWithIndoorLaps)
-        QaLapSelector(compose) { settle(it) }.select(2)
+        QaLapSelector(compose, compose::settle).select(2)
         compose.onNodeWithContentDescription(
             compose.activity.getString(R.string.act_map_no_route_lap, 2),
         ).assertExists()
@@ -108,7 +111,7 @@ class ActivityDetailMapRenderTest {
         compose.onNodeWithTag(TRACK_MAP_STAND_IN_TAG).assertExists()
 
         // Lap 3 has three drifting fixes: its map is the lap's, without the notice.
-        QaLapSelector(compose) { settle(it) }.select(1)
+        QaLapSelector(compose, compose::settle).select(1)
         compose.onNodeWithContentDescription(
             compose.activity.getString(R.string.act_map_of_lap, 3),
         ).assertExists()
@@ -121,11 +124,11 @@ class ActivityDetailMapRenderTest {
         // The polite live region of the scope stepper says what the note under the header says.
         open(QaDataSet.WalkWithIndoorLaps)
         val noGps = compose.activity.getString(R.string.act_lap_no_gps)
-        QaLapSelector(compose) { settle(it) }.select(2)
+        QaLapSelector(compose, compose::settle).select(2)
         val lap2 = stepperAnnouncement(2)
         assertTrue(lap2, lap2.endsWith(" $noGps"))
 
-        QaLapSelector(compose) { settle(it) }.select(1)
+        QaLapSelector(compose, compose::settle).select(1)
         val lap3 = stepperAnnouncement(3)
         assertFalse(lap3, noGps in lap3)
     }
@@ -133,7 +136,7 @@ class ActivityDetailMapRenderTest {
     @Test
     fun aLapPastTheLastFailsTheRun() {
         open(QaDataSet.WalkWithIndoorLaps)
-        val error = runCatching { QaLapSelector(compose) { settle(it) }.select(5) }
+        val error = runCatching { QaLapSelector(compose, compose::settle).select(5) }
             .exceptionOrNull()
         assertTrue("$error", error is QaInputException)
     }
@@ -175,18 +178,14 @@ class ActivityDetailMapRenderTest {
         val route = ActivityDetailRoute(account.activities.first().id)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
-        settle()
-    }
-
-    /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
-    private fun settle(steps: Int = SETTLE_STEPS) {
-        repeat(steps) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
+        // The map and the laps come from the FIT file, read and parsed on real threads.
+        compose.settleUntil(SETTLE_STEPS, "${dataSet.key}: the map and the laps") {
+            hasTag(TRACK_MAP_STAND_IN_TAG) && hasTag(SCOPE_NEXT_TAG) && !compose.showsLoading()
         }
     }
+
+    private fun hasTag(tag: String): Boolean =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     /** The scope stepper's live-region announcement of lap [lap] of the walk's 4. */
     private fun stepperAnnouncement(lap: Int): String {
@@ -211,6 +210,5 @@ class ActivityDetailMapRenderTest {
 
     private companion object {
         const val SETTLE_STEPS = 60
-        const val STEP_MILLIS = 50L
     }
 }
