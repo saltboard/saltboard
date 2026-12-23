@@ -23,12 +23,12 @@ import java.time.LocalDate
  */
 class BarPeriod(
     val order: Long,
-    val kind: PeriodKind?,
     val isCurrent: Boolean,
     val canGoBack: Boolean,
     val canGoForward: Boolean,
     val labels: BarPeriodLabels,
     val actions: BarPeriodActions,
+    val kind: PeriodKind? = null,
 )
 
 /** What the bar's title and buttons do. */

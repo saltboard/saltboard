@@ -186,11 +186,7 @@ private fun OneRowBar(
                     .padding(vertical = SaltboardSpacing.xs)
                     .heightIn(min = ButtonSize),
             )
-            if (period != null) {
-                if (showCurrent) CurrentButton(period)
-                StepButtons(period)
-            }
-            if (onSettings != null) SettingsButton(onSettings)
+            TitleRowButtons(period, showCurrent, onSettings)
         }
     }
 }
@@ -220,7 +216,6 @@ private fun StackedBar(
         // Beside the title only where this title leaves room at its full size.
         val showCurrent = period?.isCurrent == false &&
             (!stepsInRow || wholeTitleWidth(text.title) + ROUNDING <= besideSteps - ButtonSize)
-        val rowPeriod = period.takeIf { stepsInRow }
         val steps = if (stepsInRow) StepsWidth else 0.dp
         val current = if (stepsInRow && showCurrent) ButtonSize else 0.dp
         Column {
@@ -243,13 +238,29 @@ private fun StackedBar(
                 }
             }
         }
-        Row(Modifier.align(Alignment.TopEnd).height(ButtonSize)) {
-            if (rowPeriod != null) {
-                if (showCurrent) CurrentButton(rowPeriod)
-                StepButtons(rowPeriod)
-            }
-            if (onSettings != null) SettingsButton(onSettings)
+        TitleRowButtons(
+            period.takeIf { stepsInRow },
+            showCurrent,
+            onSettings,
+            Modifier.align(Alignment.TopEnd).height(ButtonSize),
+        )
+    }
+}
+
+/** The buttons at the end of the title's row: those of [period], if any, then the settings. */
+@Composable
+private fun TitleRowButtons(
+    period: BarPeriod?,
+    showCurrent: Boolean,
+    onSettings: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (period != null) {
+            if (showCurrent) CurrentButton(period)
+            StepButtons(period)
         }
+        if (onSettings != null) SettingsButton(onSettings)
     }
 }
 

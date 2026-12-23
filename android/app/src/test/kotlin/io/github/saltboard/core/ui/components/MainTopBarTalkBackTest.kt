@@ -36,6 +36,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * What TalkBack reads and offers on the top bar: title and date as one heading that opens the
@@ -43,6 +44,8 @@ import org.robolectric.annotation.Config
  * to today also where no button shows it.
  */
 @RunWith(RobolectricTestRunner::class)
+// Whether a button fits is measured in the real fonts.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
 class MainTopBarTalkBackTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()

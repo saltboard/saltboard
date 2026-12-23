@@ -255,7 +255,6 @@ class MetricTitlesRenderTest {
             subtitle = "16.12.",
             period = BarPeriod(
                 order = 1L,
-                kind = null,
                 isCurrent = false,
                 canGoBack = true,
                 canGoForward = true,

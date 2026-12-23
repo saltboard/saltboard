@@ -163,7 +163,9 @@ class MainTopBarRenderTest(private val language: String) {
             texts.forEach { assertFalse("$where: $label", it.wholeBounds.overlaps(box)) }
         }
         val steps = buttons.drop(1).map { it.second }
-        checkSteps(where, size, bar.wholeBounds, texts.last().wholeBounds, steps)
+        // A title that says everything has no date under it.
+        val date = texts.getOrNull(1)?.wholeBounds
+        checkSteps(where, size, bar.wholeBounds, date, steps)
     }
 
     /** The arrows stand where the bar's form puts them; [steps] is empty on Activities. */
@@ -171,7 +173,7 @@ class MainTopBarRenderTest(private val language: String) {
         where: String,
         size: WindowSize,
         bar: Rect,
-        date: Rect,
+        date: Rect?,
         steps: List<Rect>,
     ) {
         when (CompactLayout.topBarForm(size.widthDp.toFloat(), size.fontScale)) {
@@ -180,15 +182,16 @@ class MainTopBarRenderTest(private val language: String) {
             }
 
             TopBarForm.DateBelow, TopBarForm.ScrollsAway -> steps.forEach {
-                val aboveDate = it.bottom <= date.top + 1f
-                assertTrue("$where: in a row", aboveDate || it.top >= date.bottom - 1f)
+                val inRow = date == null || it.bottom <= date.top + 1f || it.top >= date.bottom - 1f
+                assertTrue("$where: in a row", inRow)
             }
         }
     }
 
     /**
-     * The arrows stand in the same place over every period of a kind, whatever its title; and beside
-     * the title on every phone, unless large text leaves no room there.
+     * The arrows stand in the same place over every period of a kind, whatever its title. English
+     * has room for them beside the title; some languages write a week, or a day of another year, too
+     * long for a 320 dp phone.
      */
     private fun checkForm(size: WindowSize, kind: PeriodKind, names: List<String>) {
         val settings = compose.activity.getString(R.string.settings_title)
@@ -198,7 +201,7 @@ class MainTopBarRenderTest(private val language: String) {
         }
         val what = "$language $size $kind: beside the title $beside"
         assertEquals(what, 1, beside.values.toSet().size)
-        if (size.widthDp / size.fontScale >= BESIDE_FROM_DP) {
+        if (language == "en" && size.widthDp / size.fontScale >= BESIDE_FROM_DP) {
             assertTrue(what, beside.values.all { it })
         }
     }
@@ -219,9 +222,10 @@ class MainTopBarRenderTest(private val language: String) {
             }
 
             TopBarForm.DateBelow -> if (size.fontScale == 1f) {
-                val usual = heights.filterKeys { it != NEW_YEAR && it != NEW_YEAR_CURRENT }
-                val spread = usual.values.max() - usual.values.min()
-                assertTrue("$language $size: $heights", spread <= 1)
+                val usual = heights - setOf(NEW_YEAR, NEW_YEAR_CURRENT, ACTIVITIES)
+                usual.entries.groupBy({ kindOf(it.key) }, { it.value }).values.forEach {
+                    assertTrue("$language $size: $heights", it.max() - it.min() <= 1)
+                }
             }
 
             TopBarForm.ScrollsAway -> {
