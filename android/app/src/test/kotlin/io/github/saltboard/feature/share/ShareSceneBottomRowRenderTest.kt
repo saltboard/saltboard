@@ -90,18 +90,24 @@ class ShareSceneBottomRowRenderTest {
             }
             stretched++
             val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
-            val row = IntArray(image.width)
-            image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
-            val spread = row.maxOf { channelDistance(it, row[0]) }
-            if (spread > TOLERANCE) return@mapNotNull "$case: last row differs by $spread"
-            val join = (bottom.toInt() - 1).coerceAtMost(image.height - 1)
-            val line = (join until image.height).firstOrNull { y ->
-                SIDE_COLUMNS_PX.any { x ->
-                    val side = if (x < 0) image.width + x else x
-                    channelDistance(image.getPixel(side, y), row[side]) > TOLERANCE
+            try {
+                val row = IntArray(image.width)
+                image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
+                val spread = row.maxOf { channelDistance(it, row[0]) }
+                if (spread > TOLERANCE) return@mapNotNull "$case: last row differs by $spread"
+                val join = (bottom.toInt() - 1).coerceAtMost(image.height - 1)
+                val line = (join until image.height).firstOrNull { y ->
+                    SIDE_COLUMNS_PX.any { x ->
+                        val side = if (x < 0) image.width + x else x
+                        channelDistance(image.getPixel(side, y), row[side]) > TOLERANCE
+                    }
                 }
+                line?.let { "$case: a line at y $it under the scene, which ends at $bottom" }
+            } finally {
+                // 8 MB outside the Java heap each: hundreds of them would fill the CI runner's
+                // memory before the garbage collector sees a reason to free them.
+                image.recycle()
             }
-            line?.let { "$case: a line at y $it under the scene, which ends at $bottom" }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
         // A backstop: every case but the cropped posts with a map is checked.
