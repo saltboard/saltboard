@@ -20,7 +20,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
@@ -28,6 +28,7 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
@@ -84,7 +85,7 @@ class RowingSplitRenderTest(private val language: String) {
         val app = RuntimeEnvironment.getApplication()
         val texts = drawnTexts()
         // The tile's value, "2:05 /500 m": the number, then the whole unit.
-        val value = requireNotNull(ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS))
+        val value = requireNotNull(ActivityFormat.pacePerLength(4.0, PaceLength.Rowing500m))
         val split = texts.single { Bidi.strip(it.text).startsWith(value.number) }
         assertTrue(
             "$language: $split",
@@ -163,6 +164,27 @@ class RowingSplitRenderTest(private val language: String) {
         }
     }
 
+    /**
+     * The distance of a yard pool's intervals is whole at 100 % font: beside the number where it
+     * fits, else under it ("100 ياردة").
+     */
+    @Test
+    fun atNormalFontAYardPoolsDistancesAreWhole() {
+        loadLanguage()
+        val card = laps("lap_swimming", "fit_pool_yards_synthetic.zip")
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Column(Modifier.padding(horizontal = SaltboardSpacing.gutter)) {
+                    LapsCard(card, Color.Blue, Color.Red, selected = null, onSelect = {})
+                }
+            }
+        }
+        val distance = Bidi.strip(Format.lengthMeasure(91.44, LengthUnit.Yards).text)
+        val drawn = drawnTexts().filter { Bidi.strip(it.text) == distance }
+        assertEquals(language, 3, drawn.size)
+        drawn.forEach { assertTrue("$language: $it", !it.cut && it.fitsWidth && it.fitsHeight) }
+    }
+
     /** At 200 % font the disc grows with its number: no digit loses its bottom. */
     @Test
     fun atDoubleFontTheLapNumbersFitTheirDiscs() {
@@ -204,7 +226,7 @@ class RowingSplitRenderTest(private val language: String) {
         val stats = listOfNotNull(
             ActivityFormat.distance(2_300.0)?.let { StatItem(R.string.act_stat_distance, it) },
             ActivityFormat.duration(565.0)?.let { StatItem(R.string.act_stat_duration, it) },
-            ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS)?.let {
+            ActivityFormat.pacePerLength(4.0, PaceLength.Rowing500m)?.let {
                 StatItem(R.string.act_stat_avg_split, it)
             },
         )

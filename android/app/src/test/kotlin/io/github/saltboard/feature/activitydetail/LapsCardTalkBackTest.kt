@@ -104,6 +104,21 @@ class LapsCardTalkBackTest {
             .assertDoesNotExist()
     }
 
+    /** A yard pool in both unit systems: its length, intervals and paces in yards, no meters. */
+    @Test
+    fun yardPoolIntervalsReadYards() {
+        show("lap_swimming", "fit_pool_yards_synthetic.zip")
+        val interval = lapNode("Interval 1,")
+        val spoken = interval.talkBackText()
+        listOf("100 yards", "1:40 per 100 yards").forEach {
+            assertTrue("$it: $spoken", it in spoken)
+        }
+        assertFalse(spoken, "meters" in spoken)
+        listOf("Pool 25 yd", "3 × 100 yd").forEach {
+            compose.onNodeWithText(it, substring = true, useUnmergedTree = true).assertExists()
+        }
+    }
+
     /** Imperial units: rowing laps keep meters, the subtitle's auto lap distance too. */
     @Test
     fun rowingLapsSubtitleIsInMetersInImperial() {

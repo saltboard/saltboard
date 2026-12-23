@@ -25,11 +25,13 @@
     <string name="unit_symbol_mi">ми</string>
     <string name="unit_symbol_m">м</string>
     <string name="unit_symbol_ft">фт</string>
+    <string name="unit_symbol_yd">ярд</string>
     <string name="unit_symbol_kmh">км/ч</string>
     <string name="unit_symbol_mph">ми/ч</string>
     <string name="unit_symbol_per_km">/км</string>
     <string name="unit_symbol_per_mi">/ми</string>
     <string name="unit_symbol_per_meters">/%1$s м</string>
+    <string name="unit_symbol_per_yards">/%1$s ярд</string>
     <string name="unit_symbol_kg">кг</string>
     <string name="unit_symbol_lb">фнт</string>
     <string name="unit_symbol_ml">мл</string>
@@ -42,6 +44,7 @@
     <string name="unit_spoken_mi_fraction">%1$s мили</string>
     <string name="unit_spoken_m_fraction">%1$s метра</string>
     <string name="unit_spoken_ft_fraction">%1$s фута</string>
+    <string name="unit_spoken_yd_fraction">%1$s ярда</string>
     <string name="unit_spoken_kmh_fraction">%1$s километра в час</string>
     <string name="unit_spoken_mph_fraction">%1$s мили в час</string>
     <string name="unit_spoken_kg_fraction">%1$s килограмма</string>
@@ -75,6 +78,12 @@
         <item quantity="many">%1$s футов</item>
         <item quantity="other">%1$s фута</item>
     </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="one">%1$s ярд</item>
+        <item quantity="few">%1$s ярда</item>
+        <item quantity="many">%1$s ярдов</item>
+        <item quantity="other">%1$s ярда</item>
+    </plurals>
     <plurals name="unit_spoken_kmh">
         <item quantity="one">%1$s километр в час</item>
         <item quantity="few">%1$s километра в час</item>
@@ -90,6 +99,7 @@
     <string name="unit_spoken_per_km">%1$s на километр</string>
     <string name="unit_spoken_per_mi">%1$s на милю</string>
     <string name="unit_spoken_per_meters">%1$s на %2$s метров</string>
+    <string name="unit_spoken_per_yards">%1$s на %2$s ярдов</string>
     <plurals name="unit_spoken_kg">
         <item quantity="one">%1$s килограмм</item>
         <item quantity="few">%1$s килограмма</item>

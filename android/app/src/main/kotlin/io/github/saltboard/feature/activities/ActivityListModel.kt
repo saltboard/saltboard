@@ -4,8 +4,8 @@
 package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.metric.MetersPace
-import io.github.saltboard.core.metric.paceMeters
+import io.github.saltboard.core.metric.LengthPace
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
@@ -45,24 +45,24 @@ fun groupByMonth(items: List<ActivityListItem>): List<MonthSection> {
 internal fun paceClock(seconds: Double): String = Format.minutesSeconds(seconds.roundToLong())
 
 /**
- * The [MetersPace] of a swim or a rowing session ([paceMeters]); null for other types and without
- * a speed.
+ * The [LengthPace] of a swim or a rowing session ([PaceLength.of]); null for other types and
+ * without a speed.
  */
-internal fun metersPace(item: ActivityListItem): MetersPace? =
-    paceMeters(item.typeKey)?.let { MetersPace.of(item.averageSpeed, it) }
+internal fun lengthPace(item: ActivityListItem): LengthPace? =
+    PaceLength.of(item.typeKey)?.let { LengthPace.of(item.averageSpeed, it) }
 
 /**
  * The one trailing value of a row: [text] as drawn, and what TalkBack reads instead, a
- * [MetersPace], a [Measure] or a heart rate in words (`spokenKeyMetric`).
+ * [LengthPace], a [Measure] or a heart rate in words (`spokenKeyMetric`).
  */
 internal sealed interface RowMetric {
     val text: String
 
     /** `3:31 /100 m`, `2:05 /500 m`. */
-    data class PerMeters(val pace: MetersPace) : RowMetric {
+    data class PerLength(val pace: LengthPace) : RowMetric {
         override val text: String
             get() = Bidi.isolate(
-                "${paceClock(pace.seconds)} ${Format.perMetersSymbol(pace.meters)}",
+                "${paceClock(pace.seconds)} ${Format.paceLengthSymbol(pace.length)}",
             )
     }
 
@@ -78,7 +78,7 @@ internal sealed interface RowMetric {
 }
 
 /**
- * The one trailing value of a row, by type, in [units]: a [MetersPace] for swims (`/100 m`) and
+ * The one trailing value of a row, by type, in [units]: a [LengthPace] for swims (`/100 m`) and
  * rowing (`/500 m`), pace for runs and walks, max speed for water sports
  * ([ActivityGroup.WaterSports]) and average speed for rides, otherwise average HR (indoor cardio
  * machines, and a swim or rowing session without a speed). Null when not available.
@@ -86,13 +86,13 @@ internal sealed interface RowMetric {
 internal fun rowMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): RowMetric? {
     val key = item.typeKey.lowercase()
     val measure = when {
-        paceMeters(key) != null -> null
+        PaceLength.of(key) != null -> null
         ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports -> item.maxSpeed.speed(units)
         RIDE_KEYS.any { it in key } -> item.averageSpeed.speed(units)
         FOOT_KEYS.any { it in key } -> item.averageSpeed?.let { Format.paceMeasure(it, units) }
         else -> null
     }
-    return metersPace(item)?.let(RowMetric::PerMeters)
+    return lengthPace(item)?.let(RowMetric::PerLength)
         ?: measure?.let(RowMetric::Value)
         ?: item.averageHR?.takeIf { it > 0.0 }?.let(RowMetric::HeartRate)
 }
@@ -106,13 +106,13 @@ private fun Double?.speed(units: UnitSystem): Measure? =
     this?.takeIf { it > 0.0 }?.let { Format.speedMeasure(it, units) }
 
 /**
- * Distance for a row: swims in meters (the pool's unit), everything else in [units]; null when
- * there is no distance.
+ * Distance for a row: swims in meters, everything else in [units]; null when there is no distance.
+ * No known field of the list response says that a pool is measured in yards (docs/ux-units.md 1).
  */
 fun rowDistance(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): Measure? {
     val meters = item.distance?.takeIf { it > 0.0 } ?: return null
     return if ("swim" in item.typeKey.lowercase()) {
-        Format.metersMeasure(meters)
+        Format.lengthMeasure(meters)
     } else {
         Format.distanceMeasure(meters, units)
     }

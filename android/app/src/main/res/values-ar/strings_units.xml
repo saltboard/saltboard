@@ -32,11 +32,13 @@
     <string name="unit_symbol_mi">ميل</string>
     <string name="unit_symbol_m">م</string>
     <string name="unit_symbol_ft">قدم</string>
+    <string name="unit_symbol_yd">ياردة</string>
     <string name="unit_symbol_kmh">كم/س</string>
     <string name="unit_symbol_mph">ميل/س</string>
     <string name="unit_symbol_per_km">/كم</string>
     <string name="unit_symbol_per_mi">/ميل</string>
     <string name="unit_symbol_per_meters">&#x200F;/%1$s م</string>
+    <string name="unit_symbol_per_yards">&#x200F;/%1$s ياردة</string>
     <string name="unit_symbol_kg">كغ</string>
     <string name="unit_symbol_lb">رطل</string>
     <string name="unit_symbol_ml">مل</string>
@@ -51,6 +53,7 @@
     <string name="unit_spoken_mi_fraction">&#x200F;%1$s ميل</string>
     <string name="unit_spoken_m_fraction">&#x200F;%1$s متر</string>
     <string name="unit_spoken_ft_fraction">&#x200F;%1$s قدم</string>
+    <string name="unit_spoken_yd_fraction">&#x200F;%1$s ياردة</string>
     <string name="unit_spoken_kmh_fraction">&#x200F;%1$s كيلومتر في الساعة</string>
     <string name="unit_spoken_mph_fraction">&#x200F;%1$s ميل في الساعة</string>
     <string name="unit_spoken_kg_fraction">&#x200F;%1$s كيلوغرام</string>
@@ -93,6 +96,14 @@
         <item quantity="many">&#x200F;%1$s قدمًا</item>
         <item quantity="other">&#x200F;%1$s قدم</item>
     </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="zero">&#x200F;%1$s ياردة</item>
+        <item quantity="one">ياردة واحدة</item>
+        <item quantity="two">ياردتان</item>
+        <item quantity="few">&#x200F;%1$s ياردات</item>
+        <item quantity="many">&#x200F;%1$s ياردة</item>
+        <item quantity="other">&#x200F;%1$s ياردة</item>
+    </plurals>
     <plurals name="unit_spoken_kmh">
         <item quantity="zero">&#x200F;%1$s كيلومتر في الساعة</item>
         <item quantity="one">كيلومتر واحد في الساعة</item>
@@ -112,6 +123,7 @@
     <string name="unit_spoken_per_km">&#x200F;%1$s لكل كيلومتر</string>
     <string name="unit_spoken_per_mi">&#x200F;%1$s لكل ميل</string>
     <string name="unit_spoken_per_meters">&#x200F;%1$s لكل %2$s متر</string>
+    <string name="unit_spoken_per_yards">&#x200F;%1$s لكل %2$s ياردة</string>
     <plurals name="unit_spoken_kg">
         <item quantity="zero">&#x200F;%1$s كيلوغرام</item>
         <item quantity="one">كيلوغرام واحد</item>

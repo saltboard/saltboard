@@ -68,6 +68,7 @@ object FitRuns {
             kmSplits = splits(FitLaps.KM_SPLIT_M),
             mileSplits = splits(FitLaps.MILE_SPLIT_M),
             poolLengthMeters = FitLaps.poolLength(messages),
+            poolUnit = FitLaps.poolUnit(messages),
             elevation = FitLaps.elevationProfile(samples),
             altitudeUnreliable = altitude.unreliable,
             streams = FitStreams.build(samples, pauses),

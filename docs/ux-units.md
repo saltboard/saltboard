@@ -15,16 +15,29 @@ converts only for display, in one units layer, so every screen shows the same nu
 | Temperature (water) | °C | °F | whole degrees |
 | Elevation, stride, short lengths | m | ft | whole (stride 2 decimals) |
 
-Exact factors: 1 mi = 1,609.344 m, 1 ft = 0.3048 m, 1 lb = 0.45359237 kg, 1 US fl oz = 29.5735295625 ml,
+Exact factors: 1 mi = 1,609.344 m, 1 yd = 0.9144 m, 1 ft = 0.3048 m, 1 lb = 0.45359237 kg, 1 US fl oz = 29.5735295625 ml,
 °F = °C × 9/5 + 32.
 
 Not converted: steps, kcal, bpm, ms, %, minutes, scores, VO2max (ml/kg/min is the unit Garmin and the
-literature use in every country). **Swims stay in meters** in both systems: pool length ("Pool 25 m"), swim
-distance, pace /100 m, intervals ("6 × 100 m") and stroke distance belong to the pool, which Garmin records in
-meters. Yard pools are a later item. The **rowing split** (pace /500 m) and the distances of rowing laps stay in
-meters too: rowers and rowing machines measure in meters in every country. Lap distances of every sport with a
-pace per meters (swims, rowing) are in meters in the laps card, its subtitle ("Auto lap every 500 m") and the
-lap's stats.
+literature use in every country). The **rowing split** (pace /500 m) and the distances of rowing laps stay in
+meters: rowers and rowing machines measure in meters in every country. Lap distances of rowing and open-water swims
+are in meters in the laps card, its subtitle ("Auto lap every 500 m") and the lap's stats.
+
+**Pool swims follow the pool**, never this setting: pool length ("Pool 25 m", "Pool 25 yd"), swim distance, pace
+(/100 m or /100 yd), intervals ("6 × 100 yd") and stroke distance are in the unit Garmin recorded for the pool. The
+pace is converted, not only relabelled: 100 yd = 91.44 m, so 1:49 /100 m is 1:40 /100 yd.
+
+- **Source**: `pool_length_unit` (field 46, type `display_measure`: 0 metric, 1 statute) of the FIT file's `session`
+  message, in Garmin's FIT profile; `pool_length` (field 44) itself is always in meters. A file without the unit means
+  meters: it is never guessed from the length.
+- **Where**: the activity detail (stats, laps, lengths, lap chart), the share image and what screen readers say
+  ("1:40 per 100 yards").
+- **Meters everywhere else**: open water, and the rows of the Activities list and Today, because no
+  known field of the list response carries the pool's unit (the reference responses hold no pool swim) and the app
+  does not download a FIT file for a row.
+- **Until the FIT file is read** (the first time an activity is opened), and when Garmin has none, the detail shows
+  meters. The file then changes the values in place, in the same tiles; the parsed file is cached and read
+  before a pool swim is first drawn, so the next visit opens in yards. The share image reads the file before it draws.
 
 ## 2. Default
 
@@ -67,16 +80,18 @@ survives sign-out.
 - **Laps**: computed splits are per km or per **mile** (both are computed when the activity file is parsed, so a
   change of units needs no new download); "Auto lap every 1 mi", columns "mi", "Pace /mi", "mph"; ascent and
   descent in ft.
-- **Comparisons** keep their count: a palm is 25 m ≈ 82 ft, an Olympic pool is 50 m (pool lengths, swims:
+- **Comparisons** keep their count: a palm is 25 m ≈ 82 ft, an Olympic pool is 50 m (pool lengths, open-water swims:
   meters). The sweat loss tile shows ml or fl oz with no coconut count.
-- **Share image** follows the setting at the time it is made (distance, pace, speed, elevation, sweat line).
+- **Share image** follows the setting at the time it is made (distance, pace, speed, elevation, sweat line); a pool
+  swim follows its pool (§1).
 
 ## 5. Tests
 
 Unit tests cover the conversions and region defaults, every formatter in both systems (including the
 sweat volume, palm and pool sizes), activity stats, laps and mile splits, the share image metrics, the activity list
 key metric, the metric-detail history conversion and the activity detail rebuilding its stats when the setting
-changes.
+changes. Pool swims: the unit read from a yard and a meter pool's file, a missing unit, open water, and the detail
+before its file is loaded.
 
 ## 6. Time format (12/24-hour)
 

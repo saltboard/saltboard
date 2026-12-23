@@ -140,6 +140,16 @@ class FitRunsTest {
         assertEquals(runs, ActivityRuns.decodeCache(json))
     }
 
+    /** Version 8 lacks only the pool's unit: complete for any activity without a pool. */
+    @Test
+    fun aVersion8CacheIsReadAndOnlyAPoolSwimStaysOutdated() {
+        fun version8(runs: ActivityRuns) = ActivityRuns.encodeCache(runs.copy(version = 8))
+            .replace(Regex("\"poolUnit\":[^,]*,"), "")
+        assertEquals(runs(), ActivityRuns.decodeCache(version8(runs())))
+        val swim = ActivityRuns(poolLengthMeters = 22.86)
+        assertEquals(swim.copy(version = 8), ActivityRuns.decodeCache(version8(swim)))
+    }
+
     @Test
     fun cacheWithoutVersionIsStale() {
         // Written by builds before the device existed: GarminJson skipped the default version, so no key and no

@@ -38,29 +38,29 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 internal data class Cell(val text: String, val weight: Float = 1f)
 
 /**
- * The pace column's header: "Pace /100 m" for swims and "Split /500 m" for rowing (rowers call
- * the pace per 500 m the split, and "pace" reads as stroke rate to them in some languages), the
- * meters in the locale's digits ([LapAxis.perMeters]), otherwise "Pace /km" or "Pace /mi" by the
- * units.
+ * The pace column's header: "Pace /100 m" for open-water swims (a pool's table has no pace
+ * column) and "Split /500 m" for rowing (rowers call the pace per 500 m the split, and "pace"
+ * reads as stroke rate to them in some languages), the meters in the locale's digits
+ * ([LapAxis.per]), otherwise "Pace /km" or "Pace /mi" by the units.
  */
 @Composable
 private fun paceHeader(model: LapsModel): Cell = Cell(paceHeaderText(model), paceWeight(model))
 
 /**
- * The pace column's weight: wider for a pace per meters, whose header ("Split /500 m") is longer
- * than "Pace /km" and must stay whole on a 360 dp phone.
+ * The pace column's weight: wider for a pace per a fixed length, whose header ("Split /500 m") is
+ * longer than "Pace /km" and must stay whole on a 360 dp phone.
  */
-private fun paceWeight(model: LapsModel): Float = if (model.axis.perMeters != null) 1.3f else 1f
+private fun paceWeight(model: LapsModel): Float = if (model.axis.per != null) 1.3f else 1f
 
 @Composable
-private fun paceHeaderText(model: LapsModel): String = model.axis.perMeters?.let {
+private fun paceHeaderText(model: LapsModel): String = model.axis.per?.let {
     stringResource(
         if (model.axis == LapAxis.PacePer500m) {
             R.string.act_col_split_per_meters
         } else {
             R.string.act_col_pace_per_meters
         },
-        Format.integer(it),
+        Format.integer(it.count),
     )
 } ?: stringResource(model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi))
 
@@ -155,6 +155,7 @@ internal fun LapTable(
     var expanded by rememberSaveable { mutableStateOf<Int?>(null) }
     val large = LocalDensity.current.fontScale > 1.3f
     val head = headers(model)
+    val poolLeading = poolLeadingWidth(model)
     val rows = if (!showAll &&
         model.segments.size > COLLAPSE_ABOVE
     ) {
@@ -172,7 +173,7 @@ internal fun LapTable(
 
                 else -> {
                     LapRow(
-                        model, seg, head, color, accent,
+                        model, seg, head, poolLeading, color, accent,
                         selected == seg.number && seg.number != null, large,
                         expanded = expanded == seg.index,
                         onToggleLengths = {

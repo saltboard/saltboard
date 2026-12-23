@@ -27,7 +27,7 @@ enum class ComparisonUnit(val amount: Double) {
      */
     fun size(units: UnitSystem): Measure = when (this) {
         Palm -> Format.elevationMeasure(amount, units)
-        PoolLength -> Format.metersMeasure(amount)
+        PoolLength -> Format.lengthMeasure(amount)
     }
 }
 

@@ -7,8 +7,8 @@ package io.github.saltboard.core.units
  * The measurement system the user reads numbers in (docs/ux-units.md). Garmin's data is always
  * metric (meters, m/s, kg, ml, °C); only the display converts, through `core.ui.Format`.
  *
- * Swims are the one exception: pool lengths, swim distances and swim pace stay in meters in both
- * systems, because the pool's own length (25 m, 50 m) defines them, not the user's preference.
+ * Swims and rowing are the exception: their lengths and paces have a [LengthUnit] of their own in
+ * both systems, because the pool (25 m, 25 yd) or the sport defines it, not the user's preference.
  *
  * @property key the value stored in the preferences; never rename it.
  */
@@ -115,6 +115,7 @@ enum class MeasureUnit(val defaultSymbol: String) {
     Mile("mi"),
     Meter("m"),
     Foot("ft"),
+    Yard("yd"),
     KilometerPerHour("km/h"),
     MilePerHour("mph"),
     PerKilometer("/km"),
@@ -161,6 +162,9 @@ object Units {
 
     /** Meters in one international foot. */
     const val METERS_PER_FOOT = 0.3048
+
+    /** Meters in one international yard. */
+    const val METERS_PER_YARD = 0.9144
 
     /** Kilograms in one avoirdupois pound. */
     const val KILOGRAMS_PER_POUND = 0.45359237

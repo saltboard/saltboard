@@ -24,11 +24,13 @@
     <string name="unit_symbol_mi">英里</string>
     <string name="unit_symbol_m">公尺</string>
     <string name="unit_symbol_ft">英尺</string>
+    <string name="unit_symbol_yd">碼</string>
     <string name="unit_symbol_kmh">公里/小時</string>
     <string name="unit_symbol_mph">英里/小時</string>
     <string name="unit_symbol_per_km">/公里</string>
     <string name="unit_symbol_per_mi">/英里</string>
     <string name="unit_symbol_per_meters">/%1$s公尺</string>
+    <string name="unit_symbol_per_yards">/%1$s碼</string>
     <string name="unit_symbol_kg">公斤</string>
     <string name="unit_symbol_lb">磅</string>
     <string name="unit_symbol_ml">毫升</string>
@@ -40,6 +42,7 @@
     <string name="unit_spoken_mi_fraction">%1$s 英里</string>
     <string name="unit_spoken_m_fraction">%1$s 公尺</string>
     <string name="unit_spoken_ft_fraction">%1$s 英尺</string>
+    <string name="unit_spoken_yd_fraction">%1$s 碼</string>
     <string name="unit_spoken_kmh_fraction">每小時 %1$s 公里</string>
     <string name="unit_spoken_mph_fraction">每小時 %1$s 英里</string>
     <string name="unit_spoken_kg_fraction">%1$s 公斤</string>
@@ -60,6 +63,9 @@
     <plurals name="unit_spoken_ft">
         <item quantity="other">%1$s 英尺</item>
     </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="other">%1$s 碼</item>
+    </plurals>
     <plurals name="unit_spoken_kmh">
         <item quantity="other">每小時 %1$s 公里</item>
     </plurals>
@@ -69,6 +75,7 @@
     <string name="unit_spoken_per_km">每公里 %1$s</string>
     <string name="unit_spoken_per_mi">每英里 %1$s</string>
     <string name="unit_spoken_per_meters">每%2$s公尺 %1$s</string>
+    <string name="unit_spoken_per_yards">每%2$s碼 %1$s</string>
     <plurals name="unit_spoken_kg">
         <item quantity="other">%1$s 公斤</item>
     </plurals>

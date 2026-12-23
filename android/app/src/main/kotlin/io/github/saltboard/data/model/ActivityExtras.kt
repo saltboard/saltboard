@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.model
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.json.GarminJson
 import kotlinx.serialization.Serializable
@@ -88,6 +89,8 @@ data class ActivityRuns(
     val mileSplits: List<ActivityLap> = emptyList(),
     /** Pool length (m) of a pool swim (`session.pool_length`). */
     val poolLengthMeters: Double? = null,
+    /** Unit the pool is measured in (`session.pool_length_unit`); null when not recorded. */
+    val poolUnit: LengthUnit? = null,
     /** Altitude along the distance, for the lap chart background; null without altitude data. */
     val elevation: ElevationProfile? = null,
     /**
@@ -111,6 +114,9 @@ data class ActivityRuns(
 ) {
     val count: Int get() = runs.size
 
+    /** Read from an older cache file without the pool's unit: usable, but worth a new download. */
+    val isOutdated: Boolean get() = version != FORMAT_VERSION
+
     /** [trackLats] and [trackLons] as points, in order. */
     fun track(): List<GeoPoint> = trackLats.zip(trackLons) { lat, lon -> GeoPoint(lat, lon) }
 
@@ -123,9 +129,22 @@ data class ActivityRuns(
     companion object {
         /**
          * Version of the cached JSON shape and extraction rules. Bump it on any change, so cache
-         * files of another version are rebuilt from the FIT file instead of decoded.
+         * files of another version are rebuilt from the FIT file instead of decoded (but see
+         * [decodeCache] for [VERSION_WITHOUT_POOL_UNIT]).
          */
-        const val FORMAT_VERSION = 8
+        const val FORMAT_VERSION = 9
+
+        /** The version whose files differ from [FORMAT_VERSION] only by the missing [poolUnit]. */
+        private const val VERSION_WITHOUT_POOL_UNIT = 8
+
+        /**
+         * The unit a swim of [typeKey] is shown in: the one its FIT file ([runs]) records for the
+         * pool. Meters in open water and whenever the unit is not known (no file yet, no file at
+         * all, not recorded): it is never guessed from the pool's length.
+         */
+        fun swimUnit(typeKey: String?, runs: ActivityRuns?): LengthUnit =
+            runs?.poolUnit?.takeIf { "open_water" !in typeKey.orEmpty().lowercase() }
+                ?: LengthUnit.Meters
 
         /**
          * The GPS track to draw for an activity: the details' polyline when it has at least 2
@@ -149,14 +168,24 @@ data class ActivityRuns(
         /** JSON for the on-disk cache; always carries [version]. */
         fun encodeCache(runs: ActivityRuns): String = CacheJson.encodeToString(serializer(), runs)
 
-        /** Cached runs, or null when [text] is not valid or was written by another [FORMAT_VERSION] (or none). */
+        /**
+         * Cached runs, or null when [text] is not valid or was written by another [FORMAT_VERSION]
+         * (or none). A file of [VERSION_WITHOUT_POOL_UNIT] is complete without a pool, so it reads
+         * as current; a pool swim keeps its old [version], which tells [isOutdated].
+         */
         fun decodeCache(text: String): ActivityRuns? {
             val obj =
                 runCatching { CacheJson.parseToJsonElement(text).jsonObject }.getOrNull()
                     ?: return null
             val version = runCatching { obj["version"]?.jsonPrimitive?.intOrNull }.getOrNull()
-            if (version != FORMAT_VERSION) return null
-            return runCatching { CacheJson.decodeFromJsonElement(serializer(), obj) }.getOrNull()
+            if (version != FORMAT_VERSION && version != VERSION_WITHOUT_POOL_UNIT) return null
+            val runs =
+                runCatching { CacheJson.decodeFromJsonElement(serializer(), obj) }.getOrNull()
+            return if (runs?.poolLengthMeters != null) {
+                runs
+            } else {
+                runs?.copy(version = FORMAT_VERSION)
+            }
         }
     }
 }

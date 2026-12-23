@@ -744,7 +744,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 | `Elevation` | swell peaking high with an up arrow | Elevation gain |
 | `Power` | bolt in a ring | Avg power |
 | `Training` | target over a line of sea (a lone fin read as a shark fin) | Aerobic training effect |
-| `Swim` | freestyle swimmer (head, body, arm reaching forward) over a wave line | SWOLF, strokes, stroke rate, distance per stroke, pace /100 m (share) |
+| `Swim` | freestyle swimmer (head, body, arm reaching forward) over a wave line | SWOLF, strokes, stroke rate, distance per stroke, pace /100 m or /100 yd (share) |
 | `WaterTemp` | thermometer standing in the sea | Water temperature |
 | `Waves` | breaking wave: back, crest and a lip curling over the hollow | Total runs (wakesurf), waves (share) |
 | `SweatLoss` | the coconut with a straw (full colour on the sweat tile with Surf art on) | Sweat loss |

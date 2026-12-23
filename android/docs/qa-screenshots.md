@@ -77,6 +77,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `wakesurf-session` | The newest activity is a wakesurf session |
 | `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
+| `yard-pool-swim` | The newest activity is a 1,500 yd swim in a 25 yd pool: distances, pace (/100 yd), intervals and stroke distance in yards; the list row stays in meters |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 

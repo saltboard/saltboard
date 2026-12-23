@@ -3,15 +3,14 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.metric.MetersPace
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
-import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.LengthPace
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
@@ -88,17 +87,18 @@ data class ShareContent(
 private fun clock(seconds: Double): String = Format.clock(seconds.roundToLong())
 
 /**
- * Distance hero: swims in whole meters (the pool's unit), short distances in m or ft, otherwise km
- * or mi with two decimals (none from 100 up).
+ * Distance hero: swims in whole [swimUnit] (null for other sports), short distances in m or ft,
+ * otherwise km or mi with two decimals (none from 100 up).
  */
-private fun distanceMetric(meters: Double?, swim: Boolean, units: UnitSystem): ShareMetric? {
+private fun distanceMetric(
+    meters: Double?,
+    swimUnit: LengthUnit?,
+    units: UnitSystem,
+): ShareMetric? {
     val m = meters?.takeIf { it > 0.0 } ?: return null
-    if (swim) {
-        return ShareMetric(
-            ShareMetricKind.Distance,
-            Format.integer(m),
-            MeasureUnit.Meter.symbol,
-        )
+    if (swimUnit != null) {
+        val length = Format.lengthMeasure(m, swimUnit)
+        return ShareMetric(ShareMetricKind.Distance, length.number, length.unit.symbol)
     }
     if (m < units.shortDistanceBelowMeters) {
         val short = Format.elevationMeasure(m, units)
@@ -116,7 +116,7 @@ private fun distanceMetric(meters: Double?, swim: Boolean, units: UnitSystem): S
 /**
  * Builds the share content; [fit] adds the device model (named by [productNames]), wakesurf runs,
  * pool intervals and the track when [details] have none. The image follows the units setting
- * ([units]), like the screens.
+ * ([units]), like the screens; a swim follows its pool ([ActivityRuns.swimUnit]).
  */
 fun buildShareContent(
     activity: Activity,
@@ -128,6 +128,7 @@ fun buildShareContent(
     val s = activity.summaryDTO ?: ActivitySummary()
     val sport = ShareSport.of(activity.typeKey)
     val swim = sport == ShareSport.PoolSwim || sport == ShareSport.OpenWater
+    val swimUnit = ActivityRuns.swimUnit(activity.typeKey, fit)
     val moving = s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed?.takeIf { it > 0.0 }
     val runs = fit?.runs.orEmpty()
     val rowing = isRowing(activity.typeKey)
@@ -136,7 +137,7 @@ fun buildShareContent(
     fun put(metric: ShareMetric?) {
         if (metric != null) all[metric.kind] = metric
     }
-    put(distanceMetric(s.distance, swim, units))
+    put(distanceMetric(s.distance, swimUnit.takeIf { swim }, units))
     put(s.duration?.takeIf { it > 0.0 }?.let { ShareMetric(ShareMetricKind.Duration, clock(it)) })
     put(
         moving?.let {
@@ -145,8 +146,8 @@ fun buildShareContent(
         },
     )
     put(moving?.let { speedMetric(ShareMetricKind.AvgSpeed, it, units) })
-    put(pacePerMeters(ShareMetricKind.Pace100, moving, SWIM_PACE_METERS))
-    if (rowing) put(pacePerMeters(ShareMetricKind.Pace500, moving, ROWING_SPLIT_METERS))
+    put(pacePerLength(ShareMetricKind.Pace100, moving, PaceLength.swim(swimUnit)))
+    if (rowing) put(pacePerLength(ShareMetricKind.Pace500, moving, PaceLength.Rowing500m))
     put(
         s.averageHR?.takeIf {
             it > 0.0
@@ -197,7 +198,7 @@ fun buildShareContent(
             }?.let { ShareMetric(ShareMetricKind.OnTheWater, clock(it)) },
         )
     }
-    if (sport == ShareSport.PoolSwim) put(intervals(fit))
+    if (sport == ShareSport.PoolSwim) put(intervals(fit, swimUnit))
 
     val (heroKind, defaults) = when (sport) {
         ShareSport.WaterSport -> if (runs.isNotEmpty()) {
@@ -308,10 +309,10 @@ fun buildShareContent(
     )
 }
 
-/** A pace of [mps] per [meters] ([MetersPace]): `3:31 /100 m`, the split `2:05 /500 m`. */
-private fun pacePerMeters(kind: ShareMetricKind, mps: Double?, meters: Long): ShareMetric? =
-    MetersPace.of(mps, meters)?.let {
-        ShareMetric(kind, clock(it.seconds), Format.perMetersSymbol(meters))
+/** A pace of [mps] per [length] ([LengthPace]): `3:31 /100 m`, the split `2:05 /500 m`. */
+private fun pacePerLength(kind: ShareMetricKind, mps: Double?, length: PaceLength): ShareMetric? =
+    LengthPace.of(mps, length)?.let {
+        ShareMetric(kind, clock(it.seconds), Format.paceLengthSymbol(length))
     }
 
 /** A speed (m/s) as km/h or mph. */
@@ -320,8 +321,8 @@ private fun speedMetric(kind: ShareMetricKind, mps: Double, units: UnitSystem): 
     return ShareMetric(kind, speed.number, speed.unit.symbol)
 }
 
-/** "6 × 100" m when every pool interval has the same distance, else the interval count. */
-private fun intervals(fit: ActivityRuns?): ShareMetric? {
+/** "6 × 100" m or yd when every pool interval has the same distance, else the interval count. */
+private fun intervals(fit: ActivityRuns?, unit: LengthUnit): ShareMetric? {
     val work = fit?.laps.orEmpty().filter {
         it.activeLengths.isNotEmpty() &&
             (it.distanceMeters ?: 0.0) > 0.0
@@ -329,10 +330,11 @@ private fun intervals(fit: ActivityRuns?): ShareMetric? {
     if (work.size < 2) return null
     val first = work.first().distanceMeters!!
     return if (work.all { abs(it.distanceMeters!! - first) < 0.5 }) {
+        val length = Format.lengthMeasure(first, unit)
         ShareMetric(
             ShareMetricKind.Intervals,
-            "${Format.integer(work.size)} × ${Format.integer(first)}",
-            MeasureUnit.Meter.symbol,
+            "${Format.integer(work.size)} × ${length.number}",
+            length.unit.symbol,
             work.size,
         )
     } else {

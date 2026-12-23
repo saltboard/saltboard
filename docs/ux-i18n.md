@@ -215,7 +215,7 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 
 ### 3.2 Unit symbols and compact units
 
-`unit_symbol_*` strings (km, mi, m, ft, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
+`unit_symbol_*` strings (km, mi, m, ft, yd, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
 (compact durations `7h 05m`; Polish `7h 05min`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
 (`12k`; Polish `12 tys.`) are string resources. `Format` reads them through `FormatSymbols`, which
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads

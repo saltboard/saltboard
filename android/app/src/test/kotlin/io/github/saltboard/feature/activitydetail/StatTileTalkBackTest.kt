@@ -14,10 +14,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import io.github.saltboard.R
-import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
-import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
@@ -62,16 +62,48 @@ class StatTileTalkBackTest {
 
     @Test
     fun aSwimPaceTileReadsThePacePer100Meters() {
-        val pace = ActivityFormat.pacePerMeters(100.0 / 184, SWIM_PACE_METERS)!!
+        val pace = ActivityFormat.pacePerLength(100.0 / 184, PaceLength.Swim100m)!!
         assertTileReads(
             StatItem(R.string.act_stat_avg_pace, pace),
             "Avg pace, 3:04 per 100 meters",
         )
     }
 
+    /** A swim in a yard pool: pace, distance and stroke distance in yards, in words. */
+    @Test
+    fun aYardPoolSwimTileReadsThePacePer100Yards() {
+        val pace = ActivityFormat.pacePerLength(91.44 / 184, PaceLength.Swim100yd)!!
+        assertTileReads(
+            StatItem(R.string.act_stat_avg_pace, pace),
+            "Avg pace, 3:04 per 100 yards",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "pl-rPL-w411dp-h914dp-mdpi")
+    fun polishYardsAgreeWithTheirNumber() {
+        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        val distances = listOf(1.0, 22.0, 25.0).map {
+            ActivityFormat.length(it * 0.9144, LengthUnit.Yards)!!
+        }
+        val stroke = StatValue("1,25", LengthUnit.Yards.measureUnit.symbol)
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    (distances + stroke).forEach {
+                        StatTile(StatItem(R.string.act_stat_distance, it))
+                    }
+                }
+            }
+        }
+        listOf("1 jard", "22 jardy", "25 jardów", "1,25 jarda").forEach { words ->
+            assertTrue(words, tile(words).talkBackText().endsWith(", $words"))
+        }
+    }
+
     @Test
     fun aRowingSplitTileReadsTheSplitPer500Meters() {
-        val split = ActivityFormat.pacePerMeters(4.0, ROWING_SPLIT_METERS)!!
+        val split = ActivityFormat.pacePerLength(4.0, PaceLength.Rowing500m)!!
         assertTileReads(
             StatItem(R.string.act_stat_avg_split, split),
             "Avg split, 2:05 per 500 meters",

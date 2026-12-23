@@ -233,7 +233,7 @@ class ActivityDetailViewModel(
                 val summary = repository.withDataAge {
                     loadPart { repository.activity(activityId, refresh) }
                 }
-                val data = publishSummary(summary, quiet)
+                val data = publishSummary(summary, quiet, poolRuns(summary.value.valueOrNull))
                 if (data == null) {
                     detailsPart.cancel()
                     return@launch
@@ -250,12 +250,24 @@ class ActivityDetailViewModel(
     }
 
     /**
-     * Publishes the summary part and returns the data now shown; null = nothing to show the
-     * details with (a lost login, or a failed first load whose error the screen shows).
+     * The cached FIT extras of a pool swim about to be shown first, so it opens in its pool's unit;
+     * null for other activities, whose summary does not wait for the file.
+     */
+    private suspend fun poolRuns(activity: Activity?): ActivityRuns? {
+        val first = activity != null && _state.value.data == null
+        if (!first || LapSport.of(activity?.typeKey) != LapSport.PoolSwim) return null
+        return runsStore?.cached(activityId)
+    }
+
+    /**
+     * Publishes the summary part (with [cachedRuns] when nothing is shown yet) and returns the data
+     * now shown; null = nothing to show the details with (a lost login, or a failed first load
+     * whose error the screen shows).
      */
     private fun publishSummary(
         fetched: Fetched<Part<Activity?>>,
         quiet: Boolean,
+        cachedRuns: ActivityRuns?,
     ): ActivityDetailData? {
         val error: GarminException? = fetched.value.errorOrNull
         // The executor already told SessionManager, which signs out and shows Login.
@@ -269,8 +281,8 @@ class ActivityDetailViewModel(
                     it,
                     previous?.details,
                     previous?.sessions,
-                    previous?.runs,
-                    previous?.fit ?: FitExtrasState.Loading,
+                    previous?.runs ?: cachedRuns,
+                    previous?.fit ?: fitStateOf(cachedRuns),
                     units,
                     detailsState = previous?.detailsState ?: DetailsState.Loading,
                 )
@@ -389,6 +401,10 @@ class ActivityDetailViewModel(
             setFit(result, runs = null)
         }
     }
+
+    /** Current [cached] extras need no load; missing or outdated ones still do. */
+    private fun fitStateOf(cached: ActivityRuns?): FitExtrasState =
+        if (cached == null || cached.isOutdated) FitExtrasState.Loading else FitExtrasState.Loaded
 
     private fun setFit(fit: FitExtrasState, runs: ActivityRuns?) {
         _state.update { state ->

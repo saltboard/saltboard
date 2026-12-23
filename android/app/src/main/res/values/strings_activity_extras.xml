@@ -32,14 +32,14 @@
     <string name="act_splits_title">Splits</string>
     <string name="act_intervals_title">Intervals</string>
     <string name="act_splits_per_km">per km</string>
-    <!-- "6 × 100 m" -->
+    <!-- "6 × 100 m", "6 × 100 yd" -->
     <string name="act_intervals_repeat">%1$d × %2$s</string>
     <!-- "Auto lap every 1 km" -->
     <string name="act_laps_auto">Auto lap every %1$s</string>
     <string name="act_laps_button">Lap button</string>
     <string name="act_splits_computed">Computed from GPS (no laps recorded)</string>
     <string name="act_laps_workout">Workout steps from the watch</string>
-    <!-- "Pool 25 m" -->
+    <!-- "Pool 25 m", "Pool 25 yd" -->
     <string name="act_laps_pool">Pool %1$s</string>
     <string name="act_laps_tap_lap">tap a lap to focus it</string>
     <string name="act_laps_tap_split">tap a split to focus it</string>

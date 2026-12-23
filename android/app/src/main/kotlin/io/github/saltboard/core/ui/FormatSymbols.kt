@@ -23,6 +23,7 @@ import io.github.saltboard.core.units.UnitSymbols
  * @property thousands a chart axis number in thousands, `%1$s` the number ("12k").
  * @property perMeters the unit of a pace per a number of meters, `%1$s` that number in the
  *   locale's digits ("/100 m" for swims, "/500 m" for the rowing split).
+ * @property perYards the same per a number of yards ("/100 yd", swims in yard pools).
  */
 data class FormatSymbols(
     val hour: String = "h",
@@ -32,6 +33,7 @@ data class FormatSymbols(
     val minutes: String = "min",
     val thousands: String = "%1\$sk",
     val perMeters: String = "/%1\$s m",
+    val perYards: String = "/%1\$s yd",
 ) {
     companion object {
         /** The symbols in use; replaced by [load], read by [Format]. */
@@ -50,6 +52,7 @@ data class FormatSymbols(
                     MeasureUnit.Mile to res.getString(R.string.unit_symbol_mi),
                     MeasureUnit.Meter to res.getString(R.string.unit_symbol_m),
                     MeasureUnit.Foot to res.getString(R.string.unit_symbol_ft),
+                    MeasureUnit.Yard to res.getString(R.string.unit_symbol_yd),
                     MeasureUnit.KilometerPerHour to res.getString(R.string.unit_symbol_kmh),
                     MeasureUnit.MilePerHour to res.getString(R.string.unit_symbol_mph),
                     MeasureUnit.PerKilometer to res.getString(R.string.unit_symbol_per_km),
@@ -70,6 +73,7 @@ data class FormatSymbols(
                 minutes = res.getString(R.string.unit_min),
                 thousands = res.getString(R.string.format_thousands),
                 perMeters = res.getString(R.string.unit_symbol_per_meters),
+                perYards = res.getString(R.string.unit_symbol_per_yards),
             )
         }
 

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
@@ -86,7 +87,7 @@ class StatsPerSportTest {
             ),
             labels(machine).take(3),
         )
-        assertEquals(StatValue("2:05", "/500 m", perMeters = 500), machine[2].value)
+        assertEquals(StatValue("2:05", "/500 m", per = PaceLength.Rowing500m), machine[2].value)
         val water = rowingUi("rowing_v2").stats
         assertEquals(
             listOf(
@@ -137,7 +138,7 @@ class StatsPerSportTest {
         val stats = statsFor(DetailKind.Swim, full.copy(distance = 1500.0))
         assertEquals(
             listOf(
-                R.string.act_stat_distance_approx,
+                R.string.act_stat_distance,
                 R.string.act_stat_duration,
                 R.string.act_stat_avg_pace,
                 R.string.act_stat_swolf,

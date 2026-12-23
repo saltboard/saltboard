@@ -6,22 +6,22 @@ package io.github.saltboard.feature.activitydetail
 import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.metric.SWIM_PACE_METERS
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.art.Comparison
 import io.github.saltboard.core.ui.art.ComparisonUnit
-import io.github.saltboard.core.units.MeasureUnit
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivitySummary
 import kotlin.math.roundToLong
 
 /**
- * A number and its unit symbol; the unit is rendered smaller (design.md 2.2). [perMeters] marks a
- * pace per that many meters (`/100 m`, `/500 m`), which screen readers hear in words
- * ("2:05 per 500 meters") instead of the symbol.
+ * A number and its unit symbol; the unit is rendered smaller (design.md 2.2). [per] marks a pace
+ * per that length (`/100 m`, `/100 yd`, `/500 m`), which screen readers hear in words ("2:05 per
+ * 500 meters") instead of the symbol.
  */
-data class StatValue(val number: String, val unit: String = "", val perMeters: Long? = null)
+data class StatValue(val number: String, val unit: String = "", val per: PaceLength? = null)
 
 /** The symbol of steps or strokes per minute in the stat tiles, the same in every language. */
 internal const val CADENCE_SYMBOL = "spm"
@@ -189,7 +189,8 @@ fun withCaloriesTile(stats: List<StatItem>, calories: CaloriesBreakdown?): List<
  * Per-type stats grid (product.md 5, health.md 5). Missing values are dropped, never shown as "–". Elevation gain
  * of runs, walks, hikes and rides carries a palm comparison, the distance of an [openWater] swim a pool-length one
  * (docs/ux-activity-extras.md 1.4). With [elevationUnreliable] the gain is dimmed and gets no comparison:
- * it is Garmin's value, but built on invalid altitude.
+ * it is Garmin's value, but built on invalid altitude. A swim's distance, pace and stroke distance
+ * are in [swimUnit] whatever [units] is.
  */
 fun statsFor(
     kind: DetailKind,
@@ -197,6 +198,7 @@ fun statsFor(
     openWater: Boolean = false,
     elevationUnreliable: Boolean = false,
     units: UnitSystem = UnitSystem.Metric,
+    swimUnit: LengthUnit = LengthUnit.Meters,
 ): List<StatItem> {
     val f = ActivityFormat
     val items = mutableListOf<StatItem>()
@@ -281,8 +283,9 @@ fun statsFor(
 
         DetailKind.Swim -> {
             add(
-                R.string.act_stat_distance_approx,
-                f.meters(s.distance),
+                // Only open water is measured by GPS; a pool counts lengths.
+                if (openWater) R.string.act_stat_distance_approx else R.string.act_stat_distance,
+                f.length(s.distance, swimUnit),
                 comparison = if (openWater) {
                     Comparison.of(
                         s.distance,
@@ -293,7 +296,10 @@ fun statsFor(
                 },
             )
             add(R.string.act_stat_duration, f.duration(s.duration))
-            add(R.string.act_stat_avg_pace, f.pacePerMeters(movingSpeed, SWIM_PACE_METERS))
+            add(
+                R.string.act_stat_avg_pace,
+                f.pacePerLength(movingSpeed, PaceLength.swim(swimUnit)),
+            )
             add(
                 R.string.act_stat_swolf,
                 s.averageSWOLF?.takeIf {
@@ -316,7 +322,10 @@ fun statsFor(
                 R.string.act_stat_stroke_distance,
                 s.averageStrokeDistance?.takeIf {
                     it > 0.0
-                }?.let { StatValue(Format.decimal(it, 2), MeasureUnit.Meter.symbol) },
+                }?.let {
+                    val length = Format.decimal(it / swimUnit.meters, 2)
+                    StatValue(length, swimUnit.measureUnit.symbol)
+                },
             )
             add(
                 R.string.act_stat_water_temp,

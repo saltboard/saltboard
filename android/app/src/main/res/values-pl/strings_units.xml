@@ -28,11 +28,13 @@
     <string name="unit_symbol_mi">mi</string>
     <string name="unit_symbol_m">m</string>
     <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_yd">yd</string>
     <string name="unit_symbol_kmh">km/h</string>
     <string name="unit_symbol_mph">mph</string>
     <string name="unit_symbol_per_km">/km</string>
     <string name="unit_symbol_per_mi">/mi</string>
     <string name="unit_symbol_per_meters">/%1$s m</string>
+    <string name="unit_symbol_per_yards">/%1$s yd</string>
     <string name="unit_symbol_kg">kg</string>
     <string name="unit_symbol_lb">lb</string>
     <string name="unit_symbol_ml">ml</string>
@@ -46,6 +48,7 @@
     <string name="unit_spoken_mi_fraction">%1$s mili</string>
     <string name="unit_spoken_m_fraction">%1$s metra</string>
     <string name="unit_spoken_ft_fraction">%1$s stopy</string>
+    <string name="unit_spoken_yd_fraction">%1$s jarda</string>
     <string name="unit_spoken_kmh_fraction">%1$s kilometra na godzinę</string>
     <string name="unit_spoken_mph_fraction">%1$s mili na godzinę</string>
     <string name="unit_spoken_kg_fraction">%1$s kilograma</string>
@@ -80,6 +83,12 @@
         <item quantity="many">%1$s stóp</item>
         <item quantity="other">%1$s stopy</item>
     </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="one">%1$s jard</item>
+        <item quantity="few">%1$s jardy</item>
+        <item quantity="many">%1$s jardów</item>
+        <item quantity="other">%1$s jarda</item>
+    </plurals>
     <plurals name="unit_spoken_kmh">
         <item quantity="one">%1$s kilometr na godzinę</item>
         <item quantity="few">%1$s kilometry na godzinę</item>
@@ -95,6 +104,7 @@
     <string name="unit_spoken_per_km">%1$s na kilometr</string>
     <string name="unit_spoken_per_mi">%1$s na milę</string>
     <string name="unit_spoken_per_meters">%1$s na %2$s metrów</string>
+    <string name="unit_spoken_per_yards">%1$s na %2$s jardów</string>
     <plurals name="unit_spoken_kg">
         <item quantity="one">%1$s kilogram</item>
         <item quantity="few">%1$s kilogramy</item>

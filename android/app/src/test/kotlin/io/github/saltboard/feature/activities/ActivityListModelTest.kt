@@ -3,7 +3,8 @@
 
 package io.github.saltboard.feature.activities
 
-import io.github.saltboard.core.metric.MetersPace
+import io.github.saltboard.core.metric.LengthPace
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.units.MeasureUnit
@@ -187,10 +188,13 @@ class ActivityListModelTest {
         // Meters in both unit systems, as rowers use them.
         assertEquals(keyMetric(machine), keyMetric(machine, UnitSystem.Imperial))
         assertEquals(keyMetric(water), keyMetric(water, UnitSystem.Imperial))
-        assertEquals(MetersPace(125.0, 500), metersPace(machine))
-        assertEquals(MetersPace(100.0 / 0.5, 100), metersPace(item(3, "lap_swimming", null, 0.5)))
-        assertNull(metersPace(item(4, "running", null, speed = 4.0)))
-        assertNull(metersPace(item(5, "indoor_rowing", null, speed = 0.0, hr = 141.0)))
+        assertEquals(LengthPace(125.0, PaceLength.Rowing500m), lengthPace(machine))
+        assertEquals(
+            LengthPace(100.0 / 0.5, PaceLength.Swim100m),
+            lengthPace(item(3, "lap_swimming", null, 0.5)),
+        )
+        assertNull(lengthPace(item(4, "running", null, speed = 4.0)))
+        assertNull(lengthPace(item(5, "indoor_rowing", null, speed = 0.0, hr = 141.0)))
     }
 
     /** Whole seconds, rounded: 124.6 s is 2:05, 124.4 s is 2:04, 59.6 s is 1:00, never 0:60. */

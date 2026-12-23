@@ -521,7 +521,8 @@ Planned structural changes are tracked as GitHub issues.
   developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore`, the app's
   `ActivityExtrasRepository`, downloads an activity's original file once, parses it into the `data.model` types
   (`ActivityRuns` and its parts) and caches the result as JSON (cleared on sign-out); the cache format has a
-  `FORMAT_VERSION`. Activity detail and Share take the interface, and their tests a fake.
+  `FORMAT_VERSION`. A file of version 8, which lacks the pool's unit, is complete for any activity but a pool swim; a
+  pool swim shows it until its new download is in, and keeps it when that fails. Activity detail and Share take the interface, and their tests a fake.
   The download and its unzipped `.fit` entry are read within `FitLimits` (32 MiB of FIT content, 16 zip entries,
   no entry name that leaves its folder); a file over a limit is shown as unreadable.
   One parse yields:

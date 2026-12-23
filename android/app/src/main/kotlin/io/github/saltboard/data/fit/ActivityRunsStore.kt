@@ -5,6 +5,7 @@ package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.repository.ActivityExtrasRepository
@@ -39,18 +40,34 @@ class ActivityRunsStore(
     LocalDataWiper {
     private val mutex = Mutex()
 
+    /** Outside the lock, so a running download never holds it: files are replaced whole. */
+    override suspend fun cached(activityId: Long): ActivityRuns? = readCached(file(activityId))
+
     override suspend fun load(activityId: Long, refresh: Boolean): FitFileResult = mutex.withLock {
-        val session = fence.generation()
-        val cached = File(dir, "$activityId.json")
-        if (!refresh) {
-            readCached(cached)?.let { return@withLock FitFileResult.Loaded(it) }
+        val old = if (refresh) null else readCached(file(activityId))
+        when {
+            old == null -> download(activityId)
+
+            !old.isOutdated -> FitFileResult.Loaded(old)
+
+            // The old file lacks only the pool's unit, so it stands in for a failed download.
+            else -> try {
+                download(activityId) as? FitFileResult.Loaded
+            } catch (_: GarminException) {
+                null
+            } ?: FitFileResult.Loaded(old)
         }
+    }
+
+    private suspend fun download(activityId: Long): FitFileResult {
+        val session = fence.generation()
+        val cached = file(activityId)
         val download = File(dir, "$activityId.download.tmp")
-        try {
+        return try {
             when (repository.downloadActivityFile(activityId, download)) {
                 ActivityFileDownload.Saved -> Unit
-                ActivityFileDownload.NoFile -> return@withLock FitFileResult.NoFile
-                ActivityFileDownload.TooLarge -> return@withLock FitFileResult.Unreadable
+                ActivityFileDownload.NoFile -> return FitFileResult.NoFile
+                ActivityFileDownload.TooLarge -> return FitFileResult.Unreadable
             }
             withContext(compute) {
                 val fit = download.inputStream().use { FitRuns.fitBytes(it) }
@@ -71,6 +88,8 @@ class ActivityRunsStore(
     override suspend fun wipe() {
         withContext(io) { dir.deleteRecursively() }
     }
+
+    private fun file(activityId: Long) = File(dir, "$activityId.json")
 
     private suspend fun readCached(file: File): ActivityRuns? = withContext(io) {
         if (!file.isFile) return@withContext null

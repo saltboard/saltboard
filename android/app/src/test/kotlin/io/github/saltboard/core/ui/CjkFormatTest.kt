@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui
 
 import androidx.compose.ui.text.style.LineBreak
+import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.ui.theme.cjkTextLocale
 import io.github.saltboard.core.ui.theme.typographyFor
 import io.github.saltboard.core.ui.theme.usesSystemFont
@@ -148,16 +149,18 @@ class CjkFormatTest {
     // ------------------------------------------------------------ digits in units and labels
 
     @Test
-    fun thePacePerMetersUnitWritesTheLocalesDigits() {
+    fun thePaceLengthUnitWritesTheLocalesDigits() {
         val saved = Locale.getDefault()
         try {
             Locale.setDefault(l("ar-EG"))
-            FormatSymbols.use(FormatSymbols(perMeters = "/%1\$s م"))
-            assertEquals("/١٠٠ م", Format.perMetersSymbol(100))
-            assertEquals("/٥٠٠ م", Format.perMetersSymbol(500))
+            FormatSymbols.use(FormatSymbols(perMeters = "/%1\$s م", perYards = "/%1\$s ياردة"))
+            assertEquals("/١٠٠ م", Format.paceLengthSymbol(PaceLength.Swim100m))
+            assertEquals("/١٠٠ ياردة", Format.paceLengthSymbol(PaceLength.Swim100yd))
+            assertEquals("/٥٠٠ م", Format.paceLengthSymbol(PaceLength.Rowing500m))
             Locale.setDefault(Locale.UK)
             FormatSymbols.use()
-            assertEquals("/100 m", Format.perMetersSymbol(100))
+            assertEquals("/100 m", Format.paceLengthSymbol(PaceLength.Swim100m))
+            assertEquals("/100 yd", Format.paceLengthSymbol(PaceLength.Swim100yd))
         } finally {
             Locale.setDefault(saved)
             FormatSymbols.use()
