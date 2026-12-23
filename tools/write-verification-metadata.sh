@@ -9,8 +9,8 @@
 # Only dependencies that a plugin declares while its task runs need that task: ktlint (spotlessCheck) and aapt2
 # (processDebugResources). If "Android" still fails for an artifact that this script did not add, a plugin declares it
 # in the same way: add the task that needs it below. Gradle only adds entries: existing ones and the <configuration>
-# block stay as they are. Verification is off during this run, so review the diff before
-# committing it. The "Dependency verification" job of ci.yml runs this script with an empty Gradle User Home.
+# block stay as they are. Verification is off during this run, so review the diff before committing it. The
+# "Dependency verification" job of ci.yml runs this script with an empty Gradle User Home.
 # Usage (repo root, Gradle 9.6.1, JDK 21, Android SDK): tools/write-verification-metadata.sh [<Gradle arguments>]
 set -eu
 cd "$(dirname "$0")/../android"
