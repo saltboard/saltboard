@@ -28,7 +28,6 @@ import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TopBarForm
-import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule

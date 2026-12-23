@@ -8,6 +8,7 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.HeldDispatcher
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -51,6 +52,7 @@ class TodayQaStatesTest {
         showWeight: Flow<Boolean> = flowOf(true),
     ) = TodayViewModel(
         SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state),
+        FakeOutings(),
         clock = FakeClock({ today }),
         compute = compute,
         showWeight = showWeight,
