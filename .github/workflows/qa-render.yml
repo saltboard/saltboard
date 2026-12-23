@@ -145,6 +145,16 @@ jobs:
             echo "::error::settings has $unknown unknown key(s). Keys: $SETTINGS_KEYS."
             fail=1
           fi
+          # `sets` is JSON inside a string: the check above does not see the control characters it holds as escapes, and
+          # a parser keeps only the last of two equal names. ScreenshotRenderTest checks everything else about it.
+          sets=$(printf '%s' "$SETTINGS" | jq -r '.sets // ""')
+          if [[ "$sets" =~ [^[:space:]] ]] && ! printf '%s' "$sets" \
+            | jq -n --stream '[inputs | select(length == 2)]' 2> /dev/null \
+            | jq -e '(map(.[0]) | length == (unique | length))
+              and all(.. | strings; test("[[:cntrl:]]") | not)' > /dev/null 2>&1; then
+            echo "::error::sets must be JSON without control characters and without a name that appears twice in a set."
+            fail=1
+          fi
           # seed=random is picked here, once, so every image of the run has the same seed and the summary records it.
           seed=$(printf '%s' "$SETTINGS" | jq -r '.seed // ""')
           if [ "$seed" = "random" ]; then
@@ -273,6 +283,8 @@ jobs:
           # One connection is often slow while several renders download, so ranges of the file come side by side.
           CONNECTIONS = 6
           RANGE = 32 * 2**20
+          # A slower download is given up. The signed address is valid for ten minutes too.
+          MAX_SECONDS = 600
           PART = r"(?!\.{1,2}/)[A-Za-z0-9._+-]+"
           DOWNLOAD = re.compile(rf"files-2\.1/(?:{PART}/){{3}}[0-9a-f]{{1,40}}/(?!\.{{1,2}}$)[A-Za-z0-9._+-]+")
           INDEX = re.compile(rf"metadata-[0-9]+\.[0-9]+/(?:{PART}/)*[A-Za-z0-9_-]+\.bin")
@@ -310,15 +322,19 @@ jobs:
               if size > MAX_BYTES:
                   raise ValueError("larger than allowed")
               target.touch(exist_ok=False)
+              limit = time.monotonic() + MAX_SECONDS
 
               def save(start):
                   end = min(start + RANGE, size)
-                  for _ in range(3):  # after a lost connection, it goes on where it stopped
+                  for attempt in range(3):  # after a lost connection, it goes on where it stopped
+                      time.sleep(attempt)
                       try:
                           with fetch(address, start, end) as response, target.open("r+b") as out:
                               out.seek(start)
-                              while start < end and (chunk := response.read(min(2**20, end - start))):
+                              while start < end and (chunk := response.read1(min(2**20, end - start))):
                                   start += out.write(chunk)
+                                  if time.monotonic() > limit:
+                                      raise ValueError(f"the download takes longer than {MAX_SECONDS} s")
                       except OSError as error:
                           print(f"A part of the dependency store is asked for again: {error}")
                       if start == end:

@@ -2,8 +2,8 @@
 
 The **QA screenshots** workflow (`.github/workflows/qa-screenshots.yml`) renders a screen of the app with synthetic
 data, in a chosen state, with chosen app settings and phone settings, or [several such sets](#several-sets-in-one-run)
-in one run, and uploads the PNGs as a zip artifact. It saves the manual work of checking a screen in many languages, font sizes and settings on a phone, and it never needs the
-owner's own data: everything shown is made up.
+in one run, and uploads the PNGs as a zip artifact. It saves the manual work of checking a screen in many languages,
+font sizes and settings on a phone, and it never needs the owner's own data: everything shown is made up.
 
 It never runs on its own: the owner (or an agent through the REST API) starts it when needed. The rendering itself is
 a callable workflow, `.github/workflows/qa-render.yml` ([below](#the-callable-render-qa-renderyml)), which the QA
@@ -75,6 +75,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 - A set can name `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values` and `scroll_to`.
   A named input replaces the shared one as a whole: `"system":"theme=dark"` has the default window, not the shared one.
+- A name that appears twice in a set, or a control character, refuses the run before the build is prepared.
 - Each set is checked like a run of its own, and a message names it (`Set 2: Unknown screen …`). One bad set or one
   image that fails fails the run, which then uploads no images.
 - With two or more sets, a file name starts with its set (`set2_week_typical-day_…`), because two sets may differ only
@@ -359,9 +360,9 @@ removes these downloads:
   `dependency_store: write` and keeps what Gradle downloaded. The render refuses `write` for any other repository,
   branch, event or commit, and always starts it from an empty Gradle home, never from an earlier store.
 - **Reading.** Before any code of the commit runs, a step downloads the artifact in ranges over six connections, because
-  one connection is often slow while several renders download, compares the digest of the whole file with the one the
-  caller passed, unpacks it into a new folder (regular files with the expected names only; anything else refuses the
-  whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
+  one connection is often slow while several renders download, and gives up after ten minutes. It compares the digest
+  of the whole file with the one the caller passed, unpacks it into a new folder (regular files with the expected names
+  only; anything else refuses the whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
   every file again when it uses it and downloads what is missing, for example a dependency the pull request adds.
 - **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
   everything. This repository's own **QA screenshots** workflow uses none.
