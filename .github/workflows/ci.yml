@@ -155,21 +155,6 @@ jobs:
           echo "$(wc -l < build/deps/modules.txt) runtime modules"
           ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt"
 
-      # Temporary: which code of the shipped WorkManager uses wake locks and foreground services.
-      - name: WorkManager wake locks
-        run: |
-          dir=$(mktemp -d)
-          find ~/.gradle/caches/modules-2 -name 'work-runtime-*.aar' -print -exec cp {} "$dir/work.aar" \;
-          cd "$dir"
-          unzip -q work.aar
-          cat AndroidManifest.xml
-          mkdir classes
-          unzip -q classes.jar -d classes
-          find classes -name '*.class' | sort | while read -r class; do
-            javap -c -p "$class" | grep -E 'Method .*(newWakeLock|WakeLock\.acquire|startForegroundService|\.startForeground|setForegroundAsync|setPersisted)' |
-              sed "s#^#${class#classes/}: #" || true
-          done
-
       # What an APK asks for and offers to other apps is the merged manifest: the app's and every library's. Its
       # permissions, exported components, providers and queries are checked (privacy/README.md) in all builds that ship:
       # release (stable, nightly, canary) and the dev builds, release and debug with -PprBuild=true. The plain debug
