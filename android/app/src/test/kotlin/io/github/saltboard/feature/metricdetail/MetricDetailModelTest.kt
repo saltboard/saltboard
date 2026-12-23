@@ -273,7 +273,12 @@ class MetricDetailModelTest {
             DetailRange.All,
             java.util.Locale.US,
         )
-        assertEquals(listOf("2024", "2025", "2026"), all.map { it.text })
+        assertEquals(listOf("2023", "2024", "2025", "2026"), all.map { it.text })
+        // The few weeks of 2023 are labelled only where they have room for it.
+        assertTrue(all.first().room!! < 60)
+        assertEquals(listOf(null, null, null), all.drop(1).map { it.room })
+        // A whole year's label stands in its middle.
+        assertEquals(365.0, all[2].x - all[1].x, 1.0)
         val quarters = MetricDetailMath.dayAxisLabels(
             MetricDetailMath.window(today, DetailRange.Y1),
             DetailRange.Y1,

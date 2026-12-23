@@ -66,7 +66,7 @@ internal fun ChartCanvas(
     height: Dp,
     yTicks: List<Double>,
     yFormatter: (Double) -> String,
-    xLabels: List<Pair<Float, String>>,
+    xLabels: List<AxisLabel>,
     dotUnderLabelAt: Float?,
     invertY: Boolean = false,
     itemCount: Int,
@@ -100,8 +100,8 @@ internal fun ChartCanvas(
     val yLabelLayouts: List<TextLayoutResult> = remember(yTicks, labelStyle) {
         yTicks.map { measurer.measure(yFormatter(it), labelStyle) }
     }
-    val xLabelLayouts: List<Pair<Float, TextLayoutResult>> = remember(xLabels, labelStyle) {
-        xLabels.map { (f, text) -> f to measurer.measure(text, labelStyle) }
+    val xLabelLayouts: List<Pair<AxisLabel, TextLayoutResult>> = remember(xLabels, labelStyle) {
+        xLabels.map { it to measurer.measure(it.text, labelStyle) }
     }
     val labelHeight =
         remember(labelStyle) { measurer.measure("0", labelStyle).size.height.toFloat() }
@@ -246,13 +246,8 @@ internal fun ChartCanvas(
             )
         }
 
-        // X labels (clamped inside the plot) and the highlight dot.
-        xLabelLayouts.forEach { (f, layout) ->
-            val cx = span.xAt(f)
-            val maxLeft = (plot.right - layout.size.width).coerceAtLeast(plot.left)
-            val left = (cx - layout.size.width / 2f).coerceIn(plot.left, maxLeft)
-            drawText(layout, topLeft = Offset(left, plot.bottom + gapPx))
-        }
+        // X labels (clamped inside the plot, thinned out to fit) and the highlight dot.
+        drawXLabels(xLabelLayouts, span, top = plot.bottom + gapPx, gap = gapPx)
         if (dotUnderLabelAt != null) {
             val cx = span.xAt(dotUnderLabelAt)
             drawCircle(
@@ -376,7 +371,49 @@ internal fun DrawScope.drawReferenceLines(
     }
 }
 
+/** Draws [labels] below the plot of [span] at [top], thinned out by [fittingLabels]. */
+private fun DrawScope.drawXLabels(
+    labels: List<Pair<AxisLabel, TextLayoutResult>>,
+    span: PlotSpan,
+    top: Float,
+    gap: Float,
+) {
+    val placed = labels
+        .filter { (label, layout) ->
+            label.room == null || label.room * span.width >= layout.size.width
+        }
+        .map { (label, layout) ->
+            val maxLeft = (span.right - layout.size.width).coerceAtLeast(span.left)
+            val left = (span.xAt(label.at) - layout.size.width / 2f).coerceIn(span.left, maxLeft)
+            layout to left..left + layout.size.width
+        }
+    fittingLabels(placed.map { it.second }, gap).forEach { i ->
+        val (layout, box) = placed[i]
+        drawText(layout, topLeft = Offset(box.start, top))
+    }
+}
+
+/**
+ * An X label [at] a fraction of the time axis. With [room], the part of the axis it names, it is
+ * left out when its text is wider than that (a year of which the chart shows a few weeks).
+ */
+internal data class AxisLabel(val at: Float, val text: String, val room: Float? = null)
+
 // ---------------------------------------------------------------- pure helpers (unit-tested)
+
+/**
+ * The indices of the axis labels to draw so that none overlap: every one, every second, every third
+ * and so on, always with the last (newest) one. [boxes] are their left and right px in time order,
+ * [gap] the least px between two.
+ */
+internal fun fittingLabels(boxes: List<ClosedFloatingPointRange<Float>>, gap: Float): List<Int> {
+    fun every(step: Int) = boxes.indices.filter { (boxes.lastIndex - it) % step == 0 }
+    fun apart(a: ClosedFloatingPointRange<Float>, b: ClosedFloatingPointRange<Float>) =
+        a.endInclusive + gap <= b.start || b.endInclusive + gap <= a.start
+    return (1..boxes.size).map(::every).firstOrNull { kept ->
+        kept.zipWithNext().all { (i, j) -> apart(boxes[i], boxes[j]) }
+    }.orEmpty()
+}
 
 /**
  * Top-left corners for reference-line labels of [sizes] on lines at [lineYs] (px, drawing order)

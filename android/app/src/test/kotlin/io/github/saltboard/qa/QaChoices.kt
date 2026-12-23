@@ -4,14 +4,21 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
 
 /**
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
  * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step. [lap] is the entry
- * of the activity detail's scope bar the render steps to ([QaLapSelector]). `share-image` is no
- * screen of the app but the image it shares, drawn alone at its real size ([QaShare]).
+ * of the activity detail's scope bar the render steps to ([QaLapSelector]), [range] the range a
+ * metric detail opens on (null: its default). `share-image` is no screen of the app but the image
+ * it shares, drawn alone at its real size ([QaShare]).
  */
-data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: Int? = null) {
+data class QaScreen(
+    val kind: Kind,
+    val metric: DetailMetric? = null,
+    val lap: Int? = null,
+    val range: DetailRange? = null,
+) {
     enum class Kind(val key: String) {
         Today("today"),
         Week("week"),
@@ -35,11 +42,15 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: I
     }
 
     /**
-     * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail or
-     * `activity-detail-lap-<n>` for the activity detail with its lap n selected.
+     * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail (with
+     * `-<range>` when it opens on another range than its default) or `activity-detail-lap-<n>`
+     * for the activity detail with its lap n selected.
      */
     val key: String
-        get() = metric?.let { "metric-${kebab(it.name)}" } ?: lap?.let { "${kind.key}-$it" }
+        get() = metric?.let {
+            listOfNotNull("metric", kebab(it.name), range?.let { r -> kebab(r.name) })
+                .joinToString("-")
+        } ?: lap?.let { "${kind.key}-$it" }
             ?: kind.key
 
     companion object {
@@ -47,13 +58,17 @@ data class QaScreen(val kind: Kind, val metric: DetailMetric? = null, val lap: I
         const val MAX_LAP = 4
 
         /**
-         * Every screen: each kind once, the metric detail once per [DetailMetric], the activity
-         * detail with a lap selected once per lap up to [MAX_LAP].
+         * Every screen: each kind once, the metric detail once per [DetailMetric] and once more
+         * for VO2max over all years, the activity detail with a lap selected once per lap up to
+         * [MAX_LAP].
          */
         val ALL: List<QaScreen> = Kind.entries.flatMap { kind ->
             when (kind) {
-                Kind.Metric -> DetailMetric.entries.map { QaScreen(kind, it) }
+                Kind.Metric -> DetailMetric.entries.map { QaScreen(kind, it) } +
+                    QaScreen(kind, DetailMetric.Vo2Max, range = DetailRange.All)
+
                 Kind.ActivityDetailLap -> (1..MAX_LAP).map { QaScreen(kind, lap = it) }
+
                 else -> listOf(QaScreen(kind))
             }
         }
@@ -85,6 +100,12 @@ enum class QaDataSet(val key: String) {
 
     /** Typical data with the last VO2max estimate 75 days back. */
     Vo2MaxOlderThan60Days("vo2max-older-than-60-days"),
+
+    /**
+     * Typical data with VO2max estimates in six calendar years, rising, and four cycling estimates
+     * two and a half years back only.
+     */
+    Vo2MaxSixYears("vo2max-six-years"),
 
     /** Typical data with the resting heart rate 8 bpm above usual for the last three days. */
     RestingHrInsight("resting-hr-insight"),

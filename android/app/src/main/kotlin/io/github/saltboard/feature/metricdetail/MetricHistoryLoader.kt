@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HistorySource
+import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
@@ -107,7 +108,7 @@ internal class MetricHistoryLoader(
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        addChunk(fetched.value)
+                        addChunk(chunk, fetched.value)
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -210,14 +211,15 @@ internal class MetricHistoryLoader(
 
     /**
      * VO2max: the hero's last integer change ([FitnessMath.vo2Status]) counts within
-     * [FitnessMath.LAST_CHANGE_DAYS] before the shown date, which can reach past the range's
-     * chunks. While the shown sport has no estimate or no change in what is loaded, older blocks
-     * before the range's chunks are read newest first, one at a time, back to that limit; the
-     * search follows the Running / Cycling toggle and stops once the shown sport has its change. It
-     * runs in its own job like the weigh-in search, so the chart never waits for it, only the hero
-     * updates. The blocks are settled and come from the cache when they can; the others are quiet
-     * reads ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a
-     * retry or a sync-status message, and any failure stops the search until the next load.
+     * [FitnessMath.LAST_CHANGE_DAYS] before the shown date, and its median change compares
+     * [Vo2Trend.COMPARED_DAYS] days; both can reach past the range's chunks. The blocks before them
+     * are read newest first, one at a time: always those of the compared days, and further back,
+     * to the 12 months, only while the last change or the shown sport is open ([needsVo2Search]).
+     * The search follows the Running / Cycling toggle. It runs in its own job like the weigh-in
+     * search, so the chart never waits for it, only the hero updates. The blocks are settled and
+     * come from the cache when they can; the others are quiet reads ([GarminRepository.quietly]):
+     * a 429, or a running cooldown, fails at once without a retry or a sync-status message, and any
+     * failure stops the search until the next load.
      */
     fun searchOlderVo2Change() {
         if (metric != DetailMetric.Vo2Max) return
@@ -229,7 +231,8 @@ internal class MetricHistoryLoader(
             clock.today(),
         ).minOfOrNull { it.start } ?: return
         val from = s.date.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
-        if (!from.isBefore(loadedFrom) || !needsVo2Search()) return
+        if (!from.isBefore(loadedFrom)) return
+        val comparedFrom = DateRange.lastDays(s.date, Vo2Trend.COMPARED_DAYS).start
         val older = MetricDetailMath.chunks(
             DateRange(from, loadedFrom.minusDays(1)),
             metric.source.chunkDays,
@@ -237,26 +240,30 @@ internal class MetricHistoryLoader(
         )
         searchJob = scope.launch {
             var rest = older.filter { it !in loadedChunks }
-            while (rest.isNotEmpty() && needsVo2Search()) {
+            while (rest.isNotEmpty()) {
                 val chunk = rest.first()
+                val compared = !chunk.endInclusive.isBefore(comparedFrom)
+                if (!compared && !needsVo2Search()) break
                 val loaded = loadPart {
                     repository.quietly { fetchChunk(chunk, refresh = false) }
                 }.valueOrNull
                 rest = if (loaded == null) emptyList() else rest.drop(1)
                 if (loaded != null) {
                     loadedChunks += chunk
-                    state.update { it.copy(history = it.history + loaded.history) }
+                    addChunk(chunk, loaded)
                 }
             }
         }
     }
 
     /**
-     * True while the loaded VO2max history of the shown sport has no estimate on or before the
-     * shown date, or no last change for it (see [searchOlderVo2Change]).
+     * True while the loaded VO2max history has no running estimate on or before the shown date (so
+     * whether running is over, and cycling takes its place, is not known yet), or no last change
+     * of the shown sport (see [searchOlderVo2Change]).
      */
     private fun needsVo2Search(): Boolean {
         val s = state.value
+        if (s.history.primary.keys.none { !it.isAfter(s.date) }) return true
         val estimates = MetricDetailMath.vo2Estimates(s.history, s.vo2Sport)
         return FitnessMath.vo2Status(estimates, s.date)?.step == null
     }
@@ -332,12 +339,13 @@ internal class MetricHistoryLoader(
         }
     }
 
-    /** Adds a loaded [chunk]'s history and weigh-ins to the state. */
-    private fun addChunk(chunk: Chunk) {
+    /** Adds the history and weigh-ins [loaded] for the days of [chunk] to the state. */
+    private fun addChunk(chunk: DateRange, loaded: Chunk) {
         state.update {
             it.copy(
-                history = it.history + chunk.history,
-                weighIns = (it.weighIns + chunk.weighIns).distinctBy { e -> e.date to e.weight },
+                history = it.history + loaded.history,
+                weighIns = (it.weighIns + loaded.weighIns).distinctBy { e -> e.date to e.weight },
+                readBlocks = it.readBlocks + chunk.start,
             )
         }
     }
@@ -427,7 +435,7 @@ internal class MetricHistoryLoader(
             if (loaded != null && chunk !in loadedChunks) {
                 loadedChunks += chunk
                 chunkAges[chunk] = fetched.updatedAtMillis
-                addChunk(loaded)
+                addChunk(chunk, loaded)
             }
         }
     }

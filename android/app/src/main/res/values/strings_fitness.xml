@@ -58,6 +58,29 @@
         <item quantity="one">VO2max over %1$s: %2$d estimate, from %3$s to %4$s, latest %5$s on %6$s.</item>
         <item quantity="other">VO2max over %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</item>
     </plurals>
+    <!-- History header: the sport, then the dates. -->
+    <string name="fitness_vo2_history_running">running · %1$s</string>
+    <string name="fitness_vo2_history_cycling">cycling · %1$s</string>
+    <!-- VO2max changes between medians, after an arrow. %1$s = the amount ("1.2", TalkBack "1.2 higher"); the number of days is 90, always; the years are calendar years. "Typical value" is the median, in plain words. -->
+    <string name="fitness_vo2_change_before">%1$s vs the %2$s days before</string>
+    <string name="fitness_vo2_change_before_same">About the same as in the %1$s days before</string>
+    <string name="fitness_vo2_medians">Typical value of the last %1$s days %2$s, before %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s from %2$s to %3$s (typical value per year)</string>
+    <string name="fitness_vo2_change_years_same">About the same from %1$s to %2$s (typical value per year)</string>
+    <string name="fitness_vo2_estimates">Estimates</string>
+    <string name="fitness_vo2_year_median">Typical value per year</string>
+    <!-- Under the chart of all years. The first estimate and the day the search reached; a long break looks the same as the start, so never "there is nothing before". -->
+    <string name="fitness_vo2_show_earlier">Show earlier</string>
+    <string name="fitness_vo2_loading_earlier">Loading an earlier year</string>
+    <string name="fitness_vo2_first_estimate">First estimate found: %1$s. Searched back to %2$s.</string>
+    <string name="fitness_vo2_none_found">No estimate found. Searched back to %1$s.</string>
+    <string name="fitness_vo2_show_running">Show running estimates</string>
+    <string name="fitness_vo2_show_cycling">Show cycling estimates</string>
+    <!-- %1$s = the shown dates ("Dec 2022 – Dec 2026"); the plural agrees with the number of estimates (%2$d). -->
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2max, %1$s: %2$d estimate, from %3$s to %4$s, latest %5$s on %6$s.</item>
+        <item quantity="other">VO2max, %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a power meter). Wakesurf and swim sessions do not update it. Higher generally means fitter; compare it with your own trend.</string>
 
     <!-- Fitness age detail -->

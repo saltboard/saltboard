@@ -56,6 +56,27 @@
         <item quantity="many">VO2max за %1$s: %2$d оценок, от %3$s до %4$s, последняя %5$s, %6$s.</item>
         <item quantity="other">VO2max за %1$s: %2$d оценки, от %3$s до %4$s, последняя %5$s, %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">бег · %1$s</string>
+    <string name="fitness_vo2_history_cycling">велосипед · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s к предыдущим %2$s дням</string>
+    <string name="fitness_vo2_change_before_same">Почти как за предыдущие %1$s дней</string>
+    <string name="fitness_vo2_medians">Типичное значение за последние %1$s дней %2$s, до этого %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s с %2$s по %3$s (типичное значение за год)</string>
+    <string name="fitness_vo2_change_years_same">Почти без изменений с %1$s по %2$s (типичное значение за год)</string>
+    <string name="fitness_vo2_estimates">Оценки</string>
+    <string name="fitness_vo2_year_median">Типичное значение за год</string>
+    <string name="fitness_vo2_show_earlier">Показать более ранние</string>
+    <string name="fitness_vo2_loading_earlier">Загружается более ранний год</string>
+    <string name="fitness_vo2_first_estimate">Первая найденная оценка: %1$s (поиск начиная с %2$s)</string>
+    <string name="fitness_vo2_none_found">Оценок не найдено (поиск начиная с %1$s)</string>
+    <string name="fitness_vo2_show_running">Показать оценки для бега</string>
+    <string name="fitness_vo2_show_cycling">Показать оценки для велосипеда</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2max, %1$s: %2$d оценка, от %3$s до %4$s, последняя %5$s, %6$s.</item>
+        <item quantity="few">VO2max, %1$s: %2$d оценки, от %3$s до %4$s, последняя %5$s, %6$s.</item>
+        <item quantity="many">VO2max, %1$s: %2$d оценок, от %3$s до %4$s, последняя %5$s, %6$s.</item>
+        <item quantity="other">VO2max, %1$s: %2$d оценки, от %3$s до %4$s, последняя %5$s, %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Оценка Garmin максимального количества кислорода, которое организм может использовать при полной нагрузке, на килограмм веса в минуту. Часы рассчитывают её по пульсу и темпу во время пробежек и прогулок на улице (или велозаездов с измерителем мощности). Вейксёрф и плавание её не обновляют. Чем выше, тем обычно лучше форма; сравнивайте со своим трендом.</string>
 
     <string name="fitness_age_line">Возраст %1$d · достижимый %2$d · оценка Garmin</string>

@@ -5,7 +5,6 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.FitnessAge
@@ -152,8 +151,6 @@ class MetricDetailHistoryTest {
         assertEquals(DetailRange.D30, vm.state.value.range)
         vm.setRange(DetailRange.D7)
         assertEquals(DetailRange.D30, vm.state.value.range)
-        vm.setVo2Sport(Vo2Sport.Cycling)
-        assertEquals(Vo2Sport.Cycling, vm.state.value.vo2Sport)
     }
 
     // ------------------------------------------------------------------ fitness age

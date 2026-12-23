@@ -46,6 +46,7 @@ on:
           - metric-weight
           - metric-vo2-max
           - metric-fitness-age
+          - metric-vo2-max-all
           - share-screen
           - share-image
           - settings
@@ -65,6 +66,7 @@ on:
           - empty-account
           - partly-loaded-period
           - vo2max-older-than-60-days
+          - vo2max-six-years
           - resting-hr-insight
           - weigh-in-years-back
           - run-with-laps

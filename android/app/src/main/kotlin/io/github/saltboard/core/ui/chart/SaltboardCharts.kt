@@ -40,9 +40,12 @@ import kotlin.math.abs
  * tick fires per step; the tooltip hides 2 s after release. No zoom.
  */
 
-/** A label on the X axis at data coordinate [x]. */
+/**
+ * A label on the X axis at data coordinate [x]. With [room] (X units), the stretch it names, it is
+ * left out when its text is wider than that.
+ */
 @Immutable
-data class ChartLabel(val x: Double, val text: String)
+data class ChartLabel(val x: Double, val text: String, val room: Double? = null)
 
 /**
  * A horizontal reference line (goal, average). Dashed 4/4 dp, 1 dp, onSurfaceVariant; [dotted]
@@ -56,6 +59,10 @@ data class ChartReferenceLine(
     val dashed: Boolean = true,
     val dotted: Boolean = false,
 )
+
+/** A value that holds over [xRange] (X units), such as the median of a year. */
+@Immutable
+data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: Double)
 
 /** One segment of [SaltboardStackedBar]. */
 @Immutable
@@ -89,6 +96,9 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  *   into scattered strokes (#136).
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
+ * @param levels values that each hold over a part of the X range (yearly medians), as solid 2.5 dp
+ *   lines in `onSurface` with a `surface` edge over the points, so they stand out from hundreds of
+ *   them, with a small gap between neighbours.
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
  * @param yTicks fixed Y gridline values (ascending, e.g. clean pace steps); the values must lie
@@ -123,6 +133,7 @@ fun SaltboardLineChart(
     invertY: Boolean = false,
     secondaryGapThreshold: Double? = gapThreshold,
     secondarySolid: Boolean = false,
+    levels: List<ChartLevel> = emptyList(),
 ) {
     val count = minOf(x.size, y.size)
     val secondaryCount = minOf(secondaryX.size, secondaryY.size)
@@ -140,6 +151,7 @@ fun SaltboardLineChart(
         else -> color
     }
     val surface = MaterialTheme.colorScheme.surface
+    val levelColor = MaterialTheme.colorScheme.onSurface
     val secondaryColor = if (secondarySolid) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
@@ -153,7 +165,7 @@ fun SaltboardLineChart(
 
     val extraY =
         referenceLines.map { it.value } + listOfNotNull(band?.start, band?.endInclusive) +
-            secondaryY.take(secondaryCount)
+            secondaryY.take(secondaryCount) + levels.map { it.value }
     val dataMin = (y.take(count) + extraY).minOrNull() ?: 0.0
     val dataMax = (y.take(count) + extraY).maxOrNull() ?: 1.0
     val autoTicks = remember(dataMin, dataMax) { niceTicks(dataMin, dataMax, includeZero = false) }
@@ -172,7 +184,10 @@ fun SaltboardLineChart(
         yTicks = ticks,
         yFormatter = yFormatter,
         invertY = invertY,
-        xLabels = labels.filter { it.x in xMin..xMax }.map { fraction(it.x) to it.text },
+        xLabels = labels.filter { it.x in xMin..xMax }.map { label ->
+            val room = label.room?.let { (it / (xMax - xMin)).toFloat() }
+            AxisLabel(fraction(label.x), label.text, room)
+        },
         dotUnderLabelAt = null,
         itemCount = count,
         indexAtFraction = { f ->
@@ -222,24 +237,34 @@ fun SaltboardLineChart(
             }
             drawPath(path, secondaryColor, style = stroke)
         }
+        // Hundreds of dots under the lines of their levels: smaller and lighter, so both read.
+        val crowded = levels.isNotEmpty() && count * 4.dp.toPx() > plot.width
         if (showPoints) {
             for (i in 0 until count) {
                 drawCircle(
-                    lineColor,
-                    radius = 2.dp.toPx(),
+                    if (crowded) lineColor.copy(alpha = CROWDED_DOT_ALPHA) else lineColor,
+                    radius = if (crowded) 1.5.dp.toPx() else 2.dp.toPx(),
                     center = Offset(span.xAt(fraction(x[i])), yToPx(y[i])),
                 )
             }
         }
         if (count >= 2) {
+            // With [showPoints] a lone point already has its dot.
             val segments = lineSegments(
                 points = (0 until count).map { Offset(span.xAt(fraction(x[it])), yToPx(y[it])) },
                 breaks = (0 until count).map { i ->
                     i == 0 || (gapThreshold != null && x[i] - x[i - 1] > gapThreshold)
                 },
                 stepped = stepped,
-            )
+            ).filter { it.size >= 2 || !showPoints }
             drawLineSegments(segments, lineColor, areaFill, plot)
+        }
+        levels.forEach { level ->
+            val (left, right) = span.between(
+                fraction(level.xRange.start),
+                fraction(level.xRange.endInclusive),
+            )
+            drawLevel(left, right, yToPx(level.value), levelColor, edge = surface)
         }
         if (band != null && count > 0) {
             drawLatestDot(
@@ -253,6 +278,18 @@ fun SaltboardLineChart(
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = center)
         }
     }
+}
+
+/** Opacity of the dots of [SaltboardLineChart] when they are many: still 3:1 on a card. */
+private const val CROWDED_DOT_ALPHA = 0.8f
+
+/** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */
+private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color, edge: Color) {
+    // 1 dp off each end, so the lines of two neighbours stay apart at the same height.
+    val start = Offset(left + 1.dp.toPx(), y)
+    val end = Offset(maxOf(start.x, right - 1.dp.toPx()), y)
+    drawLine(edge, start, end, strokeWidth = 5.dp.toPx())
+    drawLine(color, start, end, strokeWidth = 2.5.dp.toPx())
 }
 
 /**

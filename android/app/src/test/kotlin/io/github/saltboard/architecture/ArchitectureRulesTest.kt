@@ -467,8 +467,8 @@ class ArchitectureRulesTest {
 
         /**
          * Types outside [FEATURE_ALLOWED] that every feature may use (android/docs/architecture.md
-         * §2): the ViewModel factory, the session API, the settings and share-option stores, the
-         * cache freshness rules and the device model names of the attribution.
+         * §2): the ViewModel factory, the session API, the settings and share-option stores, how
+         * far back VO2max was read, the cache freshness rules and the device model names of the attribution.
          */
         val FEATURE_PUBLIC_TYPES = setOf(
             "di.saltboardViewModel",
@@ -476,6 +476,7 @@ class ArchitectureRulesTest {
             "data.auth.SignOutReason",
             "data.prefs.AppPreferences",
             "data.prefs.ShareOptionsStore",
+            "data.prefs.Vo2HistoryDepth",
             "data.cache.CachePolicy",
             "data.fit.GarminProductNames",
             "data.fit.GarminProducts",
