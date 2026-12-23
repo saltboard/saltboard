@@ -15,11 +15,6 @@ jobs:
     name: Metadata
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        script: [new]
-        change: [none, libraries, agp]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,33 +27,48 @@ jobs:
         with:
           gradle-version: "9.6.1"
           cache-disabled: true
-      - name: Write
-        env:
-          SCRIPT: ${{ matrix.script }}
-          CHANGE: ${{ matrix.change }}
+      - name: Write from an empty list
         run: |
           f=android/gradle/verification-metadata.xml
-          t=android/gradle/libs.versions.toml
-          case "$CHANGE" in
-            none)
-              python3 - "$f" <<'PY'
+          cp "$f" /tmp/before.xml
+          python3 - "$f" <<'PY'
           import re, sys
           p = sys.argv[1]
           s = open(p).read()
           open(p, 'w').write(re.sub(r'<components>.*</components>', '<components>\n   </components>', s, flags=re.S))
           PY
-              ;;
-            libraries) sed -i 's/^ktlint = "[^"]*"/ktlint = "1.7.1"/; s/^detekt = "[^"]*"/detekt = "1.23.7"/; s/^browser = "[^"]*"/browser = "1.9.0"/; s/^okhttp = "[^"]*"/okhttp = "5.3.0"/' "$t" ;;
-            agp) sed -i 's/^agp = .*/agp = "9.5.2"/' "$t" ;;
-          esac
-          git diff --stat
-          cp "$f" /tmp/before.xml
           start=$(date +%s)
-          "tools/write-$SCRIPT.sh" > /tmp/gradle.log 2>&1 || true
-          grep -E -A4 'BUILD|FAILED|went wrong|Could not' /tmp/gradle.log | head -40
+          tools/write-verification-metadata.sh > /tmp/gradle.log 2>&1 || tail -30 /tmp/gradle.log
           echo "SECONDS $(( $(date +%s) - start ))"
-          echo "SHA256 $CHANGE $SCRIPT $(sha256sum < "$f")"
-          echo "ADDED $(diff /tmp/before.xml "$f" | grep -c '^>.*<component ')"
-          diff /tmp/before.xml "$f" | grep '^>.*<component ' | sort > /tmp/added
-          if [ "$CHANGE" != none ]; then cat /tmp/added; fi
-          git diff --stat -- "$f"
+          echo "SHA256 $(sha256sum < "$f")"
+          grep 'android-all-instrumented.*jar' "$f"
+          diff /tmp/before.xml "$f" || true
+          sudo pwd > /dev/null
+  workers:
+    name: Workers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "9.6.1"
+          cache-disabled: true
+      - name: Processes
+        working-directory: android
+        run: |
+          nproc
+          for n in 4 2; do
+            (while true; do pgrep -fc '[w]orker.org.gradle.process.internal.worker.GradleWorkerMain' || true; sleep 1; done) > "/tmp/n$n" &
+            monitor=$!
+            gradle --max-workers=$n testDebugUnitTest --rerun-tasks --tests '*.core.metric.*' --tests '*.core.ui.*' > "/tmp/log$n" 2>&1 || tail -30 "/tmp/log$n"
+            kill "$monitor"
+            echo "WORKERS max-workers=$n processes=$(sort -n "/tmp/n$n" | tail -1)"
+          done
+          pgrep -af GradleWorker | cut -c1-200 | head -3 || true
