@@ -95,7 +95,7 @@ in `design/icons/metrics/` and is generated into `MetricIcons.kt` with the metri
 
 - **Coconut, color.** A brown husk sphere (gradient `#A8713F` → `#6B4221`, dark `#B98352` → `#7A4E2B`) with three faint fiber
   lines and a soft highlight. It has a cut-open top (cream `#FFF6E6` rim, aqua `#CFF3EC` coconut water) and a coral `#FF6B5B` straw with
-  cream stripes and a sharp elbow. Coral and amber come from the icon's boards. The husk is 7.8:1 against `surfaceContainerLow`
+  cream stripes and a sharp elbow. Coral and amber come from the icon's boards. The husk is 7.8:1 against the card
   in light and 4.9:1 in dark, so graphics are well above 3:1. Fixed palette with light and dark paints, like the sport art and activity colors: it
   does not follow dynamic color.
 - **Coconut, mono.** One evenodd path for 24 dp next to Material Symbols. A rim gap around the opening and two

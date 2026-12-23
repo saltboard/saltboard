@@ -47,7 +47,7 @@
     <!-- Change vs previous period / usual; %1$s is one of the trends_ref_* words, in the genitive -->
     <string name="trends_ref_last_week">poprzedniego tygodnia</string>
     <string name="trends_ref_last_month">poprzedniego miesiąca</string>
-    <string name="trends_ref_usual">normy</string>
+    <string name="trends_ref_usual">zwykle</string>
     <string name="trends_ref_before">wcześniej</string>
     <string name="trends_change_higher">Więcej niż %1$s</string>
     <string name="trends_change_lower">Mniej niż %1$s</string>
@@ -61,7 +61,7 @@
     <string name="trends_change_higher_month_before">Więcej niż miesiąc wcześniej</string>
     <string name="trends_change_lower_month_before">Mniej niż miesiąc wcześniej</string>
     <string name="trends_change_same_month_before">Mniej więcej tyle co miesiąc wcześniej</string>
-    <string name="trends_usual_28d">Twoja norma (%1$s dni)</string>
+    <string name="trends_usual_28d">Zwykle (%1$s dni)</string>
     <!-- Totals row -->
     <string name="trends_totals_title">Łącznie</string>
     <string name="trends_steps_per_day">Kroki / dzień</string>

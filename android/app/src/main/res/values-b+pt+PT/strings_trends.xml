@@ -14,7 +14,7 @@
     <string name="trends_sleep_per_night_none">por noite · nenhuma noite registada</string>
     <string name="trends_partial">Alguns dados não carregaram. Puxe para baixo para tentar novamente.</string>
     <string name="trends_footer">O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Se não se sentir bem, fale com um médico.</string>
-    <string name="trends_usual_28d">O seu normal (%1$s dias)</string>
+    <string name="trends_usual_28d">O seu habitual (%1$s dias)</string>
     <string name="trends_of_goal">Objetivo %1$s</string>
     <string name="trends_goal">Objetivo</string>
     <plurals name="trends_days_at_goal">

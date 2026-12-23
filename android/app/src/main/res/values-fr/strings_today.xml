@@ -61,10 +61,6 @@
     <string name="hint_rate_limited_body_soon">Trop de requêtes pour le moment. Saltboard réessaiera dans un instant.</string>
     <string name="hint_sleep_title">Sommeil</string>
 
-    <string name="reason_not_synced">Non synchronisé</string>
-    <string name="reason_no_reading">Aucune mesure</string>
-    <string name="reason_offline">Hors ligne</string>
-    <string name="reason_not_loaded">Non chargé</string>
     <string name="ring_reason_not_synced">non synchro</string>
     <string name="ring_reason_no_reading">aucune mesure</string>
     <string name="ring_reason_offline">hors ligne</string>
@@ -121,13 +117,16 @@
     <string name="today_vitals_rhr">FC repos</string>
     <string name="today_vitals_hrv">VFC</string>
     <string name="today_vitals_stress">Stress</string>
-    <string name="today_unit_avg">moy.</string>
     <string name="today_vitals_below_usual">%1$s sous l’habitude</string>
     <string name="today_vitals_above_usual">%1$s au-dessus de l’habitude</string>
     <string name="today_vitals_about_usual">comme d’habitude</string>
-    <string name="today_vitals_trend_usual">habituel</string>
-    <string name="today_vitals_trend_above">au-dessus de l’habitude</string>
-    <string name="today_vitals_trend_below">sous l’habitude</string>
+    <string name="today_vitals_last_night">cette nuit</string>
+    <string name="today_vitals_that_night">cette nuit-là</string>
+    <string name="today_vitals_seven_days">moy. %1$s jours</string>
+    <string name="today_vitals_hrv_learning">Calibrage</string>
+    <string name="today_vitals_hrv_average">Moyenne sur %1$s jours : %2$s</string>
+    <string name="today_vitals_of_max">sur %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s sur %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery et stress</string>
     <string name="today_bb_charged">Rechargé</string>

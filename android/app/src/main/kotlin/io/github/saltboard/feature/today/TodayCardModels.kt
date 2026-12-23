@@ -50,7 +50,6 @@ data class HeroModel(
     val steps: Int?,
     /** The day's step goal, else the latest goal of the 28-day context; null hides "of 10,000". */
     val stepGoal: Int?,
-    val stepsTrend: Trend?,
     val intensityMinutes: Int?,
     val intensityGoal: Int,
     /** True when [intensityMinutes] is the ISO-week total (Monday .. the day); false = the day only. */
@@ -69,7 +68,6 @@ data class SleepModel(
     val score: Int?,
     /** EXCELLENT, GOOD, FAIR, POOR (Garmin's qualifier). */
     val qualifier: String?,
-    val scoreTrend: Trend?,
     val sleepSeconds: Int,
     val deepSeconds: Int,
     val lightSeconds: Int,
@@ -104,20 +102,13 @@ data class HrvTile(
     val balancedUpper: Int?,
 )
 
-data class BodyBatteryTile(
-    val high: Int?,
-    val low: Int?,
-    val charged: Int?,
-    val drained: Int?,
-    val highTrend: Trend?,
-)
+data class BodyBatteryTile(val high: Int?, val low: Int?, val charged: Int?, val drained: Int?)
 
 enum class StressBand { Rest, Low, Medium, High }
 
 data class StressTile(
     val average: Int,
     val band: StressBand,
-    val trend: Trend?,
     val restPercent: Double?,
     val lowPercent: Double?,
     val mediumPercent: Double?,

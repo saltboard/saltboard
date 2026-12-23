@@ -32,9 +32,9 @@
     <string name="metric_why_empty_weight">As pesagens de uma balança Garmin Index ou registradas no Garmin Connect aparecem aqui.</string>
     <string name="metric_why_empty_vo2max">A Garmin estima o VO2 máximo depois de corridas ou pedaladas ao ar livre com frequência cardíaca.</string>
     <string name="metric_why_empty_fitness_age">A Garmin calcula a idade de condicionamento físico a partir do seu perfil, da atividade e do VO2 máximo.</string>
-    <string name="metric_above_usual">acima do seu normal (%1$s)</string>
-    <string name="metric_below_usual">abaixo do seu normal (%1$s)</string>
-    <string name="metric_same_as_usual">Praticamente igual ao seu normal (%1$s)</string>
+    <string name="metric_above_usual">acima do seu habitual (%1$s)</string>
+    <string name="metric_below_usual">abaixo do seu habitual (%1$s)</string>
+    <string name="metric_same_as_usual">Praticamente igual ao seu habitual (%1$s)</string>
     <string name="metric_building_baseline">Criando sua faixa de base</string>
     <string name="metric_sleep_excellent">Excelente</string>
     <string name="metric_sleep_good">Bom</string>
@@ -87,7 +87,7 @@
 
     <string name="metric_about_title">Sobre esta métrica</string>
     <string name="metric_about_heart_rate">A frequência cardíaca em repouso é a sua frequência típica mais baixa em repouso, medida ao longo do dia. O gráfico Dia mostra a frequência cardíaca do dia todo.</string>
-    <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto você dorme. Acima do seu normal costuma indicar boa recuperação.</string>
+    <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto você dorme. Acima do seu habitual costuma indicar boa recuperação.</string>
     <string name="metric_about_body_battery">Estimativa da Garmin, de %1$s a %2$s, das suas reservas de energia, não uma medida médica. O horário do sono, o álcool, doenças, o calor e viagens podem alterá-la. Um relógio novo ou uma atualização de firmware podem mudar os valores.</string>
     <string name="metric_about_stress">Estimativa da Garmin, de %1$s a %2$s, de quanto o seu corpo está trabalhando, com base na variabilidade da frequência cardíaca. %1$s–%3$s repouso, %4$s–%5$s baixo, %6$s–%7$s médio, %8$s–%2$s alto.</string>
     <string name="metric_about_spo2">Estimativa média de oxigênio no sangue pelo sensor do pulso. As leituras no pulso variam, então observe a tendência, não valores isolados.</string>

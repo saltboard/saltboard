@@ -100,6 +100,7 @@ class ScrollHapticPolicyTest {
         // The tab bar drag: a full click per tab, a step above the release tick (#115).
         assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.TabCrossing.type)
         assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.TabRelease.type)
+        assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.CardTap.type)
     }
 
     private companion object {

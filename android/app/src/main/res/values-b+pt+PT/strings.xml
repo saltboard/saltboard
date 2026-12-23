@@ -20,6 +20,7 @@
     <string name="login_error_session_expired">A sua chave foi recusada ou expirou. Inicie sessão novamente.</string>
     <string name="activities_empty">Ainda não há atividades. Que tal apanhar uma onda?</string>
     <string name="metric_stress">Stress</string>
+    <string name="hrv_unbalanced">Fora da base</string>
     <string name="hrv_building">A criar o intervalo de base</string>
     <string name="settings_title">Definições</string>
     <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido ao criá-las (até um ano). Crie uma nova antes que a sua expire.</string>

@@ -115,6 +115,15 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun wallpaperColoursAreOffByDefaultAndAStoredOnIsKept() = runBlocking {
+        val first = open()
+        assertFalse(first.useDynamicColor.first())
+        first.setUseDynamicColor(true)
+        closeAll()
+        assertTrue(open().useDynamicColor.first())
+    }
+
+    @Test
     fun translucentBarsAreOnByDefaultAndAStoredOffIsKept() = runBlocking {
         val first = open()
         assertTrue(first.useTranslucentBars.first())

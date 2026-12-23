@@ -307,7 +307,7 @@ internal fun rememberRefLineStyle(): RefLineStyle {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = MaterialTheme.typography.labelSmall.copy(color = color)
     // SaltboardCard's container, slightly see-through so the bar under the label still reads as a bar.
-    val chip = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = REF_LABEL_CHIP_ALPHA)
+    val chip = SaltboardTheme.topics.neutral.container.copy(alpha = REF_LABEL_CHIP_ALPHA)
     val corners = SaltboardTheme.corners
     return remember(measurer, color, textStyle, chip, corners) {
         RefLineStyle(color, measurer, textStyle, chip, corners)

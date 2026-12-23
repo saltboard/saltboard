@@ -83,7 +83,7 @@ class HistoryChartsRenderTest {
         compose.setContent {
             SaltboardTheme(darkTheme = dark, dynamicColor = false) {
                 band = MaterialTheme.colorScheme.surfaceContainerHighest
-                val card = MaterialTheme.colorScheme.surfaceContainerLow
+                val card = SaltboardTheme.topics.neutral.container
                 Column(Modifier.width(360.dp).background(card).testTag(CARD)) {
                     val points = MetricDetailMath.series(
                         DetailMetric.Sleep,
