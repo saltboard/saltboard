@@ -359,8 +359,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
 - **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone. The
   **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
-- **Dynamic colour** ("Use wallpaper colors", on by default) uses Robolectric's default system palette; set
-  `use_dynamic_color=off` for the app's own colours.
+- **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours;
+  `use_dynamic_color=on` uses Robolectric's default system palette.
 - **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).

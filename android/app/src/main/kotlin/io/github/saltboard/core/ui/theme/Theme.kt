@@ -16,10 +16,11 @@ import io.github.saltboard.core.ui.Format
 
 /**
  * App theme: Material 3 Expressive (expressive motion scheme, stable in material3 1.5.0), dynamic
- * color when [dynamicColor] is on (always available: minSdk 35), otherwise the Lagoon fallback
+ * color when [dynamicColor] is on (always available: minSdk 35), otherwise the app's own Lagoon
  * schemes. Explicit [SaltboardShapes] and [SaltboardTypography]. Extended colors (trend, data series, activity)
- * via [LocalSaltboardColors]; they never follow dynamic color, so rings and charts stay vivid in dark mode
- * (design.md §12).
+ * via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors]; they never follow
+ * dynamic color, so cards, rings and charts keep their colors and stay vivid in dark mode
+ * (design.md §2.1, §12).
  *
  * This is the single theme entry point. [look] switches the experimental translucent bars look
  * (docs/translucent-bars.md): it only swaps the corner scale for concentric [translucentBarsShapes]
@@ -30,13 +31,13 @@ import io.github.saltboard.core.ui.Format
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
  * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
  *
- * Both default to the app's defaults (translucent bars and smooth corners on, #236), so previews
- * show what a fresh install shows.
+ * [look] and [corners] default to the app's defaults (translucent bars and smooth corners on,
+ * #236), so previews show what a fresh install shows.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean,
     look: SaltboardLook = SaltboardLook.TranslucentBars,
     corners: CornerStyle = CornerStyle.Smooth,
     content: @Composable () -> Unit,
@@ -51,6 +52,7 @@ fun SaltboardTheme(
         else -> SaltboardLightColors
     }
     val extended = if (darkTheme) SaltboardDarkExtendedColors else SaltboardLightExtendedColors
+    val topics = if (darkTheme) SaltboardDarkTopicColors else SaltboardLightTopicColors
 
     val displayCorner = rememberDisplayCornerRadius()
     val cornerSource = SaltboardCorners.of(corners)
@@ -65,6 +67,7 @@ fun SaltboardTheme(
 
     CompositionLocalProvider(
         LocalSaltboardColors provides extended,
+        LocalSaltboardTopicColors provides topics,
         LocalSaltboardLook provides look,
         LocalSaltboardCorners provides cornerSource,
     ) {
@@ -82,6 +85,10 @@ fun SaltboardTheme(
 object SaltboardTheme {
     val colors: SaltboardColors
         @Composable get() = LocalSaltboardColors.current
+
+    /** Shortcut: `SaltboardTheme.topics.of(Topic.Heart)` and the neutral card's colors. */
+    val topics: SaltboardTopicColors
+        @Composable get() = LocalSaltboardTopicColors.current
 
     /** Shortcut: `SaltboardTheme.corners.capsule`, the one source of rounded shapes. */
     val corners: SaltboardCorners

@@ -64,10 +64,6 @@
     <string name="hint_rate_limited_body_soon">Muitas solicitações por enquanto. O Saltboard tenta de novo em instantes.</string>
     <string name="hint_sleep_title">Sono</string>
 
-    <string name="reason_not_synced">Não sincronizado</string>
-    <string name="reason_no_reading">Sem leitura</string>
-    <string name="reason_offline">Sem conexão</string>
-    <string name="reason_not_loaded">Não carregado</string>
     <string name="ring_reason_not_synced">não sincronizado</string>
     <string name="ring_reason_no_reading">sem leitura</string>
     <string name="ring_reason_offline">sem conexão</string>
@@ -121,16 +117,19 @@
     <string name="today_stress_high">Alto</string>
     <string name="today_spo2">Média de SpO2</string>
 
-    <string name="today_vitals_rhr">FC em repouso</string>
+    <string name="today_vitals_rhr">FC repouso</string>
     <string name="today_vitals_hrv">VFC</string>
     <string name="today_vitals_stress">Estresse</string>
-    <string name="today_unit_avg">méd.</string>
-    <string name="today_vitals_below_usual">%1$s abaixo do normal</string>
-    <string name="today_vitals_above_usual">%1$s acima do normal</string>
-    <string name="today_vitals_about_usual">perto do normal</string>
-    <string name="today_vitals_trend_usual">normal</string>
-    <string name="today_vitals_trend_above">acima do normal</string>
-    <string name="today_vitals_trend_below">abaixo do normal</string>
+    <string name="today_vitals_below_usual">%1$s abaixo do habitual</string>
+    <string name="today_vitals_above_usual">%1$s acima do habitual</string>
+    <string name="today_vitals_about_usual">perto do habitual</string>
+    <string name="today_vitals_last_night">última noite</string>
+    <string name="today_vitals_that_night">nessa noite</string>
+    <string name="today_vitals_seven_days">média %1$s dias</string>
+    <string name="today_vitals_hrv_learning">Aprendendo</string>
+    <string name="today_vitals_hrv_average">Média de %1$s dias: %2$s</string>
+    <string name="today_vitals_of_max">de %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s de %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery e estresse</string>
     <string name="today_bb_charged">Carregado</string>
@@ -153,8 +152,8 @@
     <string name="today_weight_bmi">IMC %1$s</string>
     <string name="today_weight_latest_at">Última pesagem às %1$s</string>
 
-    <string name="today_insight_r1">Sua frequência cardíaca em repouso subiu e a VFC está abaixo do normal. Seu corpo pode estar sob esforço, então considere um dia leve.</string>
-    <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do normal há alguns dias. Pouco descanso, calor ou uma semana corrida podem influenciar.</string>
+    <string name="today_insight_r1">Sua frequência cardíaca em repouso subiu e a VFC está abaixo do habitual. Seu corpo pode estar sob esforço, então considere um dia leve.</string>
+    <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do habitual há alguns dias. Pouco descanso, calor ou uma semana corrida podem influenciar.</string>
     <string name="today_insight_r3">Você dormiu menos de %1$s horas. Dormir mais cedo pode ajudar na recuperação.</string>
     <string name="today_insight_r4">Várias noites curtas nesta semana. A maioria dos adultos fica melhor com %1$s horas ou mais.</string>
     <string name="today_insight_r5">Você chegou a %1$s minutos de intensidade nesta semana. Mandou bem.</string>
@@ -163,7 +162,7 @@
         <item quantity="many">Faltam %1$d de minutos de intensidade para chegar a %2$s nesta semana.</item>
         <item quantity="other">Faltam %1$d minutos de intensidade para chegar a %2$s nesta semana.</item>
     </plurals>
-    <string name="today_insight_r7">Seus sinais de recuperação parecem estáveis em relação ao seu normal.</string>
+    <string name="today_insight_r7">Seus sinais de recuperação parecem estáveis em relação ao seu habitual.</string>
     <string name="today_insight_r8">O calor do verão de Dubai eleva a frequência cardíaca e o esforço. Sessões de manhã cedo ou à noite são mais fáceis. Hidrate-se bem.</string>
-    <string name="today_insight_r10">Seu nível de estresse está acima do normal. Uma caminhada ou um momento de calma pode ajudar.</string>
+    <string name="today_insight_r10">Seu nível de estresse está acima do habitual. Uma caminhada ou um momento de calma pode ajudar.</string>
 </resources>

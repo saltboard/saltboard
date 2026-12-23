@@ -172,7 +172,7 @@ Training effect/load, recovery time, readiness, training status and race predict
 
 ## 6. Accessibility of health information
 
-- **Never use color alone.** Every delta has an arrow (▲/▼/▬), a signed number ("+4 bpm") and a word ("higher than usual"). The severity of an insight is told by its icon (✓, ℹ, ⚠) and its words; the icon takes the message's text color.
+- **Never use color alone.** Every delta has an arrow (▲/▼/▬), a signed number ("+4 bpm") and a word ("higher than usual"). The severity of an insight is told by its icon (✓, ℹ, ⚠) and its words; the icon takes the message's text color. A verdict without color (Today's vitals tiles) needs only the number and the words.
 - Use a color-blind-safe pair for good and attention (blue/amber, not green/red), and meet WCAG 2.2 AA contrast (4.5:1 text, 3:1 graphics).
 - Give charts a TalkBack text summary ("Resting heart rate, last 28 days: average 57, today 54, 3 below usual"), with units spelled out.
 - Support font scaling to 200% without truncating numbers. Open tooltips from a labeled ⓘ button, not hover or long-press only.

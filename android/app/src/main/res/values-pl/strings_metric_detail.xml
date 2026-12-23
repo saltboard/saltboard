@@ -34,7 +34,7 @@
     <string name="metric_above_usual">wyżej niż zwykle (%1$s)</string>
     <string name="metric_below_usual">niżej niż zwykle (%1$s)</string>
     <string name="metric_same_as_usual">Mniej więcej jak zwykle (%1$s)</string>
-    <string name="metric_building_baseline">Ustalanie Twojej normy</string>
+    <string name="metric_building_baseline">Ustalanie Twojej wartości bazowej</string>
     <string name="metric_sleep_excellent">Doskonały</string>
     <string name="metric_sleep_good">Dobry</string>
     <string name="metric_sleep_fair">Przeciętny</string>
@@ -112,14 +112,14 @@
     <string name="sleep_coach_last_night">Ostatnia noc</string>
     <string name="sleep_coach_night_to">Noc na %1$s</string>
     <string name="sleep_coach_need_label">Potrzeba snu wg Garmina</string>
-    <string name="sleep_coach_vs_baseline">%1$s względem Twojej normy %2$s</string>
-    <string name="sleep_coach_same_as_baseline">Tak jak Twoja norma %1$s</string>
+    <string name="sleep_coach_vs_baseline">%1$s względem zwykłej potrzeby %2$s</string>
+    <string name="sleep_coach_same_as_baseline">Tak jak zwykła potrzeba %1$s</string>
     <string name="sleep_coach_bedtime">Garmin proponuje pójść spać %1$s</string>
     <string name="sleep_coach_timing_aligned">Pora ostatniego snu: zgodna z oknem Garmina</string>
     <string name="sleep_coach_timing_not_aligned">Pora ostatniego snu: niezgodna z oknem Garmina</string>
     <string name="sleep_coach_info">O Garmin Sleep Coach</string>
     <string name="sleep_coach_info_bedtime">Garmin proponuje okno pory snu, które zostawia czas na potrzebny sen. Saltboard pokazuje je tak, jak przesyła je Garmin; to nie jest porada medyczna.</string>
-    <string name="sleep_coach_info_baseline">Norma to zwykła potrzeba snu, jaką Garmin dla Ciebie wyznacza. Garmin podnosi lub obniża dzisiejszą potrzebę po ostatnim śnie, drzemkach, HRV i treningu.</string>
+    <string name="sleep_coach_info_baseline">Zwykła potrzeba snu to wartość, którą Garmin wyznacza dla Ciebie. Garmin podnosi lub obniża dzisiejszą potrzebę po ostatnim śnie, drzemkach, HRV i treningu.</string>
     <string name="sleep_coach_info_window">Optymalne okno snu według Garmina: %1$s</string>
     <string name="sleep_coach_info_midpoints">Środek ostatniego snu: %1$s. Środek okna Garmina: %2$s.</string>
     <string name="sleep_coach_info_alignment">Garmin porównuje porę ostatniego snu z tym oknem, które wyznacza na podstawie Twojego zwykłego snu.</string>

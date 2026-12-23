@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
+import androidx.graphics.shapes.RoundedPolygon
+import androidx.graphics.shapes.pill
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.SurfWave
@@ -226,16 +228,37 @@ fun SaltboardRefreshBar(visible: Boolean, modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------- shapes
 
 /** Shapes from `MaterialShapes` that screens may use, without opting into the experimental API themselves. */
-enum class SaltboardShape { Cookie9, Cookie12, SoftBurst, Sunny, Circle }
+enum class SaltboardShape {
+    Cookie4,
+    Cookie9,
+    Cookie12,
+    SoftBurst,
+    Sunny,
+    Circle,
+    Pill,
+    Arch,
+    Square,
+}
+
+/**
+ * A lying pill in the unit square, its height 3/4 of its width: `MaterialShapes.Pill` stands at an
+ * angle, which reads as a tilted badge next to the upright shapes.
+ */
+private val LyingPill =
+    RoundedPolygon.pill(width = 1f, height = 0.75f, centerX = 0.5f, centerY = 0.5f)
 
 /** The [Shape] for [shape]; composable because `RoundedPolygon.toShape` is. */
 @Composable
 fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
+    SaltboardShape.Cookie4 -> MaterialShapes.Cookie4Sided.toShape()
     SaltboardShape.Cookie9 -> MaterialShapes.Cookie9Sided.toShape()
     SaltboardShape.Cookie12 -> MaterialShapes.Cookie12Sided.toShape()
     SaltboardShape.SoftBurst -> MaterialShapes.SoftBurst.toShape()
     SaltboardShape.Sunny -> MaterialShapes.Sunny.toShape()
     SaltboardShape.Circle -> SaltboardCorners.Circle
+    SaltboardShape.Pill -> LyingPill.toShape()
+    SaltboardShape.Arch -> MaterialShapes.Arch.toShape()
+    SaltboardShape.Square -> MaterialShapes.Square.toShape()
 }
 
 /**

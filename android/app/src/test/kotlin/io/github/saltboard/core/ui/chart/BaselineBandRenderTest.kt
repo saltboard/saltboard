@@ -55,7 +55,7 @@ class BaselineBandRenderTest {
             SaltboardTheme(darkTheme = dark, dynamicColor = false) {
                 band = MaterialTheme.colorScheme.surfaceContainerHighest
                 dot = MaterialTheme.colorScheme.primary
-                val card = MaterialTheme.colorScheme.surfaceContainerLow
+                val card = SaltboardTheme.topics.neutral.container
                 Column(Modifier.width(360.dp).background(card)) {
                     SaltboardLineChart(
                         x = (0..9).map { it.toDouble() },

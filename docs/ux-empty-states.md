@@ -18,7 +18,7 @@ your watch; once it syncs with Garmin Connect your data appears here".
    Login, as now. Nothing else.)
 2. **Zero is a value, dash is "unknown".** `0` only where 0 is the true count (§2). `—` where Saltboard does not know.
    Never fake a number, never show yesterday's value as today's.
-3. **Always say why.** Every `—` has a reason in words next to it ("Not synced", "No reading", "Offline").
+3. **Always say why.** Every `—` has a reason in words next to it ("not synced", "no reading", "offline").
 4. **One hint card at a time** explains the screen-wide situation and offers the one useful action, usually
    **Open Garmin Connect**. Cards never repeat the hint's sentence.
 5. **Light surf tone where nothing is wrong** (new user, a day off); **plain words for errors** (offline, failures),
@@ -122,7 +122,7 @@ missing). `TodaySleepMissing` uses the sleep card's own morning variant in the s
 | **Step goal** ("of 10,000") | the day's `dailyStepGoal` | the latest known goal from the 28-day context; hidden if none | the day's goal, else latest known | latest cached goal, else hidden |
 | **Sleep card** | as `ux-home.md` §5.3 | replaced by the hint card | replaced by the hint card | replaced by the hint card |
 | **Sleep, after 12:00 / past day with other data** | — | compact card (56 dp): moon, "Sleep", "No sleep recorded last night", chevron → Sleep detail | compact: "No sleep recorded for this night" | — |
-| **Resting HR / HRV / Stress tiles** | value + context | all three kept: `—` + "Not synced" | `—` + "No reading" | `—` + "Offline" (or "Not loaded") |
+| **Resting HR / HRV / Stress tiles** | value + context | all three kept: `—` + "not synced" | `—` + "no reading" | `—` + "offline" (or "not loaded") |
 | **Activities** | the day's list | "Latest activity · ‹date›" (as now); `NewUser`: card with "No activities yet. Time to catch a wave?" | hidden (as now) | hidden |
 | Highlights, Heart rate, Body Battery & stress, More vitals, Weight | shown with data | hidden | hidden | hidden |
 | **Fitness** (VO2 max, fitness age) | as now ("as of ‹date›") | as now: last known value with its date; hidden if none | as now | from cache, else hidden |
@@ -163,8 +163,7 @@ The vitals row always keeps its three tiles.
 | Failed, no cache | Couldn't reach Garmin | Garmin didn't answer. Your data is safe there — try again in a moment. | Retry | — |
 | Rate limited, no cache | Garmin needs a pause | Too many requests for now. Saltboard tries again at ‹14:05›. | (none; Retry is disabled until then) | — |
 
-Reason lines: "Not synced", "No reading", "Offline", "Not loaded" (failed). Ring unit lines: "not synced",
-"no reading". Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
+Reason lines of rings and tiles: "not synced", "no reading", "offline", "not loaded" (failed). Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
 Week/Month and detail copy is in §6–7.
 
 ## 5. Week and Month

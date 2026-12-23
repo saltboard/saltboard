@@ -122,7 +122,7 @@ internal fun SleepCard(
                 .cardDecoration(
                     sleepDecoration(LocalSurfArt.current),
                     MaterialTheme.shapes.large,
-                    colors.surfaceContainerLow,
+                    SaltboardTheme.topics.neutral.container,
                     SaltboardSpacing.cardPadding,
                 )
                 .padding(SaltboardSpacing.cardPadding)

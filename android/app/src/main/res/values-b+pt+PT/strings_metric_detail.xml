@@ -18,7 +18,7 @@
     <string name="metric_event_nap">Sesta</string>
     <string name="metric_legend_usual_band">A faixa sombreada é a sua frequência cardíaca em repouso habitual (média de %1$s dias ± %2$s bpm).</string>
     <string name="metric_legend_hrv">A faixa sombreada é o seu intervalo equilibrado segundo a Garmin. A linha tracejada é a média de %1$s dias.</string>
-    <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto dorme. Acima do seu normal costuma indicar boa recuperação.</string>
+    <string name="metric_about_hrv">Variação entre os batimentos cardíacos enquanto dorme. Acima do seu habitual costuma indicar boa recuperação.</string>
     <string name="metric_about_stress">Estimativa da Garmin, de %1$s a %2$s, de quanto o seu corpo está a trabalhar, com base na variabilidade da frequência cardíaca. %1$s–%3$s repouso, %4$s–%5$s baixo, %6$s–%7$s médio, %8$s–%2$s alto.</string>
     <string name="metric_about_spo2">Estimativa média de oxigénio no sangue pelo sensor do pulso. As leituras no pulso variam, por isso observe a tendência, não valores isolados.</string>
     <string name="metric_about_sleep_need">Necessidade de sono da Garmin: a Garmin estima de quanto sono precisa com base na idade, na atividade, no sono recente, nas sestas e na VFC. O Saltboard mostra o número da Garmin; não é aconselhamento médico.</string>

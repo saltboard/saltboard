@@ -5,6 +5,10 @@ package io.github.saltboard.feature.today
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
@@ -48,6 +53,13 @@ class TodayCardsTalkBackTest {
 
     private val opened = mutableListOf<DetailMetric>()
 
+    private val played = mutableListOf<HapticFeedbackType>()
+    private val haptics = object : HapticFeedback {
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            played += hapticFeedbackType
+        }
+    }
+
     @Before
     fun setUp() {
         AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
@@ -63,7 +75,6 @@ class TodayCardsTalkBackTest {
         val hero = HeroModel(
             steps = 8_412,
             stepGoal = 10_000,
-            stepsTrend = null,
             intensityMinutes = 90,
             intensityGoal = 150,
             intensityIsWeekly = true,
@@ -101,7 +112,7 @@ class TodayCardsTalkBackTest {
     fun theVitalsTilesReadTheirUnitsInWords() {
         val vitals = VitalsModel(
             restingHr = 52,
-            restingHrTrend = null,
+            restingHrTrend = Trend(TrendDirection.Down, -3.0),
             restingHr7DayAvg = 53,
             hrv = HrvTile(
                 lastNight = 42,
@@ -113,7 +124,6 @@ class TodayCardsTalkBackTest {
             stress = StressTile(
                 average = 28,
                 band = StressBand.Low,
-                trend = null,
                 restPercent = null,
                 lowPercent = null,
                 mediumPercent = null,
@@ -121,13 +131,13 @@ class TodayCardsTalkBackTest {
             ),
         )
         val tiles = show { VitalsRow(vitals, onOpen = { opened += it }) }
-        val spoken = tiles.map { it.talkBackText() }
-        listOf("52 beats per minute", "42 milliseconds", "Average 28").zip(spoken)
-            .forEach { (value, text) -> assertTrue("$value: $text", value in text) }
-        tiles.zip(listOf("52", "42", "28")).forEach { (tile, number) ->
-            val texts = tile.exposedTexts()
-            assertTrue("$texts", texts.none { number in it })
-        }
+        val spoken = listOf(
+            "Resting HR, 52 beats per minute, 3 below usual",
+            "HRV, 42 milliseconds, last night, 7-day average: Balanced",
+            "Stress, 28 of 100, Low",
+        )
+        assertEquals(spoken, tiles.map { it.talkBackText() })
+        tiles.zip(spoken).forEach { (tile, text) -> tile.assertReadsOnly(text) }
         tiles.forEach { it.click() }
         assertEquals(
             listOf(DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Stress),
@@ -136,11 +146,56 @@ class TodayCardsTalkBackTest {
     }
 
     @Test
+    fun aVitalsTileNamesTheValueItShows() {
+        val vitals = VitalsModel(
+            restingHr = null,
+            restingHrTrend = null,
+            restingHr7DayAvg = null,
+            hrv = HrvTile(
+                lastNight = null,
+                weeklyAvg = 45,
+                status = "LOW",
+                balancedLow = null,
+                balancedUpper = null,
+            ),
+            stress = null,
+        )
+        val tiles = show { VitalsRow(vitals, missing = MissingReason.NotSynced) }
+        assertEquals(
+            listOf(
+                "Resting HR, not synced yet",
+                "HRV, 45 milliseconds, 7-day average: Low",
+                "Stress, not synced yet",
+            ),
+            tiles.map { it.talkBackText() },
+        )
+    }
+
+    @Test
+    fun anEarlierDayAndAMissingStatusAreSaid() {
+        val vitals = VitalsModel(52, null, null, HrvTile(42, null, null, null, null), null)
+        val tile = show { VitalsRow(vitals, isToday = false) }[1]
+        assertEquals(
+            "HRV, 42 milliseconds, that night, Building baseline",
+            tile.talkBackText(),
+        )
+    }
+
+    @Test
+    fun aTapOnAVitalsTileClicks() {
+        val vitals = VitalsModel(52, null, 53, null, null)
+        val tile = show { VitalsRow(vitals, onOpen = { opened += it }) }.first()
+        assertEquals(emptyList<HapticFeedbackType>(), played)
+        tile.click()
+        assertEquals(listOf(SaltboardHaptic.CardTap.type), played)
+        assertEquals(listOf(DetailMetric.HeartRate), opened)
+    }
+
+    @Test
     fun theSleepCardReadsItsTimesInWordsOnce() {
         val sleep = SleepModel(
             score = 82,
             qualifier = "GOOD",
-            scoreTrend = null,
             sleepSeconds = 26_160,
             deepSeconds = 6_240,
             lightSeconds = 14_100,
@@ -172,7 +227,6 @@ class TodayCardsTalkBackTest {
             low = 31,
             charged = 60,
             drained = 45,
-            highTrend = null,
         )
         val model = BodyBatteryStressModel(bodyBattery = tile, stress = null)
         val half = show { BodyBatteryStressCard(model) { opened += it } }.single()
@@ -188,7 +242,6 @@ class TodayCardsTalkBackTest {
             stress = StressTile(
                 average = 28,
                 band = StressBand.Low,
-                trend = null,
                 restPercent = 50.0,
                 lowPercent = 30.0,
                 mediumPercent = 15.0,
@@ -230,7 +283,11 @@ class TodayCardsTalkBackTest {
 
     /** Shows [content] and returns its tap targets, top to bottom. */
     private fun show(content: @Composable () -> Unit): List<SemanticsNode> {
-        compose.setContent { SaltboardTheme(darkTheme = false, dynamicColor = false) { content() } }
+        compose.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptics) {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) { content() }
+            }
+        }
         return compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
     }
 

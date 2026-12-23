@@ -57,8 +57,8 @@
     <string name="unit_m">min</string>
     <string name="unit_vo2max">ml/kg/min</string>
 
-    <string name="hrv_balanced">Ausgeglichen</string>
-    <string name="hrv_unbalanced">Unausgeglichen</string>
+    <string name="hrv_balanced">Ausbalanciert</string>
+    <string name="hrv_unbalanced">Unbalanciert</string>
     <string name="hrv_low">Niedrig</string>
     <string name="hrv_poor">Schlecht</string>
     <string name="hrv_building">Basiswert wird ermittelt</string>

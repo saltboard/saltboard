@@ -9,23 +9,24 @@ import org.junit.Test
 
 /** The card wave in the Today hero and water-sport stats cards (docs/ux-art.md §6.1). */
 class CardWaveTest {
-    // The app's fallback scheme (core/ui/theme/Color.kt).
+    // The neutral card (theme/TopicColors.kt) and the app's own scheme (Color.kt); a list row lies
+    // on surfaceContainer.
     private val light = CardWaveRoles(
-        card = 0xFFEBF0EF.toInt(),
+        card = 0xFFFFFFFF.toInt(),
         primary = 0xFF006B5F.toInt(),
         primaryContainer = 0xFF74F8E5.toInt(),
         tertiaryContainer = 0xFFCCE5FF.toInt(),
     )
-    private val lightLow = light.copy(card = 0xFFF1F4F3.toInt())
+    private val lightRow = light.copy(card = 0xFFEBF0EF.toInt())
     private val lightOnSurface = 0xFF171D1C.toInt()
     private val lightOnSurfaceVariant = 0xFF3F4947.toInt()
     private val dark = CardWaveRoles(
-        card = 0xFF212B2A.toInt(),
+        card = 0xFF1A2630.toInt(),
         primary = 0xFF53DBC9.toInt(),
         primaryContainer = 0xFF00574D.toInt(),
         tertiaryContainer = 0xFF2D4961.toInt(),
     )
-    private val darkLow = dark.copy(card = 0xFF1A2322.toInt())
+    private val darkRow = dark.copy(card = 0xFF212B2A.toInt())
     private val darkOnSurface = 0xFFDEE4E2.toInt()
     private val darkOnSurfaceVariant = 0xFFBEC9C5.toInt()
 
@@ -67,7 +68,7 @@ class CardWaveTest {
         primaryContainer = 0xFF474747.toInt(),
         tertiaryContainer = 0xFF474747.toInt(),
     )
-    private val darkSchemes = listOf(dark, darkLow, yellowDark, blueDark, redDark, monoDark)
+    private val darkSchemes = listOf(dark, darkRow, yellowDark, blueDark, redDark, monoDark)
 
     /** The three layers without the foam line. */
     private fun layers(roles: CardWaveRoles, isDark: Boolean) =
@@ -82,11 +83,11 @@ class CardWaveTest {
 
     private val schemes = listOf(
         light to false,
-        lightLow to false,
+        lightRow to false,
         redLight to false,
         monoLight to false,
         dark to true,
-        darkLow to true,
+        darkRow to true,
         yellowDark to true,
         blueDark to true,
         redDark to true,

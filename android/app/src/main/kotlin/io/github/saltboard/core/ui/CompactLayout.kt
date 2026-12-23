@@ -58,6 +58,32 @@ object CompactLayout {
         FLOATING_TAB_BAR_SIDE_INSET_DP
     }
 
+    /** Effective width (dp) from which small tiles share a row; below it each has its own row. */
+    const val SHARED_ROW_FROM_DP = 340f
+
+    /** Effective width (dp) from which a card puts items side by side; below it one per line. */
+    const val SIDE_BY_SIDE_FROM_DP = 240f
+
+    /** Effective width (dp) from which a tile in a row of three has room for a chevron. */
+    const val TILE_CHEVRON_FROM_DP = 400f
+
+    /**
+     * The width text really has: a window [widthDp] wide at a [fontScale] of 2 holds as much text
+     * as one half as wide at 100 %. One number for narrow windows and large text alike.
+     */
+    fun effectiveWidthDp(widthDp: Float, fontScale: Float): Float = widthDp / fontScale
+
+    /** How the tiles of a row of three are laid out in a window [widthDp] wide at [fontScale]. */
+    fun tileForm(widthDp: Float, fontScale: Float): TileForm {
+        val width = effectiveWidthDp(widthDp, fontScale)
+        return when {
+            width < SIDE_BY_SIDE_FROM_DP -> TileForm.OwnRowOnePerLine
+            width < SHARED_ROW_FROM_DP -> TileForm.OwnRow
+            width < TILE_CHEVRON_FROM_DP -> TileForm.Shared
+            else -> TileForm.SharedWithChevron
+        }
+    }
+
     /**
      * Columns of an equal-width tile grid that wants [preferred] columns: two at a large font
      * ([LARGE_FONT_SCALE]); on a narrow phone a row of four or more becomes two (2 × 2 rather than
@@ -71,6 +97,20 @@ object CompactLayout {
             else -> wanted
         }
     }
+}
+
+/**
+ * The form of a tile in a row of three ([CompactLayout.tileForm]).
+ *
+ * @param ownRow the tile takes the full width; the tiles stand one under the other.
+ * @param titleBelow the label is under the badge, not next to it.
+ * @param chevron the chevron is shown; without room for it the tile opens its detail all the same.
+ */
+enum class TileForm(val ownRow: Boolean, val titleBelow: Boolean, val chevron: Boolean) {
+    SharedWithChevron(ownRow = false, titleBelow = true, chevron = true),
+    Shared(ownRow = false, titleBelow = true, chevron = false),
+    OwnRow(ownRow = true, titleBelow = false, chevron = true),
+    OwnRowOnePerLine(ownRow = true, titleBelow = true, chevron = true),
 }
 
 /**
