@@ -54,6 +54,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/share_paths" />
         </provider>
+        <receiver android:name=".UnlistedReceiver" android:exported="true" />
+        <provider
+            android:name=".UnlistedProvider"
+            android:authorities="${applicationId}.unlisted"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
     </application>
 
     <!-- Custom Tabs: needed on Android 11+ to find a browser that supports them.
@@ -61,6 +71,7 @@
          (getLaunchIntentForPackage); without it Android 11+ hides the package and the button
          fell back to Google Play. Only this one package is queried. -->
     <queries>
+        <package android:name="com.example.unlisted" />
         <package android:name="com.garmin.android.apps.connectmobile" />
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
