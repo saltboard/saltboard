@@ -157,7 +157,7 @@ class TrendsSkeletonRenderTest {
         )
         // The merged tree is what TalkBack reads: cleared semantics leave no node there (the
         // unmerged test tree still lists the cleared children).
-        for (text in listOf(HIGHER, legend, usualBand)) {
+        for (text in listOf(SAME, legend, usualBand)) {
             compose.onAllNodes(hasText(text, substring = true)).assertCountEquals(0)
         }
     }
@@ -244,8 +244,8 @@ class TrendsSkeletonRenderTest {
         const val SKELETON = "skeleton"
         const val BASELINE_PENDING = "baseline-pending"
 
-        /** The words of the change placeholder's sample ("+10% · Higher than last week"). */
-        const val HIGHER = "Higher than"
+        /** The words of the change placeholder's sample ("About the same as last week"). */
+        const val SAME = "About the same as"
 
         /** The cards of a week (the calendar is Month only). */
         val WEEK_CARDS = TrendsCardKind.entries - TrendsCardKind.Calendar

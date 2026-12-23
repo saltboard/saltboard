@@ -23,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -58,8 +59,8 @@ internal data class CardShape(
     val heroSummary: Boolean = false,
     /** A "label  value" line under the hero (HRV's nightly mean). */
     val statLine: Boolean = false,
-    /** A second change line under the first (the sleep score's). */
-    val secondChange: Boolean = false,
+    /** The label before a second change line under the first (the sleep score's). */
+    @StringRes val secondChange: Int? = null,
     /** The [HotSeasonNote] under the change lines (resting HR, sleep); its text sets the height. */
     @StringRes val hotSeasonNote: Int? = null,
     /** A [SummaryLine] under the change lines (sleep's usual times). */
@@ -91,7 +92,7 @@ internal data class CardShape(
         val Steps = CardShape(usual = true)
         val Sleep = CardShape(
             ofNight = true,
-            secondChange = true,
+            secondChange = R.string.metric_sleep_score,
             hotSeasonNote = R.string.trends_sleep_hot_season,
             changeSummary = true,
             legend = TrendsLegend.Sleep,
@@ -130,7 +131,7 @@ internal fun TrendCardSkeleton(
         if (shape.heroSummary) SkeletonLine(block, typography.labelMedium, 160.dp)
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
         if (shape.change) ChangeLinePlaceholder(reference)
-        if (shape.secondChange) ChangeLinePlaceholder(reference)
+        shape.secondChange?.let { LabelledChangePlaceholder(it, reference) }
         shape.hotSeasonNote?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
@@ -141,6 +142,18 @@ internal fun TrendCardSkeleton(
         if (shape.usual) UsualLinePlaceholder(compares = shape.change)
         shape.bandLegend?.let { SkeletonText(it.text(), typography.labelSmall) }
         shape.legend?.let { SkeletonText(it.text(), typography.labelSmall) }
+    }
+}
+
+/** The placeholder of a change line that shares its row, and so its width, with a [label]. */
+@Composable
+private fun LabelledChangePlaceholder(@StringRes label: Int, reference: Reference) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        SkeletonText(stringResource(label), MaterialTheme.typography.labelMedium)
+        ChangeLinePlaceholder(reference)
     }
 }
 

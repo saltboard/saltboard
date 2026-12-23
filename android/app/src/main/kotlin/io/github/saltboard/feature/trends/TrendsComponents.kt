@@ -347,14 +347,13 @@ private fun ChangeText(
 
 /**
  * A change line against [reference] still waiting for the comparison period or the baseline: as
- * tall as a typical change line laid out (invisibly) at this width, which wraps in a narrow totals
- * tile, with a grey pill on its first line, so the line fills in without moving the card
- * (docs/ux-empty-states.md section 2).
+ * tall as the line of an unchanged value ("About the same as last week") laid out (invisibly) at
+ * this width, which wraps in a narrow totals tile, with a grey pill on its first line, so the line
+ * fills in without moving the card (docs/ux-empty-states.md section 2).
  */
 @Composable
 internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelLarge.tabularNumbers()
-    val word = reference.changeWords(Direction.Up)
     // The same row as ChangeIndicator: a 16 dp icon slot, then the text. The sample only sizes
     // the row: TalkBack never reads it.
     Row(
@@ -363,12 +362,9 @@ internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Mo
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
         Spacer(Modifier.size(16.dp))
-        SkeletonText("${signedPercent(SAMPLE_PERCENT)} · $word", style)
+        SkeletonText(reference.changeWords(Direction.Same), style)
     }
 }
-
-/** The change of the placeholder's invisible sample line ("+10% · Higher than last week"). */
-private const val SAMPLE_PERCENT = 10.0
 
 // ---------------------------------------------------------------- layout pieces
 
