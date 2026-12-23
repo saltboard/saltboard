@@ -126,14 +126,10 @@ fun ShareCard(
                 .onGloballyPositioned { cardCoords = it },
         ) {
             val scene = model.scene
+            val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
             if (scene != null) {
                 // The activity's own scene; the map or route keeps the top (shareSceneBand), and
                 // the subject group stays whole and centred in the free band.
-                val mapShown = shareMapShown(
-                    model.mapMode,
-                    model.mapImage != null,
-                    model.hasRoute,
-                )
                 val free = panelTop?.let { top ->
                     pillBottom?.let { bottom -> shareFreeBand(f, mapShown, top, bottom) }
                 }
@@ -165,22 +161,23 @@ fun ShareCard(
                             f.safeTopPx +
                                 if (story) 40 else 48
                             ).dp,
-                        bottom = (f.safeBottomPx + 40).dp,
+                        bottom = (f.safeBottomPx + shareBottomMargin(f, mapShown)).dp,
                     ),
                 verticalArrangement = Arrangement.spacedBy(if (story) 30.dp else 26.dp),
             ) {
                 val parts = model.content.parts.size
-                val mapHeight = shareMapHeight(f, parts)
+                val slotHeight =
+                    if (mapShown) shareMapHeight(f, parts) else shareSlotHeight(f, parts)
+                // The panel and the pill come first: where their text is taller (Arabic letters, a
+                // title on two lines) the map or the slot gives way, never the attribution.
+                val slot = Modifier.weight(1f, fill = false).fillMaxWidth().height(slotHeight.dp)
                 when {
-                    model.mapMode == ShareMapMode.Map && model.mapImage != null -> MapCard(
-                        model,
-                        mapHeight,
-                    )
+                    !mapShown -> Spacer(slot)
 
-                    model.mapMode != ShareMapMode.None && model.hasRoute ->
-                        RouteOnly(model, Modifier.fillMaxWidth().height(mapHeight.dp))
+                    model.mapMode == ShareMapMode.Map && model.mapImage != null ->
+                        MapCard(model, slot)
 
-                    else -> Spacer(Modifier.height(shareSlotHeight(f, parts).dp))
+                    else -> RouteOnly(model, slot)
                 }
                 Box(
                     Modifier

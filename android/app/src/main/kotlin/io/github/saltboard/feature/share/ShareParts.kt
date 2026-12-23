@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -125,7 +126,7 @@ private fun RowScope.PartValues(
             }
             Text(
                 main,
-                style = cardText(
+                style = TextStyle(
                     fontSize = (if (large) 34 else 30).sp,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.ink,
@@ -136,7 +137,7 @@ private fun RowScope.PartValues(
             )
             Text(
                 part.metrics.getOrNull(1)?.let { valueText(it) }.orEmpty(),
-                style = cardText(
+                style = TextStyle(
                     fontSize = (if (large) 30 else 28).sp,
                     color = palette.inkSecondary,
                     fontFeatureSettings = "tnum",
@@ -149,7 +150,7 @@ private fun RowScope.PartValues(
 
 /** The number of a part, on its color. */
 internal fun partNumberStyle(palette: SharePalette) =
-    cardText(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.partInk)
+    TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.partInk)
 
 @Composable
 private fun valueText(metric: ShareMetric): String =

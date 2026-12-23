@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +26,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +34,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,7 +58,7 @@ internal fun shareMapCredit(credit: String, licence: String): String = "$credit\
 
 /** Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit (required). */
 @Composable
-internal fun MapCard(model: ShareCardModel, heightPx: Int) {
+internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     val image = model.mapImage ?: return
     val bitmap = remember(image) { image.bitmap.asImageBitmap() }
     val corners = SaltboardTheme.corners
@@ -70,23 +69,18 @@ internal fun MapCard(model: ShareCardModel, heightPx: Int) {
         stringResource(R.string.share_map_credit),
         stringResource(R.string.share_map_licence),
     )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(heightPx.dp)
-            .clip(shape)
-            .border(9.dp, Color.White, shape),
-    ) {
+    Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
             val scale = size.width / bitmap.width
-            val srcHeight = (size.height / scale).toInt().coerceAtMost(bitmap.height)
-            drawImage(
-                bitmap,
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(bitmap.width, srcHeight),
-                dstSize = IntSize(size.width.toInt(), (srcHeight * scale).toInt()),
-            )
-            drawRoutes(model, color, image.camera, scale, measurer)
+            // In a card lower than the snapshot was taken for, its middle, where the tracks are.
+            val hidden = (image.visibleHeightPx * scale - size.height).coerceAtLeast(0f)
+            translate(top = -hidden / 2) {
+                drawImage(
+                    bitmap,
+                    dstSize = IntSize(size.width.toInt(), (bitmap.height * scale).toInt()),
+                )
+                drawRoutes(model, color, image.camera, scale, measurer)
+            }
             val pad = 8f
             val x = 30f
             // The credit is Latin text: always left to right, wrapped inside the card if it gets too long.

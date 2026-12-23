@@ -405,7 +405,9 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
   numbers are left out. "Hide start and end" trims every part at both its ends.
 - **Sizes:** the strip makes the panel taller, so the map card is lower (`shareMapHeight`) and the pill stays above the
-  story's bottom zone. A story without a map has room for a larger panel. More than four parts continue on a second row.
+  story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
+  taller, a long title takes two lines) and the map card or the empty slot gives way, so the attribution is always
+  whole. A story without a map has room for a larger panel. More than four parts continue on a second row.
 - **What only holds for some parts is left out:** the name (its switch is hidden then), the place and the watch model. One
   part from another maker makes the line "Data via Garmin Connect".
 - **Every part loads on its own.** Until all are there the totals read "–", and "Save image" and "Share…" are disabled: an
