@@ -351,9 +351,6 @@ val qaScreenshots = project.hasProperty("qaScreenshots")
 check(!qaScreenshots || providers.gradleProperty("fitProductNames").orNull?.toBoolean() != true) {
     "-PqaScreenshots never runs with -PfitProductNames=true (ADR 0003): screenshots are public"
 }
-// The render test is split into this many classes (ScreenshotRenderTest.PARTS), one process each. They mostly wait
-// for the screen to settle, so they run side by side whatever the number of cores.
-val qaScreenshotsForks = 4
 val qaScreenshotInputs = listOf(
     "SCREEN",
     "DATA_SET",
@@ -397,8 +394,10 @@ tasks.withType<Test>().configureEach {
     if (sharePreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
-        // Four renders share the 16 GB of a CI runner with the Gradle and Kotlin daemons.
-        maxParallelForks = if (qaScreenshots) qaScreenshotsForks else 1
+        // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process each. They
+        // often wait for the screen to settle, so they run side by side whatever the number of cores, and
+        // share the 16 GB of a CI runner with the Gradle and Kotlin daemons.
+        maxParallelForks = if (qaScreenshots) 4 else 1
         maxHeapSize = if (qaScreenshots) "2g" else "4g"
     } else {
         // The test classes are spread over parallel processes, one per core. At most four: with the

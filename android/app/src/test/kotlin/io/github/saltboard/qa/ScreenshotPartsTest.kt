@@ -78,6 +78,6 @@ class ScreenshotPartsTest {
         const val OUT = "qaScreenshots.out"
         const val LANGUAGES = "qaScreenshots.languages"
         const val SETS = "qaScreenshots.sets"
-        val FORKS = Regex("^val qaScreenshotsForks = (\\d+)$", RegexOption.MULTILINE)
+        val FORKS = Regex("""maxParallelForks = if \(qaScreenshots\) (\d+) else""")
     }
 }
