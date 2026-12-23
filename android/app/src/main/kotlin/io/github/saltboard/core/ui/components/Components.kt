@@ -369,7 +369,8 @@ fun FullScreenState(
 // ---------------------------------------------------------------- numbers
 
 /**
- * Number in [numberStyle] followed by a smaller, regular-weight unit in onSurfaceVariant (design.md 2.2).
+ * Number in [numberStyle] followed by a smaller, regular-weight unit in [unitColor]
+ * (design.md 2.2).
  * The number span carries no absolute size: render it with `style = numberStyle`, so auto-size can shrink it.
  * The unit is sized relative to the number, so it shrinks with it.
  */
@@ -379,8 +380,9 @@ fun numberWithUnit(
     unit: String?,
     numberStyle: TextStyle,
     unitStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    unitColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): AnnotatedString {
-    val unitSpan = unitSpan(numberStyle, unitStyle)
+    val unitSpan = unitSpan(numberStyle, unitStyle).copy(color = unitColor)
     return buildAnnotatedString {
         withStyle(numberSpan(numberStyle)) { append(number) }
         if (!unit.isNullOrEmpty()) {

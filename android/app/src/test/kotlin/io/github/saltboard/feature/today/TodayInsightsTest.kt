@@ -152,16 +152,13 @@ class TodayInsightsTest {
 
     @Test
     fun trendThresholdsAndDirection() {
-        val rhrUp = Trends.compare(58.0, 54.0, 3.0, higherIsBetter = false)!!
+        val rhrUp = Trends.compare(58.0, 54.0, 3.0)!!
         assertEquals(TrendDirection.Up, rhrUp.direction)
-        assertEquals(false, rhrUp.favorable)
-        val same = Trends.compare(56.0, 54.0, 3.0, higherIsBetter = false)!!
+        val same = Trends.compare(56.0, 54.0, 3.0)!!
         assertEquals(TrendDirection.Same, same.direction)
-        assertNull(same.favorable)
-        val steps = Trends.comparePercent(11_500.0, 10_000.0, 10.0, higherIsBetter = true)!!
+        val steps = Trends.comparePercent(11_500.0, 10_000.0, 10.0)!!
         assertEquals(TrendDirection.Up, steps.direction)
         assertEquals(15.0, steps.delta, 1e-9)
-        assertEquals(true, steps.favorable)
-        assertNull(Trends.compare(null, 54.0, 3.0, false))
+        assertNull(Trends.compare(null, 54.0, 3.0))
     }
 }

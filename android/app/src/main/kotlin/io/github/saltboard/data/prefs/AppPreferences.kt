@@ -61,8 +61,12 @@ class AppPreferences internal constructor(
         store.edit { it[KEY_CLOCK_FORMAT] = format.key }
     }
 
-    /** "Use wallpaper colors" (Android 12+ dynamic color). On by default. */
-    val useDynamicColor: Flow<Boolean> = store.data.map { it[KEY_DYNAMIC_COLOR] ?: true }
+    /**
+     * "Use wallpaper colors" (dynamic color) for the page, bars and buttons. Off by default
+     * ([DEFAULT_DYNAMIC_COLOR]); a stored choice is kept.
+     */
+    val useDynamicColor: Flow<Boolean> =
+        store.data.map { it[KEY_DYNAMIC_COLOR] ?: DEFAULT_DYNAMIC_COLOR }
 
     suspend fun setUseDynamicColor(enabled: Boolean) {
         store.edit { it[KEY_DYNAMIC_COLOR] = enabled }
@@ -183,9 +187,10 @@ class AppPreferences internal constructor(
 
     internal companion object {
         /**
-         * Defaults of the experimental looks (#236), shared with the values the app shows before
+         * Defaults of the look settings (#236), shared with the values the app shows before
          * DataStore answers, so a cold start draws the default look from the first frame.
          */
+        const val DEFAULT_DYNAMIC_COLOR = false
         const val DEFAULT_TRANSLUCENT_BARS = true
         const val DEFAULT_SMOOTH_CORNERS = true
 

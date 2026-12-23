@@ -31,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.stats.TrendMath
-import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.cardDecorationInset
@@ -40,10 +39,8 @@ import io.github.saltboard.core.ui.components.SkeletonBlock
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.viewTrendClickable
-import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalTime
 
 /*
@@ -198,39 +195,6 @@ internal fun SleepSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The vitals row while its parts load: three tiles laid out like [VitalsRow] (three in a row, or
- * 2 + 1 at a large font), so the row keeps its height when the values arrive.
- */
-@Composable
-internal fun VitalsSkeleton(modifier: Modifier = Modifier) {
-    val block = MaterialTheme.colorScheme.surfaceContainerHighest
-    val tiles = VitalTile.entries
-    val perRow = CompactLayout.gridColumns(tiles.size, windowWidthDp(), currentFontScale())
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-        tiles.chunked(perRow).forEach { row ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-            ) {
-                repeat(row.size) {
-                    SaltboardCard(modifier = Modifier.weight(1f)) {
-                        Column(
-                            Modifier.padding(SaltboardSpacing.s),
-                            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                        ) {
-                            SkeletonLine(block, MaterialTheme.typography.labelMedium, 54.dp)
-                            SkeletonLine(block, MaterialTheme.typography.headlineSmall, 44.dp)
-                            SkeletonLine(block, MaterialTheme.typography.labelMedium, 64.dp)
-                        }
-                    }
-                }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
 /** The activities card while its part loads: a title block and one activity row. */
 @Composable
 internal fun ActivitiesSkeleton(modifier: Modifier = Modifier) {
@@ -291,13 +255,12 @@ private fun PreviewAboveFold(dark: Boolean = false) {
             VitalsRow(
                 VitalsModel(
                     restingHr = 52,
-                    restingHrTrend = Trend(TrendDirection.Down, -3.0, true),
+                    restingHrTrend = Trend(TrendDirection.Down, -3.0),
                     restingHr7DayAvg = 54,
                     hrv = HrvTile(61, 58, "BALANCED", 52, 70),
                     stress = StressTile(
                         28,
                         StressBand.Low,
-                        Trend(TrendDirection.Same, 1.0, null),
                         46.0,
                         32.0,
                         16.0,

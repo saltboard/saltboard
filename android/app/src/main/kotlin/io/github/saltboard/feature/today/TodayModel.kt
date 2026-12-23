@@ -197,7 +197,6 @@ object TodayModelBuilder {
                 summary?.totalSteps?.toDouble(),
                 stepsBaseline,
                 10.0,
-                higherIsBetter = true,
             ),
             intensityMinutes =
                 weekIntensity ?: summary?.intensityMinutes ?: if (loaded) 0 else null,
@@ -238,7 +237,6 @@ object TodayModelBuilder {
                             n.score?.toDouble(),
                             sleepScoreBaseline,
                             5.0,
-                            higherIsBetter = true,
                         ),
                         sleepSeconds = n.sleepTimeSeconds ?: 0,
                         deepSeconds = n.deepSleepSeconds ?: 0,
@@ -283,7 +281,6 @@ object TodayModelBuilder {
                     bbHigh?.toDouble(),
                     bbHighBaseline,
                     10.0,
-                    higherIsBetter = true,
                 ),
             )
         }
@@ -292,7 +289,6 @@ object TodayModelBuilder {
             StressTile(
                 average = it,
                 band = stressBand(it),
-                trend = Trends.compare(it.toDouble(), stressBaseline, 5.0, higherIsBetter = false),
                 restPercent = summary.restStressPercentage,
                 lowPercent = summary.lowStressPercentage,
                 mediumPercent = summary.mediumStressPercentage,
@@ -308,7 +304,6 @@ object TodayModelBuilder {
                 rhr?.toDouble(),
                 rhrBaseline,
                 3.0,
-                higherIsBetter = false,
             ),
             restingHr7DayAvg = summary?.lastSevenDaysAvgRestingHeartRate?.positiveOrNull(),
             hrv = hrvTile,

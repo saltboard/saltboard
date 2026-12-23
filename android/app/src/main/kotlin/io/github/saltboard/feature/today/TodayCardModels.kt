@@ -117,7 +117,6 @@ enum class StressBand { Rest, Low, Medium, High }
 data class StressTile(
     val average: Int,
     val band: StressBand,
-    val trend: Trend?,
     val restPercent: Double?,
     val lowPercent: Double?,
     val mediumPercent: Double?,

@@ -1,0 +1,86 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.components
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.unit.Constraints
+import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.TileForm
+import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.windowWidthDp
+
+/** What the tiles of one [MetricTileRow] share. */
+class TileRowScope internal constructor(internal val form: TileForm) {
+    /**
+     * Lines every label takes: as many as the longest one needs, so the numbers under the labels
+     * line up.
+     */
+    internal var labelLines by mutableIntStateOf(1)
+        private set
+
+    internal fun needLabelLines(lines: Int) {
+        labelLines = maxOf(labelLines, lines)
+    }
+}
+
+/**
+ * Tiles of equal width and height side by side, as tall as the tallest needs. They stand one under
+ * the other, each as tall as its own content, when the window is narrow for its text size
+ * ([CompactLayout.tileForm]), or when a word of a tile is wider than its share of the row: a long
+ * word ("Сбалансированный") gets a wider tile instead of a break inside the word.
+ */
+@Composable
+fun MetricTileRow(modifier: Modifier = Modifier, content: @Composable TileRowScope.() -> Unit) {
+    val width = windowWidthDp()
+    val fontScale = currentFontScale()
+    val scope = remember(width, fontScale) {
+        TileRowScope(CompactLayout.tileForm(width, fontScale))
+    }
+    Layout(
+        content = { scope.content() },
+        modifier = modifier.fillMaxWidth(),
+        measurePolicy = TileRowPolicy(scope.form.ownRow),
+    )
+}
+
+/** Lays out one or more tiles by the rule of [MetricTileRow]; [ownRow] always stacks them. */
+private data class TileRowPolicy(private val ownRow: Boolean) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val gap = SaltboardSpacing.xs.roundToPx()
+        val gaps = gap * (measurables.size - 1)
+        val share = (constraints.maxWidth - gaps) / measurables.size
+        // The narrowest a text can get is its longest word.
+        val stacked = ownRow ||
+            measurables.any { it.minIntrinsicWidth(Constraints.Infinity) > share }
+        val width = if (stacked) constraints.maxWidth else share
+        val minHeight = if (stacked) 0 else measurables.maxOf { it.minIntrinsicHeight(width) }
+        val tiles = measurables.map {
+            it.measure(Constraints(minWidth = width, maxWidth = width, minHeight = minHeight))
+        }
+        val height = if (stacked) tiles.sumOf { it.height } + gaps else tiles.maxOf { it.height }
+        return layout(constraints.maxWidth, height) {
+            var x = 0
+            var y = 0
+            tiles.forEach {
+                it.placeRelative(x, y)
+                if (stacked) y += it.height + gap else x += width + gap
+            }
+        }
+    }
+}

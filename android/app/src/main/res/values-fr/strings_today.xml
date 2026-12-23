@@ -121,13 +121,13 @@
     <string name="today_vitals_rhr">FC repos</string>
     <string name="today_vitals_hrv">VFC</string>
     <string name="today_vitals_stress">Stress</string>
-    <string name="today_unit_avg">moy.</string>
     <string name="today_vitals_below_usual">%1$s sous l’habitude</string>
     <string name="today_vitals_above_usual">%1$s au-dessus de l’habitude</string>
     <string name="today_vitals_about_usual">comme d’habitude</string>
-    <string name="today_vitals_trend_usual">habituel</string>
-    <string name="today_vitals_trend_above">au-dessus de l’habitude</string>
-    <string name="today_vitals_trend_below">sous l’habitude</string>
+    <string name="today_vitals_last_night">La nuit dernière</string>
+    <string name="today_vitals_hrv_average">Moyenne sur %1$s jours : %2$s</string>
+    <string name="today_vitals_of_max">sur %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s sur %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery et stress</string>
     <string name="today_bb_charged">Rechargé</string>

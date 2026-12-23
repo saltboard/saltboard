@@ -213,7 +213,6 @@ class TodayModelTest {
         )
             .vitals
         assertEquals(TrendDirection.Up, vitals.restingHrTrend!!.direction)
-        assertEquals(false, vitals.restingHrTrend.favorable)
     }
 
     @Test

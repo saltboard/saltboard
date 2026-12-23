@@ -121,13 +121,13 @@
     <string name="today_vitals_rhr">Ruhe-HF</string>
     <string name="today_vitals_hrv">HFV</string>
     <string name="today_vitals_stress">Stress</string>
-    <string name="today_unit_avg">Ø</string>
     <string name="today_vitals_below_usual">%1$s unter üblich</string>
     <string name="today_vitals_above_usual">%1$s über üblich</string>
     <string name="today_vitals_about_usual">etwa wie üblich</string>
-    <string name="today_vitals_trend_usual">üblich</string>
-    <string name="today_vitals_trend_above">über üblich</string>
-    <string name="today_vitals_trend_below">unter üblich</string>
+    <string name="today_vitals_last_night">Letzte Nacht</string>
+    <string name="today_vitals_hrv_average">%1$s-Tage-Schnitt: %2$s</string>
+    <string name="today_vitals_of_max">von %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s von %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery &amp; Stress</string>
     <string name="today_bb_charged">Geladen</string>

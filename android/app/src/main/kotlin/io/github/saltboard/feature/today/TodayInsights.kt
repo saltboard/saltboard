@@ -181,20 +181,12 @@ object Baselines {
 /** Direction of a change compared with the usual value. */
 enum class TrendDirection { Up, Down, Same }
 
-/** Whether the change is favorable for the metric; null = neutral metric (arrow and number only). */
-data class Trend(val direction: TrendDirection, val delta: Double, val favorable: Boolean?)
+/** How far a value is from the usual, and in which direction; never whether that is good or bad. */
+data class Trend(val direction: TrendDirection, val delta: Double)
 
 object Trends {
-    /**
-     * Compares [value] with [baseline]. Within [threshold] the trend is [TrendDirection.Same].
-     * [higherIsBetter] null = neutral metric.
-     */
-    fun compare(
-        value: Double?,
-        baseline: Double?,
-        threshold: Double,
-        higherIsBetter: Boolean?,
-    ): Trend? {
+    /** Compares [value] with [baseline]. Within [threshold] the trend is [TrendDirection.Same]. */
+    fun compare(value: Double?, baseline: Double?, threshold: Double): Trend? {
         if (value == null || baseline == null) return null
         val delta = value - baseline
         val direction = when {
@@ -202,22 +194,13 @@ object Trends {
             delta <= -threshold -> TrendDirection.Down
             else -> TrendDirection.Same
         }
-        val favorable = when {
-            direction == TrendDirection.Same || higherIsBetter == null -> null
-            else -> (direction == TrendDirection.Up) == higherIsBetter
-        }
-        return Trend(direction, delta, favorable)
+        return Trend(direction, delta)
     }
 
     /** Relative comparison (e.g. steps, ±10%): [Trend.delta] is the change in percent. */
-    fun comparePercent(
-        value: Double?,
-        baseline: Double?,
-        thresholdPercent: Double,
-        higherIsBetter: Boolean?,
-    ): Trend? {
+    fun comparePercent(value: Double?, baseline: Double?, thresholdPercent: Double): Trend? {
         if (value == null || baseline == null || baseline <= 0.0) return null
         val percent = (value - baseline) / baseline * 100.0
-        return compare(percent, 0.0, thresholdPercent, higherIsBetter)
+        return compare(percent, 0.0, thresholdPercent)
     }
 }

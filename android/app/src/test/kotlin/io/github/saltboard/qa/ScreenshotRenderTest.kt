@@ -161,7 +161,10 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         }
         val model = previewModel(preview)
         compose.setContent {
-            SaltboardTheme(corners = if (smooth) CornerStyle.Smooth else CornerStyle.Circular) {
+            SaltboardTheme(
+                dynamicColor = false,
+                corners = if (smooth) CornerStyle.Smooth else CornerStyle.Circular,
+            ) {
                 ShareCard(model, Modifier.testTag(SHARE_IMAGE_TAG))
             }
         }

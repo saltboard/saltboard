@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -33,13 +34,20 @@ fun Modifier.viewTrendClickable(shape: Shape, onClick: (() -> Unit)?): Modifier 
     return this.clip(shape).clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
 }
 
-/** Chevron after a card title (20 dp) or a ring/tile label (16 dp). */
+/**
+ * Chevron after a card title (20 dp) or a ring/tile label (16 dp), in the card's quieter text colour
+ * [tint].
+ */
 @Composable
-fun TrendChevron(size: Dp = 20.dp, modifier: Modifier = Modifier) {
+fun TrendChevron(
+    size: Dp = 20.dp,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
     Icon(
         Icons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = tint,
         modifier = modifier.size(size),
     )
 }

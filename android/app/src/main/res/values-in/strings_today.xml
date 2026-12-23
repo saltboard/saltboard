@@ -122,13 +122,13 @@
     <string name="today_vitals_rhr">HR istirahat</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">Stres</string>
-    <string name="today_unit_avg">rata-rata</string>
     <string name="today_vitals_below_usual">%1$s di bawah biasanya</string>
     <string name="today_vitals_above_usual">%1$s di atas biasanya</string>
     <string name="today_vitals_about_usual">seperti biasanya</string>
-    <string name="today_vitals_trend_usual">seperti biasa</string>
-    <string name="today_vitals_trend_above">di atas biasanya</string>
-    <string name="today_vitals_trend_below">di bawah biasanya</string>
+    <string name="today_vitals_last_night">Tadi malam</string>
+    <string name="today_vitals_hrv_average">Rata-rata %1$s hari: %2$s</string>
+    <string name="today_vitals_of_max">dari %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s dari %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery &amp; stres</string>
     <string name="today_bb_charged">Terisi</string>
