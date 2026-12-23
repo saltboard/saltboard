@@ -392,8 +392,8 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
 - **Undo** appears after joining or separating and stays until the next change. It stands above the preview, far from
   "Share…".
 - **Low screens:** in landscape or with a large font (`shareSessionsAbovePreview`) the offer, Undo and the line about a
-  missing part are the first rows of the options, so the options keep room to scroll. Where the width does not hold
-  a sentence and its button side by side (`shareSentenceBesideButton`), the button takes a full-width line below.
+  missing part are the first rows of the options, so the options keep room to scroll. Below an
+  effective width of 340 dp (`CompactLayout.tileForm`) the button takes a full-width line under its sentence.
 - **The day's list** is the request the activity detail makes (`activitiesIn` for that day): from the cache with the
   first image, then by the usual cache rules. The activity index holds no start times and is not needed.
 - **The image** says the sport and "2 parts", with the date at the end of the line. Under the metrics a strip shows a bar

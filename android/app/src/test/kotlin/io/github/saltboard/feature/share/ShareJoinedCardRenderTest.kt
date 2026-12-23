@@ -4,20 +4,25 @@
 package io.github.saltboard.feature.share
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.art.sportSubject
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
@@ -110,23 +115,28 @@ class ShareJoinedCardRenderTest {
 
     private val taps = mutableListOf<String>()
 
+    private var fontScale by mutableFloatStateOf(1f)
+
     private fun showScreen(state: ShareUiState) = compose.setContent {
-        SaltboardTheme(dynamicColor = false) {
-            ShareScreenContent(
-                state = state,
-                onClose = {},
-                onOptions = {},
-                onSwapMetric = {},
-                onSurfMode = {},
-                onShowBrand = {},
-                onExport = { _, _ -> },
-                onExportHandled = {},
-                sessionActions = ShareSessionActions(
-                    onJoin = { taps += "join" },
-                    onUndo = { taps += "undo" },
-                    onRetry = { taps += "retry" },
-                ),
-            )
+        val density = Density(LocalDensity.current.density, fontScale)
+        CompositionLocalProvider(LocalDensity provides density) {
+            SaltboardTheme(dynamicColor = false) {
+                ShareScreenContent(
+                    state = state,
+                    onClose = {},
+                    onOptions = {},
+                    onSwapMetric = {},
+                    onSurfMode = {},
+                    onShowBrand = {},
+                    onExport = { _, _ -> },
+                    onExportHandled = {},
+                    sessionActions = ShareSessionActions(
+                        onJoin = { taps += "join" },
+                        onUndo = { taps += "undo" },
+                        onRetry = { taps += "retry" },
+                    ),
+                )
+            }
         }
     }
 
@@ -153,6 +163,20 @@ class ShareJoinedCardRenderTest {
         compose.onNodeWithText("Show activity name").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Join 2 sessions").performScrollTo().performClick()
         assertEquals(listOf("join"), taps)
+    }
+
+    /** Beside its button a sentence would have one word per line at 200 % font. */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-mdpi")
+    fun aLargeFontPutsTheButtonUnderItsSentence() {
+        showScreen(ShareUiState(single, NO_MAP, sessions = ShareSessions(offer = 2)))
+        fun sentence() =
+            compose.onNodeWithText("Same sport again within an hour").getUnclippedBoundsInRoot()
+        fun button() = compose.onNodeWithText("Join 2 sessions").getUnclippedBoundsInRoot()
+        assertTrue(button().left >= sentence().right)
+        compose.runOnIdle { fontScale = 2f }
+        compose.waitForIdle()
+        assertTrue(button().top >= sentence().bottom)
     }
 
     @Test

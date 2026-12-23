@@ -67,13 +67,6 @@ class ShareLayoutTest {
     }
 
     @Test
-    fun aLargeFontPutsTheButtonUnderItsSentence() {
-        assertTrue(shareSentenceBesideButton(widthDp = 328f))
-        assertFalse(shareSentenceBesideButton(widthDp = 328f, fontScale = 2f))
-        assertTrue(shareSentenceBesideButton(widthDp = 768f, fontScale = 2f))
-    }
-
-    @Test
     fun scrollingCollapsesThenPinsAndPullingDownExpands() {
         val h = sharePreviewHeights(viewportDp = 680f)
         var c = 0f

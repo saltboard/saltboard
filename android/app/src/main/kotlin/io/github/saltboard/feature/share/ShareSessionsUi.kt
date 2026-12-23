@@ -6,7 +6,6 @@ package io.github.saltboard.feature.share
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -35,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -46,13 +44,16 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.model.ActivityListItem
 
 /** What the user can do with the sessions of the image (3.5). */
@@ -137,11 +138,11 @@ internal fun SessionsBand(
 
 /**
  * A sentence with its [button]: side by side, or the sentence above a full-width button where the
- * width does not hold both ([shareSentenceBesideButton]).
+ * effective width gives tiles a row of their own too ([CompactLayout.tileForm]).
  */
 @Composable
 private fun BandRow(text: String, button: @Composable (Modifier) -> Unit) {
-    val fontScale = LocalDensity.current.fontScale
+    val stacked = CompactLayout.tileForm(windowWidthDp(), currentFontScale()).ownRow
     val sentence = @Composable { modifier: Modifier ->
         Text(
             text,
@@ -149,20 +150,20 @@ private fun BandRow(text: String, button: @Composable (Modifier) -> Unit) {
             modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = SaltboardSpacing.xs)) {
-        if (shareSentenceBesideButton(maxWidth.value, fontScale)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                sentence(Modifier.weight(1f))
-                button(Modifier)
-            }
-        } else {
-            Column {
-                sentence(Modifier.fillMaxWidth())
-                button(Modifier.fillMaxWidth())
-            }
+    val line = Modifier.fillMaxWidth().padding(bottom = SaltboardSpacing.xs)
+    if (stacked) {
+        Column(line) {
+            sentence(Modifier.fillMaxWidth())
+            button(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            line,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            sentence(Modifier.weight(1f))
+            button(Modifier)
         }
     }
 }

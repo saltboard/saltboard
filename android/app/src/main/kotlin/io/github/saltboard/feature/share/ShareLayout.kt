@@ -117,13 +117,6 @@ const val SHARE_PREVIEW_MAX_DP = 420f
 /** Never smaller than this, so the image stays recognisable. */
 const val SHARE_PREVIEW_MIN_DP = 160f
 
-/** Width (dp, at font scale 1) that holds a sentence of a few words per line beside its button. */
-private const val SENTENCE_BESIDE_BUTTON_MIN_DP = 280f
-
-/** Whether a line about the sessions, [widthDp] wide, has its button beside the sentence. */
-fun shareSentenceBesideButton(widthDp: Float, fontScale: Float = 1f): Boolean =
-    widthDp >= SENTENCE_BESIDE_BUTTON_MIN_DP * fontScale
-
 /** Viewport height (dp, at font scale 1) from which the sessions' lines fit above the preview. */
 private const val SESSIONS_ABOVE_MIN_DP = 400f
 
