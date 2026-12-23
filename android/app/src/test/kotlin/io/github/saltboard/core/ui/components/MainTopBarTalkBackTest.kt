@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -60,6 +61,7 @@ class MainTopBarTalkBackTest {
                     subtitle = "Monday",
                     period = BarPeriod(
                         order = 1,
+                        kind = PeriodKind.Day,
                         isCurrent = isCurrent,
                         canGoBack = true,
                         canGoForward = !isCurrent,
@@ -136,6 +138,9 @@ class MainTopBarTalkBackTest {
 
     @Test
     fun aWidePhoneShowsTheWayBackAsAButtonOnly() = assertButtonOnly(WindowSize(411, 1f))
+
+    @Test
+    fun aNarrowPhoneShowsTheWayBackBesideAShortDate() = assertButtonOnly(WindowSize(320, 1f))
 
     private fun assertButtonOnly(size: WindowSize) {
         show(size)

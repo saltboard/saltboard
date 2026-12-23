@@ -89,7 +89,7 @@ object CompactLayout {
         val width = effectiveWidthDp(widthDp, fontScale)
         return when {
             width < SIDE_BY_SIDE_FROM_DP -> TopBarForm.ScrollsAway
-            width < SHARED_ROW_FROM_DP -> TopBarForm.StepsBelow
+            width < SHARED_ROW_FROM_DP -> TopBarForm.DateBelow
             else -> TopBarForm.OneRow
         }
     }
@@ -135,12 +135,15 @@ enum class TopBarForm {
     /** Title and date, then the arrows and the settings, in one row that stays. */
     OneRow,
 
-    /** The arrows stand under the date, so title and date have the whole width; the bar stays. */
-    StepsBelow,
+    /**
+     * The date has the whole width under the title. The arrows stand in the title's row, or under
+     * the date where the screen's titles do not fit beside them; the bar stays.
+     */
+    DateBelow,
 
     /**
-     * Large text in a narrow window: the bar would cover too much of it, so it scrolls away with
-     * the content. The arrows stand in the title's row when they fit there.
+     * As [DateBelow], with large text in a narrow window: the bar would cover too much of it, so it
+     * scrolls away with the content.
      */
     ScrollsAway,
 }

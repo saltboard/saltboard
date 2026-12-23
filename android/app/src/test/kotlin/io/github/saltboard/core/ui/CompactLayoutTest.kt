@@ -91,9 +91,9 @@ class CompactLayoutTest {
     fun theTopBarFollowsTheEffectiveWidth() {
         assertEquals(TopBarForm.OneRow, CompactLayout.topBarForm(360f, 1f))
         assertEquals(TopBarForm.OneRow, CompactLayout.topBarForm(340f, 1f))
-        assertEquals(TopBarForm.StepsBelow, CompactLayout.topBarForm(339f, 1f))
-        assertEquals(TopBarForm.StepsBelow, CompactLayout.topBarForm(411f, 1.3f))
-        assertEquals(TopBarForm.StepsBelow, CompactLayout.topBarForm(240f, 1f))
+        assertEquals(TopBarForm.DateBelow, CompactLayout.topBarForm(339f, 1f))
+        assertEquals(TopBarForm.DateBelow, CompactLayout.topBarForm(411f, 1.3f))
+        assertEquals(TopBarForm.DateBelow, CompactLayout.topBarForm(240f, 1f))
         assertEquals(TopBarForm.ScrollsAway, CompactLayout.topBarForm(411f, 2f))
         // A tablet or a phone on its side keeps one row at every font size.
         assertEquals(TopBarForm.OneRow, CompactLayout.topBarForm(800f, 2f))

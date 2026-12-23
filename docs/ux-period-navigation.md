@@ -37,9 +37,10 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
   Dec 23", and read again (politely) when the period changes.
 - **`‹` and `›`** (48 dp) go one period back and forward. `‹` is disabled at the 3-year limit, `›` at the current
   period. TalkBack names where they go: "Previous day, Tuesday, December 22".
-- **`⟲`** "Go to today" / "Go to this week" / "Go to this month", off the current period only. It needs room for a fourth
-  button: an effective width of 400 dp, the row of arrows under the date, or, on a narrower phone, a title and date
-  that stay whole beside it ("Dec 21" does, a long week range does not). Elsewhere the way back is the picker's
+- **`⟲`** "Go to today" / "Go to this week" / "Go to this month", off the current period only. It stands before the arrows,
+  which it never moves, and needs room for a fourth button: an effective width of 400 dp, or a title that stays whole
+  beside it at its full size, with the date where the date stands beside the buttons too ("Dec 21" does, a long week
+  range does not). Where the arrows stand under the date, it follows them. Elsewhere the way back is the picker's
   "Today", a tap on the selected tab, and an action of the title for TalkBack.
 - **`⚙`** "Settings", at every size; a screen with a back arrow has none.
 
@@ -48,8 +49,13 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
 | Effective width | Form |
 |---|---|
 | from 340 dp | One row of 64 dp, the same height for every period, and taller with larger text. It stays. |
-| 240 to 340 dp | The arrows stand under the date, which has the whole width. It stays. |
-| below 240 dp | The bar scrolls away with the content and is back at the top of the list, before a pull refreshes (also after a tap on the selected tab, and when a keyboard moves the focus to it). The arrows stand beside the title while both fit, otherwise under the date. |
+| 240 to 340 dp | Title, arrows and `⚙` share the first row; the date has the whole width under it. It stays. |
+| below 240 dp | The same, but the bar scrolls away with the content and is back at the top of the list, before a pull refreshes (also after a tap on the selected tab, and when a keyboard moves the focus to it). |
+
+Below 340 dp the arrows go under the date only where a title of the screen does not fit beside them on one line, at its
+smallest size. The widest title the screen can show decides (its names and a date of every month,
+`PeriodTitles.sampleTitles`; on a metric the metric's name), not the shown one, so the arrows never move while the user
+steps.
 
 Nothing is cut: a long title gets smaller, from `titleLarge` to `titleMedium`, and then wraps between words; the date
 wraps.

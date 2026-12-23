@@ -15,11 +15,12 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.settleUntil
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -27,7 +28,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * On the four main screens every state of the data is said once, and nothing repeats it: the age
@@ -51,9 +51,9 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
     fun theStateIsSaidOnce() {
         val once = expected().associateWith { 1 }
         open()
-        // The background work runs on real threads: a slow machine gets more time to load.
-        repeat(MORE_ROUNDS) { if (said() != once) settle() }
-        settle()
+        compose.settleUntil(SETTLE_STEPS, "$screen in $state: $once") { said() == once }
+        // Nothing more is said later.
+        compose.settle(SETTLE_STEPS)
         assertEquals("$screen in $state", once, said())
     }
 
@@ -144,24 +144,17 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, null) }
-        repeat(2) { settle() }
-        if (qaState.refreshes) refreshShownPage(compose)
-    }
-
-    /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
-    private fun settle() {
-        repeat(SETTLE_STEPS) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
+        if (qaState.refreshes) {
+            // The cached data with its age first, then the refresh that fails over it.
+            compose.settleUntil(SETTLE_STEPS, "$screen in $state: the age") {
+                Message.Age in said()
+            }
+            refreshShownPage(compose)
         }
     }
 
     companion object {
         private const val SETTLE_STEPS = 20
-        private const val MORE_ROUNDS = 8
-        private const val STEP_MILLIS = 50L
 
         /** "as of 06:40", "as of Dec 21, 6:40 AM"; a card's "as of Nov 26" has no time. */
         private val AGE = Regex("as of .*\\d:\\d\\d.*")

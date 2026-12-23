@@ -49,6 +49,7 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
+import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
@@ -149,10 +150,14 @@ fun TrendsScreen(
         topBar = {
             val title = barTitle(state)
             SaltboardMainTopBar(
-                title = title.relative?.let { stringResource(it.word) } ?: title.title,
+                title = title.firstLine(),
                 subtitle = title.detail,
                 period = BarPeriod(
                     order = state.range.start.toEpochDay(),
+                    kind = when (period) {
+                        TrendsPeriod.Week -> PeriodKind.Week
+                        TrendsPeriod.Month -> PeriodKind.Month
+                    },
                     isCurrent = state.isCurrent,
                     canGoBack = state.canGoBack,
                     canGoForward = state.canGoForward,

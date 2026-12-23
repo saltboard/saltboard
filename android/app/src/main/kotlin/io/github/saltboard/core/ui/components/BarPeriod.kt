@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.PeriodKind
 import java.time.LocalDate
 
 /**
@@ -16,10 +17,13 @@ import java.time.LocalDate
  *
  * @property order orders periods for the title's animation: an older one is smaller (its first
  *   epoch day).
+ * @property kind what the title names, so the bar knows how wide it can get; null when the title
+ *   does not change with the period (a metric).
  * @property isCurrent today, this week or this month: there is nothing to go back to.
  */
 class BarPeriod(
     val order: Long,
+    val kind: PeriodKind?,
     val isCurrent: Boolean,
     val canGoBack: Boolean,
     val canGoForward: Boolean,

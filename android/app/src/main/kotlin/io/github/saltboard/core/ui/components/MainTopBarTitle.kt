@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -71,6 +72,21 @@ private fun barDateStyle(): TextStyle = MaterialTheme.typography.bodyMedium
 @Composable
 internal fun fullTitle(title: String): IntSize =
     rememberTextMeasurer().measure(title, barTitleStyle(), softWrap = false).size
+
+/** What the widest of [titles] takes on one line at the smallest size of a title, px. */
+@Composable
+internal fun widestSmallTitle(titles: List<String>): Int {
+    val measurer = rememberTextMeasurer()
+    val style = barTitleStyle().copy(fontSize = smallestTitleSize())
+    return remember(measurer, style, titles) {
+        titles.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+    }
+}
+
+/** The size a long title gets smaller to before it wraps. */
+@Composable
+@ReadOnlyComposable
+private fun smallestTitleSize(): TextUnit = MaterialTheme.typography.titleMedium.fontSize
 
 /** What the line under the title takes on one line, px. */
 @Composable
@@ -141,7 +157,7 @@ internal fun BarTitleBlock(
                         .copy(color = LocalContentColor.current, hyphens = Hyphens.Auto),
                     autoSize = WholeTitleSize(
                         max = barTitleStyle().fontSize,
-                        min = MaterialTheme.typography.titleMedium.fontSize,
+                        min = smallestTitleSize(),
                     ),
                 )
             }

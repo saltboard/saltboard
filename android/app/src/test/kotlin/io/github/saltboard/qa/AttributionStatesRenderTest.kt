@@ -16,11 +16,13 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.shows
+import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -31,7 +33,6 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * Every data screen shows the attribution line under its title in every state the QA job renders
@@ -104,8 +105,38 @@ class AttributionStatesRenderTest(
         } else {
             content = container to route
         }
-        settle()
+        val content = contentOf(account, qaState)
+        compose.settleUntil(SETTLE_STEPS, "$screen/${set.key}/${qaState.key} with \"$content\"") {
+            compose.shows(content, substring = true) &&
+                (qaState == QaState.Loading || !compose.showsLoading())
+        }
         return attribution()
+    }
+
+    /** A text [screen] shows once [account]'s data is there, or once [qaState] is. */
+    private fun contentOf(account: SyntheticAccount, qaState: QaState): String {
+        val strings = compose.activity
+        return when {
+            // The requests never answer: the attribution line is all there is to wait for.
+            qaState == QaState.Loading -> strings.getString(R.string.source_garmin)
+
+            qaState == QaState.Failed || qaState == QaState.RateLimited ->
+                strings.getString(R.string.action_retry)
+
+            account.dataSet == QaDataSet.EmptyAccount -> when (screen) {
+                "activities" -> strings.getString(R.string.activities_empty)
+                "metric-sleep" -> strings.getString(R.string.metric_gap_not_synced)
+                else -> strings.getString(R.string.hint_welcome_title)
+            }
+
+            else -> when (screen) {
+                "today" -> strings.getString(R.string.today_sleep_title)
+                "week", "month" -> strings.getString(R.string.trends_totals_title)
+                "activities" -> account.activities.first().type.title
+                ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)
+                else -> "Bedtime " // The night's line, metric_bed_wake.
+            }
+        }
     }
 
     /** The one attribution line on screen: one merged (TalkBack) node; its text's own bounds. */
@@ -125,16 +156,6 @@ class AttributionStatesRenderTest(
             .minBy { it.height }
     }
 
-    /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
-    private fun settle() {
-        repeat(SETTLE_STEPS) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
-        }
-    }
-
     /** Equal to a pixel: both sides are rounded to whole pixels on their own. */
     private fun assertNear(what: String, expected: Float, actual: Float) {
         assertTrue(
@@ -146,7 +167,6 @@ class AttributionStatesRenderTest(
     companion object {
         private const val ACTIVITY_DETAIL = "activity-detail"
         private const val SETTLE_STEPS = 40
-        private const val STEP_MILLIS = 50L
 
         private val SCREENS =
             listOf("today", "week", "month", "activities", ACTIVITY_DETAIL, "metric-sleep")

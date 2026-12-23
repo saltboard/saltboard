@@ -30,6 +30,20 @@ class PeriodTitlesTest {
         assertEquals("Wed, 25 Nov", other.date)
     }
 
+    /** The top bar takes its form from these, so they are the long ones of each kind. */
+    @Test
+    fun theSampleTitlesAreTheWideOnesOfEveryMonth() {
+        val days = PeriodTitles.sampleTitles(PeriodKind.Day, locale)
+        assertEquals(12, days.size)
+        assertEquals("28 Sep 2026", days[8])
+        val weeks = PeriodTitles.sampleTitles(PeriodKind.Week, locale)
+        assertEquals("28 Sep – 4 Oct", weeks[8])
+        assertEquals("28 Nov – 4 Dec", weeks.last())
+        val months = PeriodTitles.sampleTitles(PeriodKind.Month, locale)
+        assertEquals(12, months.size)
+        assertEquals("September", months[8])
+    }
+
     @Test
     fun dayAddsYearOutsideCurrentYear() {
         assertEquals("Wed, 3 Dec 2025", PeriodTitles.day(d("2025-12-03"), today, locale).date)

@@ -25,6 +25,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.BarTitle
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TopBarForm
 import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
@@ -49,8 +50,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The top bar in every shipped language at 320, 360 and 411 dp and 100, 130 and 200 % font, in the
  * real fonts, over every kind of period: title and date are whole, on one line each at 100 %, no
- * word breaks inside, the buttons keep their place and size, and one row has one height for every
- * period, so a step to another one moves nothing.
+ * word breaks inside, the buttons keep their place and size, and the bar has one form and height for
+ * every period of a kind, so a step to another one moves nothing.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -108,16 +109,18 @@ class MainTopBarRenderTest(private val language: String) {
         WindowSize.PHONES.forEach { size ->
             (periods.keys + ACTIVITIES).forEach { checkBar(size, it) }
             checkHeights(size, periods.keys + ACTIVITIES)
+            periods.keys.groupBy(::kindOf).forEach { (kind, names) -> checkForm(size, kind, names) }
         }
     }
 
     @Composable
     private fun PeriodBar(name: String, title: BarTitle) {
         SaltboardMainTopBar(
-            title = title.relative?.let { stringResource(it.word) } ?: title.title,
+            title = title.firstLine(),
             subtitle = title.detail,
             period = BarPeriod(
                 order = 0,
+                kind = kindOf(name),
                 isCurrent = name in CURRENT,
                 canGoBack = true,
                 canGoForward = name !in CURRENT,
@@ -176,16 +179,31 @@ class MainTopBarRenderTest(private val language: String) {
                 assertEquals("$where: one row", bar.center.y, it.center.y, 1f)
             }
 
-            TopBarForm.StepsBelow -> steps.forEach {
-                assertTrue("$where: under the date", it.top >= date.bottom - 1f)
-            }
-
-            TopBarForm.ScrollsAway -> steps.forEach {
-                val besideTitle = it.center.y < date.center.y
-                assertTrue("$where: in a row", besideTitle || it.top >= date.bottom - 1f)
+            TopBarForm.DateBelow, TopBarForm.ScrollsAway -> steps.forEach {
+                val aboveDate = it.bottom <= date.top + 1f
+                assertTrue("$where: in a row", aboveDate || it.top >= date.bottom - 1f)
             }
         }
     }
+
+    /**
+     * The arrows stand in the same place over every period of a kind, whatever its title; and beside
+     * the title on every phone, unless large text leaves no room there.
+     */
+    private fun checkForm(size: WindowSize, kind: PeriodKind, names: List<String>) {
+        val settings = compose.activity.getString(R.string.settings_title)
+        val beside = names.associateWith {
+            val gear = button(size, it, settings).wholeBounds
+            STEPS.all { step -> button(size, it, step).wholeBounds.overlapsRowOf(gear) }
+        }
+        val what = "$language $size $kind: beside the title $beside"
+        assertEquals(what, 1, beside.values.toSet().size)
+        if (size.widthDp / size.fontScale >= BESIDE_FROM_DP) {
+            assertTrue(what, beside.values.all { it })
+        }
+    }
+
+    private fun Rect.overlapsRowOf(other: Rect) = top < other.bottom && other.top < bottom
 
     /** One row: one height for all periods and screens. Two lines of large text: a limit. */
     private fun checkHeights(size: WindowSize, names: Collection<String>) {
@@ -200,7 +218,11 @@ class MainTopBarRenderTest(private val language: String) {
                 assertTrue("$language $size: $heights", usual.values.first() >= ONE_ROW_DP)
             }
 
-            TopBarForm.StepsBelow -> Unit
+            TopBarForm.DateBelow -> if (size.fontScale == 1f) {
+                val usual = heights.filterKeys { it != NEW_YEAR && it != NEW_YEAR_CURRENT }
+                val spread = usual.values.max() - usual.values.min()
+                assertTrue("$language $size: $heights", spread <= 1)
+            }
 
             TopBarForm.ScrollsAway -> {
                 val height = heights.getValue("today")
@@ -266,6 +288,17 @@ class MainTopBarRenderTest(private val language: String) {
         private const val GO_TO_CURRENT = "current"
         private val STEPS = listOf(PREVIOUS, NEXT)
         private val CURRENT = setOf("today", "sunday", "thisWeek", "thisMonth", NEW_YEAR_CURRENT)
+
+        /** What the names in [periods] step through. */
+        private fun kindOf(name: String): PeriodKind = when {
+            name == NEW_YEAR || name == NEW_YEAR_CURRENT -> PeriodKind.Week
+            name.contains("week", ignoreCase = true) -> PeriodKind.Week
+            name.contains("month", ignoreCase = true) -> PeriodKind.Month
+            else -> PeriodKind.Day
+        }
+
+        /** The effective width of a 360 dp phone at 130 % font. */
+        private const val BESIDE_FROM_DP = 276f
 
         /** The test window is mdpi: one px is one dp. */
         private const val ONE_ROW_DP = 64

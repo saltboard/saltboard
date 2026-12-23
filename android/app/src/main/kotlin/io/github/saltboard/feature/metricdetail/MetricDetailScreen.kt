@@ -137,6 +137,7 @@ fun MetricDetailScreen(
                 subtitle = dateText(state.date, state.today),
                 period = BarPeriod(
                     order = state.date.toEpochDay(),
+                    kind = null,
                     isCurrent = state.isToday,
                     canGoBack = state.canGoBack,
                     canGoForward = !state.isToday,

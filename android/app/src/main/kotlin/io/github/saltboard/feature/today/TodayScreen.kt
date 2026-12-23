@@ -34,6 +34,7 @@ import io.github.saltboard.core.time.localTime
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PagedScrollMemory
+import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
@@ -142,10 +143,11 @@ fun TodayScreen(
         topBar = {
             val title = PeriodTitles.dayBar(state.date, state.today)
             SaltboardMainTopBar(
-                title = title.relative?.let { stringResource(it.word) } ?: title.title,
+                title = title.firstLine(),
                 subtitle = title.detail,
                 period = BarPeriod(
                     order = state.date.toEpochDay(),
+                    kind = PeriodKind.Day,
                     isCurrent = state.isToday,
                     canGoBack = state.date.isAfter(oldest),
                     canGoForward = state.canGoForward,

@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -29,13 +30,13 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.settleUntil
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -43,7 +44,6 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * Every metric detail screen (#142), as the app draws it with a synthetic account (the QA
@@ -80,20 +80,22 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         compose.mainClock.autoAdvance = false
         val route = MetricDetailRoute(metric.name, "${account.today}", metric.defaultRange.name)
         compose.setContent { SaltboardRoot(container, launchRoute = route) }
-        settle(LOAD_STEPS)
+        // Its charts are the last to arrive: with data, they can be scrubbed.
+        compose.settleUntil(LOAD_STEPS, "$metric: ${chartsToScrub(metric)} charts with data") {
+            charts().fetchSemanticsNodes().size == chartsToScrub(metric)
+        }
     }
 
-    /**
-     * Lets the app work for [steps] steps of [STEP_MILLIS]: background work on real threads, the
-     * UI on the test's clock, which only moves here (as `SwipeScreensScrollLockTest`).
-     */
-    private fun settle(steps: Int) {
-        repeat(steps) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
-        }
+    /** Every chart with points to scrub. */
+    private fun charts(): SemanticsNodeInteractionCollection {
+        val nextPoint = compose.activity.getString(R.string.chart_next_point)
+        return compose.onAllNodes(
+            SemanticsMatcher("a chart to scrub") { node ->
+                node.config.getOrNull(SemanticsActions.CustomActions).orEmpty()
+                    .any { it.label == nextPoint }
+            },
+            useUnmergedTree = true,
+        )
     }
 
     /** The top bar's subtitle starts with [word] ("Today · 17 Dec", "Yesterday · 16 Dec"). */
@@ -107,6 +109,10 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
 
     private fun assertDay(word: Int, case: String) = assertTrue("$metric: $case", showsDay(word))
 
+    /** Lets a gesture play out and waits for the day it leads to. */
+    private fun settleOnDay(word: Int, case: String) =
+        compose.settleUntil(GESTURE_STEPS, "$metric: $case") { showsDay(word) }
+
     /** 60 % of the window's width, px: a swipe that pages. */
     private fun swipeDistance(): Float = compose.onRoot().fetchSemanticsNode().size.width * 0.6f
 
@@ -115,7 +121,6 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         // "Previous day, Tuesday 16 December": found by the words before the date.
         val words = compose.activity.getString(label, "").trimEnd(',', ' ')
         compose.onAllNodesWithContentDescription(words, substring = true)[0].performClick()
-        settle(GESTURE_STEPS)
     }
 
     /** A swipe from [from] that moves the finger right by [distance] px. */
@@ -136,34 +141,25 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         compose.onAllNodesWithText(source, substring = true)[0].performTouchInput {
             swipeRight(Offset(0f, centerY), distance)
         }
-        settle(GESTURE_STEPS)
-        assertDay(R.string.period_yesterday, "a swipe shows the day before")
+        settleOnDay(R.string.period_yesterday, "a swipe shows the day before")
 
         tap(R.string.period_next_day)
-        assertDay(R.string.period_today, "the next-day arrow goes back to today")
+        settleOnDay(R.string.period_today, "the next-day arrow goes back to today")
         tap(R.string.period_previous_day)
-        assertDay(R.string.period_yesterday, "the previous-day arrow goes back again")
+        settleOnDay(R.string.period_yesterday, "the previous-day arrow goes back again")
     }
 
     @Test
     fun chartScrubbingAndTheRangeButtonsKeepTheirGestures() {
         open()
         // Every chart with points to scrub: a drag across it moves its marker, not the day.
-        val nextPoint = compose.activity.getString(R.string.chart_next_point)
-        val charts = compose.onAllNodes(
-            SemanticsMatcher("a chart to scrub") { node ->
-                node.config.getOrNull(SemanticsActions.CustomActions).orEmpty()
-                    .any { it.label == nextPoint }
-            },
-            useUnmergedTree = true,
-        )
-        repeat(charts.fetchSemanticsNodes().size) { i ->
-            charts[i].performTouchInput {
+        repeat(chartsToScrub(metric)) { i ->
+            charts()[i].performTouchInput {
                 down(Offset(width * 0.2f, centerY))
                 repeat(SWIPE_FRAMES) { moveBy(Offset(width * 0.6f / SWIPE_FRAMES, 0f)) }
                 up()
             }
-            settle(GESTURE_STEPS)
+            compose.settle(GESTURE_STEPS)
             assertDay(R.string.period_today, "scrubbing chart $i keeps the day")
         }
 
@@ -179,11 +175,13 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         val label = other.fetchSemanticsNodes().first()
             .config[SemanticsProperties.ContentDescription].first()
         other[0].performClick()
-        settle(GESTURE_STEPS)
-        val selected = compose.onAllNodes(
-            ranges.and(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)),
-        ).fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].first() }
-        assertEquals("$metric: the tapped range is selected", listOf(label), selected)
+        compose.settleUntil(GESTURE_STEPS, "$metric: only the tapped range is selected") {
+            val selected = compose.onAllNodes(
+                ranges.and(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)),
+            ).fetchSemanticsNodes()
+            listOf(label) ==
+                selected.map { it.config[SemanticsProperties.ContentDescription].first() }
+        }
         assertDay(R.string.period_today, "a tap on a range keeps the day")
 
         // A swipe that starts on the range buttons changes the day.
@@ -191,8 +189,7 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         compose.onAllNodes(ranges)[0].performTouchInput {
             swipeRight(Offset(centerX, centerY), distance)
         }
-        settle(GESTURE_STEPS)
-        assertDay(R.string.period_yesterday, "a swipe on the range buttons shows the day before")
+        settleOnDay(R.string.period_yesterday, "a swipe on the range buttons shows the day before")
     }
 
     /** The TalkBack names of every range button ("Last 30 days"...). */
@@ -208,10 +205,15 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
     }.toSet()
 
     companion object {
-        private const val STEP_MILLIS = 50L
         private const val LOAD_STEPS = 60
         private const val GESTURE_STEPS = 30
         private const val SWIPE_FRAMES = 10
+
+        /** The metrics with a chart of the day to scrub, above the history chart every one has. */
+        private val DAY_CHARTS =
+            setOf(DetailMetric.HeartRate, DetailMetric.BodyBattery, DetailMetric.Sleep)
+
+        private fun chartsToScrub(metric: DetailMetric): Int = if (metric in DAY_CHARTS) 2 else 1
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

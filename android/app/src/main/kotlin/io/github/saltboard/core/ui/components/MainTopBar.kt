@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -43,6 +44,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.PeriodKind
+import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TopBarForm
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
@@ -95,16 +99,11 @@ fun SaltboardMainTopBar(
                     .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                     .then(if (scroll != null) Modifier.leavesWith(scroll) else Modifier),
             ) {
-                when (val form = CompactLayout.topBarForm(windowWidthDp(), currentFontScale())) {
+                when (CompactLayout.topBarForm(windowWidthDp(), currentFontScale())) {
                     TopBarForm.OneRow -> OneRowBar(text, period, onBack, onSettings)
 
-                    TopBarForm.StepsBelow, TopBarForm.ScrollsAway -> StackedBar(
-                        text,
-                        period,
-                        onBack,
-                        onSettings,
-                        stepsMayShareRow = form == TopBarForm.ScrollsAway,
-                    )
+                    TopBarForm.DateBelow, TopBarForm.ScrollsAway ->
+                        StackedBar(text, period, onBack, onSettings)
                 }
             }
         }
@@ -198,7 +197,8 @@ private fun OneRowBar(
 
 /**
  * The bar of a narrow window or large text: the date has the whole width under the title. The
- * arrows stand under it, or with [stepsMayShareRow] next to the title while both fit.
+ * arrows stand beside the title, or under the date where a title of this screen does not fit beside
+ * them ([stepsFitBesideTitle]).
  */
 @Composable
 private fun StackedBar(
@@ -206,7 +206,6 @@ private fun StackedBar(
     period: BarPeriod?,
     onBack: (() -> Unit)?,
     onSettings: (() -> Unit)?,
-    stepsMayShareRow: Boolean,
 ) {
     BoxWithConstraints(
         Modifier
@@ -216,9 +215,14 @@ private fun StackedBar(
     ) {
         val back = if (onBack != null) ButtonSize else 0.dp
         val settings = if (onSettings != null) ButtonSize else 0.dp
-        val stepsInRow = period != null && stepsMayShareRow &&
-            back + wholeTitleWidth(text.title) + StepsWidth + settings <= maxWidth
-        val showCurrent = period?.isCurrent == false && !stepsInRow
+        val besideSteps = maxWidth - back - StepsWidth - settings
+        val stepsInRow = period != null && stepsFitBesideTitle(text.title, period, besideSteps)
+        // Beside the title only where this title leaves room at its full size.
+        val showCurrent = period?.isCurrent == false &&
+            (!stepsInRow || wholeTitleWidth(text.title) + ROUNDING <= besideSteps - ButtonSize)
+        val rowPeriod = period.takeIf { stepsInRow }
+        val steps = if (stepsInRow) StepsWidth else 0.dp
+        val current = if (stepsInRow && showCurrent) ButtonSize else 0.dp
         Column {
             Row {
                 if (onBack != null) BackButton(onBack)
@@ -227,7 +231,7 @@ private fun StackedBar(
                     period,
                     currentAction = !showCurrent,
                     // The buttons lie over the end of the title's row; the date runs under them.
-                    titleEnd = settings + if (stepsInRow) StepsWidth else 0.dp,
+                    titleEnd = current + steps + settings,
                     titleMinHeight = ButtonSize,
                     modifier = Modifier.weight(1f),
                 )
@@ -239,21 +243,32 @@ private fun StackedBar(
                 }
             }
         }
-        TitleRowButtons(
-            period.takeIf { stepsInRow },
-            onSettings,
-            Modifier.align(Alignment.TopEnd).height(ButtonSize),
-        )
+        Row(Modifier.align(Alignment.TopEnd).height(ButtonSize)) {
+            if (rowPeriod != null) {
+                if (showCurrent) CurrentButton(rowPeriod)
+                StepButtons(rowPeriod)
+            }
+            if (onSettings != null) SettingsButton(onSettings)
+        }
     }
 }
 
-/** The buttons at the end of the title's row: the arrows of [steps], if any, then the settings. */
+/**
+ * Whether every title the screen can show takes one line in [room], if need be at the smallest
+ * size: decided by the widest one, not by the shown [title], so the arrows never move while the
+ * user steps.
+ */
 @Composable
-private fun TitleRowButtons(steps: BarPeriod?, onSettings: (() -> Unit)?, modifier: Modifier) {
-    Row(modifier) {
-        if (steps != null) StepButtons(steps)
-        if (onSettings != null) SettingsButton(onSettings)
+private fun stepsFitBesideTitle(title: String, period: BarPeriod, room: Dp): Boolean {
+    val kind = period.kind
+    val titles = if (kind == null) {
+        listOf(title)
+    } else {
+        remember(kind, Format.locale()) { PeriodTitles.sampleTitles(kind) } +
+            kind.words.map { stringResource(it.word) }
     }
+    val width = with(LocalDensity.current) { widestSmallTitle(titles).toDp() }
+    return width + PICKER_ICON_SIZE + ROUNDING <= room
 }
 
 /** What [title] and the ▾ behind it take on one line at the full size. */
@@ -344,6 +359,7 @@ private fun MainTopBarPreviews() {
         subtitle = subtitle,
         period = BarPeriod(
             order = if (current) 1 else 0,
+            kind = PeriodKind.Day,
             isCurrent = current,
             canGoBack = true,
             canGoForward = !current,
