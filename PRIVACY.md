@@ -15,6 +15,7 @@ This page describes the Android app as built from this repository. It is checked
 |---|---|---|
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
+| Which sessions you joined into one, on the Share screen | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" keeps it; signing out deletes it |
 | Settings (units, theme, filters) | the app's private storage | no personal data |
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
@@ -33,7 +34,7 @@ This page describes the Android app as built from this repository. It is checked
   clears the clipboard if it still holds that copy when you sign out or turn extended logs or the options off.
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
-- **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, the share images in its cache, and
+- **Sign out** (Settings) deletes the key, the token, all cached data, your joined sessions, the map tile cache, the share images in its cache, and
   the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, empties the network log
   of the developer options and sets the app's language back to Automatic.
 - Uninstalling the app deletes everything above.
@@ -84,12 +85,16 @@ your **IP address**, the **time** and the app's **User-Agent** (`Saltboard-Andro
 ## Share images
 
 When you tap Share, Saltboard draws an image on your phone with what you chose to include (for example the route
-map, distance, time and heart rate) and hands it to the app you pick, with a short text description (the activity's
-name, main number, duration and date). From then on, what happens to the image is up to that app, under its own terms,
-and to the people you send it to. The image can reveal where you were: through the route (with or without the map), the
-place name if you turn it on, and the activity's name, which is always shown and often contains the place in Garmin's
-own names (such as "Lagoon Bay Running"). You can leave out the route and the place name on the Share screen; the
-activity's name can be changed in Garmin Connect.
+map, distance, time and heart rate) and hands it to the app you pick, with a short text description (the sport, main
+number, duration and date). From then on, what happens to the image is up to that app, under its own terms, and to the
+people you send it to. The image can reveal where you were: through the route (with or without the map), which you can
+leave out, and through the place name and the activity's name, which are off until you turn them on. Garmin's own names
+often contain the place (such as "Lagoon Bay Running"). With "Show activity name" on, the name replaces the sport on the
+image and in the text description.
+
+You can join several sessions of one day into one image. It shows their totals, the values of each part and how long the
+breaks between them were compared with the parts, never when they were. "Hide start and end" cuts the route of every
+part at both ends, so also around the breaks.
 
 "Save image" puts the image into the folder `Pictures/Saltboard` of your phone's shared storage. From then on it is an
 ordinary picture in your gallery: apps that you let see your photos can read it, and a photo backup, if you use one,

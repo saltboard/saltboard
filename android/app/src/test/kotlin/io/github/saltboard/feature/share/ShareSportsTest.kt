@@ -141,7 +141,7 @@ class ShareSportsTest {
             ),
         )
         val c = content("running", summary, details)
-        assertEquals(listOf(-33.10 to 68.10, -33.13 to 68.13), c.track)
+        assertEquals(listOf(-33.10 to 68.10, -33.13 to 68.13), c.tracks.single())
         assertTrue(c.hasTrack)
         assertFalse(content("running", summary).hasTrack)
     }

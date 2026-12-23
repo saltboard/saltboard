@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,12 +83,23 @@ class ShareModelTest {
                 ShareMapMode.RouteOnly,
                 hideEnds = false,
                 showPlace = true,
+                showName = true,
             )
         assertEquals(options, ShareOptions.decode(options.encode()))
         assertEquals(ShareOptions(), ShareOptions.decode(null))
         assertEquals(ShareOptions(), ShareOptions.decode("Banner|Neon|3D"))
         assertEquals(ShareStyle.Night, ShareStyle.MatchTheme.resolve(darkTheme = true))
         assertEquals(ShareStyle.Sunset, ShareStyle.MatchTheme.resolve(darkTheme = false))
+    }
+
+    /** Choices stored without the name switch keep everything else; the name stays hidden. */
+    @Test
+    fun choicesWithoutTheNameSwitchHideTheName() {
+        assertFalse(ShareOptions().showName)
+        val saved = ShareOptions.decode("Post|Lagoon|None|0|1")
+        assertEquals(ShareFormat.Post, saved.format)
+        assertTrue(saved.showPlace)
+        assertFalse(saved.showName)
     }
 
     @Test

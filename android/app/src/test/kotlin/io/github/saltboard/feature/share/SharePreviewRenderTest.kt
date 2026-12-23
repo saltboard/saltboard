@@ -59,6 +59,10 @@ class SharePreviewRenderTest(private val case: PreviewCase) {
         /** "Show Saltboard". */
         val showBrand: Boolean = true,
         val deviceModel: String? = "fenix 8",
+        /** Joined sessions on the image; 1 is a single activity. */
+        val parts: Int = 1,
+        /** "Show activity name". */
+        val showName: Boolean = false,
     ) {
         val fileName: String
             get() = "%s-%s-%s-%s.png".format(

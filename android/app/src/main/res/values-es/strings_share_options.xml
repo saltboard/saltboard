@@ -7,4 +7,6 @@
     <string name="share_show_brand">Mostrar Saltboard</string>
     <string name="share_show_brand_hint">El icono y el nombre de la app en la imagen. La atribución a Garmin siempre se mantiene.</string>
     <string name="share_preview_expand">Mostrar la vista previa completa</string>
+    <string name="share_show_name">Mostrar el nombre de la actividad</string>
+    <string name="share_show_name_hint">«%1$s» en lugar del deporte, también en el texto que se envía con la imagen</string>
 </resources>

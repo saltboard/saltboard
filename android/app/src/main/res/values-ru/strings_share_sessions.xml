@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s часть</item>
+        <item quantity="few">%1$s, %2$s части</item>
+        <item quantity="many">%1$s, %2$s частей</item>
+        <item quantity="other">%1$s, %2$s части</item>
+    </plurals>
+    <string name="share_sessions">Занятия</string>
+    <string name="share_sessions_offer">Тот же спорт снова в течение часа</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">Объединить %1$s занятие</item>
+        <item quantity="few">Объединить %1$s занятия</item>
+        <item quantity="many">Объединить %1$s занятий</item>
+        <item quantity="other">Объединить %1$s занятия</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">Объединено %1$s занятие</item>
+        <item quantity="few">Объединено %1$s занятия</item>
+        <item quantity="many">Объединено %1$s занятий</item>
+        <item quantity="other">Объединено %1$s занятия</item>
+    </plurals>
+    <string name="share_sessions_separated">Занятия разделены</string>
+    <string name="share_sessions_undo">Отменить</string>
+    <string name="share_sessions_add">Добавить занятие</string>
+    <string name="share_sessions_separate">Разделить занятия</string>
+    <string name="share_part_missing">Не удалось загрузить часть %1$s. Изображение можно сохранить или отправить, когда загрузятся все части.</string>
+    <string name="share_part_not_loaded">Не загружено</string>
+</resources>

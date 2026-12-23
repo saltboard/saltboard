@@ -8,6 +8,32 @@ package io.github.saltboard.feature.share
  * (docs/ux-activity-extras.md 3.1, 3.2). No Android dependencies: unit-tested on the JVM.
  */
 
+/** Height (px) that each further row of parts under the strip adds to the text panel. */
+private const val PART_ROW_PX = 90
+
+/**
+ * Height (px) of the map or route card for [parts] joined sessions (0 for one activity). Their
+ * strip and values make the text panel taller, so the map gives up that height and the pill stays
+ * above the story's bottom zone, and in the post the scene keeps its place under the pill.
+ */
+fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
+    ShareFormat.Story -> if (parts == 0) 500 else 440 - moreRows(parts) * PART_ROW_PX
+    ShareFormat.Post -> if (parts == 0) 520 else 420 - moreRows(parts) * PART_ROW_PX
+}.coerceAtLeast(MIN_MAP_PX)
+
+/**
+ * Height (px) of the empty slot above the text panel without a map or route, for [parts] joined
+ * sessions as in [shareMapHeight]. The story's joined card is larger, so it starts higher.
+ */
+fun shareSlotHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
+    ShareFormat.Story -> if (parts == 0) 420 else 350 - moreRows(parts) * PART_ROW_PX
+    ShareFormat.Post -> 400
+}.coerceAtLeast(MIN_MAP_PX)
+
+private const val MIN_MAP_PX = 170
+
+private fun moreRows(parts: Int): Int = (parts - 1) / SHARE_PARTS_PER_ROW
+
 /** Vertical padding (px at image scale) of the attribution pill around its 72 px app icon. */
 const val PILL_VERTICAL_PX = 18f
 

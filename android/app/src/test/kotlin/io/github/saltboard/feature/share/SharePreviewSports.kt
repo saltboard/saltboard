@@ -487,30 +487,35 @@ private fun syntheticMap(widthPx: Int, heightPx: Int, dark: Boolean): Bitmap {
     return bitmap
 }
 
-/** The [ShareCardModel] of a preview case, as the Share screen would build it. */
-fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
+/** The synthetic activity of [case]'s sport, with the numbers of [PreviewSport]. */
+private fun singleContent(case: SharePreviewRenderTest.PreviewCase): ShareContent {
     val sport = case.sport
-    val story = case.format == ShareFormat.Story
-    val track = syntheticTrack()
-    val content = ShareContent(
-        title = sport.title,
+    return ShareContent(
+        name = sport.title,
         typeKey = sport.typeKey,
         sport = ShareSport.of(sport.typeKey),
         date = LocalDate.of(2026, 12, 5),
         place = "Lagoon Bay",
         hero = sport.hero,
         metrics = sport.metrics,
-        track = track,
+        tracks = listOf(syntheticTrack()),
         runStarts = emptyList(),
         deviceModel = case.deviceModel,
         notFromGarmin = false,
         sweatMl = 1085.0,
     )
+}
+
+/** The [ShareCardModel] of a preview case, as the Share screen would build it. */
+fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
+    val sport = case.sport
+    val content = if (case.parts > 1) joinedContent(case) else singleContent(case)
+    val points = content.tracks.flatten()
     val palette = SharePalette.of(case.style.resolve(case.darkTheme))
     val mapImage = if (case.mapMode == ShareMapMode.Map) {
-        val width = case.format.widthPx - 2 * (if (story) 66 else 48)
-        val height = if (story) 500 else 520
-        val camera = MapCamera.fit(track, width, height)!!
+        val width = case.format.widthPx - 2 * (if (case.format == ShareFormat.Story) 66 else 48)
+        val height = shareMapHeight(case.format, content.parts.size)
+        val camera = MapCamera.fit(points, width, height)!!
         ShareMapImage(syntheticMap(width, height, palette.darkMap), camera, height)
     } else {
         null
@@ -520,11 +525,12 @@ fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
         format = case.format,
         palette = palette,
         mapMode = case.mapMode,
-        route = track,
+        routes = content.tracks,
         runMarkers = emptyList(),
         mapImage = mapImage,
-        showPlace = true,
-        secondary = sport.metrics,
+        // Joined sessions as the app's own defaults show them, without the place.
+        showPlace = case.parts == 1,
+        secondary = content.metrics.take(3),
         showSweat = case.surfArt,
         scene = shareScene(sport.typeKey, surfArt = case.surfArt),
         sceneTint = shareSceneTint(case.style, case.darkTheme),
@@ -541,6 +547,7 @@ fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
             case.surfMode,
         ),
         showBrand = case.showBrand,
+        showName = case.showName,
     )
 }
 

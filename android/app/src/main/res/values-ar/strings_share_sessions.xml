@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
+     Share screen: joined sessions. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="zero">&#x200F;%1$s، %2$s جزء</item>
+        <item quantity="one">&#x200F;%1$s، %2$s جزء</item>
+        <item quantity="two">&#x200F;%1$s، %2$s جزآن</item>
+        <item quantity="few">&#x200F;%1$s، %2$s أجزاء</item>
+        <item quantity="many">&#x200F;%1$s، %2$s جزءًا</item>
+        <item quantity="other">&#x200F;%1$s، %2$s جزء</item>
+    </plurals>
+    <string name="share_sessions">الجلسات</string>
+    <string name="share_sessions_offer">الرياضة نفسها مرة أخرى خلال ساعة</string>
+    <plurals name="share_sessions_join">
+        <item quantity="zero">ضم %1$s جلسة</item>
+        <item quantity="one">ضم %1$s جلسة</item>
+        <item quantity="two">ضم %1$s جلستين</item>
+        <item quantity="few">ضم %1$s جلسات</item>
+        <item quantity="many">ضم %1$s جلسة</item>
+        <item quantity="other">ضم %1$s جلسة</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="zero">تم ضم %1$s جلسة</item>
+        <item quantity="one">تم ضم %1$s جلسة</item>
+        <item quantity="two">تم ضم %1$s جلستين</item>
+        <item quantity="few">تم ضم %1$s جلسات</item>
+        <item quantity="many">تم ضم %1$s جلسة</item>
+        <item quantity="other">تم ضم %1$s جلسة</item>
+    </plurals>
+    <string name="share_sessions_separated">تم فصل الجلسات</string>
+    <string name="share_sessions_undo">تراجع</string>
+    <string name="share_sessions_add">إضافة جلسة</string>
+    <string name="share_sessions_separate">فصل الجلسات</string>
+    <string name="share_part_missing">تعذّر تحميل الجزء %1$s. يمكنك حفظ الصورة أو مشاركتها عندما تتوفر كل الأجزاء.</string>
+    <string name="share_part_not_loaded">غير محمّل</string>
+</resources>

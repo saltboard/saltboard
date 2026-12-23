@@ -44,8 +44,11 @@ class ShareCardModel(
     val format: ShareFormat,
     val palette: SharePalette,
     val mapMode: ShareMapMode,
-    /** The privacy-trimmed track (or the whole one when "Hide start and end" is off). */
-    val route: List<LatLon>,
+    /**
+     * The privacy-trimmed tracks (or the whole ones when "Hide start and end" is off): one for an
+     * activity, one per part for joined sessions, empty for a part without GPS.
+     */
+    val routes: List<List<LatLon>>,
     /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */
     val runMarkers: List<Int>,
     val mapImage: ShareMapImage?,
@@ -61,7 +64,11 @@ class ShareCardModel(
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
     val showBrand: Boolean = true,
+    /** "Show activity name": the activity's own name instead of its sport. */
+    val showName: Boolean = false,
 ) {
+    val hasRoute: Boolean get() = routes.any { it.size >= 2 }
+
     /**
      * This card in [format], for the preview's other page while swiping. The map image is drawn for
      * the chosen format only, so the other format shows the card without it, as it does right after
@@ -75,7 +82,7 @@ class ShareCardModel(
             format = format,
             palette = palette,
             mapMode = mapMode,
-            route = route,
+            routes = routes,
             runMarkers = runMarkers,
             mapImage = null,
             showPlace = showPlace,
@@ -85,6 +92,7 @@ class ShareCardModel(
             sceneTint = sceneTint,
             sceneSetting = sceneSetting,
             showBrand = showBrand,
+            showName = showName,
         )
     }
 }
@@ -124,7 +132,7 @@ fun ShareCard(
                 val mapShown = shareMapShown(
                     model.mapMode,
                     model.mapImage != null,
-                    model.route.size,
+                    model.hasRoute,
                 )
                 val free = panelTop?.let { top ->
                     pillBottom?.let { bottom -> shareFreeBand(f, mapShown, top, bottom) }
@@ -161,17 +169,18 @@ fun ShareCard(
                     ),
                 verticalArrangement = Arrangement.spacedBy(if (story) 30.dp else 26.dp),
             ) {
-                val mapHeight = if (story) 500 else 520
+                val parts = model.content.parts.size
+                val mapHeight = shareMapHeight(f, parts)
                 when {
                     model.mapMode == ShareMapMode.Map && model.mapImage != null -> MapCard(
                         model,
                         mapHeight,
                     )
 
-                    model.mapMode != ShareMapMode.None && model.route.size >= 2 ->
+                    model.mapMode != ShareMapMode.None && model.hasRoute ->
                         RouteOnly(model, Modifier.fillMaxWidth().height(mapHeight.dp))
 
-                    else -> Spacer(Modifier.height(if (story) 420.dp else 400.dp))
+                    else -> Spacer(Modifier.height(shareSlotHeight(f, parts).dp))
                 }
                 Box(
                     Modifier
@@ -180,7 +189,7 @@ fun ShareCard(
                         .onGloballyPositioned { c ->
                             panelTop = cardCoords?.localBoundingBoxOf(c)?.top
                         },
-                ) { TextPanel(model, story, onSwapMetric) }
+                ) { TextPanel(model, panelSize(model), onSwapMetric) }
                 Box(
                     Modifier
                         .testTag(SHARE_PILL_TAG)
@@ -190,5 +199,15 @@ fun ShareCard(
                 ) { AttributionPill(model) }
             }
         }
+    }
+}
+
+/** The text panel's size: the story of joined sessions has room for a larger one without a map. */
+private fun panelSize(model: ShareCardModel): SharePanelSize {
+    val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
+    return when {
+        model.format == ShareFormat.Post -> SharePanelSize.Compact
+        model.content.parts.isNotEmpty() && !mapShown -> SharePanelSize.Large
+        else -> SharePanelSize.Regular
     }
 }

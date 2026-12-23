@@ -7,4 +7,6 @@
     <string name="share_show_brand">Afficher Saltboard</string>
     <string name="share_show_brand_hint">L’icône et le nom de l’app sur l’image. La mention Garmin reste toujours.</string>
     <string name="share_preview_expand">Afficher l’aperçu complet</string>
+    <string name="share_show_name">Afficher le nom de l’activité</string>
+    <string name="share_show_name_hint">« %1$s » à la place du sport, aussi dans le texte envoyé avec l’image</string>
 </resources>

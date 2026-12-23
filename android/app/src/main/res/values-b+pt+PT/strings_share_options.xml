@@ -7,4 +7,5 @@
 <resources>
     <string name="share_preview_expand">Mostrar a pré-visualização completa</string>
     <string name="share_show_brand_hint">O ícone e o nome da app na imagem. A atribuição à Garmin fica sempre.</string>
+    <string name="share_show_name_hint">“%1$s” em vez do desporto, também no texto enviado com a imagem</string>
 </resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s część</item>
+        <item quantity="few">%1$s, %2$s części</item>
+        <item quantity="many">%1$s, %2$s części</item>
+        <item quantity="other">%1$s, %2$s części</item>
+    </plurals>
+    <string name="share_sessions">Sesje</string>
+    <string name="share_sessions_offer">Ten sam sport znowu w ciągu godziny</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">Połącz %1$s sesję</item>
+        <item quantity="few">Połącz %1$s sesje</item>
+        <item quantity="many">Połącz %1$s sesji</item>
+        <item quantity="other">Połącz %1$s sesji</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">Połączono %1$s sesję</item>
+        <item quantity="few">Połączono %1$s sesje</item>
+        <item quantity="many">Połączono %1$s sesji</item>
+        <item quantity="other">Połączono %1$s sesji</item>
+    </plurals>
+    <string name="share_sessions_separated">Sesje rozdzielone</string>
+    <string name="share_sessions_undo">Cofnij</string>
+    <string name="share_sessions_add">Dodaj sesję</string>
+    <string name="share_sessions_separate">Rozdziel sesje</string>
+    <string name="share_part_missing">Nie udało się wczytać części %1$s. Obraz można zapisać lub udostępnić, gdy będą wszystkie części.</string>
+    <string name="share_part_not_loaded">Nie wczytano</string>
+</resources>

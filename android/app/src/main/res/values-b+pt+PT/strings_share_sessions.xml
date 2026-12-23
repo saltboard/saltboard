@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_share_sessions.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_sessions_offer">O mesmo desporto de novo em menos de uma hora</string>
+    <string name="share_sessions_undo">Anular</string>
+    <string name="share_part_missing">Não foi possível carregar a parte %1$s. Poderá guardar ou partilhar a imagem quando todas as partes estiverem aqui.</string>
+</resources>

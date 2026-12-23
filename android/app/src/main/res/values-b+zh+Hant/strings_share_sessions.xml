@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Taiwan terms
+     (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="other">%1$s，%2$s 段</item>
+    </plurals>
+    <string name="share_sessions">活動段</string>
+    <string name="share_sessions_offer">一小時內再次進行同一項運動</string>
+    <plurals name="share_sessions_join">
+        <item quantity="other">合併 %1$s 段活動</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="other">已合併 %1$s 段活動</item>
+    </plurals>
+    <string name="share_sessions_separated">已拆分活動</string>
+    <string name="share_sessions_undo">復原</string>
+    <string name="share_sessions_add">新增活動</string>
+    <string name="share_sessions_separate">拆分活動</string>
+    <string name="share_part_missing">無法載入第 %1$s 段。所有段都載入後才能儲存或分享圖片。</string>
+    <string name="share_part_not_loaded">未載入</string>
+</resources>

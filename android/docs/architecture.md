@@ -45,8 +45,8 @@ io.github.saltboard
 │   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
 │   ├── stats/ComparableDays             which days of two periods are compared
-│   ├── metric/                          pure health rules: activity groups, activity totals, body composition, fitness,
-│   │                                    Sleep Coach, DetailMetric
+│   ├── metric/                          pure health rules: activity groups, activity totals, the sessions of an outing
+│   │                                    and their totals, body composition, fitness, Sleep Coach, DetailMetric
 │   ├── units/                           UnitSystem, ClockFormat
 │   ├── coroutines/                      suspendRunCatching (cancellation-safe runCatching), AppDispatchers (io, compute)
 │   ├── legal/OpenSourceNotices          the in-app licence screen's data
@@ -75,7 +75,8 @@ io.github.saltboard
 │   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline),
 │   │                                    ActivityExtras (the FIT extras: runs, laps, streams, HR zones; FitFileResult)
 │   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning
-│   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters)
+│   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters),
+│   │                                    OutingStore (the sessions the user joined, ADR 0018)
 │   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
 │   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
@@ -88,7 +89,7 @@ io.github.saltboard
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
 │                                        GarminLimits (days per request, activity page sizes), the interfaces features
 │                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
-│                                        ShareExporter (share image)
+│                                        ShareExporter (share image), OutingRepository (joined sessions)
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
@@ -198,6 +199,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   split into its settled days and a live tail (yesterday + today), so refreshing the current week/month costs
   two days per endpoint. When Garmin is unreachable (offline, rate limited) the stale body is served
   (stale-while-revalidate) and `GarminRepository.syncStatus` says offline. Logout clears it.
+  The joined sessions (`filesDir/outings.json`) are the user's own data, not a cache: "Clear saved data" and the
+  pruning below never touch them (ADR 0018).
 - **Cache pruning (bounded size).** `data/cache/CacheJanitor` runs once per app start (5 s after launch, in
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
@@ -261,10 +264,10 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   login. `reportAuthFailure` returns at once and signs out in `appScope`: deduplicated (parallel failures
   cause one sign-out), ignored when no key is stored (a request that outlived a sign-out), and it sets
   `signOutReason = KeyRejected` before the wipe. The wipe is the same as Settings → Sign out: every
-  `LocalDataWiper` listed in `AppContainer` (response cache, activity index, FIT extras, share images, map
-  tiles, share choices; each one runs even when another fails), then key and token, always; serialized with
+  `LocalDataWiper` listed in `AppContainer` (response cache, activity index, FIT extras, joined sessions, share
+  images, map tiles, share choices; each one runs even when another fails), then key and token, always; serialized with
   a user sign-out. It runs inside `SessionFence.end`: every cache and store write (`GarminApiExecutor`,
-  `TwoLevelResponseCache`, `ActivityIndexStore`, `ActivityRunsStore`) captures the session generation when
+  `TwoLevelResponseCache`, `ActivityIndexStore`, `ActivityRunsStore`, `OutingStore`) captures the session generation when
   its work starts and is dropped when the session ended meanwhile, so a request still in flight cannot
   bring the old account's data back. Wiping the key
   turns `authState` to `SignedOut`; `SaltboardApp` observes it, navigates to Login clearing the back stack,
@@ -469,6 +472,10 @@ Planned structural changes are tracked as GitHub issues.
   the normal cache rules (the day's fitness age, else the latest of the 7 days before it, and the VO2max estimates of
   the 90 days up to it, the year before only when those hold none); a failure keeps the card already shown, else the
   card shows Retry and the next automatic refresh loads it again.
+- **Share** (`feature/share`): `ShareViewModel` loads the opened activity and, each on its own, the sessions it is joined
+  with (`loadSession`: summary, details, FIT file; `ActivityRunsStore` locks per activity, so a slow download holds up
+  only its own part) and rebuilds the image on each arrival (`buildShareContent`, `joinedShareContent`, both pure over
+  `core.metric.SessionNumbers`). Rules: `docs/ux-activity-extras.md` 3.5.
 - **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
   choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`

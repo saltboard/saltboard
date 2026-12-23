@@ -65,14 +65,17 @@ data class ShareOptions(
     val mapMode: ShareMapMode = ShareMapMode.Map,
     val hideEnds: Boolean = true,
     val showPlace: Boolean = false,
+    /** The activity's own name instead of its sport; Garmin's names often hold the place. */
+    val showName: Boolean = false,
 ) {
-    /** Compact text form for the preferences store: `Story|Sunset|Map|1|0`. */
+    /** Compact text form for the preferences store: `Story|Sunset|Map|1|0|0`. */
     fun encode(): String = listOf(
         format.name,
         style.name,
         mapMode.name,
         if (hideEnds) "1" else "0",
         if (showPlace) "1" else "0",
+        if (showName) "1" else "0",
     )
         .joinToString("|")
 
@@ -89,6 +92,7 @@ data class ShareOptions(
                     ShareMapMode.entries.firstOrNull { it.name == parts.getOrNull(2) } ?: d.mapMode,
                 hideEnds = parts.getOrNull(3)?.let { it == "1" } ?: d.hideEnds,
                 showPlace = parts.getOrNull(4)?.let { it == "1" } ?: d.showPlace,
+                showName = parts.getOrNull(5)?.let { it == "1" } ?: d.showName,
             )
         }
     }
@@ -229,7 +233,7 @@ fun shareSceneBand(format: ShareFormat, mapShown: Boolean): ShareSceneBand {
     if (mapShown) return ShareSceneBand(format.heightPx - height, format.heightPx.toFloat())
     val story = format == ShareFormat.Story
     val slotTop = format.safeTopPx + if (story) 40 else 48
-    val panelTop = slotTop + (if (story) 420 else 400) + (if (story) 30 else 26)
+    val panelTop = slotTop + shareSlotHeight(format) + (if (story) 30 else 26)
     // Never cut the scene at the image top (the post has no safe zone): more sea under the panel.
     val top = (panelTop + SHARE_SCENE_UNDER_PANEL_PX - height).coerceAtLeast(0f)
     return ShareSceneBand(top, top + height)
@@ -336,9 +340,8 @@ fun shareScenePlacement(
 }
 
 /** Whether the image shows a map or route card (the same rule as `ShareCard`). */
-fun shareMapShown(mapMode: ShareMapMode, hasMapImage: Boolean, routePoints: Int): Boolean =
-    (mapMode == ShareMapMode.Map && hasMapImage) ||
-        (mapMode != ShareMapMode.None && routePoints >= 2)
+fun shareMapShown(mapMode: ShareMapMode, hasMapImage: Boolean, hasRoute: Boolean): Boolean =
+    (mapMode == ShareMapMode.Map && hasMapImage) || (mapMode != ShareMapMode.None && hasRoute)
 
 /** A point as (latitude, longitude) in degrees. */
 typealias LatLon = Pair<Double, Double>

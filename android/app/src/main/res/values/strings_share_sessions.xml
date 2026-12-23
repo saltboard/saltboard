@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Share screen: joined sessions (docs/ux-activity-extras.md 3.5). -->
+<resources>
+    <!-- %1$s = the sport or the activity's name, %2$s = the number of joined sessions: "Wakesurf, 2 parts" -->
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s part</item>
+        <item quantity="other">%1$s, %2$s parts</item>
+    </plurals>
+    <string name="share_sessions">Sessions</string>
+    <!-- Beside the button "Join 2 sessions" -->
+    <string name="share_sessions_offer">Same sport again within an hour</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">Join %1$s session</item>
+        <item quantity="other">Join %1$s sessions</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s session joined</item>
+        <item quantity="other">%1$s sessions joined</item>
+    </plurals>
+    <string name="share_sessions_separated">Sessions separated</string>
+    <string name="share_sessions_undo">Undo</string>
+    <string name="share_sessions_add">Add session</string>
+    <string name="share_sessions_separate">Separate sessions</string>
+    <!-- %1$s = the number of the part, as on the image -->
+    <string name="share_part_missing">Part %1$s couldn\'t be loaded. You can save or share the image once every part is there.</string>
+    <string name="share_part_not_loaded">Not loaded</string>
+</resources>
