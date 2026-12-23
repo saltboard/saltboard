@@ -41,12 +41,18 @@ fun ComposeTestRule.settle(steps: Int) = repeat(steps) {
 fun ComposeTestRule.settleUntil(steps: Int, expected: String, condition: () -> Boolean) {
     settle(steps)
     val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS)
+    val began = System.nanoTime()
+    var extra = 0
     while (!condition()) {
+        extra++
         if (System.nanoTime() > deadline) {
             throw AssertionError("Not within $TIMEOUT_SECONDS s: $expected")
         }
         settle(1)
     }
+    java.io.File("/tmp/diag.txt").appendText(
+        "DIAG steps=$steps extra=$extra ms=${(System.nanoTime() - began) / 1_000_000} $expected\n",
+    )
 }
 
 /** Whether a node has [text], or holds it with [substring]; on the screen or scrolled off it. */
