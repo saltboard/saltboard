@@ -105,7 +105,7 @@ internal fun ActivityTypesCard(summary: TrendsSummary) {
                 Spacer(Modifier.width(SaltboardSpacing.xs))
                 ChangeLine(
                     stats.timeChange,
-                    summary.period.previousReference(),
+                    summary.previousReference(),
                     pending = stats.changePending,
                 )
             }

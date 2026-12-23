@@ -247,7 +247,8 @@ and still opens its metric (`ux-empty-states.md` §4). The loading row has the h
 
 ### 5.6 Below the fold (in this order)
 
-1. **Highlights**: the existing insights (at most 2, health.md §4), `secondaryContainer`, `extraLarge`.
+1. **Highlights**: the existing insights (at most 2, health.md §4), `secondaryContainer`, `extraLarge`; icons and text in
+   `onSecondaryContainer`.
 2. **Heart rate**: the all-day line chart (as now).
 3. **Body Battery & stress**: charged / drained / high–low numbers, then the stress proportion bar
    (rest/low/medium/high), and a tap to the Body Battery and Stress details (two clickable halves).

@@ -122,7 +122,7 @@ private fun SleepChangeLines(summary: TrendsSummary) {
     val sleep = summary.sleep
     ChangeLine(
         sleep.durationChange,
-        summary.period.previousReference(),
+        summary.previousReference(),
         pending = sleep.changePending,
         formatDelta = ::signedDuration,
     )
@@ -137,11 +137,11 @@ private fun SleepChangeLines(summary: TrendsSummary) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ChangeLine(
-                sleep.scoreChange,
-                summary.period.previousReference(),
-                pending = sleep.changePending,
-            )
+            if (sleep.scoreChange != null) {
+                ChangeLine(sleep.scoreChange, summary.previousReference())
+            } else {
+                ChangeLinePlaceholder(summary.previousReference(), unchanged = true)
+            }
         }
     }
     if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)

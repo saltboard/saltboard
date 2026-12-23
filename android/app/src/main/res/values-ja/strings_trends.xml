@@ -45,6 +45,12 @@
     <string name="trends_change_higher_on">%1$sより高い</string>
     <string name="trends_change_lower_on">%1$sより低い</string>
     <string name="trends_change_same_on">%1$sとほぼ同じ</string>
+    <string name="trends_change_higher_week_before">前の週より高い</string>
+    <string name="trends_change_lower_week_before">前の週より低い</string>
+    <string name="trends_change_same_week_before">前の週とほぼ同じ</string>
+    <string name="trends_change_higher_month_before">前の月より高い</string>
+    <string name="trends_change_lower_month_before">前の月より低い</string>
+    <string name="trends_change_same_month_before">前の月とほぼ同じ</string>
     <string name="trends_usual_28d">普段の値（%1$s 日間）</string>
     <string name="trends_totals_title">合計</string>
     <string name="trends_steps_per_day">歩数 / 日</string>

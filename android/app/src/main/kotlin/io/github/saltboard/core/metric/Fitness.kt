@@ -263,15 +263,17 @@ object FitnessMath {
 
     /**
      * "What Garmin looks at": the known components of [age], ordered by Garmin's priority (missing last, then a
-     * fixed order). Body fat and BMI never carry a target.
+     * fixed order). Body fat and BMI never carry a target, and are left out without [showWeight]
+     * (the "Show weight" setting).
      */
-    fun factors(age: FitnessAge?): List<FitnessAgeFactor> {
+    fun factors(age: FitnessAge?, showWeight: Boolean): List<FitnessAgeFactor> {
         val components = age?.components.orEmpty()
         return FitnessAgeFactor.Kind.entries.mapNotNull { kind ->
-            val c = components[kind.key] ?: return@mapNotNull null
-            val value = c.value ?: return@mapNotNull null
             val bodyComposition =
                 kind == FitnessAgeFactor.Kind.BodyFat || kind == FitnessAgeFactor.Kind.Bmi
+            if (bodyComposition && !showWeight) return@mapNotNull null
+            val c = components[kind.key] ?: return@mapNotNull null
+            val value = c.value ?: return@mapNotNull null
             val vigorous =
                 kind == FitnessAgeFactor.Kind.VigorousMinutes ||
                     kind == FitnessAgeFactor.Kind.VigorousDays

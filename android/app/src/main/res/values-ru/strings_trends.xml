@@ -51,6 +51,12 @@
     <string name="trends_change_higher_on">Выше, чем %1$s</string>
     <string name="trends_change_lower_on">Ниже, чем %1$s</string>
     <string name="trends_change_same_on">Примерно как %1$s</string>
+    <string name="trends_change_higher_week_before">Выше, чем неделей ранее</string>
+    <string name="trends_change_lower_week_before">Ниже, чем неделей ранее</string>
+    <string name="trends_change_same_week_before">Примерно как неделей ранее</string>
+    <string name="trends_change_higher_month_before">Выше, чем месяцем ранее</string>
+    <string name="trends_change_lower_month_before">Ниже, чем месяцем ранее</string>
+    <string name="trends_change_same_month_before">Примерно как месяцем ранее</string>
     <string name="trends_usual_28d">Ваш обычный (%1$s дней)</string>
 
     <string name="trends_totals_title">Итоги</string>

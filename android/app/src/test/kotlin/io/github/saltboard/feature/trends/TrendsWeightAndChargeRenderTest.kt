@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
@@ -34,9 +35,9 @@ class TrendsWeightAndChargeRenderTest {
 
     private fun string(id: Int): String = compose.activity.getString(id)
 
-    @Test
-    fun bodyBatteryCardReadsTheOvernightCharge() {
-        val parts = TrendsSamples.parts(TrendsPeriod.Week, TrendsSamples.closedWeek)
+    /** The Body Battery card of [week]. */
+    private fun showBodyBattery(week: DateRange) {
+        val parts = TrendsSamples.parts(TrendsPeriod.Week, week)
         val summary = TrendsSamples.summary(TrendsPeriod.Week, parts)
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
@@ -50,6 +51,11 @@ class TrendsWeightAndChargeRenderTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun bodyBatteryCardReadsTheOvernightCharge() {
+        showBodyBattery(TrendsSamples.closedWeek)
         // The samples charge 50 a night this week and 38 the week before: +12, higher. The change
         // line is its own node (an arrow with its words), like every change line.
         compose.onAllNodes(
@@ -58,8 +64,17 @@ class TrendsWeightAndChargeRenderTest {
         ).assertCountEquals(1)
         compose.onAllNodes(
             hasText("+12", substring = true) and
-                hasText("Higher than last week", substring = true),
+                hasText("Higher than the week before", substring = true),
         ).assertCountEquals(1)
+    }
+
+    /** Only the running week is compared with "last week" (#303). */
+    @Test
+    fun theRunningWeekIsComparedWithLastWeek() {
+        showBodyBattery(TrendsSamples.runningWeek)
+        compose.onAllNodes(hasText("Higher than last week", substring = true))
+            .assertCountEquals(1)
+        compose.onAllNodes(hasText("the week before", substring = true)).assertCountEquals(0)
     }
 
     @Test
