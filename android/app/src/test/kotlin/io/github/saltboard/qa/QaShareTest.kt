@@ -158,6 +158,28 @@ class QaShareTest {
         assertTrue(failure("share-image", "share_styl=night").contains("share_style"))
     }
 
+    /** The other screens with joined sessions take their number alone, and are named by it. */
+    @Test
+    fun theListTodayAndTheJoinedViewTakeTheParts() {
+        val three = "data_set" to "three-wakesurf-sessions"
+        listOf("today", "activities").forEach { screen ->
+            val names = parse(screen, "share_parts=1.3", three, "scroll_to" to "end").cases()
+                .map { it.fileName }
+            assertTrue("$names", names.first().endsWith("_light_at-end.png"))
+            assertTrue("$names", names.last().endsWith("_light_at-3-parts-end.png"))
+            assertTrue("$names", names.all(FILE_NAME::matches))
+            assertNull(parse(screen, "").cases().single().share)
+        }
+        assertEquals(2, parse("joined-session", "share_parts=2.3", three).cases().size)
+        listOf("", "share_parts=1", "share_parts=1.2").forEach {
+            val message = failure("joined-session", it, three)
+            assertTrue(message, message.contains("share_parts=2"))
+        }
+        assertTrue(failure("today", "share_parts=2").contains("two-wakesurf-sessions"))
+        assertTrue(failure("today", "share_style=night", three).contains("share_style"))
+        assertTrue(failure("week", "share_parts=2", three).contains("share_parts"))
+    }
+
     @Test
     fun inputsThatChangeNothingInTheImageFail() {
         listOf(

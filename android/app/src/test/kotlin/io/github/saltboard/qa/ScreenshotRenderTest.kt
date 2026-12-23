@@ -27,6 +27,7 @@ import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
 import io.github.saltboard.navigation.FilteredActivitiesRoute
+import io.github.saltboard.navigation.JoinedRoute
 import io.github.saltboard.navigation.LanguageRoute
 import io.github.saltboard.navigation.LicenseTextRoute
 import io.github.saltboard.navigation.LicensesRoute
@@ -131,14 +132,14 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         }
     }
 
-    /** `share_parts` on the Share screen: the newest sessions of the data set, joined before. */
+    /** `share_parts` on a screen of the app: the newest sessions of the data set, joined before. */
     private fun joinSessions(
         share: QaShare,
         request: QaRequest,
         account: SyntheticAccount,
         container: QaContainer,
     ) {
-        if (request.screen.kind != QaScreen.Kind.ShareScreen || share.parts == 1) return
+        if (request.screen.kind == QaScreen.Kind.ShareImage || share.parts == 1) return
         val ids = account.activities.take(share.parts).map { it.id }.reversed()
         runBlocking { container.outings.edit { it.join(ids) } }
     }
@@ -331,6 +332,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
+            QaScreen.Kind.JoinedSession,
             QaScreen.Kind.ShareScreen,
             -> TopLevelDestination.Activities
 
@@ -342,6 +344,8 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             // With a lap, the render then steps to it (QaLapSelector).
             QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap ->
                 ActivityDetailRoute(newestActivity(account))
+
+            QaScreen.Kind.JoinedSession -> JoinedRoute(newestActivity(account))
 
             QaScreen.Kind.ShareScreen -> ShareRoute(newestActivity(account))
 

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
  * @property scene the local scene setting; null keeps the sport's own.
  * @property parts how many joined sessions the image has; 1 is a single activity.
  * @property showName "Show activity name".
+ * @property image false on the other screens that show joined sessions: only [parts] counts there.
  */
 data class QaShare(
     val sport: PreviewSport?,
@@ -33,6 +34,7 @@ data class QaShare(
     val scene: SceneSetting?,
     val parts: Int = 1,
     val showName: Boolean = false,
+    val image: Boolean = true,
 ) {
     /** The file name's `at-<name>` part: `run-match-theme-story-map`, `run-…-map-winter`. */
     val name: String
@@ -40,9 +42,9 @@ data class QaShare(
             sport?.let { word(it) },
             "$parts-parts".takeIf { parts > 1 },
             "named".takeIf { showName },
-            word(style),
-            word(format),
-            word(background),
+            word(style).takeIf { image },
+            word(format).takeIf { image },
+            word(background).takeIf { image },
             scene?.let { word(it) },
         ).joinToString("-")
 
@@ -87,6 +89,13 @@ data class QaShare(
         private val IMAGE_SETTINGS =
             setOf("surf_mode", "surf_art", "share_show_brand", "use_smooth_corners")
 
+        /** The screens other than Share that show the data set's sessions joined. */
+        private val JOINING = setOf(
+            QaScreen.Kind.Today,
+            QaScreen.Kind.Activities,
+            QaScreen.Kind.JoinedSession,
+        )
+
         /** Up to five parts: the fifth starts a second row under the strip. */
         private val PART_COUNTS = 1..5
 
@@ -130,6 +139,7 @@ data class QaShare(
             val allowed = when (screen.kind) {
                 QaScreen.Kind.ShareImage -> KEYS
                 QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, SCENE)
+                in JOINING -> listOf(PARTS)
                 else -> emptyList()
             }
             val unused = choices.keys - allowed.toSet()
@@ -137,9 +147,11 @@ data class QaShare(
                 throw QaInputException(
                     "The screen ${screen.key} does not take ${unused.joinToString()}. " +
                         "share-image takes ${KEYS.joinToString()}; share-screen takes the same " +
-                        "but $SPORT and $SCENE.",
+                        "but $SPORT and $SCENE; ${JOINING.joinToString { it.key }} take " +
+                        "$PARTS.",
                 )
             }
+            if (screen.kind in JOINING) return joined(choices)
             val image = screen.kind == QaScreen.Kind.ShareImage
             if (!image && choices.isEmpty()) return listOf(null)
             val defaults = ShareOptions()
@@ -167,6 +179,22 @@ data class QaShare(
                         }
                     }
                 }
+            }
+        }
+
+        /** The numbers of joined sessions listed; null for sessions that are not joined. */
+        private fun joined(choices: Map<String, String>): List<QaShare?> {
+            val defaults = ShareOptions()
+            return parts(choices).map { parts ->
+                QaShare(
+                    sport = null,
+                    style = defaults.style,
+                    format = defaults.format,
+                    background = defaults.mapMode,
+                    scene = null,
+                    parts = parts,
+                    image = false,
+                ).takeIf { parts > 1 }
             }
         }
 
@@ -255,15 +283,22 @@ data class QaShare(
             checkChoices(request)
         }
 
-        /** Fails when the Share screen should join more sessions than the data set has. */
+        /** Fails when a screen should show more sessions joined than the data set has. */
         private fun checkParts(request: QaRequest) {
-            if (request.screen.kind != QaScreen.Kind.ShareScreen) return
+            val kind = request.screen.kind
+            if (kind != QaScreen.Kind.ShareScreen && kind !in JOINING) return
             val sessions = newestSessions(request.dataSet)
             val parts = request.shares.maxOf { it?.parts ?: 1 }
             if (parts > sessions) {
                 throw QaInputException(
                     "$PARTS=$parts: the newest day of ${request.dataSet.key} has $sessions; " +
                         "take two-wakesurf-sessions or three-wakesurf-sessions.",
+                )
+            }
+            if (kind == QaScreen.Kind.JoinedSession && (null in request.shares)) {
+                throw QaInputException(
+                    "${kind.key} shows joined sessions: choose $PARTS=2 with " +
+                        "two-wakesurf-sessions, or $PARTS=2 or 3 with three-wakesurf-sessions.",
                 )
             }
         }
