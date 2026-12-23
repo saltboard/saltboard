@@ -35,9 +35,11 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
 
 1. **Glanceable hero numbers.** Every card leads with one big number. Context follows in this order: goal,
    delta, qualifier. The chart comes last. You should be able to read the Today screen in 3 seconds at arm's length.
-2. **One accent per screen.** `primary` marks the single most important element: the hero ring on Today and
-   the selected period on Week and Month. Everything else uses neutral surfaces. Activity colors appear
-   only on activity glyphs, track lines and per-type bars.
+2. **A colour budget.** Colour says what a card is about (topic colours, §2.1), and it is limited so that something
+   still stands out: one strong hero per screen, at most three topic colours as filled blocks in one viewport, at
+   least a third of the cards neutral. Heart cards are always neutral with a red badge: a red block reads as an alarm.
+   Name and badge shape always come with a colour. Screens move to this look one by one
+   (`docs/design-review/2026-12-redesign.md`); a screen that has not keeps its series and activity colours.
 3. **Motion with purpose.** Motion explains change: period swipes, ring fills, map fit and the container
    transform from a list row to its detail. Nothing loops. Nothing runs for more than 500 ms. Motion respects "Remove animations".
 4. **Generous spacing.** Spacing sits on a 4/8 dp grid with 16 dp screen gutters and 12 dp gaps between cards. Each card
@@ -51,7 +53,8 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
 
 **Brand seed: `#0E7C6B` "Lagoon".** It is a deep teal. It reads as water (wakesurfing, open water) and health without
 borrowing Garmin's blue or the clichéd fitness red/green. It also generates a calm neutral palette that suits dense data.
-Dynamic color is **on by default** (Settings toggle "Use wallpaper colors"). The fallback schemes below follow M3
+Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `AppPreferences.DEFAULT_DYNAMIC_COLOR`; a
+stored choice is kept) and changes only the page, bars and buttons. The app's own schemes below follow M3
 tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
 
 | Role | Light | Dark |
@@ -71,6 +74,30 @@ tonal roles. Regenerate them with Material Theme Builder from the seed and keep 
 levels are far enough apart that cards separate from the background: card (`surfaceContainerLow`) on `surface` 1.16:1,
 hero and tiles (`surfaceContainer`) 1.28:1, `surfaceContainerHighest` 1.71:1. `onSurface` stays 8.4:1 and `onSurfaceVariant`
 6.4:1 even on `surfaceContainerHighest`. With dynamic color on, the dynamic roles keep the chrome (bars, buttons, surfaces).
+
+**Topic colors.** `SaltboardTheme.topics` (`core/ui/theme/TopicColors.kt`) holds the neutral card and, per topic, the
+filled card (`block`), the `accent` with the glyph colour on it (`onAccent`), the chart `series` (the accent) and the
+badge's shape. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
+
+| Topic | Badge shape | Light: container, text, quieter text · accent | Dark: container, text, quieter text · accent |
+|---|---|---|---|
+| Neutral card | — | `#FFFFFF` `#182028` `#485058` | `#1A2630` `#E8F0F0` `#B8C4C8` |
+| Activity | Sunny | `#FFD890` `#402800` `#6A4F20` · `#A85800` | `#503000` `#FFE0B0` `#D8B989` · `#FFB040` |
+| Sleep | Circle | `#D8D0FF` `#201850` `#484076` · `#6048C0` | `#302860` `#E0D8FF` `#B9B1DC` · `#B0A0FF` |
+| Heart | Cookie4 | the neutral card · `#C03028` | the neutral card · `#FF9080` |
+| Energy | Pill | `#C0E0FF` `#002848` `#2A5070` · `#0060C0` | `#003060` `#D0E8FF` `#A2C0DC` · `#70B0FF` |
+| Fitness | Arch | `#C8F0B8` `#103010` `#385A35` · `#287028` | `#184018` `#D0F8C8` `#A8D0A1` · `#80D870` |
+| Body | Square | `#E8E0D0` `#302820` `#585047` · `#786048` | `#403830` `#F0E8D8` `#C9C1B3` · `#D8B898` |
+| Water | Cookie9 | `#A0F0E0` `#003030` `#235A57` · `#007870` | `#004040` `#B8F8F0` `#90D0C9` · `#40D8C8` |
+
+The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Contrast, lowest value of all topics
+(`TopicColorsTest`): text 9.4:1, quieter text 5.6:1, accent on its own block 3.8:1 and on the neutral card 5.2:1, glyph
+on accent 5.2:1. **Data shapes** (bars, lines, calendar days, stages) reach at least 3:1 against their card, or have an
+outline that does.
+Color-vision check (Machado 2009, full severity, ΔE76): some topics look alike to a color-blind person, above all
+**sleep and energy** (0.5 apart for deutan in light, 3 in dark), so the badge shape and the name are required, not
+decoration, and no chart tells two topics apart by color alone. The test lists every such pair; heart and energy, side
+by side in the vitals row, stay at least 61 apart.
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
 the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so rings and charts stay vivid
@@ -140,6 +167,7 @@ cycling, and `rowing` on the water stays a water sport. A type can have its own 
 | Card hero metric | `displaySmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
 | Totals row value | `headlineMediumEmphasized` (`metricNumber()`) | weight 600, `tnum` |
 | Tile value | `headlineSmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
+| `MetricTile`: label, value, unit and status line | `titleSmall`, `headlineMediumEmphasized` (`metricNumber()`), `bodyMedium`, `bodyMedium` | 14 sp is the smallest text to read in the new look; 12 sp only for axis labels and the attribution |
 | Unit next to a number ("km", "bpm", "h") | `titleMedium` | `onSurfaceVariant`, weight 400, baseline-aligned (`Modifier.alignByBaseline()`), 4 dp gap |
 | Card title ("Sleep") | `titleMedium` | `onSurface` |
 | Qualifier / delta ("Good · ↑ 4") | `labelLarge` | trend color |
@@ -264,7 +292,7 @@ never for body text.
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
 | Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week, Month and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
-| Metric tile | `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
+| Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop, `CardTap` haptic. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
 | Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
@@ -345,7 +373,7 @@ ACTIVITY DETAIL                     SETTINGS
 │ Sun 2 Mar, 18:25 · Lagoon│ corners │  Create a key ↗          │
 │ ┌1:12:04┬6.4 km─┬31 km/h┐│ stats   │  Replace key             │
 │ │Duration│Dist. │Max spd││ grid    │ APPEARANCE               │
-│ ├────────┼──────┼───────┤│ 3 col   │  Use wallpaper colors [●]│
+│ ├────────┼──────┼───────┤│ 3 col   │  Use wallpaper colors [○]│
 │ │132 bpm │171   │ 640   ││         │ ABOUT                    │
 │ ╰────────┴──────┴───────╯│         │Saltboard 0.1.0 BETA·3 Dec│
 │ ╭ Heart rate ──────────╮ │         │  Made by B. Krukowski    │
@@ -404,7 +432,8 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 |---|---|
 | Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. In the M3E short bar a label is never cut: one that does not fit its tab (at 200 % on a 360 dp phone the selected label of most languages, such as "Aujourd’hui" or "アクティビティ") shrinks with `TextAutoSize` until it fits, never below its size at 100 % font (`NavBarLabel`, `ShortNavBarLabelsRenderTest` in every shipped language, #247). |
 | Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
-| Tile grids | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
+| Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). A word wider than its tile's share ("Сбалансированный") sends the tiles into rows of their own too: never a break inside a word, never a cut. Heights are minimums: tiles side by side are as tall as the tallest needs. |
+| Tile grids of the other cards | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
@@ -424,7 +453,8 @@ no line ends inside a word (`ChoiceLabelFit`), and a title is whole or ellipsize
 - **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50%. No vertical gridlines. No chart border.
 - **Axes:** the Y axis sits on the right with 3 labels, rounded to clean numbers. The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
   hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
-- **Color:** data uses the fixed series colors of section 2.1, never dynamic roles: the default is `seriesSteps`, and non-current
+- **Color:** data uses the fixed series colors of section 2.1, or its topic's `series` on a card in the new look, at least
+  3:1 against the card and never dynamic roles: the default is `seriesSteps`, and non-current
   bars use it at 40% alpha. **Today's or the selected bar is full `seriesSteps`**,
   with a 4 dp dot under its label. The goal line is dashed (4/4), 1 dp, `onSurfaceVariant`, labeled "Goal". Sleep stages
   use tones of `seriesSteps` (deep 30, REM 50, light 70), with awake in `tertiary`.
@@ -526,14 +556,16 @@ vibration channel next to TalkBack's spoken announcement of the new period (#160
 Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) and arrows, pickers and "Today"
 jumps are silent: nothing is under a finger, and TalkBack or the button gives its own feedback. "Remove animations"
 keeps both. `LongPress` is not used: a heavy click is too much for fast swiping. No other haptics on scrolling.
+A tap on a metric tile plays one `VirtualKey` (`SaltboardHaptic.CardTap`, in `MetricTile` only).
 Floating tab bar drag: one `VirtualKey` per tab the finger crosses (a step above `SegmentTick`, as a page change) and a
 `SegmentTick` on release (§11).
 
 ## 9. Design-review checklist
 
 1. Edge-to-edge: system bars are transparent, content is inset correctly, and there are no clipped lists on gesture nav and 3-button nav.
-2. Dynamic color on and off both look right in light and dark (4 screenshots per screen).
-3. Each screen has only one `primary`-accented hero, and activity colors appear only on activity elements.
+2. Dynamic color off (the default) and on both look right in light and dark (4 screenshots per screen).
+3. Colour stays in the budget (§1): one strong hero, at most three topic blocks in one viewport, a third of the cards
+   neutral, no red blocks; every colour has a name and a shape next to it; data shapes reach 3:1.
 4. Every number uses `tnum`. Units are ≥ 2 type steps smaller and in `onSurfaceVariant`, and they are baseline-aligned.
 5. Type roles match §2.2. There are no ad-hoc `fontSize` values.
 6. Spacing is on the 4 dp grid: 16 dp gutters, 12 dp card gaps, 24 dp sections.
@@ -753,7 +785,7 @@ Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or
 floors (dune steps), training readiness/status (the target).
 
 - **Where:** Today (the three rings, Calories row, Sleep, Heart rate, Body Battery & stress, SpO2 and Weight card
-  headers, the vitals tiles at 18 dp, the Fitness card tiles), the metric detail hero (`duo` in `onSecondaryContainer`
+  headers, the vitals tiles in a `TopicBadge` at 18 dp, the Fitness card tiles), the metric detail hero (`duo` in `onSecondaryContainer`
   on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
   label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
   `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the
@@ -881,7 +913,8 @@ The release notes and the API dump disagree on two names; the dump wins:
    `title*Emphasized`, body text never does. Units stay two steps smaller and regular weight (§2.2).
 4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
-   and corner size, not elevation; one `primary` accent per screen (§1).
+   and corner size, not elevation. Cards take topic colours from `SaltboardTheme.topics` within the colour budget
+   (§1, §2.1).
 5. **Haptics:** one `VirtualKey` per user page change (also from a TalkBack two-finger swipe) and one `Reject` per
    gesture at an end (§8),
    through `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).

@@ -12,15 +12,17 @@ targets.
    the header card, §6.3) and never floats as a faint watermark on `surface`, where it reads as a rendering glitch.
 2. **Always background.** Art never carries information and never sits under a control, a chart or a number. Text sits
    on art only under the contrast rules of §3.
-3. **Two modes for background scenes:**
+3. **Colour is not art.** The coloured cards and badges of the topics (`android/docs/design.md` §2.1) carry
+   meaning, stay on with Illustrations off, and follow the colour budget, not the limits for tonal art below.
+4. **Two modes for background scenes:**
    - **Full**: the fixed surf palette (dawn/dusk sky, sun, aqua → deep-blue sea, sand, palm, amber/coral boards), used
      only where text does not overlap it (a text-safe zone, or text placed below it).
    - **Tonal**: shapes in `colorScheme.primary` blended into `surface`; follows dynamic colour and may sit behind text.
-4. **One motif vocabulary:** an island with a palm, two boards in the sand (the app icon's amber and coral boards), the
+5. **One motif vocabulary:** an island with a palm, two boards in the sand (the app icon's amber and coral boards), the
    sun on the horizon, layered waves. Sport scenes add one-colour figures (`design/sport-art/README.md`, Figure rules).
-5. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
+6. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
    entrance motion (§5.4), cards one roll-in (§6.1).
-6. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. Today
+7. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. Today
    is the one exception: the hero card's wave and the Sleep card's night sky (§6.4), two quiet tonal bands of one
    family.
 

@@ -23,7 +23,7 @@ activities above the fold and a fixed order. Every value is compared with the pe
 | D5 | Sleep card: duration hero, score + qualifier, bed–wake times, **stage bar** (no timeline: the data is not in the Personal API), and a **"Garmin sleep need"** line. | Honest: Garmin's figure, labelled as Garmin's, with a factual comparison and no advice. |
 | D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning matches Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
 | D7 | VO2max + fitness age: a **Fitness** card below the fold. | They change weekly at most, so they are not glance metrics. |
-| D8 | Insights ("Highlights", at most 2) go **below the fold**. | Scores first, words second. The vitals tiles already carry the trend colour. |
+| D8 | Insights ("Highlights", at most 2) go **below the fold**. | Scores first, words second. The vitals tiles already say how the value compares. |
 | D9 | No customisation (hide/reorder). | One well-chosen layout. |
 
 ## 3. Data check (Personal API only)
@@ -63,13 +63,14 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | gap | 12 | |
 | **Sleep card** | 176 | |
 | gap | 12 | |
-| **Vitals row** | 96 | 3 tiles |
+| **Vitals row** | ≈ 165 | 3 tiles; the HRV verdict decides the height |
 | gap | 12 | |
 | **Activities card** | first row fully visible, then it peeks under the bar | the peek says "there's more" |
 | Short navigation bar + gesture inset | 64 + 24 | the fold is at y = 827 |
 
-Total to the end of the vitals row ≈ 690 dp, so the first activity row (≈ 64 dp) ends at about 790 dp: fully visible
-above the 827 dp fold, as in the mockup. On a 360 × 780 dp phone the activities card falls below the fold; that is
+Total to the end of the vitals row ≈ 760 dp, so the activities card peeks above the 827 dp fold with its title and its
+first row is one short scroll away, until the hero and the sleep card take their new, lower form
+(`design-review/2026-12-redesign.md`). On a 360 × 780 dp phone the activities card falls below the fold; that is
 accepted. At font scale ≥ 1.3 the hero and the sleep card grow, and the vitals row and activities move below the fold.
 Nothing truncates (§9).
 
@@ -207,18 +208,26 @@ A row under the rings, inside the hero card, with 16 dp above it:
 
 ### 5.4 Vitals row
 
-Three equal tiles (`Card`, `surfaceContainerLow`, `shapes.large`, padding 12 dp, 8 dp gaps), each its own clickable:
+Three neutral tiles (`MetricTileRow`, `MetricTile`; `android/docs/design.md` §2.1, §4.1), each its own tap target:
 
-| Tile | Icon (16 dp, `onSurfaceVariant`) | Value | Context line (trend colour + arrow + word, health.md §2) |
+| Tile | Badge | Value | Verdict under it |
 |---|---|---|---|
-| Resting HR | `MetricGlyph.HeartRate` (18 dp mono) | `52 bpm` | `↓ 3 below usual` / `→ about usual` / `↑ 5 above usual` |
-| HRV | `MetricGlyph.Hrv` | `61 ms` | Garmin status: `● Balanced` / `Unbalanced` / `Low` / `Building baseline` |
-| Stress | `MetricGlyph.Stress` (gauge over choppy water) | `28 avg` | band on one line, trend on the next: `Low` / `→ usual`, `Medium` / `↑ above usual` |
+| Resting HR | `MetricGlyph.HeartRate`, heart (red) | `53 bpm` | "about usual", "3 below usual" or "5 above usual" (health.md §2); nothing while the usual is unknown |
+| HRV | `MetricGlyph.Hrv`, heart (red) | `44 ms` | "Last night", then "7-day average: Balanced": Garmin's status belongs to the average. While Garmin has no status yet: "Last night", "Building baseline". Without a value for the night the tile shows the 7-day average and only the second line |
+| Stress | `MetricGlyph.Stress`, energy (blue) | `23 of 100` | Garmin's word for the band: "Rest", "Low", "Medium" or "High" (health.md §2) |
 
-The label row is `labelMedium` with a 14 dp chevron. Labels wrap whole words on up to two lines ("Resting HR", never
-"Restin…"); when one tile needs two lines, all three take two, so the values stay aligned. The value is `headlineSmall.metricNumber()` and the unit `labelMedium`.
+- **Layout:** the badge on the first line, the label on its own line, then the number and the verdict in words, without
+  arrows or status colours. Side by side the tiles have one height, and labels and numbers line up; a label that needs
+  two lines gives all three two.
+- **Width** (effective width = window ÷ font scale): from 400 dp the first line ends in a chevron; below 340 dp the
+  tiles stand one under the other with the label beside the badge; below 240 dp the label is under the badge again. They
+  also stand one under the other when a word does not fit a third of the row, as Russian "Сбалансированный".
+- **Nothing is cut:** a verdict takes the lines it needs and breaks only between words (`VitalsRowRenderTest`: every
+  language at 320, 360 and 411 dp and 100, 130 and 200 % font).
+- **TalkBack** reads a tile once: "HRV, 44 milliseconds, Last night, 7-day average: Balanced". A tap plays one click.
+
 SpO2 sits below the fold (§5.6). The row always keeps its three tiles: a missing value shows `—` with its reason
-and still opens its metric (`ux-empty-states.md` §4).
+and still opens its metric (`ux-empty-states.md` §4). The loading row has the height of the row it stands for.
 
 ### 5.5 Activities
 
@@ -294,7 +303,7 @@ later, so Today briefly shows a new run with the steps from before it.
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
   offset (also Week/Month); only the tab reselect goes back to the top.
 - **No long-press or edit mode** (D9).
-- **Haptics:** the pull-to-refresh threshold, one `VirtualKey` click when a swipe lands on another day and one
+- **Haptics:** one `VirtualKey` click on a tap on a vitals tile, the pull-to-refresh threshold, one `VirtualKey` click when a swipe lands on another day and one
   `Reject` double click when a swipe pulls past today or the oldest day (design.md §8).
 
 ## 7. Loading, empty and error states
@@ -335,6 +344,6 @@ later, so Today briefly shows a new run with the steps from before it.
   - Body Battery & stress: "Body Battery & stress, Charged 60, Drained 45, highest 88, lowest 31", then the stress line.
   - Calories: "Calories so far, 2,990 kilocalories: 372 active, 2,618 resting." The bar is excluded.
   - Sleep: "Sleep, 7 hours 27 minutes, score 82, good. Garmin sleep need 7 hours 20 minutes, met. Deep 1 hour 21 …"
-- **Font scale:** at 1.3 or more the ring sub-lines shrink (one line), the legend becomes 2 × 2, and the vitals row
-  becomes 2 + 1. At 2.0 the rings stay 104 dp; numbers use `TextAutoSize` (minimum `titleSmall`) and never truncate.
+- **Font scale:** at 1.3 or more the ring sub-lines shrink (one line), the legend becomes 2 × 2, and the vitals
+  tiles stand one under the other (§5.4). At 2.0 the rings stay 104 dp; numbers use `TextAutoSize` (minimum `titleSmall`) and never truncate.
 - Icons are decorative (`contentDescription = null`); labels carry the meaning. Colour is never the only cue (arrow + word).
