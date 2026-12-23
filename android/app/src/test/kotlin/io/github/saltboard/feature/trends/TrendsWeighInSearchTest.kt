@@ -13,6 +13,7 @@ import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.feature.today.TodayViewModel
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
@@ -146,7 +147,7 @@ class TrendsWeighInSearchTest {
         val repo = Repo()
         repo.fake.weights = listOf(weighIn("2025-06-01", 80.0))
         // Today and the month's first day share their 28-day bucket: the same search.
-        TodayViewModel(repo, clock = FakeClock({ today }), compute = dispatcher)
+        TodayViewModel(repo, FakeOutings(), clock = FakeClock({ today }), compute = dispatcher)
         advanceUntilIdle()
         val searched = repo.blockRequests()
         assertTrue(searched.isNotEmpty())

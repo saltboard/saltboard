@@ -54,6 +54,7 @@ import io.github.saltboard.core.ui.freshnessText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
+import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -82,6 +83,7 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 @Composable
 fun TodayScreen(
     onOpenActivity: (Long) -> Unit,
+    onOpenJoined: (Long) -> Unit,
     onOpenSettings: () -> Unit,
     initialDate: LocalDate? = null,
     onBack: (() -> Unit)? = null,
@@ -92,6 +94,7 @@ fun TodayScreen(
     val viewModel = saltboardViewModel(key = initialDate?.let { "day-$it" }) {
         TodayViewModel(
             it.repository,
+            it.outings,
             initialDate = initialDate,
             clock = it.clock,
             prefetcher = it.prefetcher,
@@ -108,6 +111,9 @@ fun TodayScreen(
     // Prefetch the neighbouring days only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
+    val edits = viewModel.sessionEdits
+    val notice by edits.notice.collectAsStateWithLifecycle()
+    SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
     val errorText = state.content.error?.let { stringResource(it.messageRes()) }
     val retryLabel = stringResource(R.string.action_retry)
     val hasData = state.content.data != null
@@ -172,7 +178,9 @@ fun TodayScreen(
                 },
                 onShowDate = viewModel::showDate,
                 onRefresh = viewModel::refresh,
-                onOpenActivity = onOpenActivity,
+                onOpenActivity = { id ->
+                    if (state.isJoined(id)) onOpenJoined(id) else onOpenActivity(id)
+                },
                 onToday = viewModel::goToToday,
                 // The update card (ADR 0011) only on the Today tab, never on a pushed day.
                 updateBanner = if (onBack == null) updateBanner else null,

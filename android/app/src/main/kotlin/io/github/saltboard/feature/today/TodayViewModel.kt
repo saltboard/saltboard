@@ -12,14 +12,18 @@ import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.OutingRepository
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.QuietWeighInSearch
+import io.github.saltboard.data.repository.SessionEdits
+import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,6 +49,7 @@ import kotlinx.coroutines.withContext
 
 class TodayViewModel(
     private val repository: GarminRepository,
+    private val outings: OutingRepository,
     /** The day to open (pushed Day screen from the Month calendar); null = today. Clamped to today. */
     initialDate: LocalDate? = null,
     /** Today's date, now and the time zone (a fake clock in tests). */
@@ -76,6 +81,10 @@ class TodayViewModel(
         ),
     )
     val state: StateFlow<TodayUiState> = _state.asStateFlow()
+
+    /** Undoes the separating that led back to this screen. */
+    val sessionEdits = SessionEdits(outings, viewModelScope)
+    private var joins = Outings()
     private var loadJob: Job? = null
 
     /**
@@ -134,6 +143,13 @@ class TodayViewModel(
                         rateLimitedUntilMillis = status.rateLimitedUntilMillis,
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            outings.outings.collect { stored ->
+                joins = stored
+                parts.keys.toList().forEach { rebuild(it) }
+                _state.value.latestActivity?.let { lookUpLatestActivity(_state.value.date, false) }
             }
         }
         viewModelScope.launch {
@@ -241,8 +257,9 @@ class TodayViewModel(
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
             // quietly (the header shows how old they are), and a first load reports the cards
             // that failed without a cached value.
+            val unreachable = repository.syncStatus.value.unreachableError(clock.nowMillis())
             val error = when {
-                refresh -> failures.firstOrNull() ?: unreachableError()
+                refresh -> failures.firstOrNull() ?: unreachable
                 shownBefore -> null
                 else -> loaded.errors.firstOrNull()
             }
@@ -316,9 +333,10 @@ class TodayViewModel(
      */
     private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
         val built = partsOf(date)
+        val with = joins
         if (!built.anyArrived) return
-        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone) }
-        if (parts[date] !== built) return
+        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone, with) }
+        if (parts[date] !== built || joins !== with) return
         remember(date, model)
         val updatedAt = built.updatedAtMillis
         _state.update {
@@ -488,17 +506,10 @@ class TodayViewModel(
     private fun lookUpLatestActivity(date: LocalDate, refresh: Boolean) {
         latestActivityJob?.cancel()
         latestActivityJob = viewModelScope.launch {
-            val found = runCatchingGarmin {
+            val found = loadPart {
                 repository.activities(start = 0, limit = 1, refresh = refresh)
-            }
-            val latest = found
-                ?.firstOrNull()
-                ?.let {
-                    LatestActivity(
-                        TodayModelBuilder.activityRow(it),
-                        it.startLocalDateTime?.toLocalDate(),
-                    )
-                }
+            }.valueOrNull
+            val latest = found?.firstOrNull()?.let { repository.latestActivity(it, joins) }
             _state.update {
                 if (it.date != date) {
                     it
@@ -578,17 +589,6 @@ class TodayViewModel(
         fitnessByDate[date] = card
         _state.update { if (it.date != date) it else it.copy(fitness = card) }
     }
-
-    /** Runs [block]; a Garmin error gives null (below-the-fold extras fail silently). */
-    private suspend fun <T> runCatchingGarmin(block: suspend () -> T): T? = try {
-        block()
-    } catch (e: GarminException) {
-        null
-    }
-
-    /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
-    private fun unreachableError(): GarminException? =
-        repository.syncStatus.value.unreachableError(clock.nowMillis())
 
     private companion object {
         /** Days kept in memory: the shown day, its two neighbours and a few seen before. */
