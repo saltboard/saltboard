@@ -91,7 +91,7 @@ grep -nE 'eyJ[A-Za-z0-9_-]{10,}\.|ApiKey [A-Za-z0-9]|storePassword|keyPassword|B
 ```
 
 It confirms, and the report says so: no new host, permission or dependency (no trigger matched, and the CI checks
-"Network hosts and tracking SDKs (allowlist)" and "Merged manifest permissions (allowlist)" are green); no
+"Network hosts and tracking SDKs (allowlist)" and "Merged manifests (allowlist)" are green); no
 tracking, analytics or crash-reporting SDK (first two greps: the tracker prefixes of `privacy/denylist.txt`, the
 one tracker list (2.4), which CI also checks, and the words that name such code); no logging of data (no trigger
 line matched); no secret or real personal data (third grep, over every added line including Markdown, and changed

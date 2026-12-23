@@ -15,8 +15,8 @@ android.permission.ACCESS_NETWORK_STATE
 # WAKE_LOCK and FOREGROUND_SERVICE serve only that kind of work (in WorkManager 2.12.0 only Processor.startForeground
 # takes a wake lock; Android itself keeps the phone awake for the refresh), so the app does not use them. They stay
 # because WorkManager counts on them: without them, an update that uses them elsewhere would end the refresh with a
-# SecurityException in the background, where no check in CI sees it. RECEIVE_BOOT_COMPLETED is used: Android refuses
-# to keep a job over a restart (JobInfo.setPersisted) without it.
+# SecurityException in the background, where no check in CI sees it. RECEIVE_BOOT_COMPLETED is used: with it,
+# WorkManager's RescheduleReceiver is told about a restart and schedules the refresh again.
 android.permission.WAKE_LOCK
 android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.FOREGROUND_SERVICE

@@ -146,9 +146,9 @@ def read_manifest(path):
             continue
         components.add(entry)
         if e.tag == "provider":
-            components.update(
-                f"initializer {name(m)}" for m in e.iter("meta-data") if m.get(ANDROID + "value") == "androidx.startup"
-            )
+            # App Startup runs a class whose value resolves to "androidx.startup", which a string resource can also do,
+            # so every meta-data with a value counts (a FileProvider's has a resource instead).
+            components.update(f"initializer {name(m)}" for m in e.iter("meta-data") if m.get(ANDROID + "value") is not None)
     components.update(query(e) for queries in root.findall("queries") for e in queries)
     for e in root:
         if e.tag in ("permission", "permission-tree", "permission-group"):

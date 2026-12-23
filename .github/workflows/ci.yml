@@ -169,6 +169,11 @@ jobs:
                 "build/deps/manifests/${type,,}-dev-$dev.xml"
             done
           done
+          # A debuggable release build would pass with the "debug" lines of components.txt.
+          if grep -H 'android:debuggable' build/deps/manifests/release-*.xml; then
+            echo "::error::A release manifest sets android:debuggable; a release build must not be debuggable."
+            exit 1
+          fi
           ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt" "$PWD"/build/deps/manifests/*.xml
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

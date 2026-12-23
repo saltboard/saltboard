@@ -197,6 +197,9 @@ expect_manifests 'Manifest entry not in .*: provider lib.Init ' provider
 components initializer false "$main" "$job" "$documents" "$(printf '%s' "$startup" |
   sed 's#</provider>#<meta-data android:name="lib.Second" android:value="androidx.startup" />&#')"
 expect_manifests 'Manifest entry not in .*: initializer lib.Second ' initializer
+components initializer-resource false "$main" "$job" "$documents" "$(printf '%s' "$startup" |
+  sed 's#</provider>#<meta-data android:name="lib.Second" android:value="@string/startup" />&#')"
+expect_manifests 'Manifest entry not in .*: initializer lib.Second ' initializer-resource
 components query false "$main" "$job" "$startup" "$documents" -- "$queries" "$declared" \
   '<queries><provider android:authorities="other.files" /></queries>'
 expect_manifests 'Manifest entry not in .*: query provider authorities=other.files ' query
