@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Focused tests
+
+# Compiles the app and runs only the chosen unit test classes of a branch, once or several times: a quick check of a
+# fix or of a test that fails now and then (CONTRIBUTING.md, "Focused tests"). By hand only and never a required
+# check: CI, which runs every test, stays the judge. tools/run-focused-tests.py checks the inputs and runs the rounds;
+# tools/test-run-focused-tests.py tests it.
+#
+# Security: read-only (`contents: read`), no secrets, and the Gradle cache is only read. The inputs reach the script
+# through environment variables, and it passes to Gradle only names of classes that it found in the test sources.
+
+on:
+  workflow_dispatch:
+    inputs:
+      classes:
+        description: >-
+          Test classes, separated by spaces or commas, for example "LoginViewModelTest ShareCardModelFormatTest.the*" (at most 20)
+        type: string
+        required: true
+      repeat:
+        description: How often the tests run (1 to 20), to see whether a test is flaky
+        type: string
+        default: "1"
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_VERSION: "9.6.1"
+
+jobs:
+  tests:
+    name: Focused tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-read-only: true
+
+      - name: Run the tests
+        env:
+          TEST_CLASSES: ${{ inputs.classes }}
+          TEST_REPEAT: ${{ inputs.repeat }}
+        run: tools/run-focused-tests.py
