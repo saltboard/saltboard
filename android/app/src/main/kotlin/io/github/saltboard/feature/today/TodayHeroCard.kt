@@ -362,7 +362,8 @@ private fun RingMetric(
     // (docs/ux-empty-states.md section 3); "Remove animations" snaps both.
     val shown = rememberCountUp(value, countUp)
     val motionOn = rememberAnimatorDurationScale() > 0f
-    val refill = countUp && motionOn
+    // Decided when the hint leaves, so a later change of the setting does not play it again.
+    val refill = remember(countUp) { countUp && motionOn }
     val goalMet = showGoal && goal != null && value != null && value >= goal
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

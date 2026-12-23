@@ -8,7 +8,8 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 |---|---|
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
 | `scenes.py` | The tropical scene of every sport (the default) |
-| `figures.py` | The people: riders, swimmer, paddler, runner, walker, hiker, a road bike with its rider (also used by the sport bands, `design/card-bands/`) |
+| `runner.py` | The runner of the running scenes, with its shadow and its feet on the surface |
+| `figures.py` | The people: riders, swimmer, paddler, walker, hiker, a road bike with its rider (also used by the sport bands, `design/card-bands/`) |
 | `settings.py` | The local settings: land scenes per setting, water palettes |
 | `out.py` | SVG and Kotlin writers |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
@@ -39,6 +40,9 @@ Every figure (share scenes, header card, stats-card bands in `design/card-bands/
   and a closing pass rounds the joints, so the outline has no lumps.
 - **Shadow:** a figure standing on the ground (runner, cyclist) casts a small flat ellipse under it in a fixed deep
   blue (`Scene.shadow`), part of the subject group.
+- **Feet:** both soles of a runner stand on the road, path or track, at least 2 units inside its edges, so clear of the
+  kerb and the snow bank. `check_feet` in `art.py` fails generation otherwise; `RunnerFeetTest` checks the generated
+  scenes. A road that rises across the figure leaves less room, so the figure stands where it is flat enough.
 - **Run road:** the road comes in from the left foreground and bends away to a vanishing point under the sun
   (x 452) on the right, so the side-on runner, facing right, runs along it in the near lane (`run_road` in `art.py`,
   shared by the tropical scene and every local setting). The scene does not mirror in right-to-left languages.

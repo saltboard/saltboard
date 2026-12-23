@@ -185,7 +185,7 @@ class Scene:
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
     def shadow(self, g):
-        """The small flat shadow under a figure (figures.runner_shadow, bike_shadow): part of the subject, painted
+        """The small flat shadow under a figure (runner.runner_shadow, figures.bike_shadow): part of the subject, painted
         before the figure. A fixed deep blue rather than the ink, which is light in the dark theme."""
         self.addp(g, 'shadow', 0.22, 0.40)
         self.mark(g)
@@ -227,7 +227,7 @@ RUN_ROAD_VP = (RUN_SUN_X, 138)
 RUN_ROAD_BEND = ((420, 170), (330, 198), (150, 198))  # the other three control points of the cubic centre line
 RUN_ROAD_Y = 198  # the near band, straight from the end of the bend out through the left edge
 RUN_ROAD_HW = 14.0  # half-width of the near band
-RUN_RUNNER = (270, 204, 44)  # the runner's feet (x, y) and height: in the near lane, between the centre line and edge
+RUN_RUNNER = (270, 199, 44)  # the runner's feet (x, y) and height: in the near lane, clear of the kerb (`check_feet`)
 
 
 def run_road_centre(n=40):
@@ -244,7 +244,7 @@ def run_road_centre(n=40):
 def run_road(sc, winter=False):
     """Paints the run road on [sc]: asphalt (`road`), kerbs along both edges (`deck`; snow banks in winter) and amber
     centre dashes (`dash`). The half-width grows along the bend's normal, 1.5 at the vanishing point to 14 on the
-    near band."""
+    near band. Returns the asphalt, for `runner.add_runner`."""
     mid = run_road_centre()
     near, far = [], []
     for i, (x, y, t) in enumerate(mid):
@@ -258,7 +258,8 @@ def run_road(sc, winter=False):
         far.append((x - nx * hw, y - ny * hw))
     near.append((X0, RUN_ROAD_Y + RUN_ROAD_HW))
     far.append((X0, RUN_ROAD_Y - RUN_ROAD_HW))
-    sc.addp(Polygon(far + near[::-1]).buffer(0), 'road')
+    road = Polygon(far + near[::-1]).buffer(0)
+    sc.addp(road, 'road')
     if winter:
         sc.addp(unary_union([stroke(near, 2.4), stroke(far, 2.4)]), 'snow', 0.95, 0.85)
     else:
@@ -271,6 +272,7 @@ def run_road(sc, winter=False):
         dashes.append(stroke([(max(x - 14, X0), RUN_ROAD_Y), (x, RUN_ROAD_Y)], 1.8))
         x -= 34
     sc.addp(unary_union(dashes), 'dash', 0.95)
+    return road
 
 
 def check_bottom_row(sc):
@@ -284,6 +286,20 @@ def check_bottom_row(sc):
             continue
         assert row.difference(g).area < 1e-3, '%s: layer %d touches the bottom row at x %.1f..%.1f' % (
             sc.name, i, part.bounds[0], part.bounds[2])
+
+
+FOOT_MARGIN = 2.0  # how far inside its surface a sole stands: past the kerb or snow bank (at most 1.2 wide inside)
+
+
+def check_feet(sc, surface, feet):
+    """Fails generation when a sole of [feet] (foot shapes) is not on [surface] (road, path, track) with FOOT_MARGIN to
+    its edges. The sole is the lowest 0.5 of a foot."""
+    inside = surface.buffer(-FOOT_MARGIN)
+    for foot in feet:
+        x0, _, x1, y1 = foot.bounds
+        sole = foot.intersection(box(x0, y1 - 0.5, x1, y1))
+        assert inside.contains(sole), '%s: the foot at x %.1f..%.1f, y %.1f is not on its surface' % (
+            sc.name, x0, x1, y1)
 
 
 def add_swell(sc, rows=None, skip=()):

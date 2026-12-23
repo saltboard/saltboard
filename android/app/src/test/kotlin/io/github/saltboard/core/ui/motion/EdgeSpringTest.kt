@@ -293,6 +293,31 @@ class EdgeSpringTest {
         }
     }
 
+    @Test
+    fun aChangeOfRemoveAnimationsWhileTheRowIsShownDropsTheStretchAndBringsItBack() {
+        val resolver = compose.activity.contentResolver
+        val key = Settings.Global.ANIMATOR_DURATION_SCALE
+        fun stretchAt(scale: Float): Float {
+            Settings.Global.putFloat(resolver, key, scale)
+            resolver.notifyChange(Settings.Global.getUriFor(key), null)
+            compose.waitForIdle()
+            pull(stepPx = 4f)
+            compose.waitForIdle()
+            val stretch = spring.stretch
+            lift()
+            compose.waitForIdle()
+            return stretch
+        }
+        setScrollRow(chips = 3)
+        try {
+            assertTrue("no stretch with animations", stretchAt(1f) > 0f)
+            assertEquals("stretch without animations", 0f, stretchAt(0f), 0f)
+            assertTrue("no stretch with animations back", stretchAt(1f) > 0f)
+        } finally {
+            Settings.Global.putFloat(resolver, key, 1f)
+        }
+    }
+
     /** Records the feedback the row plays. */
     private class RecordingHaptics : HapticFeedback {
         val played = mutableListOf<HapticFeedbackType>()
