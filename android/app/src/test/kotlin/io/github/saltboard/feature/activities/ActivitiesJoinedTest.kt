@@ -31,7 +31,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -153,7 +152,7 @@ class ActivitiesJoinedTest {
         assertEquals(2, after.items.size)
     }
 
-    /** The part that ends the page gets its offer, or its total, with the next page. */
+    /** The part that ends the page stands with its own numbers until the next page is there. */
     @Test
     fun aPageBorderInsideAnOutingWaitsForTheNextPage() = runTest(dispatcher) {
         val newer = (1..GarminLimits.ACTIVITY_PAGE - 1).map { i ->
@@ -168,11 +167,13 @@ class ActivitiesJoinedTest {
         advanceUntilIdle()
         val alone = vm.rows.last() as SessionRow.Joined
         assertEquals(2, alone.ids.size)
-        assertNull("no total without the other part", alone.total.duration)
+        assertEquals("shown as one session", 1, alone.parts.size)
+        assertEquals(2_400.0, alone.total.duration!!, 0.0)
 
         vm.loadMore()
         advanceUntilIdle()
         val whole = vm.rows.last() as SessionRow.Joined
+        assertEquals(2, whole.parts.size)
         assertEquals(4_800.0, whole.total.duration!!, 0.0)
         assertEquals("the row keeps its key", alone.first.activityId, whole.first.activityId)
     }

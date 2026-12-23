@@ -59,10 +59,11 @@ internal fun joinedRows(
     parts: List<JoinedPart>,
     totals: SessionNumbers,
 ): List<JoinedRow> {
+    val waves = all.any { it.metric.kind == SessionMetricKind.Waves }
     val rows = TABLE_KINDS.flatMap { kind ->
         val whole = all.firstOrNull { it.metric.kind == kind } ?: return@flatMap emptyList()
         listOfNotNull(
-            metricRow(whole, parts),
+            metricRow(whole, parts, waves),
             waveTimeRow(parts, totals, whole.known)
                 .takeIf { kind == SessionMetricKind.LongestWave },
         )
@@ -71,11 +72,11 @@ internal fun joinedRows(
     return rows + JoinedRow(R.string.joined_start, null, starts, starts.first())
 }
 
-private fun metricRow(whole: JoinedValue, parts: List<JoinedPart>): JoinedRow {
-    val values = parts.map { JoinedValue(it.metric(whole.metric), it.numbers) }
+private fun metricRow(whole: JoinedValue, parts: List<JoinedPart>, waves: Boolean): JoinedRow {
+    val values = parts.map { JoinedValue(it.metric(whole.metric, waves), it.numbers) }
     val shared = (values + whole).filter { it.known }.map { it.metric.unit }.distinct()
     return JoinedRow(
-        label = joinedLabel(whole.metric.kind),
+        label = joinedLabel(whole.metric.kind, waves),
         unit = shared.singleOrNull()?.ifEmpty { null },
         cells = values.map(::cell),
         whole = cell(whole),
@@ -103,10 +104,12 @@ private fun waveTimeRow(
 
 /**
  * The label of a metric here: with several recordings, the time is what was "Recorded", apart from
- * the time from start to finish, and the longest wave has room for its full name.
+ * the time from start to finish, and the longest wave has room for its full name. With [waves] the
+ * speed is the "Fastest wave": Garmin's top speed, in the list and the detail, is often the boat's.
  */
 @StringRes
-internal fun joinedLabel(kind: SessionMetricKind): Int = when (kind) {
+internal fun joinedLabel(kind: SessionMetricKind, waves: Boolean): Int = when (kind) {
+    SessionMetricKind.MaxSpeed -> if (waves) R.string.joined_fastest_wave else kind.label
     SessionMetricKind.Duration -> R.string.joined_recorded
     SessionMetricKind.LongestWave -> R.string.joined_longest_wave
     else -> kind.label

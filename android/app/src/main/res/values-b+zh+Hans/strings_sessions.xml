@@ -25,6 +25,7 @@
     <string name="joined_whole_value">全部：%1$s</string>
     <string name="joined_part_value">第 %1$s 段：%2$s</string>
     <string name="joined_recorded">记录时长</string>
+    <string name="joined_fastest_wave">最快一道浪</string>
     <string name="joined_longest_wave">最长一道浪</string>
     <string name="joined_longest_wave_time">最长一道浪的用时</string>
     <string name="joined_start">开始</string>

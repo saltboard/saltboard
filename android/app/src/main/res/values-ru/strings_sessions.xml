@@ -33,6 +33,7 @@
     <string name="joined_whole_value">Всё вместе: %1$s</string>
     <string name="joined_part_value">Часть %1$s: %2$s</string>
     <string name="joined_recorded">Время записи</string>
+    <string name="joined_fastest_wave">Самая быстрая волна</string>
     <string name="joined_longest_wave">Самая длинная волна</string>
     <string name="joined_longest_wave_time">Время самой длинной волны</string>
     <string name="joined_start">Начало</string>

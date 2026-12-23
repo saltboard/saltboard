@@ -33,6 +33,7 @@
     <string name="joined_whole_value">Całość: %1$s</string>
     <string name="joined_part_value">Część %1$s: %2$s</string>
     <string name="joined_recorded">Czas nagrania</string>
+    <string name="joined_fastest_wave">Najszybsza fala</string>
     <string name="joined_longest_wave">Najdłuższa fala</string>
     <string name="joined_longest_wave_time">Czas najdłuższej fali</string>
     <string name="joined_start">Początek</string>

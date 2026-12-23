@@ -11,7 +11,6 @@ import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
@@ -124,14 +123,24 @@ class TodayViewModel(
     private var latestActivityJob: Job? = null
     private var neighboursJob: Job? = null
 
-    /** The timed re-fetch of today's summary after a newer activity ([StepsSyncCheck]). */
-    private var stepsSyncJob: Job? = null
-
-    /** The activity the re-fetch ran (or runs) for: never twice for the same one. */
-    private var stepsSyncFor: Long? = null
-
-    /** Today's activities at the last load, to notice a new one; null before the first load. */
-    private var todayActivities: List<ActivityListItem>? = null
+    /** The timed re-fetch of today's summary after a newer activity. */
+    private val stepsSync = TodayStepsSync(
+        repository,
+        clock,
+        viewModelScope,
+        mayFetch = { date -> focus.visible && _state.value.date == date },
+        // The rest of the day is unchanged: rebuild it with the new summary, no requests.
+        onSummary = { date, fetched ->
+            parts[date] = TodayRequests.summary.merge(partsOf(date), fetched)
+            rebuild(date)
+        },
+        onSyncing = { date, on ->
+            _state.update {
+                val day = if (on) date else it.stepsSyncingDate?.takeIf { d -> d != date }
+                if (day == it.stepsSyncingDate) it else it.copy(stepsSyncingDate = day)
+            }
+        },
+    )
 
     init {
         load(refresh = false)
@@ -274,7 +283,7 @@ class TodayViewModel(
                     )
                 }
             }
-            if (date == clock.today()) onTodayLoaded(date, loaded)
+            if (date == clock.today()) stepsSync.onTodayLoaded(date, loaded)
             preloadNeighbours(date)
             // The focused day has loaded: prefetch its neighbours (architecture.md section 10).
             focus.report(PrefetchFocus.Day(date))
@@ -418,74 +427,6 @@ class TodayViewModel(
         if (date == clock.today() && activities.isEmpty()) lookUpLatestActivity(date, refresh)
     }
 
-    /**
-     * Today's [loaded] parts have settled: when its newest activity is not in the summary yet (or,
-     * when that cannot be told, the activity is new since the last load), the summary is fetched
-     * again after 1, 3 and 10 minutes (docs/ux-home.md section 5.7). A summary that caught up ends
-     * it.
-     */
-    private fun onTodayLoaded(date: LocalDate, loaded: TodayParts) {
-        val activities = loaded.activities?.valueOrNull ?: return
-        val summaryPart = loaded.summary ?: return
-        if (summaryPart is Part.Failed) return
-        val previous = todayActivities
-        todayActivities = activities
-        val sync = StepsSyncCheck.check(summaryPart.valueOrNull, activities)
-        val newest = StepsSyncCheck.newestActivity(activities)?.activityId
-        val previousIds = previous?.map { it.activityId }?.toSet()
-        when {
-            StepsSyncCheck.shouldStart(sync, newest, stepsSyncFor, previousIds) ->
-                startStepsSync(date, newest!!, sync == StepsSync.Behind)
-
-            sync == StepsSync.CaughtUp && stepsSyncJob?.isActive == true -> {
-                stepsSyncJob?.cancel()
-                setStepsSyncing(date, false)
-            }
-        }
-    }
-
-    /**
-     * Fetches today's summary again after each of [StepsSyncCheck.REFETCH_AFTER_MINUTES] (one
-     * request each), skipping a turn while the screen is hidden, offline or in Garmin's 429
-     * cool-down (architecture.md section 3), and stops once the summary includes the activity.
-     * [behind] shows "Steps still syncing" meanwhile; without a way to tell it stays hidden.
-     */
-    private fun startStepsSync(date: LocalDate, activityId: Long, behind: Boolean) {
-        stepsSyncJob?.cancel()
-        stepsSyncFor = activityId
-        setStepsSyncing(date, behind)
-        stepsSyncJob = viewModelScope.launch {
-            var waited = 0L
-            for (minute in StepsSyncCheck.REFETCH_AFTER_MINUTES) {
-                delay((minute - waited) * MILLIS_PER_MINUTE)
-                waited = minute
-                if (clock.today() != date) break
-                val status = repository.syncStatus.value
-                val blocked = status.offline || status.isRateLimited(clock.nowMillis())
-                if (!focus.visible || blocked || _state.value.date != date) continue
-                val fetched = TodayRequests.summary.load(repository, date, refresh = true)
-                val error = fetched.value.errorOrNull
-                // A lost login: SessionManager signs out (reported by the executor).
-                if (error?.requiresLogin == true) return@launch
-                if (error != null) continue
-                val summary = fetched.value.valueOrNull
-                // The rest of the day is unchanged: rebuild it with the new summary, no requests.
-                parts[date] = TodayRequests.summary.merge(partsOf(date), fetched)
-                rebuild(date)
-                val activities = todayActivities.orEmpty()
-                if (StepsSyncCheck.check(summary, activities) == StepsSync.CaughtUp) break
-            }
-            setStepsSyncing(date, false)
-        }
-    }
-
-    private fun setStepsSyncing(date: LocalDate, on: Boolean) {
-        _state.update {
-            val day = if (on) date else it.stepsSyncingDate?.takeIf { d -> d != date }
-            if (day == it.stepsSyncingDate) it else it.copy(stepsSyncingDate = day)
-        }
-    }
-
     /** The screen is visible again: prefetch around the shown day if it is loaded. */
     fun onVisible() {
         focus.onVisible()
@@ -593,7 +534,5 @@ class TodayViewModel(
     private companion object {
         /** Days kept in memory: the shown day, its two neighbours and a few seen before. */
         const val MAX_RECENT = 9
-
-        const val MILLIS_PER_MINUTE = 60_000L
     }
 }

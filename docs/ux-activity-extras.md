@@ -442,14 +442,17 @@ same row stands under the notes of the activity detail.
   The menu is there only when the phone knows such a session; no request is made to find one.
 
 **The row.** Joined sessions are one row at the place of the newest: "Wakesurf, 2 parts" with the sums and the best
-values, on the list and on Today. While a part is not loaded (on a later page, or deleted) the row has no numbers: a
-smaller number never passes as the total. A filter that hides one part does not make the row smaller.
+values, on the list and on Today. While a part is not known there (on a later page, or deleted) the row counts and adds
+up the others, so its number of parts always fits its numbers. A filter that hides one part does not make the row
+smaller.
 
 **The joined view** opens from the row and right after "Join", with "2 sessions joined, only in Saltboard" and Undo.
 From top to bottom:
 
 1. The numbers on the sport's color; a maximum names the part it comes from ("in part 2"). "On the water" is the active
    time of the FIT files; the sum of the recordings is "Recorded". "Longest wave" is a distance; its time is in the table.
+   "Fastest wave" is the top speed on a wave; the row in the list has Garmin's top speed, which can be the boat's, and so
+   a part without a wave has none here.
 2. **Whole / Part 1 / Part 2** as connected buttons. A choice changes the numbers and mutes the other parts on the map
    and the chart; the places of the numbers stay. "Details of part 1" opens that activity's own detail.
 3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
@@ -461,8 +464,9 @@ From top to bottom:
 7. **Share** in full width at the bottom opens the image of all parts.
 
 - **Menu:** "Join with…" and "Separate sessions", which leads back to the screen before, with Undo there.
-- **Every part loads on its own**, its summary first. Without a part's data (offline, 429) a card names the part, with
-  Retry, its column shows "–" and so do the totals.
+- **Every part loads on its own**: its row in the list at once, then its summary, its track and its file. Without a
+  part's data (offline, 429) a card names the part, with Retry; what its list row does not know is "–", and so are the
+  totals that need it.
 - When Garmin has deleted all parts but one, that activity's own detail opens instead.
 - A sum exists only when every part has the value, as in 3.5; clock times are each part's own local time, breaks are
   counted in UTC, so midnight and a change of time zone do not matter.

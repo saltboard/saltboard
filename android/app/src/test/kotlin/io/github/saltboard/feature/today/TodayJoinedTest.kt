@@ -76,6 +76,14 @@ class TodayJoinedTest {
         assertEquals(12_000.0, joined.distanceMeters!!, 0.0)
     }
 
+    /** Garmin deleted a part: the row is the session that is left, with its own detail. */
+    @Test
+    fun aDeletedPartIsNotCounted() {
+        val rows = activityRows(sessions.drop(1), Outings().join(listOf(1, 2)))
+        assertEquals(listOf(3L to 1, 2L to 1), rows.map { it.id to it.parts })
+        assertEquals(2_400.0, rows.last().durationSeconds!!, 0.0)
+    }
+
     /** The line under the title counts Garmin's activities, joined or not. */
     @Test
     fun aJoinChangesNoTotal() {

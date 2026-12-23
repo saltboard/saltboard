@@ -30,6 +30,7 @@
     <string name="joined_whole_value">Total: %1$s</string>
     <string name="joined_part_value">Parte %1$s: %2$s</string>
     <string name="joined_recorded">Grabado</string>
+    <string name="joined_fastest_wave">Ola más rápida</string>
     <string name="joined_longest_wave">Ola más larga</string>
     <string name="joined_longest_wave_time">Tiempo de la ola más larga</string>
     <string name="joined_start">Inicio</string>

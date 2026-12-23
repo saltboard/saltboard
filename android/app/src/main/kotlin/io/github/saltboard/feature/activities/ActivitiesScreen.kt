@@ -394,7 +394,7 @@ private fun ListRow(
             count,
             onClick = { onOpenJoined(id) },
             modifier,
-            parts = row.ids.size,
+            parts = row.parts.size,
             containerId = id,
         )
 

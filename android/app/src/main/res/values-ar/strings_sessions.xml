@@ -39,6 +39,7 @@
     <string name="joined_whole_value">الكل: %1$s</string>
     <string name="joined_part_value">الجزء %1$s: %2$s</string>
     <string name="joined_recorded">مدة التسجيل</string>
+    <string name="joined_fastest_wave">أسرع موجة</string>
     <string name="joined_longest_wave">أطول موجة</string>
     <string name="joined_longest_wave_time">زمن أطول موجة</string>
     <string name="joined_start">البداية</string>

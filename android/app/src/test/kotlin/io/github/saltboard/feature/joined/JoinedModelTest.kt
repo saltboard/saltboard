@@ -109,7 +109,7 @@ class JoinedModelTest {
         assertEquals(listOf("600"), ui.row(R.string.act_stat_calories).takeLast(1))
         assertEquals(listOf("9.0", "9.0", "9.0"), ui.row(R.string.act_stat_avg_speed))
         assertEquals(listOf("08:00", "09:15", "08:00"), ui.row(R.string.joined_start))
-        assertEquals("km/h", ui.rows.first { it.label == R.string.act_stat_max_speed }.unit)
+        assertEquals("km/h", ui.rows.first { it.label == R.string.joined_fastest_wave }.unit)
         assertNull(ui.rows.first { it.label == R.string.share_metric_waves }.unit)
     }
 
@@ -162,9 +162,30 @@ class JoinedModelTest {
         assertEquals(listOf("9", NO_VALUE, NO_VALUE), ui.row(R.string.share_metric_waves))
         assertEquals(listOf("40:00", "40:00", "1:20:00"), ui.row(R.string.joined_recorded))
         // The list's top speed can be the boat's.
-        assertEquals(NO_VALUE, ui.row(R.string.act_stat_max_speed)[1])
+        assertEquals(NO_VALUE, ui.row(R.string.joined_fastest_wave)[1])
         assertEquals(1_800.0, ui.breaks.single().seconds, 0.0)
         assertEquals("Waves – null", ui.values(1).text().first())
+    }
+
+    /** A ride in the boat without a wave: faster than any wave, and never the whole's speed. */
+    @Test
+    fun aPartWithoutWavesHasNoFastestWave() {
+        val boat = second.copy(
+            fit = JoinedTestSessions.file("2031-03-05T09:15", count = 0, longest = 0.0, speed = 9.0),
+        )
+        val ui = ui(first, boat)
+        assertEquals(listOf("9", "0", "9"), ui.row(R.string.share_metric_waves))
+        assertEquals(listOf("18.0", NO_VALUE, "18.0"), ui.row(R.string.joined_fastest_wave))
+        assertEquals("MaxSpeed – null", ui.values(1).text().last())
+    }
+
+    /** Without waves the speed is the best of the recording, under its usual name. */
+    @Test
+    fun withoutWavesTheSpeedKeepsItsName() {
+        fun kite(load: SessionLoad.Ready) = load.copy(fit = load.fit?.copy(runs = emptyList()))
+        val ui = ui(kite(first), kite(second))
+        assertFalse(ui.hasWaves)
+        assertEquals(listOf("43.2", "43.2", "43.2"), ui.row(R.string.act_stat_max_speed))
     }
 
     /** Without even a list row the lengths and breaks are not known, and nothing pretends so. */

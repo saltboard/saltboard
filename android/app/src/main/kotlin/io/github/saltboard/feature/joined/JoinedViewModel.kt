@@ -97,7 +97,10 @@ class JoinedViewModel(
             group.start()
             started = true
             onChange()
-            if (group.ids.size >= 2) group.loadNew()
+            if (group.ids.size < 2) return@launch
+            group.loadNew()
+            // Offline, the rows of the list are all there is of parts that were never opened.
+            group.cachedDay()?.let(::loadDay)
         }
     }
 
@@ -112,6 +115,8 @@ class JoinedViewModel(
             _state.update { it.copy(end = end) }
             return
         }
+        // Separated and joined again on the Share screen, before this one could leave.
+        _state.update { it.copy(end = null) }
         builds.trySend(Unit)
     }
 

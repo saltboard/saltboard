@@ -18,17 +18,33 @@ private const val MAX_PAGES = 5
 suspend fun GarminRepository.cachedActivitiesOn(day: LocalDate): List<ActivityListItem> {
     cachedOnly { activitiesIn(DateRange.day(day)) }?.let { return it }
     val found = mutableListOf<ActivityListItem>()
-    var start = 0
-    repeat(MAX_PAGES) {
-        val size = GarminLimits.ACTIVITY_SWEEP_PAGE
-        val page = cachedOnly { activities(start, size) } ?: return found
+    cachedPages { page ->
         found += page.filter {
             it.activityId > 0 && it.startLocalDateTime?.toLocalDate() == day
         }
         val oldest = page.lastOrNull()?.startLocalDateTime?.toLocalDate()
-        val passed = oldest == null || oldest.isBefore(day)
-        if (passed || GarminLimits.isLastActivityPage(page.size, size)) return found
-        start += page.size
+        oldest == null || oldest.isBefore(day)
     }
     return found
+}
+
+/** The list row of the activity [id] from the same pages, never from Garmin; null without it. */
+suspend fun GarminRepository.cachedActivity(id: Long): ActivityListItem? {
+    var found: ActivityListItem? = null
+    cachedPages { page ->
+        found = page.firstOrNull { it.activityId == id }
+        found != null
+    }
+    return found
+}
+
+/** Hands the cached pages of the activity index, newest first, to [done] until it returns true. */
+private suspend fun GarminRepository.cachedPages(done: (List<ActivityListItem>) -> Boolean) {
+    var start = 0
+    repeat(MAX_PAGES) {
+        val size = GarminLimits.ACTIVITY_SWEEP_PAGE
+        val page = cachedOnly { activities(start, size) } ?: return
+        if (done(page) || GarminLimits.isLastActivityPage(page.size, size)) return
+        start += page.size
+    }
 }

@@ -70,24 +70,28 @@ data class JoinedSession(
 /**
  * Loads the session [id] from the same caches as the activity detail: summary, details for the
  * track, and the parsed FIT file for the device model and runs. [refresh] asks Garmin for the
- * summary again. [onSummary] gets the session as soon as its summary is there, still
- * [SessionLoad.Ready.pending], so its numbers need not wait for its file.
+ * summary again. [onArrival] gets the session as soon as its summary is there and again with its
+ * details, still [SessionLoad.Ready.pending], so its numbers, track and heart rate need not wait
+ * for its file.
  */
 suspend fun loadSession(
     id: Long,
     repository: GarminRepository,
     extras: ActivityExtrasRepository,
     refresh: Boolean = false,
-    onSummary: (SessionLoad.Ready) -> Unit = {},
+    onArrival: (SessionLoad.Ready) -> Unit = {},
 ): SessionLoad = coroutineScope {
     val activityJob = async { loadPart { repository.activity(id, refresh) } }
     val detailsJob = async { loadPart { repository.activityDetails(id) } }
     val activity = activityJob.await()
     val summary = activity.valueOrNull
-    if (summary != null) {
-        onSummary(SessionLoad.Ready(summary, null, null, complete = false, pending = true))
+    fun arrived(details: ActivityDetails?) {
+        if (summary == null) return
+        onArrival(SessionLoad.Ready(summary, details, null, complete = false, pending = true))
     }
+    arrived(details = null)
     val details = detailsJob.await()
+    details.valueOrNull?.let(::arrived)
     when {
         (activity.errorOrNull ?: details.errorOrNull)?.requiresLogin == true ->
             SessionLoad.SignedOut

@@ -25,7 +25,8 @@ import kotlinx.coroutines.launch
  * on another screen shows here too. Used on the main thread; [onChange] is called after each
  * change. [scope] is the ViewModel's.
  *
- * @param partial shows a session as soon as its summary is there ([SessionLoad.Ready.pending]).
+ * @param partial shows a session as soon as its summary is there ([SessionLoad.Ready.pending]),
+ *   and keeps what is shown of one while its missing file or details are asked for again.
  */
 class SessionGroup(
     private val openedId: Long,
@@ -46,6 +47,9 @@ class SessionGroup(
 
     /** Activities Garmin answered with 404; a day's list from the cache can still have them. */
     private val gone = mutableSetOf<Long>()
+
+    /** Parts that a fresh list of the day no longer has and that still load: asked for again then. */
+    private val unlisted = mutableSetOf<Long>()
 
     /** The joins as last stored, or as the user made them when they could not be stored. */
     private var stored = Outings()
@@ -102,6 +106,10 @@ class SessionGroup(
         }
     }
 
+    /** The day of the opened activity, from the phone alone; null when it does not know it. */
+    suspend fun cachedDay(): LocalDate? =
+        repository.cachedActivity(openedId)?.startLocalDateTime?.toLocalDate()
+
     /** The day's activities from the phone, so an offer is there at once and moves nothing later. */
     suspend fun peekDay(day: LocalDate) {
         sameDay = repository.cachedActivitiesOn(day)
@@ -120,18 +128,21 @@ class SessionGroup(
         onChange()
         if (ids.size < 2) return@coroutineScope
         val inList = listed.map { it.activityId }
-        ids.filter { it !in inList && loads[it] is SessionLoad.Ready }
-            .forEach { launch { load(it, refresh = true) } }
+        val (there, loading) = ids.filter { it !in inList }
+            .partition { (loads[it] as? SessionLoad.Ready)?.pending == false }
+        unlisted += loading
+        there.forEach { launch { load(it, refresh = true) } }
     }
 
     /** Loads the session [id]; a [refresh] that brings nothing keeps the session shown. */
     suspend fun load(id: Long, refresh: Boolean = false): SessionLoad {
-        if (!refresh) loads[id] = SessionLoad.Loading
+        val shown = (loads[id] as? SessionLoad.Ready)?.takeIf { partial }
+        if (!refresh) loads[id] = shown?.copy(pending = true) ?: SessionLoad.Loading
         onChange()
         val fetched = repository.withDataAge {
-            loadSession(id, repository, extras, refresh) { summary ->
-                if (partial && !refresh) {
-                    loads[id] = summary
+            loadSession(id, repository, extras, refresh) { arrived ->
+                if (partial && !refresh && shown == null) {
+                    loads[id] = arrived
                     onChange()
                 }
             }
@@ -143,7 +154,8 @@ class SessionGroup(
         }
         if (load is SessionLoad.Ready) fetched.fetchedAtMillis?.let { fetchedAt[id] = it }
         onChange()
-        return load
+        val again = load is SessionLoad.Ready && !refresh && unlisted.remove(id)
+        return if (again) load(id, refresh = true) else load
     }
 
     /** Loads every session of the group that is not there yet. */

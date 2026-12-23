@@ -113,8 +113,9 @@ fun JoinedScreen(
     val snackbar = remember { SnackbarHostState() }
     val edits = viewModel.sessionEdits
     val notice by edits.notice.collectAsStateWithLifecycle()
-    // Once the sessions are separated, the screen before says so.
-    if (state.end == null && state.ui != null) {
+    // Also while the parts still load: left untaken, the list would open this view again on the way
+    // back. Once the sessions are separated, the screen before says so.
+    if (state.end == null) {
         SessionNotices(notice, snackbar, edits::undo, edits::noticeShown)
     }
     JoinedScreenContent(

@@ -34,6 +34,8 @@
     <string name="joined_part_value">Part %1$s: %2$s</string>
     <!-- The sum of the recordings, without the breaks -->
     <string name="joined_recorded">Recorded</string>
+    <!-- The top speed on a wave; Garmin's "Max speed" can be the boat's -->
+    <string name="joined_fastest_wave">Fastest wave</string>
     <string name="joined_longest_wave">Longest wave</string>
     <string name="joined_longest_wave_time">Time of longest wave</string>
     <string name="joined_start">Start</string>

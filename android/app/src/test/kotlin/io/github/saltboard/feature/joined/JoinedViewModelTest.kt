@@ -54,6 +54,17 @@ class JoinedViewModelTest {
         val refreshed = mutableListOf<Long>()
         var listError: GarminException? = null
 
+        /** The pages of the activity index on the phone. */
+        var pages: List<ActivityListItem> = emptyList()
+
+        override suspend fun activities(
+            start: Int,
+            limit: Int,
+            range: DateRange?,
+            activityType: String?,
+            refresh: Boolean,
+        ): List<ActivityListItem> = pages.drop(start).take(limit)
+
         private fun of(id: Long) =
             JoinedTestSessions.activity(id, "2031-03-05T${starts.getValue(id)}")
 
@@ -139,6 +150,42 @@ class JoinedViewModelTest {
         assertEquals("3", vm.waves)
     }
 
+    /** Joined offline from the list, never opened: what the list knows is shown and adds up. */
+    @Test
+    fun offlineTheRowsOfTheListStandInForParts() = runTest(dispatcher) {
+        listOf(1L, 2L).forEach { repo.errors[it] = offline }
+        repo.listError = offline
+        repo.pages = listOf(2L, 1L).map { id ->
+            JoinedTestSessions.listed(
+                JoinedTestSessions.activity(id, "2031-03-05T${repo.starts.getValue(id)}"),
+            )
+        }
+        val ui = checkNotNull(open().state.value.ui)
+        assertEquals(listOf(PartState.Missing, PartState.Missing), ui.parts.map { it.state })
+        assertEquals("wakesurfing", ui.typeKey)
+        assertEquals(4_800.0, ui.totals.durationSeconds!!, 0.0)
+        assertEquals(1_800.0, ui.breaks.single().seconds, 0.0)
+    }
+
+    /** Retry keeps what is shown: only what comes from the file waits. */
+    @Test
+    fun retryKeepsThePartOnScreen() = runTest(dispatcher) {
+        extras.result = { id -> if (id == 2L) throw offline else file(id) }
+        val vm = open()
+        val gate = CompletableDeferred<Unit>()
+        extras.result = { id ->
+            gate.await()
+            file(id)
+        }
+        vm.retryParts()
+        advanceUntilIdle()
+        assertEquals(listOf(PartState.Ready, PartState.Loading), vm.states)
+        assertEquals("12.00", vm.state.value.ui?.whole?.get(2)?.metric?.number)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("3", vm.waves)
+    }
+
     /** Coming back to the screen is a retry too, and asks for nothing that is there. */
     @Test
     fun returningLoadsOnlyWhatIsMissing() = runTest(dispatcher) {
@@ -174,6 +221,10 @@ class JoinedViewModelTest {
         outings.stored = Outings()
         advanceUntilIdle()
         assertEquals(JoinedEnd.Separated, vm.state.value.end)
+        // Undo there, before the way back: the view stays.
+        outings.stored = Outings().join(listOf(1, 2))
+        advanceUntilIdle()
+        assertNull(vm.state.value.end)
     }
 
     @Test

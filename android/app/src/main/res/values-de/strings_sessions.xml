@@ -27,6 +27,7 @@
     <string name="joined_whole_value">Gesamt: %1$s</string>
     <string name="joined_part_value">Teil %1$s: %2$s</string>
     <string name="joined_recorded">Aufgezeichnet</string>
+    <string name="joined_fastest_wave">Schnellste Welle</string>
     <string name="joined_longest_wave">Längste Welle</string>
     <string name="joined_longest_wave_time">Zeit der längsten Welle</string>
     <string name="joined_start">Beginn</string>

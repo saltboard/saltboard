@@ -22,18 +22,15 @@ sealed interface SessionRow {
     /**
      * Joined sessions, standing where the newest of them stood. [parts] are those of the [ids] the
      * list knows, in the order they were recorded: one can be on a page not loaded yet, or deleted.
+     * The row counts and adds up only these, so its number of parts always fits its numbers.
      */
     data class Joined(
         override val first: ActivityListItem,
         val ids: List<Long>,
         val parts: List<ActivityListItem>,
     ) : SessionRow {
-        /**
-         * The row as one activity with the totals of its parts, so it is shown like any other;
-         * without numbers while a part is unknown, as a smaller one must never pass as the total.
-         */
-        val total: ActivityListItem =
-            totalOf(parts, if (parts.size < ids.size) emptyList() else parts.map { it.numbers })
+        /** The row as one activity with the totals of its [parts], so it is shown like any other. */
+        val total: ActivityListItem = totalOf(parts)
     }
 
     /**
@@ -47,12 +44,9 @@ sealed interface SessionRow {
     ) : SessionRow
 }
 
-/** [parts] in recorded order as one activity: the first one with the totals of [numbers]. */
-private fun totalOf(
-    parts: List<ActivityListItem>,
-    numbers: List<SessionNumbers>,
-): ActivityListItem {
-    val totals = outingTotals(numbers)
+/** [parts] in recorded order as one activity: the first one with the totals of all. */
+private fun totalOf(parts: List<ActivityListItem>): ActivityListItem {
+    val totals = outingTotals(parts.map { it.numbers })
     return parts.first().copy(
         activityName = parts.map { it.activityName }.distinct().singleOrNull(),
         duration = totals.durationSeconds,
@@ -66,7 +60,8 @@ private fun totalOf(
 }
 
 /**
- * The rows for [shown], the activities a list shows, newest first. [known] are all it has loaded:
+ * The rows for [shown], the activities a list shows, newest first. [known] are all it has loaded,
+ * [shown] among them:
  * a part that a filter hides still counts in its outing. Joined sessions are one row when any part
  * is shown. An offer follows the newest session of its outing; while [complete] is false, the day
  * of the oldest known activity gets none, as the next page can bring another session of it.

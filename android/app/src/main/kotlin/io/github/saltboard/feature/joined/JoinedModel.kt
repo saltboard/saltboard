@@ -90,7 +90,12 @@ data class JoinedUi(
     val breaks: List<JoinedBreak>,
     /** From the first start to the last end (s); null while a time is missing. */
     val elapsedSeconds: Double?,
+    /** Null without a heart rate in any part. */
+    val heartRate: JoinedHeartRate?,
 ) {
+    /** The speed is the best one on a wave ([joinedLabel]). */
+    val hasWaves: Boolean get() = whole.any { it.metric.kind == SessionMetricKind.Waves }
+
     /** The index of the first part that could not be loaded. */
     val missingPart: Int?
         get() = parts.indexOfFirst { it.state == PartState.Missing }.takeIf { it >= 0 }
@@ -104,14 +109,20 @@ data class JoinedUi(
     /** The numbers of the part at [index], in the places of [whole]; of the whole without one. */
     fun values(index: Int?): List<JoinedValue> {
         val part = index?.let { parts.getOrNull(it) } ?: return whole
-        return whole.map { JoinedValue(part.metric(it.metric), part.numbers) }
+        return whole.map { JoinedValue(part.metric(it.metric, hasWaves), part.numbers) }
     }
 }
 
-/** This part's own value of the kind of [like]; [NO_VALUE] without one. */
-internal fun JoinedPart.metric(like: SessionMetric): SessionMetric = metrics[like.kind]
-    ?: waveCount(0).takeIf { like.kind == SessionMetricKind.Waves && numbers.waves == 0 }
-    ?: like.copy(number = NO_VALUE)
+/**
+ * This part's own value of the kind of [like]; [NO_VALUE] without one. In sessions with [waves] a
+ * part without any has no speed: it would be the boat's, above the best one of the whole.
+ */
+internal fun JoinedPart.metric(like: SessionMetric, waves: Boolean): SessionMetric {
+    val boat = waves && like.kind == SessionMetricKind.MaxSpeed && (numbers.waves ?: 0) == 0
+    return metrics[like.kind]?.takeUnless { boat }
+        ?: waveCount(0).takeIf { like.kind == SessionMetricKind.Waves && numbers.waves == 0 }
+        ?: like.copy(number = NO_VALUE)
+}
 
 /** How many numbers stand under the large one. */
 private const val HERO_VALUES = 4
@@ -149,6 +160,7 @@ fun joinedUi(
         rows = joinedRows(all, parts, totals),
         breaks = breaks(parts),
         elapsedSeconds = elapsed(parts),
+        heartRate = joinedHeartRate(parts),
     )
 }
 

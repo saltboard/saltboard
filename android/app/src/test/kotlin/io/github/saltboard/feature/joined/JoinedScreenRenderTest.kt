@@ -98,7 +98,8 @@ class JoinedScreenRenderTest {
     fun theNumbersAreOneStopWithThePartOfEachMaximum() {
         show()
         val whole = read("Whole, ")
-        assertTrue(whole, "17" in whole)
+        assertTrue(whole, whole.startsWith("Whole, 17 waves, "))
+        assertTrue(whole, "Fastest wave 22.3" in whole)
         assertTrue(whole, "22.3 kilometers per hour in part 2" in whole)
         assertTrue(whole, "in part 1" in whole)
         assertFalse("symbols: $whole", "km/h" in whole)
@@ -107,7 +108,7 @@ class JoinedScreenRenderTest {
     @Test
     fun theTableReadsARowAtATime() {
         show()
-        val row = read("Max speed, Part 1: ")
+        val row = read("Fastest wave, Part 1: ")
         assertTrue(row, "Part 2: 22.3 kilometers per hour" in row)
         assertTrue(row, "Whole: 22.3 kilometers per hour" in row)
     }
@@ -149,7 +150,7 @@ class JoinedScreenRenderTest {
         compose.onNodeWithText("Part 2 isn't on this phone yet", substring = true).assertExists()
         compose.onNodeWithText("Retry").performScrollTo().performClick()
         assertEquals(listOf("retry"), taps)
-        val row = read("Max speed, Part 1: ")
+        val row = read("Fastest wave, Part 1: ")
         assertTrue(row, row.endsWith("Part 2: no value, Whole: no value"))
     }
 
@@ -157,7 +158,7 @@ class JoinedScreenRenderTest {
     @Test
     fun aLargeFontKeepsEverything() {
         show(fontScale = 2f)
-        assertTrue(read("Max speed, Part 1: ").isNotEmpty())
+        assertTrue(read("Fastest wave, Part 1: ").isNotEmpty())
         compose.onNodeWithText("From start to finish", substring = true, useUnmergedTree = true)
             .assertExists()
     }

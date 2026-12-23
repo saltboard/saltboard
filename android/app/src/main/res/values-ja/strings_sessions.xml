@@ -25,6 +25,7 @@
     <string name="joined_whole_value">全体：%1$s</string>
     <string name="joined_part_value">パート %1$s：%2$s</string>
     <string name="joined_recorded">記録時間</string>
+    <string name="joined_fastest_wave">最速の波</string>
     <string name="joined_longest_wave">最長の波</string>
     <string name="joined_longest_wave_time">最長の波のタイム</string>
     <string name="joined_start">開始</string>

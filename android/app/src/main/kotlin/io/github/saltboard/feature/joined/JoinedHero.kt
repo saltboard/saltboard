@@ -25,6 +25,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.partName
 import io.github.saltboard.core.ui.theme.CardTone
@@ -44,7 +45,7 @@ internal fun JoinedHero(ui: JoinedUi, selected: Int?, modifier: Modifier = Modif
     val values = ui.values(selected)
     val tone = SaltboardTheme.topics.of(topicOf(ui.typeKey)).block
     val scope = selected?.let { partName(it) } ?: stringResource(R.string.joined_whole)
-    val spoken = (listOf(scope) + values.map { spoken(it) }).joinToString(", ")
+    val spoken = (listOf(scope) + values.map { spoken(it, ui.hasWaves) }).joinToString(", ")
     val width = CompactLayout.effectiveWidthDp(windowWidthDp(), currentFontScale())
     val columns = if (width < CompactLayout.SIDE_BY_SIDE_FROM_DP) 1 else 2
     Surface(
@@ -68,7 +69,7 @@ internal fun JoinedHero(ui: JoinedUi, selected: Int?, modifier: Modifier = Modif
                 ) {
                     row.forEach { (i, value) ->
                         val named = ui.whole.getOrNull(i + 1)?.part != null
-                        SmallValue(value, named, tone, Modifier.weight(1f))
+                        SmallValue(value, ui.hasWaves, named, tone, Modifier.weight(1f))
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -88,11 +89,13 @@ private fun topicOf(typeKey: String): Topic = when (ActivityGroup.fromTypeKey(ty
 private fun LargeValue(value: JoinedValue, tone: CardTone) {
     val unit = metricUnit(value.metric)
     Column {
-        Text(
-            stringResource(joinedLabel(value.metric.kind)),
-            style = MaterialTheme.typography.titleSmall,
-            color = tone.secondaryContent,
-        )
+        if (value.metric.kind != SessionMetricKind.Waves) {
+            Text(
+                stringResource(joinedLabel(value.metric.kind, waves = false)),
+                style = MaterialTheme.typography.titleSmall,
+                color = tone.secondaryContent,
+            )
+        }
         val style = MaterialTheme.typography.displayLarge.metricNumber()
         AutoSizeNumber(
             numberWithUnit(
@@ -108,10 +111,16 @@ private fun LargeValue(value: JoinedValue, tone: CardTone) {
 }
 
 @Composable
-private fun SmallValue(value: JoinedValue, named: Boolean, tone: CardTone, modifier: Modifier) {
+private fun SmallValue(
+    value: JoinedValue,
+    waves: Boolean,
+    named: Boolean,
+    tone: CardTone,
+    modifier: Modifier,
+) {
     Column(modifier) {
         Text(
-            stringResource(joinedLabel(value.metric.kind)),
+            stringResource(joinedLabel(value.metric.kind, waves)),
             style = MaterialTheme.typography.bodyMedium,
             color = tone.secondaryContent,
         )
@@ -141,10 +150,11 @@ private fun SmallValue(value: JoinedValue, named: Boolean, tone: CardTone, modif
 private fun inPart(index: Int): String =
     stringResource(R.string.joined_in_part, Format.integer(index + 1))
 
-/** "Max speed 22.4 kilometers per hour in part 2". */
+/** "Fastest wave 22.4 kilometers per hour in part 2"; "17 waves" needs no label before it. */
 @Composable
-private fun spoken(value: JoinedValue): String = listOfNotNull(
-    stringResource(joinedLabel(value.metric.kind)),
+private fun spoken(value: JoinedValue, waves: Boolean): String = listOfNotNull(
+    stringResource(joinedLabel(value.metric.kind, waves))
+        .takeUnless { value.known && value.metric.kind == SessionMetricKind.Waves },
     spokenValue(value),
     value.part?.let { inPart(it) },
 ).joinToString(" ")

@@ -34,6 +34,7 @@ import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration

@@ -250,10 +250,16 @@ internal fun SaltboardNavHost(
                         ActivityDetailScreen(
                             activityId = route.activityId,
                             onBack = { navController.popBackStack() },
-                            // The joined view takes the place of the part it was joined from.
+                            // The joined view takes the place of the part it was joined from; a
+                            // part opened from the joined view leads back to it, not to a second.
                             onOpenJoined = { id ->
-                                navController.navigate(JoinedRoute(id)) {
-                                    popUpTo<ActivityDetailRoute> { inclusive = true }
+                                val before = navController.previousBackStackEntry?.destination
+                                if (before?.hasRoute(JoinedRoute::class) == true) {
+                                    navController.popBackStack()
+                                } else {
+                                    navController.navigate(JoinedRoute(id)) {
+                                        popUpTo<ActivityDetailRoute> { inclusive = true }
+                                    }
                                 }
                             },
                             onShare = { navController.navigate(ShareRoute(route.activityId)) },

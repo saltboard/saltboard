@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem

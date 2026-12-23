@@ -24,6 +24,7 @@
     <string name="joined_whole_value">Semua: %1$s</string>
     <string name="joined_part_value">Bagian %1$s: %2$s</string>
     <string name="joined_recorded">Waktu rekaman</string>
+    <string name="joined_fastest_wave">Ombak tercepat</string>
     <string name="joined_longest_wave">Ombak terpanjang</string>
     <string name="joined_longest_wave_time">Waktu ombak terpanjang</string>
     <string name="joined_start">Mulai</string>

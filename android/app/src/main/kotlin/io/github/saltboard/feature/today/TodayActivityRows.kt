@@ -49,7 +49,7 @@ internal fun activityRows(items: List<ActivityListItem>, joins: Outings): List<A
             is SessionRow.Single -> activityRow(row.first)
 
             is SessionRow.Joined ->
-                activityRow(row.total).copy(id = row.first.activityId, parts = row.ids.size)
+                activityRow(row.total).copy(id = row.first.activityId, parts = row.parts.size)
 
             is SessionRow.Offer -> null
         }

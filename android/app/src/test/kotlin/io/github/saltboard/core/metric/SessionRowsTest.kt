@@ -8,7 +8,6 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.Outings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The rows of a list with joined sessions and offers (ux-activity-extras.md 3.6). Made up. */
@@ -104,15 +103,16 @@ class SessionRowsTest {
         assertEquals("5 3 O3[1, 2, 3] 2 1 4", rows(complete = false).text())
     }
 
-    /** A part on a page not loaded yet, or deleted: no smaller number passes as the total. */
+    /** A part on a page not loaded yet, or deleted: the row counts and adds up the others. */
     @Test
-    fun aRowWithoutAllItsPartsHasNoNumbers() {
+    fun aRowWithoutAllItsPartsAddsUpTheKnownOnes() {
         val rows = rows(listOf(third, second), outings = Outings().join(listOf(1, 2, 3)))
         val row = rows.single() as SessionRow.Joined
         assertEquals(3, row.ids.size)
+        assertEquals("the number of parts it shows", 2, row.parts.size)
         assertEquals(second.startTimeLocal, row.total.startTimeLocal)
-        val numbers = with(row.total) { listOf(duration, distance, maxSpeed, averageHR) }
-        assertTrue("$numbers", numbers.all { it == null })
+        assertEquals(4_800.0, row.total.duration!!, 0.0)
+        assertEquals(12_000.0, row.total.distance!!, 0.0)
     }
 
     /** A type changed in Garmin Connect after joining: the filter hides one part, not its share. */

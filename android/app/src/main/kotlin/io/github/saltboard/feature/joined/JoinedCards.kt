@@ -112,7 +112,7 @@ internal fun MapCard(ui: JoinedUi, selected: Int?) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HeartRateCard(ui: JoinedUi, selected: Int?) {
-    val chart = remember(ui.parts) { joinedHeartRate(ui.parts) }
+    val chart = ui.heartRate
     if (chart == null && ui.parts.none { it.state == PartState.Loading }) return
     SaltboardCard {
         Column(
