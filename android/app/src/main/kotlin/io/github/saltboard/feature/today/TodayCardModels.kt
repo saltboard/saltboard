@@ -6,12 +6,13 @@ package io.github.saltboard.feature.today
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.WeighInAge
-import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.chart.DayPoint
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -19,10 +20,7 @@ import kotlin.math.roundToInt
  * (android/docs/architecture.md section 3 "Per-card loading").
  */
 sealed interface Section<out T> {
-    /**
-     * A part the card reads has not arrived yet: above the fold the card's own skeleton, below
-     * the fold nothing until it loads.
-     */
+    /** A part the card reads has not arrived yet: the card's own skeleton in its place. */
     data object Loading : Section<Nothing>
 
     data object Hidden : Section<Nothing>
@@ -33,7 +31,7 @@ sealed interface Section<out T> {
 }
 
 /**
- * Calories of the day for the hero's stacked bar (docs/ux-home.md section 5.2). [total] is what the row shows;
+ * Calories of the day (docs/ux-home.md section 5.4). [total] is what the card shows;
  * [active] + [resting] add up to it exactly when both are present (the bar is drawn only then).
  */
 data class CaloriesModel(val total: Int, val active: Int?, val resting: Int?) {
@@ -41,28 +39,57 @@ data class CaloriesModel(val total: Int, val active: Int?, val resting: Int?) {
 }
 
 /**
- * The hero card (docs/ux-home.md sections 5.1–5.2). Counters ([steps], [intensityMinutes],
- * [distanceMeters], [calories]) are 0 when the day loaded without data and null only when the day
- * did not load, so the card shows "—" with a reason (docs/ux-empty-states.md section 2).
- * [bodyBattery] is a measurement: null means no reading, never 0.
+ * The steps card (docs/ux-home.md section 5.1). [count] and [distanceMeters] are counters: 0 when the
+ * day loaded without data, null only when it did not load, so the card shows "—" with a reason
+ * (docs/ux-empty-states.md section 2).
  */
-data class HeroModel(
-    val steps: Int?,
-    /** The day's step goal, else the latest goal of the 28-day context; null hides "of 10,000". */
-    val stepGoal: Int?,
-    val intensityMinutes: Int?,
-    val intensityGoal: Int,
-    /** True when [intensityMinutes] is the ISO-week total (Monday .. the day); false = the day only. */
-    val intensityIsWeekly: Boolean,
-    val bodyBattery: Int?,
+data class StepsModel(
+    val count: Int?,
+    /** The day's step goal, else the latest goal of the 28-day context; null: no goal, no bar. */
+    val goal: Int?,
     val distanceMeters: Double?,
-    val activeKcal: Int?,
-    /** Today's calories (active + resting); null when Garmin has no total. */
-    val calories: CaloriesModel? = null,
-    /** Body Battery high and low of the day, the ring's sub-line. */
-    val bodyBatteryHigh: Int? = null,
-    val bodyBatteryLow: Int? = null,
-)
+) {
+    /** The goal exists and is reached. */
+    val goalMet: Boolean get() = goal != null && count != null && count >= goal
+}
+
+/** The intensity tile (docs/ux-home.md section 5.3); [minutes] is a counter as in [StepsModel]. */
+data class IntensityModel(
+    val minutes: Int?,
+    val goal: Int,
+    /** True when [minutes] is the ISO-week total (Monday .. the day); false = the day only. */
+    val isWeekly: Boolean,
+) {
+    val goalMet: Boolean get() = minutes != null && minutes >= goal
+}
+
+/**
+ * Body Battery of the day (docs/ux-home.md sections 5.3 and 5.7). A measurement: null means no
+ * reading, never 0. Times are local hours since midnight of the day (0..24).
+ */
+data class BodyBatteryModel(
+    /** Garmin's latest level of the day. */
+    val level: Int? = null,
+    /** When [level] was measured: how far the watch's data reaches. Null when Garmin does not say. */
+    val levelAt: Double? = null,
+    val high: Int? = null,
+    /** When the level was at [high]; null when none of the few points Garmin sends is that high. */
+    val highAt: Double? = null,
+    val low: Int? = null,
+    val lowAt: Double? = null,
+    val charged: Int? = null,
+    val drained: Int? = null,
+    /** The day's points up to [levelAt], ascending; empty with fewer than two. */
+    val curve: List<DayPoint> = emptyList(),
+) {
+    /** The day has figures for the "change" tile. */
+    val hasChange: Boolean get() = charged != null || drained != null || high != null || low != null
+}
+
+/** One stage of a night as the sleep card shows it, in whole [minutes]. */
+data class StageMinutes(val stage: SleepStage, val minutes: Int)
+
+enum class SleepStage { Deep, Light, Rem, Awake }
 
 data class SleepModel(
     val score: Int?,
@@ -76,8 +103,6 @@ data class SleepModel(
     /** Wall-clock bedtime and wake time (from Garmin's `*Local` timestamps). */
     val bedtime: LocalTime? = null,
     val wake: LocalTime? = null,
-    /** Garmin's sleep need for this night in minutes (`sleepNeed.actual`); null = not shown. */
-    val needMinutes: Int? = null,
     /** Garmin's sleep need for the coming night in minutes (`nextSleepNeed.actual`), the evening "Tonight" line. */
     val tonightNeedMinutes: Int? = null,
     /** Garmin's suggested bedtime for the coming night (`nextSleepNeed`), on the "Tonight" line. */
@@ -86,11 +111,16 @@ data class SleepModel(
     /** Minutes asleep, rounded like the duration shown. */
     val sleepMinutes: Int get() = (sleepSeconds / 60.0).roundToInt()
 
-    /** True when the night met Garmin's sleep need; null without a need. */
-    val needMet: Boolean? get() = needMinutes?.let { sleepMinutes >= it }
-
-    /** Minutes short of Garmin's sleep need (0 when met); null without a need. */
-    val needShortMinutes: Int? get() = needMinutes?.let { (it - sleepMinutes).coerceAtLeast(0) }
+    /**
+     * The stages with any time in them, deep first. The three of sleep are rounded so that they add
+     * up to [sleepMinutes] ([wholeParts]); awake time is not part of it.
+     */
+    val stages: List<StageMinutes>
+        get() {
+            val asleep = listOf(deepSeconds, lightSeconds, remSeconds).map { it / 60.0 }
+            val minutes = wholeParts(asleep, sleepMinutes) + (awakeSeconds / 60.0).roundToInt()
+            return SleepStage.entries.zip(minutes, ::StageMinutes).filter { it.minutes > 0 }
+        }
 }
 
 data class HrvTile(
@@ -102,8 +132,6 @@ data class HrvTile(
     val balancedUpper: Int?,
 )
 
-data class BodyBatteryTile(val high: Int?, val low: Int?, val charged: Int?, val drained: Int?)
-
 enum class StressBand { Rest, Low, Medium, High }
 
 data class StressTile(
@@ -113,9 +141,33 @@ data class StressTile(
     val lowPercent: Double?,
     val mediumPercent: Double?,
     val highPercent: Double?,
-)
+) {
+    /**
+     * Rest, low, medium, high and "not measured" (watch off the wrist, during an activity) in whole
+     * percent that add up to 100; null without a split.
+     */
+    val split: List<Int>?
+        get() {
+            val rest = restPercent ?: return null
+            val known = listOf(rest, lowPercent ?: 0.0, mediumPercent ?: 0.0, highPercent ?: 0.0)
+            return wholeParts(known + (100.0 - known.sum()).coerceAtLeast(0.0), 100)
+        }
+}
 
-/** The vitals row above the fold: resting HR, HRV and stress tiles (docs/ux-home.md section 5.4). */
+/**
+ * [parts] rounded to whole numbers that add up to [total], so what a card shows can be summed: each
+ * is rounded down, then the largest remainders get what is missing. Parts that do not make [total]
+ * anyway are only rounded.
+ */
+internal fun wholeParts(parts: List<Double>, total: Int): List<Int> {
+    if (abs(parts.sum() - total) >= 1) return parts.map { it.roundToInt() }
+    val floors = parts.map { it.toInt() }
+    val missing = (total - floors.sum()).coerceAtLeast(0)
+    val raised = parts.indices.sortedByDescending { parts[it] - floors[it] }.take(missing).toSet()
+    return floors.mapIndexed { i, floor -> if (i in raised) floor + 1 else floor }
+}
+
+/** The vitals row above the fold: resting HR, HRV and stress tiles (docs/ux-home.md section 5.6). */
 data class VitalsModel(
     val restingHr: Int?,
     val restingHrTrend: Trend?,
@@ -127,10 +179,10 @@ data class VitalsModel(
 )
 
 /** Below the fold: Body Battery charged / drained / high–low and the stress proportions. */
-data class BodyBatteryStressModel(val bodyBattery: BodyBatteryTile?, val stress: StressTile?)
+data class BodyBatteryStressModel(val bodyBattery: BodyBatteryModel?, val stress: StressTile?)
 
-/** Below the fold: SpO2 average and lowest of the day (percent). */
-data class MoreVitalsModel(val spo2Average: Int, val spo2Lowest: Int?)
+/** Blood oxygen of the day: average and lowest (percent). */
+data class Spo2Model(val average: Int, val lowest: Int?)
 
 data class HeartRateModel(
     /** Local hours since midnight of the day (0..24). */
@@ -150,30 +202,20 @@ data class ActivityRowModel(
     val durationSeconds: Double?,
     val distanceMeters: Double?,
     val averageHr: Int?,
+    val averageSpeedMps: Double? = null,
+    val maxSpeedMps: Double? = null,
 )
-
-/**
- * The start of an activity row: `07:12` / `7:12 AM`, with the weekday (`Sun 7:12 AM`) when the
- * list spans several days ([showDay]); [is24Hour] comes from `is24HourClock()`.
- */
-internal fun activityRowTime(start: LocalDateTime, showDay: Boolean, is24Hour: Boolean): String =
-    if (showDay) {
-        Format.weekdayTime(start, is24Hour)
-    } else {
-        Format.timeOfDay(start.toLocalTime(), is24Hour)
-    }
 
 internal fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)
 
 /**
- * Today's Weight card (docs/ux-home.md §5.6): the latest weigh-in on or before the shown day
+ * Today's Weight card (docs/ux-home.md §5.8): the latest weigh-in on or before the shown day
  * ([LatestWeighIn]), taken on [date]. [time] is its local clock time, set only when it is from the
  * shown day and that day has two or more weigh-ins, so the card says which one it shows.
  */
 data class WeightModel(
     val kg: Double,
     val bodyFatPercent: Double?,
-    val bmi: Double?,
     val date: LocalDate,
     val time: LocalTime? = null,
     /**

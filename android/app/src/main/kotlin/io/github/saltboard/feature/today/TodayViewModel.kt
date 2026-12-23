@@ -303,7 +303,6 @@ class TodayViewModel(
         return failures.toList()
     }
 
-    /** The parts of [date] in memory; none yet when it was never read. */
     private fun partsOf(date: LocalDate): TodayParts = parts[date] ?: TodayParts(date)
 
     /** True when every part of [date] is in memory: nothing more to read from the cache. */
@@ -317,7 +316,9 @@ class TodayViewModel(
     private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
         val built = partsOf(date)
         if (!built.anyArrived) return
-        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone) }
+        val model = withContext(compute) {
+            TodayModelBuilder.build(built, clock.zone, clock.nowMillis())
+        }
         if (parts[date] !== built) return
         remember(date, model)
         val updatedAt = built.updatedAtMillis
@@ -535,8 +536,7 @@ class TodayViewModel(
      * day's load, its refresh indicator and the other cards never wait for it, and the card
      * appears in its slot when it answers. Only while "Show weight" is on and the day's weight
      * part names no weigh-in ([TodayParts.needsWeighInSearch]); with [network] the blocks the
-     * cache does not hold are fetched, else only the cache answers. A search that answered is not
-     * run again for the day: its blocks are settled.
+     * cache does not hold are fetched, else only the cache answers. An answer is final for the day.
      */
     private fun searchWeighIn(date: LocalDate, network: Boolean) {
         if (!needsWeighInSearch(partsOf(date))) return
