@@ -91,10 +91,14 @@ internal fun FitnessHistoryCard(
     val allYears = state.showsAllVo2Years
     val window = Vo2History.window(state)
     val values = if (isVo2) state.vo2Values() else state.history.primary
-    val series = MetricDetailMath.levelSeries(values, window)
+    // Kept while a point is dragged: all years are thousands of days.
+    val series = remember(values, window) { MetricDetailMath.levelSeries(values, window) }
     val band =
         MetricDetailMath.usualBand(metric, state.history, state.date, state.range, vo2 = values)
-    val dates = window.days()
+    val dates = remember(window) { window.days() }
+    val axisLabels = remember(window, state.range, Format.locale()) {
+        MetricDetailMath.dayAxisLabels(window, state.range)
+    }
     var selected by remember(state.range, window, state.vo2Sport) { mutableStateOf<Int?>(null) }
     val unit = unitOf(metric).orEmpty()
     val rangeText = MetricDetailMath.rangeLabel(window, state.range, monthsOnly = !isVo2)
@@ -130,13 +134,16 @@ internal fun FitnessHistoryCard(
             }
             // All years name the year of each estimate.
             val tooltipDay = if (allYears) TooltipDayYearFormat else TooltipDayFormat
-            // Resolved up front: the chart calls its tooltip from a non-composable context.
-            val tooltips = points.map { (index, value) ->
-                stringResource(
-                    tooltipRes,
-                    dates[index].format(tooltipDay),
-                    Format.decimal(value),
-                )
+            // Filled in per point on demand: all years are hundreds of points.
+            val tooltipPattern = stringResource(tooltipRes)
+            val tooltip = { i: Int ->
+                points.getOrNull(i)?.let { (index, value) ->
+                    tooltipPattern.format(
+                        Format.locale(),
+                        dates[index].format(tooltipDay),
+                        Format.decimal(value),
+                    )
+                }.orEmpty()
             }
             val lastIndex = (dates.size - 1).coerceAtLeast(1)
             // All years as dots: where they end is plain, so only a range without any is dashed.
@@ -162,7 +169,7 @@ internal fun FitnessHistoryCard(
                 height = SaltboardSizes.chartOnDetail,
                 color = SaltboardTheme.colors.seriesSteps,
                 xRange = 0.0..lastIndex.toDouble(),
-                xLabels = MetricDetailMath.dayAxisLabels(window, state.range),
+                xLabels = axisLabels,
                 unit = unit,
                 stepped = !isVo2,
                 showPoints = isVo2,
@@ -177,7 +184,7 @@ internal fun FitnessHistoryCard(
                 gapThreshold = if (dotsOnly) 0.0 else null,
                 secondaryGapThreshold = null,
                 levels = yearLevels(years, window),
-                tooltip = { i -> tooltips.getOrElse(i) { "" } },
+                tooltip = tooltip,
                 contentDescription = description,
                 onSelect = { i -> selected = i },
             )
@@ -190,7 +197,7 @@ internal fun FitnessHistoryCard(
                 val point = points.getOrNull(i) ?: return@let
                 val day = dates[point.first]
                 SelectedPointRow(
-                    tooltips[i],
+                    tooltip(i),
                     day,
                     state.date,
                     onShowDay,

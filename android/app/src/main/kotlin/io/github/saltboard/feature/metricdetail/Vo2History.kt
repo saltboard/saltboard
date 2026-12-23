@@ -28,12 +28,15 @@ data class Vo2Earlier(
  * same 28-day blocks as the rest of the history, so every block has one cache key.
  */
 internal object Vo2History {
-    /** Blocks one "Show earlier" reads: 13 × 28 = 364 days, one request each. */
+    /** Blocks one "Show earlier" reads at most: 13 × 28 = 364 days, one request each. */
     const val STEP_BLOCKS = 13
+
+    /** "Show earlier" ends with the block of this day, so an empty search has an end. */
+    val OLDEST: LocalDate = LocalDate.of(2012, 1, 1)
 
     private val blockDays = DetailMetric.Vo2Max.source.chunkDays.toLong()
 
-    /** Days of one "Show earlier"; without an estimate in them there is nothing earlier. */
+    /** Days of one "Show earlier"; so many without an estimate say how far back was searched. */
     private val stepDays = STEP_BLOCKS * blockDays
 
     /** The first day of the oldest block that the All range of [date] loads by itself. */
@@ -49,10 +52,25 @@ internal object Vo2History {
         return minOf(usual, state.vo2Earlier.readFrom ?: usual)
     }
 
-    /** The [count] blocks before [day] (the first day of a block), newest first. */
-    fun blocksBefore(day: LocalDate, count: Int = STEP_BLOCKS): List<DateRange> = (1..count).map {
-        val start = day.minusDays(it * blockDays)
-        DateRange(start, start.plusDays(blockDays - 1))
+    /** Whether every block of [days] was read ([MetricDetailUiState.readBlocks]). */
+    fun isRead(state: MetricDetailUiState, days: DateRange): Boolean =
+        MetricDetailMath.chunks(days, blockDays.toInt(), state.today)
+            .all { it.start in state.readBlocks }
+
+    /** True while there are days before the read ones, down to [OLDEST]. */
+    fun canSearchEarlier(state: MetricDetailUiState): Boolean = readFrom(state).isAfter(OLDEST)
+
+    /**
+     * The blocks the next "Show earlier" reads, newest first: the [STEP_BLOCKS] before the oldest
+     * read day, none that ends before [OLDEST]. A block between them and the usual history of today
+     * that was left out (a day change stops a history load) comes first, so no hole stays.
+     */
+    fun nextBlocks(state: MetricDetailUiState): List<DateRange> {
+        val from = readFrom(state)
+        val newest = maxOf(from, usualStart(state.today, state.today))
+        return blocksBetween(from.minusDays(stepDays), newest)
+            .filter { it.start !in state.readBlocks && !it.endInclusive.isBefore(OLDEST) }
+            .take(STEP_BLOCKS)
     }
 
     /** The blocks before [day] back to [oldest], newest first; empty when [oldest] is not older. */
@@ -62,42 +80,50 @@ internal object Vo2History {
             .map { DateRange(it, it.plusDays(blockDays - 1)) }
             .toList()
 
-    /**
-     * True when the search for earlier estimates is over: a whole step before the first estimate,
-     * and before the usual history of today, was read and holds none.
-     */
-    fun nothingEarlier(state: MetricDetailUiState): Boolean {
-        val usual = usualStart(state.today, state.today)
-        val first = firstEstimate(state) ?: usual
-        return !readFrom(state).isAfter(minOf(first, usual).minusDays(stepDays))
-    }
+    /** The oldest loaded estimate of the shown sport up to the shown day. */
+    fun firstEstimate(state: MetricDetailUiState): LocalDate? =
+        state.vo2Values().keys.filter { !it.isAfter(state.date) }.minOrNull()
 
-    /** The oldest loaded estimate of either sport. */
-    private fun firstEstimate(state: MetricDetailUiState): LocalDate? =
-        (state.history.primary.keys + state.history.secondary.keys).minOrNull()
+    /**
+     * The first day searched, once a whole step before [firstEstimate] (or up to the shown day when
+     * there is none) was read and holds no estimate; null before that. It may still be a break: the
+     * search can go on.
+     */
+    fun searchedFrom(state: MetricDetailUiState): LocalDate? {
+        val from = readFrom(state)
+        val lastEmpty = firstEstimate(state)?.minusDays(1) ?: state.date
+        return from.takeIf {
+            !it.plusDays(stepDays - 1).isAfter(lastEmpty) && isRead(state, DateRange(it, lastEmpty))
+        }
+    }
 
     /**
      * The days the History card shows: the range's own window; on All with earlier years read,
-     * back to them, or to the start of the first estimate's year once there is nothing earlier.
+     * back to them, or to the start of the first estimate's year while only empty years were read
+     * before it.
      */
     fun window(state: MetricDetailUiState): DateRange {
         val usual = MetricDetailMath.window(state.date, state.range)
         val earlier = state.vo2Earlier.readFrom
         if (!state.showsAllVo2Years || earlier == null) return usual
-        val first = firstEstimate(state)?.takeIf {
-            nothingEarlier(state) && !it.isAfter(state.date)
-        }
+        val first = firstEstimate(state)?.takeIf { searchedFrom(state) != null }
         val start = first?.let { maxOf(readFrom(state), it.withDayOfYear(1)) }
             ?: minOf(usual.start, earlier)
         return DateRange(start, state.date)
     }
 
-    /** The yearly medians of the shown sport in [window] ([Vo2Trend.yearMedians]). */
+    /**
+     * The yearly medians of the shown sport in [window] ([Vo2Trend.yearMedians]); a year with a
+     * block that was not read (still loading, or refused) has none.
+     */
     fun yearMedians(state: MetricDetailUiState): List<Vo2Year> = Vo2Trend.yearMedians(
         MetricDetailMath.vo2Estimates(state.history, state.vo2Sport),
         readFrom = window(state).start,
         date = state.date,
-    )
+    ).filter {
+        val first = LocalDate.of(it.year, 1, 1)
+        isRead(state, DateRange(first, minOf(first.plusYears(1).minusDays(1), state.date)))
+    }
 
     /** The days of the loaded estimates by sport. */
     fun days(history: HistoryData): Map<Vo2Sport, Set<LocalDate>> = mapOf(

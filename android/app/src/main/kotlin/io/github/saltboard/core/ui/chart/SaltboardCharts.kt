@@ -93,8 +93,9 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  *   into scattered strokes (#136).
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
- * @param levels values that each hold over a part of the X range (yearly medians), as solid 2 dp
- *   lines in `onSurfaceVariant` behind the points, with a small gap between neighbours.
+ * @param levels values that each hold over a part of the X range (yearly medians), as solid 2.5 dp
+ *   lines in `onSurface` with a `surface` edge over the points, so they stand out from hundreds of
+ *   them, with a small gap between neighbours.
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
  * @param yTicks fixed Y gridline values (ascending, e.g. clean pace steps); the values must lie
@@ -147,9 +148,9 @@ fun SaltboardLineChart(
         else -> color
     }
     val surface = MaterialTheme.colorScheme.surface
-    val averageColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val levelColor = MaterialTheme.colorScheme.onSurface
     val secondaryColor = if (secondarySolid) {
-        averageColor
+        MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         lineColor.copy(alpha = 0.7f)
     }
@@ -210,20 +211,6 @@ fun SaltboardLineChart(
         }
         drawBaselineBand(bandColors.band, band, plot, yToPx)
         drawReferenceLines(referenceLines, plot, yToPx, refStyle)
-        levels.forEach { level ->
-            val (left, right) = span.between(
-                fraction(level.xRange.start),
-                fraction(level.xRange.endInclusive),
-            )
-            val py = yToPx(level.value)
-            // 1 dp off each end, so the lines of two neighbours stay apart at the same height.
-            drawLine(
-                averageColor,
-                Offset(left + 1.dp.toPx(), py),
-                Offset(maxOf(left, right - 1.dp.toPx()), py),
-                strokeWidth = 2.dp.toPx(),
-            )
-        }
         if (secondaryCount >= 2) {
             val stroke = if (secondarySolid) {
                 Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -263,6 +250,13 @@ fun SaltboardLineChart(
             )
             drawLineSegments(segments, lineColor, areaFill, plot)
         }
+        levels.forEach { level ->
+            val (left, right) = span.between(
+                fraction(level.xRange.start),
+                fraction(level.xRange.endInclusive),
+            )
+            drawLevel(left, right, yToPx(level.value), levelColor, edge = surface)
+        }
         if (band != null && count > 0) {
             drawLatestDot(
                 bandColors.dot,
@@ -275,6 +269,15 @@ fun SaltboardLineChart(
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = center)
         }
     }
+}
+
+/** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */
+private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color, edge: Color) {
+    // 1 dp off each end, so the lines of two neighbours stay apart at the same height.
+    val start = Offset(left + 1.dp.toPx(), y)
+    val end = Offset(maxOf(start.x, right - 1.dp.toPx()), y)
+    drawLine(edge, start, end, strokeWidth = 5.dp.toPx())
+    drawLine(color, start, end, strokeWidth = 2.5.dp.toPx())
 }
 
 /**

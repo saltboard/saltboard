@@ -20,6 +20,7 @@ import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.SleepCoach
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.WeightEntry
@@ -122,13 +123,19 @@ class MetricDetailTalkBackTest {
     fun theFitnessHeroReadsWhetherTheValueWentUp() {
         val days = (0L..2L).map { today.minusDays(it * 7) }
         val values = days.associateWith { 42.2 } + days.associate { it.minusDays(90) to 40.5 }
+        val read = MetricDetailMath.chunks(DateRange.lastDays(today, 180), 28, today)
         show {
-            FitnessHero(state(DetailMetric.Vo2Max).copy(history = HistoryData(primary = values)))
+            FitnessHero(
+                state(DetailMetric.Vo2Max).copy(
+                    history = HistoryData(primary = values),
+                    readBlocks = read.map { it.start }.toSet(),
+                ),
+            )
         }
         val hero = node("1.7 higher vs the 90 days before")
         val spoken = hero.talkBackText()
         hero.assertReadsOnly(spoken)
-        assertTrue(spoken, "Median of the last 90 days 42.2, before 40.5" in spoken)
+        assertTrue(spoken, "Typical value of the last 90 days 42.2, before 40.5" in spoken)
     }
 
     @Test

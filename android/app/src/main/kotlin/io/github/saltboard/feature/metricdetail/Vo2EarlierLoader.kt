@@ -12,6 +12,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,7 +24,8 @@ import kotlinx.coroutines.launch
  *   alone: a settled year is never requested again.
  * - [showEarlier] reads one more year, newest block first, one request at a time, as quiet reads
  *   ([GarminRepository.quietly]). The first failure, a 429 included, stops it; the blocks that
- *   arrived stay, count for the [depth], and the next tap goes on from there.
+ *   arrived stay, count for the [depth], and the next tap goes on from there. While the screen is
+ *   hidden ([onHidden]) no further request starts; the read goes on when it is visible again.
  *
  * Each of them changes [state] once, at its end, so the chart's axis and the hero's yearly change
  * do not move with every block. Neither belongs to the shown day, so a day change does not stop it.
@@ -38,8 +40,11 @@ internal class Vo2EarlierLoader(
     private var job: Job? = null
     private var restored = false
 
-    /** What a read has collected so far: the history and the first day it reaches. */
-    private class Found(val history: HistoryData, val from: LocalDate)
+    /** False while the screen or the app is away. */
+    private val visible = MutableStateFlow(true)
+
+    /** What a read has collected so far: the history and its [blocks]' first days. */
+    private class Found(val history: HistoryData, val blocks: Set<LocalDate>)
 
     /** On the All range, once per screen: the remembered years from the cache. */
     fun restore() {
@@ -58,15 +63,27 @@ internal class Vo2EarlierLoader(
         }
     }
 
-    /** "Show earlier": one more year before what is loaded. Ignored while a read runs. */
+    fun onVisible() {
+        visible.value = true
+    }
+
+    fun onHidden() {
+        visible.value = false
+    }
+
+    /**
+     * "Show earlier": one more year before what is loaded. Ignored while a read or the load of the
+     * usual history runs.
+     */
     fun showEarlier() {
-        if (job?.isActive == true) return
+        if (job?.isActive == true || state.value.historyLoading) return
         state.update { it.copy(vo2Earlier = it.vo2Earlier.copy(loading = true, error = null)) }
         val session = depth?.session()
         job = scope.launch {
             var found: Found? = null
             var error: GarminException? = null
-            for (block in Vo2History.blocksBefore(Vo2History.readFrom(state.value))) {
+            for (block in Vo2History.nextBlocks(state.value)) {
+                visible.first { it }
                 val part = loadPart { repository.quietly { fetch(block) } }
                 error = part.errorOrNull
                 val history = part.valueOrNull ?: break
@@ -82,14 +99,18 @@ internal class Vo2EarlierLoader(
 
     private operator fun Found?.plus(next: Pair<HistoryData, DateRange>): Found {
         val (history, block) = next
-        return Found(if (this == null) history else this.history + history, block.start)
+        return Found(
+            if (this == null) history else this.history + history,
+            this?.blocks.orEmpty() + block.start,
+        )
     }
 
     private fun publish(found: Found?, error: GarminException?) = state.update {
         it.copy(
             history = if (found == null) it.history else it.history + found.history,
+            readBlocks = it.readBlocks + found?.blocks.orEmpty(),
             vo2Earlier = Vo2Earlier(
-                readFrom = found?.from ?: it.vo2Earlier.readFrom,
+                readFrom = listOfNotNull(found?.blocks?.min(), it.vo2Earlier.readFrom).minOrNull(),
                 loading = false,
                 error = error,
             ),

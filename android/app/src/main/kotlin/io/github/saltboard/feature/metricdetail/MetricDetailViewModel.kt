@@ -201,12 +201,16 @@ class MetricDetailViewModel(
     /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
     fun onVisible() {
         focus.onVisible()
+        vo2Earlier.onVisible()
         val s = _state.value
         if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
     }
 
-    /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() = focus.onHidden()
+    /** The screen or the app went away: no prefetch and no further earlier year meanwhile. */
+    fun onHidden() {
+        focus.onHidden()
+        vo2Earlier.onHidden()
+    }
 
     /**
      * Gives prefetch the focus on [date] (its neighbours' request of this metric), only while the

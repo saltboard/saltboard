@@ -83,8 +83,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 │ Data from Garmin · fēnix 7 Pro Solar│
 │ 42 ml/kg/min                        │ hero: vo2MaxValue
 │ ↑ 1.2 vs the 90 days before         │ change between medians, trend colour
-│ Median of the last 90 days 42.0,    │ the two medians, labelMedium
-│   before 40.8                       │
+│ Typical value of the last 90 days   │ the two medians, labelMedium
+│   42.0, before 40.8                 │
 │ Changed from 41 to 42 on 12 Nov     │ last integer change, labelMedium
 │ Running estimate · last updated     │ labelMedium, onSurfaceVariant
 │   Wed, 26 Nov                        │ (stale: "No new estimate since 26 Sep" ⓘ)
@@ -103,9 +103,11 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   the same on every range, with both medians under it. At least 3 estimates in each half, else no change line; below ±1
   "About the same as in the 90 days before". One single estimate against another would exaggerate. The headline stays
   Garmin's whole number; medians and changes have one decimal, and the change is the difference of the shown medians.
-  No change line while the estimate is out of date (below). The 180 days are read behind the chart like the last change.
+  No change line while the estimate is out of date (below). The 180 days are read behind the chart like the last change,
+  and the line shows only once all of them were read, so it never compares a part. The app says "typical value", not
+  "median".
 - **Change over the years** (hero, on All, `Vo2Trend.yearsChange`): the first year's median against the latest year's,
-  `↑ 3.7 from 2022 to 2026 (yearly medians)`.
+  `↑ 3.7 from 2022 to 2026 (typical value per year)`.
 - **Last change** (hero, below the change lines): the last change of Garmin's integer value (running or cycling,
   following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
   `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
@@ -124,18 +126,21 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
-  `onSurfaceVariant` line over that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  `onSurface` line with a `surface` edge over the dots of that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
   The medians are also written under the chart (`2024 41.2`), one TalkBack stop. A year has a median only with at least
-  3 estimates and when it was read from 1 January on: the last weeks of a year would pass for the whole year. The
+  3 estimates and when all its days from 1 January on were read: the last weeks of a year, or a year with a refused
+  request in it, would pass for the whole year. The
   tooltip names the year; "Show day" shows only for days the screen can open (3 years).
 - **Show earlier** (All, under the chart): reads one more year (13 blocks of 28 days, one request each), newest first,
-  as quiet reads. The first failure, a 429 included, stops it: what arrived stays, the reason shows above the button,
+  as quiet reads, after the usual history has loaded. While the screen is hidden no further request starts. The first failure, a 429 included, stops it: what arrived stays, the reason shows above the button,
   and the next tap goes on from there. The chart changes once, at the end. The oldest day read is remembered on the
   device (`Vo2HistoryDepth`, forgotten on sign-out); the next time the years come back from the cache alone, so a settled
   year is never requested again. If the cache lost a part, the history ends there and "Show earlier" reads on.
-- **The end of the history:** after a whole year without an estimate of either sport, read on request, before the first
-  one, the button goes and the card says `First estimate: 12 Mar 2022. Garmin has none in the year before.` The app asks
-  no further: a longer break looks the same as the start.
+- **An empty year:** a long break looks the same as the start of the history, so an empty year does not end the search:
+  the button stays, each tap reads one more year, down to 2012 (`Vo2History.OLDEST`); then it goes. Once a whole year
+  before the shown sport's first estimate was read and is empty, the card says only what was searched:
+  `First estimate found: 12 Mar 2022. Searched back to 9 Nov 2020.`, without any estimate `No estimate found. Searched
+  back to 9 Nov 2020.` The chart then starts with the first estimate's year.
 - **Chart (`HistoryChart.Points`):** a point (4 dp, `seriesSteps`) on each estimate day using `vo2MaxPreciseValue`, joined by a
   2 dp line (no gaps: the value is defined between estimates; All has dots only, above). From the last estimate to the range end, a **dashed**
   2 dp segment at the same level ("no new estimate since"). The selected date's point is 6 dp with a 2 dp surface ring.
@@ -230,8 +235,8 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
   26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
-- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher vs the 90 days before, Median of the
-  last 90 days 42.0, before 40.8, Changed from 41 to 42 on 12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher vs the 90 days before, Typical value
+  of the last 90 days 42.0, before 40.8, Changed from 41 to 42 on 12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`). While the value loads, both
   fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show.
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then

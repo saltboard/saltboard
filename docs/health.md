@@ -94,9 +94,10 @@ estimate with another:
 |---|---|
 | Recent change | median of the last 90 days against the 90 days before |
 | Change over the years | median of the first calendar year against the latest one |
-| Least data | 3 estimates in each half or year; a year also has to be read from 1 January on |
+| Least data | 3 estimates in each half or year, and every day of it read (a year from 1 January on): no median of a part |
 | Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
 | A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |
+| Wording | "typical value", never "median", in the app |
 | Not said | why it changed, a category, a comparison with other people |
 
 ## 3. Evidence-based reference points (the only ones to use)

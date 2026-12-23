@@ -71,7 +71,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `empty-account` | A signed-in account without any data |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
-| `vo2max-six-years` | VO2max estimates since 1 March five calendar years back, rising by about 6, and four cycling estimates two and a half years back only. With `metric-vo2-max-all`: the three usual years and "Show earlier"; with the app setting `vo2_history_from=2015-01-01` (how far back the history was read, any day more than a year before the first estimate): all six years and "First estimate" |
+| `vo2max-six-years` | VO2max estimates since 1 March five calendar years back, rising by about 6, and four cycling estimates two and a half years back only. With `metric-vo2-max-all`: the three usual years and "Show earlier"; with the app setting `vo2_history_from=2015-01-01` (how far back the history was read, any day more than a year before the first estimate): all six years, "First estimate found" and "Show earlier"; with `vo2_history_from=2011-12-01`: the same at the end of the search, without the button |
 | `resting-hr-insight` | The resting heart rate is 8 bpm above usual for the last three days |
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |

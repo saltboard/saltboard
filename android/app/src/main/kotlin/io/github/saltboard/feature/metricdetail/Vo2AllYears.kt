@@ -66,7 +66,8 @@ internal data class HeroChange(
 
 /**
  * The VO2max hero's changes: the median of the last 90 days against the 90 before (left out while
- * the estimate is [stale]) and, on All, the first year's median against the latest year's.
+ * the estimate is [stale] and until all these days were read) and, on All, the first year's median
+ * against the latest year's.
  */
 @Composable
 internal fun vo2Changes(
@@ -75,7 +76,12 @@ internal fun vo2Changes(
     stale: Boolean,
 ): List<HeroChange> {
     val days = Format.integer(Vo2Trend.HALF_DAYS)
-    val recent = if (stale) null else Vo2Trend.recentChange(estimates, state.date)
+    val compared = DateRange.lastDays(state.date, Vo2Trend.COMPARED_DAYS)
+    val recent = if (stale || !Vo2History.isRead(state, compared)) {
+        null
+    } else {
+        Vo2Trend.recentChange(estimates, state.date)
+    }
     val years = if (state.showsAllVo2Years) {
         Vo2Trend.yearsChange(Vo2History.yearMedians(state))
     } else {
@@ -159,7 +165,8 @@ internal fun Vo2YearMedians(years: List<Vo2Year>) {
                 stringResource(R.string.fitness_vo2_estimates),
                 SaltboardTheme.colors.seriesSteps,
             ),
-            ChartLegendItem(LegendMark.Line, medianLabel).takeIf { years.isNotEmpty() },
+            ChartLegendItem(LegendMark.Line, medianLabel, MaterialTheme.colorScheme.onSurface)
+                .takeIf { years.isNotEmpty() },
         ),
     )
     if (years.isEmpty()) return
@@ -195,9 +202,10 @@ internal fun Vo2YearMedians(years: List<Vo2Year>) {
 }
 
 /**
- * The end of the History card on All: "Show earlier" ([onShowEarlier]) with why the last read
- * stopped, or since when there are estimates once there is nothing earlier; then the way to the
- * sport that is over ([onSport]), which has no switch above the chart.
+ * The end of the History card on All: how far back was searched once that is a whole year before
+ * the first estimate, why the last read stopped, "Show earlier" ([onShowEarlier]) down to
+ * [Vo2History.OLDEST], and the way to the sport that is over ([onSport]), which has no switch above
+ * the chart.
  */
 @Composable
 internal fun Vo2AllYearsFooter(
@@ -206,29 +214,20 @@ internal fun Vo2AllYearsFooter(
     onSport: (Vo2Sport) -> Unit,
 ) {
     val earlier = state.vo2Earlier
-    if (Vo2History.nothingEarlier(state)) {
-        state.vo2Values().keys.minOrNull()?.let { first ->
-            Text(
-                stringResource(
-                    R.string.fitness_vo2_first_estimate,
-                    Format.date(first, DateSkeleton.DAY_MONTH_YEAR),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    } else {
-        earlier.error?.let {
-            Text(
-                stringResource(it.messageRes()),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
+    Vo2History.searchedFrom(state)?.let { SearchedText(it, Vo2History.firstEstimate(state)) }
+    earlier.error?.let {
+        Text(
+            stringResource(it.messageRes()),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+    if (earlier.loading || Vo2History.canSearchEarlier(state)) {
         TextButton(
             onClick = onShowEarlier,
             shapes = saltboardButtonShapes(),
-            enabled = !earlier.loading,
+            // The usual history comes first, so its requests and these never run side by side.
+            enabled = !earlier.loading && !state.historyLoading,
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
             // The label stays while a year loads; the loading indicator sits next to it.
@@ -264,4 +263,28 @@ internal fun Vo2AllYearsFooter(
             )
         }
     }
+}
+
+/**
+ * The [first] estimate found (null: none) and the day the search reached ([from]): only what was
+ * read, since a long break looks the same as the start. TalkBack hears it when a tap on "Show
+ * earlier" found nothing, which changes nothing else.
+ */
+@Composable
+private fun SearchedText(from: LocalDate, first: LocalDate?) {
+    val searched = Format.date(from, DateSkeleton.DAY_MONTH_YEAR)
+    Text(
+        if (first == null) {
+            stringResource(R.string.fitness_vo2_none_found, searched)
+        } else {
+            stringResource(
+                R.string.fitness_vo2_first_estimate,
+                Format.date(first, DateSkeleton.DAY_MONTH_YEAR),
+                searched,
+            )
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }

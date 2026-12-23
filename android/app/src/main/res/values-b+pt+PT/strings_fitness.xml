@@ -14,6 +14,8 @@
     </plurals>
     <string name="fitness_vo2_band_legend">A faixa sombreada é o seu VO2 máximo habitual (média deste período ± %1$s).</string>
     <string name="fitness_vo2_loading_earlier">A carregar um ano anterior</string>
+    <string name="fitness_vo2_first_estimate">Primeira estimativa encontrada: %1$s. Pesquisa feita desde %2$s.</string>
+    <string name="fitness_vo2_none_found">Nenhuma estimativa encontrada. Pesquisa feita desde %1$s.</string>
     <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigénio que o seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio estima-a pela frequência cardíaca e pelo ritmo em corridas e caminhadas ao ar livre (ou percursos de bicicleta com medidor de potência). As sessões de wakesurf e natação não a atualizam. Em geral, quanto maior, melhor a condição física; compare com a sua própria tendência.</string>
     <string name="fitness_age_none">Nenhuma idade de condição física da Garmin neste intervalo.</string>
     <plurals name="fitness_age_chart_desc">

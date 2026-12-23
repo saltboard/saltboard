@@ -88,6 +88,12 @@ data class MetricDetailUiState(
     /** VO2max: the years read before the usual history ("Show earlier"). */
     val vo2Earlier: Vo2Earlier = Vo2Earlier(),
     /**
+     * The first day of every history block that was read, with or without values: tells days
+     * without a value from days that are not known, so no median stands for a part of its days
+     * ([Vo2History.isRead]).
+     */
+    val readBlocks: Set<LocalDate> = emptySet(),
+    /**
      * An automatic refresh (refresh-on-return) runs behind the content: the wavy bar, never the
      * pull-to-refresh spinner over it.
      */

@@ -108,7 +108,7 @@ internal class MetricHistoryLoader(
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        addChunk(fetched.value)
+                        addChunk(chunk, fetched.value)
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -250,7 +250,7 @@ internal class MetricHistoryLoader(
                 rest = if (loaded == null) emptyList() else rest.drop(1)
                 if (loaded != null) {
                     loadedChunks += chunk
-                    state.update { it.copy(history = it.history + loaded.history) }
+                    addChunk(chunk, loaded)
                 }
             }
         }
@@ -339,12 +339,13 @@ internal class MetricHistoryLoader(
         }
     }
 
-    /** Adds a loaded [chunk]'s history and weigh-ins to the state. */
-    private fun addChunk(chunk: Chunk) {
+    /** Adds the history and weigh-ins [loaded] for the days of [chunk] to the state. */
+    private fun addChunk(chunk: DateRange, loaded: Chunk) {
         state.update {
             it.copy(
-                history = it.history + chunk.history,
-                weighIns = (it.weighIns + chunk.weighIns).distinctBy { e -> e.date to e.weight },
+                history = it.history + loaded.history,
+                weighIns = (it.weighIns + loaded.weighIns).distinctBy { e -> e.date to e.weight },
+                readBlocks = it.readBlocks + chunk.start,
             )
         }
     }
@@ -434,7 +435,7 @@ internal class MetricHistoryLoader(
             if (loaded != null && chunk !in loadedChunks) {
                 loadedChunks += chunk
                 chunkAges[chunk] = fetched.updatedAtMillis
-                addChunk(loaded)
+                addChunk(chunk, loaded)
             }
         }
     }

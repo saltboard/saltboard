@@ -35,7 +35,8 @@ import org.junit.Test
 /**
  * VO2max over all years (docs/ux-fitness-metrics.md section 3): "Show earlier" reads one more year
  * newest first, stops at the first failure and keeps what arrived; the depth is remembered and
- * comes back from the cache without a request. Synthetic data only.
+ * comes back from the cache without a request; a break does not end the search. Synthetic data
+ * only.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class Vo2EarlierYearsTest {
@@ -60,11 +61,18 @@ class Vo2EarlierYearsTest {
         var failingCall: Int? = null
         var error: GarminException = GarminException.RateLimited(30)
 
+        /** Blocks that fail with [error] whenever they are asked. */
+        var refuse: (DateRange) -> Boolean = { false }
+
+        /** Runs while a request is in flight. */
+        var onRequest: () -> Unit = {}
+
         override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
             if (range !in cached) {
                 missIfCacheOnly()
                 network += range
-                if (network.size == failingCall) throw error
+                onRequest()
+                if (network.size == failingCall || refuse(range)) throw error
                 cached += range
             }
             return days.filter { it in range }.map {
@@ -126,7 +134,7 @@ class Vo2EarlierYearsTest {
         assertEquals(Vo2Earlier(readFrom = expected.last().start), state.vo2Earlier)
         assertTrue(usualStart.minusDays(180) in state.history.primary)
         assertEquals(expected.last().start, Vo2History.window(state).start)
-        assertFalse(Vo2History.nothingEarlier(state))
+        assertTrue(Vo2History.canSearchEarlier(state))
     }
 
     @Test
@@ -215,30 +223,115 @@ class Vo2EarlierYearsTest {
     }
 
     @Test
-    fun aYearWithoutAnEstimateEndsTheSearch() = runTest(dispatcher) {
-        val repo = repo(*emptyArray<LocalDate>())
+    fun aBreakOfMoreThanAYearDoesNotEndTheSearch() = runTest(dispatcher) {
+        val beforeTheBreak = usualStart.minusDays(500)
+        val repo = repo(beforeTheBreak)
         val vm = viewModel(repo, Depth())
         advanceUntilIdle()
-        assertFalse(Vo2History.nothingEarlier(vm.state.value))
+        assertNull(Vo2History.searchedFrom(vm.state.value))
 
         vm.showEarlierVo2()
         advanceUntilIdle()
-        val state = vm.state.value
-        assertTrue(Vo2History.nothingEarlier(state))
+        val empty = vm.state.value
+        assertEquals(usualStart.minusDays(364), Vo2History.searchedFrom(empty))
+        assertTrue(Vo2History.canSearchEarlier(empty))
         // The chart starts with the year of the first estimate, not with the empty one.
         val first = usualStart.plusDays(100)
-        assertEquals(DateRange(first.withDayOfYear(1), today), Vo2History.window(state))
+        assertEquals(DateRange(first.withDayOfYear(1), today), Vo2History.window(empty))
+
+        repo.network.clear()
+        vm.showEarlierVo2()
+        advanceUntilIdle()
+        assertEquals(13, repo.network.size)
+        val found = vm.state.value
+        assertTrue(beforeTheBreak in found.history.primary)
+        assertNull(Vo2History.searchedFrom(found))
+        assertEquals(usualStart.minusDays(728), Vo2History.window(found).start)
     }
 
     @Test
-    fun aPartlyReadEmptyYearDoesNotEndTheSearch() = runTest(dispatcher) {
+    fun theSearchEndsWithTheYear2012AndReadsEveryBlockOnce() = runTest(dispatcher) {
         val repo = repo(*emptyArray<LocalDate>())
         val vm = viewModel(repo, Depth())
         advanceUntilIdle()
-        repo.failingCall = repo.network.size + 13
+        var taps = 0
+        while (Vo2History.canSearchEarlier(vm.state.value) && taps < 20) {
+            val before = repo.network.size
+            vm.showEarlierVo2()
+            advanceUntilIdle()
+            assertTrue(repo.network.size - before in 1..13)
+            taps++
+        }
+        assertFalse(Vo2History.canSearchEarlier(vm.state.value))
+        assertTrue(Vo2History.OLDEST in repo.network.last())
+        assertEquals(repo.network.toSet().size, repo.network.size)
+        assertEquals(emptyList<DateRange>(), Vo2History.nextBlocks(vm.state.value))
+    }
+
+    @Test
+    fun aPartlyReadEmptyYearSaysNothingYet() = runTest(dispatcher) {
+        val repo = repo(*emptyArray<LocalDate>())
+        val vm = viewModel(repo, Depth())
+        advanceUntilIdle()
+        repo.failingCall = repo.network.size + 3
         vm.showEarlierVo2()
         advanceUntilIdle()
-        assertFalse(Vo2History.nothingEarlier(vm.state.value))
+        assertNull(Vo2History.searchedFrom(vm.state.value))
+        assertTrue(Vo2History.canSearchEarlier(vm.state.value))
+    }
+
+    @Test
+    fun nothingIsRequestedWhileTheScreenIsHidden() = runTest(dispatcher) {
+        val repo = repo()
+        val vm = viewModel(repo, Depth())
+        advanceUntilIdle()
+        repo.network.clear()
+        repo.onRequest = { if (repo.network.size == 2) vm.onHidden() }
+        vm.showEarlierVo2()
+        advanceUntilIdle()
+        // The request in flight ends, no further one starts.
+        assertEquals(2, repo.network.size)
+        assertTrue(vm.state.value.vo2Earlier.loading)
+
+        vm.onVisible()
+        advanceUntilIdle()
+        assertEquals(13, repo.network.size)
+        assertFalse(vm.state.value.vo2Earlier.loading)
+    }
+
+    @Test
+    fun aBlockLeftOutByADayChangeIsReadFirst() {
+        val from = usualStart.minusDays(364)
+        val hole = usualStart.minusDays(56)
+        val state = MetricDetailUiState(
+            metric = DetailMetric.Vo2Max,
+            date = today,
+            today = today,
+            range = DetailRange.All,
+            vo2Earlier = Vo2Earlier(readFrom = from),
+            readBlocks = Vo2History.blocksBetween(from, usualStart).map { it.start }.toSet() - hole,
+        )
+        val next = Vo2History.nextBlocks(state)
+        assertEquals(hole, next.first().start)
+        assertEquals(from.minusDays(28), next[1].start)
+        assertEquals(13, next.size)
+    }
+
+    @Test
+    fun aYearWithARefusedBlockHasNoMedian() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.days = (0L..35L).map { LocalDate.parse("2024-01-10").plusMonths(it) }
+        val refused = LocalDate.parse("2025-06-10")
+        repo.refuse = { refused in it }
+        val vm = viewModel(repo, Depth())
+        advanceUntilIdle()
+        assertEquals(listOf(2024, 2026), Vo2History.yearMedians(vm.state.value).map { it.year })
+
+        repo.refuse = { false }
+        vm.retry()
+        advanceUntilIdle()
+        val years = Vo2History.yearMedians(vm.state.value).map { it.year }
+        assertEquals(listOf(2024, 2025, 2026), years)
     }
 
     @Test

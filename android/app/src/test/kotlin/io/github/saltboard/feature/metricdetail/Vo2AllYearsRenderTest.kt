@@ -21,6 +21,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -82,7 +83,16 @@ class Vo2AllYearsRenderTest {
                 .associateWith { 40.0 + 1.5 * (it.year - 2024) },
         ),
         historyLoading = false,
+        readBlocks = blocksFrom(Vo2History.usualStart(today, today)),
     )
+
+    /** The first days of the blocks from [day] to today. */
+    private fun blocksFrom(day: LocalDate): Set<LocalDate> =
+        MetricDetailMath.chunks(DateRange(day, today), BLOCK_DAYS, today).map { it.start }.toSet()
+
+    /** [state] with everything back to [day] read. */
+    private fun searchedTo(day: LocalDate) =
+        state().copy(vo2Earlier = Vo2Earlier(readFrom = day), readBlocks = blocksFrom(day))
 
     private fun show(state: MetricDetailUiState = state()) {
         shown = state
@@ -107,18 +117,20 @@ class Vo2AllYearsRenderTest {
         show()
         compose.onNodeWithContentDescription("History, running · ", substring = true)
             .assertExists()
-        val medians = "Yearly median: 2024, 40.0; 2025, 41.5; 2026, 43.0"
+        val medians = "Typical value per year: 2024, 40.0; 2025, 41.5; 2026, 43.0"
         compose.onNode(hasContentDescription(medians), useUnmergedTree = true)
             .fetchSemanticsNode()
             .assertReadsOnly(medians)
         compose.onNode(
             hasContentDescription(
-                "3.0 higher from 2024 to 2026 (yearly medians)",
+                "3.0 higher from 2024 to 2026 (typical value per year)",
                 substring = true,
             ),
         ).assertExists()
-        compose.onNodeWithText("3.0 from 2024 to 2026 (yearly medians)", useUnmergedTree = true)
-            .assertExists()
+        compose.onNodeWithText(
+            "3.0 from 2024 to 2026 (typical value per year)",
+            useUnmergedTree = true,
+        ).assertExists()
     }
 
     @Test
@@ -144,12 +156,30 @@ class Vo2AllYearsRenderTest {
     }
 
     @Test
-    fun afterAnEmptyYearItSaysSinceWhenThereIsData() {
+    fun afterAnEmptyYearItSaysWhatWasSearchedAndTheSearchCanGoOn() {
+        fun date(day: LocalDate) = Format.date(day, DateSkeleton.DAY_MONTH_YEAR)
+        val first = date(LocalDate.parse("2024-01-10"))
         val empty = Vo2History.usualStart(today, today).minusDays(364)
-        show(state().copy(vo2Earlier = Vo2Earlier(readFrom = empty)))
-        val first = Format.date(LocalDate.parse("2024-01-10"), DateSkeleton.DAY_MONTH_YEAR)
+        show(searchedTo(empty))
+        compose.onNodeWithText(string(R.string.fitness_vo2_first_estimate, first, date(empty)))
+            .assertExists()
+        compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertIsEnabled()
+
+        val end = blocksFrom(Vo2History.OLDEST).min()
+        shown = searchedTo(end)
+        compose.onNodeWithText(string(R.string.fitness_vo2_first_estimate, first, date(end)))
+            .assertExists()
         compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.fitness_vo2_first_estimate, first))
+    }
+
+    @Test
+    fun aComparisonWaitsForAllItsDays() {
+        val half = state().readBlocks.filter { it.isAfter(today.minusDays(120)) }.toSet()
+        show(state().copy(readBlocks = half))
+        compose.onNodeWithContentDescription("Typical value", substring = true)
+            .assertDoesNotExist()
+        shown = state()
+        compose.onNodeWithContentDescription("Typical value of the last 90 days", substring = true)
             .assertExists()
     }
 
@@ -171,9 +201,14 @@ class Vo2AllYearsRenderTest {
     fun withoutAnyEstimateEarlierYearsStayReachable() {
         show(state().copy(history = HistoryData()))
         compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertIsEnabled()
+        val searched =
+            Format.date(Vo2History.usualStart(today, today), DateSkeleton.DAY_MONTH_YEAR)
+        compose.onNodeWithText(string(R.string.fitness_vo2_none_found, searched)).assertExists()
     }
 
     private companion object {
+        const val BLOCK_DAYS = 28
+
         /** A few frames: enough to compose a new state. */
         const val FRAMES_MILLIS = 100L
     }
