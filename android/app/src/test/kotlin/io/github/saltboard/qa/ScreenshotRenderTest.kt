@@ -97,7 +97,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         val locale = QaRequest.systemLocale(case.language)
         val account = SyntheticAccount(
             request.dataSet,
-            LocalDateTime.now(),
+            LocalDateTime.of(2026, 12, 23, 12, 34, 56),
             ZoneId.systemDefault(),
             seed = request.seed,
             values = request.values,

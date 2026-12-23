@@ -52,7 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
 class SyntheticGarminRepository(
     private val account: SyntheticAccount,
     private val state: QaState,
-    private val nowMillis: () -> Long = System::currentTimeMillis,
+    private val nowMillis: () -> Long = { 1_798_029_296_000L },
 ) : GarminRepository {
     override val syncStatus: StateFlow<SyncStatus> = MutableStateFlow(
         when (state) {

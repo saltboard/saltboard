@@ -419,7 +419,16 @@ jobs:
           if [ -n "$RANDOM_SEED" ]; then
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+          (while sleep 2; do
+            free -m | awk -v t="$(date +%s)" '/Mem/ {print "MEM", t, "available", $7}'
+            ps -eo pid,rss,args --sort=-rss | awk '/java/ && !/awk/ {k="other"; if (/Gradle Test Executor/) k="test"; else if (/Kotlin.*Daemon|kotlin.daemon/) k="kotlin"; else if (/GradleDaemon|GradleWorkerMain|gradle/) k="gradle"; print "MEM", k, $1, int($2/1024)}' | head -8
+          done > /tmp/mem.txt) &
+          s=0; gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots || s=$?
+          echo "LOWEST $(awk '/available/ {print $4}' /tmp/mem.txt | sort -n | head -1)"
+          awk '$2!~/^[0-9]/ && NF==4 {if ($4>m[$2" "$3]) m[$2" "$3]=$4} END {for (k in m) print "PEAK", k, m[k]}' /tmp/mem.txt
+          grep -h '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml || true
+          cat app/build/qa-screenshots/error.txt || true
+          exit $s
 
       - name: Prepare the dependency store
         # What this run downloaded, from an empty Gradle home: the files with a checksum in
@@ -527,6 +536,9 @@ jobs:
                   path.write_bytes(clean)
                   changed += 1
           print(f"Metadata stripped from {changed} of {len(paths)} PNGs.")
+
+      - name: Sums
+        run: cd android/app/build/qa-screenshots; sha256sum *.png | sed 's/^/SUM /'
 
       - name: Summary
         if: always()
