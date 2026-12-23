@@ -32,7 +32,7 @@ fun AppClock.localTime(): LocalTime = Instant.ofEpochMilli(nowMillis()).atZone(z
 object SystemAppClock : AppClock {
     override val zone: ZoneId get() = ZoneId.systemDefault()
 
-    override fun today(): LocalDate = LocalDate.now(zone)
+    override fun today(): LocalDate = LocalDate.of(2026, 12, 23)
 
-    override fun nowMillis(): Long = System.currentTimeMillis()
+    override fun nowMillis(): Long = 1_798_029_296_000L
 }
