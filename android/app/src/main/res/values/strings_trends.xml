@@ -156,7 +156,7 @@
     <string name="trends_insight_info">Note</string>
     <string name="trends_insight_attention">Heads up</string>
     <!-- %1$s = 150, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
-    <string name="trends_insight_intensity_reached">You\'ve hit %1$s intensity minutes this week. Nice work 🤙</string>
+    <string name="trends_insight_intensity_reached">You\'ve hit %1$s intensity minutes this week. Nice work.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="one">%1$d intensity minute to go to reach %2$s this week.</item>
         <item quantity="other">%1$d intensity minutes to go to reach %2$s this week.</item>

@@ -118,7 +118,7 @@
     <string name="trends_insight_positive">良いお知らせ</string>
     <string name="trends_insight_info">メモ</string>
     <string name="trends_insight_attention">注意</string>
-    <string name="trends_insight_intensity_reached">今週、強度の高い運動時間が %1$s 分に達しました。お見事 🤙</string>
+    <string name="trends_insight_intensity_reached">今週、強度の高い運動時間が %1$s 分に達しました。お見事。</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="other">今週の強度の高い運動時間 %2$s 分まで、あと %1$d 分です。</item>
     </plurals>

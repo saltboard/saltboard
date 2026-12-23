@@ -156,7 +156,7 @@
     <string name="trends_insight_positive">Dobra wiadomość</string>
     <string name="trends_insight_info">Informacja</string>
     <string name="trends_insight_attention">Uwaga</string>
-    <string name="trends_insight_intensity_reached">%1$s minut intensywności w tym tygodniu zaliczone. Dobra robota 🤙</string>
+    <string name="trends_insight_intensity_reached">%1$s minut intensywności w tym tygodniu zaliczone. Dobra robota.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="one">Jeszcze %1$d minuta intensywności do %2$s w tym tygodniu.</item>
         <item quantity="few">Jeszcze %1$d minuty intensywności do %2$s w tym tygodniu.</item>

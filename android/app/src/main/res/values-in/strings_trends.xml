@@ -130,7 +130,7 @@
     <string name="trends_insight_positive">Kabar baik</string>
     <string name="trends_insight_info">Catatan</string>
     <string name="trends_insight_attention">Perhatian</string>
-    <string name="trends_insight_intensity_reached">Anda sudah mencapai %1$s menit intensitas minggu ini. Kerja bagus 🤙</string>
+    <string name="trends_insight_intensity_reached">Anda sudah mencapai %1$s menit intensitas minggu ini. Kerja bagus.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="other">%1$d menit intensitas lagi untuk mencapai %2$s minggu ini.</item>
     </plurals>

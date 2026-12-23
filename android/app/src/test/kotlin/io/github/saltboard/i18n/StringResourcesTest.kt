@@ -35,7 +35,8 @@ import org.w3c.dom.Element
  * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
  *   space (U+202F) before `; : ? !` and inside « »;
  * - no text writes a number itself: numbers are placeholders that the code fills through
- *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193).
+ *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193);
+ * - no text contains an emoji: TalkBack reads its name aloud.
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -99,6 +100,19 @@ class StringResourcesTest {
             .filter { dir -> dir.list().orEmpty().any { it.startsWith("strings") } }
             .associate { it.name to TranslationFolders.tag(it.name.removePrefix("values-")) }
     }
+
+    @Test
+    fun noTextContainsAnEmoji() {
+        val folders = listOf("values") + translationFolders.keys
+        val found = folders.flatMap(::entries)
+            .filter { entry -> entry.items.values.any(::containsEmoji) }
+            .map { "${it.file}: ${it.name}" }
+        assertEquals("strings with an emoji", emptyList<String>(), found)
+    }
+
+    /** Emoji live in the supplementary planes from U+1F000 on; symbols such as ★ are text. */
+    private fun containsEmoji(text: String): Boolean =
+        text.codePoints().anyMatch { it in 0x1F000..0x1FAFF || it == 0xFE0F }
 
     @Test
     fun regionalOverridesAreFewAndDifferFromTheirBase() {
