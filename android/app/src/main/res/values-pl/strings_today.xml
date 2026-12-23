@@ -128,7 +128,7 @@
     <string name="today_vitals_above_usual">o %1$s wyżej niż zwykle</string>
     <string name="today_vitals_about_usual">jak zwykle</string>
     <string name="today_vitals_last_night">Ostatnia noc</string>
-    <string name="today_vitals_hrv_average">Średnia %1$s&#x2011;dniowa: %2$s</string>
+    <string name="today_vitals_hrv_average">Średnia %1$s-dniowa: %2$s</string>
     <string name="today_vitals_of_max">ze %1$s</string>
     <string name="today_vitals_of_max_spoken">%1$s ze %2$s</string>
     <!-- Below the fold -->

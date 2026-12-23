@@ -134,7 +134,7 @@ class TodayCardsTalkBackTest {
         val tiles = show { VitalsRow(vitals, onOpen = { opened += it }) }
         val spoken = listOf(
             "Resting HR, 52 beats per minute, 3 below usual",
-            "HRV, 42 milliseconds, Last night, 7\u2011day average: Balanced",
+            "HRV, 42 milliseconds, Last night, 7-day average: Balanced",
             "Stress, 28 of 100, Low",
         )
         assertEquals(spoken, tiles.map { it.talkBackText() })
@@ -165,7 +165,7 @@ class TodayCardsTalkBackTest {
         assertEquals(
             listOf(
                 "Resting HR, not synced yet",
-                "HRV, 45 milliseconds, 7\u2011day average: Low",
+                "HRV, 45 milliseconds, 7-day average: Low",
                 "Stress, not synced yet",
             ),
             tiles.map { it.talkBackText() },

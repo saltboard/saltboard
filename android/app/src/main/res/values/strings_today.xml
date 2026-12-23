@@ -143,8 +143,8 @@
     <string name="today_vitals_about_usual">about usual</string>
     <string name="today_vitals_last_night">Last night</string>
     <!-- %1$s: 7. %2$s: Garmin's HRV status word, e.g. "Balanced" (hrv_balanced).
-         &#x2011; is a hyphen without a line break, so "7-" never stands alone at the end of a line -->
-    <string name="today_vitals_hrv_average">%1$s&#x2011;day average: %2$s</string>
+         Android does not break a line after a hyphen: keep hyphenated words short -->
+    <string name="today_vitals_hrv_average">%1$s-day average: %2$s</string>
     <!-- Next to the stress number: "23 of 100", 100 being the top of the scale, not a goal -->
     <string name="today_vitals_of_max">of %1$s</string>
     <string name="today_vitals_of_max_spoken">%1$s of %2$s</string>
