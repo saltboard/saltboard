@@ -31,6 +31,7 @@ import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.talkBackText
+import io.github.saltboard.testing.wholeBounds
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,9 +125,9 @@ class DataSourceLineRenderTest(private val language: String) {
         val shown = texts.map { it.text() }
         assertTrue("$where shows $shown", source in shown)
         if (status != null) assertTrue("$where shows $shown", status.text in shown)
-        val line = stops.single().boundsInRoot
+        val line = stops.single().wholeBounds
         texts.forEach { text ->
-            val box = text.boundsInRoot
+            val box = text.wholeBounds
             assertTrue("$where: $box in $line", box.left >= line.left - 1f)
             assertTrue("$where: $box in $line", box.right <= line.right + 1f)
             assertTrue("$where: $box in $line", box.bottom <= line.bottom + 1f)
@@ -134,7 +135,7 @@ class DataSourceLineRenderTest(private val language: String) {
         }
         texts.forEachIndexed { i, a ->
             texts.drop(i + 1).forEach { b ->
-                assertFalse("$where: $shown overlap", a.boundsInRoot.overlaps(b.boundsInRoot))
+                assertFalse("$where: $shown overlap", a.wholeBounds.overlaps(b.wholeBounds))
             }
         }
     }

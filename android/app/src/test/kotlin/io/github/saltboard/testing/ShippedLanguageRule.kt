@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -69,3 +72,6 @@ fun InWindow(size: WindowSize, content: @Composable () -> Unit) {
         }
     }
 }
+
+/** Where the node lies, also outside the test's window (`boundsInRoot` is clipped to it). */
+val SemanticsNode.wholeBounds: Rect get() = Rect(positionInRoot, size.toSize())

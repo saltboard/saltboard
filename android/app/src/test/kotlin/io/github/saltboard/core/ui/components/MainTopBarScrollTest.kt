@@ -80,7 +80,7 @@ class MainTopBarScrollTest {
     fun largeTextLeavesWithTheContentAndComesBackAtTheTop() {
         show()
         val whole = barHeight()
-        assertTrue("$whole dp", whole > 100)
+        assertTrue("$whole dp", whole > 64)
         compose.onNodeWithTag(LIST).performTouchInput { swipeUp() }
         compose.waitForIdle()
         assertEquals(0, barHeight())

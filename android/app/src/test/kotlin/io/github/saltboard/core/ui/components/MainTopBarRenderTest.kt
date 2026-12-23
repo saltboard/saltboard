@@ -32,6 +32,7 @@ import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.wholeBounds
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -146,17 +147,17 @@ class MainTopBarRenderTest(private val language: String) {
                 assertEquals("$where: ${layout.layoutInput.text}", 1, layout.lineCount)
             }
         }
-        val title = texts.first().boundsInRoot
-        assertInside(where, title, bar.boundsInRoot)
+        val title = texts.first().wholeBounds
+        assertInside(where, title, bar.wholeBounds)
         val settings = compose.activity.getString(R.string.settings_title)
         val labels = listOf(settings) + if (name == ACTIVITIES) emptyList() else STEPS
-        val buttons = labels.map { it to button(size, name, it).boundsInRoot }
+        val buttons = labels.map { it to button(size, name, it).wholeBounds }
         buttons.forEach { (label, box) ->
-            assertInside("$where: $label", box, bar.boundsInRoot)
-            texts.forEach { assertFalse("$where: $label", it.boundsInRoot.overlaps(box)) }
+            assertInside("$where: $label", box, bar.wholeBounds)
+            texts.forEach { assertFalse("$where: $label", it.wholeBounds.overlaps(box)) }
         }
         val steps = buttons.drop(1).map { it.second }
-        checkSteps(where, size, bar.boundsInRoot, title, texts.last().boundsInRoot, steps)
+        checkSteps(where, size, bar.wholeBounds, texts.last().wholeBounds, steps)
     }
 
     /** The arrows stand where the bar's form puts them; [steps] is empty on Activities. */
@@ -164,7 +165,6 @@ class MainTopBarRenderTest(private val language: String) {
         where: String,
         size: WindowSize,
         bar: Rect,
-        title: Rect,
         date: Rect,
         steps: List<Rect>,
     ) {
@@ -178,7 +178,7 @@ class MainTopBarRenderTest(private val language: String) {
             }
 
             TopBarForm.ScrollsAway -> steps.forEach {
-                val besideTitle = it.center.y in title.top..title.bottom
+                val besideTitle = it.center.y < date.center.y
                 assertTrue("$where: in a row", besideTitle || it.top >= date.bottom - 1f)
             }
         }
@@ -188,11 +188,12 @@ class MainTopBarRenderTest(private val language: String) {
     private fun checkHeights(size: WindowSize, names: Collection<String>) {
         val heights = names.associateWith { node(size, it).size.height }
         when (CompactLayout.topBarForm(size.widthDp.toFloat(), size.fontScale)) {
-            TopBarForm.OneRow -> assertEquals(
-                "$language $size: $heights",
-                setOf(ONE_ROW_DP),
-                heights.filterKeys { it != NEW_YEAR && it != NEW_YEAR_CURRENT }.values.toSet(),
-            )
+            TopBarForm.OneRow -> {
+                val usual = heights.filterKeys { it != NEW_YEAR && it != NEW_YEAR_CURRENT }
+                assertEquals("$language $size: $heights", 1, usual.values.distinct().size)
+                // At least: Arabic letters need higher lines.
+                assertTrue("$language $size: $heights", usual.values.first() >= ONE_ROW_DP)
+            }
 
             TopBarForm.StepsBelow -> Unit
 
