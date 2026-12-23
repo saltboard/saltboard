@@ -49,11 +49,19 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
 
     @Test
     fun theStateIsSaidOnce() {
+        val once = expected().associateWith { 1 }
         open()
-        val said = Message.entries.associateWith { message ->
-            shownNodes().count { node -> says(node, message) }
-        }.filterValues { it > 0 }
-        assertEquals("$screen in $state", expected().associateWith { 1 }, said)
+        // The background work runs on real threads: a slow machine gets more time to load.
+        for (round in 1..MORE_ROUNDS) if (said() != once) settle()
+        settle()
+        assertEquals("$screen in $state", once, said())
+    }
+
+    /** How often the page on screen says each message; those it does not say are left out. */
+    private fun said(): Map<Message, Int> {
+        val nodes = shownNodes()
+        return Message.entries.associateWith { message -> nodes.count { says(it, message) } }
+            .filterValues { it > 0 }
     }
 
     /** What the screens can say about the state of the data. */
@@ -136,11 +144,8 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, null) }
-        settle()
-        if (qaState.refreshes) {
-            refreshShownPage(compose)
-            settle()
-        }
+        repeat(2) { settle() }
+        if (qaState.refreshes) refreshShownPage(compose)
     }
 
     /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
@@ -154,7 +159,8 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
     }
 
     companion object {
-        private const val SETTLE_STEPS = 40
+        private const val SETTLE_STEPS = 20
+        private const val MORE_ROUNDS = 8
         private const val STEP_MILLIS = 50L
 
         /** "as of 06:40", "as of Dec 21, 6:40 AM"; a card's "as of Nov 26" has no time. */

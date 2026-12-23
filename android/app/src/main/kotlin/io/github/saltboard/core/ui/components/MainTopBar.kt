@@ -37,7 +37,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -240,10 +239,8 @@ private fun TitleRowButtons(steps: BarPeriod?, onSettings: (() -> Unit)?, modifi
 
 /** What [title] and the ▾ behind it take on one line at the full size. */
 @Composable
-private fun wholeTitleWidth(title: String): Dp {
-    val measured = rememberTextMeasurer().measure(title, barTitleStyle(), softWrap = false)
-    return with(LocalDensity.current) { measured.size.width.toDp() } + PICKER_ICON_SIZE
-}
+private fun wholeTitleWidth(title: String): Dp =
+    with(LocalDensity.current) { fullTitle(title).width.toDp() } + PICKER_ICON_SIZE
 
 /** The title starts on the content's edge; a back arrow brings its own inset. */
 private fun startInset(onBack: (() -> Unit)?): Dp =

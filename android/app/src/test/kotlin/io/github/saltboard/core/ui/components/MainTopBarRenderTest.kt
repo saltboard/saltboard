@@ -213,11 +213,14 @@ class MainTopBarRenderTest(private val language: String) {
         val width = (0 until layout.lineCount)
             .maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
         assertTrue("$what: $width in ${node.size}", width <= node.size.width + 1f)
+        val text = layout.layoutInput.text.text
+        // Behind the wave of a Japanese range ("9月28日～", "10月4日") a line may end.
         val starts = (1 until layout.lineCount).map { layout.getLineStart(it) }
+            .filter { text[it - 1] != '～' }
         assertTrue(
             "$what breaks inside a word at $starts",
             ChoiceLabelFit.breaksBetweenWords(
-                layout.layoutInput.text.text,
+                text,
                 starts,
                 QaRequest.systemLocale(language),
             ),

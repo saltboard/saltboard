@@ -32,6 +32,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -42,10 +43,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +61,11 @@ internal data class BarText(val title: String, val subtitle: String?, val order:
 @Composable
 @ReadOnlyComposable
 internal fun barTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge.tabularNumbers()
+
+/** What [title] takes on one line at the full size, px. */
+@Composable
+internal fun fullTitle(title: String): IntSize =
+    rememberTextMeasurer().measure(title, barTitleStyle(), softWrap = false).size
 
 /**
  * Title and date of the top bar: one touch target and one TalkBack stop, a heading that opens the
@@ -107,8 +115,12 @@ internal fun BarTitleBlock(
             },
         verticalArrangement = Arrangement.Center,
     ) {
+        // A title that had to get smaller keeps the height of the full size: no step moves the page.
+        val fullLine = with(LocalDensity.current) { fullTitle(text.title).height.toDp() }
         Row(
-            Modifier.heightIn(min = titleMinHeight).padding(end = titleEnd),
+            Modifier
+                .heightIn(min = maxOf(titleMinHeight, fullLine))
+                .padding(end = titleEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SlidingLine(text, { it.title }, Modifier.weight(1f, fill = false)) { title ->
