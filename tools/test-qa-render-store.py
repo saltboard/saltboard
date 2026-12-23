@@ -179,6 +179,15 @@ class StoreTest(unittest.TestCase):
         self.assert_left_out(self.take(b"", artifact=8), "HTTP 404")
         self.assert_left_out(self.take(b"not a zip"), "zip")
 
+    def test_refuses_an_encrypted_and_a_damaged_archive_after_its_first_files(self):
+        content = archive([*STORE.items(), ("metadata-2.107/last.bin", b"last file")])
+        encrypted = bytearray(content)
+        # The first flag bit of the last file, 6 bytes into its local header and 8 into its central directory entry.
+        encrypted[content.rindex(b"PK\x03\x04") + 6] |= 1
+        encrypted[content.rindex(b"PK\x01\x02") + 8] |= 1
+        self.assert_left_out(self.take(bytes(encrypted)), "encrypted")
+        self.assert_left_out(self.take(content.replace(b"last file", b"lost file")), "Bad CRC-32")
+
     def test_a_commit_without_checksums_takes_no_store(self):
         self.list.unlink()
         self.assert_left_out(self.take(archive(STORE.items())), "no dependency checksums")

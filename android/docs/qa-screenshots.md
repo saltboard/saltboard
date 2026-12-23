@@ -230,8 +230,8 @@ Every run produces the **artifact**; where the images go next depends on what th
 | **Evidence PR in the QA media repository** | QA evidence for a PR or an issue of this repository | For good, once reviewed and merged |
 
 The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; besides
-`STORE_REPOSITORY` in `qa-render.yml`, this is the one place in this repository that names it. It holds only reviewed screenshots from synthetic data, each tied to
-a PR or an issue here. Its own workflow is started there (`workflow_dispatch`, with the PR or issue number): it calls
+`STORE_REPOSITORY` in `qa-render.yml`, this is the one place in this repository that names it. It holds only reviewed
+screenshots from synthetic data, each tied to a PR or an issue here. Its own workflow is started there (`workflow_dispatch`, with the PR or issue number): it calls
 [`qa-render.yml`](#the-callable-render-qa-renderyml) of this repository without any token, opens an evidence PR in
 the media repository and, after review, the squash merge puts the images on its `main`. Comments here link only to
 files on that `main`, never to branches. The review flow, the folder structure and who merges are described in the
@@ -278,8 +278,9 @@ jobs:
 ```
 
 - **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
-  it; the [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
-  so it relies on no event. Inputs reach the shell only through environment variables. The rendered code runs in the
+  it; the [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by
+  SHA. Inside a called workflow `github.*` is the caller's context, so it relies on no event, except to refuse who may
+  write a dependency store. Inputs reach the shell only through environment variables. The rendered code runs in the
   caller's branch context and could write to that branch's Actions cache whatever the job's permissions. So:
   - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
     (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
