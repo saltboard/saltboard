@@ -110,6 +110,10 @@ on:
         type: string
         default: ""
 
+      dependency_store:
+        type: string
+        default: none
+
 permissions:
   contents: read
 
@@ -118,7 +122,6 @@ jobs:
     name: Render
     permissions:
       contents: read
-    cache-mode: write
     uses: ./.github/workflows/qa-render.yml
     with:
       sha: ${{ github.sha }}
@@ -131,3 +134,4 @@ jobs:
         toJSON(inputs.app_settings || ''), toJSON(inputs.languages || ''), toJSON(inputs.system || ''),
         toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
+      dependency_store: ${{ inputs.dependency_store }}
