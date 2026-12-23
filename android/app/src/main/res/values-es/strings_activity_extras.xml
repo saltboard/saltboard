@@ -69,8 +69,8 @@
     <string name="act_step_work">Trabajo</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Mostrar todo (%1$d)</string>
-    <string name="act_laps_show_lengths">Mostrar largos</string>
-    <string name="act_laps_hide_lengths">Ocultar largos</string>
+    <string name="act_laps_show_lengths">Mostrar largos: %1$s</string>
+    <string name="act_laps_hide_lengths">Ocultar largos: %1$s</string>
     <string name="act_lap_faster_by">%1$s más rápido que la media</string>
     <string name="act_lap_slower_by">%1$s más lento que la media</string>
     <string name="act_lap_same_as_avg">igual que la media</string>

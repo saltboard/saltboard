@@ -87,11 +87,11 @@
     <!-- "1 · Run" -->
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">عرض الكل (%1$d)</string>
-    <string name="act_laps_show_lengths">عرض الأطوال</string>
-    <string name="act_laps_hide_lengths">إخفاء الأطوال</string>
+    <string name="act_laps_show_lengths">عرض الأطوال: %1$s</string>
+    <string name="act_laps_hide_lengths">إخفاء الأطوال: %1$s</string>
     <!-- TalkBack -->
-    <string name="act_lap_faster_by">أسرع من المتوسط بمقدار %1$s</string>
-    <string name="act_lap_slower_by">أبطأ من المتوسط بمقدار %1$s</string>
+    <string name="act_lap_faster_by">أسرع من المتوسط، الفارق: %1$s</string>
+    <string name="act_lap_slower_by">أبطأ من المتوسط، الفارق: %1$s</string>
     <string name="act_lap_same_as_avg">مثل المتوسط</string>
     <string name="act_lap_hr_spoken">نبض القلب %1$s</string>
     <string name="act_lap_power_spoken">متوسط القدرة %1$s</string>

@@ -126,9 +126,6 @@
         <item quantity="many">%1$s градусов Фаренгейта</item>
         <item quantity="other">%1$s градуса Фаренгейта</item>
     </plurals>
-    <string name="unit_word_mi">мили</string>
-    <string name="unit_word_lb">фунты</string>
-    <string name="unit_word_mph">мили в час</string>
 
     <string name="act_splits_per_mi">на милю</string>
     <string name="act_col_mi">ми</string>
@@ -145,6 +142,18 @@
         <item quantity="few">%1$s ватта</item>
         <item quantity="many">%1$s ватт</item>
         <item quantity="other">%1$s ватта</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s шаг в минуту</item>
+        <item quantity="few">%1$s шага в минуту</item>
+        <item quantity="many">%1$s шагов в минуту</item>
+        <item quantity="other">%1$s шага в минуту</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s гребок в минуту</item>
+        <item quantity="few">%1$s гребка в минуту</item>
+        <item quantity="many">%1$s гребков в минуту</item>
+        <item quantity="other">%1$s гребка в минуту</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d час</item>
@@ -166,4 +175,35 @@
     </plurals>
     <string name="unit_spoken_no_time">ноль минут</string>
     <string name="unit_spoken_under_a_minute">меньше минуты</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s миллисекунда</item>
+        <item quantity="few">%1$s миллисекунды</item>
+        <item quantity="many">%1$s миллисекунд</item>
+        <item quantity="other">%1$s миллисекунды</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s процент</item>
+        <item quantity="few">%1$s процента</item>
+        <item quantity="many">%1$s процентов</item>
+        <item quantity="other">%1$s процента</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s килокалория</item>
+        <item quantity="few">%1$s килокалории</item>
+        <item quantity="many">%1$s килокалорий</item>
+        <item quantity="other">%1$s килокалории</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s миллилитр на килограмм в минуту</item>
+        <item quantity="few">%1$s миллилитра на килограмм в минуту</item>
+        <item quantity="many">%1$s миллилитров на килограмм в минуту</item>
+        <item quantity="other">%1$s миллилитра на килограмм в минуту</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s миллилитра на килограмм в минуту</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s год</item>
+        <item quantity="few">%1$s года</item>
+        <item quantity="many">%1$s лет</item>
+        <item quantity="other">%1$s года</item>
+    </plurals>
 </resources>

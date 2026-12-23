@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -94,7 +95,12 @@ internal fun ActivityFilterBar(
                 selected = filter.hasTypes,
                 onClick = { onOpen(FilterSheet.Type) },
                 label = {
-                    Text(typeText ?: stringResource(R.string.act_filter_type), maxLines = 1)
+                    // On the label, not the chip: TalkBack would read both.
+                    Text(
+                        typeText ?: stringResource(R.string.act_filter_type),
+                        maxLines = 1,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = typeCd },
+                    )
                 },
                 leadingIcon = singleIcon?.let { icon ->
                     @Composable {
@@ -112,7 +118,6 @@ internal fun ActivityFilterBar(
                         modifier = Modifier.size(FilterChipDefaults.IconSize),
                     )
                 },
-                modifier = Modifier.semantics { contentDescription = typeCd },
             )
             val periodText = filter.period?.let { periodLabel(it) }
             val periodCd = stringResource(
@@ -123,7 +128,12 @@ internal fun ActivityFilterBar(
                 selected = filter.period != null,
                 onClick = { onOpen(FilterSheet.Period) },
                 label = {
-                    Text(periodText ?: stringResource(R.string.act_filter_period), maxLines = 1)
+                    // On the label, not the chip: TalkBack would read both.
+                    Text(
+                        periodText ?: stringResource(R.string.act_filter_period),
+                        maxLines = 1,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = periodCd },
+                    )
                 },
                 leadingIcon = {
                     Icon(
@@ -139,7 +149,6 @@ internal fun ActivityFilterBar(
                         modifier = Modifier.size(FilterChipDefaults.IconSize),
                     )
                 },
-                modifier = Modifier.semantics { contentDescription = periodCd },
             )
             if (!filter.isEmpty) {
                 AssistChip(

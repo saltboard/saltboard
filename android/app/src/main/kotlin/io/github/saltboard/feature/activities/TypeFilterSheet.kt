@@ -34,8 +34,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
@@ -212,7 +212,13 @@ private fun CountChip(
         selected = selected,
         onClick = onClick,
         label = {
-            Text(text, style = MaterialTheme.typography.labelLarge.tabularNumbers(), maxLines = 1)
+            // On the label, not the chip: TalkBack would read both.
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+                maxLines = 1,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = cd },
+            )
         },
         leadingIcon = {
             Icon(
@@ -221,7 +227,6 @@ private fun CountChip(
                 modifier = Modifier.size(FilterChipDefaults.IconSize),
             )
         },
-        modifier = Modifier.semantics { contentDescription = cd },
     )
 }
 

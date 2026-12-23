@@ -13,7 +13,7 @@
     <string name="metric_title_hrv">VFC</string>
     <string name="metric_title_spo2">Oxígeno en sangre (SpO2)</string>
 
-    <string name="metric_no_data_day">Sin datos para este día</string>
+    <string name="metric_loading_value">cargando</string>
     <string name="metric_gap_not_synced">Aún sin sincronizar</string>
     <string name="metric_gap_no_reading_day">Sin lectura para este día</string>
     <string name="metric_gap_no_reading_night">Sin lectura para esta noche</string>
@@ -82,13 +82,6 @@
     <string name="metric_min">Mín.</string>
     <string name="metric_avg">Media</string>
     <string name="metric_max">Máx.</string>
-
-    <string name="metric_unit_bpm_spoken">pulsaciones por minuto</string>
-    <string name="metric_unit_ms_spoken">milisegundos</string>
-    <string name="metric_unit_percent_spoken">por ciento</string>
-    <string name="metric_unit_min_spoken">minutos</string>
-    <string name="metric_unit_km_spoken">kilómetros</string>
-    <string name="metric_unit_kg_spoken">kilogramos</string>
 
     <string name="metric_about_title">Sobre esta métrica</string>
     <string name="metric_about_heart_rate">La FC en reposo es tu frecuencia cardiaca típica más baja en reposo, medida a lo largo del día. El gráfico del día muestra tu frecuencia cardiaca de todo el día.</string>

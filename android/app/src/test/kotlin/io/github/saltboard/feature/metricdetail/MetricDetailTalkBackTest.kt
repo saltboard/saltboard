@@ -5,12 +5,16 @@ package io.github.saltboard.feature.metricdetail
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import io.github.saltboard.R
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
@@ -171,6 +175,58 @@ class MetricDetailTalkBackTest {
         }
         node("Fat mass, ").assertReadsOnly("Fat mass, 2.4 kilograms lower")
         node("Weight, ").assertReadsOnly("Weight, 2.4 kilograms lower")
+    }
+
+    /** While the value loads the hero says so; "no data" is only for a day that has none (#285). */
+    @Test
+    fun aLoadingHeroDoesNotSayNoData() {
+        show { HeroRow(state(DetailMetric.HeartRate).copy(historyLoading = true)) {} }
+        val hero = node("loading")
+        val spoken = hero.talkBackText()
+        hero.assertReadsOnly(spoken)
+        assertTrue(spoken, spoken.endsWith(", loading"))
+        assertPolite(hero)
+    }
+
+    /** The fitness heroes too: "loading", then the reason when there is no value. */
+    @Test
+    fun aFitnessHeroSaysThatItLoadsAndThatThereIsNoValue() {
+        var shown by mutableStateOf(state(DetailMetric.Vo2Max).copy(historyLoading = true))
+        show { FitnessHero(shown) }
+        val loading = node(", loading")
+        loading.assertReadsOnly(loading.talkBackText())
+        assertPolite(loading)
+
+        shown = state(DetailMetric.Vo2Max)
+        val none = compose.activity.getString(R.string.fitness_vo2_none)
+        val empty = node(none)
+        empty.assertReadsOnly(empty.talkBackText())
+        assertPolite(empty)
+        // The same node, so its live region announces the change.
+        assertEquals(loading.id, empty.id)
+    }
+
+    @Test
+    fun theHistoryTilesReadTheirUnitsInWords() {
+        val history = mapOf(today to 58.0, today.minusDays(1) to 52.0)
+        assertTilesRead(DetailMetric.HeartRate, history, "Min, 52 beats per minute")
+    }
+
+    @Test
+    fun theSleepHistoryTilesReadTheirDurationsInWords() {
+        val history = mapOf(today to 7.5, today.minusDays(1) to 6.2)
+        assertTilesRead(DetailMetric.Sleep, history, "Min, 6 hours 12 minutes")
+    }
+
+    private fun assertTilesRead(
+        metric: DetailMetric,
+        values: Map<LocalDate, Double>,
+        expected: String,
+    ) {
+        val state = state(metric, values)
+        val points = MetricDetailMath.series(metric, state.history, state.date, state.range)
+        show { HistoryCard(state, points, hasValues = true, onRange = {}, onShowDay = {}) }
+        node(expected).assertReadsOnly(expected)
     }
 
     @Test

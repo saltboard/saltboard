@@ -160,10 +160,6 @@
         <item quantity="many">&#x200F;%1$s درجة فهرنهايت</item>
         <item quantity="other">&#x200F;%1$s درجة فهرنهايت</item>
     </plurals>
-    <!-- Unit words without a number (chart descriptions, metric detail) -->
-    <string name="unit_word_mi">أميال</string>
-    <string name="unit_word_lb">أرطال</string>
-    <string name="unit_word_mph">ميل في الساعة</string>
 
     <!-- Imperial variants of the laps card (docs/ux-activity-extras.md 2) -->
     <string name="act_splits_per_mi">لكل ميل</string>
@@ -185,6 +181,22 @@
         <item quantity="few">&#x200F;%1$s واط</item>
         <item quantity="many">&#x200F;%1$s واطًا</item>
         <item quantity="other">&#x200F;%1$s واط</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="zero">&#x200F;%1$s خطوة في الدقيقة</item>
+        <item quantity="one">خطوة واحدة في الدقيقة</item>
+        <item quantity="two">خطوتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s خطوات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s خطوة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s خطوة في الدقيقة</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="zero">&#x200F;%1$s ضربة في الدقيقة</item>
+        <item quantity="one">ضربة واحدة في الدقيقة</item>
+        <item quantity="two">ضربتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s ضربات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s ضربة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s ضربة في الدقيقة</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="zero">&#x200F;%d ساعة</item>
@@ -212,4 +224,45 @@
     </plurals>
     <string name="unit_spoken_no_time">صفر دقيقة</string>
     <string name="unit_spoken_under_a_minute">أقل من دقيقة</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="zero">&#x200F;%1$s مللي ثانية</item>
+        <item quantity="one">مللي ثانية واحدة</item>
+        <item quantity="two">&#x200F;%1$s مللي ثانية</item>
+        <item quantity="few">&#x200F;%1$s مللي ثانية</item>
+        <item quantity="many">&#x200F;%1$s مللي ثانية</item>
+        <item quantity="other">&#x200F;%1$s مللي ثانية</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="zero">&#x200F;%1$s بالمئة</item>
+        <item quantity="one">&#x200F;%1$s بالمئة</item>
+        <item quantity="two">&#x200F;%1$s بالمئة</item>
+        <item quantity="few">&#x200F;%1$s بالمئة</item>
+        <item quantity="many">&#x200F;%1$s بالمئة</item>
+        <item quantity="other">&#x200F;%1$s بالمئة</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="zero">&#x200F;%1$s سعرة حرارية</item>
+        <item quantity="one">سعرة حرارية واحدة</item>
+        <item quantity="two">سعرتان حراريتان</item>
+        <item quantity="few">&#x200F;%1$s سعرات حرارية</item>
+        <item quantity="many">&#x200F;%1$s سعرة حرارية</item>
+        <item quantity="other">&#x200F;%1$s سعرة حرارية</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="zero">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</item>
+        <item quantity="one">مليلتر واحد لكل كيلوغرام في الدقيقة</item>
+        <item quantity="two">مليلتران لكل كيلوغرام في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s مليلترات لكل كيلوغرام في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s مليلترًا لكل كيلوغرام في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="zero">&#x200F;%1$s سنة</item>
+        <item quantity="one">سنة واحدة</item>
+        <item quantity="two">سنتان</item>
+        <item quantity="few">&#x200F;%1$s سنوات</item>
+        <item quantity="many">&#x200F;%1$s سنة</item>
+        <item quantity="other">&#x200F;%1$s سنة</item>
+    </plurals>
 </resources>

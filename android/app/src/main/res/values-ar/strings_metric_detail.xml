@@ -17,7 +17,7 @@
     <string name="metric_title_spo2">أكسجين الدم (SpO2)</string>
 
     <!-- Hero -->
-    <string name="metric_no_data_day">لا توجد بيانات لهذا اليوم</string>
+    <string name="metric_loading_value">جارٍ التحميل</string>
     <string name="metric_gap_not_synced">لم تتم المزامنة بعد</string>
     <string name="metric_gap_no_reading_day">لا توجد قراءة لهذا اليوم</string>
     <string name="metric_gap_no_reading_night">لا توجد قراءة لهذه الليلة</string>
@@ -96,14 +96,6 @@
     <string name="metric_min">الأدنى</string>
     <string name="metric_avg">المتوسط</string>
     <string name="metric_max">الأعلى</string>
-
-    <!-- Spoken units -->
-    <string name="metric_unit_bpm_spoken">نبضة في الدقيقة</string>
-    <string name="metric_unit_ms_spoken">مللي ثانية</string>
-    <string name="metric_unit_percent_spoken">بالمئة</string>
-    <string name="metric_unit_min_spoken">دقيقة</string>
-    <string name="metric_unit_km_spoken">كيلومتر</string>
-    <string name="metric_unit_kg_spoken">كيلوغرام</string>
 
     <!-- About (health.md section 2 tooltips) -->
     <string name="metric_about_title">حول هذا المقياس</string>

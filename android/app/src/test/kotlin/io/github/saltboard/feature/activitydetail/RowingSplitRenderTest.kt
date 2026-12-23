@@ -128,6 +128,41 @@ class RowingSplitRenderTest(private val language: String) {
         assertTrue("$language: $fastest", fastest.breaksBetweenWords(locale))
     }
 
+    /**
+     * At 100 % font the fastest lap's mark keeps its star and its word whole on one line, in the
+     * wide and the narrow lap columns (#285).
+     */
+    @Test
+    fun atNormalFontTheFastestMarkIsWhole() {
+        loadLanguage()
+        val cards = listOf(
+            laps("running", "fit_run_laps_synthetic.zip"),
+            laps("indoor_rowing", "fit_rowing_laps_synthetic.zip"),
+            laps("lap_swimming", "fit_pool_synthetic.zip"),
+        )
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = SaltboardSpacing.gutter),
+                ) {
+                    cards.forEach {
+                        LapsCard(it, Color.Blue, Color.Red, selected = null, onSelect = {})
+                    }
+                }
+            }
+        }
+        val word = RuntimeEnvironment.getApplication().getString(R.string.act_laps_fastest)
+        val marks = drawnTexts().filter { it.text.startsWith("★") }
+        assertEquals(language, cards.size, marks.size)
+        marks.forEach {
+            assertTrue("$language: $it", it.text.endsWith(word))
+            assertFalse("$language: $it", it.cut)
+            assertTrue("$language: $it", it.lines == 1 && it.fitsWidth)
+        }
+    }
+
     /** At 200 % font the disc grows with its number: no digit loses its bottom. */
     @Test
     fun atDoubleFontTheLapNumbersFitTheirDiscs() {
@@ -173,24 +208,7 @@ class RowingSplitRenderTest(private val language: String) {
                 StatItem(R.string.act_stat_avg_split, it)
             },
         )
-        val runs = FitRuns.fromFit(
-            requireNotNull(
-                FitRuns.fitBytes(
-                    requireNotNull(
-                        javaClass.classLoader?.getResource(
-                            "fixtures/fit_rowing_laps_synthetic.zip",
-                        ),
-                    ).readBytes().inputStream(),
-                ),
-            ),
-        )
-        val laps = buildLapsUi(
-            requireNotNull(buildLapsModel("indoor_rowing", runs)),
-            ScopeSeriesSource(null, runs),
-            water = false,
-            withSpeed = false,
-            utcOffsetSeconds = null,
-        )!!
+        val laps = laps("indoor_rowing", "fit_rowing_laps_synthetic.zip")
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
@@ -206,6 +224,21 @@ class RowingSplitRenderTest(private val language: String) {
                 }
             }
         }
+    }
+
+    /** The laps of the synthetic FIT file [fixture], as an activity of [type]. */
+    private fun laps(type: String, fixture: String): LapsUi {
+        val file = requireNotNull(javaClass.classLoader?.getResource("fixtures/$fixture"))
+        val runs = FitRuns.fromFit(
+            requireNotNull(FitRuns.fitBytes(file.readBytes().inputStream())),
+        )
+        return buildLapsUi(
+            requireNotNull(buildLapsModel(type, runs)),
+            ScopeSeriesSource(null, runs),
+            water = false,
+            withSpeed = false,
+            utcOffsetSeconds = null,
+        )!!
     }
 
     /** One drawn text: its layout and whether any of it is cut. */

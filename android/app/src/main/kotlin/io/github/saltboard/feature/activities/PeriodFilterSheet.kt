@@ -28,8 +28,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
@@ -215,14 +215,17 @@ private fun PeriodToggle(
         checked = checked,
         onCheckedChange = { onClick() },
         shapes = saltboardToggleButtonShapes(),
-        modifier = if (description !=
-            null
-        ) {
-            Modifier.semantics { contentDescription = description }
-        } else {
-            Modifier
-        },
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.tabularNumbers(), maxLines = 1)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+            maxLines = 1,
+            // On the label, not the button: TalkBack would read both.
+            modifier = if (description == null) {
+                Modifier
+            } else {
+                Modifier.clearAndSetSemantics { contentDescription = description }
+            },
+        )
     }
 }

@@ -21,4 +21,5 @@
         <item quantity="other">%1$s quilómetros por hora</item>
     </plurals>
     <string name="unit_spoken_per_km" tools:ignore="Typos">%1$s por quilómetro</string>
+    <bool name="unit_spoken_below_two_singular">false</bool>
 </resources>

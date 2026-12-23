@@ -131,10 +131,6 @@
         <item quantity="many">%1$s stopni Fahrenheita</item>
         <item quantity="other">%1$s stopnia Fahrenheita</item>
     </plurals>
-    <!-- Unit words without a number -->
-    <string name="unit_word_mi">mile</string>
-    <string name="unit_word_lb">funty</string>
-    <string name="unit_word_mph">mile na godzinę</string>
 
     <!-- Imperial variants of the laps card -->
     <string name="act_splits_per_mi">na milę</string>
@@ -152,6 +148,18 @@
         <item quantity="few">%1$s waty</item>
         <item quantity="many">%1$s watów</item>
         <item quantity="other">%1$s wata</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s krok na minutę</item>
+        <item quantity="few">%1$s kroki na minutę</item>
+        <item quantity="many">%1$s kroków na minutę</item>
+        <item quantity="other">%1$s kroku na minutę</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s ruch na minutę</item>
+        <item quantity="few">%1$s ruchy na minutę</item>
+        <item quantity="many">%1$s ruchów na minutę</item>
+        <item quantity="other">%1$s ruchu na minutę</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d godzina</item>
@@ -173,4 +181,35 @@
     </plurals>
     <string name="unit_spoken_no_time">zero minut</string>
     <string name="unit_spoken_under_a_minute">poniżej minuty</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s milisekunda</item>
+        <item quantity="few">%1$s milisekundy</item>
+        <item quantity="many">%1$s milisekund</item>
+        <item quantity="other">%1$s milisekundy</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s procent</item>
+        <item quantity="few">%1$s procent</item>
+        <item quantity="many">%1$s procent</item>
+        <item quantity="other">%1$s procent</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s kilokaloria</item>
+        <item quantity="few">%1$s kilokalorie</item>
+        <item quantity="many">%1$s kilokalorii</item>
+        <item quantity="other">%1$s kilokalorii</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s mililitr na kilogram na minutę</item>
+        <item quantity="few">%1$s mililitry na kilogram na minutę</item>
+        <item quantity="many">%1$s mililitrów na kilogram na minutę</item>
+        <item quantity="other">%1$s mililitra na kilogram na minutę</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililitra na kilogram na minutę</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s rok</item>
+        <item quantity="few">%1$s lata</item>
+        <item quantity="many">%1$s lat</item>
+        <item quantity="other">%1$s roku</item>
+    </plurals>
 </resources>

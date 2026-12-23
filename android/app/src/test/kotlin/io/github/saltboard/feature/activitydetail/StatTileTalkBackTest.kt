@@ -4,8 +4,11 @@
 package io.github.saltboard.feature.activitydetail
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,7 +17,9 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ROWING_SPLIT_METERS
 import io.github.saltboard.core.metric.SWIM_PACE_METERS
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
@@ -32,7 +37,8 @@ import org.robolectric.annotation.Config
 /**
  * What TalkBack reads for a stat tile of the activity detail ([StatTile]), from the tile's node as
  * accessibility gets it (#260): a pace per meters in words, "Avg pace, 3:04 per 100 meters" and
- * "Avg split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile.
+ * "Avg split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile;
+ * every other unit in words as well (#285).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -72,14 +78,66 @@ class StatTileTalkBackTest {
         )
     }
 
-    /** A tile without a pace keeps its spoken unit and is read once, not again by its children. */
+    /** Every unit a tile can show is read in words, once, and its symbol never reaches TalkBack. */
     @Test
-    fun otherTilesReadTheirValueOnce() {
-        val hr = StatItem(R.string.act_stat_avg_hr, ActivityFormat.bpm(141.0)!!)
-        compose.setContent { MaterialTheme { StatTile(hr) } }
-        val spoken = tile("Avg HR").talkBackText()
-        assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
-        assertEquals(spoken, 1, Regex("141").findAll(spoken).count())
+    fun otherTilesReadTheirUnitInWords() {
+        val tiles = listOf(
+            ActivityFormat.bpm(141.0)!! to "141 beats per minute",
+            StatValue("162", "W") to "162 watts",
+            StatValue("640", Format.kcalSymbol()) to "640 kilocalories",
+            StatValue("22", Format.minutesSymbol()) to "22 minutes",
+            StatValue("154", "spm") to "154 steps per minute",
+        )
+        compose.setContent {
+            MaterialTheme {
+                Column { tiles.forEach { StatTile(StatItem(R.string.act_stat_avg_hr, it.first)) } }
+            }
+        }
+        val nodes = compose.onAllNodes(
+            hasContentDescription("Avg HR", substring = true),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertEquals(tiles.size, nodes.size)
+        nodes.zip(tiles).forEach { (node, tile) -> node.assertReadsOnly("Avg HR, ${tile.second}") }
+    }
+
+    /** A swim's "spm" is strokes, not steps. */
+    @Test
+    fun aStrokeRateTileReadsStrokes() =
+        assertTileReads(strokeRate(22), "Stroke rate, 22 strokes per minute")
+
+    @Test
+    @Config(qualifiers = "pl-rPL-w411dp-h914dp-mdpi")
+    fun polishRatesAgreeWithTheirNumber() {
+        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        assertRatesRead("22 ruchy na minutę", "22 kroki na minutę")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w411dp-h914dp-mdpi")
+    fun russianRatesAgreeWithTheirNumber() {
+        AppLocale.load(FakeAppLanguage(system = listOf("ru-RU")))
+        assertRatesRead("22 гребка в минуту", "22 шага в минуту")
+    }
+
+    private fun strokeRate(value: Int) =
+        StatItem(R.string.act_stat_stroke_rate, StatValue("$value", CADENCE_SYMBOL))
+
+    /** How the tiles of a stroke rate and of a cadence of 22 read their value. */
+    private fun assertRatesRead(strokes: String, steps: String) {
+        val cadence = StatItem(R.string.act_stat_cadence, StatValue("22", CADENCE_SYMBOL))
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    StatTile(strokeRate(22))
+                    StatTile(cadence)
+                }
+            }
+        }
+        listOf(strokes, steps).forEach { words ->
+            val spoken = tile(words).talkBackText()
+            assertTrue(spoken, spoken.endsWith(", $words"))
+        }
     }
 
     /**
@@ -95,6 +153,7 @@ class StatTileTalkBackTest {
         val click = node.config.getOrNull(SemanticsActions.OnClick)
         assertNotNull("click action", click)
         assertEquals("Show details", click!!.label)
+        assertEquals(Role.Button, node.config.getOrNull(SemanticsProperties.Role))
         val spoken = node.talkBackText()
         assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
         assertTrue(spoken, spoken.endsWith(", Wrist heart rate is less accurate in water"))

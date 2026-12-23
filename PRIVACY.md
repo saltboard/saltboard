@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-23.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -18,7 +18,7 @@ This page describes the Android app as built from this repository. It is checked
 | Settings (units, theme, filters) | the app's private storage | no personal data |
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |
-| Share images you create | the app's private cache | only when you tap Share; cleaned up automatically |
+| Share images you create | the app's private cache | only when you tap Share; cleaned up automatically. "Save image" instead puts a picture in your phone's gallery ([Share images](#share-images)) |
 | The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token are always hidden. Kept until you clear it, turn extended logs or the options off, sign out, or Android closes the app ([how-to](docs/developer-options.md)) |
 
 - **Android backup and device-to-device transfer are off** for all of Saltboard's data
@@ -33,10 +33,12 @@ This page describes the Android app as built from this repository. It is checked
   clears the clipboard if it still holds that copy when you sign out or turn extended logs or the options off.
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
-- **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, share images, and
+- **Sign out** (Settings) deletes the key, the token, all cached data, the map tile cache, the share images in its cache, and
   the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, empties the network log
   of the developer options and sets the app's language back to Automatic.
 - Uninstalling the app deletes everything above.
+- **Pictures you saved with "Save image" stay**: neither signing out nor uninstalling the app removes them
+  ([Share images](#share-images)).
 
 ## Network connections
 
@@ -82,9 +84,17 @@ your **IP address**, the **time** and the app's **User-Agent** (`Saltboard-Andro
 ## Share images
 
 When you tap Share, Saltboard draws an image on your phone with what you chose to include (for example the route
-map, distance, time and heart rate) and hands it to the app you pick. From then on, that app and the people you
-send it to handle it under their own terms. A route map can reveal where you were; leave the map out if you do
-not want to share that.
+map, distance, time and heart rate) and hands it to the app you pick, with a short text description (the activity's
+name, main number, duration and date). From then on, what happens to the image is up to that app, under its own terms,
+and to the people you send it to. The image can reveal where you were: through the route (with or without the map), the
+place name if you turn it on, and the activity's name, which is always shown and often contains the place in Garmin's
+own names (such as "Lagoon Bay Running"). You can leave out the route and the place name on the Share screen; the
+activity's name can be changed in Garmin Connect.
+
+"Save image" puts the image into the folder `Pictures/Saltboard` of your phone's shared storage. From then on it is an
+ordinary picture in your gallery: apps that you let see your photos can read it, and a photo backup, if you use one,
+can copy it. Saltboard does not delete it when you sign out, and Android keeps such pictures when an app is uninstalled.
+Delete it in your gallery when you no longer want it, and also in your photo backup if it was copied there.
 
 ## Who is responsible for your data
 
@@ -128,9 +138,9 @@ built app ([privacy/permissions.txt](privacy/permissions.txt)), so a library can
 
 ## Your rights
 
-All your data is on your phone and under your control: sign out or uninstall to delete it. Saltboard's
-developers never receive it, so there is nothing for them to export or delete. Garmin's handling of your data
-is governed by Garmin's own privacy policy.
+All your data is on your phone and under your control: sign out or uninstall to delete it, and delete pictures you
+saved to the gallery there. Saltboard's developers never receive it, so there is nothing for them to export or
+delete. Garmin's handling of your data is governed by Garmin's own privacy policy.
 
 ## Changes to this policy
 
@@ -139,6 +149,18 @@ This policy can change in later versions of Saltboard. This file always holds th
 the [Git history of this file](https://github.com/saltboard/saltboard/commits/main/PRIVACY.md). Changes are made by
 pull request, and a change to what data Saltboard handles is also named in the summary at the top of the
 release notes of the version that includes it.
+
+## Mistakes in this text
+
+Saltboard is a hobby project, developed with the help of AI tools; the app itself has no AI features and sends none of
+your data to AI services. We check this text against the app, but it can still contain mistakes. That does not change
+any promise on this page: if the app breaks one, that is a bug.
+
+You don't have to take our word for it: the source code is public on [GitHub](https://github.com/saltboard/saltboard).
+If you find something here that does not match what the app does, please
+[tell us](https://github.com/saltboard/saltboard/issues) (never include your key or health data), and we will look into
+it and correct confirmed mistakes in the app or in this text. If it could put someone's key or data at risk, report it
+privately as described in [SECURITY.md](SECURITY.md).
 
 ## Contact
 

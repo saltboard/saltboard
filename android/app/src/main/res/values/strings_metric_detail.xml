@@ -16,7 +16,8 @@
     <string name="metric_title_spo2">Blood oxygen (SpO2)</string>
 
     <!-- Hero -->
-    <string name="metric_no_data_day">No data for this day</string>
+    <!-- TalkBack, the hero while its value loads: "Heart rate, loading" -->
+    <string name="metric_loading_value">loading</string>
     <string name="metric_gap_not_synced">Not synced yet</string>
     <string name="metric_gap_no_reading_day">No reading for this day</string>
     <string name="metric_gap_no_reading_night">No reading for this night</string>
@@ -97,14 +98,6 @@
     <string name="metric_min">Min</string>
     <string name="metric_avg">Avg</string>
     <string name="metric_max">Max</string>
-
-    <!-- Spoken units -->
-    <string name="metric_unit_bpm_spoken">beats per minute</string>
-    <string name="metric_unit_ms_spoken">milliseconds</string>
-    <string name="metric_unit_percent_spoken">percent</string>
-    <string name="metric_unit_min_spoken">minutes</string>
-    <string name="metric_unit_km_spoken">kilometers</string>
-    <string name="metric_unit_kg_spoken">kilograms</string>
 
     <!-- About (health.md section 2 tooltips) -->
     <string name="metric_about_title">About this metric</string>

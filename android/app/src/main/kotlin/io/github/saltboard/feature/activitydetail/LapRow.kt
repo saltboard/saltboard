@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,9 +40,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
@@ -58,6 +62,13 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
+
+/** The smallest number disc, and the room a long number keeps at its sides together. */
+private val DISC = 28.dp
+private val DISC_PADDING = 4.dp
+
+/** The button that opens a pool interval's lengths: a full touch target (design.md 8). */
+internal val LENGTHS_BUTTON = 48.dp
 
 @Composable
 internal fun LapRow(
@@ -121,48 +132,70 @@ internal fun LapRow(
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
-        ) {
-            TableRow(Modifier) {
-                LeadingRow(Modifier.weight(head.first().weight), large) {
-                    LeadingCell(model, seg, color, accent, style, textColor, maxLines)
-                }
-                if (!large) {
-                    values.forEachIndexed { i, text ->
+        val marked = seg.isFastest && !workout
+        val cells: @Composable (Boolean) -> Unit = { markBelow ->
+            Column {
+                TableRow(Modifier) {
+                    LeadingRow(Modifier.weight(head.first().weight), large) {
+                        LeadingCell(
+                            model,
+                            seg,
+                            color,
+                            accent,
+                            style,
+                            textColor,
+                            maxLines,
+                            showMark = marked && !markBelow,
+                        )
+                    }
+                    if (!large) {
+                        values.forEachIndexed { i, text ->
+                            Text(
+                                text,
+                                style = style,
+                                color = textColor,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                modifier = Modifier.weight(head.getOrNull(i + 1)?.weight ?: 1f),
+                            )
+                        }
+                    } else {
                         Text(
-                            text,
+                            values.firstOrNull().orEmpty(),
                             style = style,
                             color = textColor,
                             textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.weight(head.getOrNull(i + 1)?.weight ?: 1f),
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                } else {
-                    Text(
-                        values.firstOrNull().orEmpty(),
-                        style = style,
-                        color = textColor,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(1f),
-                    )
                 }
+                if (large && values.size > 1) {
+                    LabelledValues(head.drop(2), values.drop(1))
+                }
+                if (markBelow) FastestMark(maxLines = 1)
             }
-            if (large && values.size > 1) {
-                LabelledValues(head.drop(2), values.drop(1))
+        }
+        val cellsModifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken }
+        if (marked && !large) {
+            // The mark goes under the row where the lap column is too narrow for its words.
+            BoxWithConstraints(cellsModifier) {
+                val leading = leadingWidth(maxWidth, head, values.size)
+                cells(!fastestMarkFits(discNumber(seg), leading))
             }
+        } else {
+            Box(cellsModifier) { cells(false) }
         }
         if (model.columns == LapColumns.Pool) {
             IconButton(
                 onClick = onToggleLengths,
                 shapes = saltboardIconButtonShapes(),
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(LENGTHS_BUTTON),
             ) {
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = stringResource(
                         if (expanded) R.string.act_laps_hide_lengths else R.string.act_laps_show_lengths,
+                        rowName(model, seg),
                     ),
                 )
             }
@@ -235,8 +268,8 @@ internal fun NumberDisc(number: Int, color: Color) {
             .background(color)
             .layout { measurable, _ ->
                 val text = measurable.measure(Constraints())
-                val height = maxOf(28.dp.roundToPx(), text.height)
-                val width = maxOf(height, text.width + 4.dp.roundToPx())
+                val height = maxOf(DISC.roundToPx(), text.height)
+                val width = maxOf(height, text.width + DISC_PADDING.roundToPx())
                 layout(width, height) {
                     text.place((width - text.width) / 2, (height - text.height) / 2)
                 }
@@ -246,7 +279,8 @@ internal fun NumberDisc(number: Int, color: Color) {
 
 /**
  * Number disc (laps, splits, intervals) or the step name (workouts), plus "★ Fastest" / the stub's
- * distance, on at most [maxLines] lines.
+ * distance, on at most [maxLines] lines. Without [showMark] the fastest lap's mark is drawn under
+ * the row.
  */
 @Composable
 private fun LeadingCell(
@@ -257,6 +291,7 @@ private fun LeadingCell(
     style: TextStyle,
     textColor: Color,
     maxLines: Int,
+    showMark: Boolean,
 ) {
     if (model.columns == LapColumns.Workout) {
         val name = seg.stepName ?: stepRoleName(seg.role)
@@ -271,14 +306,9 @@ private fun LeadingCell(
         )
         return
     }
-    NumberDisc(seg.number ?: (seg.index + 1), if (seg.isFastest) accent else color)
+    NumberDisc(discNumber(seg), if (seg.isFastest) accent else color)
     when {
-        seg.isFastest -> Text(
-            "★ " + stringResource(R.string.act_laps_fastest),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = maxLines,
-        )
+        seg.isFastest -> if (showMark) FastestMark(maxLines)
 
         model.columns == LapColumns.Pool -> seg.distanceMeters?.let {
             Text(
@@ -300,6 +330,50 @@ private fun LeadingCell(
     }
 }
 
+/** The number on the disc of [seg]: its own, else its place in the list. */
+private fun discNumber(seg: LapSegment): Int = seg.number ?: (seg.index + 1)
+
+/** The fastest lap's mark: a star and the word, never the colour alone. */
+@Composable
+private fun FastestMark(maxLines: Int) {
+    Text(
+        fastestMarkText(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = maxLines,
+    )
+}
+
+@Composable
+private fun fastestMarkText(): String = "★ " + stringResource(R.string.act_laps_fastest)
+
+/** The width of the leading cell in a row [rowWidth] wide with [values] cells after it. */
+private fun leadingWidth(rowWidth: Dp, head: List<Cell>, values: Int): Dp {
+    val first = head.first().weight
+    val others = (1..values).sumOf { (head.getOrNull(it)?.weight ?: 1f).toDouble() }.toFloat()
+    return (rowWidth - SaltboardSpacing.xs * values) * (first / (first + others))
+}
+
+/** Whether [FastestMark] stands whole on one line beside the disc of [number] in [width]. */
+@Composable
+private fun fastestMarkFits(number: Int, width: Dp): Boolean {
+    val measurer = rememberTextMeasurer()
+    val mark = measurer.measure(
+        fastestMarkText(),
+        MaterialTheme.typography.labelMedium,
+        softWrap = false,
+    )
+    val digits = measurer.measure(
+        Format.integer(number),
+        MaterialTheme.typography.labelLarge.tabularNumbers(),
+        softWrap = false,
+    )
+    return with(LocalDensity.current) {
+        val disc = maxOf(DISC, digits.size.height.toDp(), digits.size.width.toDp() + DISC_PADDING)
+        disc + SaltboardSpacing.xs + mark.size.width.toDp() <= width
+    }
+}
+
 @Composable
 private fun stepRoleName(role: SegmentRole): String = stringResource(
     when (role) {
@@ -312,8 +386,8 @@ private fun stepRoleName(role: SegmentRole): String = stringResource(
 )
 
 /**
- * "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats
- * per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration,
+ * "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate
+ * 147 beats per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration,
  * and the value only its table shows ([columnFact]).
  */
 @Composable
@@ -337,7 +411,7 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
         seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
             ?.let { spokenDuration(it, withSeconds = true) },
         pace,
-        if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage) else null,
+        if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage, model.units) else null,
         seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
         columnFact(model, seg),
     ).joinToString(", ")
@@ -417,7 +491,7 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) 
         Modifier.heightIn(min = 32.dp).padding(
             start = 52.dp,
             end =
-                SaltboardSpacing.cardPadding + 40.dp + SaltboardSpacing.xs,
+                SaltboardSpacing.cardPadding + LENGTHS_BUTTON + SaltboardSpacing.xs,
         ).clearAndSetSemantics { contentDescription = spoken },
     ) {
         val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
@@ -500,8 +574,12 @@ private fun climb(seg: LapSegment, units: UnitSystem): Pair<Measure, Measure> =
     Format.elevationMeasure((seg.ascent ?: 0).toDouble(), units) to
         Format.elevationMeasure((seg.descent ?: 0).toDouble(), units)
 
-/** "−0:43" / "+0:20" (true minus sign), or "+1.2" km/h or mph. */
+/** "−0:43" / "+0:20" (true minus sign), or "+1.2" km/h or mph; "0:00" without a sign. */
 private fun signedText(axis: LapAxis, delta: Double): String {
-    val sign = if (delta < -1e-9) "−" else "+"
+    val sign = when {
+        isShownAsZero(axis, delta) -> ""
+        delta < 0 -> "−"
+        else -> "+"
+    }
     return sign + axisText(axis, abs(delta))
 }

@@ -19,17 +19,21 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.ChartBackdrop
 import io.github.saltboard.core.ui.chart.DivergingBar
 import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** One-word noun for a lap of [model] ("lap", "split", "interval"). */
 @Composable
@@ -265,7 +269,7 @@ private fun LapChart(
                 noun,
                 f.number ?: 0,
                 axisText(axis, v),
-                vsSpoken(axis, f.vsAverage),
+                vsSpoken(axis, f.vsAverage, model.units),
             )
         },
         slowest?.takeIf { it != fastest }?.let { s ->
@@ -322,14 +326,28 @@ private fun LapChart(
     )
 }
 
-/** "43 seconds faster than average" style text for TalkBack (time written as m:ss). */
+/**
+ * "29 seconds faster than average", "0.4 kilometers per hour slower than average" for TalkBack;
+ * "same as average" exactly when the row shows no difference ([isShownAsZero]).
+ */
 @Composable
-internal fun vsSpoken(axis: LapAxis, delta: Double?): String {
-    if (delta == null || abs(delta) < 0.5) return stringResource(R.string.act_lap_same_as_avg)
+internal fun vsSpoken(axis: LapAxis, delta: Double?, units: UnitSystem): String {
+    if (delta == null || isShownAsZero(axis, delta)) {
+        return stringResource(R.string.act_lap_same_as_avg)
+    }
     val faster = if (axis.lowerIsFaster) delta < 0 else delta > 0
-    val amount = axisText(axis, abs(delta))
+    val amount = if (axis == LapAxis.Speed) {
+        spokenMeasure(Measure(axisText(axis, abs(delta)), units.speedUnit))
+    } else {
+        // Whole seconds first, as the row rounds them: 59.6 s is a minute.
+        spokenDuration(abs(delta).roundToLong().toDouble(), withSeconds = true)
+    }
     return stringResource(
         if (faster) R.string.act_lap_faster_by else R.string.act_lap_slower_by,
         amount,
     )
 }
+
+/** Whether a difference of [delta] on [axis] rounds to nothing in the row ("0:00", "0.0"). */
+internal fun isShownAsZero(axis: LapAxis, delta: Double): Boolean =
+    axisText(axis, abs(delta)) == axisText(axis, 0.0)

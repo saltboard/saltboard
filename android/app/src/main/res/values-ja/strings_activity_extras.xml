@@ -63,8 +63,8 @@
     <string name="act_step_work">運動</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">すべて表示 (%1$d)</string>
-    <string name="act_laps_show_lengths">レングスを表示</string>
-    <string name="act_laps_hide_lengths">レングスを隠す</string>
+    <string name="act_laps_show_lengths">レングスを表示：%1$s</string>
+    <string name="act_laps_hide_lengths">レングスを隠す：%1$s</string>
     <string name="act_lap_faster_by">平均より %1$s 速い</string>
     <string name="act_lap_slower_by">平均より %1$s 遅い</string>
     <string name="act_lap_same_as_avg">平均と同じ</string>

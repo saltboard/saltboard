@@ -24,7 +24,7 @@
     <string name="share_show_place">Show place name</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">“%1$s” under the date</string>
-    <string name="share_privacy_note">The image is made on this phone and only goes where you send it. It shows the date, not the start time, and carries no location data. Tap a metric on the preview to swap it.</string>
+    <string name="share_privacy_note">The image is made on this phone and only goes where you send or save it. It shows the date, not the start time, and carries no hidden location data, but the route, the place name or the activity\'s name can show where you were. Tap a metric on the preview to swap it.</string>
     <string name="share_save">Save image</string>
     <string name="share_share">Share…</string>
     <string name="share_saved">Saved to Photos</string>

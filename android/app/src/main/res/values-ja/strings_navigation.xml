@@ -29,7 +29,6 @@
     <string name="period_more_options">その他のオプション</string>
     <string name="period_previous_year">前の年</string>
     <string name="period_next_year">次の年</string>
-    <string name="period_selected">%1$s、選択済み</string>
     <string name="period_ok">OK</string>
     <string name="period_open_day">この日を開く</string>
     <string name="period_cell_steps">%1$s、%2$s 歩、目標の %3$d%%</string>

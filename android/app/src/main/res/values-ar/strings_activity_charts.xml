@@ -10,7 +10,6 @@
     <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike. -->
     <string name="unit_spm">خ/د</string>
     <string name="unit_rpm">د/د</string>
-    <string name="unit_spm_spoken">خطوة في الدقيقة</string>
     <string name="unit_rpm_spoken">دورة في الدقيقة</string>
     <string name="unit_bpm_spoken">نبضة في الدقيقة</string>
     <!-- Summary under a chart title: average, lowest and highest value with their unit. -->

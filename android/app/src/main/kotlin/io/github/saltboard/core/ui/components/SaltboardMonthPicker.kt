@@ -32,8 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -119,33 +119,27 @@ fun SaltboardMonthPicker(
                                 locale,
                             )
                             val fullName = Format.date(month, DateSkeleton.MONTH_YEAR)
-                            val description = if (isSelected) {
-                                stringResource(
-                                    R.string.period_selected,
-                                    fullName,
-                                )
-                            } else {
-                                fullName
-                            }
                             Box(
                                 Modifier.weight(1f).heightIn(min = 48.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                val buttonModifier = Modifier.fillMaxWidth().heightIn(
-                                    min = 48.dp,
-                                ).semantics {
-                                    contentDescription =
-                                        description
-                                }
                                 // M3E toggle: round when unchecked, morphs to a rounded square when checked.
                                 ToggleButton(
                                     checked = isSelected,
                                     onCheckedChange = { onPick(month) },
                                     enabled = enabled,
                                     shapes = saltboardToggleButtonShapes(),
-                                    modifier = buttonModifier,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                                 ) {
-                                    Text(shortName, maxLines = 1)
+                                    // On the label, not the button: TalkBack would read both.
+                                    // The toggle itself says which month is selected.
+                                    Text(
+                                        shortName,
+                                        maxLines = 1,
+                                        modifier = Modifier.clearAndSetSemantics {
+                                            contentDescription = fullName
+                                        },
+                                    )
                                 }
                             }
                         }

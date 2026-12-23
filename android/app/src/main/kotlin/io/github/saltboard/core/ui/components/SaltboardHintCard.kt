@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
@@ -190,10 +189,10 @@ fun SaltboardOpenGarminConnectButton(onClick: () -> Unit, modifier: Modifier = M
         shapes = saltboardButtonShapes(),
         modifier = modifier
             .heightIn(min = 48.dp)
-            .then(if (wideButtons()) Modifier.fillMaxWidth() else Modifier)
-            .semantics { contentDescription = spoken },
+            .then(if (wideButtons()) Modifier.fillMaxWidth() else Modifier),
     ) {
-        Text(label)
+        // On the label, not the button: TalkBack would read both.
+        Text(label, Modifier.clearAndSetSemantics { contentDescription = spoken })
         Spacer(Modifier.width(SaltboardSpacing.xs))
         Icon(
             Icons.AutoMirrored.Rounded.OpenInNew,

@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -231,11 +233,16 @@ private fun <T> ChoiceButton(
         modifier = modifier.semantics {
             role = Role.RadioButton
             selected = choice.checked
-            choice.description?.let { contentDescription = it }
         },
         contentPadding = PaddingValues(horizontal = padding, vertical = PADDING_V),
     ) {
-        content()
+        val description = choice.description
+        if (description == null) {
+            content()
+        } else {
+            // On the label, not the button: TalkBack would read the button's and then the label.
+            Box(Modifier.clearAndSetSemantics { contentDescription = description }) { content() }
+        }
     }
 }
 

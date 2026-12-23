@@ -11,7 +11,6 @@
     <string name="fitness_vo2max">VO2 máximo</string>
     <string name="fitness_age">Idade de condicionamento físico</string>
     <string name="fitness_unit_years">anos</string>
-    <string name="fitness_unit_vo2max_spoken">mililitros por quilograma por minuto</string>
     <string name="fitness_updated">Atualizado em %1$s · %2$s</string>
     <string name="fitness_age_updated">Atualizado em %1$s</string>
     <string name="fitness_sport_run">corrida</string>

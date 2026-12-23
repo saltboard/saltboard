@@ -92,9 +92,6 @@
     <plurals name="unit_spoken_fahrenheit">
         <item quantity="other">%1$s derajat Fahrenheit</item>
     </plurals>
-    <string name="unit_word_mi">mil</string>
-    <string name="unit_word_lb">pon</string>
-    <string name="unit_word_mph">mil per jam</string>
 
     <string name="act_splits_per_mi">per mil</string>
     <string name="act_col_mi">mi</string>
@@ -105,6 +102,12 @@
     </plurals>
     <plurals name="unit_spoken_watts">
         <item quantity="other">%1$s watt</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="other">%1$s langkah per menit</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="other">%1$s stroke per menit</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="other">%d jam</item>
@@ -117,4 +120,20 @@
     </plurals>
     <string name="unit_spoken_no_time">nol menit</string>
     <string name="unit_spoken_under_a_minute">kurang dari satu menit</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="other">%1$s milidetik</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="other">%1$s persen</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="other">%1$s kilokalori</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="other">%1$s mililiter per kilogram per menit</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililiter per kilogram per menit</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="other">%1$s tahun</item>
+    </plurals>
 </resources>

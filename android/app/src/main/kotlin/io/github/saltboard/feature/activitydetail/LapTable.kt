@@ -223,7 +223,7 @@ private fun HeaderRow(head: List<Cell>, model: LapsModel, large: Boolean) {
                 modifier = Modifier.weight(cell.weight),
             )
         }
-        if (model.columns == LapColumns.Pool) Box(Modifier.width(40.dp))
+        if (model.columns == LapColumns.Pool) Box(Modifier.width(LENGTHS_BUTTON))
     }
 }
 

@@ -114,9 +114,6 @@
         <item quantity="many">%1$s de grados Fahrenheit</item>
         <item quantity="other">%1$s grados Fahrenheit</item>
     </plurals>
-    <string name="unit_word_mi">millas</string>
-    <string name="unit_word_lb">libras</string>
-    <string name="unit_word_mph">millas por hora</string>
 
     <string name="act_splits_per_mi">por milla</string>
     <string name="act_col_mi">mi</string>
@@ -131,6 +128,16 @@
         <item quantity="one">%1$s vatio</item>
         <item quantity="many">%1$s de vatios</item>
         <item quantity="other">%1$s vatios</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s paso por minuto</item>
+        <item quantity="many">%1$s de pasos por minuto</item>
+        <item quantity="other">%1$s pasos por minuto</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s brazada por minuto</item>
+        <item quantity="many">%1$s de brazadas por minuto</item>
+        <item quantity="other">%1$s brazadas por minuto</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d hora</item>
@@ -149,4 +156,30 @@
     </plurals>
     <string name="unit_spoken_no_time">ningún minuto</string>
     <string name="unit_spoken_under_a_minute">menos de un minuto</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s milisegundo</item>
+        <item quantity="many">%1$s de milisegundos</item>
+        <item quantity="other">%1$s milisegundos</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s por ciento</item>
+        <item quantity="many">%1$s por ciento</item>
+        <item quantity="other">%1$s por ciento</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s kilocaloría</item>
+        <item quantity="many">%1$s de kilocalorías</item>
+        <item quantity="other">%1$s kilocalorías</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s mililitro por kilogramo por minuto</item>
+        <item quantity="many">%1$s de mililitros por kilogramo por minuto</item>
+        <item quantity="other">%1$s mililitros por kilogramo por minuto</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s mililitros por kilogramo por minuto</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s año</item>
+        <item quantity="many">%1$s de años</item>
+        <item quantity="other">%1$s años</item>
+    </plurals>
 </resources>

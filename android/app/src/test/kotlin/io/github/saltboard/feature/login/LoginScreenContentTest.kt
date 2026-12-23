@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -55,7 +56,7 @@ class LoginScreenContentTest {
 
         compose.onNodeWithText(REJECTED).assertExists()
         compose.onNodeWithText("Sign in").performClick()
-        compose.onNodeWithText("Imperial").performClick()
+        compose.onNodeWithContentDescription("Imperial", substring = true).performClick()
 
         assertEquals(1, signIns)
         assertEquals(0, pastes)

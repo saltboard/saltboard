@@ -11,7 +11,7 @@
     <string name="metric_title_heart_rate">心率</string>
     <string name="metric_title_hrv">HRV</string>
     <string name="metric_title_spo2">血氧（SpO2）</string>
-    <string name="metric_no_data_day">这一天没有数据</string>
+    <string name="metric_loading_value">正在加载</string>
     <string name="metric_gap_not_synced">尚未同步</string>
     <string name="metric_gap_no_reading_day">这一天没有读数</string>
     <string name="metric_gap_no_reading_night">这一晚没有读数</string>
@@ -72,12 +72,6 @@
     <string name="metric_min">最低</string>
     <string name="metric_avg">平均</string>
     <string name="metric_max">最高</string>
-    <string name="metric_unit_bpm_spoken">次每分钟</string>
-    <string name="metric_unit_ms_spoken">毫秒</string>
-    <string name="metric_unit_percent_spoken">百分比</string>
-    <string name="metric_unit_min_spoken">分钟</string>
-    <string name="metric_unit_km_spoken">公里</string>
-    <string name="metric_unit_kg_spoken">公斤</string>
     <string name="metric_about_title">关于此指标</string>
     <string name="metric_about_heart_rate">静息心率是你在全天休息时典型的最低心率。“日”图表显示你全天的心率。</string>
     <string name="metric_about_hrv">睡眠期间心跳间隔的变化。高于平时通常表示恢复良好。</string>

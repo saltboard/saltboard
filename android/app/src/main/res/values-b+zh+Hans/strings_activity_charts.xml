@@ -10,7 +10,6 @@
     <string name="act_chart_cadence">步频</string>
     <string name="unit_spm">步/分</string>
     <string name="unit_rpm">转/分</string>
-    <string name="unit_spm_spoken">步每分钟</string>
     <string name="unit_rpm_spoken">转每分钟</string>
     <string name="unit_bpm_spoken">次每分钟</string>
     <string name="act_chart_summary">平均 %1$s · 最低 %2$s · 最高 %3$s</string>

@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -294,7 +293,8 @@ internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Un
             label = "scope-label",
             modifier = Modifier
                 .widthIn(min = 120.dp, max = 220.dp)
-                .semantics {
+                // The announcement stands for the visible label, which would be read after it.
+                .clearAndSetSemantics {
                     heading()
                     liveRegion = LiveRegionMode.Polite
                     contentDescription = announcement

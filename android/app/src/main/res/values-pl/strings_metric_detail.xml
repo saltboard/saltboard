@@ -14,7 +14,7 @@
     <string name="metric_title_hrv">HRV</string>
     <string name="metric_title_spo2">Natlenienie krwi (SpO2)</string>
     <!-- Hero -->
-    <string name="metric_no_data_day">Brak danych z tego dnia</string>
+    <string name="metric_loading_value">wczytywanie</string>
     <string name="metric_gap_not_synced">Jeszcze bez synchronizacji</string>
     <string name="metric_gap_no_reading_day">Brak odczytu z tego dnia</string>
     <string name="metric_gap_no_reading_night">Brak odczytu z tej nocy</string>
@@ -85,13 +85,6 @@
     <string name="metric_min">Min.</string>
     <string name="metric_avg">Śr.</string>
     <string name="metric_max">Maks.</string>
-    <!-- Spoken units -->
-    <string name="metric_unit_bpm_spoken">uderzeń na minutę</string>
-    <string name="metric_unit_ms_spoken">milisekund</string>
-    <string name="metric_unit_percent_spoken">procent</string>
-    <string name="metric_unit_min_spoken">minut</string>
-    <string name="metric_unit_km_spoken">kilometrów</string>
-    <string name="metric_unit_kg_spoken">kilogramów</string>
     <!-- About -->
     <string name="metric_about_title">O tym wskaźniku</string>
     <string name="metric_about_heart_rate">Tętno spoczynkowe to najniższe typowe tętno w spoczynku, mierzone w ciągu dnia. Wykres dnia pokazuje tętno całodobowe.</string>

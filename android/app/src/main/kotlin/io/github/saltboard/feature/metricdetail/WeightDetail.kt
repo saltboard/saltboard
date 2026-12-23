@@ -197,6 +197,16 @@ private fun compositionValueText(metric: CompositionMetric, value: Double): Stri
     else -> massText(value)
 }
 
+/** [compositionValueText] for screen readers: a mass in words, a percentage as written. */
+@Composable
+private fun spokenCompositionValue(metric: CompositionMetric, value: Double): String =
+    when (metric) {
+        CompositionMetric.BodyFat, CompositionMetric.BodyWater ->
+            compositionValueText(metric, value)
+
+        else -> spokenMass(value)
+    }
+
 @Composable
 private fun compositionLabel(metric: CompositionMetric): String = stringResource(
     when (metric) {
@@ -275,11 +285,8 @@ internal fun WeightHistoryCard(
                 if (!state.historyLoading) {
                     val dash = stringResource(R.string.today_value_missing)
                     StatsTiles(
-                        listOf(
-                            stringResource(R.string.metric_min) to dash,
-                            stringResource(R.string.metric_avg) to dash,
-                            stringResource(R.string.metric_max) to dash,
-                        ),
+                        listOf(R.string.metric_min, R.string.metric_avg, R.string.metric_max)
+                            .map { StatsTile(stringResource(it), dash) },
                     )
                 }
                 return@Column
@@ -295,9 +302,9 @@ internal fun WeightHistoryCard(
                 values.size,
                 label,
                 values.size,
-                compositionValueText(metric, stats.avg),
-                compositionValueText(metric, stats.min),
-                compositionValueText(metric, stats.max),
+                spokenCompositionValue(metric, stats.avg),
+                spokenCompositionValue(metric, stats.min),
+                spokenCompositionValue(metric, stats.max),
             )
             SaltboardLineChart(
                 x = days.map { MetricDetailMath.dayIndex(window, it).toDouble() },
@@ -324,10 +331,16 @@ internal fun WeightHistoryCard(
             }
             StatsTiles(
                 listOf(
-                    stringResource(R.string.metric_min) to compositionValueText(metric, stats.min),
-                    stringResource(R.string.metric_avg) to compositionValueText(metric, stats.avg),
-                    stringResource(R.string.metric_max) to compositionValueText(metric, stats.max),
-                ),
+                    R.string.metric_min to stats.min,
+                    R.string.metric_avg to stats.avg,
+                    R.string.metric_max to stats.max,
+                ).map { (label, value) ->
+                    StatsTile(
+                        stringResource(label),
+                        compositionValueText(metric, value),
+                        spokenCompositionValue(metric, value),
+                    )
+                },
             )
         }
     }

@@ -15,7 +15,7 @@
     <string name="metric_title_hrv">VFC</string>
     <string name="metric_title_spo2">Oxigênio no sangue (SpO2)</string>
 
-    <string name="metric_no_data_day">Sem dados neste dia</string>
+    <string name="metric_loading_value">carregando</string>
     <string name="metric_gap_not_synced">Ainda não sincronizado</string>
     <string name="metric_gap_no_reading_day">Sem leitura neste dia</string>
     <string name="metric_gap_no_reading_night">Sem leitura nesta noite</string>
@@ -84,13 +84,6 @@
     <string name="metric_min">Mín.</string>
     <string name="metric_avg">Méd.</string>
     <string name="metric_max">Máx.</string>
-
-    <string name="metric_unit_bpm_spoken">batimentos por minuto</string>
-    <string name="metric_unit_ms_spoken">milissegundos</string>
-    <string name="metric_unit_percent_spoken">por cento</string>
-    <string name="metric_unit_min_spoken">minutos</string>
-    <string name="metric_unit_km_spoken">quilômetros</string>
-    <string name="metric_unit_kg_spoken">quilogramas</string>
 
     <string name="metric_about_title">Sobre esta métrica</string>
     <string name="metric_about_heart_rate">A frequência cardíaca em repouso é a sua frequência típica mais baixa em repouso, medida ao longo do dia. O gráfico Dia mostra a frequência cardíaca do dia todo.</string>

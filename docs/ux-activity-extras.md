@@ -203,13 +203,14 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Interaction:** tap a bar to select the lap (the same as the chip). Drag to scrub, with the `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
-- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest
+- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
   lap 6, 8:44." Custom actions "Next lap" and "Previous lap" are available.
 
 ### 2.5 Table
 
 - Rows are **48 dp minimum** (they are tap targets). The row starts with a number disc in the activity color, like run rows; the fastest lap's
-  disc uses the longest-run accent, and the row shows "★ Fastest" as text. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
+  disc uses the longest-run accent, and the row shows "★ Fastest" as text, whole in
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
@@ -230,7 +231,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   The header row then names the first two columns, and each wrapped value carries its own column label
   ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning. A line breaks only between the values, never
   inside a label, and the number's disc grows with the font.
-- TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 0:29 faster than average, heart rate 147 beats per
+- TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate 147 beats per
   minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
   seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
   meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". The row's action says what

@@ -102,9 +102,6 @@
         <item quantity="one">%1$s Grad Fahrenheit</item>
         <item quantity="other">%1$s Grad Fahrenheit</item>
     </plurals>
-    <string name="unit_word_mi">Meilen</string>
-    <string name="unit_word_lb">Pfund</string>
-    <string name="unit_word_mph">Meilen pro Stunde</string>
 
     <string name="act_splits_per_mi">pro Meile</string>
     <string name="act_col_mi">mi</string>
@@ -117,6 +114,14 @@
     <plurals name="unit_spoken_watts">
         <item quantity="one">%1$s Watt</item>
         <item quantity="other">%1$s Watt</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">%1$s Schritt pro Minute</item>
+        <item quantity="other">%1$s Schritte pro Minute</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">%1$s Zug pro Minute</item>
+        <item quantity="other">%1$s Züge pro Minute</item>
     </plurals>
     <plurals name="unit_spoken_hours">
         <item quantity="one">%d Stunde</item>
@@ -132,4 +137,25 @@
     </plurals>
     <string name="unit_spoken_no_time">keine Minute</string>
     <string name="unit_spoken_under_a_minute">unter einer Minute</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s Millisekunde</item>
+        <item quantity="other">%1$s Millisekunden</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s Prozent</item>
+        <item quantity="other">%1$s Prozent</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s Kilokalorie</item>
+        <item quantity="other">%1$s Kilokalorien</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">%1$s Milliliter pro Kilogramm pro Minute</item>
+        <item quantity="other">%1$s Milliliter pro Kilogramm pro Minute</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">%1$s Milliliter pro Kilogramm pro Minute</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">%1$s Jahr</item>
+        <item quantity="other">%1$s Jahre</item>
+    </plurals>
 </resources>

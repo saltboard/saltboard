@@ -10,7 +10,6 @@
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Usia kebugaran</string>
     <string name="fitness_unit_years">tahun</string>
-    <string name="fitness_unit_vo2max_spoken">mililiter per kilogram per menit</string>
     <string name="fitness_updated">Diperbarui %1$s · %2$s</string>
     <string name="fitness_age_updated">Diperbarui %1$s</string>
     <string name="fitness_sport_run">lari</string>

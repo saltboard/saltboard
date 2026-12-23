@@ -10,7 +10,6 @@
     <string name="fitness_vo2max">最大摄氧量</string>
     <string name="fitness_age">体能年龄</string>
     <string name="fitness_unit_years">岁</string>
-    <string name="fitness_unit_vo2max_spoken">毫升每千克每分钟</string>
     <string name="fitness_updated">更新于 %1$s · %2$s</string>
     <string name="fitness_age_updated">更新于 %1$s</string>
     <string name="fitness_sport_run">跑步</string>

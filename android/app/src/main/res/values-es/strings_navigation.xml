@@ -30,7 +30,6 @@
 
     <string name="period_previous_year">Año anterior</string>
     <string name="period_next_year">Año siguiente</string>
-    <string name="period_selected">%1$s, seleccionado</string>
     <string name="period_ok">Aceptar</string>
 
     <string name="period_open_day">Abrir día</string>

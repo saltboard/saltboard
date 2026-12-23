@@ -63,8 +63,8 @@
     <string name="act_step_work">训练</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">显示全部 (%1$d)</string>
-    <string name="act_laps_show_lengths">显示趟长</string>
-    <string name="act_laps_hide_lengths">隐藏趟长</string>
+    <string name="act_laps_show_lengths">显示趟长：%1$s</string>
+    <string name="act_laps_hide_lengths">隐藏趟长：%1$s</string>
     <string name="act_lap_faster_by">比平均快 %1$s</string>
     <string name="act_lap_slower_by">比平均慢 %1$s</string>
     <string name="act_lap_same_as_avg">与平均相同</string>

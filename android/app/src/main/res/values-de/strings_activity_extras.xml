@@ -67,8 +67,8 @@
     <string name="act_step_work">Belastung</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Alle zeigen (%1$d)</string>
-    <string name="act_laps_show_lengths">Bahnen zeigen</string>
-    <string name="act_laps_hide_lengths">Bahnen ausblenden</string>
+    <string name="act_laps_show_lengths">Bahnen zeigen: %1$s</string>
+    <string name="act_laps_hide_lengths">Bahnen ausblenden: %1$s</string>
     <string name="act_lap_faster_by">%1$s schneller als der Durchschnitt</string>
     <string name="act_lap_slower_by">%1$s langsamer als der Durchschnitt</string>
     <string name="act_lap_same_as_avg">wie der Durchschnitt</string>

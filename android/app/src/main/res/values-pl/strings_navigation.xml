@@ -28,7 +28,6 @@
     <string name="period_more_options">Więcej opcji</string>
     <string name="period_previous_year">Poprzedni rok</string>
     <string name="period_next_year">Następny rok</string>
-    <string name="period_selected">%1$s, wybrano</string>
     <string name="period_ok">OK</string>
     <!-- Month calendar cells -->
     <string name="period_open_day">Otwórz dzień</string>

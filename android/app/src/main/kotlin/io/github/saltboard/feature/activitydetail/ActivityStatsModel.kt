@@ -8,6 +8,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.SWIM_PACE_METERS
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.art.Comparison
 import io.github.saltboard.core.ui.art.ComparisonUnit
 import io.github.saltboard.core.units.MeasureUnit
@@ -21,6 +22,9 @@ import kotlin.math.roundToLong
  * ("2:05 per 500 meters") instead of the symbol.
  */
 data class StatValue(val number: String, val unit: String = "", val perMeters: Long? = null)
+
+/** The symbol of steps or strokes per minute in the stat tiles, the same in every language. */
+internal const val CADENCE_SYMBOL = "spm"
 
 /**
  * One tile of the stats grid. [dimmed] = shown greyed out with a caveat (wrist HR in water, unreliable elevation).
@@ -224,7 +228,8 @@ fun statsFor(
     val trainingEffect = s.trainingEffect?.takeIf {
         it > 0.0
     }?.let { StatValue(Format.decimal(it)) }
-    val power = s.averagePower?.takeIf { it > 0.0 }?.let { StatValue(Format.integer(it), "W") }
+    val power = s.averagePower?.takeIf { it > 0.0 }
+        ?.let { StatValue(Format.integer(it), WATT_SYMBOL) }
 
     when (kind) {
         DetailKind.Run -> {
@@ -237,7 +242,7 @@ fun statsFor(
                 R.string.act_stat_cadence,
                 s.averageRunCadence?.takeIf {
                     it > 0.0
-                }?.let { StatValue(Format.integer(it), "spm") },
+                }?.let { StatValue(Format.integer(it), CADENCE_SYMBOL) },
             )
             add(
                 R.string.act_stat_stride,
@@ -305,7 +310,7 @@ fun statsFor(
                 R.string.act_stat_stroke_rate,
                 s.averageSwimCadence?.takeIf {
                     it > 0.0
-                }?.let { StatValue(Format.integer(it), "spm") },
+                }?.let { StatValue(Format.integer(it), CADENCE_SYMBOL) },
             )
             add(
                 R.string.act_stat_stroke_distance,
