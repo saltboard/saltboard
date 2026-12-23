@@ -11,11 +11,12 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.shows
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +24,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * The fitness age detail follows the "Show weight" setting (#303), drawn as the QA job draws it
@@ -43,14 +43,14 @@ class ShowWeightRenderTest {
 
     @Test
     fun theBodyFatRowShowsByDefault() {
-        render(appSettings = "")
+        render(appSettings = "", bodyFat = true)
         assertRow(R.string.fitness_factor_rhr, count = 1)
         assertRow(R.string.fitness_factor_body_fat, count = 1)
     }
 
     @Test
     fun theBodyFatRowIsGoneWithShowWeightOff() {
-        render(appSettings = "show_weight=off")
+        render(appSettings = "show_weight=off", bodyFat = false)
         assertRow(R.string.fitness_factor_rhr, count = 1)
         assertRow(R.string.fitness_factor_body_fat, count = 0)
     }
@@ -60,7 +60,7 @@ class ShowWeightRenderTest {
             .assertCountEquals(count)
     }
 
-    private fun render(appSettings: String) {
+    private fun render(appSettings: String, bodyFat: Boolean) {
         val screen = QaScreen.parse("metric-fitness-age")
         val account =
             SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
@@ -82,17 +82,14 @@ class ShowWeightRenderTest {
         compose.mainClock.autoAdvance = false
         val route = ScreenshotRenderTest.launchRoute(screen, account)
         compose.setContent { SaltboardRoot(container, route) }
-        // Background work on real threads, the UI on the test's clock (ScreenshotRenderTest).
-        repeat(SETTLE_STEPS) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
+        val rhrRow = compose.activity.getString(R.string.fitness_factor_rhr)
+        val bodyFatRow = compose.activity.getString(R.string.fitness_factor_body_fat)
+        compose.settleUntil(SETTLE_STEPS, "the factors, body fat among them: $bodyFat") {
+            compose.shows(rhrRow) && compose.shows(bodyFatRow) == bodyFat
         }
     }
 
     private companion object {
         const val SETTLE_STEPS = 60
-        const val STEP_MILLIS = 50L
     }
 }

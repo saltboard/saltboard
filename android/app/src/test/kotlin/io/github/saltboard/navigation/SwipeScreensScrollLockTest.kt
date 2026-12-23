@@ -28,11 +28,13 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -41,7 +43,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * The whole app on Today, Week, Month and a metric detail with a synthetic account (as the QA screenshots job
@@ -96,26 +97,17 @@ class SwipeScreensScrollLockTest {
                 SaltboardRoot(container, launchRoute = route)
             }
         }
-        settle(LOAD_STEPS)
+        settleOnCards(LOAD_STEPS)
     }
 
-    /**
-     * Lets the app work for [steps] steps of [STEP_MILLIS]: background work (DataStore, the
-     * ViewModels) on real threads, the UI on the test's clock, which only moves here, so the
-     * endless animations (skeletons, the refresh bar) never keep the test busy.
-     */
-    private fun settle(steps: Int) {
-        repeat(steps) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
-        }
+    /** Lets the app work until the page shows its cards, loaded and taller than the window. */
+    private fun settleOnCards(steps: Int) = compose.settleUntil(steps, "loaded cards to scroll") {
+        !compose.showsLoading() && listRanges().any { it > 0f }
     }
 
     private fun touch(gesture: TouchInjectionScope.() -> Unit) {
         compose.onRoot().performTouchInput(gesture)
-        settle(GESTURE_STEPS)
+        compose.settle(GESTURE_STEPS)
     }
 
     /** How far each vertical list in the window is scrolled (px). */
@@ -194,6 +186,7 @@ class SwipeScreensScrollLockTest {
                 "(before $before, after $after)",
             after != before,
         )
+        settleOnCards(steps = 0)
     }
 
     private fun checkScreen(tab: TopLevelDestination, metric: DetailMetric? = null) {
@@ -233,7 +226,6 @@ class SwipeScreensScrollLockTest {
     }
 
     private companion object {
-        const val STEP_MILLIS = 50L
         const val LOAD_STEPS = 60
         const val GESTURE_STEPS = 30
         const val WIGGLE_STEP_DP = 6f
