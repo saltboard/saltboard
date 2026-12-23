@@ -305,6 +305,9 @@ jobs:
       - name: QA render commit check (tests)
         run: tools/test-qa-render-commit-check.sh
 
+      - name: QA render dependency store (tests)
+        run: python3 tools/test-qa-render-store.py
+
       - name: Conventional Commits check (tests)
         run: tools/test-commits-check.sh
 
