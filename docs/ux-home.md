@@ -100,22 +100,25 @@ Nothing truncates (§9).
 ││ ■Deep    ■Light   ■REM     ■Awake       ││ 4-column legend
 ││ 1h 44m   3h 55m   1h 37m   22m          ││
 │╰────────────────────────────────────────╯│
-│╭♥ Resting HR›╮╭∿ HRV    ›╮╭◔ Stress  ›╮  │ 3 tiles
-││ 52 bpm      ││ 61 ms    ││ 28 avg     │  │
-││ ↓ 3 below usual│● Balanced││ → Low, usual│ │ trend colour + arrow + word
-│╰─────────────╯╰──────────╯╰────────────╯  │
+│╭ ♥         › ╮╭ ∿         › ╮╭ ◔       › ╮│ 3 neutral tiles, TopicBadge
+││ Resting HR  ││ HRV         ││ Stress    ││ label on its own line
+││ 52 bpm      ││ 61 ms       ││ 28 of 100 ││ headlineMedium.metricNumber
+││ 3 below     ││ Last night  ││ Low       ││ the verdict in words
+││ usual       ││ 7-day avg.: ││           ││ in full: "7-day average: Balanced"
+││             ││ Balanced    ││           ││
+│╰─────────────╯╰─────────────╯╰───────────╯│
 │╭ Activities  Newest first ──────────────╮│
+├┼────────────────── fold ───────────────┼┤
 ││ (🏄) Wakesurf             132 bpm  ›   ││ ListItem, ActivityGlyph + motif
 ││      18:25 · 1:12:04 · 6.4 km          ││
-├┼────────────────── fold ───────────────┼┤
 │ [Today]  Week   Month   Activities       │ short navigation bar
 └──────────────────────────────────────────┘
 ```
 
 ### 5.1 Hero: rings with an identity
 
-- **One tonal card** (`surfaceContainer`, `shapes.extraLarge`, 0 dp elevation; this is the screen's one `primary`
-  moment per design.md §1), padding 16 dp (12 dp at the sides so that three 104 dp rings fit on a 412 dp screen).
+- **One tonal card** (`surfaceContainer`, `shapes.extraLarge`, 0 dp elevation; this is the screen's one
+  hero per design.md §1), padding 16 dp (12 dp at the sides so that three 104 dp rings fit on a 412 dp screen).
 - **Rings:** three equal columns, each 104 dp, with an 11 dp stroke, round caps, the start at 12 o'clock, and the
   track = series colour at 24% over `surfaceContainerHighest` (unchanged tokens). **Equal sizes:** no "hero ring"; the
   accent comes from colour.
