@@ -32,7 +32,7 @@ object QaSets {
             try {
                 QaRequest.parse(inputs - INPUT + set).copy(set = number)
             } catch (e: QaInputException) {
-                throw if (number == null) e else QaInputException("Set $number: ${e.message}")
+                throw if (number == null) e else QaInputException("Set $number: ${e.message}", e)
             }
         }
         QaRequest.checkCount(requests.sumOf { it.cases().size })

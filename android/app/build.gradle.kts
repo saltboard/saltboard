@@ -299,7 +299,9 @@ val robolectricAndroidAll: List<Configuration> =
         31 to libs.android.all.instrumented.sdk31,
         33 to libs.android.all.instrumented.sdk33,
         35 to libs.android.all.instrumented.sdk35,
-    ).filterKeys { it == qaScreenshotsSdk || !project.hasProperty("qaScreenshots") }.map { (sdk, jar) ->
+    ).filterKeys {
+        it == qaScreenshotsSdk || !project.hasProperty("qaScreenshots")
+    }.map { (sdk, jar) ->
         configurations.create("robolectricAndroidAll$sdk") { isTransitive = false }.also {
             dependencies.add(it.name, jar)
         }
