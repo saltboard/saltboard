@@ -462,7 +462,9 @@ class TrendsViewModel(
             if (found.errorOrNull?.requiresLogin == true) return@launch
             val current = parts[range] ?: return@launch
             parts[range] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-            rebuild(range)
+            // While the first summary is being built from the cache, this one takes its place: it
+            // shows the same cached parts, with the refresh behind them.
+            rebuild(range, fromCache = _state.value.content.data == null)
         }
     }
 

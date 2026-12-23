@@ -54,12 +54,7 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         // The background work runs on real threads: a slow machine gets more time to load.
         repeat(MORE_ROUNDS) { if (said() != once) settle() }
         settle()
-        val texts = shownNodes().map { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
-                node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
-                listOfNotNull(node.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo))
-        }.filter { it.isNotEmpty() }
-        assertEquals("$screen in $state, on screen: $texts", once, said())
+        assertEquals("$screen in $state", once, said())
     }
 
     /** How often the page on screen says each message; those it does not say are left out. */
