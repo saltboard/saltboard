@@ -156,7 +156,7 @@ private fun ScoreChangePlaceholder(@StringRes label: Int, reference: Reference) 
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {
         SkeletonText(stringResource(label), MaterialTheme.typography.labelMedium)
-        ChangeLinePlaceholder(reference, sample = signedInt(SAMPLE_SCORE_POINTS))
+        ChangeLinePlaceholder(reference, unchanged = true)
     }
 }
 

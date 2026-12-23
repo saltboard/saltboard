@@ -347,15 +347,16 @@ private fun ChangeText(
 
 /**
  * A change line against [reference] still waiting for the comparison period or the baseline: as
- * tall as a typical change line ([sample] is its number: "+10% · Higher than last week") laid out
- * (invisibly) at this width, which wraps in a narrow totals tile, so the line fills in without
- * moving the card (docs/ux-empty-states.md section 2).
+ * tall as a typical change line laid out (invisibly) at this width, which wraps in a narrow totals
+ * tile, so the line fills in without moving the card (docs/ux-empty-states.md section 2). Typical is
+ * a changed value ("+10% · Higher than last week"), or with [unchanged] "About the same as last
+ * week", for a metric whose mean seldom moves by its threshold.
  */
 @Composable
 internal fun ChangeLinePlaceholder(
     reference: Reference,
     modifier: Modifier = Modifier,
-    sample: String = signedPercent(SAMPLE_PERCENT),
+    unchanged: Boolean = false,
 ) {
     val style = MaterialTheme.typography.labelLarge.tabularNumbers()
     // The same row as ChangeIndicator: a 16 dp icon slot, then the text. The sample only sizes
@@ -366,15 +367,17 @@ internal fun ChangeLinePlaceholder(
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
         Spacer(Modifier.size(16.dp))
-        SkeletonText("$sample · ${reference.changeWords(Direction.Up)}", style)
+        val sample = if (unchanged) {
+            reference.changeWords(Direction.Same)
+        } else {
+            "${signedPercent(SAMPLE_PERCENT)} · ${reference.changeWords(Direction.Up)}"
+        }
+        SkeletonText(sample, style)
     }
 }
 
 /** The change of a placeholder's invisible sample line. */
 private const val SAMPLE_PERCENT = 10.0
-
-/** The same for the sleep score, whose change is a number of points without a unit. */
-internal const val SAMPLE_SCORE_POINTS = 5.0
 
 // ---------------------------------------------------------------- layout pieces
 

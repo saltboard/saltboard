@@ -140,10 +140,7 @@ private fun SleepChangeLines(summary: TrendsSummary) {
             if (sleep.scoreChange != null) {
                 ChangeLine(sleep.scoreChange, summary.previousReference())
             } else {
-                ChangeLinePlaceholder(
-                    summary.previousReference(),
-                    sample = signedInt(SAMPLE_SCORE_POINTS),
-                )
+                ChangeLinePlaceholder(summary.previousReference(), unchanged = true)
             }
         }
     }
