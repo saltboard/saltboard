@@ -254,11 +254,13 @@ class ShareViewModelTest {
         ).also { created += it }
         advanceUntilIdle()
         assertTrue(options.loading.isCompleted)
-        val load = vm.viewModelScope.coroutineContext.job.children.single()
+        // The load, and the job that follows the joined sessions.
+        val jobs = vm.viewModelScope.coroutineContext.job.children.toList()
+        assertTrue(jobs.isNotEmpty() && jobs.all { it.isActive })
 
         vm.finish()
 
-        assertTrue(load.isCancelled)
+        assertTrue(jobs.all { it.isCancelled })
         assertTrue(options.loadCancelled)
         // The cancelled load stops: it does not carry on as if the options were merely missing.
         assertNull(vm.state.value.content)
