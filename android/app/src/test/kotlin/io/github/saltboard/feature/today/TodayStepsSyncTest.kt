@@ -97,7 +97,7 @@ class TodayStepsSyncTest {
         runCurrent()
         assertEquals(2, repo.summaryRefetches)
         assertFalse(vm.state.value.stepsSyncing)
-        assertEquals(5_000, vm.state.value.content.data?.hero?.steps)
+        assertEquals(5_000, vm.state.value.content.data?.steps?.count)
         advanceTimeBy(10 * minute)
         runCurrent()
         assertEquals(2, repo.summaryRefetches)

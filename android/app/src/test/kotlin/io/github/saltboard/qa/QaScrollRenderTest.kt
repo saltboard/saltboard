@@ -116,9 +116,9 @@ class QaScrollRenderTest {
         val strings = compose.activity
         assertTrue("title", onScreen(strings.getString(R.string.period_yesterday)))
         assertTrue("attribution", onScreen(strings.getString(R.string.source_garmin), true))
-        // The rings of the hero card and the sleep card, as on Today.
-        assertTrue("steps ring", onScreen(strings.getString(R.string.metric_steps)))
-        assertTrue("sleep card", onScreen(strings.getString(R.string.today_sleep_title)))
+        // The steps and Body Battery, as on Today.
+        assertTrue("steps", onScreen(strings.getString(R.string.today_steps_title)))
+        assertTrue("energy", onScreen(strings.getString(R.string.today_body_battery_title)))
     }
 
     @Test
@@ -169,7 +169,7 @@ class QaScrollRenderTest {
     /** A text [screen] shows once its content is there. */
     private fun contentOf(screen: String, account: SyntheticAccount): String = when (screen) {
         "week", "month" -> compose.activity.getString(R.string.trends_totals_title)
-        "day" -> compose.activity.getString(R.string.today_sleep_title)
+        "day" -> compose.activity.getString(R.string.today_body_battery_title)
         "settings" -> compose.activity.getString(R.string.settings_units_item)
         "activities-filtered" -> account.activities.first().type.title
         "licence-text" -> "1. Definitions."

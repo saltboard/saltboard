@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -23,6 +24,7 @@ import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import org.junit.After
@@ -37,8 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * What TalkBack reads on Today's cards (#278): each ring, calories group, distance, sleep card,
- * Body Battery and stress half and activity row once, with units in words and nothing the card
+ * What TalkBack reads on Today's cards (#278): each card, tile and row once, with units in words and nothing the card
  * shows left out, and each still opens its detail. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -70,42 +71,104 @@ class TodayCardsTalkBackTest {
         AppLocale.unload()
     }
 
+    private val afternoon = PairDay(isToday = true, now = LocalTime.of(15, 42))
+
+    private val bodyBattery = BodyBatteryModel(
+        level = 64,
+        levelAt = 14 + 10 / 60.0,
+        high = 88,
+        highAt = 6.0,
+        low = 31,
+        lowAt = 11.5,
+        charged = 60,
+        drained = 45,
+    )
+
     @Test
-    fun theHeroReadsEachRingTheCaloriesAndTheDistanceOnce() {
-        val hero = HeroModel(
-            steps = 8_412,
-            stepGoal = 10_000,
-            intensityMinutes = 90,
-            intensityGoal = 150,
-            intensityIsWeekly = true,
-            bodyBattery = 64,
-            distanceMeters = 6_400.0,
-            activeKcal = 487,
-            calories = CaloriesModel(total = 2_087, active = 487, resting = 1_600),
-            bodyBatteryHigh = 88,
-            bodyBatteryLow = 31,
-        )
-        val targets = show { HeroCard(hero, onOpen = { opened += it }) }
-        val spoken = listOf(
-            "Steps, 8,412 of 10,000",
-            "Intensity minutes this week, 90 of 150",
-            "Body Battery, 64 now. highest 88, lowest 31",
-            "Calories so far, 2,087 kilocalories: 487 active, 1,600 resting",
-            "Distance, 6.4 kilometers",
-        )
-        assertEquals(spoken, targets.map { it.talkBackText() })
-        targets.zip(spoken).forEach { (node, text) -> node.assertReadsOnly(text) }
-        targets.forEach { it.click() }
+    fun theStepsReadTheGoalAndTheDistanceOnce() {
+        val steps = StepsModel(count = 8_412, goal = 10_000, distanceMeters = 6_400.0)
+        val card = show { StepsCard(steps, onOpen = { opened += it }) }.single()
+        card.assertReadsOnly("Steps, 8,412 of 10,000, 6.4 kilometers on foot")
+        card.click()
+        assertEquals(listOf(DetailMetric.Steps), opened)
+    }
+
+    @Test
+    fun aGoalThatIsMetAndAZeroThatIsNotSyncedAreSaid() {
+        val cards = show {
+            Column {
+                StepsCard(StepsModel(10_412, 10_000, null), onOpen = {})
+                StepsCard(StepsModel(300, null, null), onOpen = {}, syncing = true)
+                StepsCard(
+                    StepsModel(0, 10_000, 0.0),
+                    onOpen = {},
+                    missing = MissingReason.NotSynced,
+                    zeroDay = true,
+                )
+            }
+        }
         assertEquals(
             listOf(
-                DetailMetric.Steps,
-                DetailMetric.Intensity,
-                DetailMetric.BodyBattery,
-                DetailMetric.ActiveKcal,
-                DetailMetric.Distance,
+                "Steps, 10,412 of 10,000, Goal of 10,000 met",
+                "Steps, 300, Steps still syncing",
+                "Steps, 0 of 10,000. Not synced yet.",
             ),
-            opened,
+            cards.map { it.talkBackText() },
         )
+    }
+
+    @Test
+    fun theEnergyTilesReadTheTimeAndTheGoal() {
+        val intensity = IntensityModel(minutes = 90, goal = 150, isWeekly = true)
+        val tiles = show {
+            EnergyAndIntensityRow(
+                bodyBattery,
+                intensity,
+                afternoon,
+                MissingReason.NotSynced,
+                onOpen = { opened += it },
+            )
+        }
+        val spoken = listOf(
+            "Body Battery, 64, at 14:10, energy, of 100, highest 88, lowest 31",
+            "Intensity, 90 of 150, active minutes this week",
+        )
+        assertEquals(spoken, tiles.map { it.talkBackText() })
+        tiles.zip(spoken).forEach { (tile, text) -> tile.assertReadsOnly(text) }
+        tiles.forEach { it.click() }
+        assertEquals(listOf(DetailMetric.BodyBattery, DetailMetric.Intensity), opened)
+    }
+
+    /** "now" only while it is; the level of a day that is over says so; no time, no claim. */
+    @Test
+    fun theLevelSaysWhenItWasMeasured() {
+        val days = listOf(
+            bodyBattery to PairDay(isToday = true, now = LocalTime.of(14, 40)),
+            bodyBattery to PairDay(isToday = true, now = LocalTime.of(14, 41)),
+            bodyBattery.copy(levelAt = null) to afternoon,
+            bodyBattery.copy(levelAt = 24.0) to afternoon.copy(isToday = false),
+        )
+        val tiles = show {
+            Column {
+                days.forEach { (model, day) ->
+                    val intensity = IntensityModel(null, 150, isWeekly = true)
+                    EnergyAndIntensityRow(model, intensity, day, MissingReason.NoReading, {})
+                }
+            }
+        }.map { it.talkBackText() }.filter { it.startsWith("Body Battery") }
+        assertEquals(
+            listOf("now", "at 14:10", "energy", "end of day"),
+            tiles.map { it.split(", ")[2] },
+        )
+    }
+
+    @Test
+    fun theCaloriesReadBothPartsOnce() {
+        val calories = CaloriesModel(total = 2_087, active = 487, resting = 1_600)
+        val card = show { CaloriesCard(calories, onOpen = { opened += it }) }.single()
+        card.assertReadsOnly("Calories so far, 2,087 kilocalories: 487 active, 1,600 resting")
+        card.click()
+        assertEquals(listOf(DetailMetric.ActiveKcal), opened)
     }
 
     @Test
@@ -203,14 +266,15 @@ class TodayCardsTalkBackTest {
             awakeSeconds = 1_320,
             bedtime = LocalTime.of(23, 38),
             wake = LocalTime.of(7, 19),
-            needMinutes = 430,
         )
-        val card = show { SleepCard(sleep, onOpen = { opened += it }) }.single()
+        val insight = Insight(InsightRule.R4, shortNights = 3)
+        val card = show { SleepCard(sleep, onOpen = { opened += it }, insight = insight) }.single()
         val spoken = card.talkBackText()
         card.assertReadsOnly(spoken)
         listOf(
             "Sleep, 7 hours 16 minutes",
-            "Garmin sleep need 7 hours 10 minutes",
+            "Last night: Good 82",
+            "Last 7 nights: 3 under 7 hours",
             "Deep 1 hour 44 minutes",
             "Awake 22 minutes",
             "7:19",
@@ -221,41 +285,47 @@ class TodayCardsTalkBackTest {
     }
 
     @Test
-    fun theBodyBatteryHalfReadsItsFiguresOnce() {
-        val tile = BodyBatteryTile(
-            high = 88,
-            low = 31,
-            charged = 60,
-            drained = 45,
-        )
-        val model = BodyBatteryStressModel(bodyBattery = tile, stress = null)
-        val half = show { BodyBatteryStressCard(model) { opened += it } }.single()
-        half.assertReadsOnly("Body Battery & stress, Charged 60, Drained 45, highest 88, lowest 31")
-        half.click()
-        assertEquals(listOf(DetailMetric.BodyBattery), opened)
-    }
-
-    @Test
-    fun theStressBarReadsItsLineOnce() {
+    fun theChangeAndTheStressAreReadOnce() {
         val model = BodyBatteryStressModel(
-            bodyBattery = null,
+            bodyBattery = bodyBattery,
             stress = StressTile(
                 average = 28,
                 band = StressBand.Low,
-                restPercent = 50.0,
+                restPercent = 45.0,
                 lowPercent = 30.0,
                 mediumPercent = 15.0,
                 highPercent = 5.0,
             ),
         )
-        val bar = show { BodyBatteryStressCard(model) { opened += it } }.last()
-        bar.assertReadsOnly("Stress: rest 50% · low 30% · medium 15% · high 5%")
-        bar.click()
-        assertEquals(listOf(DetailMetric.Stress), opened)
+        val tiles = show { ChangeAndStressRow(model, isToday = true, { opened += it }) }
+        val spoken = listOf(
+            "Body Battery, change today, Charged 60, Drained 45, High 88 at 06:00, " +
+                "Low 31 at 11:30",
+            "Stress, so far today, Rest 45%, Low 30%, Medium 15%, High 5%, Not measured 5%",
+        )
+        assertEquals(spoken, tiles.map { it.talkBackText() })
+        tiles.zip(spoken).forEach { (tile, text) -> tile.assertReadsOnly(text) }
+        tiles.forEach { it.click() }
+        assertEquals(listOf(DetailMetric.BodyBattery, DetailMetric.Stress), opened)
     }
 
     @Test
-    fun anActivityRowReadsItsValuesInWords() {
+    fun theHeartRateIsReadInWords() {
+        val hr = HeartRateModel(listOf(0.0, 14.0), listOf(55.0, 82.0), 50, 150, resting = 52)
+        val card = show { HeartRateCard(hr, isToday = true, { opened += it }) }.first()
+        val spoken = card.talkBackText()
+        listOf(
+            "lowest 50, highest 150 beats per minute",
+            "82 beats per minute at 14:00",
+        ).forEach { assertTrue("$it: $spoken", it in spoken) }
+        val texts = card.exposedTexts()
+        assertTrue("$texts", texts.none { "bpm" in it })
+        card.click()
+        assertEquals(listOf(DetailMetric.HeartRate), opened)
+    }
+
+    @Test
+    fun anActivityReadsItsValuesInWordsAndCanBeShared() {
         val row = ActivityRowModel(
             id = 1L,
             name = "Lunch run",
@@ -265,20 +335,50 @@ class TodayCardsTalkBackTest {
             durationSeconds = 1_835.0,
             distanceMeters = 5_200.0,
             averageHr = 152,
+            averageSpeedMps = 5_200.0 / 1_835,
         )
-        val ids = mutableListOf<Long>()
-        val node = show { ActivitiesCard(listOf(row), onOpenActivity = { ids += it }) }.single()
-        val spoken = node.talkBackText()
+        val did = mutableListOf<String>()
+        val actions = ActivityActions(
+            open = { did += "open $it" },
+            share = { did += "share $it" },
+            openDay = { did += "day" },
+        )
+        val nodes = show { ActivityCard(listOf(row, row.copy(id = 2), row.copy(id = 3)), actions) }
+        val spoken = nodes.first().talkBackText()
+        nodes.first().assertReadsOnly(spoken)
         listOf(
-            "Lunch run",
+            "Lunch run, 12:10",
             "30 minutes 35 seconds",
             "5.2 kilometers",
-            "152 beats per minute",
+            "Avg pace 5:53 per kilometer",
         ).forEach { assertTrue("$it: $spoken", it in spoken) }
-        val texts = node.exposedTexts()
-        assertTrue("$texts", texts.none { "km" in it || "bpm" in it })
-        node.click()
-        assertEquals(listOf(1L), ids)
+        assertEquals(listOf("Share", "+2 more"), nodes.drop(1).map { it.talkBackText() })
+        nodes.forEach { it.click() }
+        assertEquals(listOf("open 1", "share 1", "day"), did)
+    }
+
+    /** An earlier weigh-in is dated, with the month spelled out for TalkBack (#107). */
+    @Test
+    fun theQuietRowsSayWhenTheirValueIsFrom() {
+        val today = LocalDate.of(2026, 12, 12)
+        val earlier = WeightModel(79.6, 21.0, LocalDate.of(2026, 12, 3), earlier = true)
+        val rows = show {
+            Column {
+                Spo2Row(Spo2Model(96, 91), onOpen = { opened += it })
+                WeightRow(earlier, today, onOpen = { opened += it })
+                WeightRow(WeightModel(79.6, null, today), today, onOpen = { opened += it })
+            }
+        }
+        assertEquals(
+            listOf(
+                "Blood oxygen (SpO2), 96 percent, lowest 91%",
+                "Weight, 79.6 kilograms, Last weigh-in 3 December, Body fat 21.0%",
+                "Weight, 79.6 kilograms",
+            ),
+            rows.map { it.talkBackText() },
+        )
+        rows.forEach { it.click() }
+        assertEquals(listOf(DetailMetric.Spo2, DetailMetric.Weight, DetailMetric.Weight), opened)
     }
 
     /** Shows [content] and returns its tap targets, top to bottom. */

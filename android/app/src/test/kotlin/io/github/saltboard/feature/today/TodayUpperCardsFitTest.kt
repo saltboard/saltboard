@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.today
+
+import androidx.compose.runtime.Composable
+import io.github.saltboard.core.metric.ActivityGroup
+import java.time.LocalTime
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * [TodayFitTest] of the cards down to the calories: with the longest values, with their other
+ * lines, and loading in the size of the loaded card.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class)
+class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
+    private val actions = ActivityActions(open = {}, share = {}, openDay = {})
+    private val surf = TodaySamples.activity("wakesurfing", ActivityGroup.WaterSports)
+    private val swim = TodaySamples.activity("open_water_swimming", ActivityGroup.Swim)
+    private val today = PairDay(isToday = true, now = LocalTime.of(15, 42))
+    private val pastDay = PairDay(isToday = false, now = LocalTime.of(15, 42))
+
+    @Test
+    fun theStepsAndTheActivityAreWhole() = assertWhole(
+        cards = mapOf<String, @Composable () -> Unit>(
+            "goal met" to { StepsCard(TodaySamples.steps, onOpen = {}) },
+            "on the way" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), onOpen = {}) },
+            "syncing" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), {}, syncing = true) },
+            "no goal" to { StepsCard(StepsModel(0, null, 0.0), onOpen = {}) },
+            "missing" to {
+                StepsCard(StepsModel(null, 8_000, null), {}, missing = MissingReason.NotLoaded)
+            },
+            "surf" to {
+                val insight = Insight(InsightRule.R8)
+                ActivityCard(listOf(surf, swim, surf), actions, insight = insight)
+            },
+            "latest" to { ActivityCard(listOf(swim), actions, latest = true) },
+            "steps" to { StepsCard(StepsModel(8_000, 10_000, 6_000.0), onOpen = {}) },
+        ),
+        skeletons = mapOf<String, @Composable () -> Unit>("steps" to { StepsSkeleton() }),
+    )
+
+    @Test
+    fun theTilesAndTheCaloriesAreWhole() = assertWhole(
+        cards = mapOf<String, @Composable () -> Unit>(
+            "pair" to { Pair(TodaySamples.bodyBattery, TodaySamples.intensity, today) },
+            "past day" to {
+                Pair(
+                    TodaySamples.bodyBattery.copy(levelAt = 24.0),
+                    TodaySamples.intensity.copy(isWeekly = false),
+                    pastDay,
+                )
+            },
+            "missing pair" to {
+                Pair(BodyBatteryModel(), TodaySamples.intensity.copy(minutes = null), today)
+            },
+            "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
+            "total only" to {
+                CaloriesCard(CaloriesModel(0, null, null), {}, caption = CaloriesCaption.AfterSync)
+            },
+            "missing calories" to { CaloriesCard(null, onOpen = {}) },
+        ),
+        skeletons = mapOf<String, @Composable () -> Unit>("calories" to { CaloriesSkeleton() }),
+    )
+
+    @Composable
+    private fun Pair(bodyBattery: BodyBatteryModel, intensity: IntensityModel, day: PairDay) =
+        EnergyAndIntensityRow(bodyBattery, intensity, day, MissingReason.NotLoaded, onOpen = {})
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun languages(): List<Array<Any>> = shippedLanguages()
+    }
+}

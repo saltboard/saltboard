@@ -61,9 +61,9 @@ class TodayQaStatesTest {
         val vm = viewModel(QaState.ColdStart)
         advanceUntilIdle()
         val content = vm.state.value.content
-        val seen = "shown ${content.data != null}, hero loading ${content.data?.heroLoading}, " +
+        val seen = "shown ${content.data != null}, loading ${content.data?.loading}, " +
             "refreshing ${content.isRefreshing}, error ${content.error}"
-        assertEquals("shown true, hero loading false, refreshing true, error null", seen)
+        assertEquals("shown true, loading [], refreshing true, error null", seen)
     }
 
     /**

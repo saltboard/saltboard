@@ -114,8 +114,6 @@ class TimeFormatTest {
         assertEquals("Dec 4, 2026, 1:05 PM", Format.dateTime(at).plain())
         assertEquals("Dec 4, 2026, 13:05", Format.dateTime(at, is24Hour = true))
         assertEquals("Dec 4, 2026, 1:05 PM", Format.dateTime(at, is24Hour = false).plain())
-        assertEquals("Fri 13:05", Format.weekdayTime(at, is24Hour = true))
-        assertEquals("Fri 1:05 PM", Format.weekdayTime(at, is24Hour = false).plain())
     }
 
     @Test

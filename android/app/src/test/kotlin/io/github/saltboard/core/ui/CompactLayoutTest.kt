@@ -58,17 +58,6 @@ class CompactLayoutTest {
     }
 
     @Test
-    fun gridColumnsDropForNarrowAndLargeFont() {
-        assertEquals(4, CompactLayout.gridColumns(4, 412f, 1f))
-        assertEquals(2, CompactLayout.gridColumns(4, 320f, 1f))
-        assertEquals(2, CompactLayout.gridColumns(4, 412f, 1.3f))
-        assertEquals(3, CompactLayout.gridColumns(3, 320f, 1f))
-        assertEquals(2, CompactLayout.gridColumns(3, 320f, 2f))
-        assertEquals(1, CompactLayout.gridColumns(1, 320f, 2f))
-        assertEquals(1, CompactLayout.gridColumns(0, 412f, 1f))
-    }
-
-    @Test
     fun effectiveWidthJoinsTheWindowAndTheTextSize() {
         assertEquals(360f, CompactLayout.effectiveWidthDp(360f, 1f))
         assertEquals(180f, CompactLayout.effectiveWidthDp(360f, 2f))
@@ -85,6 +74,31 @@ class CompactLayoutTest {
         assertEquals(TileForm.OwnRow, CompactLayout.tileForm(240f, 1f))
         assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.tileForm(411f, 2f))
         assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.tileForm(239f, 1f))
+    }
+
+    /** Labels of 81 dp ("Body Battery"), 88 dp (Polish) and 102 dp (Russian) in a pair of tiles. */
+    @Test
+    fun aPairKeepsItsLabelsBesideTheBadgeWhileTheyFit() {
+        assertEquals(TileForm.SharedBeside, CompactLayout.pairForm(360f, 1f, labelDp = 81f))
+        assertEquals(TileForm.SharedWithChevron, CompactLayout.pairForm(360f, 1f, labelDp = 88f))
+        assertEquals(TileForm.SharedBeside, CompactLayout.pairForm(411f, 1f, labelDp = 88f))
+        assertEquals(
+            TileForm.SharedBesideWithChevron,
+            CompactLayout.pairForm(411f, 1f, labelDp = 81f),
+        )
+        assertEquals(TileForm.SharedBesideWithChevron, CompactLayout.pairForm(600f, 1f, 102f))
+        // The same widths as a row of three give each tile its own row.
+        assertEquals(TileForm.OwnRow, CompactLayout.pairForm(339f, 1f, labelDp = 40f))
+        assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.pairForm(411f, 2f, labelDp = 160f))
+    }
+
+    @Test
+    fun theSceneLeavesBeforeAnyTextShrinks() {
+        assertTrue(CompactLayout.heroHasScene(360f, 1f))
+        assertTrue(CompactLayout.heroHasScene(411f, 1.15f))
+        assertFalse(CompactLayout.heroHasScene(320f, 1f))
+        assertFalse(CompactLayout.heroHasScene(411f, 1.3f))
+        assertFalse(CompactLayout.heroHasScene(411f, 2f))
     }
 
     @Test

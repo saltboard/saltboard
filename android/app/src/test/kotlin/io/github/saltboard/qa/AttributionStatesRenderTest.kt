@@ -130,7 +130,7 @@ class AttributionStatesRenderTest(
             }
 
             else -> when (screen) {
-                "today" -> strings.getString(R.string.today_sleep_title)
+                "today" -> strings.getString(R.string.today_steps_title)
                 "week", "month" -> strings.getString(R.string.trends_totals_title)
                 "activities" -> account.activities.first().type.title
                 ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)

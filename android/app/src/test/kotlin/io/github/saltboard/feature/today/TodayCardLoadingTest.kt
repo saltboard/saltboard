@@ -57,11 +57,11 @@ class TodayCardLoadingTest {
     @Test
     fun everythingSettledHasNoLoadingCard() {
         val model = build(partsWithout())
-        assertFalse(model.heroLoading)
-        assertFalse(model.vitalsLoading)
+        assertFalse(DayTile.Steps in model.loading)
+        assertFalse(DayTile.Vitals in model.loading)
         assertTrue(model.hintReady)
-        assertEquals(4_200, model.hero.steps)
-        assertTrue(model.moreVitals is Section.Shown)
+        assertEquals(4_200, model.steps.count)
+        assertTrue(model.spo2 is Section.Shown)
         val sections = listOf(
             model.sleep,
             model.heartRate,
@@ -76,47 +76,54 @@ class TodayCardLoadingTest {
     fun onlyTheCardOfAPendingPartLoads() {
         val noSleep = build(partsWithout(DayPart.Sleep))
         assertEquals(Section.Loading, noSleep.sleep)
-        assertFalse(noSleep.heroLoading)
-        assertFalse(noSleep.vitalsLoading)
+        assertFalse(DayTile.Steps in noSleep.loading)
+        assertFalse(DayTile.Vitals in noSleep.loading)
         assertFalse(noSleep.hintReady)
-        assertEquals(4_200, noSleep.hero.steps)
+        assertEquals(4_200, noSleep.steps.count)
 
         val noWeight = build(partsWithout(DayPart.WeighIns))
         assertEquals(Section.Loading, noWeight.weight)
         assertTrue(noWeight.hintReady)
-        assertFalse(noWeight.heroLoading)
+        assertFalse(DayTile.Steps in noWeight.loading)
 
         val noActivities = build(partsWithout(DayPart.Activities))
         assertEquals(Section.Loading, noActivities.activities)
         assertFalse(noActivities.hintReady)
 
         val noHrv = build(partsWithout(DayPart.Hrv))
-        assertTrue(noHrv.vitalsLoading)
-        assertFalse(noHrv.heroLoading)
-        assertTrue(noHrv.insights.isEmpty())
+        assertTrue(DayTile.Vitals in noHrv.loading)
+        assertFalse(DayTile.Steps in noHrv.loading)
     }
 
     @Test
     fun cardsThatReadTheContextWaitForIt() {
-        // The weekly intensity and the trends come from the 28-day context: no half-built hero.
+        // The weekly intensity, the trends and a missing step goal come from the 28-day context.
         val model = build(partsWithout(DayPart.Context))
-        assertTrue(model.heroLoading)
-        assertTrue(model.vitalsLoading)
+        assertEquals(setOf(DayTile.Steps, DayTile.Intensity, DayTile.Vitals), model.loading)
         assertEquals(Section.Loading, model.sleep)
-        assertEquals(Section.Loading, model.bodyBatteryStress)
         assertFalse(model.hintReady)
-        // Cards that do not read it are built.
+        // Cards that do not read it are built, the steps too when the day names its goal.
+        assertTrue(model.bodyBatteryStress is Section.Hidden)
+        val goal = Part.Loaded<DailySummary?>(summary.value?.copy(dailyStepGoal = 9_000))
+        val known = build(partsWithout(DayPart.Context).copy(summary = goal))
+        assertEquals(setOf(DayTile.Intensity, DayTile.Vitals), known.loading)
         assertTrue(model.activities is Section.Hidden)
-        assertTrue(model.moreVitals is Section.Shown)
+        assertTrue(model.spo2 is Section.Shown)
+    }
+
+    @Test
+    fun onlyTheBodyBatteryTilesWaitForTheirPart() {
+        val model = build(partsWithout(DayPart.BodyBattery))
+        assertEquals(setOf(DayTile.BodyBattery), model.loading)
+        assertEquals(Section.Loading, model.bodyBatteryStress)
     }
 
     @Test
     fun aPendingSummaryHoldsTheCardsThatReadIt() {
         val model = build(partsWithout(DayPart.Summary))
-        assertTrue(model.heroLoading)
-        assertTrue(model.vitalsLoading)
+        assertEquals(DayTile.entries.toSet(), model.loading)
         assertEquals(Section.Loading, model.heartRate)
-        assertEquals(Section.Loading, model.moreVitals)
+        assertEquals(Section.Loading, model.spo2)
         assertEquals(Section.Loading, model.bodyBatteryStress)
         // Unknown, not failed: no "—" reason from an error.
         assertNull(model.summaryError)
@@ -134,13 +141,13 @@ class TodayCardLoadingTest {
     fun theSleepSlotWaitsForTheHintInsteadOfFlashingAWrongCard() {
         val noData = Part.Loaded<DailySummary?>(DailySummary(includesWellnessData = false))
         // Summary, sleep and context have no data, activities still load: no "No sleep" card
-        // that "Not synced yet" then replaces, and no hero text that the hint then changes.
+        // that "Not synced yet" then replaces, and no reason that the hint then changes.
         val pending = build(partsWithout(DayPart.Activities).copy(summary = noData))
         assertEquals(SleepSlot.Skeleton, slot(pending, LocalTime.NOON))
-        assertTrue(pending.heroLoading)
+        assertTrue(DayTile.Steps in pending.loading)
         val settled = build(partsWithout().copy(summary = noData))
         assertEquals(SleepSlot.Hint, slot(settled, LocalTime.NOON))
-        assertFalse(settled.heroLoading)
+        assertFalse(DayTile.Steps in settled.loading)
     }
 
     @Test
@@ -150,7 +157,7 @@ class TodayCardLoadingTest {
         val pending = build(partsWithout(DayPart.Activities))
         assertEquals(SleepSlot.Skeleton, slot(pending, morning))
         // A day with watch data never holds the hero for the hint.
-        assertFalse(pending.heroLoading)
+        assertFalse(DayTile.Steps in pending.loading)
         assertEquals(SleepSlot.MorningCard, slot(build(partsWithout()), morning))
         // After noon the compact "no sleep" card, once the hint is decided.
         assertEquals(SleepSlot.NoSleep, slot(build(partsWithout()), LocalTime.of(15, 0)))

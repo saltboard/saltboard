@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
-import java.time.LocalDate
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,11 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TodayInsightsTest {
-    // 2026-12-03 is a Thursday.
-    private val thursday = LocalDate.parse("2026-12-03")
-
     private fun input(
-        date: LocalDate = thursday,
         rhr: List<Int?> = listOf(55, 55, 55),
         rhrBase: Double? = 55.0,
         hrvStatus: String? = "BALANCED",
@@ -25,12 +20,11 @@ class TodayInsightsTest {
         hrvLow: Int? = 50,
         sleep: Int? = 8 * 3600,
         sleep7: List<Int> = List(7) { 8 * 3600 },
-        week: Int? = 100,
         stress: List<Int?> = listOf(30, 30, 30),
         stressBase: Double? = 30.0,
         activities: List<InsightActivity> = emptyList(),
     ) =
-        InsightInput(date, rhr, rhrBase, hrvStatus, hrvLastNight, hrvLow, sleep, sleep7, week, stress, stressBase, activities)
+        InsightInput(rhr, rhrBase, hrvStatus, hrvLastNight, hrvLow, sleep, sleep7, stress, stressBase, activities)
 
     private fun rules(i: InsightInput) = TodayInsights.allFiring(i).map { it.rule }.toSet()
 
@@ -69,20 +63,6 @@ class TodayInsightsTest {
         val short = 6 * 3600 + 30 * 60
         assertTrue(InsightRule.R4 in rules(input(sleep7 = listOf(short, short, short, 8 * 3600))))
         assertFalse(InsightRule.R4 in rules(input(sleep7 = listOf(short, short, 8 * 3600))))
-    }
-
-    @Test
-    fun intensityMinuteRules() {
-        assertTrue(InsightRule.R5 in rules(input(week = 150)))
-        val r6 = TodayInsights.allFiring(input(week = 60)).first { it.rule == InsightRule.R6 }
-        assertEquals(90, r6.minutesToGo)
-        // Wednesday: too early for R6.
-        assertFalse(InsightRule.R6 in rules(input(date = thursday.minusDays(1), week = 10)))
-        // 75 or more: no nudge.
-        assertFalse(InsightRule.R6 in rules(input(week = 75)))
-        // Sunday with 0: 150 is not reachable in one day.
-        assertFalse(InsightRule.R6 in rules(input(date = thursday.plusDays(3), week = 0)))
-        assertTrue(rules(input(week = null)).none { it == InsightRule.R5 || it == InsightRule.R6 })
     }
 
     @Test
@@ -129,19 +109,37 @@ class TodayInsightsTest {
         assertFalse(InsightRule.R10 in rules(input(stress = listOf(40, 39, 45))))
     }
 
+    /** Every rule has one card, and a card says only the most important of its rules. */
     @Test
-    fun atMostTwoAttentionFirst() {
-        val shown = TodayInsights.evaluate(
+    fun eachCardGetsOneLine() {
+        val short = 5 * 3600
+        val strained = TodayInsights.evaluate(
             input(
                 rhr = listOf(62, 62, 62),
                 hrvStatus = "LOW",
-                sleep = 5 * 3600,
-                week = 160,
+                sleep = short,
+                sleep7 = List(4) { short },
                 stress = listOf(45, 45, 45),
             ),
         )
-        assertEquals(2, shown.size)
-        assertTrue(shown.all { it.severity == InsightSeverity.Attention })
+        assertEquals(DayInsights(Insight(InsightRule.R3), Insight(InsightRule.R1)), strained)
+        val steady = input(rhr = listOf(54, 55, 53))
+        assertEquals(InsightRule.R7, TodayInsights.evaluate(steady).vitals?.rule)
+        // "Steady" is not said over a stress that is higher than usual.
+        val tense = input(rhr = listOf(54, 55, 53), stress = listOf(45, 45, 45))
+        assertEquals(InsightRule.R10, TodayInsights.evaluate(tense).vitals?.rule)
+        val usual = input(rhr = listOf(56, 56, 56))
+        assertEquals(DayInsights(), TodayInsights.evaluate(usual))
+    }
+
+    @Test
+    fun shortNightsAreCountedOverTheLastSeven() {
+        val long = 8 * 3600
+        val short = 6 * 3600 + 30 * 60
+        val nights = listOf(short, short, short, long, long, short, long, short, long)
+        val line = TodayInsights.evaluate(input(sleep7 = nights)).sleep
+        // The first two of the nine nights are too old to count.
+        assertEquals(Insight(InsightRule.R4, shortNights = 3), line)
     }
 
     @Test

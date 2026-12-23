@@ -47,42 +47,15 @@ class TodayModelTest {
     )
 
     @Test
-    fun activitySummaryOnlyWithTwoOrMoreActivities() {
-        fun surf(id: Long) = ActivityListItem(
-            activityId = id,
-            activityType = ActivityType(typeKey = "wakesurfing"),
-            duration = 300.0,
-            calories = 60.0,
-            bmrCalories = 10.0,
-        )
-        val one = TodayModelBuilder.build(
-            snapshot(activities = Part.Loaded(listOf(surf(1)))),
-            null,
-            ZoneOffset.UTC,
-        )
-        assertNull(one.activityTotals)
-        val two = TodayModelBuilder.build(
-            snapshot(activities = Part.Loaded(listOf(surf(1), surf(2)))),
-            null,
-            ZoneOffset.UTC,
-        )
-        val totals = two.activityTotals!!
-        assertEquals(2, totals.count)
-        assertTrue(totals.allInWater)
-        assertEquals(600.0, totals.waterS, 0.0)
-        assertEquals(100.0, totals.activeKcal!!, 0.0)
-    }
-
-    @Test
-    fun emptyDayKeepsTheHeroWithZeroCounters() {
+    fun emptyDayKeepsZeroCounters() {
         // docs/ux-empty-states.md section 2: Garmin answered, so counters are 0; measurements stay
         // unknown.
         val model = TodayModelBuilder.build(snapshot(), null, ZoneOffset.UTC)
-        assertEquals(0, model.hero.steps)
-        assertEquals(0, model.hero.intensityMinutes)
-        assertEquals(0.0, model.hero.distanceMeters!!, 0.0)
-        assertEquals(CaloriesModel(0, null, null), model.hero.calories)
-        assertNull(model.hero.bodyBattery)
+        assertEquals(0, model.steps.count)
+        assertEquals(0, model.intensity.minutes)
+        assertEquals(0.0, model.steps.distanceMeters!!, 0.0)
+        assertEquals(CaloriesModel(0, null, null), model.calories)
+        assertNull(model.bodyBattery.level)
         assertNull(model.vitals.restingHr)
         assertFalse(model.vitals.failed)
         assertFalse(model.hasWellness)
@@ -98,10 +71,10 @@ class TodayModelTest {
             null,
             ZoneOffset.UTC,
         )
-        assertNull(model.hero.steps)
-        assertNull(model.hero.intensityMinutes)
-        assertNull(model.hero.distanceMeters)
-        assertNull(model.hero.calories)
+        assertNull(model.steps.count)
+        assertNull(model.intensity.minutes)
+        assertNull(model.steps.distanceMeters)
+        assertNull(model.calories)
         assertTrue(model.vitals.failed)
         assertEquals(error, model.summaryError)
     }
@@ -122,10 +95,10 @@ class TodayModelTest {
             TodayContext(days, emptyList()),
             ZoneOffset.UTC,
         )
-        assertEquals(9000, model.hero.stepGoal)
+        assertEquals(9000, model.steps.goal)
         // Thursday: Wednesday's 40 minutes plus today's 0.
-        assertEquals(40, model.hero.intensityMinutes)
-        assertTrue(model.hero.intensityIsWeekly)
+        assertEquals(40, model.intensity.minutes)
+        assertTrue(model.intensity.isWeekly)
         assertEquals(true, model.contextHasWellness)
     }
 
@@ -150,7 +123,7 @@ class TodayModelTest {
     }
 
     @Test
-    fun heroUsesWeeklyIntensityFromContext() {
+    fun intensityIsTheWeekFromTheContext() {
         val summary =
             DailySummary(
                 totalSteps = 9000,
@@ -172,11 +145,11 @@ class TodayModelTest {
             TodayContext(days, emptyList()),
             ZoneOffset.UTC,
         )
-        val hero = model.hero
+        val intensity = model.intensity
         // Mon, Tue, Wed = 3 x 20, plus today's 10 + 2 x 5.
-        assertEquals(80, hero.intensityMinutes)
-        assertTrue(hero.intensityIsWeekly)
-        assertEquals(150, hero.intensityGoal)
+        assertEquals(80, intensity.minutes)
+        assertTrue(intensity.isWeekly)
+        assertEquals(150, intensity.goal)
     }
 
     @Test
@@ -187,13 +160,13 @@ class TodayModelTest {
                 moderateIntensityMinutes = 10,
                 vigorousIntensityMinutes = 5,
             )
-        val hero = TodayModelBuilder.build(
+        val intensity = TodayModelBuilder.build(
             snapshot(summary = Part.Loaded(summary)),
             null,
             ZoneOffset.UTC,
-        ).hero
-        assertEquals(20, hero.intensityMinutes)
-        assertFalse(hero.intensityIsWeekly)
+        ).intensity
+        assertEquals(20, intensity.minutes)
+        assertFalse(intensity.isWeekly)
     }
 
     @Test
@@ -273,7 +246,7 @@ class TodayModelTest {
     }
 
     @Test
-    fun heroCarriesCaloriesAndBodyBatteryHighLow() {
+    fun theDayCarriesCaloriesAndBodyBatteryHighLow() {
         val summary = DailySummary(
             totalSteps = 10412,
             activeKilocalories = 283.0,
@@ -283,18 +256,18 @@ class TodayModelTest {
             bodyBatteryHighestValue = 94,
             bodyBatteryLowestValue = 21,
         )
-        val hero = TodayModelBuilder.build(
+        val model = TodayModelBuilder.build(
             snapshot(summary = Part.Loaded(summary)),
             null,
             ZoneOffset.UTC,
-        ).hero
-        assertEquals(CaloriesModel(2032, 283, 1749), hero.calories)
-        assertEquals(94, hero.bodyBatteryHigh)
-        assertEquals(21, hero.bodyBatteryLow)
+        )
+        assertEquals(CaloriesModel(2032, 283, 1749), model.calories)
+        assertEquals(94, model.bodyBattery.high)
+        assertEquals(21, model.bodyBattery.low)
     }
 
     @Test
-    fun sleepNeedMetOrShortAndBedWakeTimes() {
+    fun bedWakeTimesAndTonightsNeed() {
         val night = DailySleep(
             sleepTimeSeconds = 26_160, // 7h 16m
             sleepStartTimestampLocal = java.time.LocalDateTime.parse(
@@ -303,7 +276,6 @@ class TodayModelTest {
             sleepEndTimestampLocal = java.time.LocalDateTime.parse(
                 "2031-03-12T07:19:00",
             ).toInstant(ZoneOffset.UTC).toEpochMilli(),
-            sleepNeed = SleepNeed(actual = 425),
             nextSleepNeed = SleepNeed(
                 actual = 445,
                 recommendedBedtimeStartMins = 35,
@@ -317,15 +289,9 @@ class TodayModelTest {
         ).sleep.valueOrNull!!
         assertEquals(java.time.LocalTime.of(23, 38), sleep.bedtime)
         assertEquals(java.time.LocalTime.of(7, 19), sleep.wake)
-        assertEquals(true, sleep.needMet)
-        assertEquals(0, sleep.needShortMinutes)
         assertEquals(445, sleep.tonightNeedMinutes)
         assertEquals(java.time.LocalTime.of(0, 35), sleep.tonightBedtime?.start)
         assertEquals(java.time.LocalTime.of(0, 55), sleep.tonightBedtime?.end)
-        val short = sleep.copy(needMinutes = 470)
-        assertEquals(false, short.needMet)
-        assertEquals(34, short.needShortMinutes)
-        assertNull(sleep.copy(needMinutes = null).needMet)
     }
 
     @Test
@@ -373,6 +339,6 @@ class TodayModelTest {
         assertEquals(52, model.vitals.restingHr)
         assertEquals(StressBand.Low, model.vitals.stress!!.band)
         assertEquals(94, model.bodyBatteryStress.valueOrNull!!.bodyBattery!!.high)
-        assertEquals(MoreVitalsModel(96, 89), model.moreVitals.valueOrNull)
+        assertEquals(Spo2Model(96, 89), model.spo2.valueOrNull)
     }
 }

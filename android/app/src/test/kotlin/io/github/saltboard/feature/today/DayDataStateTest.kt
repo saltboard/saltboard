@@ -333,8 +333,8 @@ class DayDataStateTest {
         val summary = summaryFixture("usersummary_daily_early_morning.json")
         val model = TodayModelBuilder.build(snapshotOf(summary, today), null, ZoneOffset.UTC)
         assertTrue(model.hasWellness)
-        assertEquals(55, model.hero.steps)
-        assertEquals(CaloriesModel(52, 0, 52), model.hero.calories)
+        assertEquals(55, model.steps.count)
+        assertEquals(CaloriesModel(52, 0, 52), model.calories)
         val state = TodayUiState(date = today, today = today)
             .copy(content = UiState(data = model))
             .dayState(morning)
@@ -349,18 +349,18 @@ class DayDataStateTest {
         val day = today.minusDays(30)
         val model = TodayModelBuilder.build(snapshotOf(summary, day), null, ZoneOffset.UTC)
         assertFalse(model.hasWellness)
-        assertEquals(0, model.hero.steps)
-        assertEquals(0.0, model.hero.distanceMeters!!, 0.0)
-        assertEquals(0, model.hero.intensityMinutes)
-        assertNull(model.hero.bodyBattery)
-        assertEquals(10000, model.hero.stepGoal)
+        assertEquals(0, model.steps.count)
+        assertEquals(0.0, model.steps.distanceMeters!!, 0.0)
+        assertEquals(0, model.intensity.minutes)
+        assertNull(model.bodyBattery.level)
+        assertEquals(10000, model.steps.goal)
         val state = TodayUiState(date = day, today = today)
             .copy(content = UiState(data = model))
             .dayState(morning)
         assertEquals(DayDataState.OldDayNoData, state)
         assertEquals(
             CaloriesCaption.RestingOnly,
-            caloriesCaption(state, model.hero.calories, isToday = false),
+            caloriesCaption(state, model.calories, isToday = false),
         )
     }
 }
