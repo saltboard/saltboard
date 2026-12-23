@@ -26,6 +26,8 @@ wildcard imports. Spotless was chosen over the ktlint-gradle plugin because one 
   `app/src/generated/kotlin` (one exclude for the whole folder) — change its generators in `tools/` or
   `design/` instead. `GarminProductCodes.kt` is generated into `build/` and never formatted.
 - **Use**: `gradle spotlessApply` formats; CI runs `gradle spotlessCheck` (blocking, before the tests).
+- **Before a push**: `tools/check-style.sh` (repository root) runs the same ktlint and detekt versions without Gradle on
+  the changed files (`CONTRIBUTING.md`).
 - **Formatting-only commits** are listed in `.git-blame-ignore-revs` at the repository root (GitHub uses it
   in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
   a whole-tree reformat is produced by CI (`spotlessApply`) and committed from its output.
@@ -36,9 +38,11 @@ ktlint wraps code at 100 columns, but not comments, string literals and some lon
 `when` branches, call chains on one line). Lines over 100 columns that it leaves (mostly comments) are
 allowed: their lint is **suppressed in Spotless**
 (`suppressLintsFor { step = "ktlint"; shortCode = "standard:max-line-length" }`), so CI is green while the
-rest of the style is enforced. Not done in `.editorconfig` on purpose: `ktlint_standard_max-line-length =
-disabled` there also switches off the wrapping rules that run after it, so far less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after
-which the suppression is removed.
+rest of the style is enforced. In a file with such a line, though, Spotless enforces nothing else of ktlint's
+formatting: a step that reports a finding, a suppressed one included, leaves the file as it is, so `spotlessCheck`
+accepts it and `tools/check-style.sh` does the same. Not done in `.editorconfig` on purpose:
+`ktlint_standard_max-line-length = disabled` there also switches off the wrapping rules that run after it, so far
+less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after which the suppression is removed.
 
 ## 2. Coverage: Kover
 

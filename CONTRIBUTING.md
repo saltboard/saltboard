@@ -256,6 +256,7 @@ Studio) and JDK 21.
 
 | Check | Command (from `android/` unless noted) | Fix |
 |---|---|---|
+| **Before a push**: Kotlin style, licence headers and detekt in changed files, without Gradle | repo root: `tools/check-style.sh [<base> \| --all]` (tests: `tools/test-check-style.sh`) | apply the printed diff or fix the finding |
 | Kotlin style and licence headers (ktlint via Spotless) | `gradle spotlessCheck` | `gradle spotlessApply` |
 | Unit tests + coverage | `gradle testDebugUnitTest` (coverage: `gradle koverHtmlReportDebug`) | |
 | Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |
@@ -274,6 +275,12 @@ Studio) and JDK 21.
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
+
+`tools/check-style.sh` needs only git, curl and Java: it downloads ktlint and detekt once from their GitHub releases,
+pinned by version and SHA-256, and reports findings in the files changed since `origin/main` in seconds. It exits
+with 1 on findings, so it can be a git hook: a `.git/hooks/pre-push` with the two lines `#!/bin/sh` and
+`exec tools/check-style.sh`. CI stays the judge. A pull request that updates ktlint or detekt in `gradle/libs.versions.toml` updates the script's version and
+SHA-256 too; CI's "Style check script (tests)" fails until they match.
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.

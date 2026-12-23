@@ -308,6 +308,10 @@ jobs:
       - name: QA render dependency store (tests)
         run: python3 tools/test-qa-render-store.py
 
+      # Its ktlint and detekt versions are the build's, and the pinned downloads match their checksums.
+      - name: Style check script (tests)
+        run: tools/test-check-style.sh
+
       - name: Conventional Commits check (tests)
         run: tools/test-commits-check.sh
 
