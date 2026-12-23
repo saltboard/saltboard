@@ -38,6 +38,15 @@ object DateSkeleton {
     /** `Sunday 6 December`. */
     const val WEEKDAY_DAY_MONTH_LONG = "MMMMEEEEd"
 
+    /** `Sunday, 6 Dec`: the whole date in one line of the top bar. */
+    const val WHOLE_WEEKDAY_DAY_MONTH = "MMMEEEEd"
+
+    /** `Sunday` (standalone). */
+    const val WEEKDAY = "EEEE"
+
+    /** `2026` (`2026年` in Japanese). */
+    const val YEAR = "y"
+
     /** `Sun 6`. */
     const val WEEKDAY_DAY = "Ed"
 
@@ -46,6 +55,12 @@ object DateSkeleton {
 
     /** `Dec` (a month in a range: `Sep – Dec`). */
     const val MONTH_SHORT = "MMM"
+
+    /** `6 Dec, 21:12` ([Format.dayMonthTime]). */
+    const val DAY_MONTH_TIME_24 = "MMMdHHmm"
+
+    /** `6 Dec, 9:12 pm` ([Format.dayMonthTime]). */
+    const val DAY_MONTH_TIME_12 = "MMMdhmma"
 
     /** `December 2026` (standalone month: `grudzień 2026` in Polish). */
     const val MONTH_YEAR = "yMMMM"
@@ -65,7 +80,10 @@ object DateSkeleton {
         MONTH to "LLLL",
         MONTH_SHORT to "MMM",
         WEEKDAY_DAY_MONTH_LONG to "EEEE d MMMM",
+        WHOLE_WEEKDAY_DAY_MONTH to "EEEE, d MMM",
         WEEKDAY_DAY to "EEE d",
+        DAY_MONTH_TIME_24 to "d MMM, HH:mm",
+        DAY_MONTH_TIME_12 to "d MMM, h:mm a",
         MONTH_YEAR to "LLLL yyyy",
         MONTH_YEAR_SHORT to "MMM yyyy",
     )

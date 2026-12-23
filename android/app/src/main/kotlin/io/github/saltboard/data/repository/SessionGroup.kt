@@ -169,9 +169,12 @@ class SessionGroup(
         ids.forEach { launch { load(it, refresh = loads[it] is SessionLoad.Ready) } }
     }
 
-    /** Whether the sessions, recorded on [day], are older than the cache policy allows. */
-    fun isStale(day: LocalDate): Boolean =
-        repository.isStale(ids.mapNotNull { fetchedAt[it] }.minOrNull(), day)
+    /**
+     * When the oldest of the sessions, recorded on [day], was fetched, once that is longer ago than
+     * the cache policy allows; null while they are fresh, or final.
+     */
+    fun staleSince(day: LocalDate): Long? =
+        ids.mapNotNull { fetchedAt[it] }.minOrNull()?.takeIf { repository.isStale(it, day) }
 
     /** Garmin no longer has the activity [id]: it leaves its outing for good, also for "Undo". */
     private suspend fun forget(id: Long) {

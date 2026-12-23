@@ -228,7 +228,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 | Good direction | up | down |
 | Never | categories (Poor…Superior), population tables, "you should run more" | "biological age", "risk", a body-fat target |
 
-Attribution: every screen shows the `GarminSourceLabel` under the top bar ("Data from Garmin · ‹device›"). Titles and
+Attribution: every screen shows "Data from Garmin" under the top bar (`DataSourceLine`). Titles and
 about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 
 ## 6. TalkBack
@@ -253,7 +253,7 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 - **Range without estimates but older ones exist:** draw the dashed carry-forward across the range from the last older value,
   with the note `No new estimate in this range`.
 - **Partial fetch** (fitness age weeks): draw what loaded + "Some weeks couldn't load · Retry".
-- Offline: cache + banner (as for every detail).
+- Offline: cache, and "Offline" in the attribution line (as for every detail).
 
 ## 8. Dev checklist
 

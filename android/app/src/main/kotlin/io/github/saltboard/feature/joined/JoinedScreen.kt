@@ -6,6 +6,7 @@ package io.github.saltboard.feature.joined
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
@@ -33,7 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,35 +44,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AutoRefreshEffect
-import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
-import io.github.saltboard.core.ui.components.ChannelBadge
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
-import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.SaltboardMenuItem
 import io.github.saltboard.core.ui.components.SaltboardOverflowMenu
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
+import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
-import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.session.SessionPickerDialog
 import io.github.saltboard.core.ui.session.partName
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.di.saltboardViewModel
 
 /**
@@ -148,14 +149,12 @@ class JoinedActions(
 /** Wider than this (dp) the cards stand in the middle: lines stay readable on a tablet. */
 private val MAX_CONTENT_WIDTH = 640.dp
 
-/** Up to this font scale the date and the parts fit under the title in the bar. */
-private const val BAR_SUBTITLE_MAX_FONT = 1.3f
-
 /**
  * The joined view from [state], without a ViewModel (previews and Compose tests): the numbers of
  * the whole or of one part, the map with every track, the heart rate with its gap, the parts in a
  * table, the break, and one Share button.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JoinedScreenContent(
     state: JoinedUiState,
@@ -163,38 +162,66 @@ fun JoinedScreenContent(
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val ui = state.ui
+    val topBarScroll = rememberTopBarScroll()
     Scaffold(
-        topBar = { JoinedTopBar(ui, state, actions) },
+        contentWindowInsets = saltboardScaffoldInsets(),
+        topBar = { JoinedTopBar(ui, state, actions, topBarScroll) },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { if (ui != null) ShareBar(actions.onShare) },
     ) { padding ->
-        SaltboardPullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = actions.onRefresh,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        SaltboardScreenContent(padding) {
+            SaltboardPullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = actions.onRefresh,
+                modifier = Modifier.fillMaxSize(),
+                topBarScroll = topBarScroll,
             ) {
                 Column(
                     Modifier
-                        .widthIn(max = MAX_CONTENT_WIDTH)
-                        .fillMaxWidth()
-                        .padding(horizontal = SaltboardSpacing.gutter)
-                        .padding(bottom = SaltboardSpacing.m),
-                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            PaddingValues(
+                                start = SaltboardSpacing.gutter,
+                                top = SaltboardSpacing.xxs,
+                                end = SaltboardSpacing.gutter,
+                                bottom = SaltboardSpacing.m,
+                            ).withTranslucentChrome(),
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (ui == null) {
-                        GarminSourceLabel()
-                        SkeletonCards()
-                    } else {
-                        JoinedCards(ui, actions)
+                    Column(
+                        Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+                    ) {
+                        SourceLine(state, actions.onRefresh)
+                        if (ui == null) SkeletonCards() else JoinedCards(ui, actions)
                     }
                 }
+                SaltboardRefreshBar(
+                    visible = state.revalidating,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
             }
         }
     }
+}
+
+/** Where the sessions come from, with the device they share, and how old they are. */
+@Composable
+private fun SourceLine(state: JoinedUiState, onRefresh: () -> Unit) {
+    val status = rememberSourceStatus(
+        state.staleSinceMillis,
+        state.offline,
+        refreshing = state.isRefreshing || state.revalidating,
+    )
+    DataSourceLine(
+        // While nothing is there yet, there is no saved data to speak of.
+        status.takeIf { state.ui != null },
+        onRefresh = onRefresh,
+        deviceModel = state.ui?.deviceModel,
+        viaConnectOnly = state.ui?.viaConnectOnly ?: false,
+    )
 }
 
 @Composable
@@ -202,10 +229,6 @@ private fun JoinedCards(ui: JoinedUi, actions: JoinedActions) {
     var chosen by rememberSaveable { mutableStateOf<Int?>(null) }
     // A part that was deleted meanwhile falls back to the whole.
     val selected = chosen?.takeIf { it in ui.parts.indices }
-    if (currentFontScale() > BAR_SUBTITLE_MAX_FONT) {
-        Text(subtitle(ui), style = MaterialTheme.typography.bodyMedium)
-    }
-    GarminSourceLabel(deviceModel = ui.deviceModel, viaConnectOnly = ui.viaConnectOnly)
     JoinedHero(ui, selected)
     ConnectedChoiceRow(
         options = listOf<Int?>(null) + ui.parts.indices,
@@ -232,36 +255,22 @@ private fun subtitle(ui: JoinedUi): String {
     return startCased(sessionTitle(date, ui.parts.size))
 }
 
+/** The activities' name with the date and the number of parts under it, back, and the menu. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun JoinedTopBar(ui: JoinedUi?, state: JoinedUiState, actions: JoinedActions) {
-    TopAppBar(
-        title = {
-            val title = ui?.let { it.name ?: activityTypeLabel(it.typeKey) }
-            Text(
-                title ?: stringResource(R.string.activity_title),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-        },
-        subtitle = {
-            if (ui != null && currentFontScale() <= BAR_SUBTITLE_MAX_FONT) {
-                Text(subtitle(ui), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        },
-        navigationIcon = {
-            IconButton(onClick = actions.onBack, shapes = saltboardIconButtonShapes()) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.action_back),
-                )
-            }
-        },
-        actions = {
-            ChannelBadge(Modifier.padding(end = SaltboardSpacing.xs))
-            if (ui != null) JoinedMenu(state, actions)
-        },
+private fun JoinedTopBar(
+    ui: JoinedUi?,
+    state: JoinedUiState,
+    actions: JoinedActions,
+    scroll: TopAppBarScrollBehavior?,
+) {
+    SaltboardMainTopBar(
+        title = ui?.let { it.name ?: activityTypeLabel(it.typeKey) }
+            ?: stringResource(R.string.activity_title),
+        subtitle = ui?.let { subtitle(it) },
+        onBack = actions.onBack,
+        menu = ui?.let { @Composable { JoinedMenu(state, actions) } },
+        scroll = scroll,
     )
 }
 

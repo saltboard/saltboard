@@ -43,6 +43,12 @@ data class JoinedUiState(
     val addable: List<ActivityListItem> = emptyList(),
     /** The user pulled to refresh. */
     val isRefreshing: Boolean = false,
+    /** An automatic refresh runs behind the view. */
+    val revalidating: Boolean = false,
+    /** Garmin cannot be reached. */
+    val offline: Boolean = false,
+    /** Since when the parts are out of date; null while they are not. */
+    val staleSinceMillis: Long? = null,
     val end: JoinedEnd? = null,
 )
 
@@ -88,6 +94,11 @@ class JoinedViewModel(
     init {
         viewModelScope.launch { builds.consumeAsFlow().collect { build() } }
         viewModelScope.launch {
+            repository.syncStatus.collect { status ->
+                _state.update { it.copy(offline = status.offline) }
+            }
+        }
+        viewModelScope.launch {
             unitSystem.collect {
                 units = it
                 builds.trySend(Unit)
@@ -128,7 +139,14 @@ class JoinedViewModel(
         val ui = withContext(compute) { joinedUi(sessions, shownIn) }
         // Without a start nothing of any part is known yet: the skeleton stays.
         val known = ui.parts.any { it.start != null } || ui.missingPart != null
-        _state.update { it.copy(ui = ui.takeIf { known } ?: it.ui, addable = addable) }
+        val staleSince = ui.date?.let(group::staleSince)
+        _state.update {
+            it.copy(
+                ui = ui.takeIf { known } ?: it.ui,
+                addable = addable,
+                staleSinceMillis = staleSince,
+            )
+        }
         ui.date?.let(::loadDay)
     }
 
@@ -162,8 +180,12 @@ class JoinedViewModel(
     fun refreshIfStale() {
         if (!started || group.ids.size < 2 || refreshJob?.isActive == true) return
         group.retryMissing()
-        if (day?.let(group::isStale) == true) {
-            refreshJob = viewModelScope.launch { group.refresh() }
+        if (day?.let(group::staleSince) != null) {
+            refreshJob = viewModelScope.launch {
+                _state.update { it.copy(revalidating = true) }
+                group.refresh()
+                _state.update { it.copy(revalidating = false) }
+            }
         }
     }
 

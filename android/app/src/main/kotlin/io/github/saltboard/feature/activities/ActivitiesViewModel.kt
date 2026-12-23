@@ -49,6 +49,13 @@ data class ActivitiesUiState(
     val facets: ActivityFacets? = null,
     /** An automatic refresh (refresh-on-return) runs behind the list: the wavy bar, no spinner. */
     val revalidating: Boolean = false,
+    /**
+     * When the shown list was fetched, for the attribution line; null when it is final (a range of
+     * settled days) or not loaded.
+     */
+    val updatedAtMillis: Long? = null,
+    /** Garmin could not be reached on the last request. */
+    val offline: Boolean = false,
 )
 
 /**
@@ -149,6 +156,11 @@ class ActivitiesViewModel(
 
     init {
         viewModelScope.launch {
+            repository.syncStatus.collect { status ->
+                _state.update { it.copy(offline = status.offline) }
+            }
+        }
+        viewModelScope.launch {
             indexStore.index.collect { index ->
                 _state.update { it.copy(facets = facetsOf(index, it.filter)) }
             }
@@ -222,6 +234,9 @@ class ActivitiesViewModel(
     private fun remember(fetched: Fetched<*>) {
         listUpdatedAt = fetched.updatedAtMillis
         listFetchedAt = fetched.fetchedAtMillis ?: clock.nowMillis()
+        val openEnded = (loadedRange as? RequestRange.Range)?.range == null
+        val updatedAt = if (openEnded) listFetchedAt else listUpdatedAt
+        _state.update { it.copy(updatedAtMillis = updatedAt) }
     }
 
     // ---------------------------------------------------------------- filter

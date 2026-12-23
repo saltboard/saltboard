@@ -88,6 +88,9 @@ on:
           - offline
           - "429"
           - cold-start
+          - old
+          - refresh-failed
+          - refresh-429
       app_settings:
         description: "App settings, key=value by commas (e.g. units=imperial); share-image: share_sport=run, share_style=sunset.night"
         type: string

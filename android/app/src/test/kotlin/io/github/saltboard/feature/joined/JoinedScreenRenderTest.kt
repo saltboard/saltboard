@@ -68,17 +68,28 @@ class JoinedScreenRenderTest {
     fun theDateLineStartsWithACapital() {
         AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
         show()
-        val line = compose.onNodeWithText("5 marca", substring = true, useUnmergedTree = true)
-            .fetchSemanticsNode().config[SemanticsProperties.Text].first().text
-        assertTrue(line, line.startsWith("Środa, 5 marca"))
+        val title = read("Lagoon Bay Wakesurf, ")
+        assertTrue(title, "Środa, 5 marca" in title)
     }
 
-    private fun show(second: SessionLoad = JoinedTestSessions.second, fontScale: Float = 1f) {
+    @Test
+    fun offlineTheAttributionLineSaysSo() {
+        show(offline = true)
+        compose.onNodeWithText("Offline", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Data from Garmin", substring = true, useUnmergedTree = true)
+            .assertExists()
+    }
+
+    private fun show(
+        second: SessionLoad = JoinedTestSessions.second,
+        fontScale: Float = 1f,
+        offline: Boolean = false,
+    ) {
         val sessions = listOf(
             JoinedSession(first, listed(first.activity), 1L),
             JoinedSession(second, listed(JoinedTestSessions.second.activity), 2L),
         )
-        val state = JoinedUiState(joinedUi(sessions, UnitSystem.Metric))
+        val state = JoinedUiState(joinedUi(sessions, UnitSystem.Metric), offline = offline)
         compose.setContent {
             val density = Density(LocalDensity.current.density, fontScale)
             CompositionLocalProvider(LocalDensity provides density) {

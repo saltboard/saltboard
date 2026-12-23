@@ -88,7 +88,7 @@ data class TrendsUiState(
     val content: UiState<TrendsSummary> = UiState(isLoading = true),
     /** When the live data of the period (its last two days) was fetched; null for closed periods. */
     val updatedAtMillis: Long? = null,
-    /** Garmin could not be reached on the last request ("Offline · updated 14:05"). */
+    /** Garmin could not be reached on the last request ("Offline · saved 14:05"). */
     val offline: Boolean = false,
     /**
      * The periods next to [range] whose summaries are already built (shown before, or read from the cache
@@ -106,12 +106,9 @@ data class TrendsUiState(
     val canGoForward: Boolean get() = range.endInclusive.isBefore(today)
     val isCurrent: Boolean get() = today in range
 
-    /** The period just before the current one: the subtitle says "Last week" / "Last month". */
-    val isPrevious: Boolean get() = page == 1
-
     /**
-     * The fetch time the top bar shows as "Updated 3 min ago": only for the current period, the one with live
-     * data. A closed week or month is final, so it shows no freshness even when its last day is still settling.
+     * The fetch time behind "as of 14:05": only for the current period, the one with live data. A
+     * closed week or month is final, so it shows no age even when its last day is still settling.
      */
     val shownUpdatedAtMillis: Long? get() = updatedAtMillis.takeIf { isCurrent }
 
@@ -322,8 +319,8 @@ class TrendsViewModel(
             val failures = loadParts(range, refresh)
             val loaded = partsOf(range)
             // A pull reports what failed; an automatic refresh keeps the cached values quietly
-            // (the header shows how old they are), and a first load reports the cards that failed
-            // without a cached value.
+            // (the attribution line shows how old they are), and a first load reports the cards
+            // that failed without a cached value.
             val error = when {
                 refresh -> failures.firstOrNull() ?: unreachableError()
                 shownBefore -> null
@@ -465,7 +462,9 @@ class TrendsViewModel(
             if (found.errorOrNull?.requiresLogin == true) return@launch
             val current = parts[range] ?: return@launch
             parts[range] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-            rebuild(range)
+            // While the first summary is being built from the cache, this one takes its place: it
+            // shows the same cached parts, with the refresh behind them.
+            rebuild(range, fromCache = _state.value.content.data == null)
         }
     }
 

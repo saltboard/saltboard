@@ -264,7 +264,7 @@ class TodayViewModel(
             val failures = loadParts(date, refresh)
             val loaded = partsOf(date)
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
-            // quietly (the header shows how old they are), and a first load reports the cards
+            // quietly (the attribution line shows how old they are), and a first load reports the cards
             // that failed without a cached value.
             val unreachable = repository.syncStatus.value.unreachableError(clock.nowMillis())
             val error = when {
@@ -523,7 +523,8 @@ class TodayViewModel(
     private suspend fun showWeighInSearch(date: LocalDate, found: Part<WeightEntry?>) {
         val current = parts[date] ?: return
         parts[date] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-        rebuild(date)
+        // It may replace the day's first model, still being built from the same cached parts.
+        rebuild(date, fromCache = _state.value.content.data == null)
     }
 
     private fun showFitness(date: LocalDate, card: Section<FitnessCardModel>) {

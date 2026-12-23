@@ -447,7 +447,9 @@ up the others, so its number of parts always fits its numbers. A filter that hid
 smaller.
 
 **The joined view** opens from the row and right after "Join", with "2 sessions joined, only in Saltboard" and Undo.
-From top to bottom:
+The bar is that of the main screens: the name, under it the date and the number of parts, and at the end the menu. The
+attribution line under it names the device the parts share, and says how old the data is once it is out of date, or that
+the phone is offline. From top to bottom:
 
 1. The numbers on the sport's color; a maximum names the part it comes from ("in part 2"). "On the water" is the active
    time of the FIT files; the sum of the recordings is "Recorded". "Longest wave" is a distance; its time is in the table.

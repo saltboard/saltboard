@@ -24,9 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -59,18 +56,21 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
-import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.ListSkeleton
+import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardStateView
-import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
-import io.github.saltboard.core.ui.messageRes
+import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.session.SessionOffer
+import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
@@ -116,17 +116,7 @@ fun ActivitiesScreen(
     var openSheet by rememberSaveable { mutableStateOf<FilterSheet?>(null) }
     var customRange by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    val errorText = state.error?.let { stringResource(it.messageRes()) }
     val retry = stringResource(R.string.action_retry)
-    LaunchedEffect(state.error) {
-        if (state.items.isNotEmpty() && errorText != null) {
-            if (snackbar.showSnackbar(errorText, actionLabel = retry) ==
-                SnackbarResult.ActionPerformed
-            ) {
-                viewModel.refresh()
-            }
-        }
-    }
     val edits = viewModel.sessionEdits
     val notice by edits.notice.collectAsStateWithLifecycle()
     SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
@@ -143,18 +133,32 @@ fun ActivitiesScreen(
     }
     LaunchedEffect(nearEnd, state.items.size) { if (nearEnd) viewModel.loadMore() }
 
-    // The top bar collapses from medium-flexible to small on scroll.
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val topBarScroll = rememberTopBarScroll()
+    // A user pull (or a tap on the attribution line) shows the pull-to-refresh indicator only; an
+    // automatic refresh shows the wavy bar.
+    var userPull by remember { mutableStateOf(false) }
+    LaunchedEffect(state.isRefreshing, userPull) { if (!state.isRefreshing) userPull = false }
+    val userRefresh = {
+        userPull = true
+        viewModel.refresh()
+    }
+    RefreshMessages(
+        error = state.error,
+        offline = state.offline,
+        explained = state.items.isEmpty(),
+        snackbar = snackbar,
+        onRetry = userRefresh,
+    )
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
-            SaltboardTopAppBar(
+            SaltboardMainTopBar(
                 title = stringResource(R.string.nav_activities),
+                subtitle = stringResource(R.string.activities_newest_first),
                 onBack = onBack,
                 onSettings = if (onBack == null) onOpenSettings else null,
-                scrollBehavior = scrollBehavior,
+                scroll = topBarScroll,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -169,7 +173,15 @@ fun ActivitiesScreen(
                     // place whether the list loads, failed, is empty or shows its totals line
                     // (Garmin API Brand Guidelines, #191).
                     // Tight above the chips (they keep their own touch margin): about 20 dp in all.
-                    GarminSourceLabel(
+                    val status = rememberSourceStatus(
+                        state.updatedAtMillis,
+                        state.offline,
+                        refreshing = state.isRefreshing || state.revalidating,
+                    )
+                    DataSourceLine(
+                        // Without a row there is no saved data to speak of.
+                        status.takeUnless { state.items.isEmpty() },
+                        onRefresh = userRefresh,
                         Modifier.padding(
                             start = SaltboardSpacing.gutter,
                             end = SaltboardSpacing.gutter,
@@ -182,21 +194,11 @@ fun ActivitiesScreen(
                         onOpen = { openSheet = it },
                         onClearAll = viewModel::clearAll,
                     )
-                    // A user pull shows the pull-to-refresh indicator only; an automatic refresh shows the wavy bar.
-                    var userPull by remember { mutableStateOf(false) }
-                    LaunchedEffect(state.isRefreshing, userPull) {
-                        if (!state.isRefreshing) {
-                            userPull =
-                                false
-                        }
-                    }
                     SaltboardPullToRefreshBox(
                         isRefreshing = state.isRefreshing && userPull,
-                        onRefresh = {
-                            userPull = true
-                            viewModel.refresh()
-                        },
+                        onRefresh = userRefresh,
                         modifier = Modifier.fillMaxWidth().weight(1f),
+                        topBarScroll = topBarScroll,
                     ) {
                         val listPadding = PaddingValues(0.dp).withTranslucentChrome()
                         val bottomPadding = listPadding.calculateBottomPadding()
@@ -412,7 +414,7 @@ private fun ListRow(
 
 /** "March 2020" in the user's locale, capitalised. */
 private fun monthLabel(month: YearMonth): String =
-    Format.date(month, DateSkeleton.MONTH_YEAR).replaceFirstChar { it.titlecase(Format.locale()) }
+    startCased(Format.date(month, DateSkeleton.MONTH_YEAR))
 
 /**
  * End of the list: "That's every activity since March 2020" ([oldest] = month of the last row)
