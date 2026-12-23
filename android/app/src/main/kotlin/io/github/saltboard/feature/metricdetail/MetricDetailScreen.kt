@@ -17,12 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,30 +41,30 @@ import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
-import io.github.saltboard.core.ui.RelativeDay
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.AddWeighInHint
-import io.github.saltboard.core.ui.components.GarminSourceLabel
-import io.github.saltboard.core.ui.components.OfflineBanner
-import io.github.saltboard.core.ui.components.PeriodBarLabels
-import io.github.saltboard.core.ui.components.PeriodBarState
+import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
+import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
-import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.dayBarLabels
+import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
+import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -121,46 +117,39 @@ fun MetricDetailScreen(
         onBodyBattery = { batteryView = it },
     )
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val topBarScroll = rememberTopBarScroll()
     // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
     val snackbar = remember { SnackbarHostState() }
-    val dayError = state.dayError
-    val dayErrorText = dayError?.let { stringResource(it.messageRes()) }
-    val retry = stringResource(R.string.action_retry)
-    LaunchedEffect(dayError) {
-        if (dayErrorText != null) {
-            val result = snackbar.showSnackbar(dayErrorText, actionLabel = retry)
-            if (result == SnackbarResult.ActionPerformed) viewModel.refresh()
-        }
-    }
+    RefreshMessages(
+        error = state.dayError,
+        offline = state.offline,
+        explained = false,
+        snackbar = snackbar,
+        onRetry = viewModel::refresh,
+    )
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = saltboardScaffoldInsets(),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            SaltboardPeriodTopBar(
-                state = PeriodBarState(
-                    title = stringResource(metric.titleRes()),
-                    subtitle = dateText(state.date, state.today),
+            SaltboardMainTopBar(
+                title = stringResource(metric.titleRes()),
+                subtitle = dateText(state.date, state.today),
+                period = BarPeriod(
                     order = state.date.toEpochDay(),
                     isCurrent = state.isToday,
                     canGoBack = state.canGoBack,
                     canGoForward = !state.isToday,
-                    announcesSubtitle = true,
+                    labels = dayBarLabels(state.date),
+                    actions = BarPeriodActions(
+                        onOpenPicker = { showPicker = true },
+                        onPrevious = viewModel::previousDay,
+                        onNext = viewModel::nextDay,
+                        onGoToCurrent = viewModel::goToToday,
+                    ),
                 ),
-                labels = PeriodBarLabels(
-                    openPicker = stringResource(R.string.period_choose_day),
-                    previous = stringResource(R.string.period_previous_day),
-                    next = stringResource(R.string.period_next_day),
-                    goToCurrent = stringResource(R.string.period_go_to_today),
-                ),
-                onOpenPicker = { showPicker = true },
-                onPrevious = viewModel::previousDay,
-                onNext = viewModel::nextDay,
-                onGoToCurrent = viewModel::goToToday,
                 onBack = onBack,
-                scrollBehavior = scrollBehavior,
+                scroll = topBarScroll,
             )
         },
     ) { padding ->
@@ -169,6 +158,7 @@ fun MetricDetailScreen(
                 isRefreshing = state.historyLoading && state.hasHistory,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
+                topBarScroll = topBarScroll,
             ) {
                 DayPager(state, scrollMemory, viewModel::showDate) { page, listState ->
                     LazyColumn(
@@ -244,11 +234,7 @@ private fun DayPager(
 @Composable
 private fun dateText(date: LocalDate, today: LocalDate): String {
     val title = PeriodTitles.day(date, today)
-    return when (title.relative) {
-        RelativeDay.Today -> "${stringResource(R.string.period_today)} · ${title.date}"
-        RelativeDay.Yesterday -> "${stringResource(R.string.period_yesterday)} · ${title.date}"
-        null -> title.date
-    }
+    return title.relative?.let { "${stringResource(it.word)} · ${title.date}" } ?: title.date
 }
 
 /**
@@ -263,7 +249,11 @@ private fun LazyListScope.detailContent(
 ) {
     val metric = state.metric
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
-    item(key = "source") { GarminSourceLabel() }
+    item(key = "source") {
+        // Each chart loads its own days, so there is no one age to show.
+        val status = rememberSourceStatus(null, state.offline, refreshing = false)
+        DataSourceLine(status, viewModel::refresh)
+    }
     item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }
     addWeighInHint(state)
     if (state.dayLoading) {
@@ -277,7 +267,6 @@ private fun LazyListScope.detailContent(
     // VO2max: the word is explained before its long history.
     val aboutFirst = metric == DetailMetric.Vo2Max
     if (aboutFirst) item(key = "about") { AboutCard(metric) }
-    if (state.error is GarminException.Network) item(key = "offline") { OfflineBanner() }
     partialRow(state, viewModel::retry)
     historyItems(state, viewModel, choices, showWeight)
     val whyEmpty = MetricEmptyRules.showWhyEmpty(

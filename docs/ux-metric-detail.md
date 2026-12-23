@@ -5,7 +5,7 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 ## Structure
 
 ```text
-┌ ← Resting heart rate    ‹  › ┐ TopAppBar, subtitle "Wed, 3 Dec"
+┌ ← Resting heart rate    ‹  › ┐ top bar, "Wed, 3 Dec" under the title
 │ 52 bpm                       │ displaySmall, tnum
 │ ▼ 3 below usual (55)         │ labelLarge, arrow + word
 │ ╭ Day ──────────────────────╮│ only with intraday data, 200 dp
@@ -18,7 +18,7 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 └──────────────────────────────┘
 ```
 
-- **Top bar:** the same as `ux-period-navigation.md`. ‹ › are "Previous day" / "Next day", and › is disabled on today.
+- **Top bar:** the one of `ux-period-navigation.md` §1, with a back arrow. ‹ › name the day they go to, and › is disabled on today.
 - **Hero status:** Garmin's qualifier where one exists (HRV status, sleep qualifier, stress band). Otherwise it is the Δ against the 28-day usual, following health.md §2.
 - **Range:** connected `ToggleButton`s inside the History card, right under its title (it belongs to that chart; the card stays
   with a placeholder or the empty text while a range loads or has no data), default 30D. 1Y plots weekly means. The selected date is full `primary`, and other bars are `primary` at 40%.
@@ -101,8 +101,8 @@ Units per health.md §2; colors `primary` only. Fetch newest chunks first within
 - **Swiping between days** (#142): every metric detail pages through its days like Today, in the shared period pager
   (`SaltboardPeriodPager`, `android/docs/design.md` §2.4): older days on the left (mirrored in RTL), the same settle
   spring, edge stretch at today and at the oldest day (3 years back), haptics (`android/docs/design.md` §8) and
-  "Remove animations". The top bar stays; the swipe moves the page under it, the subtitle names the new day, and
-  TalkBack announces it (the subtitle is the polite live region, since the title is the metric). The arrows, the picker
+  "Remove animations". The swipe moves the page under the top bar, whose second line names the new day, and
+  TalkBack announces it (metric and day are one polite live region). The arrows, the picker
   and "Show day" spring the pager to their day. A day opens at the reader's place (`PagedScrollMemory`).
 - **Gestures on one page:** a horizontal drag that starts on a chart scrubs the chart and never changes the day (the
   chart consumes its own drag, as on Week and Month); a drag anywhere else, the range buttons and the Weight metric
@@ -148,7 +148,7 @@ the one-day summary (`usersummary/daily`, one request per day), so the detail an
 not the wake-up level. No judgement: no "recovered", "fatigue" or colour beyond the series colour; the info text says
 it is Garmin's estimate, not a medical measurement.
 
-Missing days are gaps, excluded from min/avg/max. Partial load: "Some days couldn't load" + "Retry". No intraday data: no Day chart. Empty range: grid lines and date labels stay, with a centred "No ‹HRV› readings in these ‹30› days" chip and `—` stats (`ux-empty-states.md` §6). Offline: cache + banner.
+Missing days are gaps, excluded from min/avg/max. Partial load: "Some days couldn't load" + "Retry". No intraday data: no Day chart. Empty range: grid lines and date labels stay, with a centred "No ‹HRV› readings in these ‹30› days" chip and `—` stats (`ux-empty-states.md` §6). Offline: cache, and "Offline · showing saved data" in the attribution line.
 
 ## Weight
 

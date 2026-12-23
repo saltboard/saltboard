@@ -52,7 +52,7 @@ class DataAgeCollector : AbstractCoroutineContextElement(Key) {
     val oldestFetchMillis: Long? get() = oldestFetch.get().takeIf { it != Long.MAX_VALUE }
 }
 
-/** Connection state as seen by the last Garmin requests (for "Offline · updated 14:05"). */
+/** Connection state as seen by the last Garmin requests (for "Offline · saved 14:05"). */
 data class SyncStatus(
     /** The last request failed without reaching Garmin (no connection, DNS, timeout). */
     val offline: Boolean = false,

@@ -80,8 +80,9 @@ fun ChartSkeleton(modifier: Modifier = Modifier, height: Dp = SaltboardSizes.cha
 
 /**
  * The skeleton of a text not shown yet: [text] (the real words, or a stand-in of the same length)
- * laid out in [style] with a transparent colour over a `surfaceContainerHighest` block, so the
- * block has the real text's size, wrapping included, at any width, font scale and language.
+ * laid out in [style] with a transparent colour over a `surfaceContainerHighest` pill, so it takes
+ * the real text's place, wrapping included, at any width, font scale and language. The pill is a
+ * little lower than the text, so pills under each other never touch.
  * Decorative: the loading card around it carries the TalkBack label.
  */
 @Composable
@@ -90,7 +91,8 @@ fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) 
         Box(
             Modifier
                 .matchParentSize()
-                .clip(MaterialTheme.shapes.extraSmall)
+                .padding(vertical = SKELETON_LINE_INSET)
+                .clip(SaltboardTheme.corners.capsule)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         )
         Text(text, style = style, color = Color.Transparent)
@@ -105,5 +107,5 @@ fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) 
 fun Modifier.loadingCard(label: String): Modifier =
     clearAndSetSemantics { contentDescription = label }
 
-/** Space above and below a [SkeletonLine] pill inside its line, so it reads as text, not a bar. */
-private val SKELETON_LINE_INSET = 3.dp
+/** Space above and below a skeleton pill inside its line, so it reads as text, not a bar. */
+internal val SKELETON_LINE_INSET = 3.dp

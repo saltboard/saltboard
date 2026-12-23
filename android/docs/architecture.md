@@ -53,7 +53,7 @@ io.github.saltboard
 │   └── ui/                              shared UI only (no data access)
 │       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity group colors), Type, Spacing,
 │       │                                Theme, ActivityIcons
-│       ├── components/                  SaltboardTopAppBar (+channel badge), SaltboardStateView, SaltboardCard, numbers
+│       ├── components/                  SaltboardMainTopBar, SaltboardTopAppBar, DataSourceLine, SaltboardStateView, SaltboardCard, numbers
 │       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── map/TrackMap                 MapLibre track map, map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
@@ -217,8 +217,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   whenever the screen is RESUMED (foreground, screen on, tab switch) and every 10 min while Today is visible.
   ViewModels load inside `repository.withDataAge { }`, which reports the fetch time of the oldest live (not yet
   final) response used; `repository.isStale(updatedAt, lastDate)` decides whether to reload (no spinner over
-  content: the wavy `SaltboardRefreshBar`; a failed automatic refresh keeps the shown numbers silently). The period top
-  bar shows "Updated 3 min ago" (tap = refresh) or "Offline · updated 14:05". The same refresh-on-return runs
+  content: the wavy `SaltboardRefreshBar`; a failed automatic refresh keeps the shown numbers silently). The attribution
+  line shows "as of 14:05" once the data is older than 30 minutes, or "Offline · saved 14:05" (tap = refresh). The same refresh-on-return runs
   on Activities (the loaded list's data age: a range ending today after 5 min, open-ended list after 5 min,
   settled ranges never; new activities are merged at the top), metric detail (each history chunk, fitness-age
   sample and the Day chart keep their age; only stale or failed parts are refetched) and activity detail (a
@@ -333,7 +333,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
 3. Screen: `XScreen(args, callbacks)` wires the ViewModel:
    `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has arguments),
    `collectAsStateWithLifecycle()`, then a stateless `XScreenContent(state, callbacks)` draws it
-   (`Scaffold` + `SaltboardTopAppBar` (channel badge), `PullToRefreshBox`), so previews and Compose tests
+   (`Scaffold` + `SaltboardMainTopBar` or `SaltboardTopAppBar`, `PullToRefreshBox`), so previews and Compose tests
    need no container (Login, Share and Activity detail). App settings reach the screen through
    composition locals (`LocalSurfArt`, `LocalUnitSystem`, …) or the ViewModel, which gets their flows and
    setters from the container (`it.preferences.surfMode`, `it.preferences::setSurfMode`); a composable never

@@ -26,7 +26,7 @@ activity, including the track on a map.
   a tooltip or footnote. Use the full name "Garmin Connect". No Garmin logo, Garmin colours as a brand or Garmin
   product photos, and never "Garmin" in the app name, icon, package id or domain. Store listings and websites put
   "Unofficial, not affiliated with Garmin" in the first paragraph.
-- **Channel label.** A build that is not a stable release says so in every top bar: "BETA" (every release before
+- **Channel label.** A build that is not a stable release says so in the attribution line of the main screens and in the other top bars: "BETA" (every release before
   1.0.0, `0.1.0-beta.1`), "NIGHTLY", "CANARY" or "DEV", from the version name (`BuildChannel.kt`,
   [glossary](glossary.md)); a stable release (`1.0.0`) shows no badge. Settings shows the full version name. The
   app is called "Saltboard" (launcher label and running text), never "Garmin".
@@ -52,7 +52,7 @@ on top with a back arrow. Login is a separate graph, shown when no key is stored
 
 ### Common behavior
 
-- **Date navigation:** Today, Week, Month and the metric details have a pinned period top bar and a horizontal swipe
+- **Date navigation:** Today, Week, Month and the metric details have a top bar with arrows and a horizontal swipe
   (pager), 3 years back; "Next" is disabled for the current period; tapping the title opens a picker
   (`ux-period-navigation.md`).
 - **Weeks** run Monday–Sunday (ISO) and months are calendar months, both by local `calendarDate`.
@@ -65,7 +65,8 @@ on top with a back arrow. Login is a separate graph, shown when no key is stored
   screen.
 - **Error:** a snackbar "Couldn't refresh · Retry" appears and the cache stays on screen.
   A 401 after re-exchange, or a 403 on the token call, routes to Login ("Your key was rejected or expired").
-  A 429 stops requests until the wait Garmin asks for has passed. Offline shows a "Offline · showing saved data" banner.
+  A 429 stops requests until the wait Garmin asks for has passed. Offline shows in the attribution
+  line: "Data from Garmin · Offline · saved 06:40" (`ux-empty-states.md` §1.1).
 
 ### Login
 

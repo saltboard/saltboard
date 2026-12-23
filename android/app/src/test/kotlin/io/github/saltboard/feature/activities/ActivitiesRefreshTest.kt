@@ -9,6 +9,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
@@ -27,6 +28,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -131,6 +133,23 @@ class ActivitiesRefreshTest {
         advanceUntilIdle()
         assertEquals(calls + 1, repo.listCalls)
         assertEquals(listOf(2L, 1L), vm.state.value.items.map { it.activityId })
+    }
+
+    @Test
+    fun theLineUnderTheTitleKnowsTheAgeOfTheListAndTheConnection() = runTest(dispatcher) {
+        val repo = ListRepository()
+        now = 7L
+        val open = viewModel(repo, ActivityFilter())
+        val past = DateRange(LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"))
+        val settled = viewModel(repo, ActivityFilter(null, past))
+        advanceUntilIdle()
+        assertEquals(7L, open.state.value.updatedAtMillis)
+        // Settled days do not change any more: no age.
+        assertNull(settled.state.value.updatedAtMillis)
+        assertFalse(open.state.value.offline)
+        repo.fake.syncStatus.value = SyncStatus(offline = true)
+        advanceUntilIdle()
+        assertTrue(open.state.value.offline)
     }
 
     private companion object {

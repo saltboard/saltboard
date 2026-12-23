@@ -24,7 +24,7 @@ data class TodayUiState(
     val isUserRefresh: Boolean = false,
     /** When the live data on screen was fetched from Garmin; null when it is final (settled day) or unknown. */
     val updatedAtMillis: Long? = null,
-    /** Garmin could not be reached on the last request: the header says "Offline · updated 14:05". */
+    /** Garmin could not be reached on the last request: the attribution line says "Offline · saved 14:05". */
     val offline: Boolean = false,
     /**
      * The below-the-fold Fitness card of [date], shown every day with the latest values
@@ -60,7 +60,7 @@ data class TodayUiState(
     val canGoForward: Boolean get() = date.isBefore(today)
     val isToday: Boolean get() = date == today
 
-    /** The fetch time the top bar shows as "Updated 3 min ago": only on today, the live day. */
+    /** The fetch time behind "as of 14:05": only on today, the live day. */
     val shownUpdatedAtMillis: Long? get() = updatedAtMillis.takeIf { isToday }
 
     /**
