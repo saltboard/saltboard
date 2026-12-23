@@ -63,6 +63,8 @@ env:
   # list equal to qaScreenshotInputs of android/app/build.gradle.kts).
   SETTINGS_KEYS: screen data_set state app_settings languages system seed values scroll_to
   OUT: android/app/build/qa-screenshots
+  # The start of the names of the dependency store's cache entries.
+  STORE_KEY: saltboard-dependencies-v1
 
 jobs:
   render:
@@ -204,6 +206,60 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
 
+      - name: Restore the dependency store
+        id: store
+        # Before any code of the commit runs. The commit's own checksum list names the entry; without an exact match
+        # the newest entry is taken and Gradle downloads only what it lacks. A caller without a store has no entry.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: ${{ env.STORE_KEY }}-${{ hashFiles('android/gradle/verification-metadata.xml') }}
+          restore-keys: ${{ env.STORE_KEY }}-
+
+      - name: Check the dependency store
+        # Keeps the downloaded files whose SHA-256 is in the commit's android/gradle/verification-metadata.xml, and
+        # Gradle's index of them (metadata-*); everything else is deleted, and all of it when the commit has no
+        # checksums. Gradle verifies each file again when it uses it. tools/test-qa-render-store-check.sh tests this step.
+        shell: python3 -I {0}
+        run: |
+          import hashlib
+          import pathlib
+          import re
+          import shutil
+
+          STORE = pathlib.Path.home() / ".gradle/caches/modules-2"
+          CHECKSUMS = pathlib.Path("android/gradle/verification-metadata.xml")
+          FILES = "files-2.1"
+
+
+          def delete(path):
+              if path.is_dir() and not path.is_symlink():
+                  shutil.rmtree(path)
+              else:
+                  path.unlink()
+
+
+          known = set()
+          if CHECKSUMS.is_file():
+              known = set(re.findall(rb'<(?:sha256|also-trust) value="([0-9a-f]{64})"', CHECKSUMS.read_bytes()))
+          for entry in list(STORE.iterdir()) if STORE.is_dir() else []:
+              wanted = entry.name == FILES or re.fullmatch(r"metadata-[0-9.]+", entry.name)
+              if not known or not wanted or entry.is_symlink():
+                  delete(entry)
+          kept = deleted = size = 0
+          for path in list((STORE / FILES).rglob("*")):
+              if path.is_symlink() or not path.is_dir():
+                  if not path.is_symlink() and path.is_file():
+                      with path.open("rb") as file:
+                          digest = hashlib.file_digest(file, "sha256").hexdigest().encode()
+                      if digest in known:
+                          kept += 1
+                          size += path.stat().st_size
+                          continue
+                  delete(path)
+                  deleted += 1
+          print(f"{kept} files ({size // 2**20} MiB) from the store, {deleted} without a known checksum deleted.")
+
       - name: Render screenshots
         working-directory: android
         env:
@@ -219,6 +275,13 @@ jobs:
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
           gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+
+      - name: Save the dependency store
+        if: steps.store.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: ${{ steps.store.outputs.cache-primary-key }}
 
       - name: Strip PNG metadata
         # Drops the chunks that describe the file rather than its pixels, so identical renders are byte-identical

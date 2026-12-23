@@ -118,6 +118,7 @@ jobs:
     name: Render
     permissions:
       contents: read
+    cache-mode: write
     uses: ./.github/workflows/qa-render.yml
     with:
       sha: ${{ github.sha }}
