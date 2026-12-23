@@ -52,6 +52,11 @@ class DependencyChangesTest(unittest.TestCase):
         self.commit()
         return self.run_in(self.repo, "python3", "tools/dependency-changes.py", "HEAD~1").splitlines()
 
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+
     def append(self, name, text):
         with (self.repo / name).open("a") as file:
             file.write(text)
@@ -59,10 +64,11 @@ class DependencyChangesTest(unittest.TestCase):
     def test_nothing_that_matters(self):
         self.edit(APP, "dependencies {", "// A comment with \"libs.x\" { and /* in it.\ndependencies   {\n\n")
         self.edit(APP, 'exceptionFormat = org', 'showStandardStreams = true\n        exceptionFormat = org')
-        self.edit(APP, "defaultConfig {", 'defaultConfig {\n        testInstrumentationRunner = "a.B"')
-        self.append(APP, '\ntasks.register("hello") { doLast { println("${"}"} {") } }\n')
+        self.edit(APP, "buildConfig = true", "// a line of its own\n        buildConfig = true // and one behind")
+        self.append(APP, '\ntasks.register("hello") { doLast { println("${"}"} {" + \'"\') } }\n')
         self.edit(WORKFLOW, "name: CI", "name: CI # changed")
-        (self.repo / "android/app/New.kt").write_text("val a = 1\n")
+        for name in ["android/app/src/main/New.kt", "android/docs/new.md", "android/app/proguard-rules.pro", "a.toml"]:
+            self.write(name, "val a = 1\n")
         self.assertEqual([], self.changes())
 
     def test_dependencies_of_a_build_script(self):
@@ -83,14 +89,65 @@ class DependencyChangesTest(unittest.TestCase):
             'tasks.register<JavaExec>("b") { classpath = other }',
             'tasks.register("c") { x("com.example:tool:1.2.3") }',
             'val more = listOf("anything")',
+            # No word that names a dependency, or not in one piece.
+            'tasks.register("d") { project.getDependencies().add(where, "com.example" + ":tool:" + version) }',
+            'tasks.register("e") { println("${extra("tool")}") }',
+            'tasks.register("f") { println("$extra") }',
+            "tasks.register(\"g\") { `extra tool`() }",
+            'tasks.withType<Test>().configureEach { android.buildFeatures.compose = false }',
+            "tasks.withType<Tool> { }",
+            # A second statement on the line, and one on the next line.
+            'tasks.register("h") { }; extra()',
+            'tasks.register("i") { }\n    .also { extra() }',
+            '// a comment that a lone carriage return ends\rextra()',
         ]:
             with self.subTest(text):
                 self.append(BUILD, f"\n{text}\n")
                 self.assertEqual([BUILD], self.changes())
 
-    def test_a_script_that_is_not_understood(self):
-        self.append(APP, "\n/* no end\n")
+    def test_a_change_that_a_character_hides(self):
+        """The first quotation mark is a character: a reader that takes it for a string sees a comment behind it."""
+        self.append(APP, "\nval a = '\"'; val b = \"//1\"\n")
+        self.changes()
+        self.edit(APP, "//1", "//2")
         self.assertEqual([APP], self.changes())
+
+    def test_a_script_that_is_not_understood(self):
+        for text in ["/* no end", 'val a = "no end', "tasks.x { ", "}", "val a = 'ab'", 'val a = $$"""${"""', '"${"']:
+            with self.subTest(text):
+                self.append(APP, f"\n{text}\n")
+                self.assertEqual([APP], self.changes())
+                self.git("reset", "-q", "--hard", "HEAD~1")
+
+    def test_windows_line_ends(self):
+        path = self.repo / APP
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertEqual([], self.changes())
+        path.write_bytes(path.read_bytes().replace(b"dependencies {", b'dependencies {\r\n    api("a:b:1")', 1))
+        self.assertEqual([APP], self.changes())
+
+    def test_new_files_that_gradle_reads(self):
+        """Gradle prefers build.gradle to build.gradle.kts, and builds buildSrc without being told."""
+        for name in [
+            "android/settings.gradle",
+            "android/app/build.gradle",
+            "android/app/gradle.properties",
+            "android/app/libs/tool.jar",
+            "android/buildSrc/src/main/kotlin/Tool.kt",
+            "android/build-logic/src/main/kotlin/Tool.kt",
+            "android/more.toml",
+            "android/\u0142/build.gradle.kts",
+            "shared/tool.gradle.kts",
+            "shared/tools.versions.toml",
+            "tools/resolve-dependencies.init.gradle",
+        ]:
+            with self.subTest(name):
+                self.write(name, "\n")
+                self.assertEqual([name], self.changes())
+
+    def test_a_renamed_build_script(self):
+        (self.repo / APP).rename(self.repo / "android/app/app.gradle.kts")
+        self.assertEqual(["android/app/app.gradle.kts", APP], self.changes())
 
     def test_new_and_deleted_build_scripts(self):
         new = "android/other/build.gradle.kts"
@@ -112,9 +169,16 @@ class DependencyChangesTest(unittest.TestCase):
                 self.edit(name, old, new)
                 self.assertEqual([name], self.changes())
 
-    def test_the_gradle_version(self):
-        self.edit(WORKFLOW, "GRADLE_VERSION: ", "GRADLE_VERSION:  ")
-        self.assertEqual([f"{WORKFLOW} (GRADLE_VERSION)"], self.changes())
+    def test_the_workflow(self):
+        for old, new in [
+            ("GRADLE_VERSION: ", "GRADLE_VERSION:  "),
+            ("gradle-version: ${{ env.GRADLE_VERSION }}", 'gradle-version: "9.0"'),
+            ('java-version: "21"', 'java-version: "25"'),
+            ("env:\n", "env:\n  ORG_GRADLE_PROJECT_a: b\n"),
+        ]:
+            with self.subTest(new):
+                self.edit(WORKFLOW, old, new)
+                self.assertEqual([WORKFLOW], self.changes())
 
 
 if __name__ == "__main__":

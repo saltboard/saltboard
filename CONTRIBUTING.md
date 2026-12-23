@@ -318,10 +318,11 @@ builds resolve: plugins, the build, release runtime and test classpaths, Robolec
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
 checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that can
-change the dependencies (`tools/dependency-changes.py`: the version catalog, the Gradle version, build scripts
-except parts that declare no dependency) it runs `tools/write-verification-metadata.sh` with an empty Gradle User
-Home and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
-artifact and fails. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
+change the dependencies (`tools/dependency-changes.py`: every file of the Gradle build except comments and test
+settings in the build scripts) it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home and,
+when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata` artifact
+and fails. It also fails when Gradle could not resolve everything, for example after a failed download: run it again
+then. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
 code: use them for Dependabot and maintainers' pull requests; a contributor commits the checksums from their own
 run. Then:
 

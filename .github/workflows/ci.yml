@@ -215,10 +215,10 @@ jobs:
   # and library against the SHA-256 checksums in android/gradle/verification-metadata.xml, so a pull request that
   # changes a dependency (a Dependabot update, for example) fails "Android" until its new checksums are committed.
   # This job writes them: on a pull request that can change the dependencies (tools/dependency-changes.py), or when the
-  # file is missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so every
-  # checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
-  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. The job never
-  # pushes: the token is read-only and the PR's code runs here.
+  # file is missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so
+  # every checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
+  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. It also fails when
+  # Gradle could not resolve everything. The job never pushes: the token is read-only and the PR's code runs here.
   verification:
     name: Dependency verification
     if: github.event_name == 'pull_request'
@@ -255,16 +255,16 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
 
-      # A failing task (a style finding) is reported by "Android"; here --continue lets the others still resolve
-      # their dependencies, and only a changed file fails the job.
+      # An unchanged file means that the checksums are complete only when Gradle resolved everything. --continue lets
+      # the other tasks still resolve their dependencies after a failure, so that the artifact holds what there is.
       - name: Write the checksums
         id: write
         if: steps.changed.outputs.run == 'true'
         run: |
-          tools/write-verification-metadata.sh || echo "::warning::Some tasks failed; see the Android jobs."
+          tools/write-verification-metadata.sh || echo "incomplete=true" >> "$GITHUB_OUTPUT"
           if git ls-files --error-unmatch android/gradle/verification-metadata.xml > /dev/null 2>&1 \
             && git diff --quiet -- android/gradle/verification-metadata.xml; then
-            echo "android/gradle/verification-metadata.xml is up to date."
+            echo "android/gradle/verification-metadata.xml is unchanged."
           else
             # The new entries, for the review (a new file appears whole).
             git add --intent-to-add android/gradle/verification-metadata.xml
@@ -277,6 +277,13 @@ jobs:
         with:
           name: verification-metadata
           path: android/gradle/verification-metadata.xml
+
+      - name: Every dependency resolved
+        if: steps.write.outputs.incomplete == 'true'
+        run: |
+          msg="Gradle could not resolve every dependency (see 'Write the checksums'), so checksums can be missing:"
+          echo "::error::$msg fix the cause or, after a failed download, run the job again."
+          exit 1
 
       - name: Checksums to commit
         if: steps.write.outputs.changed == 'true'
