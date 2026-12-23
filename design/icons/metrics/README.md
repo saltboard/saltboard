@@ -30,7 +30,7 @@ python3 tools/generate_metric_icons.py --preview
 It writes `android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/MetricIcons.kt` (`MetricGlyph` with `mono` and
 `duo` ImageVectors, plus `MetricIcons.CoconutLight` / `CoconutDark`), the SVGs and the contact sheet. Edit the
 script, never the Kotlin. Which metric gets which glyph is hand-written in `MetricGlyphs.kt`, `StatGlyphs.kt` and
-`ShareMetricGlyphs.kt` (unit-tested: no metric without a glyph, no glyph without a metric).
+`SessionMetricGlyphs.kt` (unit-tested: no metric without a glyph, no glyph without a metric).
 
 ## Rules
 

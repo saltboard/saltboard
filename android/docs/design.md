@@ -754,8 +754,8 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
   supporting detail.
 - **Decorative** next to a label (`contentDescription = null`); each glyph has a description string
   (`strings_metric_icons.xml`, `MetricGlyph.contentDescriptionRes`) for a place where it stands alone.
-- **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `ShareMetricGlyphs.kt`
-  for share metrics; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
+- **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `SessionMetricGlyphs.kt`
+  for the metrics of the share image and the joined view; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
 
 | Glyph | Shows | Metrics |
 |---|---|---|

@@ -236,7 +236,9 @@ and still opens its metric (`ux-empty-states.md` §4). The loading row has the h
 
 - Card title "Activities" plus `Newest first` (`labelMedium`). Rows are the existing `ListItem`s with an `ActivityGlyph`
   (+ motif), sorted **newest first** (done).
-- **All** of the day's activities are listed. The first row is above the fold, and the rest scroll.
+- **All** of the day's activities are listed. The first row is above the fold, and the rest scroll. Joined sessions are
+  one row with their totals ("Wakesurf, 2 parts"), which opens the joined view (`ux-activity-extras.md` §3.6); the totals
+  line below counts the activities as Garmin has them. Offers to join stay on the list and in the activity detail.
 - With **2 or more** activities, one totals line sits under the title ("8.2 km · 1h 40m · 35m in the water · 640
   active kcal"; rules in `ux-activity-summaries.md`).
 - **Today with no activity yet:** the card becomes **Latest activity · Sat, 29 Nov** with the newest cached activity

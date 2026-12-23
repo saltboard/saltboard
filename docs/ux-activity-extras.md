@@ -390,7 +390,10 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   gap. Only the same sport: the image names one sport, and its numbers mean the same in every part.
   An activity that Garmin answered with 404 is not offered, even while the day's saved list still has it.
 - **Undo** appears after joining or separating and stays until the next change. It stands above the preview, far from
-  "Share…".
+  "Share…". It takes back that one change: a join made on another screen meanwhile stays, and once a later change builds
+  on it, Undo is gone.
+- **Other screens** (3.6): the image follows a join or a separation made there, and sessions kept separate there are not
+  offered here either.
 - **Low screens:** in landscape or with a large font (`shareSessionsAbovePreview`) the offer, Undo and the line about a
   missing part are the first rows of the options, so the options keep room to scroll. Below an
   effective width of 340 dp (`CompactLayout.tileForm`) the button takes a full-width line under its sentence.
@@ -419,6 +422,50 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   only its FIT file is missing) reads "Not loaded" on the preview, and a line above it names the part, with Retry.
 - **A deleted activity** leaves its outing for good, but only on Garmin's 404 for that activity; a day's list without
   it makes the app ask.
+
+### 3.6 Joined sessions in the list, on Today and in their own view
+
+A join shows the same everywhere at once: every screen follows the one stored state. Counts, month headers, filters,
+week, month and records keep counting Garmin's activities (a join changes none of them).
+
+**The offer.** Under the newest session of an outing (the rule of 3.5) the Activities list has a quiet row: "2 wakesurf
+sessions, 30 min apart", or "3 wakesurf sessions in a row", with **Keep separate** (a text button) and **Join**. The
+same row stands under the notes of the activity detail.
+
+- "Keep separate" is remembered; these sessions are not offered again. A session that arrives later is offered with the
+  one it follows. Separating joined sessions counts as keeping them separate.
+- The day of the oldest loaded activity gets its offer once the next page is there, since that page can hold another
+  session of the outing.
+- For TalkBack the offer comes between its two rows: one stop for the sentence, one for each button. Below an effective
+  width of 340 dp each button takes a line.
+- **Join with…** in the menu of the activity detail joins with any other session of the sport that day, whatever the gap.
+  The menu is there only when the phone knows such a session; no request is made to find one.
+
+**The row.** Joined sessions are one row at the place of the newest: "Wakesurf, 2 parts" with the sums and the best
+values, on the list and on Today. While a part is not loaded (on a later page, or deleted) the row has no numbers: a
+smaller number never passes as the total. A filter that hides one part does not make the row smaller.
+
+**The joined view** opens from the row and right after "Join", with "2 sessions joined, only in Saltboard" and Undo.
+From top to bottom:
+
+1. The numbers on the sport's color; a maximum names the part it comes from ("in part 2"). "On the water" is the active
+   time of the FIT files; the sum of the recordings is "Recorded". "Longest wave" is a distance; its time is in the table.
+2. **Whole / Part 1 / Part 2** as connected buttons. A choice changes the numbers and mutes the other parts on the map
+   and the chart; the places of the numbers stay. "Details of part 1" opens that activity's own detail.
+3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
+4. The heart rate over the time of day, with a gap for each break that says how long it was. A break longer than the
+   longest part is drawn as long as that part.
+5. A table of the parts and the whole with units. Where its columns do not fit (a large font, many parts), each number
+   has a line of its own. TalkBack reads one row at a time.
+6. The break and the time from start to finish.
+7. **Share** in full width at the bottom opens the image of all parts.
+
+- **Menu:** "Join with…" and "Separate sessions", which leads back to the screen before, with Undo there.
+- **Every part loads on its own**, its summary first. Without a part's data (offline, 429) a card names the part, with
+  Retry, its column shows "–" and so do the totals.
+- When Garmin has deleted all parts but one, that activity's own detail opens instead.
+- A sum exists only when every part has the value, as in 3.5; clock times are each part's own local time, breaks are
+  counted in UTC, so midnight and a change of time zone do not matter.
 
 ---
 

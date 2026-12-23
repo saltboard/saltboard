@@ -12,10 +12,10 @@
     <ID>ComplexCondition:PredictiveBackFrame.kt$controller.active &amp;&amp; id == controller.outgoingId &amp;&amp; seekingOut &amp;&amp; !controller.confirmed</ID>
     <ID>ComplexCondition:SceneSetting.kt$SceneClassifier$lat == null || lon == null || lat.isNaN() || lon.isNaN()</ID>
     <ID>ComplexCondition:TimePatterns.kt$start &gt; 0 &amp;&amp; !pattern[start - 1].isLetter() &amp;&amp; pattern[start - 1] != '\'' &amp;&amp; !pattern[start - 1].isWhitespace()</ID>
-    <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenSettings: () -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenJoined: (Long) -&gt; Unit, onOpenSettings: () -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:ActivityChartsModel.kt$ActivityCharts$private fun buildScope( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, ): ActivityChartsUi?</ID>
     <ID>CyclomaticComplexMethod:ActivityDetailModel.kt$fun buildActivityDetailUi( activity: Activity, details: ActivityDetails?, sessions: SessionCount?, runs: ActivityRuns? = null, units: UnitSystem = UnitSystem.Metric, productNames: GarminProductNames = GarminProducts, ): ActivityDetailUi</ID>
-    <ID>CyclomaticComplexMethod:ActivityDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun DetailContent( ui: ActivityDetailUi, fitNotice: FitNotice?, layout: DetailsLayout, detailsNotice: DetailsNotice?, onRetryDetails: () -&gt; Unit, isRefreshing: Boolean, revalidating: Boolean, onRefresh: () -&gt; Unit, onRetryFit: () -&gt; Unit, onBack: () -&gt; Unit, onOpenInConnect: () -&gt; Unit, onShare: (() -&gt; Unit)?, surfArt: Boolean, surfMode: Boolean, )</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun DetailContent( ui: ActivityDetailUi, fitNotice: FitNotice?, layout: DetailsLayout, detailsNotice: DetailsNotice?, onRetryDetails: () -&gt; Unit, isRefreshing: Boolean, revalidating: Boolean, onRefresh: () -&gt; Unit, onRetryFit: () -&gt; Unit, onBack: () -&gt; Unit, onOpenInConnect: () -&gt; Unit, onShare: (() -&gt; Unit)?, surfArt: Boolean, surfMode: Boolean, joining: DetailJoining, )</ID>
     <ID>CyclomaticComplexMethod:ActivityGroup.kt$ActivityGroup.Companion$fun fromTypeKey(typeKey: String?): ActivityGroup</ID>
     <ID>CyclomaticComplexMethod:ActivityScopesModel.kt$fun buildRunsUi( runs: ActivityRuns?, sessionSeconds: Double?, details: ActivityDetails? = null, water: Boolean = true, utcOffsetSeconds: Long? = null, units: UnitSystem = UnitSystem.Metric, ): RunsUi?</ID>
     <ID>CyclomaticComplexMethod:ActivityScopesModel.kt$fun lapStats( seg: LapSegment, model: LapsModel, water: Boolean, units: UnitSystem = model.units, ): List&lt;StatItem&gt;</ID>
@@ -49,8 +49,7 @@
     <ID>CyclomaticComplexMethod:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>CyclomaticComplexMethod:ScopeBar.kt$@Composable internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:ScopeBar.kt$@Composable private fun scopeWords(set: ScopeSet): ScopeWords</ID>
-    <ID>CyclomaticComplexMethod:ShareCardPanel.kt$@Composable fun metricLabel(kind: ShareMetricKind): String</ID>
-    <ID>CyclomaticComplexMethod:ShareModel.kt$ShareSport.Companion$fun of(typeKey: String?): ShareSport</ID>
+    <ID>CyclomaticComplexMethod:SessionSport.kt$SessionSport.Companion$fun of(typeKey: String?): SessionSport</ID>
     <ID>CyclomaticComplexMethod:ShareScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ShareBody( content: ShareContent, state: ShareUiState, surfArt: Boolean, onSurfMode: (Boolean) -&gt; Unit, onShowBrand: (Boolean) -&gt; Unit, snackbar: SnackbarHostState, onOptions: ((ShareOptions) -&gt; ShareOptions) -&gt; Unit, onSwapMetric: (Int) -&gt; Unit, onExport: (Bitmap, ShareTarget) -&gt; Unit, onExportHandled: () -&gt; Unit, sessionActions: ShareSessionActions, )</ID>
     <ID>CyclomaticComplexMethod:SportMotif.kt$SportMotif.Companion$fun fromTypeKey(typeKey: String?): SportMotif?</ID>
     <ID>CyclomaticComplexMethod:StatGlyphs.kt$fun statGlyph(@StringRes label: Int): MetricGlyph?</ID>
@@ -61,7 +60,7 @@
     <ID>CyclomaticComplexMethod:TodayHeroCard.kt$@Composable internal fun HeroCard( hero: HeroModel, isToday: Boolean = true, animateFill: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, missing: MissingReason = if (isToday) MissingReason.NotSynced else MissingReason.NoReading, caloriesCaption: CaloriesCaption? = null, zeroDay: Boolean = false, stepsSyncing: Boolean = false, countUp: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:TodayHeroCard.kt$@Composable private fun RingMetric( icon: ImageVector, label: String, unit: String, subLine: String?, value: Int?, goal: Int?, color: Color, description: String, modifier: Modifier = Modifier, missingUnit: String = unit, animateFill: Boolean = false, countUp: Boolean = false, showGoal: Boolean = true, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
-    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId): TodayModel</ID>
+    <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId, joins: Outings = Outings()): TodayModel</ID>
     <ID>CyclomaticComplexMethod:TodaySleepCard.kt$@Composable internal fun SleepCard( sleep: SleepModel, showTonight: Boolean = false, onOpen: (DetailMetric) -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:Translucent.kt$@Composable fun TranslucentBackground( shape: Shape, modifier: Modifier = Modifier, style: TranslucentStyle = TranslucentStyle.Floating, )</ID>
     <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun TrendBarChart( values: List&lt;Double?&gt;, xLabels: List&lt;String?&gt;, description: String, tooltip: (Int) -&gt; String?, formatTick: (Double) -&gt; String, modifier: Modifier = Modifier, color: Color = SaltboardTheme.colors.seriesSteps, barColors: List&lt;Color?&gt;? = null, highlightIndex: Int? = null, goal: Double? = null, goalLabel: String? = null, height: Dp = SaltboardSizes.chartInCard, zeroTicks: List&lt;Boolean&gt;? = null, futureFrom: Int? = null, )</ID>
@@ -71,7 +70,6 @@
     <ID>DestructuringDeclarationWithTooManyEntries:SemVer.kt$SemVer.Companion$val (major, minor, patch, pre) = match.destructured</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneBoundsRenderTest.kt$ShareSceneBoundsRenderTest$val (l, t, r, b) = place.subjectRect(subject, f.widthPx)</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$val (l, t, r, b) = place.subjectRect(subject, format.widthPx)</ID>
-    <ID>ExplicitItLambdaParameter:ActivitiesScreen.kt${ _, it -&gt; it.activityId }</ID>
     <ID>ForEachOnRange:SaltboardMonthPicker.kt$(1..12).chunked(3)</ID>
     <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.Network</ID>
     <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.RateLimited</ID>
@@ -89,7 +87,7 @@
     <ID>LongMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
     <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
-    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId): TodayModel</ID>
+    <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build(parts: TodayParts, zone: ZoneId, joins: Outings = Outings()): TodayModel</ID>
     <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary</ID>
     <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, )</ID>
@@ -101,7 +99,7 @@
     <ID>LongParameterList:PeriodHint.kt$PeriodHint.Companion$( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, settled: Boolean = true, )</ID>
     <ID>LongParameterList:PeriodSubtitleWidths.kt$PeriodSubtitleWidths$( maxWidth: Int, badge: Int, gap: Int, separator: Int, period: Int, freshness: Int?, minPart: Int, )</ID>
     <ID>LongParameterList:PredictiveBackTransform.kt$PredictiveBackTransform$( progress: Float, commit: Float, fade: Float, edge: SwipeEdge, width: Float, height: Float, touchDeltaY: Float, minMargin: Float, maxOffsetY: Float, maxCorner: Float, )</ID>
-    <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** * The privacy-trimmed tracks (or the whole ones when "Hide start and end" is off): one for an * activity, one per part for joined sessions, empty for a part without GPS. */ val routes: List&lt;List&lt;LatLon&gt;&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;ShareMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, /** "Show activity name": the activity's own name instead of its sport. */ val showName: Boolean = false, )</ID>
+    <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** * The privacy-trimmed tracks (or the whole ones when "Hide start and end" is off): one for an * activity, one per part for joined sessions, empty for a part without GPS. */ val routes: List&lt;List&lt;LatLon&gt;&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;SessionMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, /** "Show activity name": the activity's own name instead of its sport. */ val showName: Boolean = false, )</ID>
     <ID>LongParameterList:SurfWave.kt$( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
     <ID>LongParameterList:Translucent.kt$( layer: GraphicsLayer, sources: List&lt;TranslucentSource&gt;, origin: Offset, size: IntSize, density: Density, layoutDirection: LayoutDirection, background: Color, )</ID>
     <ID>LongParameterList:TrendChartFrame.kt$( frame: Frame, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, xLabels: List&lt;String?&gt;, highlightIndex: Int?, measurer: TextMeasurer, style: TextStyle, gridColor: Color, highlightColor: Color, futureFrom: Int? = null, )</ID>
@@ -130,7 +128,7 @@
     <ID>ReturnCount:PeriodHint.kt$PeriodHint.Companion$fun classify( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, settled: Boolean = true, ): PeriodHint?</ID>
     <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
-    <ID>ReturnCount:TrackMap.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
+    <ID>ReturnCount:TrackMapController.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
     <ID>SpreadOperator:SportArt.kt$( *stops.map { (offset, argb) -&gt; offset to Color(argb) }.toTypedArray(), start = Offset(x0, y0), end = Offset(x1, y1), )</ID>
     <ID>SwallowedException:ActivitiesViewModel.kt$ActivitiesViewModel$e: Exception</ID>
     <ID>SwallowedException:Browser.kt$e: ActivityNotFoundException</ID>
@@ -148,7 +146,6 @@
     <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
     <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
-    <ID>SwallowedException:TodayViewModel.kt$TodayViewModel$e: GarminException</ID>
     <ID>SwallowedException:Translucent.kt$e: Exception</ID>
     <ID>SwallowedException:TrendsViewModel.kt$TrendsViewModel$e: GarminException</ID>
     <ID>ThrowsCount:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>

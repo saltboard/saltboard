@@ -113,13 +113,16 @@ Activity totals sit above the activity lists (`ux-activity-summaries.md`).
   session without a speed). TalkBack reads a pace per meters in words ("3:04 per 100 meters", "2:05 per 500 meters"):
   the symbol is drawn but kept out of the row's semantics, so no screen reader can read it instead.
 - Filters by sport group and period; the filters survive a relaunch (`ux-period-navigation.md` §6).
+- Sessions of one sport with short breaks are offered to be joined, in Saltboard only; joined ones are one row with
+  their totals and a view of their own (`ux-activity-extras.md` §3.6).
 
 ### Activity detail
 
 Top to bottom: **map** header (if GPS) or the illustrated header card (water sport without GPS, `ux-art.md` §6.3),
 title block (name, date/time, place, attribution), **key stats grid** (per type, see §5) with the calories breakdown,
 charts and time in HR zones, laps or wakesurf runs, sweat loss and playful comparisons (`ux-activity-extras.md`).
-**Share** opens the share image screen; **Open in Garmin Connect** links to the activity.
+**Share** opens the share image screen; **Open in Garmin Connect** links to the activity. When the day has another
+session of the sport, a menu holds **Join with…** and the link.
 
 ### Settings
 
