@@ -407,6 +407,8 @@ class ArchitectureRulesTest {
          */
         val MAPLIBRE_FILES = setOf(
             "core/ui/map/TrackMap.kt",
+            "core/ui/map/TrackMapController.kt",
+            "core/ui/map/TrackMapParts.kt",
             "core/ui/map/MapLibreSetup.kt",
             "core/ui/map/MapTileCache.kt",
             "feature/share/ShareMapImage.kt",

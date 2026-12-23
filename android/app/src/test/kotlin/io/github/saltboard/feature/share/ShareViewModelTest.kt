@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
@@ -147,7 +148,7 @@ class ShareViewModelTest {
         val s = vm.loaded()
         val content = s.content!!
         assertTrue(content.hasTrack)
-        assertEquals(ShareSport.WaterSport, content.sport)
+        assertEquals(SessionSport.WaterSport, content.sport)
         assertEquals(ShareMapMode.Map, s.options.mapMode)
         assertFalse(s.failed)
     }
@@ -272,7 +273,7 @@ class ShareViewModelTest {
         first.update { it.copy(format = ShareFormat.Post, style = ShareStyle.Night) }
         assertEquals(ShareFormat.Post, first.state.value.options.format)
         // The save runs on the store's own thread: wait until it is on disk.
-        while (store.load(ShareSport.Run.name) == null) Thread.sleep(10)
+        while (store.load(SessionSport.Run.name) == null) Thread.sleep(10)
 
         val second = viewModel(repo).loaded()
         assertEquals(ShareFormat.Post, second.options.format)

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
+     Joined sessions in the list, on Today and in their own view. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="zero">&#x200F;%1$s: %2$s جلسة بفاصل %3$s</item>
+        <item quantity="one">&#x200F;%1$s: %2$s جلسة بفاصل %3$s</item>
+        <item quantity="two">&#x200F;%1$s: جلستان بينهما %3$s</item>
+        <item quantity="few">&#x200F;%1$s: %2$s جلسات بفاصل %3$s</item>
+        <item quantity="many">&#x200F;%1$s: %2$s جلسة بفاصل %3$s</item>
+        <item quantity="other">&#x200F;%1$s: %2$s جلسة بفاصل %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="zero">&#x200F;%1$s: %2$s جلسة متتالية</item>
+        <item quantity="one">&#x200F;%1$s: %2$s جلسة متتالية</item>
+        <item quantity="two">&#x200F;%1$s: جلستان متتاليتان</item>
+        <item quantity="few">&#x200F;%1$s: %2$s جلسات متتالية</item>
+        <item quantity="many">&#x200F;%1$s: %2$s جلسة متتالية</item>
+        <item quantity="other">&#x200F;%1$s: %2$s جلسة متتالية</item>
+    </plurals>
+    <string name="sessions_join">دمج</string>
+    <string name="sessions_keep_apart">إبقاؤها منفصلة</string>
+    <string name="sessions_join_with">دمج مع…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="zero">تم دمج %1$s جلسة، في Saltboard فقط</item>
+        <item quantity="one">تم دمج %1$s جلسة، في Saltboard فقط</item>
+        <item quantity="two">تم دمج جلستين، في Saltboard فقط</item>
+        <item quantity="few">تم دمج %1$s جلسات، في Saltboard فقط</item>
+        <item quantity="many">تم دمج %1$s جلسة، في Saltboard فقط</item>
+        <item quantity="other">تم دمج %1$s جلسة، في Saltboard فقط</item>
+    </plurals>
+    <string name="sessions_kept_apart">ستبقى الجلسات منفصلة</string>
+    <string name="sessions_not_stored">تعذّر حفظ ذلك على هاتفك</string>
+    <string name="joined_whole">الكل</string>
+    <string name="joined_part">الجزء %1$s</string>
+    <string name="joined_in_part">في الجزء %1$s</string>
+    <string name="joined_whole_value">الكل: %1$s</string>
+    <string name="joined_part_value">الجزء %1$s: %2$s</string>
+    <string name="joined_recorded">مدة التسجيل</string>
+    <string name="joined_longest_wave">أطول موجة</string>
+    <string name="joined_longest_wave_time">زمن أطول موجة</string>
+    <string name="joined_start">البداية</string>
+    <string name="joined_break">الاستراحة</string>
+    <string name="joined_start_to_finish">من البداية إلى النهاية</string>
+    <plurals name="joined_map_description">
+        <item quantity="zero">خريطة بمسارات %1$s جزء</item>
+        <item quantity="one">خريطة بمسارات %1$s جزء</item>
+        <item quantity="two">خريطة بمساري جزأين</item>
+        <item quantity="few">خريطة بمسارات %1$s أجزاء</item>
+        <item quantity="many">خريطة بمسارات %1$s جزءًا</item>
+        <item quantity="other">خريطة بمسارات %1$s جزء</item>
+    </plurals>
+    <string name="joined_map_part">خريطة بمسار الجزء %1$s</string>
+    <string name="joined_part_no_gps">لا يوجد GPS في الجزء %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="zero">نبض القلب في %1$s جزء حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+        <item quantity="one">نبض القلب في %1$s جزء حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+        <item quantity="two">نبض القلب في جزأين حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+        <item quantity="few">نبض القلب في %1$s أجزاء حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+        <item quantity="many">نبض القلب في %1$s جزءًا حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+        <item quantity="other">نبض القلب في %1$s جزء حسب الوقت، مع فراغ لكل استراحة: المتوسط %2$s، والأعلى %3$s نبضة في الدقيقة</item>
+    </plurals>
+    <string name="joined_part_missing">الجزء %1$s ليس على هذا الهاتف بعد. أرقامه والمجاميع غير متاحة حتى يتم تحميله.</string>
+    <string name="joined_part_details">تفاصيل الجزء %1$s</string>
+    <string name="joined_no_value">لا توجد قيمة</string>
+    <string name="joined_more">خيارات أخرى</string>
+</resources>

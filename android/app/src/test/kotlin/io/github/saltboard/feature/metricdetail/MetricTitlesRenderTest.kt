@@ -38,6 +38,7 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.components.PeriodBarLabels
 import io.github.saltboard.core.ui.components.PeriodBarState
 import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar

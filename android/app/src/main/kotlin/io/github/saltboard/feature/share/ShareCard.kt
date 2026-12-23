@@ -31,6 +31,7 @@ import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sportSubject
+import io.github.saltboard.core.ui.session.SessionMetric
 
 /*
  * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with a density of 1,
@@ -53,7 +54,7 @@ class ShareCardModel(
     val runMarkers: List<Int>,
     val mapImage: ShareMapImage?,
     val showPlace: Boolean,
-    val secondary: List<ShareMetric>,
+    val secondary: List<SessionMetric>,
     /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */
     val showSweat: Boolean,
     /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */

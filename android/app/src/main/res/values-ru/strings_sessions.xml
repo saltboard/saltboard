@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: %2$s сессия, перерыв %3$s</item>
+        <item quantity="few">%1$s: %2$s сессии, перерыв %3$s</item>
+        <item quantity="many">%1$s: %2$s сессий, перерыв %3$s</item>
+        <item quantity="other">%1$s: %2$s сессии, перерыв %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: %2$s сессия подряд</item>
+        <item quantity="few">%1$s: %2$s сессии подряд</item>
+        <item quantity="many">%1$s: %2$s сессий подряд</item>
+        <item quantity="other">%1$s: %2$s сессии подряд</item>
+    </plurals>
+    <string name="sessions_join">Объединить</string>
+    <string name="sessions_keep_apart">Оставить отдельно</string>
+    <string name="sessions_join_with">Объединить с…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">Объединена %1$s сессия, только в Saltboard</item>
+        <item quantity="few">Объединено %1$s сессии, только в Saltboard</item>
+        <item quantity="many">Объединено %1$s сессий, только в Saltboard</item>
+        <item quantity="other">Объединено %1$s сессии, только в Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Сессии остаются отдельными</string>
+    <string name="sessions_not_stored">Не удалось сохранить это на телефоне</string>
+    <string name="joined_whole">Всё вместе</string>
+    <string name="joined_part">Часть %1$s</string>
+    <string name="joined_in_part">в части %1$s</string>
+    <string name="joined_whole_value">Всё вместе: %1$s</string>
+    <string name="joined_part_value">Часть %1$s: %2$s</string>
+    <string name="joined_recorded">Время записи</string>
+    <string name="joined_longest_wave">Самая длинная волна</string>
+    <string name="joined_longest_wave_time">Время самой длинной волны</string>
+    <string name="joined_start">Начало</string>
+    <string name="joined_break">Перерыв</string>
+    <string name="joined_start_to_finish">От начала до конца</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Карта с треком %1$s части</item>
+        <item quantity="few">Карта с треками %1$s частей</item>
+        <item quantity="many">Карта с треками %1$s частей</item>
+        <item quantity="other">Карта с треками %1$s части</item>
+    </plurals>
+    <string name="joined_map_part">Карта с треком части %1$s</string>
+    <string name="joined_part_no_gps">Нет GPS в части %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Пульс в %1$s части по времени суток: средний %2$s, максимальный %3$s ударов в минуту</item>
+        <item quantity="few">Пульс в %1$s частях по времени суток, с разрывом на каждый перерыв: средний %2$s, максимальный %3$s ударов в минуту</item>
+        <item quantity="many">Пульс в %1$s частях по времени суток, с разрывом на каждый перерыв: средний %2$s, максимальный %3$s ударов в минуту</item>
+        <item quantity="other">Пульс в %1$s части по времени суток, с разрывом на каждый перерыв: средний %2$s, максимальный %3$s ударов в минуту</item>
+    </plurals>
+    <string name="joined_part_missing">Части %1$s ещё нет на телефоне. Пока она не загружена, её показателей и общих итогов нет.</string>
+    <string name="joined_part_details">Подробнее о части %1$s</string>
+    <string name="joined_no_value">нет значения</string>
+    <string name="joined_more">Другие действия</string>
+</resources>

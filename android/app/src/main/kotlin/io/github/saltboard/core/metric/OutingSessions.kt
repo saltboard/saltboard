@@ -5,6 +5,7 @@ package io.github.saltboard.core.metric
 
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.parseGarminLocalDateTime
 import java.time.Duration
 import java.time.LocalDateTime
@@ -49,22 +50,56 @@ fun sameSportThatDay(id: Long, activities: List<ActivityListItem>): List<Activit
 }
 
 /**
- * The sessions that make one outing with [id], in the order they were recorded: the same sport,
- * started on the same local day, each at most [OUTING_MAX_BREAK_S] after the end of the one before,
- * so three in a row are one outing. Empty when there is none, when sessions overlap (two devices
- * recorded the same thing) or when a session of the sport has no times to compare.
+ * The sessions that make one outing with [id], in the order they were recorded ([outingsIn]).
+ * Empty when there is none.
  */
-fun outingOf(id: Long, activities: List<ActivityListItem>): List<Long> {
-    val sessions = sameSportThatDay(id, activities)
+fun outingOf(
+    id: Long,
+    activities: List<ActivityListItem>,
+    outings: Outings = Outings(),
+): List<Long> = outingsIn(sameSportThatDay(id, activities), outings).firstOrNull {
+    id in it
+}.orEmpty()
+
+/**
+ * The outings among [sessions], which are of one sport and one local day, each in the order it was
+ * recorded: a session belongs to the one before it when it starts at most [OUTING_MAX_BREAK_S]
+ * after its end, so three in a row are one outing, unless the user keeps the two apart
+ * ([Outings.apart]). None when a session has no times to compare; sessions that overlap (two
+ * devices recorded the same thing) do not belong together.
+ */
+internal fun outingsIn(sessions: List<ActivityListItem>, outings: Outings): List<List<Long>> {
+    if (sessions.size < 2) return emptyList()
+    val sorted = sessions
         .map { it.activityId to (it.span ?: return emptyList()) }
         .sortedBy { (_, span) -> span.start }
-    val opened = sessions.indexOfFirst { it.first == id }
-    if (opened < 0) return emptyList()
-    fun resumesAfter(i: Int): Boolean =
-        sessions[i].second.breakBefore(sessions[i + 1].second) in 0.0..OUTING_MAX_BREAK_S
-    var first = opened
-    while (first > 0 && resumesAfter(first - 1)) first--
-    var last = opened
-    while (last < sessions.lastIndex && resumesAfter(last)) last++
-    return if (last == first) emptyList() else sessions.subList(first, last + 1).map { it.first }
+    val found = mutableListOf(mutableListOf(sorted.first().first))
+    sorted.zipWithNext { (id, span), (nextId, next) ->
+        val resumes = span.breakBefore(next) in 0.0..OUTING_MAX_BREAK_S
+        if (!resumes || outings.areApart(id, nextId)) found += mutableListOf<Long>()
+        found.last() += nextId
+    }
+    return found.filter { it.size > 1 }
+}
+
+/**
+ * The sessions "Join" puts together when [outing] is offered: its own and those that any of them
+ * is already joined with. Empty when they are joined already.
+ */
+fun offerOf(outing: List<Long>, outings: Outings): List<Long> {
+    val id = outing.firstOrNull() ?: return emptyList()
+    if (outings.partsOf(id).containsAll(outing)) return emptyList()
+    return outings.join(outing).partsOf(id)
+}
+
+/**
+ * The break (s) between the two sessions of an offer; null for more than two, whose breaks differ,
+ * or without their times.
+ */
+fun breakOf(ids: List<Long>, activities: List<ActivityListItem>): Double? {
+    val spans = activities.filter {
+        it.activityId in ids
+    }.mapNotNull { it.span }.sortedBy { it.start }
+    if (ids.size != 2 || spans.size != 2) return null
+    return spans[0].breakBefore(spans[1]).takeIf { it >= 0.0 }
 }

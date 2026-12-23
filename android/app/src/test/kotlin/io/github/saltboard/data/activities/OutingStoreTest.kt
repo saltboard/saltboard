@@ -5,23 +5,27 @@ package io.github.saltboard.data.activities
 
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.Outings
+import io.github.saltboard.data.model.OutingsNotice
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** The user's joined sessions: the rules of the groups and the file they are kept in. */
+/** The file the user's joined sessions are kept in, and the flow every screen follows. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OutingStoreTest {
     private lateinit var dir: File
@@ -38,54 +42,63 @@ class OutingStoreTest {
         dir.deleteRecursively()
     }
 
+    private suspend fun OutingStore.now() = outings.first()
+
     private fun TestScope.store() = OutingStore(file, fence, StandardTestDispatcher(testScheduler))
 
     @Test
-    fun joiningMergesTheGroupsItTouches() {
-        val two = Outings().join(listOf(1, 2))
-        assertEquals(listOf(1L, 2L), two.partsOf(2))
-        assertEquals(emptyList<Long>(), two.partsOf(3))
-        assertEquals(listOf(listOf(1L, 2L, 3L)), two.join(listOf(2, 3)).joined)
-        val others = two.join(listOf(8, 9))
-        assertEquals(listOf(listOf(1L, 2L), listOf(8L, 9L)), others.joined)
-        assertEquals(1, others.join(listOf(1, 9)).joined.size)
-        assertEquals(two, two.join(listOf(5)))
-    }
-
-    @Test
-    fun anOutingOfOneIsNone() {
-        val three = Outings().join(listOf(1, 2, 3))
-        assertEquals(listOf(listOf(1L, 3L)), three.without(2).joined)
-        assertEquals(Outings(), three.without(2).without(1))
-        assertEquals(Outings(), three.separate(2))
-        assertEquals(three, three.without(7))
-    }
-
-    @Test
     fun joinsAreReadBackByAnotherInstance() = runTest {
-        assertEquals(Outings(), store().outings())
-        val before = store().edit { it.join(listOf(11, 12)) }
-        assertEquals(Outings(), before)
-        assertEquals(listOf(11L, 12L), store().outings().partsOf(11))
-        assertEquals(listOf(11L, 12L), store().edit { it.separate(12) }.partsOf(11))
-        assertEquals(Outings(), store().outings())
+        assertEquals(Outings(), store().now())
+        val change = store().edit { it.join(listOf(11, 12)) }
+        assertEquals(Outings(), change.before)
+        assertEquals(listOf(11L, 12L), change.after.partsOf(11))
+        assertEquals(listOf(11L, 12L), store().now().partsOf(11))
+        store().edit { it.separate(12) }
+        assertEquals(Outings().keepApart(listOf(11, 12)), store().now())
         assertEquals(listOf("outings.json"), dir.list().orEmpty().toList())
     }
 
     /** Activity ids only: no name, time or place of an activity is in the file. */
     @Test
     fun theFileHoldsIdsOnly() = runTest {
-        store().edit { it.join(listOf(11, 12)) }
-        assertEquals("""{"version":1,"joined":[[11,12]]}""", file.readText())
+        store().edit { it.join(listOf(11, 12)).keepApart(listOf(13, 14)) }
+        val ids = """{"version":1,"joined":[[11,12]],"apart":[[13,14]]}"""
+        assertEquals(ids, file.readText())
+    }
+
+    /** A file from before sessions could be kept separate has its joins. */
+    @Test
+    fun aFileWithoutKeptSessionsIsRead() = runTest {
+        file.writeText("""{"version":1,"joined":[[11,12]]}""")
+        assertEquals(Outings().join(listOf(11, 12)), store().now())
+    }
+
+    /** The list, Today and the detail change together: they all follow the same store. */
+    @Test
+    fun everyCollectorSeesEveryEditAndTheWipe() = runTest {
+        val store = store()
+        val seen = mutableListOf<Outings>()
+        val collecting = launch { store.outings.collect { seen += it } }
+        advanceUntilIdle()
+        store.edit { it.join(listOf(1, 2)) }
+        advanceUntilIdle()
+        store.edit { it }
+        advanceUntilIdle()
+        store.setNotice(OutingsNotice.NotStored)
+        store.wipe()
+        advanceUntilIdle()
+        assertEquals(listOf(Outings(), Outings().join(listOf(1, 2)), Outings()), seen)
+        assertNull(store.notice.value)
+        collecting.cancel()
     }
 
     @Test
     fun aDamagedOrNewerFileHasNoJoinsAndIsReplacedByTheNextOne() = runTest {
         listOf("", "{\"version\":1,\"joi", "[]", """{"version":2,"joined":[[1,2]]}""").forEach {
             file.writeText(it)
-            assertEquals(it, Outings(), store().outings())
+            assertEquals(it, Outings(), store().now())
             store().edit { joins -> joins.join(listOf(3, 4)) }
-            assertEquals(it, listOf(3L, 4L), store().outings().partsOf(3))
+            assertEquals(it, listOf(3L, 4L), store().now().partsOf(3))
         }
     }
 
@@ -110,6 +123,6 @@ class OutingStoreTest {
         assertFalse(file.exists())
         // The next account starts without joins and can make its own.
         store.edit { it.join(listOf(5, 6)) }
-        assertEquals(listOf(listOf(5L, 6L)), store.outings().joined)
+        assertEquals(listOf(listOf(5L, 6L)), store.now().joined)
     }
 }

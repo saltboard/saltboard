@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.map.PartLines
+import io.github.saltboard.core.ui.map.spreadNumbers
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -144,7 +146,7 @@ private fun DrawScope.drawRoutes(
 }
 
 /**
- * The tracks of joined sessions: each in its part's color and line style ([PART_DASHES]) with its
+ * The tracks of joined sessions: each in its part's color and line style ([PartLines]) with its
  * number where it starts. Without color the styles and numbers still tell the parts apart. The
  * numbers come last, side by side when parts start at the same spot ([spreadNumbers]).
  */
@@ -158,14 +160,14 @@ private fun DrawScope.drawParts(
     drawn.forEach { (i, points) ->
         val path = polyline(points)
         drawPath(path, halo.copy(alpha = 0.85f), style = roundStroke(20f))
-        val dashes = PART_DASHES[i % PART_DASHES.size]
-        drawPath(path, palette.partColor(i), style = roundStroke(10f, dashes))
+        val dashes = PartLines.intervals(i, PART_LINE_PX)
+        drawPath(path, palette.parts.of(i), style = roundStroke(PART_LINE_PX, dashes))
     }
     val starts = drawn.map { it.value.first() }
-    spreadNumbers(starts, size.width).forEachIndexed { n, center ->
+    spreadNumbers(starts, size.width, 2 * (NUMBER_RADIUS_PX + 4f)).forEachIndexed { n, center ->
         val index = drawn[n].index
         drawCircle(halo, NUMBER_RADIUS_PX + 4f, center)
-        drawCircle(palette.partColor(index), NUMBER_RADIUS_PX, center)
+        drawCircle(palette.parts.of(index), NUMBER_RADIUS_PX, center)
         val number = measurer.measure(Format.integer(index + 1), partNumberStyle(palette))
         val half = Offset(number.size.width / 2f, number.size.height / 2f)
         drawText(number, topLeft = center - half)
@@ -175,32 +177,8 @@ private fun DrawScope.drawParts(
 /** Radius (px) of a part's number on the map. */
 private const val NUMBER_RADIUS_PX = 22f
 
-/** Solid, dashed, dotted, dash and dot; from the fifth part on they repeat. */
-private val PART_DASHES: List<FloatArray?> = listOf(
-    null,
-    floatArrayOf(26f, 22f),
-    floatArrayOf(1f, 20f),
-    floatArrayOf(30f, 20f, 1f, 20f),
-)
-
-/**
- * The centers of the parts' numbers for tracks that begin at [starts], on a map [width] px wide: a
- * number that would cover an earlier one moves aside until it is free, to the right or, at the
- * map's edge, to the left.
- */
-internal fun spreadNumbers(starts: List<Offset>, width: Float): List<Offset> {
-    val step = 2 * (NUMBER_RADIUS_PX + 4f)
-    val placed = mutableListOf<Offset>()
-    starts.forEach { start ->
-        fun free(at: Offset) = placed.none { (it - at).getDistance() < step }
-        val right = generateSequence(start) { it + Offset(step / 2, 0f) }
-            .takeWhile { it.x <= width - step / 2 }
-        val left = generateSequence(start) { it - Offset(step / 2, 0f) }
-            .takeWhile { it.x >= step / 2 }
-        placed += (right + left).firstOrNull(::free) ?: start
-    }
-    return placed
-}
+/** Width (px) of a part's track. */
+private const val PART_LINE_PX = 10f
 
 private fun polyline(points: List<Offset>): Path = Path().apply {
     moveTo(points.first().x, points.first().y)

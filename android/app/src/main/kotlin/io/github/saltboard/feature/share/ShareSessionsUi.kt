@@ -4,21 +4,16 @@
 package io.github.saltboard.feature.share
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -33,28 +28,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.spokenDuration
-import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.session.SessionPickerDialog
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
-import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.OutingsEdit
 
 /** What the user can do with the sessions of the image (3.5). */
 class ShareSessionActions(
@@ -97,13 +84,14 @@ internal fun SessionsBand(
         }
         sessions.changed?.let { change ->
             val text = when (change) {
-                SessionsChange.Joined -> pluralStringResource(
+                OutingsEdit.Joined -> pluralStringResource(
                     R.plurals.share_sessions_joined,
                     parts,
                     Format.integer(parts),
                 )
 
-                SessionsChange.Separated -> stringResource(R.string.share_sessions_separated)
+                OutingsEdit.Separated, OutingsEdit.KeptApart ->
+                    stringResource(R.string.share_sessions_separated)
             }
             BandRow(text) { modifier ->
                 TextButton(
@@ -115,8 +103,7 @@ internal fun SessionsBand(
                 }
             }
         }
-        // Right after "Separate" the same offer would only ask to take that back.
-        if (sessions.offer > 0 && sessions.changed != SessionsChange.Separated) {
+        if (sessions.offer > 0) {
             BandRow(stringResource(R.string.share_sessions_offer)) { modifier ->
                 FilledTonalButton(
                     onClick = actions.onJoin,
@@ -171,11 +158,7 @@ private fun BandRow(text: String, button: @Composable (Modifier) -> Unit) {
 /** "Add session" and "Separate sessions" at the top of the options; nothing without either. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SessionsSection(
-    sessions: ShareSessions,
-    content: ShareContent,
-    actions: ShareSessionActions,
-) {
+internal fun SessionsSection(sessions: ShareSessions, actions: ShareSessionActions) {
     if (sessions.addable.isEmpty() && !sessions.joined) return
     var choosing by rememberSaveable { mutableStateOf(false) }
     SectionLabel(stringResource(R.string.share_sessions))
@@ -200,75 +183,14 @@ internal fun SessionsSection(
         }
     }
     if (choosing) {
-        AddSessionDialog(
-            sessions.addable,
-            content,
-            onAdd = {
+        SessionPickerDialog(
+            title = stringResource(R.string.share_sessions_add),
+            sessions = sessions.addable,
+            onPick = {
                 choosing = false
                 actions.onAdd(it)
             },
             onDismiss = { choosing = false },
-        )
-    }
-}
-
-/** The other sessions of the sport that day, told apart by their time; a tap adds one. */
-@Composable
-private fun AddSessionDialog(
-    addable: List<ActivityListItem>,
-    content: ShareContent,
-    onAdd: (Long) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.share_sessions_add)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                addable.forEach { item ->
-                    AddableRow(item, content) { onAdd(item.activityId) }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, shapes = saltboardButtonShapes()) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun AddableRow(item: ActivityListItem, content: ShareContent, onClick: () -> Unit) {
-    val time = item.startLocalDateTime?.toLocalTime()
-        ?.let { Format.timeOfDay(it, is24HourClock()) }
-    val duration = item.duration?.takeIf { it > 0.0 }
-    val distance = item.distance?.takeIf { it > 0.0 }
-        ?.let { Format.distanceMeasure(it, content.units) }
-    val shown = listOfNotNull(time, duration?.let(Format::clock), distance?.text)
-    val spoken = listOfNotNull(
-        time,
-        duration?.let { spokenDuration(it) },
-        distance?.let { spokenMeasure(it) },
-    )
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = SaltboardSizes.minTouchTarget)
-            .padding(horizontal = SaltboardSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            shown.joinToString(" · "),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = spoken.joinToString(", ")
-            },
         )
     }
 }

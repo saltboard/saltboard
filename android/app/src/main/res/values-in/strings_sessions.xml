@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="other">%1$s: %2$s sesi, jeda %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="other">%1$s: %2$s sesi berturut-turut</item>
+    </plurals>
+    <string name="sessions_join">Gabungkan</string>
+    <string name="sessions_keep_apart">Biarkan terpisah</string>
+    <string name="sessions_join_with">Gabungkan dengan…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="other">%1$s sesi digabungkan, hanya di Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Sesi tetap terpisah</string>
+    <string name="sessions_not_stored">Tidak dapat menyimpannya di ponsel</string>
+    <string name="joined_whole">Semua</string>
+    <string name="joined_part">Bagian %1$s</string>
+    <string name="joined_in_part">di bagian %1$s</string>
+    <string name="joined_whole_value">Semua: %1$s</string>
+    <string name="joined_part_value">Bagian %1$s: %2$s</string>
+    <string name="joined_recorded">Waktu rekaman</string>
+    <string name="joined_longest_wave">Ombak terpanjang</string>
+    <string name="joined_longest_wave_time">Waktu ombak terpanjang</string>
+    <string name="joined_start">Mulai</string>
+    <string name="joined_break">Jeda</string>
+    <string name="joined_start_to_finish">Dari awal sampai akhir</string>
+    <plurals name="joined_map_description">
+        <item quantity="other">Peta dengan rute %1$s bagian</item>
+    </plurals>
+    <string name="joined_map_part">Peta dengan rute bagian %1$s</string>
+    <string name="joined_part_no_gps">Tidak ada GPS di bagian %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="other">Detak jantung %1$s bagian menurut jam, dengan celah di setiap jeda: rata-rata %2$s, tertinggi %3$s denyut per menit</item>
+    </plurals>
+    <string name="joined_part_missing">Bagian %1$s belum ada di ponsel ini. Angkanya dan totalnya belum tersedia sampai bagian ini dimuat.</string>
+    <string name="joined_part_details">Detail bagian %1$s</string>
+    <string name="joined_no_value">tidak ada nilai</string>
+    <string name="joined_more">Opsi lainnya</string>
+</resources>

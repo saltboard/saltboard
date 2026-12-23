@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import android.content.Intent
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.OutingsEdit
 
 /**
  * State of the Share screen: the activity's [content] (null while loading), the [options] and which secondary
@@ -38,11 +39,8 @@ data class ShareSessions(
     /** The number (from 1) of the first part that could not be loaded. */
     val missingPart: Int? = null,
     /** The last change, which "Undo" takes back. */
-    val changed: SessionsChange? = null,
+    val changed: OutingsEdit? = null,
 )
-
-/** What the user last did with the sessions of the image. */
-enum class SessionsChange { Joined, Separated }
 
 /** Where the rendered image goes: a copy in Pictures, or the Android share sheet. */
 sealed interface ShareTarget {
