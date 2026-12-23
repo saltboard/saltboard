@@ -88,11 +88,11 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - German runs **+30–40 %** longer than English, single words up to 25 characters (`Herzfrequenzvariabilität`,
   `Trainingsbelastung`); Polish and Russian +15–30 % with long inflected words (`Wakesurfingowych`).
 - Breaks: chips and connected button groups (the 7D/30D/90D/1Y/All range selector, Type/Period filter chips,
-  units and time-format toggles), stat tile labels (2 lines max), the tab bar labels, ring sub-lines inside the
-  Today rings, column headers of the laps table, the share image's metric labels.
+  units and time-format toggles), stat tile labels (2 lines max), the tab bar labels, the names on the
+  half-width tiles of Today, column headers of the laps table, the share image's metric labels.
 - Rules: never a fixed width for text; labels wrap to two lines before they ellipsize; a button group that
-  does not fit switches to a scrolling row or a menu; the ring text uses `RingTextLayout`'s auto-size and a short
-  string (translators get the `<!-- Short: it must fit inside the ring -->` comment); table headers abbreviate
+  does not fit switches to a scrolling row or a menu; a tile puts its
+  name under the badge when it does not fit beside it; table headers abbreviate
   (`Okr.`, `Dyst.`) rather than truncate. Text never breaks inside a word, and a cut title shows that it is cut: a
   header with a title and a value moves the value under the title when both do not fit (the History card header),
   and a title of the main top bar gets smaller, then wraps. A word that does not fit breaks with hyphenation
@@ -191,8 +191,8 @@ previews" workflow) before it ships (§7).
 ### 2.8 Font size 200 %
 
 Android 14+ scales non-linearly up to 200 %. With +40 % German text at 200 % font, every fixed-height
-container breaks first. Rules: heights wrap content; the Today rings switch to the large-font layout
-(`LARGE_FONT_SCALE`); tiles reflow from 3 to 2 columns; nothing uses `maxLines = 1` without
+container breaks first. Rules: heights wrap content; cards put side by side only what fits and the
+rest below; tiles take a row each; nothing uses `maxLines = 1` without
 `TextOverflow.Ellipsis` and a content description that carries the full text. Narrow phones (320 dp) and the
 thresholds shared with large fonts: `android/docs/design.md` §4.1 (`core/ui/CompactLayout.kt`).
 
@@ -384,7 +384,7 @@ Every value the UI shows from the Personal API, and how it is shown:
 | Device model (FIT product id → `GarminProducts`, build-time table; off = plain "Garmin") | proper name | as is ("fenix 8 Solar") inside the translated "Data from Garmin %1$s" |
 | `metadataDTO.manufacturer` | code | only decides "Data via Garmin Connect" (never shown) |
 | Sleep `sleepScores.overall.qualifierKey` (EXCELLENT/GOOD/FAIR/POOR) | code | `today_sleep_*` / `metric_sleep_*`; unknown → hidden |
-| HRV `hrvSummary.status` (BALANCED/UNBALANCED/LOW/POOR) | code | `hrv_*`, one short word or phrase that fits a vitals tile (`ux-home.md` §5.4); unknown or NONE → "Building baseline", "Learning" on the tile |
+| HRV `hrvSummary.status` (BALANCED/UNBALANCED/LOW/POOR) | code | `hrv_*`, one short word or phrase that fits a vitals tile (`ux-home.md` §5.6); unknown or NONE → "Building baseline", "Learning" on the tile |
 | Sleep need `feedback`, `sleepHistoryAdjustment`, `hrvAdjustment`, `napAdjustment`, `trainingFeedback` (INCREASED/DECREASED/…) | code | `metric_sleep_need_*` notes; unknown → no note |
 | `sleepAlignment.status` | code | `sleep_coach_timing_*`; unknown → hidden |
 | Body Battery event `eventType` (SLEEP/RECOVERY/ACTIVITY/NAP) | code | `metric_event_*`; unknown → "Event" |

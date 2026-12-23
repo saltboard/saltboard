@@ -184,8 +184,8 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
-  hyphens. Today and Day: `hero`, `sleep`, `vitals`, `activities`, `insights`, `hr`, `bb-stress`, `fitness`,
-  `more-vitals`, `weight`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
+  hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
+  `hr`, `bb-stress`, `spo2`, `weight`, `fitness`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
   `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
   run; screens without card keys (Settings, an activity detail) take `end` or an offset.
