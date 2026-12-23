@@ -12,6 +12,7 @@ import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.FakeShareExporter
 import io.github.saltboard.testing.finish
 import java.io.IOException
@@ -87,6 +88,7 @@ class ShareExportTest {
             runsStore = FakeActivityExtras(),
             optionsStore = NoOptions,
             exporter = exporter,
+            outings = FakeOutings(),
         )
         vm.state.first { it.content != null || it.failed }
         advanceUntilIdle()

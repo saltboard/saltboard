@@ -102,10 +102,10 @@
     <string name="settings_contact">Kontakt i opinie</string>
     <string name="settings_email">Napisz e-mail do autora</string>
     <string name="settings_clear_cache">Wyczyść zapisane dane</string>
-    <string name="settings_cache_cleared">Zapisane dane wyczyszczone</string>
+    <string name="settings_cache_cleared">Zapisane dane wyczyszczone. Połączone sesje pozostają połączone.</string>
     <string name="settings_log_out">Wyloguj się</string>
     <string name="settings_log_out_title">Wylogować się?</string>
-    <string name="settings_log_out_text">Klucz API i wszystkie zapisane dane zostaną usunięte z tego telefonu.</string>
+    <string name="settings_log_out_text">Klucz API, wszystkie zapisane dane i informacja o połączonych sesjach zostaną usunięte z tego telefonu. Twoje aktywności zostaną w Garmin Connect.</string>
 
     <!-- Hint cards -->
     <string name="hint_open_garmin_connect">Otwórz Garmin Connect</string>

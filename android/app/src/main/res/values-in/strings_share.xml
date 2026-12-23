@@ -25,7 +25,7 @@
     <string name="share_hide_ends_hint">%1$s m di sekitar kedua ujung dipotong</string>
     <string name="share_show_place">Tampilkan nama tempat</string>
     <string name="share_show_place_hint">“%1$s” di bawah tanggal</string>
-    <string name="share_privacy_note">Gambar dibuat di ponsel ini dan hanya dikirim atau disimpan ke tujuan yang Anda pilih. Gambar menampilkan tanggal, bukan waktu mulai, dan tidak berisi data lokasi tersembunyi, tetapi rute, nama tempat, atau nama aktivitas dapat menunjukkan di mana Anda berada saat itu. Ketuk metrik pada pratinjau untuk menggantinya.</string>
+    <string name="share_privacy_note">Gambar dibuat di ponsel ini dan hanya dikirim atau disimpan ke tujuan yang Anda pilih. Gambar menampilkan tanggal, bukan waktu mulai, dan tidak berisi data lokasi tersembunyi, tetapi rute dapat menunjukkan di mana Anda berada saat itu, begitu pula nama tempat dan nama aktivitas jika Anda mengaktifkannya. Ketuk metrik pada pratinjau untuk menggantinya.</string>
     <string name="share_save">Simpan gambar</string>
     <string name="share_share">Bagikan…</string>
     <string name="share_saved">Disimpan ke Galeri</string>

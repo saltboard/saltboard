@@ -8,6 +8,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
+import io.github.saltboard.data.network.KeyedLocks
 import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
@@ -15,8 +16,6 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -38,26 +37,28 @@ class ActivityRunsStore(
     private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) : ActivityExtrasRepository,
     LocalDataWiper {
-    private val mutex = Mutex()
+    /** One per activity: a slow download holds up only loads of the same file. */
+    private val locks = KeyedLocks()
 
     /** Outside the lock, so a running download never holds it: files are replaced whole. */
     override suspend fun cached(activityId: Long): ActivityRuns? = readCached(file(activityId))
 
-    override suspend fun load(activityId: Long, refresh: Boolean): FitFileResult = mutex.withLock {
-        val old = if (refresh) null else readCached(file(activityId))
-        when {
-            old == null -> download(activityId)
+    override suspend fun load(activityId: Long, refresh: Boolean): FitFileResult =
+        locks.withLock("$activityId") {
+            val old = if (refresh) null else readCached(file(activityId))
+            when {
+                old == null -> download(activityId)
 
-            !old.isOutdated -> FitFileResult.Loaded(old)
+                !old.isOutdated -> FitFileResult.Loaded(old)
 
-            // The old file lacks only the pool's unit, so it stands in for a failed download.
-            else -> try {
-                download(activityId) as? FitFileResult.Loaded
-            } catch (_: GarminException) {
-                null
-            } ?: FitFileResult.Loaded(old)
+                // The old file lacks only the pool's unit, so it stands in for a failed download.
+                else -> try {
+                    download(activityId) as? FitFileResult.Loaded
+                } catch (_: GarminException) {
+                    null
+                } ?: FitFileResult.Loaded(old)
+            }
         }
-    }
 
     private suspend fun download(activityId: Long): FitFileResult {
         val session = fence.generation()

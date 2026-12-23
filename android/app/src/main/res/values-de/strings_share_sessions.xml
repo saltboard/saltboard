@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s Teil</item>
+        <item quantity="other">%1$s, %2$s Teile</item>
+    </plurals>
+    <string name="share_sessions">Sessions</string>
+    <string name="share_sessions_offer">Gleicher Sport noch einmal innerhalb einer Stunde</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">%1$s Session verbinden</item>
+        <item quantity="other">%1$s Sessions verbinden</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s Session verbunden</item>
+        <item quantity="other">%1$s Sessions verbunden</item>
+    </plurals>
+    <string name="share_sessions_separated">Sessions getrennt</string>
+    <string name="share_sessions_undo">Rückgängig</string>
+    <string name="share_sessions_add">Session hinzufügen</string>
+    <string name="share_sessions_separate">Sessions trennen</string>
+    <string name="share_part_missing">Teil %1$s konnte nicht geladen werden. Du kannst das Bild speichern oder teilen, sobald alle Teile da sind.</string>
+    <string name="share_part_not_loaded">Nicht geladen</string>
+</resources>

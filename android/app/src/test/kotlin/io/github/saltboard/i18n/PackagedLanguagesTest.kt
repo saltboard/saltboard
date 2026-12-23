@@ -136,7 +136,8 @@ class PackagedLanguagesTest {
             R.string.share_action to "Compartilhar",
             R.string.metric_stress to "Estresse",
             R.string.settings_log_out_text to
-                "Isso remove sua chave da API e todos os dados salvos deste celular.",
+                "Isso remove sua chave da API, todos os dados salvos e suas sessões unidas " +
+                "deste celular. Suas atividades continuam no Garmin Connect.",
         )
         for ((id, text) in pinned) assertEquals(text, packagedText("pt-rBR", id))
     }

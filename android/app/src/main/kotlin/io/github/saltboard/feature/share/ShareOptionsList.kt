@@ -1,0 +1,150 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.SurferFilledIcon
+import io.github.saltboard.core.ui.art.SurferOutlinedIcon
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+
+/**
+ * Everything the user can choose about the image, in one scrolling list under the preview (3.1):
+ * sessions, format, style, map and what the image gives away. [mapFailed] explains a map that
+ * could not be loaded; [sceneChanges] says whether "Surf mode" would change the image;
+ * [showSessionsBand] puts the [SessionsBand] first, where it has no room above the preview.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ShareOptionsList(
+    content: ShareContent,
+    state: ShareUiState,
+    mapFailed: Boolean,
+    formatLabels: List<String>,
+    sceneChanges: Boolean,
+    showSessionsBand: Boolean,
+    onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
+    onSurfMode: (Boolean) -> Unit,
+    onShowBrand: (Boolean) -> Unit,
+    sessionActions: ShareSessionActions,
+    modifier: Modifier = Modifier,
+) {
+    val options = state.options
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = SaltboardSpacing.gutter)
+            .padding(top = SaltboardSpacing.s),
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+    ) {
+        if (showSessionsBand) {
+            SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
+        }
+        SessionsSection(state.sessions, content, sessionActions)
+        ConnectedChoice(
+            labels = formatLabels,
+            selected = ShareFormat.entries.indexOf(options.format),
+            onSelect = { i -> onOptions { it.copy(format = ShareFormat.entries[i]) } },
+        )
+        SectionLabel(stringResource(R.string.share_style))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+            ShareStyle.entries.forEach { s ->
+                FilterChip(
+                    selected = options.style == s,
+                    onClick = { onOptions { it.copy(style = s) } },
+                    label = { Text(styleLabel(s)) },
+                )
+            }
+        }
+        // The Garmin line always stays (attribution rule); only icon and name go.
+        SwitchRow(
+            title = stringResource(R.string.share_show_brand),
+            subtitle = stringResource(R.string.share_show_brand_hint),
+            checked = state.showBrand,
+            onChange = onShowBrand,
+        )
+        // Local scenes (docs/ux-art.md §4): only for a non-surf scene.
+        if (sceneChanges) {
+            SwitchRow(
+                title = stringResource(R.string.surf_mode),
+                subtitle = if (state.surfMode) {
+                    stringResource(R.string.share_surf_mode_hint_on)
+                } else {
+                    stringResource(
+                        R.string.share_surf_mode_hint_off,
+                        stringResource(sceneSettingLabel(content.sceneSetting)),
+                    )
+                },
+                checked = state.surfMode,
+                onChange = onSurfMode,
+                icon = if (state.surfMode) SurferFilledIcon else SurferOutlinedIcon,
+            )
+        }
+        if (content.hasTrack) {
+            SectionLabel(stringResource(R.string.share_map))
+            ConnectedChoice(
+                labels = listOf(
+                    stringResource(R.string.share_map_map),
+                    stringResource(R.string.share_map_route),
+                    stringResource(R.string.share_map_none),
+                ),
+                selected = ShareMapMode.entries.indexOf(options.mapMode),
+                onSelect = { i ->
+                    onOptions { it.copy(mapMode = ShareMapMode.entries[i]) }
+                },
+            )
+            if (mapFailed && options.mapMode == ShareMapMode.Map) {
+                Text(
+                    stringResource(R.string.share_map_offline),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            SwitchRow(
+                title = stringResource(R.string.share_hide_ends),
+                subtitle = stringResource(
+                    R.string.share_hide_ends_hint,
+                    Format.integer(200),
+                ),
+                checked = options.hideEnds,
+                onChange = { v -> onOptions { it.copy(hideEnds = v) } },
+            )
+        }
+        content.name?.let { name ->
+            SwitchRow(
+                title = stringResource(R.string.share_show_name),
+                subtitle = stringResource(R.string.share_show_name_hint, name),
+                checked = options.showName,
+                onChange = { v -> onOptions { it.copy(showName = v) } },
+            )
+        }
+        content.place?.let { place ->
+            SwitchRow(
+                title = stringResource(R.string.share_show_place),
+                subtitle = stringResource(R.string.share_show_place_hint, place),
+                checked = options.showPlace,
+                onChange = { v -> onOptions { it.copy(showPlace = v) } },
+            )
+        }
+        Text(
+            stringResource(R.string.share_privacy_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = SaltboardSpacing.m),
+        )
+    }
+}

@@ -9,6 +9,9 @@ a Garmin download (zip with a .fit inside). Everything in it is made up: a fenix
 with five surf_active splits (runs), one interval split that is not a run, a split_summary, an HRM as a second
 device and one record per second. Run 2 has no GPS for its first 4 seconds (heart rate only).
 
+fit_wakesurf_part2_synthetic.zip and fit_wakesurf_part3_synthetic.zip are the next two sessions of the same outing,
+with four runs each on the same loop shifted by about a kilometer, for the share image of joined sessions.
+
 Messages: file_id, device_info x2, record, split, split_summary (FIT protocol 2.0, little-endian, CRCs set).
 
 Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea area:
@@ -143,19 +146,32 @@ def semicircles(deg: float) -> int:
     return int(round(deg * 2**31 / 180.0))
 
 
-def position(t: int, total: int) -> tuple[float, float]:
+def position(t: int, total: int, center: tuple[float, float] = CENTER) -> tuple[float, float]:
     a = 2 * math.pi * t / total
-    return CENTER[0] + 0.01 * math.sin(a), CENTER[1] + 0.015 * (1 - math.cos(a))
+    return center[0] + 0.01 * math.sin(a), center[1] + 0.015 * (1 - math.cos(a))
 
 
 def main() -> None:
+    wakesurf("fit_wakesurf_synthetic.zip", SESSION_START, RUNS)
+
+
+def wakesurf_parts() -> None:
+    """The second and third session of an outing (friends taking turns): other waves, and the same loop
+    shifted, so the tracks of joined sessions can be told apart."""
+    wakesurf("fit_wakesurf_part2_synthetic.zip", fictional_start("wakesurf", 2) + 90 * 60, RUNS[:4],
+             (CENTER[0] - 0.006, CENTER[1] + 0.009))
+    wakesurf("fit_wakesurf_part3_synthetic.zip", fictional_start("wakesurf", 2) + 180 * 60, RUNS[1:],
+             (CENTER[0] + 0.006, CENTER[1] + 0.018))
+
+
+def wakesurf(name: str, start: int, runs: list[tuple], center: tuple[float, float] = CENTER) -> None:
     w = Writer()
     file_id = [(0, ENUM), (1, UINT16), (2, UINT16), (3, UINT32Z), (4, UINT32)]
     device_info = [(253, UINT32), (0, UINT8), (2, UINT16), (4, UINT16)]
     record = [(253, UINT32), (0, SINT32), (1, SINT32), (3, UINT8)]
     split = [(0, ENUM), (1, UINT32), (2, UINT32), (3, UINT32), (4, UINT32), (9, UINT32), (25, UINT32), (27, UINT32), (28, UINT32)]
     split_summary = [(0, ENUM), (3, UINT16), (4, UINT32), (7, UINT32)]
-    fit_start = SESSION_START - FIT_EPOCH
+    fit_start = start - FIT_EPOCH
 
     w.define(0, 0, file_id)
     w.message(0, file_id, {0: 4, 1: 1, 2: 4536, 3: 1_234_567_890, 4: fit_start})
@@ -166,7 +182,7 @@ def main() -> None:
     # Timeline: 60 s warm-up, then run / gap / run ...
     windows = []
     t = 60
-    for distance, elapsed, *_ in RUNS:
+    for distance, elapsed, *_ in runs:
         windows.append((t, t + elapsed))
         t += elapsed + GAP
     total = t
@@ -174,14 +190,14 @@ def main() -> None:
     w.define(2, 20, record)
     for s in range(total + 1):
         run = next((i for i, (a, b) in enumerate(windows) if a <= s <= b), None)
-        base = RUNS[run][4] if run is not None else 85
+        base = runs[run][4] if run is not None else 85
         hr = base + s % 3
-        lat, lon = position(s, total)
+        lat, lon = position(s, total, center)
         no_gps = run == 1 and s < windows[1][0] + NO_GPS_SECONDS_RUN2
         w.message(2, record, {253: fit_start + s, 0: None if no_gps else semicircles(lat), 1: None if no_gps else semicircles(lon), 3: hr})
 
     w.define(3, 312, split)
-    for (distance, elapsed, max_speed, kcal, _), (a, b) in zip(RUNS, windows):
+    for (distance, elapsed, max_speed, kcal, _), (a, b) in zip(runs, windows):
         w.message(3, split, {
             0: 11, 1: elapsed * 1000, 2: elapsed * 1000, 3: int(round(distance * 100)),
             4: int(round(distance / elapsed * 1000)), 9: fit_start + a, 25: int(round(max_speed * 1000)),
@@ -190,24 +206,16 @@ def main() -> None:
     w.message(3, split, {0: 3, 1: 30_000, 2: 30_000, 3: 5_000, 9: fit_start, 27: fit_start + 30})  # interval: not a run
 
     w.define(4, 313, split_summary)
-    active_ms = sum(r[1] for r in RUNS) * 1000
-    w.message(4, split_summary, {0: 11, 3: len(RUNS), 4: active_ms, 7: int(round(max(r[2] for r in RUNS) * 1000))})
+    active_ms = sum(r[1] for r in runs) * 1000
+    w.message(4, split_summary, {0: 11, 3: len(runs), 4: active_ms, 7: int(round(max(r[2] for r in runs) * 1000))})
 
-    fit = w.file()
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        info = zipfile.ZipInfo("synthetic.fit", date_time=ZIP_TIME)
-        info.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(info, fit)
-    OUT.write_bytes(buf.getvalue())
-
-    print(f"wrote {OUT} ({len(fit)} bytes FIT)")
-    for i, ((distance, elapsed, max_speed, kcal, base), (a, b)) in enumerate(zip(RUNS, windows)):
+    write_zip(name, w.file())
+    for i, ((distance, elapsed, max_speed, kcal, base), (a, b)) in enumerate(zip(runs, windows)):
         hrs = [base + s % 3 for s in range(a, b + 1)]
         gps = sum(1 for s in range(a, b + 1) if not (i == 1 and s < a + NO_GPS_SECONDS_RUN2))
-        print(f"run {i + 1}: start {SESSION_START + a} end {SESSION_START + b} avgSpeed {int(round(distance / elapsed * 1000)) / 1000} "
+        print(f"run {i + 1}: start {start + a} end {start + b} avgSpeed {int(round(distance / elapsed * 1000)) / 1000} "
               f"avgHr {sum(hrs) / len(hrs):.6f} maxHr {max(hrs)} points {gps}")
-    print("active", active_ms / 1000, "first lat", position(windows[0][0], total))
+    print("active", active_ms / 1000, "first lat", position(windows[0][0], total, center))
 
 
 def write_zip(name: str, fit: bytes) -> Path:
@@ -537,7 +545,7 @@ def run_charts() -> None:
 
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:] or ["main", "run_laps", "hike", "pool", "pool_yards", "workout", "rowing_laps", "walk_laps",
-                             "run_charts", "walk_indoor"]
+    names = sys.argv[1:] or ["main", "wakesurf_parts", "run_laps", "hike", "pool", "pool_yards", "workout",
+                             "rowing_laps", "walk_laps", "run_charts", "walk_indoor"]
     for name in names:
         globals()[name]()

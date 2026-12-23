@@ -90,10 +90,10 @@
     <string name="settings_contact">Contact et retours</string>
     <string name="settings_email">Écrire au développeur</string>
     <string name="settings_clear_cache">Effacer les données enregistrées</string>
-    <string name="settings_cache_cleared">Données enregistrées effacées</string>
+    <string name="settings_cache_cleared">Données enregistrées effacées. Les séances réunies le restent.</string>
     <string name="settings_log_out">Se déconnecter</string>
     <string name="settings_log_out_title">Se déconnecter ?</string>
-    <string name="settings_log_out_text">Votre clé API et toutes les données enregistrées seront supprimées de ce téléphone.</string>
+    <string name="settings_log_out_text">Votre clé API, toutes les données enregistrées et vos séances réunies seront supprimées de ce téléphone. Vos activités restent dans Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Ouvrir Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Ouvrir Garmin Connect, ouvre une autre app</string>

@@ -35,12 +35,27 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
-/** Frosted text panel: overline, hero metric, three secondary metrics and the optional sweat line. */
+/** The sizes (px) of the text panel: the post, the story, and the story with room to spare. */
+internal enum class SharePanelSize(val heroPx: Int, val gapPx: Int, val verticalPaddingPx: Int) {
+    Compact(120, 18, 40),
+    Regular(140, 22, 40),
+    Large(180, 30, 54),
+}
+
+/**
+ * Frosted text panel: overline, hero metric, three secondary metrics, then the parts of joined
+ * sessions or the optional sweat line of a single activity.
+ */
 @Composable
-internal fun TextPanel(model: ShareCardModel, story: Boolean, onSwapMetric: ((Int) -> Unit)?) {
+internal fun TextPanel(
+    model: ShareCardModel,
+    size: SharePanelSize,
+    onSwapMetric: ((Int) -> Unit)?,
+) {
     val p = model.palette
     val c = model.content
     Column(
@@ -48,26 +63,16 @@ internal fun TextPanel(model: ShareCardModel, story: Boolean, onSwapMetric: ((In
             .fillMaxWidth()
             .clip(SaltboardTheme.corners.shape(54.dp))
             .background(p.panel)
-            .padding(horizontal = 54.dp, vertical = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(if (story) 22.dp else 18.dp),
+            .padding(horizontal = 54.dp, vertical = size.verticalPaddingPx.dp),
+        verticalArrangement = Arrangement.spacedBy(size.gapPx.dp),
     ) {
-        Text(
-            overline(model),
-            style = TextStyle(
-                fontSize = 30.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 4.sp,
-                color = p.ink,
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Overline(model)
         c.hero?.let { hero ->
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     hero.number,
                     style = TextStyle(
-                        fontSize = (if (story) 140 else 120).sp,
+                        fontSize = size.heroPx.sp,
                         fontWeight = FontWeight.Bold,
                         color = p.ink,
                         fontFeatureSettings = "tnum",
@@ -143,6 +148,7 @@ internal fun TextPanel(model: ShareCardModel, story: Boolean, onSwapMetric: ((In
                 }
             }
         }
+        if (c.parts.isNotEmpty()) PartsStrip(model, large = size == SharePanelSize.Large)
         val sweat = c.sweatMl
         if (model.showSweat && sweat != null) {
             Row(
@@ -168,15 +174,59 @@ internal fun TextPanel(model: ShareCardModel, story: Boolean, onSwapMetric: ((In
     }
 }
 
-/** "MORNING RUN · SUN 22 NOV" (+ " · DUBAI" with "Show place name"); never the start time. */
+/**
+ * "RUNNING · SUN 22 NOV" (+ " · DUBAI" with "Show place name"); never the start time. Joined
+ * sessions have the longer "WAKESURF, 2 PARTS", so their date stands at the end of the line, where
+ * a long sport cannot push it out.
+ */
 @Composable
-private fun overline(model: ShareCardModel): String {
+private fun Overline(model: ShareCardModel) {
     val c = model.content
     val date = c.date?.let { Format.date(it, DateSkeleton.WEEKDAY_DAY_MONTH) }
-    val title = c.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.activity_title)
-    return listOfNotNull(title, date, c.place?.takeIf { model.showPlace })
-        .joinToString(" · ")
-        .uppercase(Format.locale())
+    val title = shareTitle(c, model.showName)
+    val place = c.place?.takeIf { model.showPlace }
+    if (c.parts.isEmpty()) {
+        OverlineText(listOfNotNull(title, date, place), model)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        OverlineText(listOfNotNull(title, place), model, Modifier.weight(1f), maxLines = 2)
+        OverlineText(listOfNotNull(date), model)
+    }
+}
+
+/** [texts] in spaced capitals, on one line unless [maxLines] allows more. */
+@Composable
+private fun OverlineText(
+    texts: List<String>,
+    model: ShareCardModel,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+) {
+    Text(
+        texts.joinToString(" · ").uppercase(Format.locale()),
+        style = TextStyle(
+            fontSize = 30.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 4.sp,
+            color = model.palette.ink,
+        ),
+        modifier = modifier,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/**
+ * What the image is called, on it and in the text sent with it: the sport, or the activity's name
+ * when [showName] is on and there is one, and the number of joined sessions: "Wakesurf, 2 parts".
+ */
+@Composable
+internal fun shareTitle(content: ShareContent, showName: Boolean): String {
+    val title = content.name?.takeIf { showName } ?: activityTypeLabel(content.typeKey)
+    val parts = content.parts.size
+    if (parts == 0) return title
+    return pluralStringResource(R.plurals.share_title_parts, parts, title, Format.integer(parts))
 }
 
 /** The unit after a number: the symbol, or a word for counts ("waves"). */

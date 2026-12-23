@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,24 +19,27 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -56,7 +58,7 @@ internal fun shareMapCredit(credit: String, licence: String): String = "$credit\
 
 /** Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit (required). */
 @Composable
-internal fun MapCard(model: ShareCardModel, heightPx: Int) {
+internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     val image = model.mapImage ?: return
     val bitmap = remember(image) { image.bitmap.asImageBitmap() }
     val corners = SaltboardTheme.corners
@@ -67,26 +69,18 @@ internal fun MapCard(model: ShareCardModel, heightPx: Int) {
         stringResource(R.string.share_map_credit),
         stringResource(R.string.share_map_licence),
     )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(heightPx.dp)
-            .clip(shape)
-            .border(9.dp, Color.White, shape),
-    ) {
+    Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
             val scale = size.width / bitmap.width
-            val srcHeight = (size.height / scale).toInt().coerceAtMost(bitmap.height)
-            drawImage(
-                bitmap,
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(bitmap.width, srcHeight),
-                dstSize = IntSize(size.width.toInt(), (srcHeight * scale).toInt()),
-            )
-            val points = model.route.map { p ->
-                image.camera.project(p).let { (x, y) -> Offset(x * scale, y * scale) }
+            // In a card lower than the snapshot was taken for, its middle, where the tracks are.
+            val hidden = (image.visibleHeightPx * scale - size.height).coerceAtLeast(0f)
+            translate(top = -hidden / 2) {
+                drawImage(
+                    bitmap,
+                    dstSize = IntSize(size.width.toInt(), (bitmap.height * scale).toInt()),
+                )
+                drawRoutes(model, color, image.camera, scale, measurer)
             }
-            drawRoute(points, color, model, image.camera, scale)
             val pad = 8f
             val x = 30f
             // The credit is Latin text: always left to right, wrapped inside the card if it gets too long.
@@ -116,14 +110,109 @@ internal fun MapCard(model: ShareCardModel, heightPx: Int) {
 @Composable
 internal fun RouteOnly(model: ShareCardModel, modifier: Modifier) {
     val color = activityColor(model)
+    val measurer = rememberTextMeasurer()
     Canvas(modifier) {
-        val camera =
-            MapCamera.fit(model.route, size.width.toInt(), size.height.toInt(), padding = 0.08)
-                ?: return@Canvas
-        val points = model.route.map { camera.project(it).let { (x, y) -> Offset(x, y) } }
-        drawRoute(points, color, model, camera, 1f)
+        val camera = MapCamera.fit(
+            model.routes.flatten(),
+            size.width.toInt(),
+            size.height.toInt(),
+            padding = 0.08,
+        ) ?: return@Canvas
+        drawRoutes(model, color, camera, 1f, measurer)
     }
 }
+
+/**
+ * The track of one activity in its sport's [color], or one track per joined session. The sessions'
+ * tracks are drawn one by one, so no line crosses a break.
+ */
+private fun DrawScope.drawRoutes(
+    model: ShareCardModel,
+    color: Color,
+    camera: MapCamera,
+    scale: Float,
+    measurer: TextMeasurer,
+) {
+    val routes = model.routes.map { route ->
+        route.map { p -> camera.project(p).let { (x, y) -> Offset(x * scale, y * scale) } }
+    }
+    if (model.content.parts.isEmpty()) {
+        drawRoute(routes.single(), color, model, camera, scale)
+    } else {
+        drawParts(routes, model.palette, measurer)
+    }
+}
+
+/**
+ * The tracks of joined sessions: each in its part's color and line style ([PART_DASHES]) with its
+ * number where it starts. Without color the styles and numbers still tell the parts apart. The
+ * numbers come last, side by side when parts start at the same spot ([spreadNumbers]).
+ */
+private fun DrawScope.drawParts(
+    routes: List<List<Offset>>,
+    palette: SharePalette,
+    measurer: TextMeasurer,
+) {
+    val drawn = routes.withIndex().filter { it.value.size >= 2 }
+    val halo = if (palette.darkMap) Color(0xFF0E1C26) else Color.White
+    drawn.forEach { (i, points) ->
+        val path = polyline(points)
+        drawPath(path, halo.copy(alpha = 0.85f), style = roundStroke(20f))
+        val dashes = PART_DASHES[i % PART_DASHES.size]
+        drawPath(path, palette.partColor(i), style = roundStroke(10f, dashes))
+    }
+    val starts = drawn.map { it.value.first() }
+    spreadNumbers(starts, size.width).forEachIndexed { n, center ->
+        val index = drawn[n].index
+        drawCircle(halo, NUMBER_RADIUS_PX + 4f, center)
+        drawCircle(palette.partColor(index), NUMBER_RADIUS_PX, center)
+        val number = measurer.measure(Format.integer(index + 1), partNumberStyle(palette))
+        val half = Offset(number.size.width / 2f, number.size.height / 2f)
+        drawText(number, topLeft = center - half)
+    }
+}
+
+/** Radius (px) of a part's number on the map. */
+private const val NUMBER_RADIUS_PX = 22f
+
+/** Solid, dashed, dotted, dash and dot; from the fifth part on they repeat. */
+private val PART_DASHES: List<FloatArray?> = listOf(
+    null,
+    floatArrayOf(26f, 22f),
+    floatArrayOf(1f, 20f),
+    floatArrayOf(30f, 20f, 1f, 20f),
+)
+
+/**
+ * The centers of the parts' numbers for tracks that begin at [starts], on a map [width] px wide: a
+ * number that would cover an earlier one moves aside until it is free, to the right or, at the
+ * map's edge, to the left.
+ */
+internal fun spreadNumbers(starts: List<Offset>, width: Float): List<Offset> {
+    val step = 2 * (NUMBER_RADIUS_PX + 4f)
+    val placed = mutableListOf<Offset>()
+    starts.forEach { start ->
+        fun free(at: Offset) = placed.none { (it - at).getDistance() < step }
+        val right = generateSequence(start) { it + Offset(step / 2, 0f) }
+            .takeWhile { it.x <= width - step / 2 }
+        val left = generateSequence(start) { it - Offset(step / 2, 0f) }
+            .takeWhile { it.x >= step / 2 }
+        placed += (right + left).firstOrNull(::free) ?: start
+    }
+    return placed
+}
+
+private fun polyline(points: List<Offset>): Path = Path().apply {
+    moveTo(points.first().x, points.first().y)
+    points.drop(1).forEach { lineTo(it.x, it.y) }
+}
+
+private fun roundStroke(width: Float, dashes: FloatArray? = null) = Stroke(
+    width = width,
+    cap = StrokeCap.Round,
+    join = StrokeJoin.Round,
+    pathEffect = dashes?.let { PathEffect.dashPathEffect(it) },
+)
 
 private fun DrawScope.drawRoute(
     points: List<Offset>,
@@ -133,20 +222,9 @@ private fun DrawScope.drawRoute(
     scale: Float,
 ) {
     if (points.size < 2) return
-    val path = Path().apply {
-        moveTo(points.first().x, points.first().y)
-        points.drop(1).forEach { lineTo(it.x, it.y) }
-    }
-    drawPath(
-        path,
-        Color.White.copy(alpha = 0.85f),
-        style = Stroke(width = 20f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-    )
-    drawPath(
-        path,
-        color,
-        style = Stroke(width = 11f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-    )
+    val path = polyline(points)
+    drawPath(path, Color.White.copy(alpha = 0.85f), style = roundStroke(20f))
+    drawPath(path, color, style = roundStroke(11f))
     // Finish flag (checkered disc) first, then the start dot on top for loops.
     val end = points.last()
     drawCircle(Color.White, 17f, end)

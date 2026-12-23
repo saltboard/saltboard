@@ -41,6 +41,19 @@ class SyntheticGarminRepositoryTest {
         assertFalse(repo.syncStatus.value.offline)
     }
 
+    /** Offline the older sessions of an outing are known, but their FIT files are not saved. */
+    @Test
+    fun offlineAnOlderSessionHasNoFile() = runTest {
+        val repo = repository(QaState.Offline, QaDataSet.TwoWakesurfSessions)
+        val (newest, older) = repo.activitiesIn(DateRange.day(today)).map { it.activityId }
+        val target = File.createTempFile("saltboard", ".zip")
+        assertNotNull(repo.activity(older))
+        assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(newest, target))
+        val error = runCatching { repo.downloadActivityFile(older, target) }.exceptionOrNull()
+        assertTrue("$error", error is GarminException.Network)
+        target.delete()
+    }
+
     @Test
     fun loadingNeverAnswers() = runTest {
         val repo = repository(QaState.Loading)

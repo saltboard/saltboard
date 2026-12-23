@@ -7,4 +7,6 @@
     <string name="share_show_brand">Tampilkan Saltboard</string>
     <string name="share_show_brand_hint">Ikon dan nama aplikasi pada gambar. Atribusi Garmin selalu tetap ada.</string>
     <string name="share_preview_expand">Tampilkan pratinjau lengkap</string>
+    <string name="share_show_name">Tampilkan nama aktivitas</string>
+    <string name="share_show_name_hint">“%1$s” sebagai ganti nama olahraga, juga dalam teks yang dikirim bersama gambar</string>
 </resources>

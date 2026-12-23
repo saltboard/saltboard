@@ -7,4 +7,6 @@
     <string name="share_show_brand">Saltboard zeigen</string>
     <string name="share_show_brand_hint">App-Symbol und Name auf dem Bild. Der Garmin-Quellenhinweis bleibt immer.</string>
     <string name="share_preview_expand">Ganze Vorschau zeigen</string>
+    <string name="share_show_name">Namen der Aktivität zeigen</string>
+    <string name="share_show_name_hint">„%1$s“ statt der Sportart, auch im Text, der mit dem Bild gesendet wird</string>
 </resources>

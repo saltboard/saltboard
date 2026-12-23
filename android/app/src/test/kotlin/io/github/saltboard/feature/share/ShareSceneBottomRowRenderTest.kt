@@ -139,7 +139,7 @@ class ShareSceneBottomRowRenderTest {
             format = base.format,
             palette = base.palette,
             mapMode = base.mapMode,
-            route = base.route,
+            routes = base.routes,
             runMarkers = base.runMarkers,
             mapImage = base.mapImage,
             showPlace = base.showPlace,

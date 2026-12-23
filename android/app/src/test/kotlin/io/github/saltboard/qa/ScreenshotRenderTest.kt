@@ -115,6 +115,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
                 SyntheticNetworkLog.prepare(container.developerOptions, request.screen.kind)
             }
         }
+        case.share?.let { joinSessions(it, request, account, container) }
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
@@ -128,6 +129,18 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         File(dir, case.fileName).outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
         }
+    }
+
+    /** `share_parts` on the Share screen: the newest sessions of the data set, joined before. */
+    private fun joinSessions(
+        share: QaShare,
+        request: QaRequest,
+        account: SyntheticAccount,
+        container: QaContainer,
+    ) {
+        if (request.screen.kind != QaScreen.Kind.ShareScreen || share.parts == 1) return
+        val ids = account.activities.take(share.parts).map { it.id }.reversed()
+        runBlocking { container.outings.edit { it.join(ids) } }
     }
 
     /** Draws the whole app on [route], steps to the case's lap and scroll position. */

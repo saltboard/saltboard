@@ -26,7 +26,7 @@
     <string name="share_hide_ends_hint">%1$s m são cortados nas duas pontas</string>
     <string name="share_show_place">Mostrar nome do local</string>
     <string name="share_show_place_hint">“%1$s” abaixo da data</string>
-    <string name="share_privacy_note">A imagem é criada neste celular e só vai para onde você a enviar ou salvar. Ela mostra a data, não o horário de início, e não leva dados de localização ocultos, mas a rota, o nome do local ou o nome da atividade podem mostrar onde você esteve. Toque em uma métrica na prévia para trocá-la.</string>
+    <string name="share_privacy_note">A imagem é criada neste celular e só vai para onde você a enviar ou salvar. Ela mostra a data, não o horário de início, e não leva dados de localização ocultos, mas a rota pode mostrar onde você esteve, assim como o nome do local e o da atividade, se você os ativar. Toque em uma métrica na prévia para trocá-la.</string>
     <string name="share_save">Salvar imagem</string>
     <string name="share_share">Compartilhar…</string>
     <string name="share_saved">Salva em Fotos</string>

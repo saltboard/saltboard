@@ -90,10 +90,10 @@ class ShareSceneTest {
 
     @Test
     fun mapCountsOnlyWhenOneIsDrawn() {
-        assertTrue(shareMapShown(ShareMapMode.Map, hasMapImage = true, routePoints = 0))
-        assertTrue(shareMapShown(ShareMapMode.Map, hasMapImage = false, routePoints = 2))
-        assertTrue(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, routePoints = 5))
-        assertFalse(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, routePoints = 1))
-        assertFalse(shareMapShown(ShareMapMode.None, hasMapImage = true, routePoints = 5))
+        assertTrue(shareMapShown(ShareMapMode.Map, hasMapImage = true, hasRoute = false))
+        assertTrue(shareMapShown(ShareMapMode.Map, hasMapImage = false, hasRoute = true))
+        assertTrue(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, hasRoute = true))
+        assertFalse(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, hasRoute = false))
+        assertFalse(shareMapShown(ShareMapMode.None, hasMapImage = true, hasRoute = true))
     }
 }
