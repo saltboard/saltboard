@@ -6,6 +6,7 @@ package io.github.saltboard.feature.share
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -81,8 +83,13 @@ internal fun SessionsBand(
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         sessions.missingPart?.let { number ->
-            BandRow(stringResource(R.string.share_part_missing, Format.integer(number))) {
-                TextButton(onClick = actions.onRetry, shapes = saltboardButtonShapes()) {
+            val text = stringResource(R.string.share_part_missing, Format.integer(number))
+            BandRow(text) { modifier ->
+                TextButton(
+                    onClick = actions.onRetry,
+                    shapes = saltboardButtonShapes(),
+                    modifier = modifier,
+                ) {
                     Text(stringResource(R.string.action_retry))
                 }
             }
@@ -97,16 +104,24 @@ internal fun SessionsBand(
 
                 SessionsChange.Separated -> stringResource(R.string.share_sessions_separated)
             }
-            BandRow(text) {
-                TextButton(onClick = actions.onUndo, shapes = saltboardButtonShapes()) {
+            BandRow(text) { modifier ->
+                TextButton(
+                    onClick = actions.onUndo,
+                    shapes = saltboardButtonShapes(),
+                    modifier = modifier,
+                ) {
                     Text(stringResource(R.string.share_sessions_undo))
                 }
             }
         }
         // Right after "Separate" the same offer would only ask to take that back.
         if (sessions.offer > 0 && sessions.changed != SessionsChange.Separated) {
-            BandRow(stringResource(R.string.share_sessions_offer)) {
-                FilledTonalButton(onClick = actions.onJoin, shapes = saltboardButtonShapes()) {
+            BandRow(stringResource(R.string.share_sessions_offer)) { modifier ->
+                FilledTonalButton(
+                    onClick = actions.onJoin,
+                    shapes = saltboardButtonShapes(),
+                    modifier = modifier,
+                ) {
                     Text(
                         pluralStringResource(
                             R.plurals.share_sessions_join,
@@ -120,23 +135,35 @@ internal fun SessionsBand(
     }
 }
 
-/** A sentence with its button; with a large font the button moves to its own line. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * A sentence with its [button]: side by side, or the sentence above a full-width button where the
+ * width does not hold both ([shareSentenceBesideButton]).
+ */
 @Composable
-private fun BandRow(text: String, button: @Composable () -> Unit) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(bottom = SaltboardSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun BandRow(text: String, button: @Composable (Modifier) -> Unit) {
+    val fontScale = LocalDensity.current.fontScale
+    val sentence = @Composable { modifier: Modifier ->
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        button()
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = SaltboardSpacing.xs)) {
+        if (shareSentenceBesideButton(maxWidth.value, fontScale)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                sentence(Modifier.weight(1f))
+                button(Modifier)
+            }
+        } else {
+            Column {
+                sentence(Modifier.fillMaxWidth())
+                button(Modifier.fillMaxWidth())
+            }
+        }
     }
 }
 

@@ -215,7 +215,9 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 `share_style`, `share_format`, `share_background` and `share_name` as the choices made there (an activity without a
 track has no map), `share_parts` as that many of the newest sessions joined before (with `two-wakesurf-sessions` or
 `three-wakesurf-sessions`; `1` shows the offer to join them),
-and every other input as any screen. Saving, the share sheet and swiping between the formats stay checks on a phone.
+and every other input as any screen. **Publish evidence** refuses file names with both a share choice and a scroll
+position, so evidence of the options below the window takes a tall window (`system=screen=411x1900`) instead of
+`scroll_to`. Saving, the share sheet and swiping between the formats stay checks on a phone.
 
 ### States
 
