@@ -194,7 +194,7 @@ class ActivityRunScopeTest {
             ActivitySummary(distance = 1200.0, averageTemperature = 28.0),
             units = imperial,
         ).associate { it.label to it.value }
-        assertEquals(StatValue("1,200", "m"), swim[R.string.act_stat_distance_approx])
+        assertEquals(StatValue("1,200", "m"), swim[R.string.act_stat_distance])
         assertEquals(StatValue("82", "°F"), swim[R.string.act_stat_water_temp])
     }
 }

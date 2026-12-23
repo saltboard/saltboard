@@ -138,7 +138,7 @@ class StatsPerSportTest {
         val stats = statsFor(DetailKind.Swim, full.copy(distance = 1500.0))
         assertEquals(
             listOf(
-                R.string.act_stat_distance_approx,
+                R.string.act_stat_distance,
                 R.string.act_stat_duration,
                 R.string.act_stat_avg_pace,
                 R.string.act_stat_swolf,

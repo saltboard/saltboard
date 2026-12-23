@@ -181,8 +181,7 @@ class RowingSplitRenderTest(private val language: String) {
         }
         val distance = Bidi.strip(Format.lengthMeasure(91.44, LengthUnit.Yards).text)
         val drawn = drawnTexts().filter { Bidi.strip(it.text) == distance }
-        // The fastest interval shows its mark instead.
-        assertEquals(language, 2, drawn.size)
+        assertEquals(language, 3, drawn.size)
         drawn.forEach { assertTrue("$language: $it", !it.cut && it.fitsWidth && it.fitsHeight) }
     }
 

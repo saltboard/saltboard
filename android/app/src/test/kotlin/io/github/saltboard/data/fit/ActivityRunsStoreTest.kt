@@ -3,12 +3,16 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +25,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -117,7 +122,67 @@ class ActivityRunsStoreTest {
         )
     }
 
+    /** Version 8 of the cache has no pool unit. */
+    private fun cacheVersion8(fixture: String) {
+        val zip = javaClass.classLoader!!.getResource("fixtures/$fixture")!!.readBytes()
+        val runs = FitRuns.fromFit(FitRuns.fitBytes(zip.inputStream())!!)
+        dir.mkdirs()
+        File(dir, "$ACTIVITY_ID.json").writeText(
+            ActivityRuns.encodeCache(runs.copy(poolUnit = null, version = 8)),
+        )
+    }
+
+    /** Counts the downloads; each writes the yard pool's file, or fails without [online]. */
+    private class YardPoolRepository(private val online: Boolean) :
+        GarminRepository by FakeGarminRepository() {
+        var downloads = 0
+
+        override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
+            downloads++
+            if (!online) throw GarminException.Network(IOException("offline"))
+            target.parentFile?.mkdirs()
+            val fixture = javaClass.classLoader!!.getResource(YARD_POOL)!!
+            target.writeBytes(fixture.readBytes())
+            return ActivityFileDownload.Saved
+        }
+    }
+
+    @Test
+    fun aRunCachedWithoutAPoolUnitIsNotDownloadedAgain() = runTest {
+        cacheVersion8("fit_run_laps_synthetic.zip")
+        val repo = YardPoolRepository(online = false)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+        assertTrue(store.runs(ACTIVITY_ID)!!.laps.isNotEmpty())
+        assertEquals(0, repo.downloads)
+    }
+
+    @Test
+    fun aPoolSwimCachedWithoutItsUnitIsDownloadedOnce() = runTest {
+        cacheVersion8("fit_pool_yards_synthetic.zip")
+        val repo = YardPoolRepository(online = true)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+        repeat(2) { assertEquals(LengthUnit.Yards, store.runs(ACTIVITY_ID)?.poolUnit) }
+        assertEquals(1, repo.downloads)
+    }
+
+    /** Offline or after a 429, the old file still gives the laps, in meters. */
+    @Test
+    fun aPoolSwimCachedWithoutItsUnitKeepsItsLapsWhenTheDownloadFails() = runTest {
+        cacheVersion8("fit_pool_yards_synthetic.zip")
+        val repo = YardPoolRepository(online = false)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+        val runs = store.runs(ACTIVITY_ID)!!
+        assertEquals(5, runs.laps.size)
+        assertNull(runs.poolUnit)
+        assertEquals(1, repo.downloads)
+    }
+
     private companion object {
+        const val YARD_POOL = "fixtures/fit_pool_yards_synthetic.zip"
+
         const val ACTIVITY_ID = 7L
     }
 }

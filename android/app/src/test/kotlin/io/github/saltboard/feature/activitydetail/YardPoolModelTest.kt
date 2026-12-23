@@ -15,6 +15,8 @@ import io.github.saltboard.data.model.ActivityType
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -66,8 +68,11 @@ class YardPoolModelTest {
 
     private fun ActivityDetailUi.value(label: Int) = stats.single { it.label == label }.value
 
-    private fun assertInMeters(ui: ActivityDetailUi) {
-        assertEquals(StatValue("274", "m"), ui.value(R.string.act_stat_distance_approx))
+    private fun assertInMeters(
+        ui: ActivityDetailUi,
+        distanceLabel: Int = R.string.act_stat_distance,
+    ) {
+        assertEquals(StatValue("274", "m"), ui.value(distanceLabel))
         assertEquals(
             StatValue("1:49", "/100 m", PaceLength.Swim100m),
             ui.value(R.string.act_stat_avg_pace),
@@ -79,7 +84,7 @@ class YardPoolModelTest {
     fun theStatsOfAYardPoolAreInYardsInBothUnitSystems() {
         UnitSystem.entries.forEach { units ->
             val ui = detail(yardPool, units)
-            assertEquals(StatValue("300", "yd"), ui.value(R.string.act_stat_distance_approx))
+            assertEquals(StatValue("300", "yd"), ui.value(R.string.act_stat_distance))
             assertEquals(
                 StatValue("1:40", "/100 yd", PaceLength.Swim100yd),
                 ui.value(R.string.act_stat_avg_pace),
@@ -104,8 +109,19 @@ class YardPoolModelTest {
     /** The watch's own setting may sit in an open-water file: there is no pool to follow. */
     @Test
     fun openWaterIsInMeters() {
-        assertInMeters(detail(yardPool, type = "open_water_swimming"))
+        assertInMeters(
+            detail(yardPool, type = "open_water_swimming"),
+            R.string.act_stat_distance_approx,
+        )
         assertEquals(LapAxis.PacePer100m, buildLapsModel("open_water_swimming", yardPool)!!.axis)
+    }
+
+    /** GPS drifts in open water; a pool's distance is counted in lengths. */
+    @Test
+    fun onlyAnOpenWaterDistanceIsApproximate() {
+        assertTrue(detail(runs = null, type = "open_water_swimming").distanceApprox)
+        assertFalse(detail(runs = null).distanceApprox)
+        assertFalse(detail(yardPool).distanceApprox)
     }
 
     /**
