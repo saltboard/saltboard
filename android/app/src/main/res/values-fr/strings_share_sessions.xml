@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- French (fr). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s partie</item>
+        <item quantity="many">%1$s, %2$s de parties</item>
+        <item quantity="other">%1$s, %2$s parties</item>
+    </plurals>
+    <string name="share_sessions">Séances</string>
+    <string name="share_sessions_offer">Le même sport de nouveau en moins d’une heure</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">Réunir %1$s séance</item>
+        <item quantity="many">Réunir %1$s de séances</item>
+        <item quantity="other">Réunir %1$s séances</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s séance réunie</item>
+        <item quantity="many">%1$s de séances réunies</item>
+        <item quantity="other">%1$s séances réunies</item>
+    </plurals>
+    <string name="share_sessions_separated">Séances séparées</string>
+    <string name="share_sessions_undo">Annuler</string>
+    <string name="share_sessions_add">Ajouter une séance</string>
+    <string name="share_sessions_separate">Séparer les séances</string>
+    <string name="share_part_missing">Impossible de charger la partie %1$s. Vous pourrez enregistrer ou partager l’image quand toutes les parties seront là.</string>
+    <string name="share_part_not_loaded">Non chargée</string>
+</resources>

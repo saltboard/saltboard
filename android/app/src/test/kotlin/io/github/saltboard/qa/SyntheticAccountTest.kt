@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -165,6 +166,32 @@ class SyntheticAccountTest {
         assertEquals(1_371.6, swims.first().distanceMeters!!, 1e-9)
         assertEquals(swims.first(), account(QaDataSet.YardPoolSwim).activities.first())
         assertTrue(swims.drop(1).all { it.fitFixture == it.type.fitFixture })
+    }
+
+    /** Two or three wakesurf sessions in a row on the newest day, which the Share screen joins. */
+    @Test
+    fun theNewestDayCanHoldAnOuting() {
+        mapOf(
+            QaDataSet.TwoWakesurfSessions to 2,
+            QaDataSet.ThreeWakesurfSessions to 3,
+        ).forEach { (set, count) ->
+            // Before the last session is over the newest outing is yesterday's.
+            listOf(noon, noon.withHour(9)).forEach { now ->
+                val account = account(set, now)
+                val newest = account.activities.first()
+                assertTrue(newest.start.plusSeconds(newest.durationSeconds.toLong()) < now)
+                val items = account.activities.take(5).map(account::listItem)
+                val outing = account.activities.take(count).map { it.id }.reversed()
+                assertEquals(set.key, outing, outingOf(newest.id, items))
+                assertEquals(
+                    count,
+                    account.activities.take(count).map {
+                        it.fitFixture
+                    }.toSet().size,
+                )
+            }
+        }
+        assertEquals(1, newestSessions(QaDataSet.WakesurfSession))
     }
 
     @Test

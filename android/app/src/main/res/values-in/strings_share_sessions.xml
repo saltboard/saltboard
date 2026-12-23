@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="other">%1$s, %2$s bagian</item>
+    </plurals>
+    <string name="share_sessions">Sesi</string>
+    <string name="share_sessions_offer">Olahraga yang sama lagi dalam satu jam</string>
+    <plurals name="share_sessions_join">
+        <item quantity="other">Gabungkan %1$s sesi</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="other">%1$s sesi digabungkan</item>
+    </plurals>
+    <string name="share_sessions_separated">Sesi dipisahkan</string>
+    <string name="share_sessions_undo">Urungkan</string>
+    <string name="share_sessions_add">Tambahkan sesi</string>
+    <string name="share_sessions_separate">Pisahkan sesi</string>
+    <string name="share_part_missing">Bagian %1$s tidak dapat dimuat. Gambar dapat disimpan atau dibagikan setelah semua bagian tersedia.</string>
+    <string name="share_part_not_loaded">Belum dimuat</string>
+</resources>

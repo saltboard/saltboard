@@ -82,10 +82,10 @@
     <string name="settings_contact">聯絡與意見回饋</string>
     <string name="settings_email">寄電子郵件給開發者</string>
     <string name="settings_clear_cache">清除已儲存的資料</string>
-    <string name="settings_cache_cleared">已清除儲存的資料</string>
+    <string name="settings_cache_cleared">已清除儲存的資料。已合併的活動仍保持合併。</string>
     <string name="settings_log_out">登出</string>
     <string name="settings_log_out_title">要登出嗎？</string>
-    <string name="settings_log_out_text">這會從這部手機上刪除你的 API 金鑰和所有已儲存的資料。</string>
+    <string name="settings_log_out_text">這會從這部手機上刪除你的 API 金鑰、所有已儲存的資料和合併活動的記錄。你的活動仍保留在 Garmin Connect 中。</string>
     <string name="hint_open_garmin_connect">開啟 Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">開啟 Garmin Connect，將開啟另一個應用程式</string>
 

@@ -112,10 +112,10 @@
     <string name="settings_contact">Contact &amp; feedback</string>
     <string name="settings_email">Email the maintainer</string>
     <string name="settings_clear_cache">Clear saved data</string>
-    <string name="settings_cache_cleared">Saved data cleared</string>
+    <string name="settings_cache_cleared">Saved data cleared. Joined sessions stay joined.</string>
     <string name="settings_log_out">Log out</string>
     <string name="settings_log_out_title">Log out?</string>
-    <string name="settings_log_out_text">This removes your API key and all saved data from this phone.</string>
+    <string name="settings_log_out_text">This removes your API key, all saved data and your joined sessions from this phone. Your activities stay in Garmin Connect.</string>
 
     <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
     <string name="hint_open_garmin_connect">Open Garmin Connect</string>

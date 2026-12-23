@@ -58,6 +58,15 @@ class ShareLayoutTest {
     }
 
     @Test
+    fun theSessionsLinesLeaveTheOptionsRoom() {
+        assertTrue(shareSessionsAbovePreview(viewportDp = 620f))
+        assertTrue(shareSessionsAbovePreview(viewportDp = 620f, fontScale = 1.3f))
+        // Landscape, and a large font on a small phone.
+        assertFalse(shareSessionsAbovePreview(viewportDp = 220f))
+        assertFalse(shareSessionsAbovePreview(viewportDp = 620f, fontScale = 2f))
+    }
+
+    @Test
     fun scrollingCollapsesThenPinsAndPullingDownExpands() {
         val h = sharePreviewHeights(viewportDp = 680f)
         var c = 0f

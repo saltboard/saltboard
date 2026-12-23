@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="other">%1$s、%2$s パート</item>
+    </plurals>
+    <string name="share_sessions">セッション</string>
+    <string name="share_sessions_offer">同じスポーツを一時間以内に再開しています</string>
+    <plurals name="share_sessions_join">
+        <item quantity="other">%1$s 件のセッションを結合</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="other">%1$s 件のセッションを結合しました</item>
+    </plurals>
+    <string name="share_sessions_separated">セッションを分けました</string>
+    <string name="share_sessions_undo">元に戻す</string>
+    <string name="share_sessions_add">セッションを追加</string>
+    <string name="share_sessions_separate">セッションを分ける</string>
+    <string name="share_part_missing">パート %1$s を読み込めませんでした。すべてのパートがそろうと、画像を保存または共有できます。</string>
+    <string name="share_part_not_loaded">未読み込み</string>
+</resources>

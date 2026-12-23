@@ -91,6 +91,27 @@ class ActivityRunsStoreTest {
         )
     }
 
+    /** The parts of joined sessions load side by side: a slow one holds up only itself. */
+    @Test
+    fun aRunningDownloadDoesNotBlockAnotherActivity() = runTest {
+        cacheVersion8("fit_run_laps_synthetic.zip")
+        val repo = object : GarminRepository by FakeGarminRepository() {
+            override suspend fun downloadActivityFile(
+                id: Long,
+                target: File,
+            ): ActivityFileDownload = awaitCancellation()
+        }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+        val slow = launch { store.load(ACTIVITY_ID + 1) }
+        runCurrent()
+        val cached = async { store.load(ACTIVITY_ID) }
+        runCurrent()
+        assertTrue(cached.isCompleted)
+        assertTrue(cached.await() is FitFileResult.Loaded)
+        slow.cancelAndJoin()
+    }
+
     @Test
     fun aLoadCancelledMidDownloadStillDeletesTheTempFile() = runTest {
         val downloading = CompletableDeferred<Unit>()

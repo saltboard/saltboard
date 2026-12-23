@@ -257,6 +257,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
      animations"). Large font (≥ 150 %): 52 % / 36 %, so the options keep room; landscape gets a smaller pinned preview by the
      same fractions (`sharePreviewHeights`). Every option change redraws the visible preview at once. (No controls above the
      image: the image is what the user judges, so it leads.)
+   - **Sessions** (only when the sport was recorded more than once that day): "Add session" and "Separate sessions"
+     (3.5). The offer "Join 2 sessions" stands above the preview.
    - **Format:** a connected `ButtonGroup` of `ToggleButton`s, "Story 9:16" | "Post 4:5". Swiping the preview switches it too.
    - **Style:** `FilterChip`s "Sunset" (default), "Night", "Lagoon" and "Match theme" (Sunset in light, Night in dark).
    - **Map:** a `ButtonGroup` with "Map" | "Route only" | "None". Only activities with GPS have it; without GPS, the sport scene is used.
@@ -266,7 +268,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
      guidelines) and cannot be turned off; the hint says "The Garmin attribution always stays".
    - **Surf mode** `Switch` row, only when the local scene is not the tropical one (`ux-art.md` §4).
    - **Privacy** `Switch` rows: "Hide start and end" (**on** by default, with the subtitle "200 m around both ends are cut off") and
-     "Show place name" (off by default).
+     "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
    - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`).
 3. "Share…" renders the PNG and opens the **Android share sheet** (`Intent.createChooser`). The app hands over a file, nothing else
@@ -307,7 +309,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
 - **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the run numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
-  - "SPORT · DAY DATE" as an overline with letter spacing
+  - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
+    the sport
   - one **hero metric**, large (e.g. "8.04 km")
   - three secondary metrics, each label led by its metric icon (`android/docs/design.md` §10.1, 32 px mono in the
     secondary ink)
@@ -353,6 +356,9 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 - **Hide start and end** (default on) trims 200 m of track from both ends, measured along the track. For activities shorter than 1 km it trims 10% at each end.
   This applies to map and route-only modes. The stats are not changed.
+- **Show activity name** is off by default: Garmin's own names often hold the place ("Lagoon Bay Running"). Off, the image
+  and the text handed to the chosen app (also the preview's TalkBack description) say the sport. Choices saved
+  without this switch read as off.
 - **Show place name** is off by default. When on, the overline adds the city from the activity summary (never coordinates).
 - **The start time is not shown** (date only). The file name is `saltboard-<sport>-<yyyy-mm-dd>.png`, with no place in it. The PNG
   carries **no metadata** (no EXIF, no GPS).
@@ -369,8 +375,50 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - "Save image": `MediaStore` → `Pictures/Saltboard` (no permission needed on API 29+). Show the snackbar "Saved to Photos".
 - The Instagram-specific "add to story" intent needs a Facebook app ID, so it is not used. The system sheet lists Instagram anyway.
 - Sharing hands a file to other apps, so run the **security-audit skill** on the PR (FileProvider paths, no metadata, cache cleanup).
-- Accessibility: the Share screen follows `android/docs/design.md` §8. The chooser `ClipData` label carries a text summary ("Morning run, 8.04 km,
+- Accessibility: the Share screen follows `android/docs/design.md` §8. The chooser `ClipData` label carries a text summary ("Running, 8.04 km,
   1:07:33, Sunday 22 November") for apps that use it as alt text.
+
+### 3.5 Joined sessions
+
+Friends take turns behind the boat, so one outing is recorded as two or three activities. They can become one share
+image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR 0018).
+
+- **The offer.** "Join 2 sessions" stands above the preview when the same sport was recorded again on the same local
+  day and each session starts 0 to 60 minutes after the end (start + elapsed time) of the one before
+  (`core/metric/outingOf`). Three in a row are one offer. Overlapping sessions (two devices) and missing times give none.
+- **By hand.** "Add session" lists the other sessions of the sport that day with start, time and distance, whatever the
+  gap. Only the same sport: the image names one sport, and its numbers mean the same in every part.
+  An activity that Garmin answered with 404 is not offered, even while the day's saved list still has it.
+- **Undo** appears after joining or separating and stays until the next change. It stands above the preview, far from
+  "Share…".
+- **Low screens:** in landscape or with a large font (`shareSessionsAbovePreview`) the offer, Undo and the line about a
+  missing part are the first rows of the options, so the options keep room to scroll. Below an
+  effective width of 340 dp (`CompactLayout.tileForm`) the button takes a full-width line under its sentence.
+- **The day's list** is the request the activity detail makes (`activitiesIn` for that day): from the cache with the
+  first image, then by the usual cache rules. The activity index holds no start times and is not needed.
+- **The image** says the sport and "2 parts", with the date at the end of the line. Under the metrics a strip shows a bar
+  per part and a dotted line per break, true to scale (a very short part or break stays visible; a break is never
+  wider than the longest part), and under it each part's number, its value of the hero metric and its time. There is no
+  clock time and no length of a break.
+- **Totals** (`outingTotals`): waves, time on the water, distance, duration, calories and climb are sums, and a sum
+  exists only when every part has the value. Max speed, max heart rate and longest wave are the best of the parts;
+  with waves, only parts with waves count for the speed. Average heart rate is weighted by duration, average speed is
+  the whole distance over the whole moving time. The longest wave is a distance, "On the water" the active time of the FIT
+  files, as for one activity. There is no sweat line.
+- **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
+  start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
+  numbers are left out. "Hide start and end" trims every part at both its ends.
+- **Sizes:** the strip makes the panel taller, so the map card is lower (`shareMapHeight`) and the pill stays above the
+  story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
+  taller, a long title takes two lines) and the map card or the empty slot gives way, so the attribution is always
+  whole. A story without a map has room for a larger panel. More than four parts continue on a second row.
+- **What only holds for some parts is left out:** the name (its switch is hidden then), the place and the watch model. One
+  part from another maker makes the line "Data via Garmin Connect".
+- **Every part loads on its own.** Until all are there the totals read "–", and "Save image" and "Share…" are disabled: an
+  image is never shared with a part left out. A part that cannot be loaded (offline, 429; for water sports also when
+  only its FIT file is missing) reads "Not loaded" on the preview, and a line above it names the part, with Retry.
+- **A deleted activity** leaves its outing for good, but only on Garmin's 404 for that activity; a day's list without
+  it makes the app ask.
 
 ---
 

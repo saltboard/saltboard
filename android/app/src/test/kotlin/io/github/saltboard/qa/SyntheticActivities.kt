@@ -122,6 +122,24 @@ enum class SyntheticActivityKind(
     IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
 }
 
+/** The sport a data set gives its newest activity; null keeps the every-other-day rotation. */
+fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
+    QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
+
+    QaDataSet.WakesurfSession,
+    QaDataSet.TwoWakesurfSessions,
+    QaDataSet.ThreeWakesurfSessions,
+    -> SyntheticActivityKind.Wakesurfing
+
+    QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
+
+    QaDataSet.WalkWithIndoorLaps -> SyntheticActivityKind.Walking
+
+    QaDataSet.YardPoolSwim -> SyntheticActivityKind.LapSwimming
+
+    else -> null
+}
+
 /**
  * The FIT file of [dataSet]'s newest activity when it is not its sport's own
  * ([SyntheticActivityKind.fitFixture]); null keeps the sport's.
@@ -131,6 +149,43 @@ fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
     QaDataSet.YardPoolSwim -> "fit_pool_yards_synthetic.zip"
     else -> null
 }
+
+/** How many sessions in a row the newest day of [dataSet] has: friends take turns on the board. */
+fun newestSessions(dataSet: QaDataSet): Int = when (dataSet) {
+    QaDataSet.TwoWakesurfSessions -> 2
+    QaDataSet.ThreeWakesurfSessions -> 3
+    else -> 1
+}
+
+/**
+ * The activity as [count] sessions of one outing, newest first: the first at its own start, each
+ * next one after a break, with its own numbers and FIT file.
+ */
+fun SyntheticActivity.asOuting(count: Int): List<SyntheticActivity> {
+    var next = start
+    return OUTING_SESSIONS.take(count).mapIndexed { i, (minutes, fixture) ->
+        val session = copy(
+            id = id + i * OUTING_ID_STEP,
+            start = next,
+            durationSeconds = minutes * 60.0,
+            distanceMeters = minutes * 150.0,
+            fitFixture = fixture,
+        )
+        next = next.plusMinutes(minutes + OUTING_BREAK_MINUTES)
+        session
+    }.reversed()
+}
+
+/** Length in minutes and FIT file of each session of an outing. */
+private val OUTING_SESSIONS = listOf(
+    44L to "fit_wakesurf_synthetic.zip",
+    38L to "fit_wakesurf_part2_synthetic.zip",
+    41L to "fit_wakesurf_part3_synthetic.zip",
+)
+private const val OUTING_BREAK_MINUTES = 21L
+
+/** Keeps the ids of an outing apart from the one-a-day ids of the account. */
+private const val OUTING_ID_STEP = 10_000L
 
 /** The heart rate zones of every synthetic account: by maximum heart rate, 186 bpm. */
 val SYNTHETIC_HEART_RATE_ZONES: List<HeartRateZones> = listOf(

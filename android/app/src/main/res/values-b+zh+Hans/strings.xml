@@ -82,10 +82,10 @@
     <string name="settings_contact">联系与反馈</string>
     <string name="settings_email">给开发者发邮件</string>
     <string name="settings_clear_cache">清除已保存的数据</string>
-    <string name="settings_cache_cleared">已清除保存的数据</string>
+    <string name="settings_cache_cleared">已清除保存的数据。已合并的活动仍保持合并。</string>
     <string name="settings_log_out">退出登录</string>
     <string name="settings_log_out_title">要退出登录吗？</string>
-    <string name="settings_log_out_text">这会从这部手机上删除你的 API 密钥和所有已保存的数据。</string>
+    <string name="settings_log_out_text">这会从这部手机上删除你的 API 密钥、所有已保存的数据和合并活动的记录。你的活动仍保留在 Garmin Connect 中。</string>
     <string name="hint_open_garmin_connect">打开 Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">打开 Garmin Connect，将打开另一个应用</string>
 

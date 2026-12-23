@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Spanish (neutral) (es). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s parte</item>
+        <item quantity="many">%1$s, %2$s de partes</item>
+        <item quantity="other">%1$s, %2$s partes</item>
+    </plurals>
+    <string name="share_sessions">Sesiones</string>
+    <string name="share_sessions_offer">El mismo deporte otra vez en menos de una hora</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">Unir %1$s sesión</item>
+        <item quantity="many">Unir %1$s de sesiones</item>
+        <item quantity="other">Unir %1$s sesiones</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s sesión unida</item>
+        <item quantity="many">%1$s de sesiones unidas</item>
+        <item quantity="other">%1$s sesiones unidas</item>
+    </plurals>
+    <string name="share_sessions_separated">Sesiones separadas</string>
+    <string name="share_sessions_undo">Deshacer</string>
+    <string name="share_sessions_add">Añadir sesión</string>
+    <string name="share_sessions_separate">Separar sesiones</string>
+    <string name="share_part_missing">No se pudo cargar la parte %1$s. Podrás guardar o compartir la imagen cuando estén todas las partes.</string>
+    <string name="share_part_not_loaded">Sin cargar</string>
+</resources>

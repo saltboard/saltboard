@@ -90,10 +90,10 @@
     <string name="settings_contact">Contato e feedback</string>
     <string name="settings_email">Enviar e-mail ao mantenedor</string>
     <string name="settings_clear_cache">Limpar dados salvos</string>
-    <string name="settings_cache_cleared">Dados salvos apagados</string>
+    <string name="settings_cache_cleared">Dados salvos apagados. As sessões unidas continuam unidas.</string>
     <string name="settings_log_out">Sair</string>
     <string name="settings_log_out_title">Sair?</string>
-    <string name="settings_log_out_text">Isso remove sua chave da API e todos os dados salvos deste celular.</string>
+    <string name="settings_log_out_text">Isso remove sua chave da API, todos os dados salvos e suas sessões unidas deste celular. Suas atividades continuam no Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Abrir o Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outro app</string>

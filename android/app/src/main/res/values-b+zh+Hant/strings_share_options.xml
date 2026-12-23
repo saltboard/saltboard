@@ -8,4 +8,6 @@
     <string name="share_show_brand">顯示 Saltboard</string>
     <string name="share_show_brand_hint">圖片上的應用程式圖示和名稱。Garmin 來源標示始終保留。</string>
     <string name="share_preview_expand">顯示完整預覽</string>
+    <string name="share_show_name">顯示活動名稱</string>
+    <string name="share_show_name_hint">用「%1$s」代替運動名稱，隨圖片傳送的文字也一樣</string>
 </resources>

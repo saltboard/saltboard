@@ -13,12 +13,20 @@ name: QA render
 # full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be
 # reachable from a branch or tag of the source repository, or be the current head of one of its open pull requests
 # (fork pull requests included); anything else, such as a commit that exists only in a fork, is refused. Inside a
-# called workflow `github.*` is the caller's context, so nothing here relies on the event. Inputs reach the shell only
-# through environment variables. The rendered code runs in the caller's branch context and could write to that
-# branch's Actions cache (the runner's token allows it whatever the permissions). So in the source repository, whose
-# CI and release jobs restore Gradle caches, the commit must be the one the calling run is on: no code of another
-# branch or of a fork reaches a cache there. Another caller that renders code it does not trust (a fork PR) uses no
-# Actions cache in any workflow of its repository.
+# called workflow `github.*` is the caller's context, so nothing here relies on the event, except to refuse who may
+# write a dependency store. Inputs reach the shell only through environment variables. The rendered code runs in the
+# caller's branch context and could write to that branch's Actions cache (the runner's token allows it whatever the
+# permissions). So in the source repository, whose CI and release jobs restore Gradle caches, the commit must be the
+# one the calling run is on: no code of another branch or of a fork reaches a cache there. Another caller that renders
+# code it does not trust (a fork PR) uses no Actions cache in any workflow of its repository.
+#
+# A caller can name a dependency store (`dependency_store`): Gradle's downloads of an earlier run, as an artifact of
+# the calling repository, so that a render does not ask Maven Central for all of them, which answers runners that ask
+# too often with HTTP 429. An artifact fits where a cache does not: it belongs to the run that made it. The caller
+# checks which run that is and passes the id and digest; the steps here check the digest, unpack only the expected
+# kinds of files and keep only downloads whose SHA-256 the commit lists, all before its code runs. Only runs on main
+# of STORE_REPOSITORY write a store, only from a commit on main of the source repository, and never from an earlier
+# store. The reasons are in android/docs/qa-screenshots.md, "Dependency store".
 #
 # The inputs are an API that only grows: new inputs and settings keys are optional, nothing is renamed or removed.
 # The same holds for what it needs from the rendered commit (the QA_SCREENSHOT_* variables, -PqaScreenshots, the
@@ -50,6 +58,13 @@ on:
         description: Days the artifact is kept (1 to 90)
         type: number
         default: 14
+      dependency_store:
+        description: >-
+          The dependency store (android/docs/qa-screenshots.md): `none`; `<artifact id>@sha256:<digest>`, an artifact of
+          the calling repository whose origin the caller has checked; or `write`, only for the store workflow of the
+          QA media repository
+        type: string
+        default: none
 
 permissions:
   contents: read
@@ -63,6 +78,8 @@ env:
   # list equal to qaScreenshotInputs of android/app/build.gradle.kts).
   SETTINGS_KEYS: screen data_set state app_settings languages system seed values scroll_to
   OUT: android/app/build/qa-screenshots
+  # The only repository whose runs may write a dependency store, and only on its main.
+  STORE_REPOSITORY: saltboard/saltboard-qa-media
 
 jobs:
   render:
@@ -79,6 +96,7 @@ jobs:
           SETTINGS: ${{ inputs.settings }}
           ARTIFACT_NAME: ${{ inputs.artifact_name }}
           RETENTION_DAYS: ${{ inputs.retention_days }}
+          DEPENDENCY_STORE: ${{ inputs.dependency_store }}
         run: |
           set -euo pipefail
           fail=0
@@ -96,6 +114,15 @@ jobs:
           fi
           if ! [[ "$RETENTION_DAYS" =~ ^[0-9]+$ ]] || [ "$RETENTION_DAYS" -lt 1 ] || [ "$RETENTION_DAYS" -gt 90 ]; then
             echo "::error::retention_days must be a whole number from 1 to 90."
+            fail=1
+          fi
+          if ! [[ "$DEPENDENCY_STORE" =~ ^(none|write|[1-9][0-9]{0,19}@sha256:[0-9a-f]{64})$ ]]; then
+            echo "::error::dependency_store must be none, write or <artifact id>@sha256:<digest>."
+            fail=1
+          elif [ "$DEPENDENCY_STORE" = write ] \
+            && ! [[ "$GITHUB_REPOSITORY $GITHUB_REF $GITHUB_EVENT_NAME" \
+              =~ ^"$STORE_REPOSITORY refs/heads/main "(schedule|workflow_dispatch)$ ]]; then
+            echo "::error::Only a scheduled or manual run on main of $STORE_REPOSITORY writes the dependency store."
             fail=1
           fi
           if [ "${#SETTINGS}" -gt 8192 ]; then
@@ -131,6 +158,7 @@ jobs:
         # requests do. tools/test-qa-render-commit-check.sh tests this step.
         env:
           SHA: ${{ inputs.sha }}
+          DEPENDENCY_STORE: ${{ inputs.dependency_store }}
           GH_TOKEN: ${{ github.token }}
           # Never fetch a missing object on demand from the partial clone below.
           GIT_NO_LAZY_FETCH: "1"
@@ -141,6 +169,16 @@ jobs:
           # (a) A commit reachable from a branch or tag: every commit of every branch and tag, without trees or files.
           rm -rf "$refs" "$refs.commits"
           git clone -q --bare --filter=tree:0 "$repo" "$refs"
+          # The dependency store comes from reviewed code only.
+          if [ "$DEPENDENCY_STORE" = write ]; then
+            git -C "$refs" rev-list refs/heads/main > "$refs.commits"
+            if grep -Fqx "$SHA" "$refs.commits"; then
+              echo "$SHA is on main of $SOURCE_REPOSITORY."
+              exit 0
+            fi
+            echo "::error::$SHA is not on main of $SOURCE_REPOSITORY; only such a commit writes the dependency store."
+            exit 1
+          fi
           # Listed to a file first: `grep -q` stops reading early, which fails the pipeline under pipefail.
           git -C "$refs" rev-list --branches --tags > "$refs.commits"
           if grep -Fqx "$SHA" "$refs.commits"; then
@@ -204,6 +242,118 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
 
+      - name: Take the dependency store
+        # Before any code of the commit runs. Puts the downloaded files whose SHA-256 is in the commit's
+        # android/gradle/verification-metadata.xml, and Gradle's index of them, where Gradle looks for its own
+        # downloads; Gradle then downloads only what is missing and verifies each file again when it uses it. Any
+        # problem leaves the store out, and Gradle downloads everything. tools/test-qa-render-store.py tests this step.
+        if: contains(inputs.dependency_store, '@')
+        env:
+          DEPENDENCY_STORE: ${{ inputs.dependency_store }}
+          GH_TOKEN: ${{ github.token }}
+        shell: python3 -I {0}
+        run: |
+          import hashlib
+          import os
+          import pathlib
+          import re
+          import shutil
+          import stat
+          import time
+          import urllib.error
+          import urllib.request
+          import zipfile
+
+          MODULES = pathlib.Path.home() / ".gradle/caches/modules-2"
+          CHECKSUMS = pathlib.Path("android/gradle/verification-metadata.xml")
+          TEMP = pathlib.Path(os.environ["RUNNER_TEMP"])
+          MAX_BYTES = 3 * 2**30
+          MAX_FILES = 20000
+          PART = r"(?!\.{1,2}/)[A-Za-z0-9._+-]+"
+          DOWNLOAD = re.compile(rf"files-2\.1/(?:{PART}/){{3}}[0-9a-f]{{1,40}}/(?!\.{{1,2}}$)[A-Za-z0-9._+-]+")
+          INDEX = re.compile(rf"metadata-[0-9]+\.[0-9]+/(?:{PART}/)*[A-Za-z0-9_-]+\.bin")
+
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+
+          def download(artifact, digest, target):
+              """Saves the artifact's zip. The API redirects to a signed address, which never gets the token."""
+              api = os.environ["GITHUB_API_URL"]
+              url = f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact}/zip"
+              request = urllib.request.Request(url, headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}"})
+              try:
+                  with urllib.request.build_opener(NoRedirect).open(request, timeout=60) as response:
+                      raise ValueError(f"HTTP {response.status} instead of a download address")
+              except urllib.error.HTTPError as error:
+                  address = error.headers.get("Location", "") if error.code in (302, 307) else ""
+                  if address.split(":")[0] != api.split(":")[0]:
+                      raise ValueError(f"HTTP {error.code} without a download address") from None
+              found, size = hashlib.sha256(), 0
+              with urllib.request.urlopen(address, timeout=60) as response, target.open("xb") as out:
+                  while chunk := response.read(2**20):
+                      size += len(chunk)
+                      if size > MAX_BYTES:
+                          raise ValueError("larger than allowed")
+                      found.update(chunk)
+                      out.write(chunk)
+              if found.hexdigest() != digest:
+                  raise ValueError("another digest than the caller checked")
+
+
+          def unpack(archive, target, known):
+              """Writes the archive's files into the new folder `target`: how many, and how many it left out."""
+              members = archive.infolist()
+              if len(members) > MAX_FILES or sum(member.file_size for member in members) > MAX_BYTES:
+                  raise ValueError("larger than allowed")
+              if len({member.filename for member in members}) != len(members):
+                  raise ValueError("a file appears twice")
+              kept = 0
+              for member in members:
+                  name, kind = member.filename, stat.S_IFMT(member.external_attr >> 16)
+                  if kind not in (0, stat.S_IFREG) or not (DOWNLOAD.fullmatch(name) or INDEX.fullmatch(name)):
+                      raise ValueError(f"unexpected entry {name!r}")
+                  path = target / name
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  found, size = hashlib.sha256(), 0
+                  with archive.open(member) as source, path.open("xb") as out:
+                      while chunk := source.read(2**20):
+                          size += len(chunk)
+                          if size > member.file_size:
+                              raise ValueError(f"wrong size of {name}")
+                          found.update(chunk)
+                          out.write(chunk)
+                  if DOWNLOAD.fullmatch(name) and found.hexdigest() not in known:
+                      path.unlink()
+                  else:
+                      kept += 1
+              return kept, len(members) - kept
+
+
+          try:
+              if not CHECKSUMS.is_file():
+                  raise ValueError("the commit has no dependency checksums")
+              known = set(re.findall(r'<(?:sha256|also-trust) value="([0-9a-f]{64})"', CHECKSUMS.read_text("utf-8")))
+              artifact, digest = os.environ["DEPENDENCY_STORE"].split("@sha256:")
+              start = time.monotonic()
+              download(artifact, digest, TEMP / "dependency-store.zip")
+              downloaded = time.monotonic()
+              with zipfile.ZipFile(TEMP / "dependency-store.zip") as archive:
+                  kept, left_out = unpack(archive, TEMP / "dependency-store", known)
+              if MODULES.exists():
+                  raise ValueError("Gradle already has downloads")
+              MODULES.parent.mkdir(parents=True, exist_ok=True)
+              (TEMP / "dependency-store").rename(MODULES)
+              print(f"{kept} files from the dependency store, {left_out} without a checksum of this commit left out;"
+                    f" downloaded in {downloaded - start:.0f} s, unpacked in {time.monotonic() - downloaded:.0f} s.")
+          except Exception as error:
+              print(f"::warning::Without the dependency store, everything is downloaded: {error}")
+          finally:
+              (TEMP / "dependency-store.zip").unlink(missing_ok=True)
+              shutil.rmtree(TEMP / "dependency-store", ignore_errors=True)
+
       - name: Render screenshots
         working-directory: android
         env:
@@ -219,6 +369,50 @@ jobs:
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
           gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+
+      - name: Prepare the dependency store
+        # What this run downloaded, from an empty Gradle home: the files with a checksum in
+        # android/gradle/verification-metadata.xml and Gradle's index of them; locks and everything else stay behind.
+        id: store
+        if: inputs.dependency_store == 'write'
+        shell: python3 -I {0}
+        run: |
+          import hashlib
+          import os
+          import pathlib
+          import re
+
+          MODULES = pathlib.Path.home() / ".gradle/caches/modules-2"
+          checksums = pathlib.Path("android/gradle/verification-metadata.xml").read_bytes()
+          known = set(re.findall(rb'<(?:sha256|also-trust) value="([0-9a-f]{64})"', checksums))
+          kept = size = 0
+          for path in [path for path in MODULES.rglob("*") if path.is_symlink() or not path.is_dir()]:
+              folder = path.relative_to(MODULES).parts[0]
+              keep = path.is_file() and not path.is_symlink()
+              if keep and folder == "files-2.1":
+                  with path.open("rb") as file:
+                      keep = hashlib.file_digest(file, "sha256").hexdigest().encode() in known
+              else:
+                  keep = keep and re.fullmatch(r"metadata-[0-9]+\.[0-9]+", folder) and path.suffix == ".bin"
+              if keep:
+                  kept += 1
+                  size += path.stat().st_size
+              else:
+                  print(f"Left out: {path.relative_to(MODULES)}")
+                  path.unlink()
+          print(f"{kept} files, {size // 2**20} MiB.")
+          name = f"dependencies-{os.environ['GRADLE_VERSION']}-{hashlib.sha256(checksums).hexdigest()}"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"name={name}\n")
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.dependency_store == 'write'
+        with:
+          name: ${{ steps.store.outputs.name }}
+          path: ~/.gradle/caches/modules-2
+          if-no-files-found: error
+          compression-level: 0 # the files are compressed already
+          retention-days: ${{ inputs.retention_days }}
 
       - name: Strip PNG metadata
         # Drops the chunks that describe the file rather than its pixels, so identical renders are byte-identical

@@ -121,6 +121,30 @@ class QaShareTest {
         assertNull(runBlocking { QaShareOptionsStore(null).load("Run") })
     }
 
+    /** Joined sessions and the name switch, on the image and as the screen's remembered choice. */
+    @Test
+    fun partsAndTheNameCanBeChosen() {
+        val names = parse(
+            "share-image",
+            "share_sport=wakesurf, share_parts=1.2.3, share_name=on.off",
+        )
+            .cases().map { it.fileName.substringAfter("_at-").removeSuffix(".png") }
+        assertEquals(6, names.toSet().size)
+        assertTrue(names.toString(), "wakesurf-3-parts-named-sunset-story-map" in names)
+        assertTrue(names.toString(), "wakesurf-2-parts-sunset-story-map" in names)
+        val outing = "data_set" to "two-wakesurf-sessions"
+        val screen =
+            parse("share-screen", "share_parts=2, share_name=on", outing).cases().single()
+        assertEquals(2, screen.share?.parts)
+        assertTrue(FILE_NAME.matches(screen.fileName))
+        val saved = runBlocking { QaShareOptionsStore(screen.share).load("Wakesurf") }
+        assertTrue(ShareOptions.decode(saved).showName)
+        assertTrue(failure("share-screen", "share_parts=3", outing).contains("has 2"))
+        assertTrue(failure("share-screen", "share_parts=2").contains("has 1"))
+        assertTrue(failure("share-image", "share_parts=9").contains("1, 2, 3, 4, 5"))
+        assertTrue(failure("share-image", "share_name=yes").contains("on, off"))
+    }
+
     @Test
     fun badChoicesFailWithTheAllowedOnes() {
         val style = failure("share-image", "share_style=neon")

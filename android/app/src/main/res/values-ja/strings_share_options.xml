@@ -8,4 +8,6 @@
     <string name="share_show_brand">Saltboard を表示</string>
     <string name="share_show_brand_hint">画像上のアプリアイコンと名前。Garmin のクレジット表記は常に残ります。</string>
     <string name="share_preview_expand">プレビュー全体を表示</string>
+    <string name="share_show_name">アクティビティ名を表示</string>
+    <string name="share_show_name_hint">スポーツ名の代わりに「%1$s」と表示します（画像と一緒に送るテキストも同じ）</string>
 </resources>

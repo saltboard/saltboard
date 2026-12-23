@@ -35,8 +35,18 @@ data class SharePalette(
     val inkSecondary: Color,
     /** Light map style for Sunset and Lagoon, dark for Night. */
     val darkMap: Boolean,
+    /** The tracks, bars and numbers of joined sessions, at least 3:1 on the panel and the maps. */
+    val parts: List<Color> = if (darkMap) PARTS_ON_DARK else PARTS_ON_LIGHT,
+    /** The number on one of the [parts]. */
+    val partInk: Color = if (darkMap) Color(0xFF06121F) else Color.White,
 ) {
     companion object {
+        /** Teal, amber, violet and blue: never red, which reads as an alarm. */
+        private val PARTS_ON_LIGHT =
+            listOf(Color(0xFF00786B), Color(0xFFA85A00), Color(0xFF5B45C2), Color(0xFF1F5FA8))
+        private val PARTS_ON_DARK =
+            listOf(Color(0xFF4FD8C4), Color(0xFFFFB35C), Color(0xFFB9A7FF), Color(0xFF8CC4FF))
+
         fun of(style: ShareStyle): SharePalette = when (style) {
             ShareStyle.Night -> SharePalette(
                 sky = listOf(Color(0xFF06121F), Color(0xFF0B2A44), Color(0xFF3A3352)),

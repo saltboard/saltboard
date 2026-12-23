@@ -90,10 +90,10 @@
     <string name="settings_contact">Contacto y comentarios</string>
     <string name="settings_email">Enviar un correo al desarrollador</string>
     <string name="settings_clear_cache">Borrar datos guardados</string>
-    <string name="settings_cache_cleared">Datos guardados borrados</string>
+    <string name="settings_cache_cleared">Datos guardados borrados. Las sesiones unidas siguen unidas.</string>
     <string name="settings_log_out">Cerrar sesión</string>
     <string name="settings_log_out_title">¿Cerrar sesión?</string>
-    <string name="settings_log_out_text">Se eliminarán tu clave de API y todos los datos guardados de este teléfono.</string>
+    <string name="settings_log_out_text">Se eliminarán tu clave de API, todos los datos guardados y tus sesiones unidas de este teléfono. Tus actividades siguen en Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Abrir Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir Garmin Connect, abre otra app</string>

@@ -17,6 +17,7 @@ import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.FakeShareExporter
 import io.github.saltboard.testing.TestContext
 import io.github.saltboard.testing.finish
@@ -134,6 +135,7 @@ class ShareViewModelTest {
         runsStore = FakeActivityExtras(),
         optionsStore = store,
         exporter = FakeShareExporter(),
+        outings = FakeOutings(),
     ).also { created += it }
 
     private suspend fun ShareViewModel.loaded(): ShareUiState =
@@ -161,6 +163,7 @@ class ShareViewModelTest {
             runsStore = FakeActivityExtras(),
             optionsStore = store,
             exporter = FakeShareExporter(),
+            outings = FakeOutings(),
             surfMode = surfMode,
             saveSurfMode = { surfMode.value = it },
             showBrand = showBrand,
@@ -210,6 +213,7 @@ class ShareViewModelTest {
             runsStore = FakeActivityExtras(),
             optionsStore = store,
             exporter = FakeShareExporter(),
+            outings = FakeOutings(),
         ).also { created += it }
         advanceUntilIdle()
         assertNull(vm.state.value.content)
@@ -245,6 +249,7 @@ class ShareViewModelTest {
             runsStore = FakeActivityExtras(),
             optionsStore = options,
             exporter = FakeShareExporter(),
+            outings = FakeOutings(),
         ).also { created += it }
         advanceUntilIdle()
         assertTrue(options.loading.isCompleted)

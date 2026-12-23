@@ -10,20 +10,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,15 +49,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
-import io.github.saltboard.core.ui.art.SurferFilledIcon
-import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
@@ -88,6 +81,7 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
             it.activityRuns,
             it.shareOptions,
             it.shareExporter,
+            it.outings,
             unitSystem = it.preferences.unitSystem,
             surfMode = it.preferences.surfMode,
             saveSurfMode = it.preferences::setSurfMode,
@@ -105,6 +99,15 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
         onShowBrand = viewModel::setShowBrand,
         onExport = viewModel::export,
         onExportHandled = viewModel::exportHandled,
+        sessionActions = remember(viewModel) {
+            ShareSessionActions(
+                onJoin = viewModel::join,
+                onUndo = viewModel::undo,
+                onAdd = viewModel::addSession,
+                onSeparate = viewModel::separate,
+                onRetry = viewModel::retryParts,
+            )
+        },
     )
 }
 
@@ -126,6 +129,7 @@ fun ShareScreenContent(
     onShowBrand: (Boolean) -> Unit,
     onExport: (Bitmap, ShareTarget) -> Unit,
     onExportHandled: () -> Unit,
+    sessionActions: ShareSessionActions = ShareSessionActions(),
 ) {
     val surfArt = LocalSurfArt.current
     val snackbar = remember { SnackbarHostState() }
@@ -153,15 +157,14 @@ fun ShareScreenContent(
                     content = content,
                     state = state,
                     surfArt = surfArt,
-                    surfMode = state.surfMode,
                     onSurfMode = onSurfMode,
-                    showBrand = state.showBrand,
                     onShowBrand = onShowBrand,
                     snackbar = snackbar,
                     onOptions = onOptions,
                     onSwapMetric = onSwapMetric,
                     onExport = onExport,
                     onExportHandled = onExportHandled,
+                    sessionActions = sessionActions,
                 )
 
                 state.failed -> Text(
@@ -182,15 +185,14 @@ private fun ShareBody(
     content: ShareContent,
     state: ShareUiState,
     surfArt: Boolean,
-    surfMode: Boolean,
     onSurfMode: (Boolean) -> Unit,
-    showBrand: Boolean,
     onShowBrand: (Boolean) -> Unit,
     snackbar: SnackbarHostState,
     onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
     onSwapMetric: (Int) -> Unit,
     onExport: (Bitmap, ShareTarget) -> Unit,
     onExportHandled: () -> Unit,
+    sessionActions: ShareSessionActions,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -198,22 +200,25 @@ private fun ShareBody(
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val style = options.style.resolve(dark)
     val palette = SharePalette.of(style)
-    val route =
-        remember(content.track, options.hideEnds) { trimTrack(content.track, options.hideEnds) }
-    val markers =
-        remember(content, options.hideEnds) {
-            markersOutsideTrim(content.runStarts, content.track, options.hideEnds)
-        }
+    // Every joined session is trimmed at both of its own ends, so also at the breaks.
+    val routes = remember(content.tracks, options.hideEnds) {
+        content.tracks.map { trimTrack(it, options.hideEnds) }
+    }
+    val route = remember(routes) { routes.flatten() }
+    val markers = remember(content, options.hideEnds) {
+        val track = content.tracks.singleOrNull().orEmpty()
+        markersOutsideTrim(content.runStarts, track, options.hideEnds)
+    }
 
     // Map snapshot: the same tile host as the in-app map; offline -> "Route only" with a note.
     var mapImage by remember { mutableStateOf<ShareMapImage?>(null) }
     var mapFailed by remember { mutableStateOf(false) }
     val story = options.format == ShareFormat.Story
     val mapWidth = options.format.widthPx - 2 * (if (story) 66 else 48)
-    val mapHeight = if (story) 500 else 520
+    val mapHeight = shareMapHeight(options.format, content.parts.size)
     val mapEngine = LocalMapEngine.current
     val standInArgb = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
-    LaunchedEffect(options.mapMode, route, palette.darkMap, options.format) {
+    LaunchedEffect(options.mapMode, route, palette.darkMap, options.format, mapHeight) {
         mapImage = null
         mapFailed = false
         if (options.mapMode == ShareMapMode.Map && route.size >= 2) {
@@ -240,7 +245,7 @@ private fun ShareBody(
         } else {
             options.mapMode
         },
-        route = route,
+        routes = routes,
         runMarkers = markers,
         mapImage = mapImage,
         showPlace = options.showPlace,
@@ -248,11 +253,12 @@ private fun ShareBody(
         showSweat = surfArt,
         scene = shareScene(content.typeKey, surfArt),
         sceneTint = shareSceneTint(options.style, dark),
-        sceneSetting = effectiveSceneSetting(content.sceneSetting, surfMode),
-        showBrand = showBrand,
+        sceneSetting = effectiveSceneSetting(content.sceneSetting, state.surfMode),
+        showBrand = state.showBrand,
+        showName = options.showName,
     )
     val layer = rememberGraphicsLayer()
-    val summary = shareSummary(content)
+    val summary = shareSummary(content, options.showName)
     val chooserTitle = stringResource(R.string.share_chooser_title)
     val savedText = stringResource(R.string.share_saved)
     val failedText = stringResource(R.string.share_failed)
@@ -322,7 +328,16 @@ private fun ShareBody(
             }
             val collapse = rememberPreviewCollapse(heights)
             val expandSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+            val sessionsAbove = shareSessionsAbovePreview(maxHeight.value, fontScale)
             Column(Modifier.fillMaxSize()) {
+                if (sessionsAbove) {
+                    SessionsBand(
+                        state.sessions,
+                        parts = content.parts.size,
+                        actions = sessionActions,
+                        modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
+                    )
+                }
                 PreviewStage(
                     model = model,
                     layer = layer,
@@ -335,99 +350,19 @@ private fun ShareBody(
                     onSwapMetric = onSwapMetric,
                     onFormat = { format -> onOptions { it.copy(format = format) } },
                 )
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .nestedScroll(collapse.connection)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = SaltboardSpacing.gutter)
-                        .padding(top = SaltboardSpacing.s),
-                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-                ) {
-                    ConnectedChoice(
-                        labels = formatLabels,
-                        selected = ShareFormat.entries.indexOf(options.format),
-                        onSelect = { i -> onOptions { it.copy(format = ShareFormat.entries[i]) } },
-                    )
-                    SectionLabel(stringResource(R.string.share_style))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-                        ShareStyle.entries.forEach { s ->
-                            FilterChip(
-                                selected = options.style == s,
-                                onClick = { onOptions { it.copy(style = s) } },
-                                label = { Text(styleLabel(s)) },
-                            )
-                        }
-                    }
-                    // The Garmin line always stays (attribution rule); only icon and name go.
-                    SwitchRow(
-                        title = stringResource(R.string.share_show_brand),
-                        subtitle = stringResource(R.string.share_show_brand_hint),
-                        checked = showBrand,
-                        onChange = onShowBrand,
-                    )
-                    // Local scenes (docs/ux-art.md §4): only for a non-surf scene.
-                    if (showSurfModeSwitch(model.scene, content.sceneSetting)) {
-                        SwitchRow(
-                            title = stringResource(R.string.surf_mode),
-                            subtitle = if (surfMode) {
-                                stringResource(R.string.share_surf_mode_hint_on)
-                            } else {
-                                stringResource(
-                                    R.string.share_surf_mode_hint_off,
-                                    stringResource(sceneSettingLabel(content.sceneSetting)),
-                                )
-                            },
-                            checked = surfMode,
-                            onChange = onSurfMode,
-                            icon = if (surfMode) SurferFilledIcon else SurferOutlinedIcon,
-                        )
-                    }
-                    if (content.hasTrack) {
-                        SectionLabel(stringResource(R.string.share_map))
-                        ConnectedChoice(
-                            labels = listOf(
-                                stringResource(R.string.share_map_map),
-                                stringResource(R.string.share_map_route),
-                                stringResource(R.string.share_map_none),
-                            ),
-                            selected = ShareMapMode.entries.indexOf(options.mapMode),
-                            onSelect = { i ->
-                                onOptions { it.copy(mapMode = ShareMapMode.entries[i]) }
-                            },
-                        )
-                        if (mapFailed && options.mapMode == ShareMapMode.Map) {
-                            Text(
-                                stringResource(R.string.share_map_offline),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        SwitchRow(
-                            title = stringResource(R.string.share_hide_ends),
-                            subtitle = stringResource(
-                                R.string.share_hide_ends_hint,
-                                Format.integer(200),
-                            ),
-                            checked = options.hideEnds,
-                            onChange = { v -> onOptions { it.copy(hideEnds = v) } },
-                        )
-                    }
-                    content.place?.let { place ->
-                        SwitchRow(
-                            title = stringResource(R.string.share_show_place),
-                            subtitle = stringResource(R.string.share_show_place_hint, place),
-                            checked = options.showPlace,
-                            onChange = { v -> onOptions { it.copy(showPlace = v) } },
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.share_privacy_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = SaltboardSpacing.m),
-                    )
-                }
+                ShareOptionsList(
+                    content = content,
+                    state = state,
+                    mapFailed = mapFailed,
+                    formatLabels = formatLabels,
+                    sceneChanges = showSurfModeSwitch(model.scene, content.sceneSetting),
+                    showSessionsBand = !sessionsAbove,
+                    onOptions = onOptions,
+                    onSurfMode = onSurfMode,
+                    onShowBrand = onShowBrand,
+                    sessionActions = sessionActions,
+                    modifier = Modifier.weight(1f).nestedScroll(collapse.connection),
+                )
             }
         }
         // Pinned bottom bar.
@@ -436,13 +371,17 @@ private fun ShareBody(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(SaltboardSpacing.m),
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
+                // Never an image with a part silently left out.
+                val ready = !state.sessions.waiting
                 OutlinedButton(
                     onClick = { export(ShareTarget.Pictures) },
+                    enabled = ready,
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.share_save)) }
                 Button(
                     onClick = { export(ShareTarget.Sheet(summary, chooserTitle)) },
+                    enabled = ready,
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.weight(1.4f),
                 ) { Text(stringResource(R.string.share_share)) }
@@ -451,16 +390,19 @@ private fun ShareBody(
     }
 }
 
-/** "Morning run, 8.04 km, 1:07:33, Sunday 22 November": alt text for apps that use the ClipData label. */
+/**
+ * "Running, 8.04 km, 1:07:33, Sunday 22 November": alt text for apps that use the ClipData label.
+ * The activity's name is in it only when the image shows it ([shareTitle]).
+ */
 @Composable
-private fun shareSummary(content: ShareContent): String {
+private fun shareSummary(content: ShareContent, showName: Boolean): String {
     val date = content.date?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Format.locale()),
     )
     val hero = content.hero?.let { "${it.number} ${metricUnit(it)}".trim() }
     val duration = content.metrics.firstOrNull { it.kind == ShareMetricKind.Duration }?.number
         ?.takeIf { content.hero?.kind != ShareMetricKind.Duration }
-    return listOfNotNull(content.title, hero, duration, date).joinToString(", ")
+    return listOfNotNull(shareTitle(content, showName), hero, duration, date).joinToString(", ")
 }
 
 /** An aspect ratio, `9:16`, in the locale's digits (`٩:١٦`). */

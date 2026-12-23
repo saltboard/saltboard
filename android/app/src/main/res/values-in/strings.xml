@@ -89,10 +89,10 @@
     <string name="settings_contact">Kontak &amp; masukan</string>
     <string name="settings_email">Kirim email ke pengelola</string>
     <string name="settings_clear_cache">Hapus data tersimpan</string>
-    <string name="settings_cache_cleared">Data tersimpan dihapus</string>
+    <string name="settings_cache_cleared">Data tersimpan dihapus. Sesi yang digabungkan tetap tergabung.</string>
     <string name="settings_log_out">Keluar</string>
     <string name="settings_log_out_title">Keluar?</string>
-    <string name="settings_log_out_text">Tindakan ini menghapus kunci API Anda dan semua data tersimpan dari ponsel ini.</string>
+    <string name="settings_log_out_text">Tindakan ini menghapus kunci API Anda, semua data tersimpan, dan sesi yang digabungkan dari ponsel ini. Aktivitas Anda tetap ada di Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Buka Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Buka Garmin Connect, membuka aplikasi lain</string>

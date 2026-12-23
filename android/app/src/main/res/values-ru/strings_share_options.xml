@@ -7,4 +7,6 @@
     <string name="share_show_brand">Показывать Saltboard</string>
     <string name="share_show_brand_hint">Значок и название приложения на изображении. Указание Garmin как источника остаётся всегда.</string>
     <string name="share_preview_expand">Показать превью целиком</string>
+    <string name="share_show_name">Показывать название активности</string>
+    <string name="share_show_name_hint">«%1$s» вместо вида спорта, также в тексте, который отправляется с изображением</string>
 </resources>

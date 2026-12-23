@@ -76,6 +76,8 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |
 | `wakesurf-session` | The newest activity is a wakesurf session |
+| `two-wakesurf-sessions` | The newest day has two wakesurf sessions 19 minutes apart, which the Share screen offers to join. With `offline` the older one's FIT file is not on the phone, so a joined image names a missing part |
+| `three-wakesurf-sessions` | The same with three sessions in a row |
 | `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
 | `yard-pool-swim` | The newest activity is a 1,500 yd swim in a 25 yd pool: distances, pace (/100 yd), intervals and stroke distance in yards; the list row stays in meters |
@@ -182,6 +184,8 @@ and every combination is one image:
 | `share_format` | `story`, `post` | `story` |
 | `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
 | `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `mountains`, `desert` | `default` |
+| `share_parts` | `1` (a single activity) to `5` joined sessions; the fifth starts a second row | `1` |
+| `share_name` | `on`, `off`: "Show activity name" | `off` |
 
 `all` stands for every value of a key. The run below gives six images, a run in three styles as Story and Post:
 
@@ -200,14 +204,19 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 - **Choices that hide each other** fail too: `theme=dark` with a style other than `match-theme`, `surf_mode=on` with a
   `share_scene`, and `surf_art=off` with either. Indoor sports look the same in every `share_scene`; the job does not
   stop that.
-- **Numbers** are those of the synthetic activities, written as in English and in metric units; labels, units in words,
+- **Joined sessions** (`share_parts` above 1) are made-up sessions of the chosen sport that go through the app's own
+  totals, with their own tracks and without the place name; their numbers follow the language.
+- **Numbers** of a single activity are those of the synthetic activities, written as in English and in metric units; labels, units in words,
   the date and the attribution follow the language. `share-screen` shows the language's own numbers and units.
 - **The map is a stand-in**, a flat drawing with the route on it. The real basemap, which MapLibre draws, stays a check
   on a phone.
 
 `share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
-`share_style`, `share_format` and `share_background` as the choices made there (an activity without a track has no map),
-and every other input as any screen. Saving, the share sheet and swiping between the formats stay checks on a phone.
+`share_style`, `share_format`, `share_background` and `share_name` as the choices made there (an activity without a
+track has no map), `share_parts` as that many of the newest sessions joined before (with `two-wakesurf-sessions` or
+`three-wakesurf-sessions`; `1` shows the offer to join them),
+and every other input as any screen. A tall window (`system=screen=411x1900`) shows the preview and all options in
+one image. Saving, the share sheet and swiping between the formats stay checks on a phone.
 
 ### States
 
@@ -235,9 +244,9 @@ Every run produces the **artifact**; where the images go next depends on what th
 | **Artifact** (always) | Any look at a screen | 14 days |
 | **Evidence PR in the QA media repository** | QA evidence for a PR or an issue of this repository | For good, once reviewed and merged |
 
-The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; this
-is the one place in this repository that names it. It holds only reviewed screenshots from synthetic data, each tied to
-a PR or an issue here. Its own workflow is started there (`workflow_dispatch`, with the PR or issue number): it calls
+The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; besides
+`STORE_REPOSITORY` in `qa-render.yml`, this is the one place in this repository that names it. It holds only reviewed
+screenshots from synthetic data, each tied to a PR or an issue here. Its own workflow is started there (`workflow_dispatch`, with the PR or issue number): it calls
 [`qa-render.yml`](#the-callable-render-qa-renderyml) of this repository without any token, opens an evidence PR in
 the media repository and, after review, the squash merge puts the images on its `main`. Comments here link only to
 files on that `main`, never to branches. The review flow, the folder structure and who merges are described in the
@@ -250,7 +259,7 @@ media repository's `README.md` and `AGENTS.md`.
   named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.png`, e.g.
   `week_typical-day_loaded_ar_fs200_360x800_dark.png`; a scroll position other than the top adds `_at-<position>`
   (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). Share
-  choices are named there too, in the order of the table above, the scene only when it is chosen:
+  choices are named there too, the sport first, then `2-parts` and `named` when chosen, the style, format and background, and the scene only when it is chosen:
   `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.png`, with the image's size in px
   in place of the window. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
   `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
@@ -267,6 +276,7 @@ It publishes nothing and has no outputs: the caller knows the artifact name, bec
 | `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
+| `dependency_store` | The [dependency store](#dependency-store): `none`; `<artifact id>@sha256:<digest>`, an artifact of the calling repository; or `write`, only for the QA media repository's store workflow | `none` |
 
 A caller in another repository:
 
@@ -283,8 +293,9 @@ jobs:
 ```
 
 - **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
-  it) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
-  so it relies on no event. Inputs reach the shell only through environment variables. The rendered code runs in the
+  it; the [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by
+  SHA. Inside a called workflow `github.*` is the caller's context, so it relies on no event, except to refuse who may
+  write a dependency store. Inputs reach the shell only through environment variables. The rendered code runs in the
   caller's branch context and could write to that branch's Actions cache whatever the job's permissions. So:
   - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
     (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
@@ -314,6 +325,41 @@ jobs:
   `-PqaScreenshots`, the `ScreenshotRenderTest` filter, `app/build/qa-screenshots/`). A commit older than a settings
   key does not read it: a non-empty value for such a key refuses the run instead of being ignored, and a commit
   without `qaScreenshotInputs` cannot be rendered at all.
+
+### Dependency store
+
+A render starts on an empty machine and downloads about 1.1 GB of Gradle dependencies. Maven Central answers runners
+that ask too often with HTTP 429, for longer than Gradle's retries last, and the render fails although nothing is wrong
+with the code. The Gradle Plugin Portal is no way around it, because it redirects to Maven Central. The dependency store
+removes these downloads:
+
+- **Contents.** The store is an artifact named `dependencies-<Gradle version>-<SHA-256 of
+  android/gradle/verification-metadata.xml>` with Gradle's folder `modules-2`: the downloaded files (`files-2.1`) and
+  Gradle's index of them (`metadata-*`). It holds no init scripts, compiled outputs, transforms or build cache.
+- **Writing.** A scheduled workflow of the QA media repository renders one screen of `main` with
+  `dependency_store: write` and keeps what Gradle downloaded. The render refuses `write` for any other repository,
+  branch, event or commit, and always starts it from an empty Gradle home, never from an earlier store.
+- **Reading.** Before any code of the commit runs, a step downloads the artifact, compares its digest with the one the
+  caller passed, unpacks it into a new folder (regular files with the expected names only; anything else refuses the
+  whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
+  every file again when it uses it and downloads what is missing, for example a dependency the pull request adds.
+- **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
+  everything. This repository's own **QA screenshots** workflow uses none.
+
+**Why an artifact and not a cache.** Rendered code can write to the Actions cache of the branch its run is on, whatever
+the job's permissions, and `actions/cache` unpacks an archive with absolute paths, so a poisoned entry could change the
+machine before any check runs. An artifact belongs to one run, so the caller can check who made it: a successful run of
+the store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
+artifact. This relies on GitHub keeping the artifacts of runs apart: that a run cannot add an artifact to another run
+is not tested here, so the caller also requires that the artifact is the only store of its run and was uploaded while
+that run went on.
+
+**What the checksums do not cover.** Gradle's index has no checksums. Someone who could change it in the store could make
+Gradle take another version of a dependency, but only one whose files `verification-metadata.xml` lists; changed jars
+and POMs are refused. So the trust in the index comes from the run that made the store. A commit with a
+`verification-metadata.xml` of its own affects only its own render, because nothing of a render is stored.
+
+`tools/test-qa-render-store.py` (run by CI) tests these steps.
 
 ## How it works
 
@@ -377,7 +423,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 ## Security
 
 - `workflow_dispatch` only: never on pull requests or pushes; only people with write access can start it.
-- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache
-  and `persist-credentials: false`.
+- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache,
+  no [dependency store](#dependency-store) and `persist-credentials: false`.
 - Nothing in it can write to the repository: images leave a run only as its artifact.
 - Inputs reach the shell only through environment variables.
