@@ -57,7 +57,6 @@ import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
@@ -123,14 +122,13 @@ fun MetricDetailScreen(
     val snackbar = remember { SnackbarHostState() }
     RefreshMessages(
         error = state.dayError,
-        offline = state.isOffline,
+        offline = state.offline,
         explained = false,
         snackbar = snackbar,
         onRetry = viewModel::refresh,
     )
 
     Scaffold(
-        modifier = Modifier.scrollsTopBar(topBarScroll),
         contentWindowInsets = saltboardScaffoldInsets(),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -160,6 +158,7 @@ fun MetricDetailScreen(
                 isRefreshing = state.historyLoading && state.hasHistory,
                 onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
+                topBarScroll = topBarScroll,
             ) {
                 DayPager(state, scrollMemory, viewModel::showDate) { page, listState ->
                     LazyColumn(
@@ -252,7 +251,7 @@ private fun LazyListScope.detailContent(
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
     item(key = "source") {
         // Each chart loads its own days, so there is no one age to show.
-        val status = rememberSourceStatus(null, state.isOffline, refreshing = false)
+        val status = rememberSourceStatus(null, state.offline, refreshing = false)
         DataSourceLine(status, viewModel::refresh)
     }
     item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }

@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.Typography
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -122,6 +123,8 @@ fun SaltboardContainedLoadingIndicator(modifier: Modifier = Modifier) {
  * `GestureThresholdActivate` haptic when the pull crosses the refresh threshold.
  *
  * @param indicatorTopPadding pushes the indicator down, e.g. below a map drawn under the status bar.
+ * @param topBarScroll a top bar that leaves with the content ([rememberTopBarScroll]): a drag down
+ *   at the top of the list brings it back first and pulls after that.
  */
 @Composable
 fun SaltboardPullToRefreshBox(
@@ -129,6 +132,7 @@ fun SaltboardPullToRefreshBox(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     indicatorTopPadding: Dp = 0.dp,
+    topBarScroll: TopAppBarScrollBehavior? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val state = rememberPullToRefreshState()
@@ -191,8 +195,9 @@ fun SaltboardPullToRefreshBox(
                 }
             }
         },
-        content = content,
-    )
+    ) {
+        Box(Modifier.fillMaxSize().scrollsTopBar(topBarScroll), content = content)
+    }
 }
 
 /**

@@ -65,7 +65,6 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
-import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
@@ -146,7 +145,6 @@ fun TrendsScreen(
     )
 
     Scaffold(
-        modifier = Modifier.scrollsTopBar(topBarScroll),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
             val title = barTitle(state)
@@ -177,6 +175,7 @@ fun TrendsScreen(
                 isRefreshing = refreshing && userPull,
                 onRefresh = userRefresh,
                 modifier = Modifier.fillMaxSize(),
+                topBarScroll = topBarScroll,
             ) {
                 SaltboardPeriodPager(
                     page = state.page,

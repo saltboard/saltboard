@@ -128,6 +128,30 @@ class RefreshMessagesTest {
     }
 
     @Test
+    fun aFailureIsNotSaidAgainWhenTheConnectionGoesAndComesBack() {
+        show()
+        change { error = GarminException.RateLimited(60) }
+        change { snackbar.currentSnackbarData?.dismiss() }
+        assertNull(shown())
+        change { offline = true }
+        assertNull(shown())
+        change { offline = false }
+        assertNull(shown())
+    }
+
+    @Test
+    fun theConnectionBackIsNoFailedRefresh() {
+        show()
+        change {
+            offline = true
+            error = GarminException.Network(IOException("offline"))
+        }
+        // Another screen's request reached Garmin; this one's last refresh is still the lost one.
+        change { offline = false }
+        assertNull(shown())
+    }
+
+    @Test
     fun aScreenOpenedWithoutAConnectionAnnouncesNothing() {
         offline = true
         show()

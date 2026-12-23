@@ -150,7 +150,10 @@ class MainTopBarRenderTest(private val language: String) {
         val title = texts.first().wholeBounds
         assertInside(where, title, bar.wholeBounds)
         val settings = compose.activity.getString(R.string.settings_title)
-        val labels = listOf(settings) + if (name == ACTIVITIES) emptyList() else STEPS
+        val back = compose.onAllNodes(inBar(size, name) and hasContentDescription(GO_TO_CURRENT))
+            .fetchSemanticsNodes().map { GO_TO_CURRENT }
+        assertTrue("$where: $back", back.isEmpty() || name !in CURRENT)
+        val labels = listOf(settings) + if (name == ACTIVITIES) emptyList() else STEPS + back
         val buttons = labels.map { it to button(size, name, it).wholeBounds }
         buttons.forEach { (label, box) ->
             assertInside("$where: $label", box, bar.wholeBounds)

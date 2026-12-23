@@ -121,6 +121,7 @@ class MainTopBarTalkBackTest {
 
     @Test
     fun theWayBackToTodayIsATitleActionWhereNoButtonShowsIt() {
+        title = "Dec 28, 2026 – Jan 3, 2027"
         show(PHONE)
         val label = string(R.string.period_go_to_today)
         compose.onNodeWithContentDescription(label).assertDoesNotExist()
@@ -131,8 +132,13 @@ class MainTopBarTalkBackTest {
     }
 
     @Test
-    fun aWidePhoneShowsTheWayBackAsAButtonOnly() {
-        show(WindowSize(411, 1f))
+    fun aShortDateLeavesRoomForTheWayBackOnASmallPhone() = assertButtonOnly(PHONE)
+
+    @Test
+    fun aWidePhoneShowsTheWayBackAsAButtonOnly() = assertButtonOnly(WindowSize(411, 1f))
+
+    private fun assertButtonOnly(size: WindowSize) {
+        show(size)
         assertNull(headings().single().config.getOrNull(SemanticsActions.CustomActions))
         compose.onNodeWithContentDescription(string(R.string.period_go_to_today)).performClick()
         assertEquals(listOf("current"), done)

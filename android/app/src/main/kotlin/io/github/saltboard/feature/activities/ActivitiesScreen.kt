@@ -64,7 +64,6 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
-import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.rememberSourceStatus
@@ -141,7 +140,6 @@ fun ActivitiesScreen(
     )
 
     Scaffold(
-        modifier = Modifier.scrollsTopBar(topBarScroll),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
             SaltboardMainTopBar(
@@ -189,6 +187,7 @@ fun ActivitiesScreen(
                         isRefreshing = state.isRefreshing && userPull,
                         onRefresh = userRefresh,
                         modifier = Modifier.fillMaxWidth().weight(1f),
+                        topBarScroll = topBarScroll,
                     ) {
                         val listPadding = PaddingValues(0.dp).withTranslucentChrome()
                         val bottomPadding = listPadding.calculateBottomPadding()

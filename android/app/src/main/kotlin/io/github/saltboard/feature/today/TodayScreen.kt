@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +52,6 @@ import io.github.saltboard.core.ui.components.announcePolitely
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
-import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
@@ -138,7 +138,6 @@ fun TodayScreen(
     val oldest = state.today.minusDays(MAX_DAYS_BACK.toLong())
 
     Scaffold(
-        modifier = Modifier.scrollsTopBar(topBarScroll),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
             val title = PeriodTitles.dayBar(state.date, state.today)
@@ -169,6 +168,7 @@ fun TodayScreen(
             DayPager(
                 state = state,
                 scrollMemory = scrollMemory,
+                topBarScroll = topBarScroll,
                 // Today's tiles open their metric at 30D, keeping the shown date (docs/ux-metric-detail.md).
                 onOpenMetric = { metric ->
                     onOpenMetric(
@@ -217,6 +217,7 @@ fun TodayScreen(
 private fun DayPager(
     state: TodayUiState,
     scrollMemory: PagedScrollMemory,
+    topBarScroll: TopAppBarScrollBehavior?,
     onOpenMetric: (DetailMetric) -> Unit,
     onShowDate: (LocalDate) -> Unit,
     onRefresh: () -> Unit,
@@ -234,6 +235,7 @@ private fun DayPager(
         isRefreshing = state.content.isRefreshing && state.isUserRefresh,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
+        topBarScroll = topBarScroll,
     ) {
         SaltboardPeriodPager(
             page = pageOf(state.date),

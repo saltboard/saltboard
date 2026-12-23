@@ -98,6 +98,8 @@ data class MetricDetailUiState(
      * pull-to-refresh spinner over it.
      */
     val revalidating: Boolean = false,
+    /** Garmin could not be reached on the last request, of this screen or another one. */
+    val offline: Boolean = false,
     /**
      * The Day card of the days next to [date], kept from before or read from the cache
      * (prefetched), so the pager draws them during a swipe ([page]); a day missing here shows the
@@ -116,10 +118,6 @@ data class MetricDetailUiState(
             (metric == DetailMetric.Vo2Max && history.secondary.isNotEmpty())
 
     val isToday: Boolean get() = date == today
-
-    /** The last request of the history or the Day card could not reach Garmin. */
-    val isOffline: Boolean
-        get() = error is GarminException.Network || dayError is GarminException.Network
 
     val canGoBack: Boolean get() = date.isAfter(oldest)
 

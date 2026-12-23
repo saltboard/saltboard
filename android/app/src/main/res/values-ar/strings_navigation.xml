@@ -41,7 +41,7 @@
 
     <!-- Data freshness in the attribution line (tap = refresh) -->
     <string name="freshness_as_of">حتى %1$s</string>
-    <string name="freshness_offline">غير متصل · حُفظت %1$s</string>
+    <string name="freshness_offline">غير متصل · حُفظت في %1$s</string>
     <string name="freshness_online">عاد الاتصال</string>
     <string name="freshness_refresh">تحديث</string>
 </resources>

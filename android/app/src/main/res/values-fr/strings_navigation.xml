@@ -33,7 +33,7 @@
     <string name="period_cell_no_data">%1$s, aucune donnée</string>
     <string name="period_cell_activity">, activité</string>
 
-    <string name="activities_newest_first">Plus récentes d’abord</string>
+    <string name="activities_newest_first">Les plus récentes d’abord</string>
     <string name="activities_show">Afficher les activités</string>
     <string name="activities_filter_empty">Aucune activité ne correspond à ce filtre</string>
 

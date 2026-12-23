@@ -11,6 +11,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.missIfCacheOnly
@@ -135,6 +136,21 @@ class MetricDetailRefreshTest {
         assertTrue(states.none { it.historyLoading || it.dayLoading })
         assertTrue(states.any { it.revalidating })
         assertFalse(vm.state.value.revalidating)
+    }
+
+    /** "Offline" next to the source follows the connection, whichever screen's request met it. */
+    @Test
+    fun theConnectionIsTheOneOfTheLastRequestOfAnyScreen() = runTest(dispatcher) {
+        val repo = CountingRepository()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offline)
+        repo.fake.syncStatus.value = SyncStatus(offline = true)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.offline)
+        repo.fake.syncStatus.value = SyncStatus()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.offline)
     }
 
     @Test

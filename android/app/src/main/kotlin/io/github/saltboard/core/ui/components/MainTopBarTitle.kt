@@ -62,10 +62,20 @@ internal data class BarText(val title: String, val subtitle: String?, val order:
 @ReadOnlyComposable
 internal fun barTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge.tabularNumbers()
 
+/** The style of the date under the title. */
+@Composable
+@ReadOnlyComposable
+private fun barDateStyle(): TextStyle = MaterialTheme.typography.bodyMedium
+
 /** What [title] takes on one line at the full size, px. */
 @Composable
 internal fun fullTitle(title: String): IntSize =
     rememberTextMeasurer().measure(title, barTitleStyle(), softWrap = false).size
+
+/** What the line under the title takes on one line, px. */
+@Composable
+internal fun fullDate(date: String): IntSize =
+    rememberTextMeasurer().measure(date, barDateStyle(), softWrap = false).size
 
 /**
  * Title and date of the top bar: one touch target and one TalkBack stop, a heading that opens the
@@ -145,7 +155,7 @@ internal fun BarTitleBlock(
         }
         if (text.subtitle != null) {
             SlidingLine(text, { it.subtitle.orEmpty() }) { subtitle ->
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium)
+                Text(subtitle, style = barDateStyle())
             }
         }
     }

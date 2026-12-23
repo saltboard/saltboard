@@ -38,7 +38,8 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
 - **`‹` and `›`** (48 dp) go one period back and forward. `‹` is disabled at the 3-year limit, `›` at the current
   period. TalkBack names where they go: "Previous day, Tuesday, December 22".
 - **`⟲`** "Go to today" / "Go to this week" / "Go to this month", off the current period only. It needs room for a fourth
-  button: an effective width of 400 dp, or the row of arrows under the date. Elsewhere the way back is the picker's
+  button: an effective width of 400 dp, the row of arrows under the date, or, on a narrower phone, a title and date
+  that stay whole beside it ("Dec 21" does, a long week range does not). Elsewhere the way back is the picker's
   "Today", a tap on the selected tab, and an action of the title for TalkBack.
 - **`⚙`** "Settings", at every size; a screen with a back arrow has none.
 
@@ -48,7 +49,7 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
 |---|---|
 | from 340 dp | One row of 64 dp, the same height for every period, and taller with larger text. It stays. |
 | 240 to 340 dp | The arrows stand under the date, which has the whole width. It stays. |
-| below 240 dp | The bar scrolls away with the content and is back at the top of the list (also after a tap on the selected tab). The arrows stand beside the title while both fit, otherwise under the date. |
+| below 240 dp | The bar scrolls away with the content and is back at the top of the list, before a pull refreshes (also after a tap on the selected tab, and when a keyboard moves the focus to it). The arrows stand beside the title while both fit, otherwise under the date. |
 
 Nothing is cut: a long title gets smaller, from `titleLarge` to `titleMedium`, and then wraps between words; the date
 wraps.

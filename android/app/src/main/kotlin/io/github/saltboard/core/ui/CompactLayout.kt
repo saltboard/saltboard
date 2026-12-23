@@ -94,7 +94,10 @@ object CompactLayout {
         }
     }
 
-    /** Whether the top bar's one row has room for a fourth button next to title and date. */
+    /**
+     * Whether the top bar's one row has room for a fourth button next to every title and date. In a
+     * narrower window the bar measures whether the shown ones leave it.
+     */
     fun topBarHasSpareRoom(widthDp: Float, fontScale: Float): Boolean =
         effectiveWidthDp(widthDp, fontScale) >= TILE_CHEVRON_FROM_DP
 

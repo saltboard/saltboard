@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -63,7 +64,7 @@ import kotlin.math.roundToInt
  *
  * @param subtitle null when the title says everything.
  * @param period the period shown and its steps; null on a screen without periods (Activities).
- * @param scroll from [rememberTopBarScroll], together with [scrollsTopBar] on the screen.
+ * @param scroll from [rememberTopBarScroll]; the screen's [SaltboardPullToRefreshBox] gets it too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,8 +112,9 @@ fun SaltboardMainTopBar(
 }
 
 /**
- * The scroll behaviour of a [SaltboardMainTopBar]: it leaves with the content where large text in
- * a narrow window would make it cover too much ([TopBarForm.ScrollsAway]); null where it stays.
+ * The scroll behaviour of a [SaltboardMainTopBar], for the bar and the screen's
+ * [SaltboardPullToRefreshBox]: it leaves with the content where large text in a narrow window would
+ * make it cover too much ([TopBarForm.ScrollsAway]); null where it stays.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,9 +124,13 @@ fun rememberTopBarScroll(): TopAppBarScrollBehavior? {
     return TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 }
 
-/** On the screen's `Scaffold`: its lists move the top bar as [scroll] says. */
+/**
+ * The lists in this element move the top bar as [scroll] says. It lies inside pull-to-refresh
+ * ([SaltboardPullToRefreshBox]), which takes the whole drag at the top of a list: outside it, the
+ * bar would not come back under a finger.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
-fun Modifier.scrollsTopBar(scroll: TopAppBarScrollBehavior?): Modifier =
+internal fun Modifier.scrollsTopBar(scroll: TopAppBarScrollBehavior?): Modifier =
     if (scroll == null) this else nestedScroll(scroll.nestedScrollConnection)
 
 /** Shows the whole bar again, for a jump to the top that no finger scrolls. */
@@ -133,7 +139,10 @@ fun TopAppBarScrollBehavior.showBar() {
     state.heightOffset = 0f
 }
 
-/** Moves the bar out over its top edge, by as much as [scroll] has taken from its height. */
+/**
+ * Moves the bar out over its top edge, by as much as [scroll] has taken from its height. Keyboard
+ * focus on one of its buttons brings it back: the focus is never out of sight.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.leavesWith(scroll: TopAppBarScrollBehavior): Modifier = this
     .clipToBounds()
@@ -143,6 +152,7 @@ private fun Modifier.leavesWith(scroll: TopAppBarScrollBehavior): Modifier = thi
         layout(bar.width, height) { bar.place(0, height - bar.height) }
     }
     .onSizeChanged { scroll.state.heightOffsetLimit = -it.height.toFloat() }
+    .onFocusChanged { if (it.hasFocus) scroll.showBar() }
 
 @Composable
 private fun OneRowBar(
@@ -151,29 +161,38 @@ private fun OneRowBar(
     onBack: (() -> Unit)?,
     onSettings: (() -> Unit)?,
 ) {
-    // Without room for it, the way back to the current period is in the picker, a tap on the
-    // selected tab and a TalkBack action of the title.
-    val showCurrent = period?.isCurrent == false &&
-        CompactLayout.topBarHasSpareRoom(windowWidthDp(), currentFontScale())
-    Row(
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = BAR_HEIGHT)
             .padding(start = startInset(onBack), end = SaltboardSpacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) BackButton(onBack)
-        BarTitleBlock(
-            text,
-            period,
-            currentAction = !showCurrent,
-            modifier = Modifier.weight(1f).padding(vertical = SaltboardSpacing.xs),
-        )
-        if (period != null) {
-            if (showCurrent) CurrentButton(period)
-            StepButtons(period)
+        val back = if (onBack != null) ButtonSize else 0.dp
+        val settings = if (onSettings != null) ButtonSize else 0.dp
+        // Without room for it, the way back to the current period is in the picker, a tap on the
+        // selected tab and a TalkBack action of the title.
+        val hasRoom = CompactLayout.topBarHasSpareRoom(windowWidthDp(), currentFontScale()) ||
+            wholeTextWidth(text) <= maxWidth - back - ButtonSize - StepsWidth - settings
+        val showCurrent = period?.isCurrent == false && hasRoom
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = BAR_HEIGHT),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) BackButton(onBack)
+            BarTitleBlock(
+                text,
+                period,
+                currentAction = !showCurrent,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = SaltboardSpacing.xs)
+                    .heightIn(min = ButtonSize),
+            )
+            if (period != null) {
+                if (showCurrent) CurrentButton(period)
+                StepButtons(period)
+            }
+            if (onSettings != null) SettingsButton(onSettings)
         }
-        if (onSettings != null) SettingsButton(onSettings)
     }
 }
 
@@ -242,6 +261,13 @@ private fun TitleRowButtons(steps: BarPeriod?, onSettings: (() -> Unit)?, modifi
 private fun wholeTitleWidth(title: String): Dp =
     with(LocalDensity.current) { fullTitle(title).width.toDp() } + PICKER_ICON_SIZE
 
+/** What title and date take with each on one line at the full size. */
+@Composable
+private fun wholeTextWidth(text: BarText): Dp {
+    val date = text.subtitle?.let { with(LocalDensity.current) { fullDate(it).width.toDp() } }
+    return maxOf(wholeTitleWidth(text.title), date ?: 0.dp) + ROUNDING
+}
+
 /** The title starts on the content's edge; a back arrow brings its own inset. */
 private fun startInset(onBack: (() -> Unit)?): Dp =
     if (onBack != null) SaltboardSpacing.xxs else SaltboardSpacing.gutter
@@ -297,6 +323,9 @@ private val BAR_HEIGHT = 64.dp
 
 /** The space between ‹ and ›. */
 private val STEP_GAP = 2.dp
+
+/** What rounding each part of the row to whole pixels can add up to. */
+private val ROUNDING = 1.dp
 
 /** What a button takes in the bar: its touch target. */
 private val ButtonSize = SaltboardSizes.minTouchTarget

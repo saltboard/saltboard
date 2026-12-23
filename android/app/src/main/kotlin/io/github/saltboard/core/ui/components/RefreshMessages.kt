@@ -51,7 +51,8 @@ fun RefreshMessages(
         val lost = it is GarminException.Network && !offline
         stringResource(if (lost) R.string.error_refresh_failed else it.messageRes())
     }
-    LaunchedEffect(error, offline) {
+    // Once per failure: a connection that goes or comes back later is not a new one.
+    LaunchedEffect(error) {
         val inLine = error is GarminException.Network && offline
         if (message == null || inLine) return@LaunchedEffect
         if (explained) {
