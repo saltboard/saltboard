@@ -39,6 +39,19 @@ and the website.
 
 Notes:
 
+- Comparisons use completed days (Week/Month, "last week" and "your usual" alike): a day that is not over would read
+  as a fall. Totals, averages and charts still show today; only the change lines leave it out (`comparableDays`).
+  - The running week compares its completed days with the same weekdays of the week before, the running month with the
+    same first days of the month before (with all of it when it is shorter: on 31 March, 30 days against February's 28).
+    On the first day of a week or month no day is completed, so these metrics have no change line.
+  - A past week or month compares whole with whole, and the text says "the week before" / "the month before"; "last
+    week" / "last month" is only for the running one.
+  - **Completed at midnight**, because the value grows or moves during the day: steps, distance, active calories,
+    intensity minutes (Month), resting HR, stress and the Body Battery high.
+  - **Final once the watch has sent them**: the metrics of the night that ends on the day, sleep duration, sleep
+    score, HRV and the overnight charge. Today counts as soon as it has a value, also on the first day.
+  - The totals of a running period (a week's intensity minutes, the activity time) are not compared at all. VO2max and
+    weight compare single readings, not days.
 - Intensity minutes: Garmin counts **moderate + 2 × vigorous**, in bouts of at least 10 continuous minutes on older firmware ([Garmin manual](https://www8.garmin.com/manuals/webhelp/fenix5/EN-US/GUID-63522E07-AD5E-4D2D-B680-3129A2300238.html)). Compute `moderate + 2*vigorous` from the daily summary. Do not add activity intensity minutes again, because they are already included.
 - HRV: no population ranges. If `status` is null, show the nightly value labeled "building baseline" or "not available on this device".
 - HRV status share (Week/Month): "Balanced on 24 of 30 days", the days of the period up to today with the
@@ -55,8 +68,9 @@ Notes:
 - Hot-season note (Week/Month): "Hot months often raise resting heart rate." on the resting HR card and
   "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
-  50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the previous
-  period (the comparison of the change lines). Dates only, no weather (`HotSeason`).
+  50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the same days of the
+  previous period (as the Sleep card's change lines do); on the first day the resting HR card has no change line and
+  no note. Dates only, no weather (`HotSeason`).
 
 ### 2.1 Usual range
 
@@ -82,7 +96,7 @@ group comparisons are shown. Neutral like weight: arrow + number + words, never 
 | Change | mean of the first 3 vs the last 3 weigh-ins with body fat, mean dates ≥ 28 days apart; fat mass, muscle (only when all 6 have it), weight; "about the same" within ±0.5 kg (exactly 0.5 counts); Weight detail: the shown range (30D+) |
 | Recomposition line | weight about the same, fat mass lower, muscle higher |
 | Body water | shown like body fat: a percentage, neutral, no healthy range or target; BIA water moves with drinking, meals and exercise, so the About text names it as an estimate |
-| Never | bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off |
+| Never | bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off, also the body fat and BMI rows of the fitness age detail |
 | Accuracy note (About) | estimates from bioimpedance; a single reading can be off by a few percent and moves with hydration, meals and exercise; the trend over weeks, weighed under the same conditions, is more reliable |
 
 ### 2.3 VO2max over time (`ux-fitness-metrics.md` §3)
@@ -113,7 +127,7 @@ Do not show a reference range for HRV, SpO2, respiration, stress, Body Battery, 
 
 ## 4. Local insight rules
 
-Evaluate daily after sync. Show **at most 2**, highest severity first, 3-day cooldown per rule. Severity: `info` (ℹ), `positive` (✓), `attention` (⚠ amber, never red). Baseline = 28-day mean excluding today.
+Evaluate daily after sync. Show **at most 2**, highest severity first, 3-day cooldown per rule. Severity: `info` (ℹ), `positive` (✓), `attention` (⚠, never red). Baseline = 28-day mean excluding today.
 
 | # | Condition | Message | Severity |
 |---|---|---|---|
@@ -158,7 +172,7 @@ Training effect/load, recovery time, readiness, training status and race predict
 
 ## 6. Accessibility of health information
 
-- **Never use color alone.** Every delta has an arrow (▲/▼/▬), a signed number ("+4 bpm") and a word ("higher than usual"). Severity has an icon (✓, ℹ, ⚠) as well as its color.
+- **Never use color alone.** Every delta has an arrow (▲/▼/▬), a signed number ("+4 bpm") and a word ("higher than usual"). The severity of an insight is told by its icon (✓, ℹ, ⚠) and its words; the icon takes the message's text color.
 - Use a color-blind-safe pair for good and attention (blue/amber, not green/red), and meet WCAG 2.2 AA contrast (4.5:1 text, 3:1 graphics).
 - Give charts a TalkBack text summary ("Resting heart rate, last 28 days: average 57, today 54, 3 below usual"), with units spelled out.
 - Support font scaling to 200% without truncating numbers. Open tooltips from a labeled ⓘ button, not hover or long-press only.

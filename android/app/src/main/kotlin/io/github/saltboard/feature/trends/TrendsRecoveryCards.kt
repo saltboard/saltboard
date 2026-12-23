@@ -46,10 +46,13 @@ internal fun RestingHrCard(summary: TrendsSummary) {
         )
         ChangeLine(
             rhr.change,
-            summary.period.previousReference(),
+            summary.previousReference(),
             pending = rhr.changePending,
         ) { signedInt(it, " $bpm") }
-        if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_rhr_hot_season)
+        // The note explains the change line, which the first day of a period does not have.
+        if (summary.hotSeasonNote && summary.comparesDays) {
+            HotSeasonNote(R.string.trends_rhr_hot_season)
+        }
         // The usual band: the 28 days before the period ± 3 bpm, the same days as "Your usual".
         val band = UsualBand.around(rhr.baseline, UsualBand.RESTING_HR_BPM)
         TrendLineChart(
@@ -75,6 +78,7 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             },
             rhr.changeVsBaseline,
             pending = rhr.baselinePending,
+            compares = summary.comparesDays,
         ) { signedInt(it, " $bpm") }
         // The legend keeps its place while the baseline loads, so the card does not grow.
         if (summary.restingHrBandFits) {
@@ -125,7 +129,7 @@ internal fun HrvCard(summary: TrendsSummary) {
         )
         ChangeLine(
             hrv.change,
-            summary.period.previousReference(),
+            summary.previousReference(),
             pending = hrv.changePending,
         ) { signedInt(it, " $ms") }
         TrendLineChart(
@@ -236,7 +240,7 @@ internal fun BodyBatteryCard(summary: TrendsSummary) {
                 label = stringResource(R.string.trends_bb_avg_low),
             )
         }
-        ChangeLine(bb.change, summary.period.previousReference(), pending = bb.changePending)
+        ChangeLine(bb.change, summary.previousReference(), pending = bb.changePending)
         TrendRangeBarChart(
             low = bb.lowPerDay,
             high = bb.highPerDay,
@@ -282,7 +286,7 @@ private fun OvernightChargeLines(summary: TrendsSummary, bb: BodyBatteryStats) {
     )
     ChangeLine(
         bb.chargeChange,
-        summary.period.previousReference(),
+        summary.previousReference(),
         pending = bb.chargeChangePending,
     )
 }
@@ -309,7 +313,7 @@ internal fun StressCard(summary: TrendsSummary) {
         )
         ChangeLine(
             stress.change,
-            summary.period.previousReference(),
+            summary.previousReference(),
             pending = stress.changePending,
         )
         TrendBarChart(
@@ -331,6 +335,7 @@ internal fun StressCard(summary: TrendsSummary) {
             stress.baseline?.let { Format.integer(it) },
             stress.changeVsBaseline,
             pending = stress.baselinePending,
+            compares = summary.comparesDays,
         )
     }
 }

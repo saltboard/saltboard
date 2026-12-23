@@ -56,7 +56,8 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /**
  * Insights are messages, not metrics: `secondaryContainer` with `extraLarge` corners and
- * `onSecondaryContainer` text. The icon keeps its trend color and a label (health.md: never color alone).
+ * `onSecondaryContainer` text and icons, the one pair whose contrast the color scheme assures with
+ * any wallpaper. The icon's shape and its label tell the kind of message (health.md section 6).
  */
 @Composable
 internal fun InsightsCard(insights: List<TrendInsight>) {
@@ -74,18 +75,10 @@ internal fun InsightsCard(insights: List<TrendInsight>) {
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             insights.forEach { insight ->
-                val (icon, tint) = when (insight.severity) {
-                    InsightSeverity.Positive ->
-                        Icons.Filled.CheckCircle to
-                            SaltboardTheme.colors.trendGood
-
-                    InsightSeverity.Info ->
-                        Icons.Filled.Info to
-                            MaterialTheme.colorScheme.onSecondaryContainer
-
-                    InsightSeverity.Attention ->
-                        Icons.Filled.Warning to
-                            SaltboardTheme.colors.trendWarn
+                val icon = when (insight.severity) {
+                    InsightSeverity.Positive -> Icons.Filled.CheckCircle
+                    InsightSeverity.Info -> Icons.Filled.Info
+                    InsightSeverity.Attention -> Icons.Filled.Warning
                 }
                 Row(
                     Modifier.semantics(mergeDescendants = true) {
@@ -95,7 +88,6 @@ internal fun InsightsCard(insights: List<TrendInsight>) {
                     Icon(
                         icon,
                         contentDescription = severityLabel(insight.severity),
-                        tint = tint,
                         modifier = Modifier.size(20.dp),
                     )
                     Text(insightText(insight), style = MaterialTheme.typography.bodyMedium)
@@ -170,7 +162,7 @@ internal val TrendsSummary.hasTotalsTiles: Boolean
 
 @Composable
 internal fun TotalsCard(summary: TrendsSummary) {
-    val reference = summary.period.previousReference()
+    val reference = summary.previousReference()
     val tiles = summary.totalsTiles
     if (tiles.isEmpty()) return
     SaltboardCard {
@@ -389,7 +381,7 @@ private fun IntensityTile(summary: TrendsSummary) {
         )
         ChangeLine(
             intensity.change,
-            summary.period.previousReference(),
+            summary.previousReference(),
             pending = intensity.changePending,
         )
     }

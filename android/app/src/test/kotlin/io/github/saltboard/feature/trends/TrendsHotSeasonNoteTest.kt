@@ -69,5 +69,9 @@ class TrendsHotSeasonNoteTest {
         assertNull(CardShape.RestingHr.fitting(november).hotSeasonNote)
         assertNull(CardShape.Sleep.fitting(november).hotSeasonNote)
         assertNull(CardShape.Stress.fitting(hot).hotSeasonNote)
+        // On 1 October only the night is compared: no change line, so no note on resting HR.
+        val first = TrendsAggregator.loading(TrendsPeriod.Month, october, october.start)
+        assertNull(CardShape.RestingHr.fitting(first).hotSeasonNote)
+        assertEquals(R.string.trends_sleep_hot_season, CardShape.Sleep.fitting(first).hotSeasonNote)
     }
 }

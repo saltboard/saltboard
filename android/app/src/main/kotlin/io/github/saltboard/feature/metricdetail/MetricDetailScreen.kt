@@ -41,6 +41,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.ui.AutoRefreshEffect
+import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.PeriodTitles
@@ -102,6 +103,7 @@ fun MetricDetailScreen(
     // Distance and weight in the user's units (docs/ux-units.md 4); everything below reads [state].
     val units = LocalUnitSystem.current
     val state = remember(loaded, units) { loaded.inUnits(units) }
+    val showWeight = LocalShowWeight.current
     // Back on screen: refetch only what the cache policy calls stale (today's, yesterday's data).
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
     // Prefetch the neighbouring days only while this screen is visible.
@@ -177,7 +179,7 @@ fun MetricDetailScreen(
                         ).withTranslucentChrome(),
                         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
                     ) {
-                        detailContent(page, viewModel, choices)
+                        detailContent(page, viewModel, choices, showWeight)
                     }
                 }
                 // An automatic refresh shows the wavy bar, never the pull spinner over the content.
@@ -249,11 +251,15 @@ private fun dateText(date: LocalDate, today: LocalDate): String {
     }
 }
 
-/** The cards of one day's page; [choices] are the History switches' choices. */
+/**
+ * The cards of one day's page; [choices] are the History switches' choices, [showWeight] the
+ * "Show weight" setting.
+ */
 private fun LazyListScope.detailContent(
     state: MetricDetailUiState,
     viewModel: MetricDetailViewModel,
     choices: HistoryChoices,
+    showWeight: Boolean,
 ) {
     val metric = state.metric
     // Data-source attribution right under the screen title (Garmin API Brand Guidelines).
@@ -273,7 +279,7 @@ private fun LazyListScope.detailContent(
     if (aboutFirst) item(key = "about") { AboutCard(metric) }
     if (state.error is GarminException.Network) item(key = "offline") { OfflineBanner() }
     partialRow(state, viewModel::retry)
-    historyItems(state, viewModel, choices)
+    historyItems(state, viewModel, choices, showWeight)
     val whyEmpty = MetricEmptyRules.showWhyEmpty(
         metric,
         state.range,
@@ -314,12 +320,14 @@ private fun LazyListScope.partialRow(state: MetricDetailUiState, onRetry: () -> 
 
 /**
  * The History card of the metric and what belongs to it (fitness age factors, the Weight
- * composition change). [choices] are the History switches' choices, held by the screen.
+ * composition change). [choices] are the History switches' choices, held by the screen; without
+ * [showWeight] the fitness age factors have no body fat or BMI row.
  */
 private fun LazyListScope.historyItems(
     state: MetricDetailUiState,
     viewModel: MetricDetailViewModel,
     choices: HistoryChoices,
+    showWeight: Boolean,
 ) {
     val metric = state.metric
     // The range selector, the chart and the range's stats live in one History card (ux-metric-detail.md), so the
@@ -336,7 +344,7 @@ private fun LazyListScope.historyItems(
         }
         if (metric == DetailMetric.FitnessAge) {
             val latest = MetricDetailMath.latestOnOrBefore(state.history.primary, state.date)?.first
-            val factors = FitnessMath.factors(latest?.let { state.fitnessAges[it] })
+            val factors = FitnessMath.factors(latest?.let { state.fitnessAges[it] }, showWeight)
             if (factors.isNotEmpty()) item(key = "factors") { FitnessFactorsCard(factors) }
         }
     } else if (metric == DetailMetric.Weight) {

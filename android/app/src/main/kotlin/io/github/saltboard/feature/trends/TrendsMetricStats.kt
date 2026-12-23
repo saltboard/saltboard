@@ -24,62 +24,51 @@ import java.time.LocalDate
  * extensions so that callers keep writing `TrendsAggregator.sleepStats(…)`.
  */
 
+/**
+ * Sleep of the shown period of [comparison]; [previousNights] are those of the period before,
+ * null while they are loading.
+ */
 fun TrendsAggregator.sleepStats(
-    days: List<LocalDate>,
+    comparison: PeriodComparison,
     nights: List<DailySleep>,
-    previousNights: List<DailySleep>,
+    previousNights: List<DailySleep>?,
 ): SleepStats {
-    val byDate = nights.filter { it.hasData }.mapNotNull { n ->
-        TrendMath.parseDate(n.calendarDate)?.let {
-            it to
-                n
-        }
-    }.toMap()
-    val duration = TrendMath.perDay(days, byDate) { it.sleepTimeSeconds?.toDouble() }
+    val days = comparison.range.days()
+    val byDate = nights.byDate()
+    val previous = previousNights?.byDate()
+    val duration = TrendMath.perDay(days, byDate) { it.durationOrNull() }
     val score = TrendMath.perDay(days, byDate) { it.score?.toDouble() }
-    val qualifiers = days.map { byDate[it]?.scoreQualifier }
-    val meanDuration = TrendMath.mean(duration)
-    val prevValid = previousNights.filter { it.hasData }
-    val prevDuration = TrendMath.mean(prevValid.map { it.sleepTimeSeconds?.toDouble() })
-    val durationPolarity = if (meanDuration != null &&
-        meanDuration > TrendMath.LONG_NIGHT_SECONDS
-    ) {
-        Polarity.Neutral
-    } else {
-        Polarity.HigherIsBetter
-    }
-    val meanScore = TrendMath.mean(score)
+    val durations = comparison.nights(byDate, previous) { it.durationOrNull() }
+    val scores = comparison.nights(byDate, previous) { it.score?.toDouble() }
+    val longNights = (durations.current ?: 0.0) > TrendMath.LONG_NIGHT_SECONDS
     return SleepStats(
         durationPerNight = duration,
         scorePerNight = score,
-        qualifierPerNight = qualifiers,
-        meanDurationSeconds = meanDuration,
-        meanScore = meanScore,
+        qualifierPerNight = days.map { byDate[it]?.scoreQualifier },
+        meanDurationSeconds = TrendMath.mean(duration),
+        meanScore = TrendMath.mean(score),
         shortNights = duration.count { it != null && it < TrendMath.SHORT_NIGHT_SECONDS },
         nights = duration.count { it != null },
         // 15 minutes counts as "about the same".
-        durationChange = TrendMath.change(
-            meanDuration,
-            prevDuration,
+        durationChange = durations.change(
             15 * 60.0,
-            durationPolarity,
+            if (longNights) Polarity.Neutral else Polarity.HigherIsBetter,
         ),
-        scoreChange = TrendMath.change(
-            meanScore,
-            TrendMath.mean(
-                prevValid.map {
-                    it.score?.toDouble()
-                },
-            ),
-            5.0,
-            Polarity.HigherIsBetter,
-        ),
+        scoreChange = scores.change(5.0, Polarity.HigherIsBetter),
         usualTimes = SleepRegularity.usualTimes(
             days.mapNotNull { byDate[it] },
             SleepRegularity.minNights(days.size),
         ),
+        changePending = durations.pending,
     )
 }
+
+/** The nights with data by the day they end on. */
+private fun List<DailySleep>.byDate(): Map<LocalDate, DailySleep> = filter { it.hasData }
+    .mapNotNull { night -> TrendMath.parseDate(night.calendarDate)?.let { it to night } }
+    .toMap()
+
+private fun DailySleep.durationOrNull(): Double? = sleepTimeSeconds?.toDouble()
 
 /**
  * Days with a Garmin HRV status a [TrendsPeriod] needs before the status share is shown: 4 of
@@ -91,22 +80,20 @@ fun TrendsAggregator.minStatusDays(period: TrendsPeriod): Int = when (period) {
 }
 
 /**
- * HRV of the period's [days]; the status share counts the [elapsed] days (those up to today).
+ * HRV of the shown period of [comparison]; the status share counts the [elapsed] days (those up
+ * to today). [previous] are the summaries of the period before, null while they are loading.
  */
 fun TrendsAggregator.hrvStats(
     period: TrendsPeriod,
-    days: List<LocalDate>,
+    comparison: PeriodComparison,
     elapsed: List<LocalDate>,
     summaries: List<HrvSummary>,
-    previous: List<HrvSummary>,
+    previous: List<HrvSummary>?,
 ): HrvStats {
-    val byDate = summaries.mapNotNull { s ->
-        TrendMath.parseDate(s.calendarDate)?.let { it to s }
-    }.toMap()
-    val nightly = TrendMath.perDay(days, byDate) {
-        it.lastNightAvg?.takeIf { v -> v > 0 }?.toDouble()
-    }
-    val mean = TrendMath.mean(nightly)
+    val days = comparison.range.days()
+    val byDate = summaries.byDay()
+    val nightly = TrendMath.perDay(days, byDate) { it.nightlyOrNull() }
+    val compared = comparison.nights(byDate, previous?.byDay()) { it.nightlyOrNull() }
     val latest = days.asReversed().firstNotNullOfOrNull { d ->
         byDate[d]?.takeIf {
             it.lastNightAvg !=
@@ -124,26 +111,20 @@ fun TrendsAggregator.hrvStats(
         perNight = nightly,
         bandLow = TrendMath.perDay(days, byDate) { it.baseline?.balancedLow?.toDouble() },
         bandHigh = TrendMath.perDay(days, byDate) { it.baseline?.balancedUpper?.toDouble() },
-        mean = mean,
+        mean = TrendMath.mean(nightly),
         latestWeeklyAverage = latest?.weeklyAvg,
         latestStatus = latestStatus,
         statusShare = statusShare,
         // HRV is judged by Garmin's status, so the change is shown without a color.
-        change = TrendMath.change(
-            mean,
-            TrendMath.mean(
-                previous.map {
-                    it.lastNightAvg?.takeIf { v ->
-                        v >
-                            0
-                    }?.toDouble()
-                },
-            ),
-            3.0,
-            Polarity.Neutral,
-        ),
+        change = compared.change(3.0, Polarity.Neutral),
+        changePending = compared.pending,
     )
 }
+
+private fun List<HrvSummary>.byDay(): Map<LocalDate, HrvSummary> =
+    mapNotNull { s -> TrendMath.parseDate(s.calendarDate)?.let { it to s } }.toMap()
+
+private fun HrvSummary.nightlyOrNull(): Double? = lastNightAvg?.takeIf { it > 0 }?.toDouble()
 
 /**
  * Activities of the period ([shown]) and the change of their time against the [previous]

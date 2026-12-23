@@ -197,7 +197,8 @@ never for body text.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
   (filled, `surfaceContainerLow`, `large`) at 0 dp. The Today hero is one tone higher (`surfaceContainer`) with `extraLarge`
-  corners at 0 dp; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`. No `ElevatedCard`.
+  corners at 0 dp; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
+  with icons and text in `onSecondaryContainer`. No `ElevatedCard`.
   The top app bar takes `surfaceContainer` when scrolled. Sheets sit at level 1 tone.
 
 ### 2.4 Motion

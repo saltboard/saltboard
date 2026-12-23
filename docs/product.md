@@ -98,6 +98,9 @@ Battery, heart rate, stress, fitness and weight below. Tapping a metric opens it
    earlier one, muted and dated ("Last weigh-in 3 Mar", `ux-metric-detail.md` "Weight"); hidden when there is none
    in 5 years or "Show weight" is off.
 
+Changes against the previous period and "your usual" use completed days only (`health.md` §2, "Comparisons use
+completed days").
+
 Month additionally shows a **calendar heat-grid**, with each day tinted by steps and a dot for activity days.
 Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 
@@ -135,8 +138,8 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
   ends; `android/docs/design.md` §2.3). A stored off is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
     Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,
-    the entry points of the Weight metric detail, and weight in shared images. Fitness age is unaffected (it is
-    Garmin's number).
+    the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
+    fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
 - **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, reset the app language
   to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.

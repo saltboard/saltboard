@@ -316,6 +316,7 @@ class SyntheticAccount(
             achievableFitnessAge = 32.0,
             previousFitnessAge = 35.9,
             lastUpdated = "${date}T00:00:00.0",
+            components = body.fitnessComponents(date, restingHr(date), WEIGH_EVERY),
         )
     }
 

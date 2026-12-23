@@ -52,6 +52,12 @@
     <string name="trends_change_higher_on">Maior que em %1$s</string>
     <string name="trends_change_lower_on">Menor que em %1$s</string>
     <string name="trends_change_same_on">Quase o mesmo que em %1$s</string>
+    <string name="trends_change_higher_week_before">Maior que na semana anterior</string>
+    <string name="trends_change_lower_week_before">Menor que na semana anterior</string>
+    <string name="trends_change_same_week_before">Quase o mesmo que na semana anterior</string>
+    <string name="trends_change_higher_month_before">Maior que no mês anterior</string>
+    <string name="trends_change_lower_month_before">Menor que no mês anterior</string>
+    <string name="trends_change_same_month_before">Quase o mesmo que no mês anterior</string>
     <string name="trends_usual_28d">Seu normal (%1$s dias)</string>
 
     <string name="trends_totals_title">Totais</string>

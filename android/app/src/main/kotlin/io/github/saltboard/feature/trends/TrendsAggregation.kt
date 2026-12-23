@@ -23,7 +23,9 @@ import java.time.LocalDate
  * - Unknown is not empty: a part that failed ([FailedParts]) makes its cards show their failure,
  *   and no change line, insight or total is built from it.
  * - Baselines ("your usual") are the 28 days before the period and need at least 14 valid days.
- * - Changes compare the period with the previous one (previous week / previous month).
+ * - Changes compare completed days only: the period's against the same days of the previous week
+ *   or month ([PeriodComparison]), and "your usual" against the same completed days. Totals,
+ *   averages and charts still show today.
  */
 
 // ---------------------------------------------------------------- aggregation
@@ -63,153 +65,54 @@ object TrendsAggregator {
         val days = range.days()
         val elapsed = days.filter { !it.isAfter(today) }
         val isComplete = range.endInclusive.isBefore(today)
-        val previousDaysPending = TrendsInput.PreviousDays in pending
-        val baselinePending = TrendsInput.Baseline in pending
+        val comparison = PeriodComparison(range, previous.range, today)
 
         val cur = current.days?.valueOrNull.orEmpty().byDate()
-        // A comparison part that failed or is pending gives no values, so every change against it
-        // is null (never a comparison with zeros, #144); a pending one keeps its line's place.
-        val prev = previous.days?.valueOrNull.orEmpty().byDate()
-        val prevValues = prev.values.toList()
-        val base = baselineDays.orEmpty()
+        val periodDays = PeriodDays(
+            comparison,
+            shown = cur,
+            // A comparison part that failed gives no values, so every change against it is null
+            // (never a comparison with zeros, #144); a pending one (null) keeps its line's place.
+            before = previous.days?.let { it.valueOrNull.orEmpty().byDate() },
+            baseline = baselineDays.orEmpty(),
+            baselinePending = TrendsInput.Baseline in pending,
+        )
 
-        // Steps
-        val stepsPerDay = TrendMath.perDay(days, cur) { it.stepsOrNull() }
-        val stepsAvg = TrendMath.mean(stepsPerDay)
-        val stepGoal =
-            cur.values.mapNotNull { it.movement?.steps?.goal }.lastOrNull { it > 0 }
-                ?: TrendMath.DEFAULT_STEP_GOAL
-        val stepsBaseline = TrendMath.baseline(base.map { it.stepsOrNull() })
-        val steps = StepsStats(
-            perDay = stepsPerDay,
-            dailyAverage = stepsAvg,
-            total = TrendMath.sum(stepsPerDay),
-            goal = stepGoal,
-            change = TrendMath.change(
-                stepsAvg,
-                TrendMath.mean(
-                    prevValues.map {
-                        it.stepsOrNull()
-                    },
-                ),
-                10.0,
-                Polarity.HigherIsBetter,
-                percent = true,
-            ),
-            baseline = stepsBaseline,
-            changeVsBaseline = TrendMath.change(
-                stepsAvg,
-                stepsBaseline,
-                10.0,
-                Polarity.HigherIsBetter,
-                percent = true,
-            ),
-            daysAtGoal = stepsPerDay.count { it != null && it >= stepGoal },
-            validDays = stepsPerDay.count { it != null },
-            zeroDays = days.map { cur[it]?.movement?.steps?.value == 0.0 },
-        ).pendingOn(previousDaysPending, baselinePending)
-
-        val distance = sumStats(days, cur, prevValues, Polarity.HigherIsBetter) {
-            it.distanceOrNull()
-        }.pendingOn(previousDaysPending)
-        val activeKcal = sumStats(days, cur, prevValues, Polarity.Neutral) {
-            it.activeKcalOrNull()
-        }.pendingOn(previousDaysPending)
+        val steps = stepsStats(periodDays, cur, days)
+        val distance = sumStats(periodDays, Polarity.HigherIsBetter) { it.distanceOrNull() }
+        val activeKcal = sumStats(periodDays, Polarity.Neutral) { it.activeKcalOrNull() }
 
         // Intensity minutes: Week = Mon–Sun total; Month = mean per elapsed week.
-        val intensityPerDay = TrendMath.perDay(days, cur) { it.intensityOrNull() }
+        val intensityPerDay = periodDays.perDay { it.intensityOrNull() }
         val intensityTotal = TrendMath.sum(intensityPerDay)
         val weeklyGoal = cur.values.mapNotNull { it.intensityMinutes?.goal }.lastOrNull { it > 0 }
             ?: TrendMath.WHO_WEEKLY_INTENSITY_MINUTES
-        val perWeek = perWeekAverage(intensityTotal, elapsed.size)
-        val prevIntensityTotal = TrendMath.sum(prevValues.map { it.intensityOrNull() })
-        val intensityChange = when (period) {
-            // A running week is not comparable with a full one: compare only finished weeks.
-            TrendsPeriod.Week -> if (isComplete) {
-                TrendMath.change(
-                    intensityTotal,
-                    prevIntensityTotal,
-                    10.0,
-                    Polarity.HigherIsBetter,
-                    percent = true,
-                )
-            } else {
-                null
-            }
-
-            TrendsPeriod.Month -> TrendMath.change(
-                perWeek,
-                perWeekAverage(prevIntensityTotal, previous.range.dayCount),
-                10.0,
-                Polarity.HigherIsBetter,
-                percent = true,
-            )
-        }
+        val intensityCompared = intensityCompared(period, periodDays, isComplete)
         val intensity = IntensityStats(
             intensityPerDay,
             intensityTotal,
-            perWeek,
+            perWeekAverage(intensityTotal, elapsed.size),
             weeklyGoal,
-            intensityChange,
-            changePending = previousDaysPending &&
-                intensityChangeShown(period, isComplete, intensityTotal, perWeek),
+            intensityCompared?.change(10.0, Polarity.HigherIsBetter, percent = true),
+            changePending = intensityCompared?.pending == true,
         )
 
         val restingHr =
-            meanSeries(days, cur, prevValues, base, 3.0, Polarity.LowerIsBetter) {
-                it.restingHrOrNull()
-            }.pendingOn(previousDaysPending, baselinePending)
-        val stress =
-            meanSeries(days, cur, prevValues, base, 5.0, Polarity.LowerIsBetter) {
-                it.stressOrNull()
-            }.pendingOn(previousDaysPending, baselinePending)
-
-        // Body Battery
-        val bbHigh = TrendMath.perDay(days, cur) { it.bbHighOrNull() }
-        val bbLow = TrendMath.perDay(days, cur) { it.bbLowOrNull() }
-        val bbMeanHigh = TrendMath.mean(bbHigh)
-        val bbCharge = TrendMath.perDay(days, cur) { it.bbChargeOrNull() }
-        val bbMeanCharge = TrendMath.mean(bbCharge)
-        val bodyBattery = BodyBatteryStats(
-            highPerDay = bbHigh,
-            lowPerDay = bbLow,
-            meanHigh = bbMeanHigh,
-            meanLow = TrendMath.mean(bbLow),
-            change = TrendMath.change(
-                bbMeanHigh,
-                TrendMath.mean(
-                    prevValues.map {
-                        it.bbHighOrNull()
-                    },
-                ),
-                10.0,
-                Polarity.HigherIsBetter,
-            ),
-            chargePerDay = bbCharge,
-            meanCharge = bbMeanCharge,
-            chargeChange = TrendMath.change(
-                bbMeanCharge,
-                TrendMath.mean(prevValues.map { it.bbChargeOrNull() }),
-                BB_CHARGE_THRESHOLD,
-                Polarity.HigherIsBetter,
-            ),
-        ).pendingOn(previousDaysPending)
-
-        val sleep =
-            sleepStats(
-                days,
-                current.sleep?.valueOrNull.orEmpty(),
-                previous.sleep?.valueOrNull.orEmpty(),
-            ).pendingOn(TrendsInput.PreviousSleep in pending)
-        val hrv =
-            hrvStats(
-                period,
-                days,
-                elapsed,
-                current.hrv?.valueOrNull.orEmpty(),
-                previous.hrv?.valueOrNull.orEmpty(),
-            )
-                .pendingOn(TrendsInput.PreviousHrv in pending)
+            meanSeries(periodDays, 3.0, Polarity.LowerIsBetter) { it.restingHrOrNull() }
+        val stress = meanSeries(periodDays, 5.0, Polarity.LowerIsBetter) { it.stressOrNull() }
+        val bodyBattery = bodyBatteryStats(periodDays)
+        val sleep = sleepStats(
+            comparison,
+            current.sleep?.valueOrNull.orEmpty(),
+            previous.sleep?.let { it.valueOrNull.orEmpty() },
+        )
+        val hrv = hrvStats(
+            period,
+            comparison,
+            elapsed,
+            current.hrv?.valueOrNull.orEmpty(),
+            previous.hrv?.let { it.valueOrNull.orEmpty() },
+        )
         val activities = activityStats(
             current.activities?.valueOrNull,
             previous.activities?.valueOrNull,
@@ -328,50 +231,29 @@ object TrendsAggregator {
     private val HINT_INPUTS = TrendsInput.own + TrendsInput.Baseline + TrendsInput.PreviousWeight
 
     /**
-     * Whether an intensity change is shown: a running week has none (it is not comparable with a
-     * full one), and a period without intensity minutes has nothing to compare.
+     * The intensity minutes a change line compares: the totals of two finished weeks (a running
+     * week's total is not comparable with a full one, so it has no change), or a month's average
+     * per week over its completed days.
      */
-    private fun intensityChangeShown(
+    private fun intensityCompared(
         period: TrendsPeriod,
+        days: PeriodDays,
         isComplete: Boolean,
-        total: Double?,
-        perWeek: Double?,
-    ): Boolean = when (period) {
-        TrendsPeriod.Week -> isComplete && total != null
-        TrendsPeriod.Month -> perWeek != null
+    ): Compared? = when {
+        period == TrendsPeriod.Month ->
+            days.compared({ perWeekAverage(TrendMath.sum(it), it.size) }) { it.intensityOrNull() }
+
+        isComplete -> days.compared(TrendMath::sum) { it.intensityOrNull() }
+
+        else -> null
     }
-
-    /*
-     * The stats waiting for the comparison period or the baseline: only a known value has a change
-     * or a "usual" line to wait for (a card without readings shows "—" and no change line).
-     */
-
-    private fun SumStats.pendingOn(previous: Boolean) =
-        copy(changePending = previous && dailyAverage != null)
-
-    private fun StepsStats.pendingOn(previous: Boolean, baseline: Boolean) = copy(
-        changePending = previous && dailyAverage != null,
-        baselinePending = baseline && dailyAverage != null,
-    )
-
-    private fun BodyBatteryStats.pendingOn(previous: Boolean) = copy(
-        changePending = previous && meanHigh != null,
-        chargeChangePending = previous && meanCharge != null,
-    )
 
     /** Points the overnight charge must move to count as a change (docs/health.md §2). */
     private const val BB_CHARGE_THRESHOLD = 10.0
 
-    private fun SleepStats.pendingOn(previous: Boolean) = copy(changePending = previous && hasData)
-
-    private fun HrvStats.pendingOn(previous: Boolean) = copy(changePending = previous && hasData)
-
     /** Only a closed period ([isComplete]) with activities shows an activity-time change. */
     private fun ActivityStats.pendingOn(previous: Boolean, isComplete: Boolean) =
         copy(changePending = previous && isComplete && count > 0)
-
-    private fun MeanSeries.pendingOn(previous: Boolean, baseline: Boolean) =
-        copy(changePending = previous && hasData, baselinePending = baseline && hasData)
 
     /** The shown period's parts that failed: their cards, the "partial data" note, the hint. */
     private fun failedParts(parts: TrendsParts): FailedParts = FailedParts(
@@ -386,41 +268,95 @@ object TrendsAggregator {
     private fun List<DailySummaryV2>.byDate(): Map<LocalDate, DailySummaryV2> =
         mapNotNull { d -> TrendMath.parseDate(d.calendarDate)?.let { it to d } }.toMap()
 
-    private fun sumStats(
+    /** Steps of [days], the period's calendar days, with Garmin's records in [records]. */
+    private fun stepsStats(
+        periodDays: PeriodDays,
+        records: Map<LocalDate, DailySummaryV2>,
         days: List<LocalDate>,
-        cur: Map<LocalDate, DailySummaryV2>,
-        prev: List<DailySummaryV2>,
+    ): StepsStats {
+        val perDay = periodDays.perDay { it.stepsOrNull() }
+        val average = TrendMath.mean(perDay)
+        val goal = records.values.mapNotNull { it.movement?.steps?.goal }.lastOrNull { it > 0 }
+            ?: TrendMath.DEFAULT_STEP_GOAL
+        val compared = periodDays.compared { it.stepsOrNull() }
+        val usual = periodDays.usual { it.stepsOrNull() }
+        return StepsStats(
+            perDay = perDay,
+            dailyAverage = average,
+            total = TrendMath.sum(perDay),
+            goal = goal,
+            change = compared.change(10.0, Polarity.HigherIsBetter, percent = true),
+            baseline = usual,
+            changeVsBaseline = TrendMath.change(
+                compared.current,
+                usual,
+                10.0,
+                Polarity.HigherIsBetter,
+                percent = true,
+            ),
+            daysAtGoal = perDay.count { it != null && it >= goal },
+            validDays = perDay.count { it != null },
+            changePending = compared.pending,
+            baselinePending = periodDays.baselinePending && average != null,
+            zeroDays = days.map { records[it]?.movement?.steps?.value == 0.0 },
+        )
+    }
+
+    /** The change compares daily averages, so months of different length are comparable. */
+    private fun sumStats(
+        days: PeriodDays,
         polarity: Polarity,
         value: (DailySummaryV2) -> Double?,
     ): SumStats {
-        val perDay = TrendMath.perDay(days, cur, value)
-        val avg = TrendMath.mean(perDay)
-        // Compare daily averages so that a running period is comparable with a full one.
+        val perDay = days.perDay(value)
+        val compared = days.compared(value = value)
         return SumStats(
             TrendMath.sum(perDay),
-            avg,
-            TrendMath.change(avg, TrendMath.mean(prev.map(value)), 10.0, polarity, percent = true),
+            TrendMath.mean(perDay),
+            compared.change(10.0, polarity, percent = true),
+            changePending = compared.pending,
         )
     }
 
     private fun meanSeries(
-        days: List<LocalDate>,
-        cur: Map<LocalDate, DailySummaryV2>,
-        prev: List<DailySummaryV2>,
-        base: List<DailySummaryV2>,
+        days: PeriodDays,
         threshold: Double,
         polarity: Polarity,
         value: (DailySummaryV2) -> Double?,
     ): MeanSeries {
-        val perDay = TrendMath.perDay(days, cur, value)
+        val perDay = days.perDay(value)
         val mean = TrendMath.mean(perDay)
-        val baseline = TrendMath.baseline(base.map(value))
+        val compared = days.compared(value = value)
+        val usual = days.usual(value)
         return MeanSeries(
             perDay = perDay,
             mean = mean,
-            change = TrendMath.change(mean, TrendMath.mean(prev.map(value)), threshold, polarity),
-            baseline = baseline,
-            changeVsBaseline = TrendMath.change(mean, baseline, threshold, polarity),
+            change = compared.change(threshold, polarity),
+            baseline = usual,
+            changeVsBaseline = TrendMath.change(compared.current, usual, threshold, polarity),
+            changePending = compared.pending,
+            baselinePending = days.baselinePending && mean != null,
+        )
+    }
+
+    /** The day's high can still rise until midnight; the overnight charge belongs to the night. */
+    private fun bodyBatteryStats(days: PeriodDays): BodyBatteryStats {
+        val high = days.perDay { it.bbHighOrNull() }
+        val low = days.perDay { it.bbLowOrNull() }
+        val charge = days.perDay { it.bbChargeOrNull() }
+        val highCompared = days.compared { it.bbHighOrNull() }
+        val chargeCompared = days.comparedNights { it.bbChargeOrNull() }
+        return BodyBatteryStats(
+            highPerDay = high,
+            lowPerDay = low,
+            meanHigh = TrendMath.mean(high),
+            meanLow = TrendMath.mean(low),
+            change = highCompared.change(10.0, Polarity.HigherIsBetter),
+            changePending = highCompared.pending,
+            chargePerDay = charge,
+            meanCharge = TrendMath.mean(charge),
+            chargeChange = chargeCompared.change(BB_CHARGE_THRESHOLD, Polarity.HigherIsBetter),
+            chargeChangePending = chargeCompared.pending,
         )
     }
 

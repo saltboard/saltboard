@@ -44,8 +44,8 @@ import org.robolectric.annotation.GraphicsMode
  * its parts arrive, docs/ux-empty-states.md section 2): the card drawn with [TrendsSamples] (every
  * part with data, so every change, "usual" and legend line shows) is measured against its
  * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month,
- * a month three days in (the Sleep and HRV summary lines need more days than that) and a month
- * with the hot-season note.
+ * its first day (only the nights have a change line), a month three days in (the Sleep and HRV
+ * summary lines need more days than that) and a month with the hot-season note.
  * Each loading card is one TalkBack node.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -68,15 +68,19 @@ class TrendsSkeletonRenderTest {
         val name: String get() = "${kind.name} ${shown.period} ${shown.range}"
     }
 
-    private fun cases(period: TrendsPeriod, range: DateRange, kinds: List<TrendsCardKind>) =
-        kinds.map { kind ->
-            val parts = TrendsSamples.parts(period, range)
-            Case(
-                kind,
-                TrendsSamples.summary(period, parts),
-                TrendsSamples.summary(period, parts.without(kind.inputs)),
-            )
-        }
+    private fun cases(
+        period: TrendsPeriod,
+        range: DateRange,
+        kinds: List<TrendsCardKind>,
+        today: LocalDate = TrendsSamples.today,
+    ) = kinds.map { kind ->
+        val parts = TrendsSamples.parts(period, range, today)
+        Case(
+            kind,
+            TrendsSamples.summary(period, parts, today),
+            TrendsSamples.summary(period, parts.without(kind.inputs), today),
+        )
+    }
 
     private val cases =
         cases(TrendsPeriod.Week, TrendsSamples.closedWeek, WEEK_CARDS) +
@@ -85,6 +89,13 @@ class TrendsSkeletonRenderTest {
                 TrendsPeriod.Week,
                 TrendsSamples.runningWeek,
                 listOf(TrendsCardKind.Totals, TrendsCardKind.Sleep, TrendsCardKind.Hrv),
+            ) +
+            // Monday: no completed day yet, so the day metrics have no change line.
+            cases(
+                TrendsPeriod.Week,
+                TrendsSamples.runningWeek,
+                WEEK_CARDS,
+                today = TrendsSamples.runningWeek.start,
             ) +
             // Three days in: neither summary line shows, and neither skeleton keeps room for it.
             cases(
@@ -184,8 +195,20 @@ class TrendsSkeletonRenderTest {
         assertEquals(height(REAL), height(BASELINE_PENDING), 1f)
     }
 
-    /** Every card in [cases] against its skeleton in a column [widthDp] wide. */
-    private fun assertSameHeights(widthDp: Int) {
+    /**
+     * In German the line of a changed value ("+20% · Höher als in der Woche davor") is much longer
+     * than that of an unchanged one ("Etwa wie in der Woche davor") and takes a line more in a
+     * phone's tiles.
+     */
+    @Test
+    @Config(qualifiers = "de-w600dp-h3000dp-mdpi")
+    fun totalsSkeletonFitsChangedValuesInGerman() = assertSameHeights(
+        widthDp = 360,
+        cases = cases(TrendsPeriod.Week, TrendsSamples.closedWeek, listOf(TrendsCardKind.Totals)),
+    )
+
+    /** Each of [cases] against its skeleton in a column [widthDp] wide. */
+    private fun assertSameHeights(widthDp: Int, cases: List<Case> = this.cases) {
         var case by mutableStateOf(cases.first())
         render(widthDp) {
             Column(Modifier.fillMaxWidth()) {

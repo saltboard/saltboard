@@ -23,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -48,14 +49,18 @@ import java.time.LocalDate
  * one its TalkBack node ("Loading sleep").
  */
 
-/** The lines a metric card ([TrendCard]) has besides its title, hero, change line and chart. */
+/** The lines a metric card ([TrendCard]) has besides its title, hero and chart. */
 internal data class CardShape(
+    /** The change line under the hero, and the one of the "usual" lines. */
+    val change: Boolean = true,
+    /** The metric belongs to the night (sleep, HRV): the night ending today is compared too. */
+    val ofNight: Boolean = false,
     /** A [SummaryLine] under the hero (HRV's status share). */
     val heroSummary: Boolean = false,
     /** A "label  value" line under the hero (HRV's nightly mean). */
     val statLine: Boolean = false,
-    /** A second change line under the first (the sleep score's). */
-    val secondChange: Boolean = false,
+    /** The label before a second change line under the first (the sleep score's). */
+    @StringRes val secondChange: Int? = null,
     /** The [HotSeasonNote] under the change lines (resting HR, sleep); its text sets the height. */
     @StringRes val hotSeasonNote: Int? = null,
     /** A [SummaryLine] under the change lines (sleep's usual times). */
@@ -71,13 +76,17 @@ internal data class CardShape(
 ) {
     /**
      * This shape without the summary lines [summary]'s period cannot show yet (too few days so
-     * far) and without the hot-season note when the period shows none, so the card loads without
-     * a jump; the band legend only where the period can have a valid baseline
+     * far), without the change line of a day metric (and the hot-season note that explains it)
+     * before the first completed day, and without that note when the period shows none, so the
+     * card loads without a jump; the band legend only where the period can have a valid baseline
      * ([restingHrBandFits]).
      */
     fun fitting(summary: TrendsSummary): CardShape = copy(
+        change = change && (ofNight || summary.comparesDays),
         heroSummary = heroSummary && summary.statusShareFits,
-        hotSeasonNote = hotSeasonNote?.takeIf { summary.hotSeasonNote },
+        hotSeasonNote = hotSeasonNote?.takeIf {
+            summary.hotSeasonNote && (ofNight || summary.comparesDays)
+        },
         changeSummary = changeSummary && summary.usualTimesFit,
         bandLegend = bandLegend?.takeIf { summary.restingHrBandFits },
     )
@@ -85,7 +94,8 @@ internal data class CardShape(
     companion object {
         val Steps = CardShape(usual = true)
         val Sleep = CardShape(
-            secondChange = true,
+            ofNight = true,
+            secondChange = R.string.metric_sleep_score,
             hotSeasonNote = R.string.trends_sleep_hot_season,
             changeSummary = true,
             legend = TrendsLegend.Sleep,
@@ -96,6 +106,7 @@ internal data class CardShape(
             bandLegend = TrendsLegend.RestingHrBand,
         )
         val Hrv = CardShape(
+            ofNight = true,
             heroSummary = true,
             statLine = true,
             legend = TrendsLegend.HrvBand,
@@ -107,24 +118,23 @@ internal data class CardShape(
 
 /**
  * A metric card ([TrendCard]) while it loads: the title, the big number and its label, the
- * change line, the chart and the extra lines of [shape], in the card's order.
+ * change line against [reference], the chart and the extra lines of [shape], in the card's order.
  */
 @Composable
 internal fun TrendCardSkeleton(
     shape: CardShape,
-    period: TrendsPeriod,
+    reference: Reference,
     modifier: Modifier = Modifier,
 ) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     val typography = MaterialTheme.typography
-    val reference = period.previousReference()
     SkeletonCard(modifier) {
         SkeletonLine(block, typography.titleMedium, 104.dp)
         HeroSkeleton(block, large = true, label = true)
         if (shape.heroSummary) SkeletonLine(block, typography.labelMedium, 160.dp)
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
-        ChangeLinePlaceholder(reference)
-        if (shape.secondChange) ChangeLinePlaceholder(reference)
+        if (shape.change) ChangeLinePlaceholder(reference)
+        shape.secondChange?.let { ScoreChangePlaceholder(it, reference) }
         shape.hotSeasonNote?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
@@ -132,26 +142,40 @@ internal fun TrendCardSkeleton(
             SkeletonLine(block, typography.bodyMedium, 200.dp)
             ChangeLinePlaceholder(reference)
         }
-        if (shape.usual) UsualLinePlaceholder()
+        if (shape.usual) UsualLinePlaceholder(compares = shape.change)
         shape.bandLegend?.let { SkeletonText(it.text(), typography.labelSmall) }
         shape.legend?.let { SkeletonText(it.text(), typography.labelSmall) }
+    }
+}
+
+/** The placeholder of a score's change line, which shares its row, so its width, with a [label]. */
+@Composable
+private fun ScoreChangePlaceholder(@StringRes label: Int, reference: Reference) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        SkeletonText(stringResource(label), MaterialTheme.typography.labelMedium)
+        ChangeLinePlaceholder(reference, unchanged = true)
     }
 }
 
 /**
  * The totals card while it loads, laid out like [TotalsCard] with every tile of a period with
  * data: steps, distance, calories, intensity and activity time, two per row, each with its change
- * line where [summary] will show one (a running week has no intensity or activity-time change).
+ * line where [summary] will show one (none before the first completed day; a running week has no
+ * intensity change, a running period no activity-time change).
  */
 @Composable
 internal fun TotalsSkeleton(summary: TrendsSummary, modifier: Modifier = Modifier) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
-    val comparable = summary.period == TrendsPeriod.Month || summary.isComplete
+    val days = summary.comparesDays
+    val intensity = days && (summary.period == TrendsPeriod.Month || summary.isComplete)
     val tiles = listOf(
-        TileShape(change = true),
-        TileShape(change = true),
-        TileShape(change = true),
-        TileShape(change = comparable, bar = true),
+        TileShape(change = days),
+        TileShape(change = days),
+        TileShape(change = days),
+        TileShape(change = intensity, bar = true),
         TileShape(change = summary.isComplete),
     )
     SkeletonCard(modifier) {
@@ -173,7 +197,7 @@ internal fun TotalsSkeleton(summary: TrendsSummary, modifier: Modifier = Modifie
                             .fillMaxHeight()
                             .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.surfaceContainer),
-                    ) { TileSkeleton(block, tile, summary.period.previousReference()) }
+                    ) { TileSkeleton(block, tile, summary.previousReference()) }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }

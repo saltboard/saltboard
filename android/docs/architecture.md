@@ -44,6 +44,7 @@ io.github.saltboard
 │   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
 │   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
+│   ├── stats/ComparableDays             which days of two periods are compared
 │   ├── metric/                          pure health rules: activity groups, activity totals, body composition, fitness,
 │   │                                    Sleep Coach, DetailMetric
 │   ├── units/                           UnitSystem, ClockFormat
@@ -484,7 +485,8 @@ Planned structural changes are tracked as GitHub issues.
   refresh). A conflated builder runs `TrendsAggregator`/`TrendMath` (pure, per `docs/health.md`) on the compute
   dispatcher: a pending part counts as no data and is listed in `TrendsSummary.pending`, so a card whose own parts are
   pending shows its own skeleton; a change or "usual" line waiting for the comparison period or the baseline keeps its
-  place with a placeholder (`changePending`, `baselinePending`, only where a value is known); insights, Fitness and
+  place with a placeholder (`changePending`, `baselinePending`, only where a value is known); change lines read only
+  completed days (`PeriodComparison` over `core.stats.comparableDays`, `docs/health.md` §2); insights, Fitness and
   Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
   `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
   parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
