@@ -30,10 +30,10 @@
     <string name="settings_contact">Contacto e feedback</string>
     <string name="settings_email">Enviar e-mail ao responsável</string>
     <string name="settings_clear_cache">Limpar dados guardados</string>
-    <string name="settings_cache_cleared">Dados guardados apagados</string>
+    <string name="settings_cache_cleared">Dados guardados apagados. As sessões unidas continuam unidas.</string>
     <string name="settings_log_out">Terminar sessão</string>
     <string name="settings_log_out_title">Terminar sessão?</string>
-    <string name="settings_log_out_text">Isto remove a sua chave da API e todos os dados guardados deste telemóvel.</string>
+    <string name="settings_log_out_text">Isto remove a sua chave da API, todos os dados guardados e as suas sessões unidas deste telemóvel. As suas atividades continuam no Garmin Connect.</string>
     <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outra app</string>
     <string name="settings_ai_note_hint">A IA pode cometer erros, por isso algumas palavras podem estar erradas.</string>
     <string name="settings_report_mistake">Comunicar um erro de tradução</string>

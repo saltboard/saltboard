@@ -103,10 +103,10 @@
     <string name="settings_contact">التواصل والملاحظات</string>
     <string name="settings_email">راسل المطوّر عبر البريد الإلكتروني</string>
     <string name="settings_clear_cache">مسح البيانات المحفوظة</string>
-    <string name="settings_cache_cleared">تم مسح البيانات المحفوظة</string>
+    <string name="settings_cache_cleared">تم مسح البيانات المحفوظة. تبقى الجلسات المضمومة كما هي.</string>
     <string name="settings_log_out">تسجيل الخروج</string>
     <string name="settings_log_out_title">تسجيل الخروج؟</string>
-    <string name="settings_log_out_text">سيؤدي هذا إلى إزالة مفتاح API وجميع البيانات المحفوظة من هذا الهاتف.</string>
+    <string name="settings_log_out_text">سيؤدي هذا إلى إزالة مفتاح API وجميع البيانات المحفوظة وضم الجلسات من هذا الهاتف. تبقى أنشطتك في Garmin Connect.</string>
 
     <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
     <string name="hint_open_garmin_connect">فتح Garmin Connect</string>

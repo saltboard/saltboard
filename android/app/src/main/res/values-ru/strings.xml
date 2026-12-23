@@ -90,10 +90,10 @@
     <string name="settings_contact">Связь и отзывы</string>
     <string name="settings_email">Написать автору</string>
     <string name="settings_clear_cache">Удалить сохранённые данные</string>
-    <string name="settings_cache_cleared">Сохранённые данные удалены</string>
+    <string name="settings_cache_cleared">Сохранённые данные удалены. Объединённые занятия остаются объединёнными.</string>
     <string name="settings_log_out">Выйти</string>
     <string name="settings_log_out_title">Выйти?</string>
-    <string name="settings_log_out_text">Ключ API и все сохранённые данные будут удалены с этого телефона.</string>
+    <string name="settings_log_out_text">Ключ API, все сохранённые данные и сведения об объединённых занятиях будут удалены с этого телефона. Ваши активности останутся в Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Открыть Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Открыть Garmin Connect, откроется другое приложение</string>

@@ -14,6 +14,7 @@ import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.clearMapTileCache
 import io.github.saltboard.core.ui.systemRegion
 import io.github.saltboard.data.activities.ActivityIndexStore
+import io.github.saltboard.data.activities.OutingStore
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.DataStoreCredentialStore
 import io.github.saltboard.data.auth.HttpTokenExchanger
@@ -210,6 +211,11 @@ open class AppContainer(context: Context) {
         )
     }
 
+    /** The sessions the user joined; outside [cacheDir], which "Clear saved data" empties. */
+    val outings: OutingStore by lazy {
+        OutingStore(File(appContext.filesDir, "outings.json"), sessionFence, dispatchers.io)
+    }
+
     /** Saves or shares the Share screen's image (Pictures, or the share sheet). */
     val shareExporter: ShareExporter by lazy { AndroidShareExporter(appContext, dispatchers.io) }
 
@@ -289,6 +295,7 @@ open class AppContainer(context: Context) {
             LocalDataWiper { cache.clear() },
             activityIndex,
             activityRuns,
+            outings,
             // Share images.
             LocalDataWiper {
                 withContext(dispatchers.io) { ShareFiles.clean(appContext.cacheDir) }
