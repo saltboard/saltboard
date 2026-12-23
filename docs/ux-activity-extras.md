@@ -457,8 +457,7 @@ From top to bottom:
    and the chart; the places of the numbers stay. "Details of part 1" opens that activity's own detail.
 3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
 4. The heart rate over the time of day, each part counted from its own start as on its detail, with a gap for each break
-   that says how long it was. A break longer than the
-   longest part is drawn as long as that part.
+   that says how long it was. A break longer than the longest part is drawn as long as that part.
 5. A table of the parts and the whole with units. Where its columns do not fit (a large font, many parts), each number
    has a line of its own. TalkBack reads one row at a time.
 6. The break and the time from start to finish.
