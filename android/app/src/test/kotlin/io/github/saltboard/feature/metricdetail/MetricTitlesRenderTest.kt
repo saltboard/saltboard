@@ -18,7 +18,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -31,19 +30,20 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.components.PeriodBarLabels
-import io.github.saltboard.core.ui.components.PeriodBarState
-import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
+import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodLabels
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.qa.QaRequest
+import io.github.saltboard.testing.InWindow
+import io.github.saltboard.testing.WindowSize
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -60,9 +60,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Titles on a 360 dp phone (#218): the History card header in German and French at 100 % and
  * 200 % font never breaks a word (the range moves under the title when both do not fit on one
- * line), and the period top bar's title, for every metric in all 12 shipped languages at 200 %
- * font and for Today, Week and Month titles, is either whole on its line or ends in an ellipsis:
- * never a hidden cut. Word boundaries are [ChoiceLabelFit]'s. The font scale is linear (larger
+ * line), and the top bar shows every metric's title whole in all 12 shipped languages at 100 % and
+ * 200 % font, on as many lines as it needs, without an ellipsis. Word boundaries are [ChoiceLabelFit]'s. The font scale is linear (larger
  * than Android 14's non-linear scale), so a pass here holds on a phone too. Synthetic values.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -186,11 +185,11 @@ class MetricTitlesRenderTest {
         compose.waitForIdle()
     }
 
-    // ---------------------------------------------------------------- period top bar
+    // ---------------------------------------------------------------- top bar
 
     @Test
     @Config(qualifiers = "en-w360dp-h3000dp-mdpi")
-    fun everyMetricTitleIsWholeOrEllipsizedInEveryLanguageAt200PercentFont() {
+    fun everyMetricTitleIsWholeInEveryLanguage() {
         val english = string(Locale.ENGLISH, R.string.metric_history_title)
         val bars = AppLocale.SHIPPED.flatMap { language ->
             val locale = QaRequest.systemLocale(language)
@@ -198,41 +197,46 @@ class MetricTitlesRenderTest {
                 // The strings really are the language's own, not the English fallback.
                 assertNotEquals(language, english, string(locale, R.string.metric_history_title))
             }
-            DetailMetric.entries.map { metric ->
-                Bar(language, locale, string(locale, metric.titleRes()), isMetric = true)
+            DetailMetric.entries.flatMap { metric ->
+                listOf(1f, 2f).map { font ->
+                    Bar(language, locale, string(locale, metric.titleRes()), font)
+                }
             }
         }
-        renderBars(bars)
-        val cut = assertBarTitles(bars)
-        // Shown in the test log: the titles that end in an ellipsis at 200 % on 360 dp.
-        println("Ellipsized metric titles at 200 % on 360 dp: $cut")
-    }
-
-    @Test
-    @Config(qualifiers = "de-w360dp-h3000dp-mdpi")
-    fun todayWeekAndMonthTitlesAreWholeOrEllipsizedAt200PercentFont() {
-        // Synthetic Today, Week and Month titles in German and French, the longest languages.
-        val titles = listOf(
-            "de" to "Heute",
-            "de" to "30. Nov. – 6. Dez. 2026",
-            "de" to "Dezember 2026",
-            "fr" to "Aujourd’hui",
-            "fr" to "30 nov. – 6 déc. 2026",
-            "fr" to "décembre 2026",
-        )
-        val bars = titles.map { (language, title) ->
-            Bar(language, QaRequest.systemLocale(language), title, isMetric = false)
+        compose.setContent {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                bars.forEachIndexed { i, bar ->
+                    InWindow(WindowSize(SCREEN_DP.toInt(), bar.fontScale)) {
+                        Box(Modifier.testTag("bar$i")) { MetricBar(bar) }
+                    }
+                }
+            }
         }
-        renderBars(bars)
-        assertBarTitles(bars)
+        compose.waitForIdle()
+        bars.forEachIndexed { i, bar ->
+            val node = compose.onAllNodes(
+                hasText(bar.title) and hasAnyAncestor(hasTestTag("bar$i")),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes().single()
+            val layout = layoutOf(node)
+            val what = "${bar.language} ${bar.fontScale}: ${bar.title}"
+            assertFalse("$what is cut", layout.multiParagraph.didExceedMaxLines)
+            assertTrue(
+                "$what: ${layout.multiParagraph.height} in ${node.size}",
+                layout.multiParagraph.height <= node.size.height + 1f,
+            )
+            (0 until layout.lineCount).forEach {
+                assertFalse("$what ends in an ellipsis", layout.isLineEllipsized(it))
+            }
+            if (bar.fontScale == 1f) assertWholeWords(layout, bar.locale)
+        }
     }
 
-    /** One top bar: a metric detail's (back arrow, today button) or a tab's (settings). */
     private data class Bar(
         val language: String,
         val locale: Locale,
         val title: String,
-        val isMetric: Boolean,
+        val fontScale: Float,
     )
 
     private fun string(locale: Locale, id: Int): String {
@@ -242,74 +246,25 @@ class MetricTitlesRenderTest {
         return context.getString(id)
     }
 
-    /** Every bar in [bars] on a 360 dp screen at 200 % font, one under the other. */
-    private fun renderBars(bars: List<Bar>) {
-        compose.setContent {
-            WithFontScale(2f) {
-                SaltboardTheme(dynamicColor = false) {
-                    Column(Modifier.width(SCREEN_DP.dp).verticalScroll(rememberScrollState())) {
-                        bars.forEachIndexed { i, bar ->
-                            val direction = if (bar.language == "ar") {
-                                LayoutDirection.Rtl
-                            } else {
-                                LayoutDirection.Ltr
-                            }
-                            CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                                Box(Modifier.testTag("bar$i")) { PeriodBar(bar) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        compose.waitForIdle()
-    }
-
+    /** A metric detail's top bar on a past day. */
     @Composable
-    private fun PeriodBar(bar: Bar) {
-        SaltboardPeriodTopBar(
-            state = PeriodBarState(
-                title = bar.title,
-                subtitle = "16.12.",
+    private fun MetricBar(bar: Bar) {
+        SaltboardMainTopBar(
+            title = bar.title,
+            subtitle = "16.12.",
+            period = BarPeriod(
                 order = 1L,
-                // A past day: the "go to today" button too, the narrowest title.
                 isCurrent = false,
                 canGoBack = true,
                 canGoForward = true,
-                announcesSubtitle = bar.isMetric,
+                labels = BarPeriodLabels("Pick", "Previous", "Next", "Today"),
+                onOpenPicker = {},
+                onPrevious = {},
+                onNext = {},
+                onGoToCurrent = {},
             ),
-            labels = PeriodBarLabels("Pick", "Previous", "Next", "Today"),
-            onOpenPicker = {},
-            onPrevious = {},
-            onNext = {},
-            onGoToCurrent = {},
-            onBack = if (bar.isMetric) ({}) else null,
-            onSettings = if (bar.isMetric) null else ({}),
+            onBack = {},
         )
-    }
-
-    /**
-     * Checks each bar's title: whole on one line, or cut with an ellipsis. Returns the
-     * ellipsized ones as `language: title`.
-     */
-    private fun assertBarTitles(bars: List<Bar>): List<String> = bars.mapIndexedNotNull { i, bar ->
-        val nodes = compose.onAllNodes(
-            hasText(bar.title) and hasAnyAncestor(hasTestTag("bar$i")),
-            useUnmergedTree = true,
-        ).fetchSemanticsNodes()
-        assertEquals("${bar.language}: ${bar.title} shown once", 1, nodes.size)
-        val layout = layoutOf(nodes.single())
-        val what = "${bar.language}: ${bar.title}"
-        assertEquals(what, 1, layout.lineCount)
-        val ellipsized = layout.isLineEllipsized(0)
-        val whole = layout.getLineEnd(0) == bar.title.length &&
-            !layout.didOverflowWidth &&
-            !layout.multiParagraph.didExceedMaxLines
-        assertTrue(
-            "$what is cut without an ellipsis: \"${bar.title.take(layout.getLineEnd(0))}\"",
-            whole || ellipsized,
-        )
-        what.takeIf { ellipsized }
     }
 
     // ---------------------------------------------------------------- shared

@@ -13,8 +13,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,6 +23,8 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalShowWeight
+import io.github.saltboard.core.ui.SourceStatus
+import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.FailedCard
 import io.github.saltboard.core.ui.components.FitnessCard
 import io.github.saltboard.core.ui.components.fitnessChangeText
@@ -49,6 +49,7 @@ internal fun DayCards(
     animateFill: Boolean,
     countUp: Boolean,
     listState: LazyListState,
+    sourceStatus: SourceStatus?,
     onOpen: (DetailMetric) -> Unit,
     onRefresh: () -> Unit,
     onOpenActivity: (Long) -> Unit,
@@ -71,7 +72,7 @@ internal fun DayCards(
         contentPadding = dayListPadding(),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
-        item(key = "source") { DaySourceHeader() }
+        item(key = "source") { DataSourceLine(sourceStatus, onRefresh) }
         // Update recommended / available (ADR 0011): on today's page only, above the day's cards.
         if (isToday && updateBanner != null) {
             item(key = "update") {

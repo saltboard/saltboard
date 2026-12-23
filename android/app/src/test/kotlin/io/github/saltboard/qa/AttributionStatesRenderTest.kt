@@ -35,7 +35,7 @@ import org.robolectric.shadows.ShadowLooper
 
 /**
  * Every data screen shows the attribution line under its title in every state the QA job renders
- * (#191): loading, failed, offline, rate limited and an empty account. The whole app is drawn as
+ * (#191): loading, failed, offline, rate limited, old data and an empty account. The whole app is drawn as
  * the job draws it ([SaltboardRoot] over a [QaContainer]), first in the state, then loaded; the
  * line is there once (one TalkBack node) and keeps its height, and on the screens whose title does
  * not depend on the data also its place, so nothing jumps when the data arrives. Native text
@@ -155,6 +155,7 @@ class AttributionStatesRenderTest(
             QaState.Failed,
             QaState.Offline,
             QaState.RateLimited,
+            QaState.Old,
         )
 
         /** Every data screen in every state, and empty (no activity to open on the detail). */

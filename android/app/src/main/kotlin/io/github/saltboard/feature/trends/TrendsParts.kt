@@ -141,7 +141,7 @@ data class TrendsParts(
     /** One of the shown period's parts has arrived: the cards replace the page skeleton. */
     val anyArrived: Boolean get() = TrendsInput.own.any { part(it) != null }
 
-    /** Fetch time of the oldest live data on hand ("Updated 3 min ago"); null when all final. */
+    /** Fetch time of the oldest live data on hand ("as of 14:05"); null when all final. */
     val updatedAtMillis: Long? get() = fetchedAt.values.minOrNull()
 
     /**

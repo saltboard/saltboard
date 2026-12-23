@@ -84,8 +84,8 @@ import io.github.saltboard.data.error.GarminException
 import kotlin.math.roundToInt
 
 /**
- * The build-channel tag shown in every top app bar (product.md: a build that is not a stable
- * release always says so): "DEV", "CANARY", "NIGHTLY" or "BETA" from the version name
+ * The build-channel tag shown in the top app bars, on the main screens in the attribution line
+ * ([DataSourceLine]) (product.md: a build that is not a stable release always says so): "DEV", "CANARY", "NIGHTLY" or "BETA" from the version name
  * ([BuildChannel.ofApp]); nothing for a stable release. One line at its intrinsic width: it never
  * wraps letter by letter when its row is tight (the row shortens its other parts instead). The
  * label is not translated (a channel name); TalkBack reads a translated description instead.
@@ -142,21 +142,20 @@ private val BuildChannel.descriptionRes: Int
     }
 
 /**
- * Top app bar of the non-period screens (Activities, Settings, filtered Activities): optional back arrow,
- * optional settings gear, the channel badge always visible.
+ * Top app bar of Settings and the screens pushed on it: optional back arrow, the channel badge always
+ * visible. The main screens have their own ([SaltboardMainTopBar]).
  *
  * With a [scrollBehavior] (use `TopAppBarDefaults.exitUntilCollapsedScrollBehavior()` and pass its
  * `nestedScrollConnection` to the screen's `Modifier.nestedScroll`) it is the M3 Expressive
  * `MediumFlexibleTopAppBar`: a large title at the top that collapses to a small bar on scroll, with
  * [subtitle] (e.g. a count) and the channel badge on the subtitle line. Without one it is a small pinned bar.
- * [extraActions] are icon buttons of the screen (the network log's Copy and Clear), before the gear.
+ * [extraActions] are icon buttons of the screen (the network log's Copy and Clear).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SaltboardTopAppBar(
     title: String,
     onBack: (() -> Unit)? = null,
-    onSettings: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     subtitle: String? = null,
     extraActions: @Composable RowScope.() -> Unit = {},
@@ -167,17 +166,6 @@ fun SaltboardTopAppBar(
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.action_back),
-                )
-            }
-        }
-    }
-    val actions: @Composable RowScope.() -> Unit = {
-        extraActions()
-        if (onSettings != null) {
-            IconButton(onClick = onSettings, shapes = saltboardIconButtonShapes()) {
-                Icon(
-                    Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.settings_title),
                 )
             }
         }
@@ -209,7 +197,7 @@ fun SaltboardTopAppBar(
                     title = titleText,
                     subtitle = subtitleLine,
                     navigationIcon = navigationIcon,
-                    actions = actions,
+                    actions = extraActions,
                     scrollBehavior = scrollBehavior,
                     colors = translucentTopAppBarColors(),
                 )
@@ -218,7 +206,7 @@ fun SaltboardTopAppBar(
                     title = titleText,
                     subtitle = subtitleLine,
                     navigationIcon = navigationIcon,
-                    actions = actions,
+                    actions = extraActions,
                     colors = translucentTopAppBarColors(),
                 )
             }
@@ -230,7 +218,7 @@ fun SaltboardTopAppBar(
             title = titleText,
             subtitle = subtitleLine,
             navigationIcon = navigationIcon,
-            actions = actions,
+            actions = extraActions,
             scrollBehavior = scrollBehavior,
         )
     } else {
@@ -238,7 +226,7 @@ fun SaltboardTopAppBar(
             title = titleText,
             subtitle = subtitleLine,
             navigationIcon = navigationIcon,
-            actions = actions,
+            actions = extraActions,
         )
     }
 }

@@ -77,8 +77,34 @@ class SyntheticGarminRepositoryTest {
     fun coldStartShowsTheCacheWhileTheRefreshHangs() = runTest {
         val repo = repository(QaState.ColdStart)
         assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
-        assertNotNull(repo.dailySummary(today))
-        assertNull(withTimeoutOrNull(60_000) { repo.dailySummary(today, refresh = true) })
+        assertNull(withTimeoutOrNull(60_000) { repo.dailySummary(today) })
+        assertNotNull(repo.sleep(today))
+        assertNull(withTimeoutOrNull(60_000) { repo.sleep(today, refresh = true) })
+    }
+
+    @Test
+    fun oldShowsTheCacheFromTwoDaysAgoAndNothingIsStale() = runTest {
+        val repo = repository(QaState.Old)
+        assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
+        val fetched = repo.withDataAge { repo.dailySummary(today, refresh = true) }
+        assertNotNull(fetched.value)
+        assertEquals(nowMillis - 48 * 3_600_000L, fetched.updatedAtMillis)
+        assertFalse(repo.isStale(fetched.updatedAtMillis, today))
+    }
+
+    @Test
+    fun aFailedRefreshKeepsTheCache() = runTest {
+        for (state in listOf(QaState.RefreshFailed, QaState.RefreshRateLimited)) {
+            val repo = repository(state)
+            assertTrue(state.refreshes)
+            assertNotNull(repo.dailySummary(today))
+            assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
+            val error = runCatching { repo.dailySummary(today, refresh = true) }.exceptionOrNull()
+            when (state) {
+                QaState.RefreshFailed -> assertEquals(500, (error as GarminException.Http).code)
+                else -> assertTrue(error is GarminException.RateLimited)
+            }
+        }
     }
 
     @Test

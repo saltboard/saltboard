@@ -7,7 +7,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,9 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -37,14 +34,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
@@ -54,35 +49,38 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
+import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
+import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.FailedCard
-import io.github.saltboard.core.ui.components.GarminSourceLabel
-import io.github.saltboard.core.ui.components.OfflineBanner
+import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
-import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.messageRes
+import io.github.saltboard.core.ui.components.rememberTopBarScroll
+import io.github.saltboard.core.ui.components.scrollsTopBar
+import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
+import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * WEEK and MONTH (product.md "Week and Month", docs/ux-period-navigation.md): pinned period top bar
- * (title opens the picker, ⟲ ‹ › actions), a reversed pager (swipe right for older periods), insights, totals,
+ * WEEK and MONTH (product.md "Week and Month", docs/ux-period-navigation.md): the top bar
+ * (title opens the picker, ‹ › change the period), a reversed pager (swipe right for older periods), insights, totals,
  * Month heat-grid (a day opens [onOpenDay]), steps, sleep, recovery, stress, activities by type, VO2max, weight.
  * Tapping the selected tab again ([reselectSignal] changes) jumps to the current period, or scrolls to the top.
  */
@@ -112,23 +110,23 @@ fun TrendsScreen(
     // Prefetch the previous/next period only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
-    val error = state.content.error
-    val errorText = error?.let { stringResource(it.messageRes()) }
-    val retry = stringResource(R.string.action_retry)
-    LaunchedEffect(error) {
-        if (errorText != null && state.content.data != null) {
-            val result = snackbar.showSnackbar(errorText, actionLabel = retry)
-            if (result == SnackbarResult.ActionPerformed) viewModel.refresh()
-        }
-    }
+    RefreshMessages(
+        error = state.content.error,
+        offline = state.offline,
+        explained = state.content.data == null || PeriodHint.of(state)?.isError == true,
+        snackbar = snackbar,
+        onRetry = viewModel::refresh,
+    )
     // Swiping or stepping to another period keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     // Only react to taps made while this screen is shown (the counter survives tab switches).
     var handledReselect by rememberSaveable { mutableIntStateOf(reselectSignal) }
+    val topBarScroll = rememberTopBarScroll()
     LaunchedEffect(reselectSignal) {
         if (reselectSignal == handledReselect) return@LaunchedEffect
         handledReselect = reselectSignal
         scrollMemory.reset()
+        topBarScroll?.showBar()
         if (viewModel.state.value.isCurrent) {
             scrollMemory.current?.animateScrollToItem(0)
         } else {
@@ -136,9 +134,8 @@ fun TrendsScreen(
         }
     }
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    // A user pull (or a tap on "Updated …") shows the pull-to-refresh indicator only; an automatic refresh
-    // (cache shown, network in flight) shows the wavy bar under the top bar.
+    // A user pull (a tap on the attribution line, a Retry) shows the pull-to-refresh indicator only;
+    // an automatic refresh (cache shown, network in flight) shows the wavy bar under the top bar.
     val refreshing = state.content.isRefreshing
     var userPull by remember { mutableStateOf(false) }
     LaunchedEffect(refreshing, userPull) { if (!refreshing) userPull = false }
@@ -148,19 +145,26 @@ fun TrendsScreen(
     }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.scrollsTopBar(topBarScroll),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
-            SaltboardPeriodTopBar(
-                state = barState(state),
-                labels = barLabels(period),
-                onOpenPicker = { showPicker = true },
-                onPrevious = viewModel::previous,
-                onNext = viewModel::next,
-                onGoToCurrent = viewModel::showToday,
+            val title = barTitle(state)
+            SaltboardMainTopBar(
+                title = title.relative?.let { stringResource(it.word) } ?: title.title,
+                subtitle = title.detail,
+                period = BarPeriod(
+                    order = state.range.start.toEpochDay(),
+                    isCurrent = state.isCurrent,
+                    canGoBack = state.canGoBack,
+                    canGoForward = state.canGoForward,
+                    labels = barLabels(state),
+                    onOpenPicker = { showPicker = true },
+                    onPrevious = viewModel::previous,
+                    onNext = viewModel::next,
+                    onGoToCurrent = viewModel::showToday,
+                ),
                 onSettings = onOpenSettings,
-                scrollBehavior = scrollBehavior,
-                onRefresh = userRefresh,
+                scroll = topBarScroll,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -226,7 +230,7 @@ fun TrendsScreen(
                             TrendsPage(
                                 state,
                                 pageListState,
-                                viewModel::refresh,
+                                userRefresh,
                                 viewModel::showToday,
                                 onOpenDay,
                                 scrollMemory = scrollMemory,
@@ -236,7 +240,7 @@ fun TrendsScreen(
                         TrendsPage(
                             state.neighbourPage(pageRange, neighbour),
                             pageListState,
-                            viewModel::refresh,
+                            userRefresh,
                             viewModel::showToday,
                             onOpenDay,
                         )
@@ -297,7 +301,6 @@ private fun TrendsPage(
     onOpenDay: (LocalDate) -> Unit,
     scrollMemory: PagedScrollMemory? = null,
 ) {
-    val error = state.content.error
     val summary = state.content.data
     val context = LocalContext.current
     // Never an empty screen (docs/ux-empty-states.md section 5): a period without data keeps its
@@ -322,6 +325,11 @@ private fun TrendsPage(
     val shownState = if (summary == null) rememberLazyListState() else listState
     val showWeight = LocalShowWeight.current
     if (summary != null) scrollMemory?.TrackPosition(listState)
+    val status = rememberSourceStatus(
+        state.shownUpdatedAtMillis,
+        state.offline,
+        refreshing = state.content.isRefreshing,
+    )
     // Nothing of the period has arrived: every card shows its own skeleton (no generic page).
     val loading = remember(state.period, state.range, state.today) {
         TrendsAggregator.loading(state.period, state.range, state.today)
@@ -334,14 +342,17 @@ private fun TrendsPage(
     ) {
         when {
             summary == null && hintCard != null -> {
-                item(key = "source") { GarminSourceLabel() }
+                item(key = "source") { DataSourceLine(status = null, onRefresh) }
                 item(key = "hint") { hintCard() }
             }
 
             else -> trendsContent(
                 summary ?: loading,
                 TrendsPageContext(
-                    offline = error is GarminException.Network,
+                    // The hint card explains a period that could not be loaded, and nothing is
+                    // known about data that has not arrived.
+                    sourceStatus = status
+                        .takeUnless { summary == null || hint?.isError == true },
                     isCurrent = state.isCurrent,
                     hintCard = hintCard,
                     unreachable = hint?.isError == true,
@@ -357,7 +368,7 @@ private fun TrendsPage(
 /**
  * What a Week/Month page shows around its cards and what its cards do.
  *
- * @property offline Garmin could not be reached: the offline banner (unless [hintCard] explains).
+ * @property sourceStatus what the attribution line says about the data next to its source.
  * @property isCurrent the current period: "Today so far" under an empty steps chart.
  * @property hintCard the hint card when the whole period has no data, else null.
  * @property unreachable the hint card says the period could not be loaded (offline, failed or
@@ -366,7 +377,7 @@ private fun TrendsPage(
  * @property onRetry asks for the page again from a card that failed.
  */
 private class TrendsPageContext(
-    val offline: Boolean,
+    val sourceStatus: SourceStatus?,
     val isCurrent: Boolean,
     val hintCard: (@Composable () -> Unit)?,
     val unreachable: Boolean,
@@ -386,11 +397,10 @@ private fun LazyListScope.trendsContent(
     showWeight: Boolean = true,
 ) {
     val hintCard = page.hintCard
-    // Data-source attribution right under the title in every state, the banners below it, so it
+    // Data-source attribution right under the title in every state, the notes below it, so it
     // never moves (Garmin API Brand Guidelines, #191).
-    item(key = "source") { GarminSourceLabel() }
-    // The hint card already explains an empty period; the banner and the note would repeat it.
-    if (page.offline && hintCard == null) item(key = "offline") { OfflineBanner() }
+    item(key = "source") { DataSourceLine(page.sourceStatus, page.onRetry) }
+    // The hint card already explains an empty period; the note would repeat it.
     // The note waits until the parts that can fail have settled: it never flashes mid-load.
     if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
     if (hintCard != null) item(key = "hint") { hintCard() }

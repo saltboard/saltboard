@@ -18,11 +18,11 @@ class PeriodTitlesTest {
     @Test
     fun dayRelativeAndDates() {
         assertEquals(
-            DayTitle(RelativeDay.Today, "Thu, 3 Dec"),
+            DayTitle(RelativePeriod.Today, "Thu, 3 Dec"),
             PeriodTitles.day(today, today, locale),
         )
         assertEquals(
-            RelativeDay.Yesterday,
+            RelativePeriod.Yesterday,
             PeriodTitles.day(d("2026-12-02"), today, locale).relative,
         )
         val other = PeriodTitles.day(d("2026-11-25"), today, locale)
@@ -39,7 +39,7 @@ class PeriodTitlesTest {
     fun yesterdayAcrossNewYear() {
         val newYear = d("2027-01-01")
         val title = PeriodTitles.day(d("2026-12-31"), newYear, locale)
-        assertEquals(RelativeDay.Yesterday, title.relative)
+        assertEquals(RelativePeriod.Yesterday, title.relative)
         assertEquals("Thu, 31 Dec 2026", title.date)
     }
 
@@ -79,5 +79,54 @@ class PeriodTitlesTest {
     fun monthCurrentAndOtherYear() {
         assertEquals("December", PeriodTitles.month(YearMonth.of(2026, 12), today, locale))
         assertEquals("October 2025", PeriodTitles.month(YearMonth.of(2025, 10), today, locale))
+    }
+
+    @Test
+    fun theDayBarNamesTheDayAndGivesTheWholeDateUnderIt() {
+        assertEquals(
+            BarTitle(RelativePeriod.Today, "3 Dec", "Thursday, 3 Dec"),
+            PeriodTitles.dayBar(today, today, locale),
+        )
+        assertEquals(
+            BarTitle(RelativePeriod.Yesterday, "2 Dec", "Wednesday, 2 Dec"),
+            PeriodTitles.dayBar(d("2026-12-02"), today, locale),
+        )
+        assertEquals(
+            BarTitle(null, "25 Nov", "Wednesday"),
+            PeriodTitles.dayBar(d("2026-11-25"), today, locale),
+        )
+        assertEquals(
+            BarTitle(null, "3 Dec 2025", "Wednesday"),
+            PeriodTitles.dayBar(d("2025-12-03"), today, locale),
+        )
+    }
+
+    private fun weekBar(start: String, now: LocalDate = today) =
+        PeriodTitles.weekBar(d(start), d(start).plusDays(6), now, locale)
+
+    @Test
+    fun theWeekBarKeepsTheYearUnderAnOlderWeek() {
+        assertEquals(
+            BarTitle(RelativePeriod.ThisWeek, "30 Nov – 6 Dec", "30 Nov – 6 Dec"),
+            weekBar("2026-11-30"),
+        )
+        assertEquals(RelativePeriod.LastWeek, weekBar("2026-11-23").relative)
+        assertEquals(BarTitle(null, "16 – 22 Nov", "2026"), weekBar("2026-11-16"))
+        assertEquals(BarTitle(null, "1 – 7 Dec", "2025"), weekBar("2025-12-01"))
+        // Both years stand in the title: there is nothing left for the second line.
+        assertEquals(BarTitle(null, "29 Dec 2025 – 4 Jan 2026", null), weekBar("2025-12-29"))
+    }
+
+    @Test
+    fun theMonthBarStartsWithACapitalLetterInEveryLanguage() {
+        val polish = Locale.forLanguageTag("pl")
+        val now = LocalDate.parse("2026-12-23")
+        fun bar(month: String) = PeriodTitles.monthBar(YearMonth.parse(month), now, polish)
+        assertEquals(
+            BarTitle(RelativePeriod.ThisMonth, "Grudzień", "Grudzień 2026"),
+            bar("2026-12"),
+        )
+        assertEquals(RelativePeriod.LastMonth, bar("2026-11").relative)
+        assertEquals(BarTitle(null, "Październik", "2025"), bar("2025-10"))
     }
 }

@@ -1,0 +1,340 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.TopBarForm
+import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
+import io.github.saltboard.core.ui.windowWidthDp
+import kotlin.math.roundToInt
+
+/**
+ * The top bar of Today, Week, Month and Activities, and of the day and metric screens pushed on
+ * them (android/docs/design.md §3): [title] with ▾, which opens the picker, [subtitle] under it,
+ * then ‹ › and the settings. It lies on the page's colour, without a divider.
+ *
+ * It is laid out here and not with M3's `TopAppBar`, whose fixed height cuts large text and which
+ * has no place for the arrows under the date. Its form follows the effective width
+ * ([CompactLayout.topBarForm]); heights are minimums, so the bar grows with its text.
+ *
+ * @param subtitle null when the title says everything.
+ * @param period the period shown and its steps; null on a screen without periods (Activities).
+ * @param scroll from [rememberTopBarScroll], together with [scrollsTopBar] on the screen.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SaltboardMainTopBar(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    period: BarPeriod? = null,
+    onBack: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
+    scroll: TopAppBarScrollBehavior? = null,
+) {
+    // Translucent bars: no container of its own, on a translucent band that content scrolls under.
+    val page = if (LocalSaltboardLook.current.isTranslucentBars) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.background
+    }
+    val text = BarText(title, subtitle, period?.order ?: 0)
+    TranslucentTopBarContainer {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            color = page,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Box(
+                Modifier
+                    .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                    .then(if (scroll != null) Modifier.leavesWith(scroll) else Modifier),
+            ) {
+                when (val form = CompactLayout.topBarForm(windowWidthDp(), currentFontScale())) {
+                    TopBarForm.OneRow -> OneRowBar(text, period, onBack, onSettings)
+
+                    TopBarForm.StepsBelow, TopBarForm.ScrollsAway -> StackedBar(
+                        text,
+                        period,
+                        onBack,
+                        onSettings,
+                        stepsMayShareRow = form == TopBarForm.ScrollsAway,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The scroll behaviour of a [SaltboardMainTopBar]: it leaves with the content where large text in
+ * a narrow window would make it cover too much ([TopBarForm.ScrollsAway]); null where it stays.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberTopBarScroll(): TopAppBarScrollBehavior? {
+    val form = CompactLayout.topBarForm(windowWidthDp(), currentFontScale())
+    if (form != TopBarForm.ScrollsAway) return null
+    return TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+}
+
+/** On the screen's `Scaffold`: its lists move the top bar as [scroll] says. */
+@OptIn(ExperimentalMaterial3Api::class)
+fun Modifier.scrollsTopBar(scroll: TopAppBarScrollBehavior?): Modifier =
+    if (scroll == null) this else nestedScroll(scroll.nestedScrollConnection)
+
+/** Shows the whole bar again, for a jump to the top that no finger scrolls. */
+@OptIn(ExperimentalMaterial3Api::class)
+fun TopAppBarScrollBehavior.showBar() {
+    state.heightOffset = 0f
+}
+
+/** Moves the bar out over its top edge, by as much as [scroll] has taken from its height. */
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.leavesWith(scroll: TopAppBarScrollBehavior): Modifier = this
+    .clipToBounds()
+    .layout { measurable, constraints ->
+        val bar = measurable.measure(constraints)
+        val height = (bar.height + scroll.state.heightOffset).roundToInt().coerceIn(0, bar.height)
+        layout(bar.width, height) { bar.place(0, height - bar.height) }
+    }
+    .onSizeChanged { scroll.state.heightOffsetLimit = -it.height.toFloat() }
+
+@Composable
+private fun OneRowBar(
+    text: BarText,
+    period: BarPeriod?,
+    onBack: (() -> Unit)?,
+    onSettings: (() -> Unit)?,
+) {
+    // Without room for it, the way back to the current period is in the picker, a tap on the
+    // selected tab and a TalkBack action of the title.
+    val showCurrent = period?.isCurrent == false &&
+        CompactLayout.topBarHasSpareRoom(windowWidthDp(), currentFontScale())
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = BAR_HEIGHT)
+            .padding(start = startInset(onBack), end = SaltboardSpacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) BackButton(onBack)
+        BarTitleBlock(
+            text,
+            period,
+            currentAction = !showCurrent,
+            modifier = Modifier.weight(1f).padding(vertical = SaltboardSpacing.xs),
+        )
+        if (period != null) {
+            if (showCurrent) CurrentButton(period)
+            StepButtons(period)
+        }
+        if (onSettings != null) SettingsButton(onSettings)
+    }
+}
+
+/**
+ * The bar of a narrow window or large text: the date has the whole width under the title. The
+ * arrows stand under it, or with [stepsMayShareRow] next to the title while both fit.
+ */
+@Composable
+private fun StackedBar(
+    text: BarText,
+    period: BarPeriod?,
+    onBack: (() -> Unit)?,
+    onSettings: (() -> Unit)?,
+    stepsMayShareRow: Boolean,
+) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = startInset(onBack), end = SaltboardSpacing.xxs)
+            .padding(vertical = SaltboardSpacing.xxs),
+    ) {
+        val back = if (onBack != null) ButtonSize else 0.dp
+        val settings = if (onSettings != null) ButtonSize else 0.dp
+        val steps = if (period != null) ButtonSize * 2 + STEP_GAP else 0.dp
+        val measurer = rememberTextMeasurer()
+        val titleWidth = with(LocalDensity.current) {
+            measurer.measure(text.title, barTitleStyle(), softWrap = false).size.width.toDp()
+        } + if (period != null) PICKER_ICON_SIZE else 0.dp
+        val stepsInRow = stepsMayShareRow && period != null &&
+            back + titleWidth + steps + settings <= maxWidth
+        val showCurrent = period?.isCurrent == false && !stepsInRow
+        Column {
+            Row {
+                if (onBack != null) BackButton(onBack)
+                BarTitleBlock(
+                    text,
+                    period,
+                    currentAction = !showCurrent,
+                    // The buttons lie over the end of the title's row; the date runs under them.
+                    titleEnd = settings + if (stepsInRow) steps else 0.dp,
+                    titleMinHeight = ButtonSize,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (period != null && !stepsInRow) {
+                Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+                    StepButtons(period)
+                    if (showCurrent) CurrentButton(period)
+                }
+            }
+        }
+        Row(Modifier.align(Alignment.TopEnd).height(ButtonSize)) {
+            if (period != null && stepsInRow) StepButtons(period)
+            if (onSettings != null) SettingsButton(onSettings)
+        }
+    }
+}
+
+/** The title starts on the content's edge; a back arrow brings its own inset. */
+private fun startInset(onBack: (() -> Unit)?): Dp =
+    if (onBack != null) SaltboardSpacing.xxs else SaltboardSpacing.gutter
+
+@Composable
+private fun BackButton(onClick: () -> Unit) = BarButton(
+    Icons.AutoMirrored.Filled.ArrowBack,
+    stringResource(R.string.action_back),
+    onClick,
+)
+
+@Composable
+private fun SettingsButton(onClick: () -> Unit) =
+    BarButton(Icons.Filled.Settings, stringResource(R.string.settings_title), onClick)
+
+@Composable
+private fun CurrentButton(period: BarPeriod) =
+    BarButton(Icons.Filled.Today, period.labels.goToCurrent, period.onGoToCurrent)
+
+/** ‹ and ›: close together, so they read as one control. */
+@Composable
+private fun StepButtons(period: BarPeriod) {
+    Row(horizontalArrangement = Arrangement.spacedBy(STEP_GAP)) {
+        BarButton(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            period.labels.previous,
+            period.onPrevious,
+            enabled = period.canGoBack,
+        )
+        BarButton(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            period.labels.next,
+            period.onNext,
+            enabled = period.canGoForward,
+        )
+    }
+}
+
+@Composable
+private fun BarButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    IconButton(onClick = onClick, enabled = enabled, shapes = saltboardIconButtonShapes()) {
+        Icon(icon, contentDescription = label)
+    }
+}
+
+/** The bar in one row at 100 % font: title and date with the space around them. */
+private val BAR_HEIGHT = 64.dp
+
+/** The space between ‹ and ›. */
+private val STEP_GAP = 2.dp
+
+/** What a button takes in the bar: its touch target. */
+private val ButtonSize = SaltboardSizes.minTouchTarget
+
+// ---------------------------------------------------------------- previews
+
+/** Today, a past day and Activities, one under the other. */
+@Composable
+private fun MainTopBarPreviews() {
+    @Composable
+    fun Bar(title: String, subtitle: String, current: Boolean) = SaltboardMainTopBar(
+        title = title,
+        subtitle = subtitle,
+        period = BarPeriod(
+            order = if (current) 1 else 0,
+            isCurrent = current,
+            canGoBack = true,
+            canGoForward = !current,
+            labels = BarPeriodLabels("Choose a day", "Previous day", "Next day", "Go to today"),
+            onOpenPicker = {},
+            onPrevious = {},
+            onNext = {},
+            onGoToCurrent = {},
+        ),
+        onSettings = {},
+    )
+    SaltboardTheme(dynamicColor = false) {
+        Column {
+            Bar("Today", "Wednesday, Dec 23", current = true)
+            Bar("Dec 21", "Monday", current = false)
+            SaltboardMainTopBar("Activities", "Newest first", onSettings = {})
+        }
+    }
+}
+
+@Preview(name = "Top bar 360 dp", widthDp = 360, showBackground = true)
+@Composable
+private fun MainTopBarPreview360() = MainTopBarPreviews()
+
+@Preview(name = "Top bar 360 dp, font 1.3", widthDp = 360, fontScale = 1.3f, showBackground = true)
+@Composable
+private fun MainTopBarPreview360Font13() = MainTopBarPreviews()
+
+@Preview(name = "Top bar 411 dp", widthDp = 411, showBackground = true)
+@Composable
+private fun MainTopBarPreview411() = MainTopBarPreviews()
+
+@Preview(name = "Top bar 360 dp, font 2.0", widthDp = 360, fontScale = 2f, showBackground = true)
+@Composable
+private fun MainTopBarPreview360Font20() = MainTopBarPreviews()

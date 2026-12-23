@@ -84,6 +84,20 @@ object CompactLayout {
         }
     }
 
+    /** How the top bar of the main screens is laid out in a window [widthDp] wide. */
+    fun topBarForm(widthDp: Float, fontScale: Float): TopBarForm {
+        val width = effectiveWidthDp(widthDp, fontScale)
+        return when {
+            width < SIDE_BY_SIDE_FROM_DP -> TopBarForm.ScrollsAway
+            width < SHARED_ROW_FROM_DP -> TopBarForm.StepsBelow
+            else -> TopBarForm.OneRow
+        }
+    }
+
+    /** Whether the top bar's one row has room for a fourth button next to title and date. */
+    fun topBarHasSpareRoom(widthDp: Float, fontScale: Float): Boolean =
+        effectiveWidthDp(widthDp, fontScale) >= TILE_CHEVRON_FROM_DP
+
     /**
      * Columns of an equal-width tile grid that wants [preferred] columns: two at a large font
      * ([LARGE_FONT_SCALE]); on a narrow phone a row of four or more becomes two (2 × 2 rather than
@@ -111,6 +125,21 @@ enum class TileForm(val ownRow: Boolean, val titleBelow: Boolean, val chevron: B
     Shared(ownRow = false, titleBelow = true, chevron = false),
     OwnRow(ownRow = true, titleBelow = false, chevron = true),
     OwnRowOnePerLine(ownRow = true, titleBelow = true, chevron = true),
+}
+
+/** The form of the top bar of the main screens ([CompactLayout.topBarForm]). */
+enum class TopBarForm {
+    /** Title and date, then the arrows and the settings, in one row that stays. */
+    OneRow,
+
+    /** The arrows stand under the date, so title and date have the whole width; the bar stays. */
+    StepsBelow,
+
+    /**
+     * Large text in a narrow window: the bar would cover too much of it, so it scrolls away with
+     * the content. The arrows stand in the title's row when they fit there.
+     */
+    ScrollsAway,
 }
 
 /**

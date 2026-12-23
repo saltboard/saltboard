@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.StateFlow
  * in [state] ([QaState]), with no network and no disk cache. [nowMillis] is the wall clock the
  * fetch times are counted back from.
  *
- * Cached states ([QaState.Loaded], [QaState.Offline], [QaState.ColdStart]) answer cache-only
+ * Cached states ([QaState.Loaded], [QaState.Offline], [QaState.Old]...) answer cache-only
  * reads; the others miss them, like a fresh install. Requests then answer, fail or never return
  * as the state says. [QaDataSet.PartlyLoadedPeriod] leaves the sleep and HRV requests out of the
  * cache and keeps them in flight; [QaState.Offline] fails them with no connection instead, as a
@@ -58,7 +58,7 @@ class SyntheticGarminRepository(
         when (state) {
             QaState.Offline -> SyncStatus(offline = true)
 
-            QaState.RateLimited -> SyncStatus(
+            QaState.RateLimited, QaState.RefreshRateLimited -> SyncStatus(
                 rateLimitedUntilMillis =
                     nowMillis() + COOL_DOWN_MILLIS,
             )
@@ -67,13 +67,22 @@ class SyntheticGarminRepository(
         },
     )
 
-    private val cached = state in setOf(QaState.Loaded, QaState.Offline, QaState.ColdStart)
+    private val cached = state in setOf(
+        QaState.Loaded,
+        QaState.Offline,
+        QaState.ColdStart,
+        QaState.Old,
+        QaState.RefreshFailed,
+        QaState.RefreshRateLimited,
+    )
 
     /** How old the shown data is in each state (null = final, nothing to refresh). */
     private val ageMillis: Long? = when (state) {
         QaState.Loaded -> LOADED_AGE_MILLIS
         QaState.Offline -> OFFLINE_AGE_MILLIS
+        QaState.RefreshFailed, QaState.RefreshRateLimited -> OFFLINE_AGE_MILLIS
         QaState.ColdStart -> COLD_START_AGE_MILLIS
+        QaState.Old -> OLD_AGE_MILLIS
         else -> null
     }
 
@@ -88,24 +97,42 @@ class SyntheticGarminRepository(
             if (cached && !slow) return value()
             cacheOnly.onMiss()
         }
-        failure(path, cacheOnly = currentCoroutineContext()[CacheOnlyRequest] != null, slow)
+        failure(
+            path,
+            cacheOnly = currentCoroutineContext()[CacheOnlyRequest] != null,
+            slow,
+            refresh,
+        )
             ?.let { throw it }
-        val answers = !slow && (
-            state == QaState.Loaded || state == QaState.Offline ||
-                (state == QaState.ColdStart && !refresh)
-            )
+        val inFlight = state == QaState.ColdStart && (refresh || path in COLD_START_IN_FLIGHT)
+        val answers = !slow && cached && !inFlight
         return if (answers) value() else awaitCancellation()
     }
 
     /**
      * The error [state] answers [path] with: a cache miss, HTTP 500, 429, or no connection for a
-     * request offline that the cache does not hold ([slow]); null otherwise.
+     * request offline that the cache does not hold ([slow]); null otherwise. The two states that
+     * [refresh][QaState.refreshes] fail only the requests that go past the cache.
      */
-    private fun failure(path: String, cacheOnly: Boolean, slow: Boolean): GarminException? = when {
+    private fun failure(
+        path: String,
+        cacheOnly: Boolean,
+        slow: Boolean,
+        refresh: Boolean,
+    ): GarminException? = when {
         cacheOnly -> GarminException.Network(IOException("not cached"))
+
         state == QaState.Failed -> GarminException.Http(SERVER_ERROR, path)
+
         state == QaState.RateLimited -> GarminException.RateLimited(COOL_DOWN_SECONDS)
+
+        state == QaState.RefreshFailed && refresh -> GarminException.Http(SERVER_ERROR, path)
+
+        state == QaState.RefreshRateLimited && refresh ->
+            GarminException.RateLimited(COOL_DOWN_SECONDS)
+
         state == QaState.Offline && slow -> GarminException.Network(IOException("offline"))
+
         else -> null
     }
 
@@ -222,5 +249,12 @@ class SyntheticGarminRepository(
         const val LOADED_AGE_MILLIS = 2 * 60_000L
         const val OFFLINE_AGE_MILLIS = 3 * 3_600_000L
         const val COLD_START_AGE_MILLIS = 10 * 3_600_000L
+
+        /**
+         * What a cold start waits for: every screen reads the daily summaries from the cache
+         * first, so it shows them while the request behind them keeps the refresh in flight.
+         */
+        val COLD_START_IN_FLIGHT = setOf("/usersummary/daily", "/v2/dailysummaries")
+        const val OLD_AGE_MILLIS = 48 * 3_600_000L
     }
 }

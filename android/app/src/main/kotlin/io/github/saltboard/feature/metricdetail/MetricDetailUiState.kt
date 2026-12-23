@@ -116,6 +116,11 @@ data class MetricDetailUiState(
             (metric == DetailMetric.Vo2Max && history.secondary.isNotEmpty())
 
     val isToday: Boolean get() = date == today
+
+    /** The last request of the history or the Day card could not reach Garmin. */
+    val isOffline: Boolean
+        get() = error is GarminException.Network || dayError is GarminException.Network
+
     val canGoBack: Boolean get() = date.isAfter(oldest)
 
     /** The oldest day the screen goes back to (3 years, as Today). */

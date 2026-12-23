@@ -239,7 +239,7 @@ class TodayViewModel(
             val failures = loadParts(date, refresh)
             val loaded = partsOf(date)
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
-            // quietly (the header shows how old they are), and a first load reports the cards
+            // quietly (the attribution line shows how old they are), and a first load reports the cards
             // that failed without a cached value.
             val error = when {
                 refresh -> failures.firstOrNull() ?: unreachableError()

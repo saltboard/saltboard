@@ -168,7 +168,22 @@ enum class QaState(val key: String) {
      * and the background refresh behind it stays in flight.
      */
     ColdStart("cold-start"),
+
+    /** Cached data from two days ago and nothing in flight: its age names the day. */
+    Old("old"),
+
+    /**
+     * Cached data from three hours ago; the render then refreshes it, as a pull does, and the
+     * refresh fails with a server error (HTTP 500).
+     */
+    RefreshFailed("refresh-failed"),
+
+    /** As [RefreshFailed], but Garmin answers the refresh with HTTP 429. */
+    RefreshRateLimited("refresh-429"),
     ;
+
+    /** The render refreshes the screen once it has loaded. */
+    val refreshes: Boolean get() = this == RefreshFailed || this == RefreshRateLimited
 
     companion object {
         fun parse(key: String): QaState = entries.firstOrNull { it.key == key.trim() }

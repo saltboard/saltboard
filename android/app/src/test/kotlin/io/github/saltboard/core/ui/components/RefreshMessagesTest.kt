@@ -1,0 +1,143 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui.components
+
+import android.content.Context
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.error.GarminException
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** A refresh that failed is said in one place, and heard once where no snackbar says it. */
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [35],
+    application = android.app.Application::class,
+    qualifiers = "en-w360dp-h800dp-mdpi",
+)
+class RefreshMessagesTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val snackbar = SnackbarHostState()
+    private var error by mutableStateOf<GarminException?>(null)
+    private var offline by mutableStateOf(false)
+    private var explained by mutableStateOf(false)
+    private var retries = 0
+
+    private val accessibility
+        get() = shadowOf(
+            compose.activity.getSystemService(Context.ACCESSIBILITY_SERVICE)
+                as AccessibilityManager,
+        )
+
+    @Before
+    fun turnTalkBackOn() {
+        accessibility.setEnabled(true)
+        accessibility.setTouchExplorationEnabled(true)
+    }
+
+    private fun show() {
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                RefreshMessages(error, offline, explained, snackbar, onRetry = { retries++ })
+                SnackbarHost(snackbar)
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun change(block: () -> Unit) {
+        compose.runOnIdle(block)
+        compose.waitForIdle()
+    }
+
+    private fun string(id: Int) = compose.activity.getString(id)
+
+    private fun shown(): String? = snackbar.currentSnackbarData?.visuals?.message
+
+    /** Every one-off announcement so far. */
+    private fun announced(): List<String> = accessibility.sentAccessibilityEvents
+        .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }
+        .map { it.text.joinToString() }
+
+    @Test
+    fun aServerErrorOverSavedDataIsASnackbarWithRetry() {
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+        assertEquals(emptyList<String>(), announced())
+        compose.onNodeWithText(string(R.string.action_retry)).performClick()
+        compose.waitForIdle()
+        assertEquals(1, retries)
+    }
+
+    @Test
+    fun tooManyRequestsIsASnackbar() {
+        show()
+        change { error = GarminException.RateLimited(60) }
+        assertEquals(string(R.string.error_rate_limited), shown())
+    }
+
+    @Test
+    fun behindAHintCardAFailureIsOnlyHeard() {
+        explained = true
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        assertNull(shown())
+        assertEquals(listOf(string(R.string.error_refresh_failed)), announced())
+    }
+
+    @Test
+    fun theConnectionLostAndBackIsHeardOnceEach() {
+        show()
+        change {
+            offline = true
+            error = GarminException.Network(IOException("offline"))
+        }
+        // The attribution line shows it for as long as it lasts.
+        assertNull(shown())
+        assertEquals(listOf(string(R.string.error_offline)), announced())
+        change {
+            offline = false
+            error = null
+        }
+        val both = listOf(R.string.error_offline, R.string.freshness_online).map(::string)
+        assertEquals(both, announced())
+    }
+
+    @Test
+    fun aScreenOpenedWithoutAConnectionAnnouncesNothing() {
+        offline = true
+        show()
+        assertEquals(emptyList<String>(), announced())
+    }
+
+    @Test
+    fun aLostRequestWithTheConnectionBackIsAFailedRefresh() {
+        show()
+        change { error = GarminException.Network(IOException("reset")) }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+    }
+}
