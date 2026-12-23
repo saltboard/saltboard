@@ -34,6 +34,21 @@ data class TopicColors(
 }
 
 /**
+ * Data shapes that need a tone of their own beside the topics' accents, each at least 3:1 on the
+ * card it is drawn on: the stages on the sleep block, the others on the neutral card. Neighbours
+ * of one bar differ in height or pattern too, as their tones alone are close.
+ */
+@Immutable
+data class DataTones(
+    val sleepDeep: Color,
+    val sleepLight: Color,
+    val sleepRem: Color,
+    val sleepAwake: Color,
+    val stressRest: Color,
+    val caloriesResting: Color,
+)
+
+/**
  * Topic colours and the neutral card (android/docs/design.md §2.1), light and dark. They never
  * follow the wallpaper, so a topic keeps its colour on every phone. TopicColorsTest checks the
  * contrast of every pair and simulates colour blindness.
@@ -42,6 +57,9 @@ data class TopicColors(
 data class SaltboardTopicColors(
     /** The card without a topic colour; the topic then shows in the badge alone. */
     val neutral: CardTone,
+    /** The screen's one strong card: the steps of Today. Its badge and bar take the text colour. */
+    val hero: CardTone,
+    val data: DataTones,
     private val topics: Map<Topic, TopicColors>,
 ) {
     fun of(topic: Topic): TopicColors = topics.getValue(topic)
@@ -52,6 +70,15 @@ private val DarkNeutral = CardTone(Color(0xFF1A2630), Color(0xFFE8F0F0), Color(0
 
 val SaltboardLightTopicColors = SaltboardTopicColors(
     neutral = LightNeutral,
+    hero = CardTone(Color(0xFFFFC048), Color(0xFF402800), Color(0xFF5D3F0B)),
+    data = DataTones(
+        sleepDeep = Color(0xFF2C1C88),
+        sleepLight = Color(0xFF7A62D8),
+        sleepRem = Color(0xFF4C34B0),
+        sleepAwake = Color(0xFFA85800),
+        stressRest = Color(0xFF5C94D0),
+        caloriesResting = Color(0xFFC08747),
+    ),
     topics = mapOf(
         Topic.Activity to lightTopic(
             CardTone(Color(0xFFFFD890), Color(0xFF402800), Color(0xFF6A4F20)),
@@ -94,6 +121,15 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
 
 val SaltboardDarkTopicColors = SaltboardTopicColors(
     neutral = DarkNeutral,
+    hero = CardTone(Color(0xFFF0A838), Color(0xFF301C00), Color(0xFF4D3108)),
+    data = DataTones(
+        sleepDeep = Color(0xFFCFC6FF),
+        sleepLight = Color(0xFF8878D8),
+        sleepRem = Color(0xFFA898F8),
+        sleepAwake = Color(0xFFFFB040),
+        stressRest = Color(0xFF5E8CC4),
+        caloriesResting = Color(0xFF987239),
+    ),
     topics = mapOf(
         Topic.Activity to darkTopic(
             CardTone(Color(0xFF503000), Color(0xFFFFE0B0), Color(0xFFD8B989)),

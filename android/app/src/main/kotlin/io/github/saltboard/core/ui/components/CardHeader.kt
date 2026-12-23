@@ -14,9 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.Topic
+import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.windowWidthDp
 
 /**
  * The first line of a card: the topic badge, the [title] and, on a card that opens something and
@@ -26,6 +33,8 @@ import io.github.saltboard.core.ui.theme.Topic
  *   text is so large that a card holds one item per line.
  * @param chevronTint the card's quieter text colour.
  * @param titleModifier for the title on its own line, so the tiles of a row can line up.
+ * @param detail a line under the title: what the card's value belongs to ("10:57 PM – 6:04 AM").
+ * @param hero the hero card's tone when the header stands on it ([TopicBadge]).
  */
 @Composable
 fun CardHeader(
@@ -37,23 +46,59 @@ fun CardHeader(
     chevronTint: Color,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
+    badgeSize: Dp = TopicBadgeSize,
+    titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
+    detail: String? = null,
+    hero: CardTone? = null,
 ) {
+    val detailStyle = MaterialTheme.typography.bodyMedium.tabularNumbers()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
-            TopicBadge(topic, glyph)
+            TopicBadge(topic, glyph, size = badgeSize, hero = hero)
             if (titleBelow) {
                 Spacer(Modifier.weight(1f))
             } else {
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = titleStyle)
+                    if (detail != null) Text(detail, style = detailStyle)
+                }
             }
             if (chevron) TrendChevron(tint = chevronTint)
         }
         if (titleBelow) {
-            Text(title, titleModifier, style = MaterialTheme.typography.titleSmall)
+            Text(title, titleModifier, style = titleStyle)
+            if (detail != null) Text(detail, style = detailStyle)
         }
     }
 }
+
+/**
+ * [CardHeader] of a card as wide as the screen: a large badge, a larger title, and always a chevron,
+ * as such a card opens its metric. With very large text the title stands under the badge.
+ */
+@Composable
+fun WideCardHeader(
+    topic: Topic,
+    glyph: MetricGlyph,
+    title: String,
+    tone: CardTone,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    hero: Boolean = false,
+) = CardHeader(
+    topic = topic,
+    glyph = glyph,
+    title = title,
+    titleBelow = CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale()),
+    chevron = true,
+    chevronTint = tone.secondaryContent,
+    modifier = modifier,
+    badgeSize = TopicBadgeLargeSize,
+    titleStyle = MaterialTheme.typography.titleMedium,
+    detail = detail,
+    hero = tone.takeIf { hero },
+)

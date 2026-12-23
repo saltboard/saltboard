@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -75,6 +76,7 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfPostcard
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -246,13 +248,18 @@ fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarC
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
  * large shape). Every screen uses this so Today, Week/Month, detail and Settings look the same.
+ * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1).
  */
 @Composable
-fun SaltboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val tone = SaltboardTheme.topics.neutral
+fun SaltboardCard(
+    modifier: Modifier = Modifier,
+    tone: CardTone = SaltboardTheme.topics.neutral,
+    shape: Shape = MaterialTheme.shapes.large,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = tone.container,
             contentColor = tone.content,

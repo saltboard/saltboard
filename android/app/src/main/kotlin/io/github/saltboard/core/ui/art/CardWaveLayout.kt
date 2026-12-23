@@ -17,10 +17,7 @@ import kotlin.math.roundToInt
  * clamped to [minDp]..[maxDp], so a wide card gets a taller swell but never a wall of water.
  */
 enum class CardWaveSize(val widthRatio: Float, val minDp: Float, val maxDp: Float) {
-    /** The Today hero card: about 28 dp on a 380 dp card, 24..32 dp. */
-    Hero(widthRatio = 0.075f, minDp = 24f, maxDp = 32f),
-
-    /** The activity stats card: a little lower (its tiles are denser), 20..26 dp. */
+    /** The activity stats card: about 23 dp on a 380 dp card, 20..26 dp. */
     Stats(widthRatio = 0.06f, minDp = 20f, maxDp = 26f),
 
     /**

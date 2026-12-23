@@ -3,8 +3,6 @@
 
 package io.github.saltboard.core.ui.chart
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.theme.RectRadii
@@ -243,63 +240,6 @@ fun SaltboardRangeBarChart(
                 size = Size(barWidth, (bottom - top).coerceAtLeast(barWidth)),
                 radius = barWidth / 2,
             )
-        }
-    }
-}
-
-/**
- * Horizontal stacked proportion bar (design.md: sleep stages, stress proportions). Segments are
- * scaled to their total and separated by 2 dp gaps; the ends are fully rounded. Legend is the
- * caller's.
- */
-@Composable
-fun SaltboardStackedBar(
-    segments: List<SaltboardStackSegment>,
-    modifier: Modifier = Modifier,
-    height: Dp = 12.dp,
-    contentDescription: String? = null,
-) {
-    val parts = segments.filter { it.value > 0.0 }
-    val total = parts.sumOf { it.value }
-    val corners = SaltboardTheme.corners
-    Canvas(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .then(
-                if (contentDescription !=
-                    null
-                ) {
-                    Modifier.semantics { this.contentDescription = contentDescription }
-                } else {
-                    Modifier
-                },
-            ),
-    ) {
-        if (total <= 0.0) return@Canvas
-        val gap = 2.dp.toPx()
-        val usable = size.width - gap * (parts.size - 1)
-        val radius = size.height / 2
-        val inner = 2.dp.toPx()
-        // Segments follow the reading direction: the first one at the start edge (right in RTL).
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        var offset = 0f
-        parts.forEachIndexed { i, segment ->
-            val w = (segment.value / total * usable).toFloat()
-            val leftEnd = if (rtl) i == parts.lastIndex else i == 0
-            val rightEnd = if (rtl) i == 0 else i == parts.lastIndex
-            val left = if (rtl) size.width - offset - w else offset
-            val path = corners.roundRectPath(
-                Rect(left, 0f, left + w, size.height),
-                RectRadii(
-                    topLeft = if (leftEnd) radius else inner,
-                    topRight = if (rightEnd) radius else inner,
-                    bottomRight = if (rightEnd) radius else inner,
-                    bottomLeft = if (leftEnd) radius else inner,
-                ),
-            )
-            drawPath(path, segment.color)
-            offset += w + gap
         }
     }
 }

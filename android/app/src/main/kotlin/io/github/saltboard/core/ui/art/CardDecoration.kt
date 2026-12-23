@@ -5,8 +5,7 @@ package io.github.saltboard.core.ui.art
 
 /**
  * A decoration drawn inside a card, behind its content (design.md §10, docs/ux-art.md §6): along
- * its bottom edge, or for [NightSky] also in its top end corner. Each variant owns the bottom
- * inset it needs, so a card's padding (and its skeleton's) always follows the variant it shows.
+ * its bottom edge. Each variant owns the bottom inset it needs, so a card's padding (and its skeleton's) always follows the variant it shows.
  *
  * **Adding a variant:** add an implementation here with its [bottomInsetDp] (pure, unit-tested),
  * draw it in `Modifier.cardDecoration` (`CardWave.kt`, one `when` branch: the `when` is
@@ -60,16 +59,6 @@ sealed interface CardDecoration {
     data object SnowRidge : CardDecoration {
         override fun bottomInsetDp(cardWidthDp: Float, contentBottomPaddingDp: Float): Float =
             cardSnowRidgeInsetDp(cardWidthDp, contentBottomPaddingDp)
-    }
-
-    /**
-     * The night sky of a sleep card (docs/ux-art.md §6.4, `CardNightSky.kt`): a tonal crescent
-     * moon with three small stars in the top end corner and a calm night swell inside the
-     * content's bottom padding. It adds no inset, so the card keeps its size with Illustrations
-     * on or off; tonal, so text may pass over the moon at a large font.
-     */
-    data object NightSky : CardDecoration {
-        override fun bottomInsetDp(cardWidthDp: Float, contentBottomPaddingDp: Float): Float = 0f
     }
 }
 

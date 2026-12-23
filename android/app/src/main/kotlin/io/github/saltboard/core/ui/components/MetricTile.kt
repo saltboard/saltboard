@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,17 +27,21 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 
 /**
- * One value on a neutral card: badge, label, number and what it means in words. A tap clicks and
- * opens the metric. TalkBack stops on the tile once and reads [spoken].
+ * One value on a card: badge, label, number and what it means in words. A tap clicks and opens the
+ * metric. TalkBack stops on the tile once and reads [spoken].
  *
  * @param spoken everything the tile shows, units in words.
+ * @param onClick null = not tappable (the shape of a loading tile).
  * @param muted draws the number in the quieter text colour: there is no value ("—").
+ * @param tone the card: neutral, or the topic's block within the colour budget.
+ * @param footer a small chart along the bottom edge, as wide as the card; it brings its own padding.
  * @param status what the number means: the [StatusLine]s under it.
  */
 @Composable
@@ -49,21 +52,49 @@ fun TileRowScope.MetricTile(
     value: String,
     unit: String?,
     spoken: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     muted: Boolean = false,
+    tone: CardTone = SaltboardTheme.topics.neutral,
+    footer: (@Composable () -> Unit)? = null,
     status: @Composable ColumnScope.() -> Unit,
+) = TopicTile(topic, glyph, label, spoken, onClick, modifier, tone, footer) {
+    TileNumber(
+        value,
+        unit,
+        color = if (muted) tone.secondaryContent else tone.content,
+        unitColor = tone.secondaryContent,
+    )
+    status()
+}
+
+/** The card of a tile with its badge and label over any [content]; else as [MetricTile]. */
+@Composable
+fun TileRowScope.TopicTile(
+    topic: Topic,
+    glyph: MetricGlyph,
+    label: String,
+    spoken: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    tone: CardTone = SaltboardTheme.topics.neutral,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val quiet = SaltboardTheme.topics.neutral.secondaryContent
     val haptics = LocalHapticFeedback.current
+    val click = onClick?.let { open ->
+        {
+            haptics.perform(SaltboardHaptic.CardTap)
+            open()
+        }
+    }
     TileCard(
         modifier
-            .viewTrendClickable(MaterialTheme.shapes.large) {
-                haptics.perform(SaltboardHaptic.CardTap)
-                onClick()
-            }
+            .viewTrendClickable(MaterialTheme.shapes.large, click)
             // After the click, which it would clear: the tile is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
+        tone,
+        footer,
     ) {
         CardHeader(
             topic = topic,
@@ -71,11 +102,11 @@ fun TileRowScope.MetricTile(
             title = label,
             titleBelow = form.titleBelow,
             chevron = form.chevron,
-            chevronTint = quiet,
+            chevronTint = tone.secondaryContent,
             titleModifier = Modifier.sharedLabelHeight(),
+            badgeSize = if (large) TopicBadgeLargeSize else TopicBadgeSize,
         )
-        TileNumber(value, unit, if (muted) quiet else LocalContentColor.current, unitColor = quiet)
-        status()
+        content()
     }
 }
 
@@ -120,14 +151,15 @@ fun TileRowScope.MetricTileSkeleton(label: String, unit: String?, status: List<S
 
 /** The tile's number and its smaller [unit] on one line, shrinking when they do not fit. */
 @Composable
-private fun TileNumber(value: String, unit: String?, color: Color, unitColor: Color) {
-    val style = MaterialTheme.typography.headlineMedium.metricNumber()
+fun TileRowScope.TileNumber(value: String, unit: String?, color: Color, unitColor: Color) {
+    val type = MaterialTheme.typography
+    val style = (if (large) type.displaySmall else type.headlineMedium).metricNumber()
     AutoSizeNumber(
         numberWithUnit(
             value,
             unit,
             style,
-            unitStyle = MaterialTheme.typography.bodyMedium,
+            unitStyle = if (large) type.bodyLarge else type.bodyMedium,
             unitColor = unitColor,
         ),
         style = style.copy(color = color),
@@ -137,15 +169,33 @@ private fun TileNumber(value: String, unit: String?, color: Color, unitColor: Co
 /** Two digits, as most values of a tile have: the size of the loading block. */
 private const val SAMPLE_NUMBER = 50
 
-/** The neutral card of a tile, with less padding in a shared row: there the width goes to text. */
+/**
+ * The card of a tile, with less padding in a shared row: there the width goes to text. The [footer]
+ * stands at the bottom edge, also in a tile made taller by its neighbour.
+ */
 @Composable
-private fun TileRowScope.TileCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    SaltboardCard(modifier) {
-        val padding = if (form.ownRow) {
-            PaddingValues(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.s)
-        } else {
-            PaddingValues(SaltboardSpacing.xs)
+private fun TileRowScope.TileCard(
+    modifier: Modifier,
+    tone: CardTone = SaltboardTheme.topics.neutral,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SaltboardCard(modifier, tone) {
+        val padding = when {
+            form.ownRow ->
+                PaddingValues(
+                    horizontal = SaltboardSpacing.cardPadding,
+                    vertical = SaltboardSpacing.s,
+                )
+
+            large -> PaddingValues(SaltboardSpacing.s)
+
+            else -> PaddingValues(SaltboardSpacing.xs)
         }
         Column(Modifier.padding(padding), content = content)
+        if (footer != null) {
+            Spacer(Modifier.weight(1f))
+            footer()
+        }
     }
 }

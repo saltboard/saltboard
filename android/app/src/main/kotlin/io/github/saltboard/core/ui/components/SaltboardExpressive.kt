@@ -231,7 +231,6 @@ enum class SaltboardShape {
     Cookie4,
     Cookie9,
     Cookie12,
-    SoftBurst,
     Sunny,
     Circle,
     Pill,
@@ -252,7 +251,6 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
     SaltboardShape.Cookie4 -> MaterialShapes.Cookie4Sided.toShape()
     SaltboardShape.Cookie9 -> MaterialShapes.Cookie9Sided.toShape()
     SaltboardShape.Cookie12 -> MaterialShapes.Cookie12Sided.toShape()
-    SaltboardShape.SoftBurst -> MaterialShapes.SoftBurst.toShape()
     SaltboardShape.Sunny -> MaterialShapes.Sunny.toShape()
     SaltboardShape.Circle -> SaltboardCorners.Circle
     SaltboardShape.Pill -> LyingPill.toShape()
@@ -337,46 +335,6 @@ private class MorphShape(private val morph: Morph, private val progress: Float) 
         val path = morph.toPath(progress.coerceIn(0f, 1f))
         path.transform(Matrix().apply { scale(size.width, size.height) })
         return Outline.Generic(path)
-    }
-}
-
-/**
- * Small shape badge (e.g. "goal met"): [content] on [containerColor] in an expressive [shape].
- * It scales in with the motion scheme's fast spatial spec when [visible] turns true (also on first show) and
- * then fires one `Confirm` haptic if [confirmHaptic]. The caller decides when it is shown (e.g. once per day).
- */
-@Composable
-fun SaltboardShapeBadge(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    shape: SaltboardShape = SaltboardShape.SoftBurst,
-    size: Dp = 32.dp,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    confirmHaptic: Boolean = true,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val motion = MaterialTheme.motionScheme
-    val haptics = LocalHapticFeedback.current
-    val transition = remember { MutableTransitionState(false) }
-    transition.targetState = visible
-    LaunchedEffect(visible) {
-        if (visible && confirmHaptic) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-    }
-    AnimatedVisibility(
-        visibleState = transition,
-        modifier = modifier,
-        enter =
-            scaleIn(motion.fastSpatialSpec<Float>()) + fadeIn(motion.defaultEffectsSpec<Float>()),
-        exit =
-            scaleOut(motion.fastSpatialSpec<Float>()) + fadeOut(motion.defaultEffectsSpec<Float>()),
-    ) {
-        val contentColor = contentColorFor(containerColor)
-        Box(
-            Modifier.size(size).clip(saltboardShape(shape)).background(containerColor),
-            contentAlignment = Alignment.Center,
-        ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
-        }
     }
 }
 

@@ -33,10 +33,10 @@ import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenPacePerLength
+import io.github.saltboard.core.ui.spokenRowMetric
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.data.model.ActivityListItem
@@ -117,7 +117,7 @@ internal fun ActivityRow(
                 // TalkBack reads "/500 m" or "km/h" as a slash and letters: the value is spoken in
                 // words. The visible text is cleared from the semantics, so the row's merged node
                 // holds only the spoken form, whichever of the two a screen reader picks (#268).
-                val spoken = spokenKeyMetric(metric)
+                val spoken = spokenRowMetric(metric)
                 Text(
                     metric.text,
                     modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
@@ -133,15 +133,4 @@ internal fun ActivityRow(
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-/** [metric] in words: "3:31 per 100 meters", "21.4 kilometers per hour", "154 beats per minute". */
-@Composable
-private fun spokenKeyMetric(metric: RowMetric): String = when (metric) {
-    is RowMetric.PerLength ->
-        spokenPacePerLength(paceClock(metric.pace.seconds), metric.pace.length)
-
-    is RowMetric.Value -> spokenMeasure(metric.measure)
-
-    is RowMetric.HeartRate -> spokenBpm(metric.bpm)
 }
