@@ -122,7 +122,7 @@ private fun SleepChangeLines(summary: TrendsSummary) {
     val sleep = summary.sleep
     ChangeLine(
         sleep.durationChange,
-        summary.period.previousReference(),
+        summary.previousReference(),
         pending = sleep.changePending,
         formatDelta = ::signedDuration,
     )
@@ -139,7 +139,7 @@ private fun SleepChangeLines(summary: TrendsSummary) {
             )
             ChangeLine(
                 sleep.scoreChange,
-                summary.period.previousReference(),
+                summary.previousReference(),
                 pending = sleep.changePending,
             )
         }

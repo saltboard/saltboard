@@ -28,11 +28,12 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 @Composable
 internal fun InsightsCard(insights: List<Insight>) {
-    // Insights are messages, not metrics: secondaryContainer, extraLarge corners; icons keep their trend color.
+    // Insights are messages, not metrics: secondaryContainer, extraLarge corners. Text and icons
+    // take the container's own content color, the one pair whose contrast the color scheme assures
+    // with any wallpaper; the icon's shape and the words tell the kind of message.
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -46,11 +47,10 @@ internal fun InsightsCard(insights: List<Insight>) {
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             insights.forEach { insight ->
-                val colors = SaltboardTheme.colors
-                val (icon, tint) = when (insight.severity) {
-                    InsightSeverity.Attention -> Icons.Filled.Warning to colors.trendWarn
-                    InsightSeverity.Positive -> Icons.Filled.CheckCircle to colors.trendGood
-                    InsightSeverity.Info -> Icons.Filled.Info to colors.trendNeutral
+                val icon = when (insight.severity) {
+                    InsightSeverity.Attention -> Icons.Filled.Warning
+                    InsightSeverity.Positive -> Icons.Filled.CheckCircle
+                    InsightSeverity.Info -> Icons.Filled.Info
                 }
                 Row(
                     Modifier.semantics(mergeDescendants = true) {
@@ -60,7 +60,6 @@ internal fun InsightsCard(insights: List<Insight>) {
                     Icon(
                         icon,
                         contentDescription = null,
-                        tint = tint,
                         modifier = Modifier.size(20.dp),
                     )
                     Text(insightText(insight), style = MaterialTheme.typography.bodyMedium)

@@ -44,8 +44,8 @@ import org.robolectric.annotation.GraphicsMode
  * its parts arrive, docs/ux-empty-states.md section 2): the card drawn with [TrendsSamples] (every
  * part with data, so every change, "usual" and legend line shows) is measured against its
  * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month,
- * a month three days in (the Sleep and HRV summary lines need more days than that) and a month
- * with the hot-season note.
+ * its first day (only the nights have a change line), a month three days in (the Sleep and HRV
+ * summary lines need more days than that) and a month with the hot-season note.
  * Each loading card is one TalkBack node.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -68,15 +68,19 @@ class TrendsSkeletonRenderTest {
         val name: String get() = "${kind.name} ${shown.period} ${shown.range}"
     }
 
-    private fun cases(period: TrendsPeriod, range: DateRange, kinds: List<TrendsCardKind>) =
-        kinds.map { kind ->
-            val parts = TrendsSamples.parts(period, range)
-            Case(
-                kind,
-                TrendsSamples.summary(period, parts),
-                TrendsSamples.summary(period, parts.without(kind.inputs)),
-            )
-        }
+    private fun cases(
+        period: TrendsPeriod,
+        range: DateRange,
+        kinds: List<TrendsCardKind>,
+        today: LocalDate = TrendsSamples.today,
+    ) = kinds.map { kind ->
+        val parts = TrendsSamples.parts(period, range, today)
+        Case(
+            kind,
+            TrendsSamples.summary(period, parts, today),
+            TrendsSamples.summary(period, parts.without(kind.inputs), today),
+        )
+    }
 
     private val cases =
         cases(TrendsPeriod.Week, TrendsSamples.closedWeek, WEEK_CARDS) +
@@ -85,6 +89,13 @@ class TrendsSkeletonRenderTest {
                 TrendsPeriod.Week,
                 TrendsSamples.runningWeek,
                 listOf(TrendsCardKind.Totals, TrendsCardKind.Sleep, TrendsCardKind.Hrv),
+            ) +
+            // Monday: no completed day yet, so the day metrics have no change line.
+            cases(
+                TrendsPeriod.Week,
+                TrendsSamples.runningWeek,
+                WEEK_CARDS,
+                today = TrendsSamples.runningWeek.start,
             ) +
             // Three days in: neither summary line shows, and neither skeleton keeps room for it.
             cases(

@@ -233,24 +233,56 @@ internal fun toneColor(tone: Tone): Color = when (tone) {
     Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-/** What the change is measured against. */
-enum class Reference { PreviousWeek, PreviousMonth, Usual, PeriodStart }
+/**
+ * What the change is measured against. "Last week" and "last month" are seen from today, so only
+ * the running period is compared with them; a past one is compared with the week or month before
+ * it.
+ */
+enum class Reference { LastWeek, LastMonth, WeekBefore, MonthBefore, Usual, PeriodStart }
 
-internal fun TrendsPeriod.previousReference(): Reference = if (this ==
-    TrendsPeriod.Week
-) {
-    Reference.PreviousWeek
-} else {
-    Reference.PreviousMonth
+/** How the change lines of this page name the period before it. */
+internal fun TrendsSummary.previousReference(): Reference = when (period) {
+    TrendsPeriod.Week -> if (isComplete) Reference.WeekBefore else Reference.LastWeek
+    TrendsPeriod.Month -> if (isComplete) Reference.MonthBefore else Reference.LastMonth
 }
 
-@StringRes
-private fun Reference.nounRes(): Int = when (this) {
-    Reference.PreviousWeek -> R.string.trends_ref_last_week
-    Reference.PreviousMonth -> R.string.trends_ref_last_month
-    Reference.Usual -> R.string.trends_ref_usual
-    Reference.PeriodStart -> R.string.trends_ref_before
+/** The words of a change in [direction]: "Higher than last week", "Lower than the week before". */
+@Composable
+private fun Reference.changeWords(direction: Direction): String = when (this) {
+    Reference.LastWeek -> changeWords(direction, R.string.trends_ref_last_week)
+
+    Reference.LastMonth -> changeWords(direction, R.string.trends_ref_last_month)
+
+    Reference.Usual -> changeWords(direction, R.string.trends_ref_usual)
+
+    Reference.PeriodStart -> changeWords(direction, R.string.trends_ref_before)
+
+    Reference.WeekBefore -> stringResource(
+        when (direction) {
+            Direction.Up -> R.string.trends_change_higher_week_before
+            Direction.Down -> R.string.trends_change_lower_week_before
+            Direction.Same -> R.string.trends_change_same_week_before
+        },
+    )
+
+    Reference.MonthBefore -> stringResource(
+        when (direction) {
+            Direction.Up -> R.string.trends_change_higher_month_before
+            Direction.Down -> R.string.trends_change_lower_month_before
+            Direction.Same -> R.string.trends_change_same_month_before
+        },
+    )
 }
+
+@Composable
+private fun changeWords(direction: Direction, @StringRes noun: Int): String = stringResource(
+    when (direction) {
+        Direction.Up -> R.string.trends_change_higher
+        Direction.Down -> R.string.trends_change_lower
+        Direction.Same -> R.string.trends_change_same
+    },
+    stringResource(noun),
+)
 
 /**
  * Arrow + signed number + word, colored by tone (health.md 6: never color alone).
@@ -291,12 +323,7 @@ private fun ChangeText(
             Direction.Same -> stringResource(R.string.trends_change_same_on, day)
         }
     } else {
-        val noun = stringResource(reference.nounRes())
-        when (change.direction) {
-            Direction.Up -> stringResource(R.string.trends_change_higher, noun)
-            Direction.Down -> stringResource(R.string.trends_change_lower, noun)
-            Direction.Same -> stringResource(R.string.trends_change_same, noun)
-        }
+        reference.changeWords(change.direction)
     }
     val direction = when (change.direction) {
         Direction.Up -> ChangeDirection.Up
@@ -327,7 +354,7 @@ private fun ChangeText(
 @Composable
 internal fun ChangeLinePlaceholder(reference: Reference, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelLarge.tabularNumbers()
-    val word = stringResource(R.string.trends_change_higher, stringResource(reference.nounRes()))
+    val word = reference.changeWords(Direction.Up)
     // The same row as ChangeIndicator: a 16 dp icon slot, then the text. The sample only sizes
     // the row: TalkBack never reads it.
     Row(

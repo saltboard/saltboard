@@ -191,7 +191,8 @@ No full-screen "No data for this period". The period's cards keep their frames:
   (TalkBack "Loading sleep"), also on a page of which nothing has arrived yet (the calendar skeleton with the
   month's week rows, the totals grid, the insights slot), so the page never changes layout. A change line ("vs last
   week") or "usual" line still waiting for the previous period or the 28-day baseline keeps its height with a grey
-  placeholder and fills in later; a card without a value has no such line, so it gets no placeholder. The insights
+  placeholder and fills in later; a card without a value has no such line, so it gets no placeholder, and neither does
+  a day metric on the first day of a week or month (`health.md` §2, "Comparisons use completed days"). The insights
   keep their slot at the top with a skeleton ("Loading insights") until their parts arrive; with no insight the slot
   leaves with a fade while the cards below move up smoothly. Fitness, Weight and activity types (below the fold)
   appear once loaded. The hint card, the empty totals and calendar frames and the "partial data" note are decided

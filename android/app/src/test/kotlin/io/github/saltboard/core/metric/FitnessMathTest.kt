@@ -193,7 +193,7 @@ class FitnessMathTest {
             javaClass.classLoader?.getResource("fixtures/fitness_age_day.json"),
         ).readText()
         val age = requireNotNull(GarminJson.decodeGarmin(FitnessAge.serializer(), json))
-        val factors = FitnessMath.factors(age)
+        val factors = FitnessMath.factors(age, showWeight = true)
         assertEquals(
             listOf(
                 FitnessAgeFactor.Kind.BodyFat,
@@ -212,7 +212,30 @@ class FitnessMathTest {
         // Unknown keys are skipped.
         val unknown =
             FitnessAge(components = mapOf("somethingNew" to FitnessAgeComponent(value = 1.0)))
-        assertTrue(FitnessMath.factors(unknown).isEmpty())
+        assertTrue(FitnessMath.factors(unknown, showWeight = true).isEmpty())
+    }
+
+    /** Regression (#303): body fat and BMI showed with "Show weight" off. */
+    @Test
+    fun factorsLeaveOutBodyFatAndBmiWhenWeightIsHidden() {
+        fun component(value: Double, priority: Int) =
+            FitnessAgeComponent(value = value, targetValue = value - 1, priority = priority)
+        val age = FitnessAge(
+            components = mapOf(
+                "bodyFat" to component(28.5, priority = 1),
+                "bmi" to component(24.1, priority = 2),
+                "rhr" to component(59.0, priority = 3),
+                "vigorousDaysAvg" to component(2.0, priority = 4),
+            ),
+        )
+        assertEquals(
+            listOf(FitnessAgeFactor.Kind.RestingHr, FitnessAgeFactor.Kind.VigorousDays),
+            FitnessMath.factors(age, showWeight = false).map { it.kind },
+        )
+        assertEquals(4, FitnessMath.factors(age, showWeight = true).size)
+        // Nothing else to show: the card hides.
+        val bodyOnly = FitnessAge(components = mapOf("bmi" to component(24.1, priority = 1)))
+        assertTrue(FitnessMath.factors(bodyOnly, showWeight = false).isEmpty())
     }
 
     @Test

@@ -171,7 +171,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
     `<numOfWeeksForIm>-week average · Garmin's target <targetValue>`.
   - Resting heart rate: the value only (`… bpm`).
   - **Body fat or BMI: the value only, no target, no potential age** (health.md: body composition is neutral and never
-    judged). Subline: the source and date (`lastMeasurementDate`), plus `older reading` when `stale` is true.
+    judged). Subline: the source and date (`lastMeasurementDate`), plus `older reading` when `stale` is true. With "Show
+    weight" off the row is left out, and the card with it when no other row is left.
   - Unknown component keys are skipped.
   - No colour on any row; Garmin's targets are labelled as Garmin's.
 - **About (ⓘ sheet):** "Garmin's estimate of how your fitness compares with people of different ages. On current watches it

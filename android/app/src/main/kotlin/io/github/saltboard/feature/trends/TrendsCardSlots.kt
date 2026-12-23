@@ -202,8 +202,14 @@ private fun TrendsCardSkeleton(kind: TrendsCardKind, summary: TrendsSummary) {
     val modifier = Modifier.loadingCard(stringResource(kind.loadingLabel))
     val shape = kind.shape
     when {
-        shape != null -> TrendCardSkeleton(shape.fitting(summary), summary.period, modifier)
+        shape != null -> TrendCardSkeleton(
+            shape.fitting(summary),
+            summary.previousReference(),
+            modifier,
+        )
+
         kind == TrendsCardKind.Totals -> TotalsSkeleton(summary, modifier)
+
         else -> CalendarSkeleton(summary.days, modifier)
     }
 }

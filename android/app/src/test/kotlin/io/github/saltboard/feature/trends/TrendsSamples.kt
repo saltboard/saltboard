@@ -54,21 +54,24 @@ object TrendsSamples {
     /** The month of [today], three days in: too early for the Sleep and HRV summary lines. */
     val runningMonth: DateRange = DateRange.month(today)
 
-    /** Every part of the [period] page of [range] with data. */
-    fun parts(period: TrendsPeriod, range: DateRange): TrendsParts {
+    /** Every part of the [period] page of [range] with data on each day up to [today]. */
+    fun parts(period: TrendsPeriod, range: DateRange, today: LocalDate = this.today): TrendsParts {
         val previous = period.previous(range)
         val baseline = ScreenRequests.periodBaseline(range)
         return TrendsParts(
-            current = period(range, shift = 0),
-            previous = period(previous, shift = 1),
+            current = period(range, shift = 0, today),
+            previous = period(previous, shift = 1, today),
             baseline = Part.Loaded(baseline.days().map { day(it, shift = 2) }),
             fitnessAge = Part.Loaded(FitnessAge(fitnessAge = 38.0, chronologicalAge = 42)),
         )
     }
 
-    /** The summary of [parts]. */
-    fun summary(period: TrendsPeriod, parts: TrendsParts): TrendsSummary =
-        TrendsAggregator.summarize(period, parts, today)
+    /** The summary of [parts] as of [today]. */
+    fun summary(
+        period: TrendsPeriod,
+        parts: TrendsParts,
+        today: LocalDate = this.today,
+    ): TrendsSummary = TrendsAggregator.summarize(period, parts, today)
 
     /** These parts with the inputs in [pending] still loading. */
     fun TrendsParts.without(vararg pending: TrendsInput): TrendsParts = without(pending.asList())
@@ -127,7 +130,7 @@ object TrendsSamples {
     }
 
     /** One period with data on every day up to [today]; [shift] varies the values a little. */
-    private fun period(range: DateRange, shift: Int): PeriodParts {
+    private fun period(range: DateRange, shift: Int, today: LocalDate): PeriodParts {
         val days = range.days().filter { !it.isAfter(today) }
         return PeriodParts(
             range = range,
