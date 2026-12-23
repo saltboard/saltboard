@@ -47,14 +47,21 @@ class TrendsSummaryLinesTest {
     )
 
     private fun sleep(range: DateRange, nights: List<DailySleep>) =
-        TrendsAggregator.sleepStats(range.days(), nights, emptyList())
+        TrendsAggregator.sleepStats(comparison(range), nights, emptyList())
 
     private fun hrv(
         period: TrendsPeriod,
         range: DateRange,
         summaries: List<HrvSummary>,
         elapsed: List<LocalDate> = range.days(),
-    ) = TrendsAggregator.hrvStats(period, range.days(), elapsed, summaries, emptyList())
+    ) = TrendsAggregator.hrvStats(period, comparison(range), elapsed, summaries, emptyList())
+
+    /** The comparison of a closed [range]; these lines do not depend on the period before. */
+    private fun comparison(range: DateRange) = PeriodComparison(
+        range,
+        previous = DateRange.lastDays(range.start.minusDays(1), range.dayCount),
+        today = range.endInclusive.plusDays(1),
+    )
 
     @Test
     fun aNightOfExactlySevenHoursIsNotShort() {

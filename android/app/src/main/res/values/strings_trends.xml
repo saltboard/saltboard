@@ -50,6 +50,13 @@
     <string name="trends_change_higher_on">Higher than on %1$s</string>
     <string name="trends_change_lower_on">Lower than on %1$s</string>
     <string name="trends_change_same_on">About the same as on %1$s</string>
+    <!-- A past week or month against the one before it; "last week" is only for the running one. -->
+    <string name="trends_change_higher_week_before">Higher than the week before</string>
+    <string name="trends_change_lower_week_before">Lower than the week before</string>
+    <string name="trends_change_same_week_before">About the same as the week before</string>
+    <string name="trends_change_higher_month_before">Higher than the month before</string>
+    <string name="trends_change_lower_month_before">Lower than the month before</string>
+    <string name="trends_change_same_month_before">About the same as the month before</string>
     <!-- %1$s = 28, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="trends_usual_28d">Your usual (%1$s days)</string>
 

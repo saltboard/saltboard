@@ -12,6 +12,7 @@ import io.github.saltboard.core.metric.SleepRegularity
 import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.comparableDays
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummaryV2
@@ -310,15 +311,24 @@ data class TrendsSummary(
         get() = elapsedDays >= SleepRegularity.minNights(days.size)
 
     /**
+     * The day metrics have a change line: the period has a completed day ([comparableDays]).
+     * Those of the night can have one without it, for the night that ends today.
+     */
+    val comparesDays: Boolean
+        get() = comparableDays(range, period.previous(range), today) != null
+
+    /**
      * The hot-season note of the Resting HR and Sleep cards ([HotSeason.noteShown]): the period's
-     * days up to today against the previous period, the comparison their change lines name.
-     * It depends on dates only, so the skeletons keep room for it before any data arrives.
+     * days up to today against the same days of the previous period ([comparableDays] with today
+     * counted, as the Sleep card does). It depends on dates only, so the skeletons keep room for
+     * it before any data arrives.
      */
     val hotSeasonNote: Boolean
-        get() = HotSeason.noteShown(
-            days.filter { !it.isAfter(today) },
-            period.previous(range).days(),
-        )
+        get() {
+            val compared = comparableDays(range, period.previous(range), today, todayIsFinal = true)
+                ?: return false
+            return HotSeason.noteShown(compared.current.days(), compared.previous.days())
+        }
 
     private val elapsedDays: Int get() = days.count { !it.isAfter(today) }
 

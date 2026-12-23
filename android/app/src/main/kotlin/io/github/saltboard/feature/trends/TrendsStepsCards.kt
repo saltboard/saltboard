@@ -146,12 +146,13 @@ internal fun StepsCard(summary: TrendsSummary) {
                 summary.coverage(steps.perDay),
             ),
         )
-        ChangeLine(steps.change, summary.period.previousReference(), pending = steps.changePending)
+        ChangeLine(steps.change, summary.previousReference(), pending = steps.changePending)
         StepsChart(summary, metric)
         UsualLine(
             steps.baseline?.let { Format.integer(it) },
             steps.changeVsBaseline,
             pending = steps.baselinePending,
+            compares = summary.comparesDays,
         )
     }
 }
@@ -209,17 +210,19 @@ internal fun StepsChart(summary: TrendsSummary, metric: String) {
 
 /**
  * "Your usual (28 days): X" + change vs usual; hidden when the baseline is not valid (< 14 days).
- * [pending]: the baseline is still loading, so placeholders keep the two lines' place.
+ * [pending]: the baseline is still loading, so placeholders keep the lines' place; the change
+ * line has one only when the period [compares] its days ([TrendsSummary.comparesDays]).
  */
 @Composable
 internal fun UsualLine(
     usual: String?,
     change: Change?,
     pending: Boolean = false,
+    compares: Boolean = true,
     formatDelta: (Double) -> String = { signedInt(it) },
 ) {
     if (usual == null) {
-        if (pending) UsualLinePlaceholder()
+        if (pending) UsualLinePlaceholder(compares)
         return
     }
     StatLine(stringResource(R.string.trends_usual_28d, GuideNumbers.baselineDays()), usual)
@@ -227,17 +230,18 @@ internal fun UsualLine(
 }
 
 /**
- * The two [UsualLine] lines while their baseline loads (also in a card's skeleton): grey pills
- * as tall as the lines, so they fill in without moving the card.
+ * The [UsualLine] lines while their baseline loads (also in a card's skeleton): grey pills
+ * as tall as the lines, so they fill in without moving the card. The change line has one only
+ * when the period [compares] its days.
  */
 @Composable
-internal fun UsualLinePlaceholder() {
+internal fun UsualLinePlaceholder(compares: Boolean) {
     SkeletonLine(
         MaterialTheme.colorScheme.surfaceContainerHighest,
         MaterialTheme.typography.bodyMedium,
         USUAL_PLACEHOLDER_WIDTH,
     )
-    ChangeLinePlaceholder(Reference.Usual)
+    if (compares) ChangeLinePlaceholder(Reference.Usual)
 }
 
 /** Width of the placeholder of a "usual" line whose baseline is still loading. */
