@@ -171,7 +171,12 @@ class JoinedModelTest {
     @Test
     fun aPartWithoutWavesHasNoFastestWave() {
         val boat = second.copy(
-            fit = JoinedTestSessions.file("2031-03-05T09:15", count = 0, longest = 0.0, speed = 9.0),
+            fit = JoinedTestSessions.file(
+                "2031-03-05T09:15",
+                count = 0,
+                longest = 0.0,
+                speed = 9.0,
+            ),
         )
         val ui = ui(first, boat)
         assertEquals(listOf("9", "0", "9"), ui.row(R.string.share_metric_waves))

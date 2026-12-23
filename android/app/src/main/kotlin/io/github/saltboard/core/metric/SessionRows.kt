@@ -29,7 +29,7 @@ sealed interface SessionRow {
         val ids: List<Long>,
         val parts: List<ActivityListItem>,
     ) : SessionRow {
-        /** The row as one activity with the totals of its [parts], so it is shown like any other. */
+        /** The row as one activity with the totals of its [parts], shown like any other. */
         val total: ActivityListItem = totalOf(parts)
     }
 

@@ -48,7 +48,7 @@ class SessionGroup(
     /** Activities Garmin answered with 404; a day's list from the cache can still have them. */
     private val gone = mutableSetOf<Long>()
 
-    /** Parts that a fresh list of the day no longer has and that still load: asked for again then. */
+    /** Parts that load while a fresh list of the day no longer has them: asked for again then. */
     private val unlisted = mutableSetOf<Long>()
 
     /** The joins as last stored, or as the user made them when they could not be stored. */
