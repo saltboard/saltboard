@@ -54,7 +54,7 @@ class QaRequestTest {
 
     @Test
     fun metricScreensCoverEveryMetric() {
-        val metrics = QaScreen.ALL.mapNotNull { it.metric }
+        val metrics = QaScreen.ALL.filter { it.range == null }.mapNotNull { it.metric }
         assertEquals(DetailMetric.entries, metrics)
         assertEquals(
             "metric-heart-rate",

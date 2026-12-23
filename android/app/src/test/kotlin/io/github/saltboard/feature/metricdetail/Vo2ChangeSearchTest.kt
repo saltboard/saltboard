@@ -175,6 +175,35 @@ class Vo2ChangeSearchTest {
     }
 
     @Test
+    fun theComparedDaysAreReadEvenWhenTheChangeIsKnown() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(
+            vo2("2026-06-10", 41.0, 41.0),
+            vo2("2026-11-20", 41.6, 41.0),
+            vo2("2026-12-01", 42.3, 42.0),
+        )
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        // The change is in the range, but its medians compare the 90 days with the 90 before.
+        assertTrue(LocalDate.parse("2026-06-10") in vm.state.value.history.primary)
+        val compared = today.minusDays(179)
+        assertEquals(1, repo.calls.count { compared in it })
+        assertTrue(repo.calls.none { it.endInclusive.isBefore(compared) })
+    }
+
+    @Test
+    fun whoOnlyRidesSeesCycling() = runTest(dispatcher) {
+        val repo = Repo()
+        repo.maxMet = listOf(ride("2026-11-20", 50.4, 50.0), ride("2026-11-25", 51.2, 51.0))
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertEquals(Vo2Sport.Cycling, vm.state.value.vo2Sport)
+        // Whether running is over is only known after 12 months without a run.
+        val limit = today.minusDays(FitnessMath.LAST_CHANGE_DAYS.toLong())
+        assertEquals(1, repo.calls.count { limit in it })
+    }
+
+    @Test
     fun aRateLimitStopsTheSearch() = runTest(dispatcher) {
         val repo = Repo()
         repo.maxMet = listOf(vo2("2026-12-01", 42.3, 42.0))

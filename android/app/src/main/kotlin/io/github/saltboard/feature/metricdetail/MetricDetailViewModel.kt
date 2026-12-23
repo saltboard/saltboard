@@ -14,6 +14,7 @@ import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
+import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
@@ -69,6 +70,8 @@ class MetricDetailViewModel(
      * past quickly cost no requests.
      */
     private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
+    /** How far back VO2max was read on request; null in tests that do not look at it. */
+    vo2Depth: Vo2HistoryDepth? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         MetricDetailUiState(
@@ -89,6 +92,9 @@ class MetricDetailViewModel(
         onQuiet = { setQuiet(history = it) },
         onDayLoaded = ::onDayLoaded,
     )
+
+    /** VO2max: the years before the usual history. */
+    private val vo2Earlier = Vo2EarlierLoader(repository, _state, viewModelScope, vo2Depth)
 
     private var dayJob: Job? = null
 
@@ -118,6 +124,7 @@ class MetricDetailViewModel(
     init {
         loadDay(refresh = false)
         history.loadHistory(refresh = false)
+        vo2Earlier.restore()
         viewModelScope.launch {
             prefetched.collect { item ->
                 if (item is PrefetchItem.DayPart && item.call == dayCall(metric)) {
@@ -129,7 +136,7 @@ class MetricDetailViewModel(
 
     /** Switches the VO2max chart between the running and the cycling estimate. */
     fun setVo2Sport(sport: Vo2Sport) {
-        _state.update { it.copy(vo2Sport = sport) }
+        _state.update { it.copy(vo2Choice = sport) }
         // The hero's last change follows the toggle; a running history load searches when it ends.
         if (!history.isLoading) history.searchOlderVo2Change()
     }
@@ -138,7 +145,11 @@ class MetricDetailViewModel(
         if (range == _state.value.range || range !in metric.ranges) return
         _state.update { it.copy(range = range) }
         history.loadHistory(refresh = false)
+        vo2Earlier.restore()
     }
+
+    /** VO2max, "Show earlier": reads one more year before what is loaded. */
+    fun showEarlierVo2() = vo2Earlier.showEarlier()
 
     /**
      * Shows [date] (a swipe, the arrows, the picker, "Show day"), within today and
@@ -190,12 +201,16 @@ class MetricDetailViewModel(
     /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
     fun onVisible() {
         focus.onVisible()
+        vo2Earlier.onVisible()
         val s = _state.value
         if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
     }
 
-    /** The screen or the app went away: no prefetch from the background. */
-    fun onHidden() = focus.onHidden()
+    /** The screen or the app went away: no prefetch and no further earlier year meanwhile. */
+    fun onHidden() {
+        focus.onHidden()
+        vo2Earlier.onHidden()
+    }
 
     /**
      * Gives prefetch the focus on [date] (its neighbours' request of this metric), only while the

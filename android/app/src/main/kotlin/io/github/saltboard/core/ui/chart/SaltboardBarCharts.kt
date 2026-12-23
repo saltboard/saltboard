@@ -148,8 +148,10 @@ private fun DrawScope.drawColumn(
 }
 
 /** X labels of a bar chart: one per bar at [center], skipping empty ones. */
-private fun columnLabels(labels: List<String>, center: (Int) -> Float): List<Pair<Float, String>> =
-    labels.mapIndexedNotNull { i, text -> text.takeIf { it.isNotEmpty() }?.let { center(i) to it } }
+private fun columnLabels(labels: List<String>, center: (Int) -> Float): List<AxisLabel> =
+    labels.mapIndexedNotNull { i, text ->
+        text.takeIf { it.isNotEmpty() }?.let { AxisLabel(center(i), it) }
+    }
 
 /** Default marker text of a column: "‹label› · ‹value unit›", "–" for a missing value. */
 private fun columnTooltip(label: String?, value: Double?, unit: String): String = listOfNotNull(

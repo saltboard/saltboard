@@ -54,6 +54,26 @@
         <item quantity="many">VO2 max. sur %1$s : %2$d d’estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
         <item quantity="other">VO2 max. sur %1$s : %2$d estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">course · %1$s</string>
+    <string name="fitness_vo2_history_cycling">vélo · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s par rapport aux %2$s jours précédents</string>
+    <string name="fitness_vo2_change_before_same">À peu près stable par rapport aux %1$s jours précédents</string>
+    <string name="fitness_vo2_medians">Valeur typique des %1$s derniers jours %2$s, avant %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s de %2$s à %3$s (valeur typique par an)</string>
+    <string name="fitness_vo2_change_years_same">À peu près stable de %1$s à %2$s (valeur typique par an)</string>
+    <string name="fitness_vo2_estimates">Estimations</string>
+    <string name="fitness_vo2_year_median">Valeur typique par an</string>
+    <string name="fitness_vo2_show_earlier">Afficher les précédentes</string>
+    <string name="fitness_vo2_loading_earlier">Chargement d’une année précédente</string>
+    <string name="fitness_vo2_first_estimate">Première estimation trouvée : %1$s. Recherche effectuée depuis le %2$s.</string>
+    <string name="fitness_vo2_none_found">Aucune estimation trouvée. Recherche effectuée depuis le %1$s.</string>
+    <string name="fitness_vo2_show_running">Afficher les estimations course</string>
+    <string name="fitness_vo2_show_cycling">Afficher les estimations vélo</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2 max., %1$s : %2$d estimation, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+        <item quantity="many">VO2 max., %1$s : %2$d d’estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+        <item quantity="other">VO2 max., %1$s : %2$d estimations, de %3$s à %4$s, dernière %5$s le %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Estimation par Garmin de la quantité maximale d’oxygène que votre corps peut utiliser à plein effort, par kilogramme de poids et par minute. Votre montre l’estime à partir de la fréquence cardiaque et de l’allure pendant les courses et marches en extérieur (ou les sorties vélo avec capteur de puissance). Les séances de wakesurf et de natation ne la mettent pas à jour. Plus elle est haute, meilleure est généralement la forme ; comparez-la à votre propre tendance.</string>
 
     <string name="fitness_age_line">Âge réel %1$d · atteignable %2$d · estimation Garmin</string>

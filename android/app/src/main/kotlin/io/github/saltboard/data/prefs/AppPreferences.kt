@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -185,6 +186,27 @@ class AppPreferences internal constructor(
         }
     }
 
+    /**
+     * The oldest day of the VO2max history read on request ([Vo2HistoryDepth]), as an ISO date.
+     * Null when none was, or when the stored text is no date.
+     */
+    val vo2HistoryFrom: Flow<LocalDate?> = store.data.map { it.vo2HistoryFrom() }
+
+    /** Stores [day] when it is older than the stored one. */
+    suspend fun extendVo2History(day: LocalDate) {
+        store.edit {
+            val stored = it.vo2HistoryFrom()
+            if (stored == null || day.isBefore(stored)) it[KEY_VO2_HISTORY_FROM] = "$day"
+        }
+    }
+
+    suspend fun clearVo2History() {
+        store.edit { it.remove(KEY_VO2_HISTORY_FROM) }
+    }
+
+    private fun Preferences.vo2HistoryFrom(): LocalDate? =
+        this[KEY_VO2_HISTORY_FROM]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
     internal companion object {
         /**
          * Defaults of the look settings (#236), shared with the values the app shows before
@@ -204,6 +226,7 @@ class AppPreferences internal constructor(
         val KEY_CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val KEY_LAST_TAB = stringPreferencesKey("last_tab")
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
+        val KEY_VO2_HISTORY_FROM = stringPreferencesKey("vo2_history_from")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
         val KEY_DEVELOPER_OPTIONS = booleanPreferencesKey("developer_options")
     }
