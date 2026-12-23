@@ -28,6 +28,7 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.diag
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -198,6 +199,7 @@ class SwipeScreensScrollLockTest {
 
     private fun checkScreen(tab: TopLevelDestination, metric: DetailMetric? = null) {
         open(tab, metric)
+        compose.diag("LOCK $tab $metric ${listRanges()}")
         val name = metric?.name ?: tab.name
         wiggle()
         assertTrue("$name: the wiggle did not pull past the first page", pulledPastTheEnd)

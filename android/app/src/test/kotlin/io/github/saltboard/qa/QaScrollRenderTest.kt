@@ -14,6 +14,7 @@ import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.diag
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -158,6 +159,7 @@ class QaScrollRenderTest {
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
         settle(SETTLE_STEPS)
+        compose.diag("SCROLL $screen")
         return account
     }
 

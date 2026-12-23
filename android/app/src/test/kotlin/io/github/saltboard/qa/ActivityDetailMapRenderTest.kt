@@ -23,6 +23,7 @@ import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
 import io.github.saltboard.testing.assertReadsOnly
+import io.github.saltboard.testing.diag
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -176,6 +177,7 @@ class ActivityDetailMapRenderTest {
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
         settle()
+        compose.diag("MAP $dataSet")
     }
 
     /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */

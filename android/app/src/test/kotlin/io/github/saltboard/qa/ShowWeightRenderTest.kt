@@ -11,6 +11,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.diag
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -89,6 +90,7 @@ class ShowWeightRenderTest {
             compose.mainClock.advanceTimeBy(STEP_MILLIS)
             compose.waitForIdle()
         }
+        compose.diag("WEIGHT $appSettings")
     }
 
     private companion object {

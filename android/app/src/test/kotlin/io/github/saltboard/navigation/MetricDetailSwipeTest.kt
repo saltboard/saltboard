@@ -29,6 +29,7 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.diag
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -154,6 +155,7 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
             },
             useUnmergedTree = true,
         )
+        compose.diag("METRIC $metric charts=${charts.fetchSemanticsNodes().size}")
         repeat(charts.fetchSemanticsNodes().size) { i ->
             charts[i].performTouchInput {
                 down(Offset(width * 0.2f, centerY))
