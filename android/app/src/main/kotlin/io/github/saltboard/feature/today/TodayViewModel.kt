@@ -87,6 +87,13 @@ class TodayViewModel(
     private var loadJob: Job? = null
 
     /**
+     * The day whose load is in flight. A day's first model reads it when it is shown, so the wavy
+     * bar does not depend on which build comes first: that of the cached parts, or one that newer
+     * parts or joins put in its place.
+     */
+    private var loading: LocalDate? = null
+
+    /**
      * The parts of each day in memory: the one copy that loads, cache peeks and the steps
      * refetch merge into (on the main dispatcher), so none of them overwrites another's newer
      * part.
@@ -156,6 +163,8 @@ class TodayViewModel(
         }
         viewModelScope.launch {
             outings.outings.collect { stored ->
+                // The first answer for most people: nothing joined, as assumed until then.
+                if (stored == joins) return@collect
                 joins = stored
                 parts.keys.toList().forEach { rebuild(it) }
                 _state.value.latestActivity?.let { lookUpLatestActivity(_state.value.date, false) }
@@ -243,6 +252,7 @@ class TodayViewModel(
         weighInSearchJob?.cancel()
         latestActivityJob?.cancel()
         val date = _state.value.date
+        loading = date
         _state.update {
             // A shown model is refreshed behind the wavy bar only when it needs it; a fresh one
             // (a cached neighbour, a settled day) is re-read from the cache without an indicator.
@@ -258,7 +268,7 @@ class TodayViewModel(
             // Show every card the cache has at once, before the debounce (also for a day that is
             // only partly in memory).
             if (!refresh && !complete(date)) peekInto(date)
-            val shownBefore = _state.value.content.data != null
+            val shownBefore = partsOf(date).anyArrived
             // Debounce fast swipes: a page that is swiped past within 300 ms costs no requests.
             if (debounce) delay(settleMillis)
             val failures = loadParts(date, refresh)
@@ -272,6 +282,7 @@ class TodayViewModel(
                 shownBefore -> null
                 else -> loaded.errors.firstOrNull()
             }
+            loading = null
             _state.update {
                 if (it.date != date) {
                     it
@@ -337,10 +348,10 @@ class TodayViewModel(
 
     /**
      * Builds the model of [date]'s parts off the main thread and shows it, unless newer parts
-     * arrived meanwhile (whoever merged them builds again). [fromCache]: the parts were read from
-     * the cache, so a day shown for the first time refreshes behind the wavy bar only if stale.
+     * or joins arrived meanwhile (whoever brought them builds again). A day shown for the first
+     * time while it still loads refreshes behind the wavy bar if what it shows is stale.
      */
-    private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
+    private suspend fun rebuild(date: LocalDate) {
         val built = partsOf(date)
         val with = joins
         if (!built.anyArrived) return
@@ -353,12 +364,12 @@ class TodayViewModel(
                 it
             } else {
                 val first = it.content.data == null
-                val stale = first && fromCache && repository.isStale(updatedAt, date)
+                val refreshes = first && loading == date && repository.isStale(updatedAt, date)
                 it.copy(
                     content = it.content.copy(
                         data = model,
                         isLoading = false,
-                        isRefreshing = it.content.isRefreshing || stale,
+                        isRefreshing = it.content.isRefreshing || refreshes,
                     ),
                     updatedAtMillis = updatedAt,
                 )
@@ -384,7 +395,7 @@ class TodayViewModel(
             .let { it.copy(weighInSearch = cachedWeighInSearch(it)) }
         if (filled == current) return
         parts[date] = filled
-        rebuild(date, fromCache = true)
+        rebuild(date)
     }
 
     /** Keeps [model] of [date] in [recent]; updates the pager. */
@@ -450,7 +461,15 @@ class TodayViewModel(
             val found = loadPart {
                 repository.activities(start = 0, limit = 1, refresh = refresh)
             }.valueOrNull
-            val latest = found?.firstOrNull()?.let { repository.latestActivity(it, joins) }
+            val latest = found?.firstOrNull()?.let { newest ->
+                var row: LatestActivity
+                // Again when the joins change while the day is read.
+                do {
+                    val with = joins
+                    row = repository.latestActivity(newest, with)
+                } while (joins !== with)
+                row
+            }
             _state.update {
                 if (it.date != date) {
                     it
@@ -523,8 +542,7 @@ class TodayViewModel(
     private suspend fun showWeighInSearch(date: LocalDate, found: Part<WeightEntry?>) {
         val current = parts[date] ?: return
         parts[date] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-        // It may replace the day's first model, still being built from the same cached parts.
-        rebuild(date, fromCache = _state.value.content.data == null)
+        rebuild(date)
     }
 
     private fun showFitness(date: LocalDate, card: Section<FitnessCardModel>) {
