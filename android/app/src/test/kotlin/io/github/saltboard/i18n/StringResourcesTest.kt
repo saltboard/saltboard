@@ -105,14 +105,10 @@ class StringResourcesTest {
     fun noTextContainsAnEmoji() {
         val folders = listOf("values") + translationFolders.keys
         val found = folders.flatMap(::entries)
-            .filter { entry -> entry.items.values.any(::containsEmoji) }
+            .filter { entry -> entry.items.values.any(EMOJI::containsMatchIn) }
             .map { "${it.file}: ${it.name}" }
         assertEquals("strings with an emoji", emptyList<String>(), found)
     }
-
-    /** Emoji live in the supplementary planes from U+1F000 on; symbols such as ★ are text. */
-    private fun containsEmoji(text: String): Boolean =
-        text.codePoints().anyMatch { it in 0x1F000..0x1FAFF || it == 0xFE0F }
 
     @Test
     fun regionalOverridesAreFewAndDifferFromTheirBase() {
@@ -371,6 +367,13 @@ class StringResourcesTest {
 
         /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
         val DIGIT_NAMES = Regex("VO2|SpO2")
+
+        /**
+         * Characters drawn as emoji by default (also older ones such as ✅ and ⚡), the emoji blocks
+         * from U+1F000 on, and U+FE0F, which turns a symbol into an emoji. Plain symbols such as
+         * → and ★ are text.
+         */
+        val EMOJI = Regex("""[\p{IsEmoji_Presentation}\x{1F000}-\x{1FAFF}\x{FE0F}]""")
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
 
