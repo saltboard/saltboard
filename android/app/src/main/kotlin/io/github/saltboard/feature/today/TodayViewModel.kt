@@ -571,8 +571,7 @@ class TodayViewModel(
     private suspend fun showWeighInSearch(date: LocalDate, found: Part<WeightEntry?>) {
         val current = parts[date] ?: return
         parts[date] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-        // While the day's first model is being built from the cache, this one takes its place: it
-        // shows the same cached parts, with the refresh behind them.
+        // It may replace the day's first model, still being built from the same cached parts.
         rebuild(date, fromCache = _state.value.content.data == null)
     }
 
