@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.sp
 
 /**
  * What the number above it means, in words ("about usual"). It wraps between words into lines of
@@ -19,9 +20,13 @@ fun StatusLine(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = statusLineStyle())
 }
 
-/** The style of a [StatusLine]; its skeleton uses it too. */
+/**
+ * The style of a [StatusLine]; its skeleton uses it too. No extra letter spacing: in a third of the
+ * row it decides whether a long word ("Ausgeglichen") fits.
+ */
 @Composable
 internal fun statusLineStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+    letterSpacing = 0.sp,
     lineBreak = LineBreak(
         LineBreak.Strategy.Balanced,
         LineBreak.Strictness.Strict,

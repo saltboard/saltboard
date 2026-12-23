@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.TileForm
 import io.github.saltboard.core.ui.currentFontScale
@@ -72,9 +73,11 @@ private data class TileRowPolicy(private val ownRow: Boolean) : MeasurePolicy {
         val gap = SaltboardSpacing.xs.roundToPx()
         val gaps = gap * (measurables.size - 1)
         val share = (constraints.maxWidth - gaps) / measurables.size
-        // The narrowest a text can get is its longest word.
+        // The narrowest a text can get is its longest word; with spaced letters (the labels) the
+        // line breaker needs a little more than that.
+        val room = share - 1.dp.roundToPx()
         val stacked = ownRow ||
-            measurables.any { it.minIntrinsicWidth(Constraints.Infinity) > share }
+            measurables.any { it.minIntrinsicWidth(Constraints.Infinity) > room }
         val width = if (stacked) constraints.maxWidth else share
         val minHeight = if (stacked) 0 else measurables.maxOf { it.minIntrinsicHeight(width) }
         val tiles = measurables.map {

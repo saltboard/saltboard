@@ -147,7 +147,7 @@ class VitalsRowRenderTest(private val language: String) {
             val share = (size.widthDp - 2 * SaltboardSpacing.gutter.value - 2 * GAP) / 3 - 2 * GAP
             val longest = texts.values.flatten()
                 .maxOf { (_, layout) -> layout.multiParagraph.intrinsics.minIntrinsicWidth }
-            assertTrue("$where: $longest of $share", longest > share)
+            assertTrue("$where: $longest of $share", longest > share - 2)
         }
     }
 
@@ -171,7 +171,9 @@ class VitalsRowRenderTest(private val language: String) {
         val longestWord = layout.multiParagraph.intrinsics.minIntrinsicWidth
         if (mayBeWiderThanTheScreen && longestWord > node.size.width) return
         assertTrue(
-            "$what breaks inside a word",
+            "$what breaks inside a word: " + lines.map {
+                layout.layoutInput.text.substring(layout.getLineStart(it), layout.getLineEnd(it))
+            },
             ChoiceLabelFit.fits(layout, Int.MAX_VALUE, QaRequest.systemLocale(language)),
         )
     }

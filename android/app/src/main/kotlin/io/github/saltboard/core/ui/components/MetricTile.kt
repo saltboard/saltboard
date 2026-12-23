@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
@@ -106,7 +107,7 @@ fun TileRowScope.MetricTileSkeleton(label: String, unit: String, status: List<St
             SkeletonText(label, title, Modifier.sharedLabelHeight())
         }
         Box(Modifier.clearAndSetSemantics {}) {
-            TileNumber(SAMPLE_NUMBER, unit, Color.Transparent, Color.Transparent)
+            TileNumber(Format.integer(SAMPLE_NUMBER), unit, Color.Transparent, Color.Transparent)
             Box(Modifier.matchParentSize().clip(MaterialTheme.shapes.extraSmall).background(block))
         }
         status.forEach { SkeletonText(it, statusLineStyle()) }
@@ -129,8 +130,8 @@ private fun TileNumber(value: String, unit: String?, color: Color, unitColor: Co
     )
 }
 
-/** Two digits, as most values of a tile have: the width of the loading block. */
-private const val SAMPLE_NUMBER = "50"
+/** Two digits, as most values of a tile have: the size of the loading block. */
+private const val SAMPLE_NUMBER = 50
 
 /** The neutral card of a tile, with less padding in a shared row: there the width goes to text. */
 @Composable
