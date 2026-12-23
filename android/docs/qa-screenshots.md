@@ -229,8 +229,8 @@ Every run produces the **artifact**; where the images go next depends on what th
 | **Artifact** (always) | Any look at a screen | 14 days |
 | **Evidence PR in the QA media repository** | QA evidence for a PR or an issue of this repository | For good, once reviewed and merged |
 
-The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; this
-is the one place in this repository that names it. It holds only reviewed screenshots from synthetic data, each tied to
+The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; besides
+`STORE_REPOSITORY` in `qa-render.yml`, this is the one place in this repository that names it. It holds only reviewed screenshots from synthetic data, each tied to
 a PR or an issue here. Its own workflow is started there (`workflow_dispatch`, with the PR or issue number): it calls
 [`qa-render.yml`](#the-callable-render-qa-renderyml) of this repository without any token, opens an evidence PR in
 the media repository and, after review, the squash merge puts the images on its `main`. Comments here link only to
@@ -261,6 +261,7 @@ It publishes nothing and has no outputs: the caller knows the artifact name, bec
 | `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to` (the inputs above, same values); a missing key takes its default, an unknown key or a value that is not a string fails | required |
 | `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
+| `dependency_store` | The [dependency store](#dependency-store): `none`; `<artifact id>@sha256:<digest>`, an artifact of the calling repository; or `write`, only for the QA media repository's store workflow | `none` |
 
 A caller in another repository:
 
@@ -277,7 +278,7 @@ jobs:
 ```
 
 - **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
-  it) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
+  it; the [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by SHA. Inside a called workflow `github.*` is the caller's context,
   so it relies on no event. Inputs reach the shell only through environment variables. The rendered code runs in the
   caller's branch context and could write to that branch's Actions cache whatever the job's permissions. So:
   - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
@@ -308,6 +309,41 @@ jobs:
   `-PqaScreenshots`, the `ScreenshotRenderTest` filter, `app/build/qa-screenshots/`). A commit older than a settings
   key does not read it: a non-empty value for such a key refuses the run instead of being ignored, and a commit
   without `qaScreenshotInputs` cannot be rendered at all.
+
+### Dependency store
+
+A render starts on an empty machine and downloads about 1.1 GB of Gradle dependencies. Maven Central answers runners
+that ask too often with HTTP 429, for longer than Gradle's retries last, and the render fails although nothing is wrong
+with the code. The Gradle Plugin Portal is no way around it, because it redirects to Maven Central. The dependency store
+removes these downloads:
+
+- **Contents.** The store is an artifact named `dependencies-<Gradle version>-<SHA-256 of
+  android/gradle/verification-metadata.xml>` with Gradle's folder `modules-2`: the downloaded files (`files-2.1`) and
+  Gradle's index of them (`metadata-*`). It holds no init scripts, compiled outputs, transforms or build cache.
+- **Writing.** A scheduled workflow of the QA media repository renders one screen of `main` with
+  `dependency_store: write` and keeps what Gradle downloaded. The render refuses `write` for any other repository,
+  branch, event or commit, and always starts it from an empty Gradle home, never from an earlier store.
+- **Reading.** Before any code of the commit runs, a step downloads the artifact, compares its digest with the one the
+  caller passed, unpacks it into a new folder (regular files with the expected names only; anything else refuses the
+  whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
+  every file again when it uses it and downloads what is missing, for example a dependency the pull request adds.
+- **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
+  everything. This repository's own **QA screenshots** workflow uses none.
+
+**Why an artifact and not a cache.** Rendered code can write to the Actions cache of the branch its run is on, whatever
+the job's permissions, and `actions/cache` unpacks an archive with absolute paths, so a poisoned entry could change the
+machine before any check runs. An artifact belongs to one run, so the caller can check who made it: a successful run of
+the store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
+artifact. This relies on GitHub keeping the artifacts of runs apart: that a run cannot add an artifact to another run
+is not tested here, so the caller also requires that the artifact is the only store of its run and was uploaded while
+that run went on.
+
+**What the checksums do not cover.** Gradle's index has no checksums. Someone who could change it in the store could make
+Gradle take another version of a dependency, but only one whose files `verification-metadata.xml` lists; changed jars
+and POMs are refused. So the trust in the index comes from the run that made the store. A commit with a
+`verification-metadata.xml` of its own affects only its own render, because nothing of a render is stored.
+
+`tools/test-qa-render-store.py` (run by CI) tests these steps.
 
 ## How it works
 
@@ -371,7 +407,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 ## Security
 
 - `workflow_dispatch` only: never on pull requests or pushes; only people with write access can start it.
-- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache
-  and `persist-credentials: false`.
+- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache,
+  no [dependency store](#dependency-store) and `persist-credentials: false`.
 - Nothing in it can write to the repository: images leave a run only as its artifact.
 - Inputs reach the shell only through environment variables.
