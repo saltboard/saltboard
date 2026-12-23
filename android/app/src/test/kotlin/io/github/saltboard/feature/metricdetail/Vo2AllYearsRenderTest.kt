@@ -128,10 +128,17 @@ class Vo2AllYearsRenderTest {
         compose.onNodeWithText(label).assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, earlierTaps)
 
+        // The loading wave never ends, so the clock moves by hand while it shows.
+        compose.mainClock.autoAdvance = false
         shown = state().copy(vo2Earlier = Vo2Earlier(loading = true))
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(FRAMES_MILLIS)
         compose.onNodeWithText(string(R.string.fitness_vo2_loading_earlier)).assertIsNotEnabled()
 
         shown = state().copy(vo2Earlier = Vo2Earlier(error = GarminException.RateLimited(30)))
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(FRAMES_MILLIS)
+        compose.mainClock.autoAdvance = true
         compose.onNodeWithText(string(R.string.error_rate_limited)).assertExists()
         compose.onNodeWithText(label).assertIsEnabled()
     }
@@ -164,5 +171,10 @@ class Vo2AllYearsRenderTest {
     fun withoutAnyEstimateEarlierYearsStayReachable() {
         show(state().copy(history = HistoryData()))
         compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertIsEnabled()
+    }
+
+    private companion object {
+        /** A few frames: enough to compose a new state. */
+        const val FRAMES_MILLIS = 100L
     }
 }
