@@ -6,8 +6,8 @@
 # android/gradle/verification-metadata.xml (Gradle dependency verification, CONTRIBUTING.md "Dependency
 # verification"), without building anything. When it writes the file, Gradle itself resolves every configuration of
 # every project, whatever the task: the build, release runtime, test, lint, detekt, Kover and Robolectric classpaths.
-# Only dependencies that a plugin declares while its task runs need that task: ktlint (Spotless) and aapt2 (the
-# Android Gradle plugin). If "Android" still fails for an artifact that this script did not add, a plugin declares it
+# Only dependencies that a plugin declares while its task runs need that task: ktlint (spotlessCheck) and aapt2
+# (processDebugResources). If "Android" still fails for an artifact that this script did not add, a plugin declares it
 # in the same way: add the task that needs it below. Gradle only adds entries: existing ones and the <configuration>
 # block stay as they are. Verification is off during this run, so review the diff before
 # committing it. The "Dependency verification" job of ci.yml runs this script with an empty Gradle User Home.
@@ -16,4 +16,4 @@ set -eu
 cd "$(dirname "$0")/../android"
 
 gradle --no-daemon --no-build-cache --continue --write-verification-metadata sha256 \
-  help spotlessCheck :app:mergeDebugResources "$@"
+  help spotlessCheck :app:processDebugResources "$@"
