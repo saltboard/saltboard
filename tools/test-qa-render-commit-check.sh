@@ -82,18 +82,18 @@ echo "open $a saltboard/saltboard" > "$work/pulls/9"
 echo "open $o someone/saltboard" > "$work/pulls/11"
 echo "open $m saltboard/saltboard" > "$work/pulls/12"
 
-# expect <ok|refused> <name> <sha>
+# expect <ok|refused> <name> <sha> [<dependency_store>]
 expect() {
   rm -rf "$work/runner"
   mkdir -p "$work/runner"
-  if out=$(cd "$work/runner" && env SHA="$3" SOURCE_REPOSITORY=saltboard/saltboard \
+  if out=$(cd "$work/runner" && env SHA="$3" DEPENDENCY_STORE="${4:-none}" SOURCE_REPOSITORY=saltboard/saltboard \
     GITHUB_SERVER_URL="file://$work/server" RUNNER_TEMP="$work/runner" GIT_NO_LAZY_FETCH=1 PULLS="$work/pulls" \
     PATH="$work/bin:$PATH" bash -e "$work/step.sh" 2>&1); then
     got=ok
   else
     got=refused
   fi
-  if [ "$got" = "$1" ] && { [ "$got" = ok ] || printf '%s' "$out" | grep -q "^::error::$3 is neither"; }; then
+  if [ "$got" = "$1" ] && { [ "$got" = ok ] || printf '%s' "$out" | grep -Eq "^::error::$3 is (neither|not on main)"; }; then
     echo "ok   $2: $got"
   else
     echo "FAIL $2: expected $1, got $got"
@@ -114,6 +114,10 @@ expect refused "head of a pull request the API does not answer" "$n"
 expect refused "head of a pull request into another repository" "$o"
 expect refused "commit only a merge ref reaches" "$m"
 expect refused "unknown commit" 0123456789abcdef0123456789abcdef01234567
+expect ok "store: older commit on main" "$a" write
+expect refused "store: head of another branch" "$c" write
+expect refused "store: commit reached only through a tag" "$t" write
+expect refused "store: head of an open pull request" "$f" write
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures test(s) failed."
