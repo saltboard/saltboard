@@ -22,7 +22,8 @@ from shapely.ops import unary_union
 import scenes
 from art import (HORIZON, PAL, RUN_RUNNER, RUN_SUN_X, VH, X0, X1, Scene, crest_foam, lin, run_road, solid, stroke,
                  wave_pts)
-from figures import bike_shadow, hiker, road_bike, runner, runner_shadow, walker
+from figures import bike_shadow, hiker, road_bike, walker
+from runner import add_runner
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
 
@@ -362,12 +363,10 @@ def run(k):
     # The road leads to the sun, so the share image keeps the sun whole too.
     sc, _ = env('Run in %s: a road bending away to the sun' % LABEL[k], k, 138, sun_x=RUN_SUN_X, sun_r=28,
                 wavy=False, mark_sun=True)
-    run_road(sc, winter=k == 'winter')
+    road = run_road(sc, winter=k == 'winter')
     for i, (x, y, s) in enumerate(((128, 178, 1.0), (372, 152, 0.75))):
         prop(sc, x, y, s, seed=i * 2)
-    x, y, h = RUN_RUNNER
-    sc.shadow(runner_shadow(x, y, h))
-    figure(sc, runner(x, y, h))
+    add_runner(sc, road, *RUN_RUNNER)
     return sc
 
 
@@ -382,14 +381,14 @@ def trail(k):
         sc.addg(hill, 'ground', y - amp, VH)
         if shade < 1:
             sc.addp(hill, 'ground2', 1 - shade, 1 - shade)
-    sc.addp(scenes.trail_path(), 'path')
+    path = scenes.trail_path()
+    sc.addp(path, 'path')
     if k in ('winter', 'mountains'):
         marked(sc, lambda: pine(sc, 170, 168, 0.8, snow=k == 'winter'))
         marked(sc, lambda: pine(sc, 452, 150, 0.6, snow=k == 'winter'))
     elif k == 'countryside':
         marked(sc, lambda: tree(sc, 170, 168, 0.8))
-    sc.shadow(runner_shadow(264, 196, 40, facing=-1))
-    figure(sc, runner(264, 196, 40, facing=-1))
+    add_runner(sc, path, *scenes.TRAIL_RUNNER)
     return sc
 
 

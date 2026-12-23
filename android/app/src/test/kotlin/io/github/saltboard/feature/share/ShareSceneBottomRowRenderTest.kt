@@ -32,6 +32,9 @@ import org.robolectric.annotation.GraphicsMode
  * dark paints × Story / Post × with / without a map and checks that the image's last pixel row is
  * one colour (±2 per channel) wherever the image stretches the row. The generator checks the
  * same rule on the scene data (design/sport-art/art.py `check_bottom_row`).
+ *
+ * From the join of the scene and the stretched row down, the side columns are one colour too: no
+ * hairline under the scene (#271).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,7 +58,7 @@ class ShareSceneBottomRowRenderTest {
     }
 
     @Test
-    fun theLastRowIsOneColourInEveryScene() {
+    fun theSceneRunsIntoItsLastRowInOneColourInEveryScene() {
         val sports = PreviewSport.entries.distinctBy { SportMotif.fromTypeKey(it.typeKey) }
         val cases = sports.flatMap { sport ->
             SceneSetting.entries.flatMap { setting ->
@@ -90,7 +93,15 @@ class ShareSceneBottomRowRenderTest {
             val row = IntArray(image.width)
             image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
             val spread = row.maxOf { channelDistance(it, row[0]) }
-            if (spread > TOLERANCE) "$case: last row differs by $spread" else null
+            if (spread > TOLERANCE) return@mapNotNull "$case: last row differs by $spread"
+            val join = (bottom.toInt() - 1).coerceAtMost(image.height - 1)
+            val line = (join until image.height).firstOrNull { y ->
+                SIDE_COLUMNS_PX.any { x ->
+                    val side = if (x < 0) image.width + x else x
+                    channelDistance(image.getPixel(side, y), row[side]) > TOLERANCE
+                }
+            }
+            line?.let { "$case: a line at y $it under the scene, which ends at $bottom" }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
         // A backstop: every case but the cropped posts with a map is checked.
@@ -147,6 +158,9 @@ class ShareSceneBottomRowRenderTest {
     private companion object {
         const val TAG = "share-card"
         const val TOLERANCE = 2
+
+        /** Columns beside the panel and the pill; negative ones count from the right edge. */
+        val SIDE_COLUMNS_PX = listOf(2, 20, -20, -2)
 
         /** Rounding slack (px) for a band that ends exactly at the image's bottom. */
         const val CROP_MARGIN_PX = 0.5f
