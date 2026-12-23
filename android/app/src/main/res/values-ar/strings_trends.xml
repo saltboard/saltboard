@@ -183,7 +183,7 @@
     <string name="trends_insight_positive">أخبار جيدة</string>
     <string name="trends_insight_info">ملاحظة</string>
     <string name="trends_insight_attention">تنبيه</string>
-    <string name="trends_insight_intensity_reached">بلغت دقائق الشدة هذا الأسبوع %1$s دقيقة. عمل رائع 🤙</string>
+    <string name="trends_insight_intensity_reached">بلغت دقائق الشدة هذا الأسبوع %1$s دقيقة. عمل رائع.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="zero">بقي %1$d من دقائق الشدة لبلوغ %2$s دقيقة هذا الأسبوع.</item>
         <item quantity="one">بقيت دقيقة واحدة من دقائق الشدة لبلوغ %2$s دقيقة هذا الأسبوع.</item>

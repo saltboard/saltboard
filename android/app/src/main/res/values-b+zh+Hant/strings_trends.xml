@@ -118,7 +118,7 @@
     <string name="trends_insight_positive">好消息</string>
     <string name="trends_insight_info">提示</string>
     <string name="trends_insight_attention">請注意</string>
-    <string name="trends_insight_intensity_reached">本週你已達到 %1$s 分鐘熱血時間。做得好 🤙</string>
+    <string name="trends_insight_intensity_reached">本週你已達到 %1$s 分鐘熱血時間。做得好。</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="other">還差 %1$d 分鐘熱血時間即可達到本週 %2$s 分鐘。</item>
     </plurals>

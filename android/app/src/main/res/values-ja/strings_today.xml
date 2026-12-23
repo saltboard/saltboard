@@ -142,7 +142,7 @@
     <string name="today_insight_r2">ここ数日、安静時心拍数が普段より高めです。休息不足、暑さ、忙しい一週間などが影響している可能性があります。</string>
     <string name="today_insight_r3">睡眠が %1$s 時間未満でした。早めに寝ると回復に役立ちます。</string>
     <string name="today_insight_r4">今週は睡眠の短い夜が何度かありました。多くの大人は %1$s 時間以上眠ると調子が良くなります。</string>
-    <string name="today_insight_r5">今週、強度の高い運動時間が %1$s 分に達しました。お見事 🤙</string>
+    <string name="today_insight_r5">今週、強度の高い運動時間が %1$s 分に達しました。お見事。</string>
     <plurals name="today_insight_r6">
         <item quantity="other">今週の強度の高い運動時間 %2$s 分まで、あと %1$d 分です。</item>
     </plurals>

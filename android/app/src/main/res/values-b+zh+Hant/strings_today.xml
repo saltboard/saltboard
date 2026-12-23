@@ -142,7 +142,7 @@
     <string name="today_insight_r2">這幾天你的靜止心率一直高於平時。休息不足、炎熱或忙碌的一週都可能有影響。</string>
     <string name="today_insight_r3">你的睡眠不到 %1$s 小時。早點睡有助於恢復。</string>
     <string name="today_insight_r4">本週有好幾晚睡得較少。大多數成年人睡 %1$s 小時以上狀態最好。</string>
-    <string name="today_insight_r5">本週你已達到 %1$s 分鐘熱血時間。做得好 🤙</string>
+    <string name="today_insight_r5">本週你已達到 %1$s 分鐘熱血時間。做得好。</string>
     <plurals name="today_insight_r6">
         <item quantity="other">還差 %1$d 分鐘熱血時間即可達到本週 %2$s 分鐘。</item>
     </plurals>

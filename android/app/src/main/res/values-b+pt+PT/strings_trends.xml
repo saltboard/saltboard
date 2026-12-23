@@ -31,7 +31,7 @@
     <string name="trends_group_water">Desportos aquáticos</string>
     <string name="trends_group_walk">Caminhada e pedestrianismo</string>
     <string name="trends_insight_attention">Atenção</string>
-    <string name="trends_insight_intensity_reached">Chegou a %1$s minutos de intensidade esta semana. Muito bem 🤙</string>
+    <string name="trends_insight_intensity_reached">Chegou a %1$s minutos de intensidade esta semana. Muito bem.</string>
     <plurals name="trends_insight_intensity_month">
         <item quantity="one">Este mês, a sua média foi de %1$s minutos de intensidade por semana, acima do objetivo de %2$s.</item>
         <item quantity="many">Este mês, a sua média foi de %1$s minutos de intensidade por semana, acima do objetivo de %2$s.</item>

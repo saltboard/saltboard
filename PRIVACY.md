@@ -114,7 +114,11 @@ screen lock: anyone who can unlock it can open Saltboard.
 ## What Saltboard never does
 
 - No analytics, telemetry, "anonymous usage statistics", ads, crash reporting, A/B testing or attribution SDKs.
-- No Google Play services or Firebase.
+- No Google Play services or Firebase. The app is built with open-source libraries, and a library can bring code that
+  contacts something on its own. We switch off what the app does not need, for example a request for an emoji font that
+  would usually go to Google Play services at every start. An automatic check compares what the libraries add to the
+  app's manifest with a [reviewed list](privacy/components.txt). If you notice something we missed, that is a bug:
+  please tell us.
 - Your data is **never sold, shared or used to train AI models**. Saltboard has no AI features.
 - It never writes to your Garmin account.
 

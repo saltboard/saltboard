@@ -144,7 +144,7 @@
     <string name="trends_insight_positive">Bonne nouvelle</string>
     <string name="trends_insight_info">Info</string>
     <string name="trends_insight_attention">Attention</string>
-    <string name="trends_insight_intensity_reached">%1$s minutes intensives atteintes cette semaine. Bravo 🤙</string>
+    <string name="trends_insight_intensity_reached">%1$s minutes intensives atteintes cette semaine. Bravo.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="one">Encore %1$d minute intensive pour atteindre %2$s cette semaine.</item>
         <item quantity="many">Encore %1$d de minutes intensives pour atteindre %2$s cette semaine.</item>

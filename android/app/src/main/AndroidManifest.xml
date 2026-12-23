@@ -54,6 +54,19 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/share_paths" />
         </provider>
+
+        <!-- App Startup runs the libraries' initializers. Emoji2 (comes with Compose) would ask the phone's font
+             provider, usually Google Play services, for an emoji font at every start. The app needs none: from
+             Android 12 on, the system updates its own emoji font. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 
     <!-- Custom Tabs: needed on Android 11+ to find a browser that supports them.

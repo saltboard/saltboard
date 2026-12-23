@@ -157,7 +157,7 @@
     <string name="today_insight_r2">Od kilku dni tętno spoczynkowe jest wyższe niż zwykle. Może to wynikać z braku odpoczynku, upału albo intensywnego tygodnia.</string>
     <string name="today_insight_r3">Sen trwał krócej niż %1$s godzin. Wcześniejsze pójście spać pomoże w regeneracji.</string>
     <string name="today_insight_r4">Kilka krótkich nocy w tym tygodniu. Większości dorosłych najlepiej służy %1$s+ godzin snu.</string>
-    <string name="today_insight_r5">%1$s minut intensywności w tym tygodniu zaliczone. Dobra robota 🤙</string>
+    <string name="today_insight_r5">%1$s minut intensywności w tym tygodniu zaliczone. Dobra robota.</string>
     <plurals name="today_insight_r6">
         <item quantity="one">Jeszcze %1$d minuta intensywności do %2$s w tym tygodniu.</item>
         <item quantity="few">Jeszcze %1$d minuty intensywności do %2$s w tym tygodniu.</item>

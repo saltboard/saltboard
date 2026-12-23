@@ -154,7 +154,7 @@
     <string name="today_insight_r2">Votre FC au repos est plus élevée que d’habitude depuis quelques jours. La chaleur, une semaine chargée ou le manque de repos peuvent jouer.</string>
     <string name="today_insight_r3">Vous avez dormi moins de %1$s heures. Vous coucher plus tôt pourrait aider à récupérer.</string>
     <string name="today_insight_r4">Plusieurs nuits courtes cette semaine. La plupart des adultes se portent mieux avec %1$s heures ou plus.</string>
-    <string name="today_insight_r5">%1$s minutes intensives atteintes cette semaine. Bravo 🤙</string>
+    <string name="today_insight_r5">%1$s minutes intensives atteintes cette semaine. Bravo.</string>
     <plurals name="today_insight_r6">
         <item quantity="one">Encore %1$d minute intensive pour atteindre %2$s cette semaine.</item>
         <item quantity="many">Encore %1$d de minutes intensives pour atteindre %2$s cette semaine.</item>

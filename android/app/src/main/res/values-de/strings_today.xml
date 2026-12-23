@@ -154,7 +154,7 @@
     <string name="today_insight_r2">Deine Ruheherzfrequenz ist seit ein paar Tagen höher als üblich. Hitze, eine volle Woche oder zu wenig Erholung können eine Rolle spielen.</string>
     <string name="today_insight_r3">Du hast weniger als %1$s Stunden geschlafen. Früher ins Bett zu gehen kann bei der Erholung helfen.</string>
     <string name="today_insight_r4">Mehrere kurze Nächte diese Woche. Die meisten Erwachsenen brauchen %1$s+ Stunden.</string>
-    <string name="today_insight_r5">%1$s Intensitätsminuten diese Woche geschafft. Stark 🤙</string>
+    <string name="today_insight_r5">%1$s Intensitätsminuten diese Woche geschafft. Stark.</string>
     <plurals name="today_insight_r6">
         <item quantity="one">Noch %1$d Intensitätsminute bis %2$s diese Woche.</item>
         <item quantity="other">Noch %1$d Intensitätsminuten bis %2$s diese Woche.</item>

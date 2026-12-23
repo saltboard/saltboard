@@ -152,7 +152,7 @@
     <string name="trends_insight_positive">Хорошие новости</string>
     <string name="trends_insight_info">Заметка</string>
     <string name="trends_insight_attention">Обратите внимание</string>
-    <string name="trends_insight_intensity_reached">%1$s минут интенсивности на этой неделе набрано. Отличная работа 🤙</string>
+    <string name="trends_insight_intensity_reached">%1$s минут интенсивности на этой неделе набрано. Отличная работа.</string>
     <plurals name="trends_insight_intensity_to_go">
         <item quantity="one">Осталась %1$d минута интенсивности до %2$s на этой неделе.</item>
         <item quantity="few">Осталось %1$d минуты интенсивности до %2$s на этой неделе.</item>

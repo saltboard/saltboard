@@ -157,7 +157,7 @@
     <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do normal há alguns dias. Pouco descanso, calor ou uma semana corrida podem influenciar.</string>
     <string name="today_insight_r3">Você dormiu menos de %1$s horas. Dormir mais cedo pode ajudar na recuperação.</string>
     <string name="today_insight_r4">Várias noites curtas nesta semana. A maioria dos adultos fica melhor com %1$s horas ou mais.</string>
-    <string name="today_insight_r5">Você chegou a %1$s minutos de intensidade nesta semana. Mandou bem 🤙</string>
+    <string name="today_insight_r5">Você chegou a %1$s minutos de intensidade nesta semana. Mandou bem.</string>
     <plurals name="today_insight_r6">
         <item quantity="one">Falta %1$d minuto de intensidade para chegar a %2$s nesta semana.</item>
         <item quantity="many">Faltam %1$d de minutos de intensidade para chegar a %2$s nesta semana.</item>

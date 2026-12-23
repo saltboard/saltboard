@@ -154,7 +154,7 @@
     <string name="today_insight_r2">Tu FC en reposo lleva unos días más alta de lo habitual. El calor, una semana intensa o la falta de descanso pueden influir.</string>
     <string name="today_insight_r3">Dormiste menos de %1$s horas. Acostarte antes te ayudaría a recuperarte.</string>
     <string name="today_insight_r4">Varias noches cortas esta semana. La mayoría de los adultos rinde mejor con %1$s horas o más.</string>
-    <string name="today_insight_r5">Has alcanzado %1$s minutos de intensidad esta semana. ¡Buen trabajo! 🤙</string>
+    <string name="today_insight_r5">Has alcanzado %1$s minutos de intensidad esta semana. ¡Buen trabajo!</string>
     <plurals name="today_insight_r6">
         <item quantity="one">Te falta %1$d minuto de intensidad para llegar a %2$s esta semana.</item>
         <item quantity="many">Te faltan %1$d de minutos de intensidad para llegar a %2$s esta semana.</item>
