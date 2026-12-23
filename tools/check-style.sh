@@ -23,6 +23,12 @@ ktlint_sha256=a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75
 detekt_version=1.23.8
 detekt_sha256=2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1
 
+# The first three lines of a file, joined by "|" (spdxHeader in android/build.gradle.kts).
+owner='Bartłomiej Krukowski and the Saltboard contributors'
+# REUSE-IgnoreStart
+header="^// SPDX-FileCopyrightText: [0-9]{4} $owner\\|// SPDX-License-Identifier: Apache-2\\.0\\|\\|\$"
+# REUSE-IgnoreEnd
+
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/saltboard-style
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -112,13 +118,10 @@ if [ -s "$work/style" ]; then
         "android/$file" "$work/copy/$file"; then
       fail=1
     fi
-    # REUSE-IgnoreStart
-    if ! sed -n 1,3p "android/$file" | tr '\n' '|' | grep -qE \
-      '^// SPDX-FileCopyrightText: [0-9]{4} Bartłomiej Krukowski and the Saltboard contributors\|// SPDX-License-Identifier: Apache-2\.0\|\|$'; then
+    if ! sed -n 1,3p "android/$file" | tr '\n' '|' | grep -qE "$header"; then
       echo "android/$file: the SPDX licence header is missing or differs (CONTRIBUTING.md \"Licence headers\")."
       fail=1
     fi
-    # REUSE-IgnoreEnd
   done < "$work/style"
 fi
 
