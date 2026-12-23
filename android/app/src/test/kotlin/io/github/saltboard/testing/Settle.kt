@@ -17,8 +17,11 @@ private const val STEP_MILLIS = 50L
 /** What one step gives the work on real threads. */
 private const val REAL_STEP_MILLIS = 10L
 
-/** How long [settleUntil] waits in real time: far beyond what a busy CI runner needs. */
-private const val TIMEOUT_SECONDS = 60L
+/**
+ * How long [settleUntil] waits in real time: far beyond what a busy CI runner needs, and short
+ * enough that a change which breaks every case of a class fails in minutes.
+ */
+private const val TIMEOUT_SECONDS = 20L
 
 /**
  * Lets the whole app under test work for [steps] steps: the UI moves on the test's clock, 50 ms a
@@ -36,7 +39,8 @@ fun ComposeTestRule.settle(steps: Int) = repeat(steps) {
 
 /**
  * [settle]s for [steps] steps, then on until [condition] holds, however long the real threads
- * take. Fails with [expected], what the screen should show, when it does not within a minute.
+ * take. Fails with [expected], what the screen should show, when it does not within
+ * [TIMEOUT_SECONDS].
  */
 fun ComposeTestRule.settleUntil(steps: Int, expected: String, condition: () -> Boolean) {
     settle(steps)
