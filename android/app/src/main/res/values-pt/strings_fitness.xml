@@ -56,6 +56,25 @@
         <item quantity="many">VO2 máximo em %1$s: %2$d de estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
         <item quantity="other">VO2 máximo em %1$s: %2$d estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">corrida · %1$s</string>
+    <string name="fitness_vo2_history_cycling">ciclismo · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s vs. os %2$s dias anteriores</string>
+    <string name="fitness_vo2_change_before_same">Praticamente igual aos %1$s dias anteriores</string>
+    <string name="fitness_vo2_medians">Mediana dos últimos %1$s dias %2$s, antes %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s de %2$s a %3$s (medianas anuais)</string>
+    <string name="fitness_vo2_change_years_same">Praticamente igual de %1$s a %2$s (medianas anuais)</string>
+    <string name="fitness_vo2_estimates">Estimativas</string>
+    <string name="fitness_vo2_year_median">Mediana anual</string>
+    <string name="fitness_vo2_show_earlier">Mostrar anteriores</string>
+    <string name="fitness_vo2_loading_earlier">Carregando um ano anterior</string>
+    <string name="fitness_vo2_first_estimate">Primeira estimativa: %1$s. A Garmin não tem nenhuma no ano anterior.</string>
+    <string name="fitness_vo2_show_running">Mostrar estimativas de corrida</string>
+    <string name="fitness_vo2_show_cycling">Mostrar estimativas de ciclismo</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2 máximo, %1$s: %2$d estimativa, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
+        <item quantity="many">VO2 máximo, %1$s: %2$d de estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
+        <item quantity="other">VO2 máximo, %1$s: %2$d estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigênio que seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio a estima pela frequência cardíaca e pelo ritmo em corridas e caminhadas ao ar livre (ou pedaladas com medidor de potência). Sessões de wakesurf e natação não a atualizam. Em geral, quanto maior, melhor o condicionamento; compare com a sua própria tendência.</string>
 
     <string name="fitness_age_line">Idade real %1$d · possível %2$d · estimativa da Garmin</string>

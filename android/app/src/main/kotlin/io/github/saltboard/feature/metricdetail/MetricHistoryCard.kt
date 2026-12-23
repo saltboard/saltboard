@@ -275,6 +275,7 @@ internal fun SelectedPointRow(
     day: LocalDate,
     shownDate: LocalDate,
     onShowDay: (LocalDate) -> Unit,
+    canShowDay: Boolean = true,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -282,7 +283,7 @@ internal fun SelectedPointRow(
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             modifier = Modifier.weight(1f),
         )
-        if (day != shownDate) {
+        if (canShowDay && day != shownDate) {
             TextButton(
                 onClick = { onShowDay(day) },
                 shapes = saltboardButtonShapes(),

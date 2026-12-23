@@ -33,7 +33,7 @@ and the website.
 | Stress (avg) | Garmin's 0–100 estimate of how hard your body is working, based on heart-rate variability. | integer; bands 0–25 rest, 26–50 low, 51–75 medium, 76–100 high | Mean | 28-day mean | ↓good (±5) |
 | Body Battery | Garmin's 0–100 estimate of your energy reserves, not a medical measurement. | integer; show high / low of the day | Mean of daily high; mean of overnight charge (the `SLEEP` events of the night ending on the day, naps excluded; a night without one is missing, not 0) | 28-day mean | ↑good (±10) |
 | SpO2 (avg) | Average blood-oxygen estimate from the wrist sensor. | %, integer | Mean | 28-day mean only | Neutral (wrist SpO2 is noisy; never color red) |
-| VO2max | Garmin's estimate of your aerobic fitness. | ml/kg/min, integer | **Latest** value + change over the period | His own 6–12-month trend | ↑good (±1) |
+| VO2max | Garmin's estimate of your aerobic fitness. | ml/kg/min, integer; medians 1 decimal | **Latest** value + change over the period; detail: median of 90 days against the 90 before, and yearly medians (§2.3) | His own trend, up to all years | ↑good (±1) |
 | Fitness age | Garmin's estimate of your body's age based on fitness measures. | years, integer | Latest | His previous value | ↓good (±1) |
 | Weight / body fat | Your most recent weigh-in. | kg, 1 decimal; % 1 decimal | Latest + mean of the period's weigh-ins | His previous month | **Neutral** (show the arrow only, no color, no judgment) |
 
@@ -84,6 +84,20 @@ group comparisons are shown. Neutral like weight: arrow + number + words, never 
 | Body water | shown like body fat: a percentage, neutral, no healthy range or target; BIA water moves with drinking, meals and exercise, so the About text names it as an estimate |
 | Never | bone mass trends, BMI, reference ranges, goals, colour; all of it hidden with "Show weight" off |
 | Accuracy note (About) | estimates from bioimpedance; a single reading can be off by a few percent and moves with hydration, meals and exercise; the trend over weeks, weighed under the same conditions, is more reliable |
+
+### 2.3 VO2max over time (`ux-fitness-metrics.md` §3)
+
+A single estimate moves with heat, sleep, terrain and wrist heart rate, so the detail compares **medians**, never one
+estimate with another:
+
+| Rule | Value |
+|---|---|
+| Recent change | median of the last 90 days against the 90 days before |
+| Change over the years | median of the first calendar year against the latest one |
+| Least data | 3 estimates in each half or year; a year also has to be read from 1 January on |
+| Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
+| A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |
+| Not said | why it changed, a category, a comparison with other people |
 
 ## 3. Evidence-based reference points (the only ones to use)
 

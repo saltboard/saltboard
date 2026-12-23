@@ -78,7 +78,8 @@ io.github.saltboard
 │   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
 │   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
-│   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport)
+│   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport),
+│   │                                    Vo2HistoryDepth (oldest day read by "Show earlier")
 │   ├── share/                           ShareFiles (share PNG, FileProvider chooser, Pictures copy), AndroidShareExporter
 │   ├── sync/                            FreshDataWorker (hourly, WorkManager) runs FreshDataRefresher
 │   │                                    (today + yesterday, today's 28-day context)
@@ -110,7 +111,8 @@ Rules:
   - `di.saltboardViewModel`, the ViewModel factory every `XScreen` uses (§5);
   - the session API: `data.auth.SessionManager` with its `SignOutReason` and `CREATE_KEY_URL`;
   - the settings: `data.prefs.AppPreferences` (Settings reads and writes them; other screens get their flows as
-    ViewModel parameters) and `data.prefs.ShareOptionsStore` (Share's choices per sport);
+    ViewModel parameters), `data.prefs.ShareOptionsStore` (Share's choices per sport) and
+    `data.prefs.Vo2HistoryDepth` (how far back the VO2max history was read on request);
   - `data.cache.CachePolicy`, the freshness rules a screen's auto-refresh follows;
   - `data.fit.GarminProducts` (a `GarminProductNames`), the device model names of the attribution line.
   `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
@@ -609,7 +611,8 @@ Week/Month), because mobile data costs the user money.
    after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
    a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
    fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the older weigh-in
-   of the Weight detail hero and Today's Weight card (`ux-metric-detail.md` "Weight", `ux-home.md` §5.6). It
+   of the Weight detail hero and Today's Weight card (`ux-metric-detail.md` "Weight", `ux-home.md` §5.6), or
+   the earlier years the user asks for there with "Show earlier" (`ux-fitness-metrics.md` §3). It
    reads the cache first like any request; a request
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
    429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).

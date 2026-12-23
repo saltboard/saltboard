@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.WeightEntry
@@ -82,8 +83,10 @@ data class MetricDetailUiState(
     val sleepCoach: SleepCoach? = null,
     /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
     val fitnessAges: Map<LocalDate, FitnessAge> = emptyMap(),
-    /** VO2max: which estimate the chart shows; the toggle appears only when cycling values exist. */
-    val vo2Sport: Vo2Sport = Vo2Sport.Running,
+    /** VO2max: the sport the user picked; null until then. The screen shows [vo2Sport]. */
+    val vo2Choice: Vo2Sport? = null,
+    /** VO2max: the years read before the usual history ("Show earlier"). */
+    val vo2Earlier: Vo2Earlier = Vo2Earlier(),
     /**
      * An automatic refresh (refresh-on-return) runs behind the content: the wavy bar, never the
      * pull-to-refresh spinner over it.
@@ -96,6 +99,16 @@ data class MetricDetailUiState(
      */
     val neighbours: Map<LocalDate, DayCardData> = emptyMap(),
 ) {
+    /** VO2max: the sport whose estimate the hero and the chart show ([Vo2Trend.shownSport]). */
+    val vo2Sport: Vo2Sport by lazy {
+        Vo2Trend.shownSport(Vo2History.days(history), date, vo2Choice, showsAllVo2Years)
+    }
+
+    /** Whether the history holds any value the screen shows; VO2max also shows cycling alone. */
+    val hasHistory: Boolean
+        get() = history.primary.isNotEmpty() ||
+            (metric == DetailMetric.Vo2Max && history.secondary.isNotEmpty())
+
     val isToday: Boolean get() = date == today
     val canGoBack: Boolean get() = date.isAfter(oldest)
 

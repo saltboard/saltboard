@@ -49,6 +49,23 @@
     <plurals name="fitness_vo2_chart_desc">
         <item quantity="other">%1$s的最大攝氧量：%2$d 次估算，從 %3$s 到 %4$s，最新為 %6$s 的 %5$s。</item>
     </plurals>
+    <string name="fitness_vo2_history_running">跑步 · %1$s</string>
+    <string name="fitness_vo2_history_cycling">騎乘 · %1$s</string>
+    <string name="fitness_vo2_change_before">與之前 %2$s 天相比 %1$s</string>
+    <string name="fitness_vo2_change_before_same">與之前 %1$s 天基本相同</string>
+    <string name="fitness_vo2_medians">最近 %1$s 天中位數 %2$s，之前 %3$s</string>
+    <string name="fitness_vo2_change_years">%2$s 年至 %3$s 年 %1$s（年度中位數）</string>
+    <string name="fitness_vo2_change_years_same">%1$s 年至 %2$s 年基本不變（年度中位數）</string>
+    <string name="fitness_vo2_estimates">估算</string>
+    <string name="fitness_vo2_year_median">年度中位數</string>
+    <string name="fitness_vo2_show_earlier">顯示更早</string>
+    <string name="fitness_vo2_loading_earlier">正在載入更早的一年</string>
+    <string name="fitness_vo2_first_estimate">首次估算：%1$s。此前一年 Garmin 沒有估算。</string>
+    <string name="fitness_vo2_show_running">顯示跑步估算</string>
+    <string name="fitness_vo2_show_cycling">顯示騎乘估算</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="other">最大攝氧量，%1$s：%2$d 次估算，從 %3$s 到 %4$s，最新為 %6$s 的 %5$s。</item>
+    </plurals>
     <string name="fitness_about_vo2">Garmin 對你全力運動時身體每分鐘每千克體重所能利用的最大氧氣量的估算。手錶會在戶外跑步和步行（或使用功率計騎乘）時根據心率和配速進行估算。尾流衝浪和游泳不會更新它。數值越高通常代表體能越好；請與你自己的趨勢比較。</string>
     <string name="fitness_age_line">實際年齡 %1$d · 可達到 %2$d · Garmin 的估算</string>
     <string name="fitness_age_line_no_achievable">實際年齡 %1$d · Garmin 的估算</string>

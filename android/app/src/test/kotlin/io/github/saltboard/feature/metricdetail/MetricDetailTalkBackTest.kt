@@ -120,24 +120,26 @@ class MetricDetailTalkBackTest {
     /** The arrow of a change is drawn only, so its direction is read in words. */
     @Test
     fun theFitnessHeroReadsWhetherTheValueWentUp() {
-        assertFitnessChange(DetailMetric.Vo2Max, from = 40.5, to = 42.2, "1.7 higher in 30 days")
+        val days = (0L..2L).map { today.minusDays(it * 7) }
+        val values = days.associateWith { 42.2 } + days.associate { it.minusDays(90) to 40.5 }
+        show {
+            FitnessHero(state(DetailMetric.Vo2Max).copy(history = HistoryData(primary = values)))
+        }
+        val hero = node("1.7 higher vs the 90 days before")
+        val spoken = hero.talkBackText()
+        hero.assertReadsOnly(spoken)
+        assertTrue(spoken, "Median of the last 90 days 42.2, before 40.5" in spoken)
     }
 
     @Test
     fun theFitnessHeroReadsWhetherTheValueWentDown() {
-        assertFitnessChange(DetailMetric.FitnessAge, from = 38.0, to = 36.5, "1.5 lower in 30 days")
-    }
-
-    private fun assertFitnessChange(
-        metric: DetailMetric,
-        from: Double,
-        to: Double,
-        expected: String,
-    ) {
-        val values = mapOf(today.minusDays(29) to from, today to to)
-        val history = HistoryData(primary = values, display = values)
-        show { FitnessHero(state(metric).copy(history = history)) }
-        val hero = node(expected)
+        val values = mapOf(today.minusDays(29) to 38.0, today to 36.5)
+        show {
+            FitnessHero(
+                state(DetailMetric.FitnessAge).copy(history = HistoryData(primary = values)),
+            )
+        }
+        val hero = node("1.5 lower in 30 days")
         hero.assertReadsOnly(hero.talkBackText())
     }
 

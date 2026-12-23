@@ -51,6 +51,23 @@
     <plurals name="fitness_vo2_chart_desc">
         <item quantity="other">VO2max selama %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</item>
     </plurals>
+    <string name="fitness_vo2_history_running">lari · %1$s</string>
+    <string name="fitness_vo2_history_cycling">bersepeda · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s vs %2$s hari sebelumnya</string>
+    <string name="fitness_vo2_change_before_same">Hampir sama dengan %1$s hari sebelumnya</string>
+    <string name="fitness_vo2_medians">Median %1$s hari terakhir %2$s, sebelumnya %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s dari %2$s hingga %3$s (median tahunan)</string>
+    <string name="fitness_vo2_change_years_same">Hampir sama dari %1$s hingga %2$s (median tahunan)</string>
+    <string name="fitness_vo2_estimates">Perkiraan</string>
+    <string name="fitness_vo2_year_median">Median tahunan</string>
+    <string name="fitness_vo2_show_earlier">Tampilkan yang lebih lama</string>
+    <string name="fitness_vo2_loading_earlier">Memuat tahun sebelumnya</string>
+    <string name="fitness_vo2_first_estimate">Perkiraan pertama: %1$s. Garmin tidak memilikinya pada setahun sebelumnya.</string>
+    <string name="fitness_vo2_show_running">Tampilkan perkiraan lari</string>
+    <string name="fitness_vo2_show_cycling">Tampilkan perkiraan bersepeda</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="other">VO2max, %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</item>
+    </plurals>
     <string name="fitness_about_vo2">Perkiraan Garmin tentang jumlah oksigen terbanyak yang dapat digunakan tubuh Anda saat upaya maksimal, per kilogram berat badan per menit. Jam tangan Anda memperkirakannya dari denyut jantung dan pace saat lari dan jalan kaki di luar ruangan (atau bersepeda dengan pengukur daya). Sesi wakesurf dan renang tidak memperbaruinya. Nilai yang lebih tinggi umumnya berarti lebih bugar; bandingkan dengan tren Anda sendiri.</string>
 
     <string name="fitness_age_line">Usia sebenarnya %1$d · dapat dicapai %2$d · perkiraan Garmin</string>

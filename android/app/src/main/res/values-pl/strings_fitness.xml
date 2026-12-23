@@ -57,6 +57,26 @@
         <item quantity="many">VO2max w ciągu %1$s: %2$d szacunków, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
         <item quantity="other">VO2max w ciągu %1$s: %2$d szacunku, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
     </plurals>
+    <string name="fitness_vo2_history_running">bieganie · %1$s</string>
+    <string name="fitness_vo2_history_cycling">rower · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s względem wcześniejszych %2$s dni</string>
+    <string name="fitness_vo2_change_before_same">Podobnie jak w ciągu wcześniejszych %1$s dni</string>
+    <string name="fitness_vo2_medians">Mediana z ostatnich %1$s dni %2$s, wcześniej %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s od %2$s do %3$s (mediany roczne)</string>
+    <string name="fitness_vo2_change_years_same">Bez większych zmian od %1$s do %2$s (mediany roczne)</string>
+    <string name="fitness_vo2_estimates">Szacunki</string>
+    <string name="fitness_vo2_year_median">Mediana roczna</string>
+    <string name="fitness_vo2_show_earlier">Pokaż wcześniejsze</string>
+    <string name="fitness_vo2_loading_earlier">Wczytywanie wcześniejszego roku</string>
+    <string name="fitness_vo2_first_estimate">Pierwszy szacunek: %1$s. W poprzedzającym roku Garmin nie ma żadnego.</string>
+    <string name="fitness_vo2_show_running">Pokaż szacunki z biegania</string>
+    <string name="fitness_vo2_show_cycling">Pokaż szacunki z roweru</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2max, %1$s: %2$d szacunek, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
+        <item quantity="few">VO2max, %1$s: %2$d szacunki, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
+        <item quantity="many">VO2max, %1$s: %2$d szacunków, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
+        <item quantity="other">VO2max, %1$s: %2$d szacunku, od %3$s do %4$s, ostatni %5$s (%6$s).</item>
+    </plurals>
     <string name="fitness_about_vo2">Szacunek Garmina, ile tlenu organizm może wykorzystać przy maksymalnym wysiłku, na kilogram masy ciała na minutę. Zegarek wylicza go z tętna i tempa podczas biegów i spacerów na zewnątrz (lub jazdy z miernikiem mocy). Sesje wakesurfingu i pływania go nie aktualizują. Wyższa wartość zwykle oznacza lepszą kondycję; porównuj ją z własnym trendem.</string>
     <!-- Fitness age detail -->
     <string name="fitness_age_line">Wiek rzeczywisty %1$d · osiągalny %2$d · szacunek Garmina</string>

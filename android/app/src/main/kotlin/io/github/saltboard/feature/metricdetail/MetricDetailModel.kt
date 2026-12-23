@@ -154,9 +154,13 @@ object MetricDetailMath {
         return LevelSeries(points, carry, onlyCarried = false)
     }
 
+    /** The most year labels under a chart of all years ([dayAxisLabels]). */
+    private const val MAX_YEAR_LABELS = 5
+
     /**
      * X labels of a day-axis chart over [window]: every 7th day counted back from the end (≤ 30 days), month
-     * starts (90 days), quarter starts (1Y) or year starts (All).
+     * starts (90 days), quarter starts (1Y) or year starts (All, at most [MAX_YEAR_LABELS], so many
+     * years do not overlap at a large font size).
      */
     fun dayAxisLabels(
         window: DateRange,
@@ -164,6 +168,8 @@ object MetricDetailMath {
         locale: Locale = Format.locale(),
     ): List<ChartLabel> {
         val days = window.days()
+        val lastYear = window.endInclusive.year
+        val yearStep = (lastYear - window.start.year + MAX_YEAR_LABELS - 1) / MAX_YEAR_LABELS
         return days.mapIndexedNotNull { i, d ->
             val text = when (range) {
                 DetailRange.D7, DetailRange.D30 -> if ((days.size - 1 - i) % 7 ==
@@ -190,7 +196,12 @@ object MetricDetailMath {
                     null
                 }
 
-                DetailRange.All -> if (d.dayOfYear == 1) Format.digits(d.year.toLong()) else null
+                DetailRange.All ->
+                    if (d.dayOfYear == 1 && (lastYear - d.year) % yearStep.coerceAtLeast(1) == 0) {
+                        Format.digits(d.year.toLong())
+                    } else {
+                        null
+                    }
             }
             text?.let { ChartLabel(i.toDouble(), it) }
         }

@@ -48,6 +48,14 @@ object TrendMath {
         return if (valid.isEmpty()) null else valid.average()
     }
 
+    /** Median of [values] (the mean of the middle two for an even count), null when empty. */
+    fun median(values: List<Double>): Double? {
+        if (values.isEmpty()) return null
+        val sorted = values.sorted()
+        val mid = sorted.size / 2
+        return if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
+    }
+
     /** Sum of the non-null values, null when there are none (no data is not 0). */
     fun sum(values: List<Double?>): Double? {
         val valid = values.filterNotNull()

@@ -20,13 +20,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Status
-import io.github.saltboard.core.stats.Change
-import io.github.saltboard.core.stats.Polarity
-import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.FitnessChangeLine
@@ -42,15 +38,16 @@ private val DayFormat: DateTimeFormatter get() = Format.formatter(DateSkeleton.D
 /** What [FitnessHero] shows and reads once there is a value. */
 private class FitnessHeroContent(
     val number: String,
-    val change: Change?,
+    val changes: List<HeroChange>,
     val lines: List<HeroLine>,
     val stale: Boolean,
 )
 
 /**
- * Hero of the two fitness details: Garmin's number, the change over the range and plain context
- * lines (VO2max: [vo2Lines], with an info button while the estimate is stale). Like the other
- * heroes it is one polite live region that says "loading" until there is a value or none.
+ * Hero of the two fitness details: Garmin's number, its changes (fitness age: over the range;
+ * VO2max: [vo2Changes]) and plain context lines (VO2max: [vo2Lines], with an info button while the
+ * estimate is stale). Like the other heroes it is one polite live region that says "loading" until
+ * there is a value or none.
  */
 @Composable
 internal fun FitnessHero(state: MetricDetailUiState) {
@@ -68,10 +65,9 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     val spoken = if (content == null) {
         listOf(missing)
     } else {
-        listOfNotNull(
-            spokenMetricNumber(metric, content.number),
-            content.change?.let { fitnessChangeText(it, state.range, spoken = true) },
-        ) + content.lines.map { it.spoken }
+        listOf(spokenMetricNumber(metric, content.number)) +
+            content.changes.flatMap { listOfNotNull(it.spoken, it.detail) } +
+            content.lines.map { it.spoken }
     }
     val description = (listOf(stringResource(metric.titleRes())) + spoken).joinToString(", ")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -83,7 +79,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
         ) {
             when {
-                content != null -> FitnessHeroValue(content, metric, state.range)
+                content != null -> FitnessHeroValue(content, metric)
 
                 state.historyLoading -> Text(
                     stringResource(R.string.today_value_missing),
@@ -103,13 +99,9 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     }
 }
 
-/** The number with its unit, the change over [range] and the context lines. */
+/** The number with its unit, the changes and the context lines. */
 @Composable
-private fun FitnessHeroValue(
-    content: FitnessHeroContent,
-    metric: DetailMetric,
-    range: DetailRange,
-) {
+private fun FitnessHeroValue(content: FitnessHeroContent, metric: DetailMetric) {
     Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
         Text(
             content.number,
@@ -123,14 +115,20 @@ private fun FitnessHeroValue(
             modifier = Modifier.alignByBaseline(),
         )
     }
-    content.change?.let { FitnessChangeLine(it, fitnessChangeText(it, range)) }
-    content.lines.forEach {
-        Text(
-            it.shown,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    content.changes.forEach { change ->
+        FitnessChangeLine(change.change, change.shown)
+        change.detail?.let { HeroText(it) }
     }
+    content.lines.forEach { HeroText(it.shown) }
+}
+
+@Composable
+private fun HeroText(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The hero of the [latestValue] of [values], measured on [latestDate]. */
@@ -141,39 +139,37 @@ private fun fitnessHeroContent(
     latestDate: LocalDate,
     latestValue: Double,
 ): FitnessHeroContent {
-    val metric = state.metric
+    val estimates = if (state.metric == DetailMetric.Vo2Max) {
+        MetricDetailMath.vo2Estimates(state.history, state.vo2Sport)
+    } else {
+        emptyList()
+    }
+    val vo2 = FitnessMath.vo2Status(estimates, state.date)
+    if (vo2 != null) {
+        return FitnessHeroContent(
+            // Garmin's own integer of the shown sport, the number the watch shows.
+            number = Format.integer(vo2.latest.rounded),
+            changes = vo2Changes(state, estimates, vo2.stale),
+            lines = vo2Lines(vo2, state.vo2Sport),
+            stale = vo2.stale,
+        )
+    }
     val window = MetricDetailMath.window(state.date, state.range)
-    val vo2 = if (metric == DetailMetric.Vo2Max) {
-        FitnessMath.vo2Status(
-            MetricDetailMath.vo2Estimates(state.history, state.vo2Sport),
-            state.date,
-        )
-    } else {
-        null
-    }
-    // VO2max: Garmin's own integer of the shown sport, the number the watch shows.
-    val number = Format.integer(vo2?.latest?.rounded ?: FitnessMath.roundHalfUp(latestValue))
-    val change = if (metric == DetailMetric.Vo2Max) {
-        // Against the last estimate on or before the range start (the line's starting level).
-        val reference = MetricDetailMath.latestOnOrBefore(values, window.start)?.takeIf {
-            it.first !=
-                latestDate
-        }
-        TrendMath.change(
-            latestValue,
-            reference?.second,
-            FitnessMath.CHANGE_THRESHOLD,
-            Polarity.HigherIsBetter,
-        )
-    } else {
-        FitnessMath.fitnessAgeChange(values.filterKeys { it in window && !it.isAfter(state.date) })
-    }
-    val lines = if (vo2 != null) {
-        vo2Lines(vo2, state.vo2Sport)
-    } else {
-        listOf(ageLine(state, latestDate))
-    }
-    return FitnessHeroContent(number, change, lines, stale = vo2?.stale == true)
+    val change = FitnessMath.fitnessAgeChange(values.filterKeys { it in window })
+    return FitnessHeroContent(
+        number = Format.integer(FitnessMath.roundHalfUp(latestValue)),
+        changes = listOfNotNull(
+            change?.let {
+                HeroChange(
+                    change = it,
+                    shown = fitnessChangeText(it, state.range),
+                    spoken = fitnessChangeText(it, state.range, spoken = true),
+                )
+            },
+        ),
+        lines = listOf(ageLine(state, latestDate)),
+        stale = false,
+    )
 }
 
 /** A hero line as shown (short date) and as TalkBack reads it (long date). */

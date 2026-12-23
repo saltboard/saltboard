@@ -16,6 +16,8 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 
 - VO2max: newest chunk first, 28-day chunks. 90D = 4 calls, 1Y = 14 calls, All (3 years, the app's history limit) = 40
   calls, fetched lazily only when that range is chosen. Chunks that end before yesterday are final and cached forever.
+  The 180 days that the hero compares are read behind the chart on the shorter ranges. Years before the three only on
+  request ("Show earlier", §3), 13 calls each.
 - Fitness age history = **weekly samples**: today + every Sunday back to the range start (30D = 5 calls, 90D = 14, 1Y = 53,
   All = 157), plus the last day of the range. One request at a time, newest first, drawn as they arrive. Past days are cached
   forever, so a range is only ever fetched once. 1Y and All are fetched lazily, and a 429 stops the fill (the chart shows what
@@ -80,22 +82,31 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 ┌ ← VO2max                       ‹  › ┐
 │ Data from Garmin · fēnix 7 Pro Solar│
 │ 42 ml/kg/min                        │ hero: vo2MaxValue
-│ ↑ 1.7 in 90 days                    │ change, precise values, trend colour
+│ ↑ 1.2 vs the 90 days before         │ change between medians, trend colour
+│ Median of the last 90 days 42.0,    │ the two medians, labelMedium
+│   before 40.8                       │
 │ Changed from 41 to 42 on 12 Nov     │ last integer change, labelMedium
 │ Running estimate · last updated     │ labelMedium, onSurfaceVariant
 │   Wed, 26 Nov                        │ (stale: "No new estimate since 26 Sep" ⓘ)
-│ ╭ History            5 Sep – 3 Dec ╮│ range label = resolved dates
+│ ╭ About VO2max                     ╮│
+│ ╭ History  running · 5 Sep – 3 Dec ╮│ the sport and the resolved dates
 │ │ [30D |✓90D | 1Y | All]           ││ connected ToggleButtons
 │ │      •─•─•──•───────•─•──● - - - ││ points + line, dashed carry-forward
 │ │ Dots = days Garmin updated …     ││ one-line legend, labelSmall
 │ │ Lowest 40.6 · Highest 42.3 · Updates 10 ││ stats tiles
 │ ╰──────────────────────────────────╯│
-│ ╭ About VO2max                    ⓘ ╮│
 └──────────────────────────────────────┘
 ```
 
 - **No Day chart** (no intraday data).
-- **Last change** (hero, below the change line): the last change of Garmin's integer value (running or cycling,
+- **Change** (hero, `Vo2Trend.recentChange`): the median of the last 90 days against the median of the 90 days before,
+  the same on every range, with both medians under it. At least 3 estimates in each half, else no change line; below ±1
+  "About the same as in the 90 days before". One single estimate against another would exaggerate. The headline stays
+  Garmin's whole number; medians and changes have one decimal, and the change is the difference of the shown medians.
+  No change line while the estimate is out of date (below). The 180 days are read behind the chart like the last change.
+- **Change over the years** (hero, on All, `Vo2Trend.yearsChange`): the first year's median against the latest year's,
+  `↑ 3.7 from 2022 to 2026 (yearly medians)`.
+- **Last change** (hero, below the change lines): the last change of Garmin's integer value (running or cycling,
   following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
   `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
   line at all when the latest estimate is older than 12 months (`No new estimate since` names its date). The
@@ -110,9 +121,23 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   `Running estimate · last updated …`, with an ⓘ button ("Why VO2max is not updating", ≥ 48 dp, outside the
   hero's TalkBack node) that opens a sheet: "Garmin updates VO2max after outdoor runs or walks with heart rate.
   Water sports do not update it." No colour, no prompt.
-- **Ranges:** 30D, 90D (default), 1Y, All (3 years). 7D is hidden: there would usually be 0–2 points.
+- **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
+  usually be 0–2 points.
+- **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
+  `onSurfaceVariant` line over that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  The medians are also written under the chart (`2024 41.2`), one TalkBack stop. A year has a median only with at least
+  3 estimates and when it was read from 1 January on: the last weeks of a year would pass for the whole year. The
+  tooltip names the year; "Show day" shows only for days the screen can open (3 years).
+- **Show earlier** (All, under the chart): reads one more year (13 blocks of 28 days, one request each), newest first,
+  as quiet reads. The first failure, a 429 included, stops it: what arrived stays, the reason shows above the button,
+  and the next tap goes on from there. The chart changes once, at the end. The oldest day read is remembered on the
+  device (`Vo2HistoryDepth`, forgotten on sign-out); the next time the years come back from the cache alone, so a settled
+  year is never requested again. If the cache lost a part, the history ends there and "Show earlier" reads on.
+- **The end of the history:** after a whole year without an estimate of either sport, read on request, before the first
+  one, the button goes and the card says `First estimate: 12 Mar 2022. Garmin has none in the year before.` The app asks
+  no further: a longer break looks the same as the start.
 - **Chart (`HistoryChart.Points`):** a point (4 dp, `seriesSteps`) on each estimate day using `vo2MaxPreciseValue`, joined by a
-  2 dp line (no gaps: the value is defined between estimates). From the last estimate to the range end, a **dashed**
+  2 dp line (no gaps: the value is defined between estimates; All has dots only, above). From the last estimate to the range end, a **dashed**
   2 dp segment at the same level ("no new estimate since"). The selected date's point is 6 dp with a 2 dp surface ring.
   The Y axis is tight (floor(min) − 0.5 … ceil(max) + 0.5, 3 labels): a level chart, not a quantity, so it does not need
   to start at 0. No population categories (health.md §3). On 90D and 1Y the person's own **usual band**: the mean of
@@ -120,12 +145,15 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   with the legend "The shaded band is your usual VO2max (average of this range ± 1)." On 1Y that is the 12-month
   mean. On 90D a 12-month mean would need requests the range does not make, so the band is the range's own average,
   as the legend says.
-- **Cycling:** when any `cycling` value exists in the range, a `SingleChoiceSegmentedButtonRow`-style connected toggle
-  `Running | Cycling` appears above the chart inside the card (hidden when there is no cycling value).
+- **Running and cycling** are never merged; the History header names the shown one. A connected toggle
+  `Running | Cycling` appears above the chart only while both have an estimate in the 12 months up to the shown date
+  (`Vo2Trend.CURRENT_DAYS`, in what is loaded): one old ride does not keep it. Without a toggle the current sport shows,
+  cycling for a person who only rides (running counts as over once the 12 months were read without a run). On All the
+  sport that is over stays reachable with a button under the chart ("Show cycling estimates").
 - **Scrubbing:** the tooltip reads `Wed 26 Nov · 42.3 (running)`. Scrubbing snaps to estimate days only.
 - **Stats:** Lowest, Highest (precise, one decimal) and the number of updates in the range.
 - **Hero for a past selected date:** the latest estimate on or before that date, with `Estimate from <date>`.
-- **About (ⓘ sheet):** "Garmin's estimate of the most oxygen your body can use at full effort, per kilogram of body
+- **About** (a card above the History card, so the word is explained before the details): "Garmin's estimate of the most oxygen your body can use at full effort, per kilogram of body
   weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a
   power meter). Wakesurf and swim sessions do not update it. Higher generally means fitter; compare it with your own
   trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
@@ -202,8 +230,8 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
   26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
-- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.7 higher in 90 days, Changed from 41 to 42 on
-  12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher vs the 90 days before, Median of the
+  last 90 days 42.0, before 40.8, Changed from 41 to 42 on 12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`). While the value loads, both
   fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show.
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then
@@ -223,7 +251,7 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 
 1. `DetailMetric.Vo2Max` (`HistorySource.MaxMet(28)`, `HistoryChart.Points`, `HigherIsBetter`, threshold 1.0) and
    `DetailMetric.FitnessAge` (`HistorySource.FitnessAgeWeekly`, step line, `LowerIsBetter`, threshold 1.0).
-2. `DetailRange.All` (3 years), offered only for these two. Hide 7D for them.
+2. `DetailRange.All` (3 years; VO2max reads earlier years on request), offered only for these two. Hide 7D for them.
 3. `FitnessAge` model: add `components` (+ `numOfWeeksForIm`, `lastMeasurementDate`, `stale`, `priority`, `potentialAge`,
    `targetValue`), `achievableFitnessAge`, `chronologicalAge`, `previousFitnessAge`, `lastUpdated`. Synthetic fixture exists
    (`fixtures/fitness_age_day.json`).

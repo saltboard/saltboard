@@ -57,6 +57,10 @@ data class ChartReferenceLine(
     val dotted: Boolean = false,
 )
 
+/** A value that holds over [xRange] (X units), such as the median of a year. */
+@Immutable
+data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: Double)
+
 /** One segment of [SaltboardStackedBar]. */
 @Immutable
 data class SaltboardStackSegment(val value: Double, val color: Color)
@@ -89,6 +93,8 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  *   into scattered strokes (#136).
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
+ * @param levels values that each hold over a part of the X range (yearly medians), as solid 2 dp
+ *   lines in `onSurfaceVariant` behind the points, with a small gap between neighbours.
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
  * @param yTicks fixed Y gridline values (ascending, e.g. clean pace steps); the values must lie
@@ -123,6 +129,7 @@ fun SaltboardLineChart(
     invertY: Boolean = false,
     secondaryGapThreshold: Double? = gapThreshold,
     secondarySolid: Boolean = false,
+    levels: List<ChartLevel> = emptyList(),
 ) {
     val count = minOf(x.size, y.size)
     val secondaryCount = minOf(secondaryX.size, secondaryY.size)
@@ -140,8 +147,9 @@ fun SaltboardLineChart(
         else -> color
     }
     val surface = MaterialTheme.colorScheme.surface
+    val averageColor = MaterialTheme.colorScheme.onSurfaceVariant
     val secondaryColor = if (secondarySolid) {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        averageColor
     } else {
         lineColor.copy(alpha = 0.7f)
     }
@@ -153,7 +161,7 @@ fun SaltboardLineChart(
 
     val extraY =
         referenceLines.map { it.value } + listOfNotNull(band?.start, band?.endInclusive) +
-            secondaryY.take(secondaryCount)
+            secondaryY.take(secondaryCount) + levels.map { it.value }
     val dataMin = (y.take(count) + extraY).minOrNull() ?: 0.0
     val dataMax = (y.take(count) + extraY).maxOrNull() ?: 1.0
     val autoTicks = remember(dataMin, dataMax) { niceTicks(dataMin, dataMax, includeZero = false) }
@@ -202,6 +210,20 @@ fun SaltboardLineChart(
         }
         drawBaselineBand(bandColors.band, band, plot, yToPx)
         drawReferenceLines(referenceLines, plot, yToPx, refStyle)
+        levels.forEach { level ->
+            val (left, right) = span.between(
+                fraction(level.xRange.start),
+                fraction(level.xRange.endInclusive),
+            )
+            val py = yToPx(level.value)
+            // 1 dp off each end, so the lines of two neighbours stay apart at the same height.
+            drawLine(
+                averageColor,
+                Offset(left + 1.dp.toPx(), py),
+                Offset(maxOf(left, right - 1.dp.toPx()), py),
+                strokeWidth = 2.dp.toPx(),
+            )
+        }
         if (secondaryCount >= 2) {
             val stroke = if (secondarySolid) {
                 Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)

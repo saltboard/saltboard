@@ -64,13 +64,19 @@ private val TooltipDayFormat: DateTimeFormatter get() = Format.formatter(
     DateSkeleton.WEEKDAY_DAY_MONTH,
 )
 
+private val TooltipDayYearFormat: DateTimeFormatter get() = Format.formatter(
+    DateSkeleton.WEEKDAY_DAY_MONTH_YEAR,
+)
+
 /** The values the VO2max chart shows: running (`primary`) or cycling (`secondary`). */
 internal fun MetricDetailUiState.vo2Values(): Map<LocalDate, Double> =
     if (vo2Sport == Vo2Sport.Cycling) history.secondary else history.primary
 
 /**
- * History card of VO2max / fitness age: header with the resolved dates, the 30D/90D/1Y/All selector, the
- * Running/Cycling toggle (VO2max, only when cycling values exist), the level chart, its legend and the stats.
+ * History card of VO2max / fitness age: header with the resolved dates (VO2max: and the sport), the
+ * 30D/90D/1Y/All selector, the Running/Cycling toggle (VO2max, only while both sports are current),
+ * the level chart, its legend and the stats. VO2max on All draws the estimates as dots without a
+ * line and the median of each year, and ends with [Vo2AllYearsFooter].
  */
 @Composable
 internal fun FitnessHistoryCard(
@@ -78,16 +84,18 @@ internal fun FitnessHistoryCard(
     onRange: (DetailRange) -> Unit,
     onSport: (Vo2Sport) -> Unit,
     onShowDay: (LocalDate) -> Unit,
+    onShowEarlier: () -> Unit,
 ) {
     val metric = state.metric
     val isVo2 = metric == DetailMetric.Vo2Max
-    val window = MetricDetailMath.window(state.date, state.range)
+    val allYears = state.showsAllVo2Years
+    val window = Vo2History.window(state)
     val values = if (isVo2) state.vo2Values() else state.history.primary
     val series = MetricDetailMath.levelSeries(values, window)
     val band =
         MetricDetailMath.usualBand(metric, state.history, state.date, state.range, vo2 = values)
     val dates = window.days()
-    var selected by remember(state.range, state.date, state.vo2Sport) { mutableStateOf<Int?>(null) }
+    var selected by remember(state.range, window, state.vo2Sport) { mutableStateOf<Int?>(null) }
     val unit = unitOf(metric).orEmpty()
     val rangeText = MetricDetailMath.rangeLabel(window, state.range, monthsOnly = !isVo2)
     SaltboardCard {
@@ -96,14 +104,22 @@ internal fun FitnessHistoryCard(
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             HistoryHeader(
-                if (isVo2) rangeText else stringResource(R.string.fitness_weekly, rangeText),
+                stringResource(
+                    when {
+                        !isVo2 -> R.string.fitness_weekly
+                        state.vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_history_cycling
+                        else -> R.string.fitness_vo2_history_running
+                    },
+                    rangeText,
+                ),
             )
             RangeSelector(metric.ranges, state.range, onRange)
-            if (isVo2 && state.history.secondary.keys.any { it in window }) {
+            if (isVo2 && Vo2History.showsSwitch(state)) {
                 SportToggle(state.vo2Sport, onSport)
             }
             if (series == null) {
                 ChartPlaceholder(loading = state.historyLoading)
+                if (allYears) Vo2AllYearsFooter(state, onShowEarlier, onSport)
                 return@Column
             }
             val points = series.points
@@ -112,26 +128,26 @@ internal fun FitnessHistoryCard(
                 state.vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_tooltip_cycling
                 else -> R.string.fitness_vo2_tooltip_running
             }
+            // All years name the year of each estimate.
+            val tooltipDay = if (allYears) TooltipDayYearFormat else TooltipDayFormat
             // Resolved up front: the chart calls its tooltip from a non-composable context.
             val tooltips = points.map { (index, value) ->
                 stringResource(
                     tooltipRes,
-                    dates[index].format(TooltipDayFormat),
+                    dates[index].format(tooltipDay),
                     Format.decimal(value),
                 )
             }
             val lastIndex = (dates.size - 1).coerceAtLeast(1)
-            val carry = series.carryFrom
+            // All years as dots: where they end is plain, so only a range without any is dashed.
+            val dotsOnly = allYears && !series.onlyCarried
+            val carry = series.carryFrom.takeUnless { dotsOnly }
+            val years = if (allYears) Vo2History.yearMedians(state) else emptyList()
             val refs = if (isVo2) emptyList() else fitnessAgeReferenceLines(state)
             val description = if (isVo2) {
-                vo2Description(
-                    points.map {
-                        it.second
-                    },
-                    dates,
-                    points,
-                    state.range,
-                )?.let { withUsualRange(it, band) }
+                vo2Description(dates, points, state.range, rangeText)?.let {
+                    withUsualRange(it, band)
+                }
             } else {
                 ageDescription(
                     points.map {
@@ -157,14 +173,30 @@ internal fun FitnessHistoryCard(
                     listOf(it.first.toDouble(), lastIndex.toDouble())
                 }.orEmpty(),
                 secondaryY = carry?.let { listOf(it.second, it.second) }.orEmpty(),
+                // Any distance between two dots breaks the line.
+                gapThreshold = if (dotsOnly) 0.0 else null,
+                secondaryGapThreshold = null,
+                levels = yearLevels(years, window),
                 tooltip = { i -> tooltips.getOrElse(i) { "" } },
                 contentDescription = description,
                 onSelect = { i -> selected = i },
             )
-            if (isVo2) Vo2Legends(band != null, series.onlyCarried)
+            if (dotsOnly) {
+                Vo2YearMedians(years)
+            } else if (isVo2) {
+                Vo2Legends(band != null, series.onlyCarried)
+            }
             selected?.let { i ->
                 val point = points.getOrNull(i) ?: return@let
-                SelectedPointRow(tooltips[i], dates[point.first], state.date, onShowDay)
+                val day = dates[point.first]
+                SelectedPointRow(
+                    tooltips[i],
+                    day,
+                    state.date,
+                    onShowDay,
+                    // The days end at [MetricDetailUiState.oldest]; the earlier years do not.
+                    canShowDay = !day.isBefore(state.oldest),
+                )
             }
             if (isVo2 && points.isNotEmpty()) {
                 val inRange = points.map { it.second }
@@ -176,6 +208,7 @@ internal fun FitnessHistoryCard(
                     ).map { (label, value) -> StatsTile(stringResource(label), value) },
                 )
             }
+            if (allYears) Vo2AllYearsFooter(state, onShowEarlier, onSport)
         }
     }
 }
@@ -201,24 +234,30 @@ private fun fitnessAgeReferenceLines(state: MetricDetailUiState): List<ChartRefe
     )
 }
 
+/** The VO2max chart in words; All names its dates ([rangeText]), as its years vary. */
 @Composable
 private fun vo2Description(
-    values: List<Double>,
     dates: List<LocalDate>,
     points: List<Pair<Int, Double>>,
     range: DetailRange,
+    rangeText: String,
 ): String? {
-    if (values.isEmpty()) return null
+    if (points.isEmpty()) return null
+    val values = points.map { it.second }
     val last = points.last()
+    val allYears = range == DetailRange.All
     return pluralStringResource(
-        R.plurals.fitness_vo2_chart_desc,
+        if (allYears) R.plurals.fitness_vo2_all_desc else R.plurals.fitness_vo2_chart_desc,
         values.size,
-        fitnessPeriodText(range),
+        if (allYears) rangeText else fitnessPeriodText(range),
         values.size,
         Format.decimal(values.min()),
         Format.decimal(values.max()),
         Format.decimal(last.second),
-        Format.date(dates[last.first], DateSkeleton.DAY_MONTH_LONG),
+        Format.date(
+            dates[last.first],
+            if (allYears) DateSkeleton.DAY_MONTH_YEAR_LONG else DateSkeleton.DAY_MONTH_LONG,
+        ),
     )
 }
 

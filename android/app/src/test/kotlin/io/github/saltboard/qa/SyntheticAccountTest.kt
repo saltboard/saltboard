@@ -92,6 +92,20 @@ class SyntheticAccountTest {
     }
 
     @Test
+    fun vo2MaxRisesOverSixCalendarYearsWithRidesLongAgo() {
+        val account = account(QaDataSet.Vo2MaxSixYears)
+        val all = account.maxMetrics(DateRange(account.today.minusYears(8), account.today))
+        val runs = all.mapNotNull { it.generic }
+        assertEquals("${account.today.year - 5}", runs.first().calendarDate!!.take(4))
+        val rise = runs.takeLast(10).map { it.vo2MaxPreciseValue!! }.average() -
+            runs.take(10).map { it.vo2MaxPreciseValue!! }.average()
+        assertTrue("$rise", rise in 5.0..7.0)
+        val rides = all.mapNotNull { it.cycling?.calendarDate }
+        assertEquals(4, rides.size)
+        assertTrue(rides.max() < "${account.today.minusYears(2)}")
+    }
+
+    @Test
     fun restingHeartRateRisesForThreeDays() {
         val account = account(QaDataSet.RestingHrInsight)
         val typical = account(QaDataSet.TypicalDay)
