@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.math.PI
+import kotlin.math.floor
 import kotlin.math.sin
 
 /*
@@ -134,8 +135,10 @@ fun SportArt(
  * The scene of [motif] as a full backdrop (the share image, docs/ux-activity-extras.md 3.2): the whole
  * scene fills the rows [bandTop]..[bandBottom] (px) at the full width, centred; above it the scene's top
  * row (sky) and below it its bottom row (sea, sand, road or hills) are stretched to the edges, so the
- * backdrop has no seams for any scene. [wash], when set, is laid over everything (a theme tint).
- * [setting] picks the local scene (docs/ux-art.md §7). [centerX], when set, is the scene x
+ * backdrop has no seams for any scene. The band is cut at a whole pixel row above its bottom: the
+ * layers end together a little below the viewport, and there the anti-aliased edge of each would
+ * let the layers behind it show through as a hairline. [wash], when set, is laid over everything
+ * (a theme tint). [setting] picks the local scene (docs/ux-art.md §7). [centerX], when set, is the scene x
  * (viewport units) drawn at the image's horizontal centre (the subject group's centre,
  * [sportSubject]); null centres the viewport. Decorative: draws nothing for screen readers.
  */
@@ -162,6 +165,7 @@ fun SportArtBackdrop(
         }
         // The thin edge rows, stretched: from 0 to the band top, and from the band bottom to the end.
         val edge = SCENE_EDGE_ROW
+        val seam = if (bandBottom < size.height) floor(bandBottom) else size.height
         if (bandTop > 0f) {
             clipRect(bottom = bandTop + 1f) {
                 withTransform({
@@ -171,19 +175,20 @@ fun SportArtBackdrop(
             }
         }
         if (bandBottom < size.height) {
-            clipRect(top = bandBottom - 1f) {
-                val sy = (size.height - bandBottom + 1f) / edge
+            clipRect(top = seam - 1f) {
+                val sy = (size.height - seam + 1f) / edge
                 withTransform({
-                    translate(dx, bandBottom - 1f)
+                    translate(dx, seam - 1f)
                     scale(s, sy, pivot = Offset.Zero)
                     translate(0f, -(scene.height - edge))
                 }) { prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) } }
             }
         }
-        withTransform({ translate(dx, bandTop) }) {
-            withTransform({ scale(s, s, pivot = Offset.Zero) }) {
-                prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) }
-            }
+        clipRect(bottom = seam) {
+            withTransform({
+                translate(dx, bandTop)
+                scale(s, s, pivot = Offset.Zero)
+            }) { prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) } }
         }
         if (wash != null) drawRect(wash)
     }

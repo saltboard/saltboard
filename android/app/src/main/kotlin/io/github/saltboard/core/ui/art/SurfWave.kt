@@ -3,7 +3,6 @@
 
 package io.github.saltboard.core.ui.art
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.progressSemantics
@@ -21,7 +20,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -42,19 +40,6 @@ enum class SurfWaveStyle { Bar, Compact }
 
 private const val WAVE_PERIOD_MS = 1_400L
 private const val TWO_PI = (2 * PI).toFloat()
-
-/** The system animator duration scale ("Remove animations" = 0). */
-@Composable
-fun rememberAnimatorDurationScale(): Float {
-    val context = LocalContext.current
-    return remember(context) {
-        Settings.Global.getFloat(
-            context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        )
-    }
-}
 
 /**
  * Board riding a wave.

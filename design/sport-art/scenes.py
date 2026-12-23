@@ -7,7 +7,8 @@ from shapely.geometry import Polygon, Point, box, LineString
 from shapely.ops import unary_union
 from shapely import affinity
 from art import *
-from figures import rider, along, swimmer, paddler, runner, runner_shadow, walker, hiker, road_bike, bike_shadow
+from figures import rider, along, swimmer, paddler, walker, hiker, road_bike, bike_shadow
+from runner import add_runner
 
 L_, D_ = PAL['light'], PAL['dark']
 
@@ -501,13 +502,16 @@ def run():
     add_sky_sea(sc, sun_x=RUN_SUN_X, sun_r=28, mark_sun=True)
     ground(sc, 136)
     sc.addp(stroke([(X0, 136), (X1, 136)], 2.0), 'foam', 0.9, 0.7)
-    run_road(sc)
+    road = run_road(sc)
     palm(sc, 128, 178, 1.0, lean=-8)
     palm(sc, 372, 152, 0.75, lean=8)
-    x, y, h = RUN_RUNNER
-    sc.shadow(runner_shadow(x, y, h))
-    add_rider(sc, runner(x, y, h))
+    add_runner(sc, road, *RUN_RUNNER)
     return sc
+
+
+# The trail runner, facing left down the path: feet (x, y), height, facing. He stands where the path is flat enough for
+# both feet to be clear of its edges (`art.check_feet`).
+TRAIL_RUNNER = (246, 198.5, 40, -1)
 
 
 def trail_path():
@@ -533,9 +537,9 @@ def trail():
     sc = Scene('Trail run: a dirt trail winding over green hills')
     add_sky_sea(sc, sun_x=440, sun_r=26, glint=False)
     hills(sc, [('hill1', 136, 22, 230, 0.2), ('hill2', 168, 26, 300, 2.4), ('hill3', 200, 20, 260, 4.1)])
-    sc.addp(trail_path(), 'path')
-    sc.shadow(runner_shadow(264, 196, 40, facing=-1))
-    add_rider(sc, runner(264, 196, 40, facing=-1))
+    path = trail_path()
+    sc.addp(path, 'path')
+    add_runner(sc, path, *TRAIL_RUNNER)
     return sc
 
 

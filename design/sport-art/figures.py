@@ -38,6 +38,15 @@ def _ik(root, end, l1, l2, bend):
     return root[0] + l1 * math.cos(ang), root[1] + l1 * math.sin(ang)
 
 
+def _shin_width(h, build):
+    return 0.095 * h * build
+
+
+def foot_shape(ankle, toe, h, build):
+    """The foot of a `rider` whose feet show: a capsule from the ankle to the toe."""
+    return _cap(ankle, toe, 0.8 * _shin_width(h, build))
+
+
 def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=0.0, build=1.0,
           toes=None):
     """A rider silhouette.
@@ -55,7 +64,7 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     """
     thigh, shin = 0.25 * h, 0.25 * h
     upper, fore = 0.17 * h, 0.16 * h
-    w_torso, w_leg, w_shin, w_arm = (0.17 * h * build, 0.115 * h * build, 0.095 * h * build, 0.075 * h * build)
+    w_torso, w_leg, w_shin, w_arm = (0.17 * h * build, 0.115 * h * build, _shin_width(h, build), 0.075 * h * build)
     head_r = 0.085 * h * (0.5 + 0.5 * build)
     parts = []
     # torso: a capsule from the hip to the neck, a little wider at the chest
@@ -75,7 +84,7 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
         parts.append(_taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
         parts.append(_taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
         if toes is not None:
-            parts.append(_cap(foot, toes[i], 0.8 * w_shin))
+            parts.append(foot_shape(foot, toes[i], h, build))
     # arms from the shoulder (just below the neck)
     shoulder = (neck[0] - sx / sl * w_torso * 0.25, neck[1] - sy / sl * w_torso * 0.25)
     for hand, bend in zip(hands, elbow_bend):
@@ -129,30 +138,8 @@ def paddler(bx, by, h):
     return body, shaft, grip, blade_c, ang
 
 
-def _mirror(g, x, facing):
+def mirror(g, x, facing):
     return g if facing > 0 else affinity.scale(g, -1, 1, origin=(x, 0))
-
-
-def runner(x, y, h, facing=1):
-    """A runner mid-stride, feet at the ground line y (x = under the hips), facing right (+1) or left: the body
-    leaning 10 degrees forward, the front foot reaching ahead of the hips, the back foot pushing off with its toe on
-    the ground, the arms bent and swinging opposite the legs. A lean build (0.8) with visible feet. Pose in units of
-    a 46-unit-tall runner, scaled by h."""
-    k = h / 46.0
-
-    def P(dx, dy):
-        return (x + dx * k, y + dy * k)
-
-    g = rider(hip=P(0, -21.6), neck=P(2.6, -36.6), feet=(P(5.8, -3.1), P(-15.2, -5.1)),
-              hands=(P(12.9, -32.9), P(-5.3, -23.3)), h=h, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=4,
-              build=0.8, toes=(P(10.4, -2.7), P(-14.7, -0.4)))
-    return _mirror(g, x, facing)
-
-
-def runner_shadow(x, y, h, facing=1):
-    """The small flat shadow under a `runner` with the same arguments: an ellipse on the ground line."""
-    k = h / 46.0
-    return ground_shadow(x - 2.0 * k * facing, y + 0.4 * k, 10.0 * k, 1.4 * k)
 
 
 def ground_shadow(cx, cy, rx, ry):
@@ -174,7 +161,7 @@ def walker(x, y, h, facing=1, lean=0.02):
               feet=((x + 0.13 * h, y), (x - 0.12 * h, y - 0.01 * h)),
               hands=((x + 0.09 * h + lean * h, y - 0.5 * h), (x - 0.07 * h, y - 0.5 * h)), h=h,
               knee_bend=(-1, -1), elbow_bend=(1, -1))
-    return _mirror(g, x, facing)
+    return mirror(g, x, facing)
 
 
 def hiker(x, y, h, facing=1):
@@ -185,7 +172,7 @@ def hiker(x, y, h, facing=1):
                            origin=(x, y - 0.7 * h))
     hand = (x + 0.17 * h, y - 0.5 * h)
     pole = LineString([(hand[0] - 0.01 * h, hand[1] - 0.06 * h), (x + 0.27 * h, y)]).buffer(0.018 * h)
-    return _mirror(unary_union([body, pack]), x, facing), _mirror(pole, x, facing)
+    return mirror(unary_union([body, pack]), x, facing), mirror(pole, x, facing)
 
 
 def road_bike(x0, gy, r):

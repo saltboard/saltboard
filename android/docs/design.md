@@ -208,7 +208,8 @@ never for body text.
 - Use the **expressive** springs (`defaultSpatialSpec`, `fastSpatialSpec`) for spatial moves: ring fill, card expand
   and the shared-element transition from row to detail. Use `defaultEffectsSpec` for color and alpha, because it does not overshoot.
 - Number count-up runs 400 ms with `animateIntAsState(fastSpatialSpec)` and **only on first load**, never on refresh.
-- When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap.
+- When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap. Read it only through
+  `rememberAnimatorDurationScale()`, which follows the setting while the app runs.
 - Predictive back (M3 predictive-back motion; `navigation/PredictiveBackFrame.kt`, math in
   `core/ui/components/PredictiveBackTransform.kt`, unit-tested). While the back gesture is dragged on a pushed screen
   (activity detail, metric detail, Day, filtered activities, Settings, licences, Share), the screen becomes a card: it
