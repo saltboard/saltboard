@@ -276,6 +276,9 @@ Studio) and JDK 21.
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
 
+The unit tests run in up to four processes; with less than 16 GB of memory, use `gradle --max-workers=2` or
+`org.gradle.workers.max=2` in `~/.gradle/gradle.properties`.
+
 `tools/check-style.sh` needs only git, curl and Java: it downloads ktlint and detekt once from their GitHub
 releases, pinned by version and SHA-256, and reports findings in the files changed since `origin/main` in seconds.
 It exits with 1 on findings, so it can be a git hook: a `.git/hooks/pre-push` with the two lines `#!/bin/sh` and
