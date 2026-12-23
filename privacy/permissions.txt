@@ -12,8 +12,11 @@ android.permission.INTERNET
 android.permission.ACCESS_NETWORK_STATE
 # WorkManager (androidx.work), which runs the hourly background refresh, declares them to keep the phone awake, to
 # schedule work again after a restart and for long-running (foreground) work. The app starts no foreground work.
-# WAKE_LOCK and FOREGROUND_SERVICE serve only that kind of work, so the app does not use them: they stay only
-# because WorkManager declares them for its own service.
+# WAKE_LOCK and FOREGROUND_SERVICE serve only that kind of work (in WorkManager 2.12.0 only Processor.startForeground
+# takes a wake lock; Android itself keeps the phone awake for the refresh), so the app does not use them. They stay
+# because WorkManager counts on them: without them, an update that uses them elsewhere would end the refresh with a
+# SecurityException in the background, where no check in CI sees it. RECEIVE_BOOT_COMPLETED is used: with it,
+# WorkManager's RescheduleReceiver is told about a restart and schedules the refresh again.
 android.permission.WAKE_LOCK
 android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.FOREGROUND_SERVICE
