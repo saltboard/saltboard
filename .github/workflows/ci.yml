@@ -319,6 +319,9 @@ jobs:
       - name: QA render dependency store (tests)
         run: python3 tools/test-qa-render-store.py
 
+      - name: Focused tests script (tests)
+        run: tools/test-run-focused-tests.py
+
       # Its ktlint and detekt versions are the build's, and the pinned downloads match their checksums.
       - name: Style check script (tests)
         run: tools/test-check-style.sh

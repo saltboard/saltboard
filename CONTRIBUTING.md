@@ -272,6 +272,7 @@ Studio) and JDK 21.
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
+| Focused tests script | repo root: `tools/test-run-focused-tests.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
@@ -288,6 +289,26 @@ until they match.
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
+
+### Focused tests
+
+When CI fails in one or a few test classes, check the fix with the **Focused tests** workflow instead of a full CI
+run: **Actions** → **Focused tests** → **Run workflow**, choose the branch and name the classes, separated by spaces
+or commas. It compiles the app and runs only them, in about three minutes.
+
+- **Names**: `LoginViewModelTest`, some methods `ShareCardModelFormatTest.the*`, or several classes `Qa*Test`; at most 20
+  classes. A name that matches no test class fails before the build.
+- **Repeat** (1 to 20) runs the tests that many times and reports how often each one failed: for a test that fails
+  only now and then.
+- The log shows each failure with its stack trace; the job summary lists the failed tests.
+
+```sh
+gh workflow run focused-tests.yml --ref <branch> -f classes="LoginViewModelTest TodayPartsTest" -f repeat=5
+```
+
+It needs write access; on a fork, run it in the fork's Actions. It is not a required check: push the fix as usual, and
+CI, which runs every test, stays the judge. The render tests (share previews, RTL previews, QA screenshots) run only
+in their own workflows. Locally: `TEST_CLASSES="LoginViewModelTest" tools/run-focused-tests.py`.
 
 ## Dependency verification
 
