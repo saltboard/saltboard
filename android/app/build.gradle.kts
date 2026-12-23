@@ -390,5 +390,11 @@ tasks.withType<Test>().configureEach {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
         maxHeapSize = "4g"
+    } else {
+        // The test classes are spread over parallel processes, one per core. At most four: with the
+        // Gradle and Kotlin daemons (gradle.properties) they fit into the 16 GB of a CI runner. A
+        // class stays in one process, and each process loads Robolectric's Android framework itself.
+        maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
+        maxHeapSize = "512m"
     }
 }

@@ -31,6 +31,8 @@ jobs:
   # below, which is the required check. Both jobs restore Gradle User Home from the cache that setup-gradle saves
   # on main, including the local build cache (org.gradle.caching=true in android/gradle.properties), so neither
   # starts from an empty cache.
+  # The steps of a job share one Gradle daemon, so only the first pays for its start. The runner is thrown away
+  # after the job, and with it the daemon.
   lint:
     name: Android lint
     runs-on: ubuntu-latest
@@ -59,7 +61,7 @@ jobs:
           cache-cleanup: never
 
       - name: Kotlin style (Spotless + ktlint)
-        run: gradle --no-daemon spotlessCheck
+        run: gradle spotlessCheck
 
       # Baselines (CONTRIBUTING.md): existing findings are listed in the baseline, new ones fail. When a
       # baseline is missing (e.g. a new check), it is generated and uploaded as an artifact to be
@@ -67,20 +69,20 @@ jobs:
       - name: detekt
         run: |
           if [ ! -f config/detekt/baseline.xml ]; then
-            gradle --no-daemon detektBaseline
+            gradle detektBaseline
             echo "::error::config/detekt/baseline.xml was missing: download the 'baselines' artifact and commit it."
             exit 1
           fi
-          gradle --no-daemon detekt
+          gradle detekt
 
       - name: Android Lint
         run: |
           if [ ! -f app/lint-baseline.xml ]; then
-            gradle --no-daemon lintRelease || true
+            gradle lintRelease || true
             echo "::error::app/lint-baseline.xml was missing: download the 'baselines' artifact and commit it."
             exit 1
           fi
-          gradle --no-daemon lintRelease
+          gradle lintRelease
           # minSdk 31 (ADR 0009): a call above the minimum must be gated, never baselined.
           if grep -q 'id="NewApi"' app/lint-baseline.xml; then
             echo "::error::app/lint-baseline.xml contains NewApi issues: gate those calls instead."
@@ -132,17 +134,21 @@ jobs:
           # Gradle's own cleanup still removes files unused for 30 days.
           cache-cleanup: never
 
-      - name: Unit tests + coverage
-        run: gradle --no-daemon --stacktrace koverXmlReportDebug koverHtmlReportDebug
+      - name: Unit tests + coverage, debug build
+        run: gradle --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
 
-      - name: Debug build
-        run: gradle --no-daemon assembleDebug
+      # The number of tests, the slowest classes and the line coverage (android/docs/code-quality-tooling.md 2).
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          ../tools/summarize-tests.py app/build/test-results/testDebugUnitTest \
+            app/build/reports/kover/reportDebug.xml | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Privacy allowlist (privacy/, privacy/README.md): every runtime dependency group must be allowed, no tracking SDK.
       - name: Runtime dependencies and allowlist
         run: |
           mkdir -p build/deps
-          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > build/deps/tree.txt
+          gradle -q :app:dependencies --configuration releaseRuntimeClasspath > build/deps/tree.txt
           python3 - build/deps/tree.txt > build/deps/modules.txt <<'PY'
           import re, sys
           mods = set()
@@ -163,7 +169,7 @@ jobs:
         run: |
           mkdir -p build/deps/manifests
           for dev in false true; do
-            gradle --no-daemon -q -PprBuild="$dev" :app:processReleaseMainManifest :app:processDebugMainManifest
+            gradle -q -PprBuild="$dev" :app:processReleaseMainManifest :app:processDebugMainManifest
             for type in Release Debug; do
               cp "app/build/intermediates/merged_manifest/${type,,}/process${type}MainManifest/AndroidManifest.xml" \
                 "build/deps/manifests/${type,,}-dev-$dev.xml"

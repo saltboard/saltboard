@@ -14,11 +14,14 @@ import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.shows
+import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -29,7 +32,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * The QA job's scroll positions (#219) and its past day, filtered list and licence text screens
@@ -48,7 +50,7 @@ class QaScrollRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val scroller by lazy { QaScroller(compose, ::settle) }
+    private val scroller by lazy { QaScroller(compose, compose::settle) }
 
     @Test
     fun weekScrollsToACardBelowTheWindow() {
@@ -56,7 +58,7 @@ class QaScrollRenderTest {
         val weight = compose.activity.getString(R.string.trends_weight_title)
         assertTrue("Weight is below the window at first", !onScreen(weight))
         scroller.scrollTo(QaScroll.parse("weight"))
-        assertTrue("Weight is in the window", onScreen(weight))
+        waitOnScreen("Weight", weight)
     }
 
     @Test
@@ -66,7 +68,7 @@ class QaScrollRenderTest {
         assertTrue("Body Battery is below the window at first", !onScreen(bodyBattery))
         // The card key is the enum name BodyBattery, written body-battery.
         scroller.scrollTo(QaScroll.parse("body-battery"))
-        assertTrue("Body Battery is in the window", onScreen(bodyBattery))
+        waitOnScreen("Body Battery", bodyBattery)
     }
 
     @Test
@@ -75,7 +77,7 @@ class QaScrollRenderTest {
         val contributors = compose.activity.getString(R.string.settings_contributors)
         assertTrue("About is below the window at first", !onScreen(contributors))
         scroller.scrollTo(QaScroll.End)
-        assertTrue("About is in the window at the end", onScreen(contributors))
+        waitOnScreen("About", contributors)
     }
 
     @Test
@@ -157,8 +159,21 @@ class QaScrollRenderTest {
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(container, route) }
-        settle(SETTLE_STEPS)
+        val content = contentOf(screen, account)
+        compose.settleUntil(SETTLE_STEPS, "$screen, loaded, with \"$content\"") {
+            compose.shows(content, substring = true) && !compose.showsLoading()
+        }
         return account
+    }
+
+    /** A text [screen] shows once its content is there. */
+    private fun contentOf(screen: String, account: SyntheticAccount): String = when (screen) {
+        "week", "month" -> compose.activity.getString(R.string.trends_totals_title)
+        "day" -> compose.activity.getString(R.string.today_sleep_title)
+        "settings" -> compose.activity.getString(R.string.settings_units_item)
+        "activities-filtered" -> account.activities.first().type.title
+        "licence-text" -> "1. Definitions."
+        else -> error("no content for $screen")
     }
 
     /**
@@ -172,6 +187,10 @@ class QaScrollRenderTest {
             .map { it.boundsInRoot }
             .any { it.height > 1f && it.top >= window.top && it.bottom <= window.bottom }
     }
+
+    /** Waits until [text] of the card [name] is in the window: a card loads on its own. */
+    private fun waitOnScreen(name: String, text: String) =
+        compose.settleUntil(steps = 0, "$name is in the window") { onScreen(text) }
 
     /** Whether a node holding [text] starts inside the window (a long text runs on below it). */
     private fun startsOnScreen(text: String): Boolean {
@@ -187,18 +206,7 @@ class QaScrollRenderTest {
         SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
     ).fetchSemanticsNodes().maxOf { it.config[SemanticsProperties.VerticalScrollAxisRange].value() }
 
-    /** As [ScreenshotRenderTest]: background work on real threads, the UI on the test's clock. */
-    private fun settle(steps: Int) {
-        repeat(steps) {
-            Thread.sleep(STEP_MILLIS)
-            ShadowLooper.idleMainLooper(STEP_MILLIS, TimeUnit.MILLISECONDS)
-            compose.mainClock.advanceTimeBy(STEP_MILLIS)
-            compose.waitForIdle()
-        }
-    }
-
     private companion object {
         const val SETTLE_STEPS = 40
-        const val STEP_MILLIS = 50L
     }
 }
