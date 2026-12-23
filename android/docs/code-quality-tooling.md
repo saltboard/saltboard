@@ -26,6 +26,8 @@ wildcard imports. Spotless was chosen over the ktlint-gradle plugin because one 
   `app/src/generated/kotlin` (one exclude for the whole folder) — change its generators in `tools/` or
   `design/` instead. `GarminProductCodes.kt` is generated into `build/` and never formatted.
 - **Use**: `gradle spotlessApply` formats; CI runs `gradle spotlessCheck` (blocking, before the tests).
+- **Before a push**: `tools/check-style.sh` (repository root) runs the same ktlint and detekt versions without Gradle on
+  the changed files (`CONTRIBUTING.md`).
 - **Formatting-only commits** are listed in `.git-blame-ignore-revs` at the repository root (GitHub uses it
   in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
   a whole-tree reformat is produced by CI (`spotlessApply`) and committed from its output.
@@ -36,9 +38,11 @@ ktlint wraps code at 100 columns, but not comments, string literals and some lon
 `when` branches, call chains on one line). Lines over 100 columns that it leaves (mostly comments) are
 allowed: their lint is **suppressed in Spotless**
 (`suppressLintsFor { step = "ktlint"; shortCode = "standard:max-line-length" }`), so CI is green while the
-rest of the style is enforced. Not done in `.editorconfig` on purpose: `ktlint_standard_max-line-length =
-disabled` there also switches off the wrapping rules that run after it, so far less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after
-which the suppression is removed.
+rest of the style is enforced. In a file with such a line, though, Spotless enforces nothing else of ktlint's
+formatting: a step that reports a finding, a suppressed one included, leaves the file as it is, so `spotlessCheck`
+accepts it and `tools/check-style.sh` does the same. Not done in `.editorconfig` on purpose:
+`ktlint_standard_max-line-length = disabled` there also switches off the wrapping rules that run after it, so far
+less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after which the suppression is removed.
 
 ## 2. Coverage: Kover
 
@@ -52,8 +56,9 @@ JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
   `app/src/generated/kotlin` (`generatedKotlinClasses` in `build-logic/` lists them from the folder). Plain
   functions and classes in UI packages (`core.ui.theme`, `core.ui.components`, `core.ui.map`) are measured like
   any other code.
-- **CI**: step "Unit tests + coverage", then "Coverage summary" writes the total and a per-package table to
-  the job summary (and the log); the HTML report and XML are uploaded in the `reports` artifact.
+- **CI**: step "Unit tests + coverage, debug build", then "Coverage summary" (`tools/summarize-tests.py`) writes the
+  number of tests, the slowest classes, the total and a per-package table to the job summary (and the log); the HTML
+  report and XML are uploaded in the `reports` artifact.
 - **No gate** (no `verify` rule): coverage is a review aid (§2.2).
 
 ### 2.1 Measured
@@ -88,7 +93,8 @@ resolves them, one configuration per level (`robolectricAndroidAll<level>` in `a
 configuration keeps only the highest version of a module; versions in `gradle/libs.versions.toml`), so dependency
 verification checks their SHA-256 like every other artifact (CONTRIBUTING.md "Dependency verification"). The
 `robolectricJars` task copies them into `app/build/robolectric-android-all`, which every test task hands to
-Robolectric as `robolectric.dependency.dir`, so Robolectric never downloads a jar itself (#209). `RobolectricJarsTest`
+Robolectric as `robolectric.dependency.dir`, so Robolectric never downloads a jar itself (#209). With `-PqaScreenshots`
+only the level of `ScreenshotRenderTest` is resolved, which keeps the renders' downloads small. `RobolectricJarsTest`
 fails when the property is missing or an SDK level used in the tests has no jar. The jar versions belong to the
 Robolectric version (its `AndroidSdk.kt`): a Robolectric update that changes them updates the catalog entries and
 their checksums in the same pull request; Dependabot leaves the jars alone.

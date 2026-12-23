@@ -256,6 +256,7 @@ Studio) and JDK 21.
 
 | Check | Command (from `android/` unless noted) | Fix |
 |---|---|---|
+| **Before a push**: Kotlin style, licence headers and detekt in changed files, without Gradle | repo root: `tools/check-style.sh [<base> \| --all]` (tests: `tools/test-check-style.sh`) | apply the printed diff or fix the finding |
 | Kotlin style and licence headers (ktlint via Spotless) | `gradle spotlessCheck` | `gradle spotlessApply` |
 | Unit tests + coverage | `gradle testDebugUnitTest` (coverage: `gradle koverHtmlReportDebug`) | |
 | Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |
@@ -272,8 +273,18 @@ Studio) and JDK 21.
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
-| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
+| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
+
+The unit tests run in up to four processes; with less than 16 GB of memory, use `gradle --max-workers=2` or
+`org.gradle.workers.max=2` in `~/.gradle/gradle.properties`.
+
+`tools/check-style.sh` needs only git, curl and Java: it downloads ktlint and detekt once from their GitHub
+releases, pinned by version and SHA-256, and reports findings in the files changed since `origin/main` in seconds.
+It exits with 1 on findings, so it can be a git hook: a `.git/hooks/pre-push` with the two lines `#!/bin/sh` and
+`exec tools/check-style.sh`. CI stays the judge. A pull request that updates ktlint or detekt in
+`gradle/libs.versions.toml` updates the script's version and SHA-256 too; CI's "Style check script (tests)" fails
+until they match.
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
@@ -306,9 +317,10 @@ builds resolve: plugins, the build, release runtime and test classpaths, Robolec
   downloads that remain.
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
-checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
-the Gradle build or the Gradle version it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home
-and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
+checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that can
+change the dependencies (`tools/dependency-changes.py`: the version catalog, the Gradle version, build scripts
+except parts that declare no dependency) it runs `tools/write-verification-metadata.sh` with an empty Gradle User
+Home and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
 artifact and fails. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
 code: use them for Dependabot and maintainers' pull requests; a contributor commits the checksums from their own
 run. Then:
@@ -340,7 +352,7 @@ the job runs the pull request's code, so it has a read-only token and never push
 workflow token would not start CI again, so automating it would need a long-lived write token.
 
 **Locally** (JDK 21, Gradle 9.6.1, Android SDK), from the repository root: `tools/write-verification-metadata.sh`
-adds what the CI and release builds resolve; for a task it does not run (for example a build with
+adds what the CI and release builds resolve, without building; for a build it does not cover (for example one with
 `-PfitProductNames=true`, which resolves the Garmin FIT SDK), run that task with
 `gradle --write-verification-metadata sha256 <task>` from `android/`. Gradle only adds entries and keeps the
 `<configuration>` block. To drop entries of versions no longer used, delete the `<component>` elements and run the
