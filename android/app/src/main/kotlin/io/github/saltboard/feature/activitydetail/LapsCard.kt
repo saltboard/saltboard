@@ -108,10 +108,13 @@ private fun LapsTitle(model: LapsModel) {
             model.imperial(R.string.act_splits_per_km, R.string.act_splits_per_mi),
         )
 
-        repeat != null -> stringResource(
-            R.string.act_intervals_repeat,
-            model.workCount,
-            model.distanceText(repeat),
+        // One isolate around the whole: with an inner one Arabic draws the unit before the number.
+        repeat != null -> Bidi.isolate(
+            stringResource(
+                R.string.act_intervals_repeat,
+                model.workCount,
+                Bidi.strip(model.distanceText(repeat)),
+            ),
         )
 
         else -> Format.integer(model.selectable.size)

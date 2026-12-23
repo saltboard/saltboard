@@ -283,7 +283,8 @@ fun statsFor(
 
         DetailKind.Swim -> {
             add(
-                R.string.act_stat_distance_approx,
+                // Only open water is measured by GPS; a pool counts lengths.
+                if (openWater) R.string.act_stat_distance_approx else R.string.act_stat_distance,
                 f.length(s.distance, swimUnit),
                 comparison = if (openWater) {
                     Comparison.of(

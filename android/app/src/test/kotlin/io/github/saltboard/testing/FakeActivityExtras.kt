@@ -3,6 +3,7 @@
 
 package io.github.saltboard.testing
 
+import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.repository.ActivityExtrasRepository
 
@@ -13,7 +14,11 @@ import io.github.saltboard.data.repository.ActivityExtrasRepository
 class FakeActivityExtras(
     var result: suspend (activityId: Long) -> FitFileResult = { FitFileResult.NoFile },
 ) : ActivityExtrasRepository {
+    /** What [cached] answers: nothing on the phone by default. */
+    var onPhone: ActivityRuns? = null
     val loads = mutableListOf<Pair<Long, Boolean>>()
+
+    override suspend fun cached(activityId: Long): ActivityRuns? = onPhone
 
     override suspend fun load(activityId: Long, refresh: Boolean): FitFileResult {
         loads += activityId to refresh

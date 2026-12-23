@@ -323,7 +323,7 @@ fun buildActivityDetailUi(
         heartRate = hr,
         speed = speed,
         waterHrCaveat = water && hrRecorded,
-        distanceApprox = kind == DetailKind.Swim && (summary.distance ?: 0.0) > 0.0,
+        distanceApprox = openWater && (summary.distance ?: 0.0) > 0.0,
         hrNotRecorded = !hrRecorded,
         hotSeasonRun = kind == DetailKind.Run && start != null && start.month in HotSeason.MONTHS,
         // Unknown maker = plain "Garmin" (the brand guidelines' fallback); only a named other maker changes it.

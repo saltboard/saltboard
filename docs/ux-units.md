@@ -36,8 +36,8 @@ pace is converted, not only relabelled: 100 yd = 91.44 m, so 1:49 /100 m is 1:40
   known field of the list response carries the pool's unit (the reference responses hold no pool swim) and the app
   does not download a FIT file for a row.
 - **Until the FIT file is read** (the first time an activity is opened), and when Garmin has none, the detail shows
-  meters. The file then changes the values in place, in the same tiles; the parsed file is cached, so the next visit
-  opens in yards. The share image reads the file before it draws.
+  meters. The file then changes the values in place, in the same tiles; the parsed file is cached and read
+  before a pool swim is first drawn, so the next visit opens in yards. The share image reads the file before it draws.
 
 ## 2. Default
 

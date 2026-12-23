@@ -35,7 +35,7 @@
     <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
     <ID>CyclomaticComplexMethod:GitHubReleases.kt$GitHubReleases$private fun versionOf( tag: String, preRelease: Boolean, title: String?, ): Pair&lt;ReleaseChannel, SemVer&gt;?</ID>
     <ID>CyclomaticComplexMethod:HistoryMappers.kt$HistoryMappers$fun fromDailySummaries(metric: DetailMetric, days: List&lt;DailySummaryV2&gt;): HistoryData</ID>
-    <ID>CyclomaticComplexMethod:LapRow.kt$@Composable internal fun LapRow( model: LapsModel, seg: LapSegment, head: List&lt;Cell&gt;, color: Color, accent: Color, isSelected: Boolean, large: Boolean, expanded: Boolean, onToggleLengths: () -&gt; Unit, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LapRow.kt$@Composable internal fun LapRow( model: LapsModel, seg: LapSegment, head: List&lt;Cell&gt;, poolLeading: Dp, color: Color, accent: Color, isSelected: Boolean, large: Boolean, expanded: Boolean, onToggleLengths: () -&gt; Unit, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:LapRow.kt$private fun valueCells(model: LapsModel, seg: LapSegment): List&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:LapTable.kt$@Composable internal fun LapTable( model: LapsModel, color: Color, accent: Color, selected: Int?, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:LapsCard.kt$@Composable private fun LapChart( model: LapsModel, chart: LapChartModel, color: Color, selected: Int?, onSelect: (Int) -&gt; Unit, )</ID>

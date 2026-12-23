@@ -38,8 +38,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 - **Nothing extra inside a tile:** comparisons and notes never add a line. The value and its unit ("2:05 /500 m") are one
   line that shrinks to fit a narrow tile rather than cut or wrap the unit.
 - **TalkBack reads a tile as one text** ("label, value[, caveat]"): the tile clears its children's semantics
-  (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters is read in words:
-  "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.perMeters`, `spokenPacePerMeters`).
+  (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters or yards is read in words:
+  "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.per`, `spokenPacePerLength`).
 - **Rowing** (`indoor_rowing` on the machine, `rowing_v2` on the water): an **Avg split** tile, the pace per 500 m from
   the average moving speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
   which move to the front (`withSplitTile`): rowers and the rowing machine's monitor judge a session by these three.
@@ -58,8 +58,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 
 - **No separate banners for these caveats:** the "Wrist heart rate is less accurate in water" and "invalid altitude"
   note rows under the title are gone; the dimmed tiles carry them behind their ⓘ (less clutter, one place to
-  look). The HR chart's own subtitle still says it. Notes that belong to no tile (approximate GPS distance in a
-  pool, HR not recorded, hot-season run) stay as note rows.
+  look). The HR chart's own subtitle still says it. Notes that belong to no tile (approximate GPS distance in
+  open water, HR not recorded, hot-season run) stay as note rows.
 - Short labels so they fit one line at 100 % font in three columns: "Intensity" (not "Intensity min"), "Elev. gain",
   "Session" / "Moving" / "Active" (not "… time"; the stopwatch icon says it is a time). At 200 % font the grid has two
   columns and labels may wrap to two lines.
@@ -193,7 +193,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   faster** and **down for slower**, labelled "▲ faster" and "▼ slower" at the top-left and bottom-left corners. This works for pace (lower is faster) and speed alike.
 - **Bar width = lap distance** (time for time-based laps such as pool rests or time intervals). A short last lap is a narrow bar,
   so its noisy pace doesn't look as important as a full lap.
-- **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, 2 s/100 m, or 5 s/500 m for rowing).
+- **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, 2 s/100 m or yd, or 5 s/500 m for rowing).
   There are three gridlines: −span, average and +span (`android/docs/design.md` §5).
 - **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, are clipped to the span, never count as "Fastest"
   and do not set the span.
@@ -211,7 +211,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 - Rows are **48 dp minimum** (they are tap targets). The row starts with a number disc in the activity color, like run rows; the fastest lap's
   disc uses the longest-run accent, and the row shows "★ Fastest" as text, whole in
-  every language: beside the disc, or under the row's values where the lap column is too narrow for it. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
@@ -222,7 +222,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   - Mixed distances (lap button): **Lap · Dist. · Time · Pace/Speed · Avg HR**.
   - Cycling: **Lap · Dist. · Time · km/h · Avg W**. The power column appears only when a power meter recorded it.
   - Walk and hike: **km · Time · Elev. ↑ / ↓ · Avg HR**.
-  - Pool: **Interval · Time · vs avg · SWOLF** plus a chevron. Expanding an interval lists its lengths (time, stroke, SWOLF) as
+  - Pool: **Interval · Time · vs avg · SWOLF** plus a chevron. Every interval shows its distance beside its number, or
+    in all rows under it when the widest one does not fit beside it in a selected row's bold text. Expanding an interval lists its lengths (time, stroke, SWOLF) as
     32 dp sub-rows. Between intervals there is a non-interactive "Rest 0:30" divider row.
   - Structured workouts: step names ("Warm-up", "1 · Run", "Recover", …). Work steps use `bodyLarge` at 48 dp, other steps
     use `bodyMedium` in `onSurfaceVariant` at 36 dp (not tappable).
@@ -237,7 +238,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
   meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". The row's action says what
   a tap does ("Show on map", "Show details" for a lap without GPS, "Show the whole activity" on the selected row). A pace per
-  meters is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerMeters`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
+  meters or yards is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerLength`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
 
 ---
 
@@ -328,7 +329,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 | Wakesurf / water sports | waves (runs) | Longest wave, Max speed, On the water (active time) |
 | Run, walk, hike | distance | Time, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
 | Ride | distance | Time, Avg speed, Elev. gain |
-| Pool swim | distance | Time, Pace /100 m, Intervals ("6 × 100 m") |
+| Pool swim | distance | Time, Pace /100 m or /100 yd, Intervals ("6 × 100 m", "6 × 100 yd"), in the pool's unit (`ux-units.md` §1) |
 | Open water | distance | Time, Pace /100 m, Avg HR |
 | Rowing (machine, water) | distance | Time, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
 | Strength, cardio | duration | Calories, Avg HR, Max HR |

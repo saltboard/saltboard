@@ -8,14 +8,20 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.ActivityRunsStore
+import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.testing.FakeActivityExtras
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -88,6 +94,47 @@ class ActivityDetailFitAndReturnTest {
         assertNull(loaded.fitNotice)
         assertEquals(5, loaded.ui.runs?.rows?.size)
         assertEquals(2, repo.downloads)
+    }
+
+    private fun poolSwim(extras: FakeActivityExtras): ActivityDetailViewModel {
+        val repo = DetailRepository()
+        repo.activity = Activity(
+            activityId = 7L,
+            activityTypeDTO = ActivityType(typeKey = "lap_swimming"),
+            summaryDTO = ActivitySummary(distance = 274.32, duration = 360.0),
+        )
+        return ActivityDetailViewModel(7L, repo, extras)
+    }
+
+    private fun yardPool(): ActivityRuns = FitRuns.fromFit(
+        FitRuns.fitBytes(fixture("fit_pool_yards_synthetic.zip").inputStream())!!,
+    )
+
+    private fun ActivityDetailViewModel.distance() = state.value.data!!.ui.stats.first().value
+
+    /** The first thing drawn is already in yards: the cached file is read before it. */
+    @Test
+    fun aCachedYardSwimOpensInYards() = runTest(dispatcher) {
+        val extras = FakeActivityExtras { awaitCancellation() }
+        extras.onPhone = yardPool()
+        val vm = poolSwim(extras)
+        assertEquals(StatValue("300", "yd"), vm.distance())
+        assertEquals(FitExtrasState.Loaded, vm.state.value.data!!.fit)
+        assertEquals(0, extras.loads.size)
+    }
+
+    /** Extras cached without the unit show their laps while the file is downloaded again. */
+    @Test
+    fun anOutdatedPoolSwimShowsItsLapsDuringTheDownload() = runTest(dispatcher) {
+        val download = CompletableDeferred<FitFileResult>()
+        val extras = FakeActivityExtras { download.await() }
+        extras.onPhone = yardPool().copy(poolUnit = null, version = 8)
+        val vm = poolSwim(extras)
+        assertEquals(StatValue("274", "m"), vm.distance())
+        assertNotNull(vm.state.value.data!!.ui.laps)
+        assertEquals(1, extras.loads.size)
+        download.complete(FitFileResult.Loaded(yardPool()))
+        assertEquals(StatValue("300", "yd"), vm.distance())
     }
 
     @Test

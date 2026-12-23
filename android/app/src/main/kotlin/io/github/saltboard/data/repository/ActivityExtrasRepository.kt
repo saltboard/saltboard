@@ -13,9 +13,17 @@ import io.github.saltboard.data.model.FitFileResult
  */
 interface ActivityExtrasRepository {
     /**
+     * The FIT extras of [activityId] already on the phone, never from the network and without
+     * waiting for a download; null when there are none. They can be [ActivityRuns.isOutdated].
+     */
+    suspend fun cached(activityId: Long): ActivityRuns?
+
+    /**
      * The parsed FIT extras of [activityId]: from the cache unless [refresh], else downloaded and
      * parsed. Throws [io.github.saltboard.data.error.GarminException] when the download fails
-     * (offline, 429, 404, ...), so the screen can say why and offer Retry.
+     * (offline, 429, 404, ...), so the screen can say why and offer Retry. Extras that are
+     * [ActivityRuns.isOutdated] are downloaded again, and answered as they are when that brings
+     * nothing.
      */
     suspend fun load(activityId: Long, refresh: Boolean = false): FitFileResult
 

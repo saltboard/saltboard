@@ -155,6 +155,7 @@ internal fun LapTable(
     var expanded by rememberSaveable { mutableStateOf<Int?>(null) }
     val large = LocalDensity.current.fontScale > 1.3f
     val head = headers(model)
+    val poolLeading = poolLeadingWidth(model)
     val rows = if (!showAll &&
         model.segments.size > COLLAPSE_ABOVE
     ) {
@@ -172,7 +173,7 @@ internal fun LapTable(
 
                 else -> {
                     LapRow(
-                        model, seg, head, color, accent,
+                        model, seg, head, poolLeading, color, accent,
                         selected == seg.number && seg.number != null, large,
                         expanded = expanded == seg.index,
                         onToggleLengths = {
