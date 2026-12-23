@@ -76,14 +76,17 @@ internal data class CardShape(
 ) {
     /**
      * This shape without the summary lines [summary]'s period cannot show yet (too few days so
-     * far), without the change line of a day metric before the first completed day, and without
-     * the hot-season note when the period shows none, so the card loads without a jump; the band
-     * legend only where the period can have a valid baseline ([restingHrBandFits]).
+     * far), without the change line of a day metric (and the hot-season note that explains it)
+     * before the first completed day, and without that note when the period shows none, so the
+     * card loads without a jump; the band legend only where the period can have a valid baseline
+     * ([restingHrBandFits]).
      */
     fun fitting(summary: TrendsSummary): CardShape = copy(
         change = change && (ofNight || summary.comparesDays),
         heroSummary = heroSummary && summary.statusShareFits,
-        hotSeasonNote = hotSeasonNote?.takeIf { summary.hotSeasonNote },
+        hotSeasonNote = hotSeasonNote?.takeIf {
+            summary.hotSeasonNote && (ofNight || summary.comparesDays)
+        },
         changeSummary = changeSummary && summary.usualTimesFit,
         bandLegend = bandLegend?.takeIf { summary.restingHrBandFits },
     )
@@ -131,7 +134,7 @@ internal fun TrendCardSkeleton(
         if (shape.heroSummary) SkeletonLine(block, typography.labelMedium, 160.dp)
         if (shape.statLine) SkeletonLine(block, typography.bodyMedium, 200.dp)
         if (shape.change) ChangeLinePlaceholder(reference)
-        shape.secondChange?.let { LabelledChangePlaceholder(it, reference) }
+        shape.secondChange?.let { ScoreChangePlaceholder(it, reference) }
         shape.hotSeasonNote?.let { SkeletonText(stringResource(it), typography.labelSmall) }
         if (shape.changeSummary) SkeletonLine(block, typography.labelMedium, 240.dp)
         ChartSkeleton(height = SaltboardSizes.chartInCard)
@@ -145,15 +148,15 @@ internal fun TrendCardSkeleton(
     }
 }
 
-/** The placeholder of a change line that shares its row, and so its width, with a [label]. */
+/** The placeholder of a score's change line, which shares its row, so its width, with a [label]. */
 @Composable
-private fun LabelledChangePlaceholder(@StringRes label: Int, reference: Reference) {
+private fun ScoreChangePlaceholder(@StringRes label: Int, reference: Reference) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {
         SkeletonText(stringResource(label), MaterialTheme.typography.labelMedium)
-        ChangeLinePlaceholder(reference)
+        ChangeLinePlaceholder(reference, sample = signedInt(SAMPLE_SCORE_POINTS))
     }
 }
 

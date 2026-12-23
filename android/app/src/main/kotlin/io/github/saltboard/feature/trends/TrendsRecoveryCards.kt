@@ -49,7 +49,10 @@ internal fun RestingHrCard(summary: TrendsSummary) {
             summary.previousReference(),
             pending = rhr.changePending,
         ) { signedInt(it, " $bpm") }
-        if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_rhr_hot_season)
+        // The note explains the change line, which the first day of a period does not have.
+        if (summary.hotSeasonNote && summary.comparesDays) {
+            HotSeasonNote(R.string.trends_rhr_hot_season)
+        }
         // The usual band: the 28 days before the period ± 3 bpm, the same days as "Your usual".
         val band = UsualBand.around(rhr.baseline, UsualBand.RESTING_HR_BPM)
         TrendLineChart(

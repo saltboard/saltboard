@@ -36,7 +36,9 @@ import java.time.ZoneOffset
 /**
  * Synthetic Week/Month pages where every part has data, so every card shows all its lines
  * (change, "usual", legends): the loaded state the skeletons are measured against, and the base
- * the loading-rule tests take parts away from. Values are made up and round.
+ * the loading-rule tests take parts away from. The totals are more than 10 % higher than in the
+ * period before, so their change lines have a number; the other changes are small ("About the same
+ * as …"). Values are made up and round.
  */
 object TrendsSamples {
     /** A Thursday after [closedWeek]. */
@@ -129,7 +131,7 @@ object TrendsSamples {
         PeriodPart.Weight -> copy(weight = null)
     }
 
-    /** One period with data on every day up to [today]; [shift] varies the values a little. */
+    /** One period with data on every day up to [today]; [shift] varies the values. */
     private fun period(range: DateRange, shift: Int, today: LocalDate): PeriodParts {
         val days = range.days().filter { !it.isAfter(today) }
         return PeriodParts(
@@ -153,14 +155,14 @@ object TrendsSamples {
         calendarDate = "$date",
         movement = MovementV2(
             steps = GoalValueV2(
-                value = 9_000.0 - shift * 500,
+                value = 9_000.0 - shift * 1_500,
                 goal = 8_000.0,
-                distanceInMeters = 7_000.0,
+                distanceInMeters = 7_000.0 - shift * 1_000,
             ),
         ),
-        calories = CaloriesV2(burnedActive = 600.0 - shift * 20),
+        calories = CaloriesV2(burnedActive = 600.0 - shift * 80),
         heartRate = HeartRateV2(restingValue = 52 + shift),
-        intensityMinutes = IntensityMinutesV2(goal = 150, moderate = 20, vigorous = 10 + shift),
+        intensityMinutes = IntensityMinutesV2(goal = 150, moderate = 20, vigorous = 10 - shift * 2),
         stress = StressV2(avgLevel = 30 + shift),
         bodyBattery = BodyBatteryV2(
             maxValue = 80 - shift,
@@ -200,7 +202,7 @@ object TrendsSamples {
     private fun activity(date: LocalDate, index: Int, shift: Int) = ActivityListItem(
         activityId = 1_000L + index + shift * 10,
         activityType = ActivityType(typeKey = if (index == 0) "running" else "cycling"),
-        duration = 1_800.0 + index * 600 - shift * 120,
+        duration = 1_800.0 + index * 600 - shift * 300,
         startTimeLocal = "$date 07:00:00",
     )
 }

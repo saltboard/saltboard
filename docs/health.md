@@ -69,7 +69,8 @@ Notes:
   "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
   50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the same days of the
-  previous period (as the Sleep card's change lines do). Dates only, no weather (`HotSeason`).
+  previous period (as the Sleep card's change lines do); on the first day the resting HR card has no change line and
+  no note. Dates only, no weather (`HotSeason`).
 
 ### 2.1 Usual range
 

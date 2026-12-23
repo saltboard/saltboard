@@ -137,11 +137,14 @@ private fun SleepChangeLines(summary: TrendsSummary) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ChangeLine(
-                sleep.scoreChange,
-                summary.previousReference(),
-                pending = sleep.changePending,
-            )
+            if (sleep.scoreChange != null) {
+                ChangeLine(sleep.scoreChange, summary.previousReference())
+            } else {
+                ChangeLinePlaceholder(
+                    summary.previousReference(),
+                    sample = signedInt(SAMPLE_SCORE_POINTS),
+                )
+            }
         }
     }
     if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)

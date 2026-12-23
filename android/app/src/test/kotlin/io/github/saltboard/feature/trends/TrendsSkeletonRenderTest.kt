@@ -157,7 +157,7 @@ class TrendsSkeletonRenderTest {
         )
         // The merged tree is what TalkBack reads: cleared semantics leave no node there (the
         // unmerged test tree still lists the cleared children).
-        for (text in listOf(SAME, legend, usualBand)) {
+        for (text in listOf(HIGHER, legend, usualBand)) {
             compose.onAllNodes(hasText(text, substring = true)).assertCountEquals(0)
         }
     }
@@ -195,8 +195,20 @@ class TrendsSkeletonRenderTest {
         assertEquals(height(REAL), height(BASELINE_PENDING), 1f)
     }
 
-    /** Every card in [cases] against its skeleton in a column [widthDp] wide. */
-    private fun assertSameHeights(widthDp: Int) {
+    /**
+     * In German the line of a changed value ("+20% · Höher als in der Woche davor") is much longer
+     * than that of an unchanged one ("Etwa wie in der Woche davor") and takes a line more in a
+     * phone's tiles.
+     */
+    @Test
+    @Config(qualifiers = "de-w600dp-h3000dp-mdpi")
+    fun totalsSkeletonFitsChangedValuesInGerman() = assertSameHeights(
+        widthDp = 360,
+        cases = cases(TrendsPeriod.Week, TrendsSamples.closedWeek, listOf(TrendsCardKind.Totals)),
+    )
+
+    /** Each of [cases] against its skeleton in a column [widthDp] wide. */
+    private fun assertSameHeights(widthDp: Int, cases: List<Case> = this.cases) {
         var case by mutableStateOf(cases.first())
         render(widthDp) {
             Column(Modifier.fillMaxWidth()) {
@@ -244,8 +256,8 @@ class TrendsSkeletonRenderTest {
         const val SKELETON = "skeleton"
         const val BASELINE_PENDING = "baseline-pending"
 
-        /** The words of the change placeholder's sample ("About the same as last week"). */
-        const val SAME = "About the same as"
+        /** The words of the change placeholder's sample ("+10% · Higher than last week"). */
+        const val HIGHER = "Higher than"
 
         /** The cards of a week (the calendar is Month only). */
         val WEEK_CARDS = TrendsCardKind.entries - TrendsCardKind.Calendar
