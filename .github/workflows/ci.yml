@@ -155,10 +155,11 @@ jobs:
           echo "$(wc -l < build/deps/modules.txt) runtime modules"
           ../tools/check-allowlist.sh "$PWD/build/deps/modules.txt"
 
-      # What an APK asks for is the merged manifest: the app's and every library's. All builds that ship are checked:
+      # What an APK asks for and offers to other apps is the merged manifest: the app's and every library's. Its
+      # permissions, exported components, providers and queries are checked (privacy/README.md) in all builds that ship:
       # release (stable, nightly, canary) and the dev builds, release and debug with -PprBuild=true. The plain debug
       # build is what local builds install. The manifests are kept in the "reports" artifact.
-      - name: Merged manifest permissions (allowlist)
+      - name: Merged manifests (allowlist)
         run: |
           mkdir -p build/deps/manifests
           for dev in false true; do

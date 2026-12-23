@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-# Tests for the SDK denylist and permission parts of tools/check-allowlist.sh, each in a throwaway copy of the
+# Tests for the SDK denylist and merged manifest parts of tools/check-allowlist.sh, each in a throwaway copy of the
 # repository's privacy/ lists with synthetic build files, module lists and merged manifests. Run: tools/test-check-allowlist.sh
 set -eu
 
@@ -69,21 +69,23 @@ expect denied heap-runtime "io.heap.core:heap-android-core:1.0.0"
 new_tree embrace-runtime ''
 expect denied embrace-runtime "io.embrace:embrace-android-sdk:1.0.0"
 
-# Permissions of the merged manifest, against a list of its own so that the cases do not follow privacy/permissions.txt.
-new_tree permissions ''
-cat > "$work/permissions/privacy/permissions.txt" <<'TXT'
+# Merged manifests, against lists of their own so that the cases do not follow privacy/.
+new_tree manifests ''
+cat > "$work/manifests/privacy/permissions.txt" <<'TXT'
 # A reason.
 android.permission.INTERNET
 ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 TXT
+: > "$work/manifests/privacy/components.txt"
 : > "$work/no-modules.txt"
 
-# manifest <name> <app id> <element...>: a merged manifest; the elements go inside <manifest>.
+# manifest <name> <app id> <element...>: a merged manifest; the elements go inside <manifest>, next to $application.
+application='<application />'
 manifest() {
   file="$work/$1.xml"
   { printf '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="%s">\n' "$2"
     shift 2
-    printf '%s\n' "$@" '<application />' '</manifest>'; } > "$file"
+    printf '%s\n' "$@" "$application" '</manifest>'; } > "$file"
 }
 
 # expect_manifests <regex of the error, or ok> <name>...: the script's result for the merged manifests <name>...
@@ -95,7 +97,7 @@ expect_manifests() {
     set -- "$@" "$work/$name.xml"
     shift
   done
-  if sh "$work/permissions/tools/check-allowlist.sh" "$work/no-modules.txt" "$@" > "$work/manifest.log" 2>&1; then
+  if sh "$work/manifests/tools/check-allowlist.sh" "$work/no-modules.txt" "$@" > "$work/manifest.log" 2>&1; then
     got=ok
   else
     got=$(grep '^::error::' "$work/manifest.log" || echo "failure without an error line")
@@ -132,6 +134,99 @@ expect_manifests 'privacy/permissions.txt lists .*INTERNET' stale
 manifest empty app.example
 expect_manifests 'Cannot read' empty
 expect_manifests 'Cannot read' missing
+
+# Components, providers, queries and declared permissions: "listed" and "debuggable" have exactly the listed ones.
+cat > "$work/manifests/privacy/components.txt" <<'TXT'
+# A reason.
+exported activity app.example.Main
+exported service lib.Job permission=android.permission.BIND_JOB_SERVICE
+provider lib.Startup
+initializer lib.Initializer
+exported provider lib.Documents readPermission=${applicationId}.READ
+query package name=other.app
+query intent action.name=VIEW data.scheme=https
+permission ${applicationId}.READ protectionLevel=signature
+debug exported activity lib.Preview
+TXT
+
+main='<activity android:name="app.example.Main" android:exported="true" />
+  <activity android:name="lib.Internal" android:exported="false"><intent-filter /></activity>
+  <receiver android:name="lib.Internal$Receiver" />'
+job='<service android:name="lib.Job" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />'
+startup='<provider android:name="lib.Startup" android:exported="false">
+    <meta-data android:name="lib.Initializer" android:value="androidx.startup" />
+    <meta-data android:name="lib.paths" android:resource="@0x7f0b0000" /></provider>'
+documents='<provider android:name="lib.Documents" android:exported="true" android:readPermission="app.example.READ" />'
+queries='<queries><package android:name="other.app" />
+  <intent><action android:name="VIEW" /><data android:scheme="https" /></intent></queries>'
+declared='<permission android:name="app.example.READ" android:protectionLevel="signature" />'
+
+# components <name> <debuggable> <component...> [-- <element of <manifest>...>]: a merged manifest with these components
+# and, without "--", the listed queries and declared permission.
+components() {
+  name=$1
+  application="<application android:debuggable=\"$2\">"
+  shift 2
+  while [ "$#" -gt 0 ] && [ "$1" != -- ]; do
+    application="$application
+  $1"
+    shift
+  done
+  application="$application
+</application>"
+  if [ "$#" -gt 0 ]; then shift; else set -- "$queries" "$declared"; fi
+  manifest "$name" app.example "$internet" "$(receiver app.example)" "$@"
+}
+
+preview='<activity android:name="lib.Preview" android:exported="true" />'
+components listed false "$main" "$job" "$startup" "$documents"
+components debuggable true "$main" "$job" "$startup" "$documents" "$preview"
+expect_manifests ok listed debuggable
+
+# What a library can add.
+components debug-only false "$main" "$job" "$startup" "$documents" "$preview"
+expect_manifests 'Manifest entry not in .*: exported activity lib.Preview ' listed debug-only
+components alias false "$main" "$job" "$startup" "$documents" '<activity-alias android:name="lib.Alias" android:exported="true" />'
+expect_manifests 'Manifest entry not in .*: exported activity-alias lib.Alias ' alias
+components implicit false "$main" "$job" "$startup" "$documents" '<receiver android:name="lib.Boot"><intent-filter /></receiver>'
+expect_manifests 'Manifest entry not in .*: exported receiver lib.Boot ' implicit
+components resource false "$main" "$job" "$startup" "$documents" '<service android:name="lib.S" android:exported="@bool/on" />'
+expect_manifests 'Manifest entry not in .*: exported service lib.S ' resource
+components provider false "$main" "$job" "$startup" "$documents" '<provider android:name="lib.Init" android:exported="false" />'
+expect_manifests 'Manifest entry not in .*: provider lib.Init ' provider
+components initializer false "$main" "$job" "$documents" "$(printf '%s' "$startup" |
+  sed 's#</provider>#<meta-data android:name="lib.Second" android:value="androidx.startup" />&#')"
+expect_manifests 'Manifest entry not in .*: initializer lib.Second ' initializer
+components query false "$main" "$job" "$startup" "$documents" -- "$queries" "$declared" \
+  '<queries><provider android:authorities="other.files" /></queries>'
+expect_manifests 'Manifest entry not in .*: query provider authorities=other.files ' query
+components group false "$main" "$job" "$startup" "$documents" -- "$queries" "$declared" '<permission-group android:name="lib.G" />'
+expect_manifests 'Manifest entry not in .*: permission-group lib.G ' group
+
+# A weaker guard or protection level makes another entry.
+components unguarded false "$main" "$job" "$startup" "$documents" '<service android:name="lib.Job" android:exported="true" />'
+expect_manifests 'Manifest entry not in .*: exported service lib.Job \(' unguarded
+components level false "$main" "$job" "$startup" "$documents" -- "$queries" "$declared" \
+  '<permission android:name="app.example.READ" android:protectionLevel="normal" />'
+expect_manifests 'Manifest entry not in .*: permission \$\{applicationId\}.READ protectionLevel=normal ' level
+
+# A listed entry that is gone.
+components gone false "$main" "$job" "$startup" "$documents" -- "$declared" '<queries><package android:name="other.app" /></queries>'
+expect_manifests 'privacy/components.txt lists .*: query intent action.name=VIEW data.scheme=https ' gone
+components debug-gone true "$main" "$job" "$startup" "$documents"
+expect_manifests 'privacy/components.txt lists .*: exported activity lib.Preview ' debug-gone
+
+# Unexpected manifests.
+components unnamed false '<service android:exported="true" />'
+expect_manifests 'Cannot read .*<service> without a name' unnamed
+components blank false '<service android:name="lib.Job permission=x" android:exported="true" />'
+expect_manifests 'Cannot read .*<service> has the name' blank
+application=
+manifest no-application app.example "$internet"
+expect_manifests 'Cannot read .*<application>' no-application
+application='<application>'
+manifest broken app.example "$internet"
+expect_manifests 'Cannot read .*mismatched tag' broken
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures test(s) failed" >&2
