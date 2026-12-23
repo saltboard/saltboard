@@ -194,7 +194,6 @@ class TodayModelTest {
         ).hero
         assertEquals(20, hero.intensityMinutes)
         assertFalse(hero.intensityIsWeekly)
-        assertNull(hero.stepsTrend)
     }
 
     @Test

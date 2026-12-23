@@ -86,7 +86,7 @@ fun TileRowScope.MetricTile(
  * are what the tile usually shows, so the blocks take the lines they will take.
  */
 @Composable
-fun TileRowScope.MetricTileSkeleton(label: String, unit: String, status: List<String>) {
+fun TileRowScope.MetricTileSkeleton(label: String, unit: String?, status: List<String>) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
     TileCard(Modifier) {
         val title = MaterialTheme.typography.titleSmall

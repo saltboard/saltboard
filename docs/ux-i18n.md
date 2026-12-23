@@ -384,7 +384,7 @@ Every value the UI shows from the Personal API, and how it is shown:
 | Device model (FIT product id → `GarminProducts`, build-time table; off = plain "Garmin") | proper name | as is ("fenix 8 Solar") inside the translated "Data from Garmin %1$s" |
 | `metadataDTO.manufacturer` | code | only decides "Data via Garmin Connect" (never shown) |
 | Sleep `sleepScores.overall.qualifierKey` (EXCELLENT/GOOD/FAIR/POOR) | code | `today_sleep_*` / `metric_sleep_*`; unknown → hidden |
-| HRV `hrvSummary.status` (BALANCED/UNBALANCED/LOW/POOR) | code | `hrv_*`; unknown or NONE → "Building baseline" |
+| HRV `hrvSummary.status` (BALANCED/UNBALANCED/LOW/POOR) | code | `hrv_*`, one short word or phrase that fits a vitals tile (`ux-home.md` §5.4); unknown or NONE → "Building baseline", "Learning" on the tile |
 | Sleep need `feedback`, `sleepHistoryAdjustment`, `hrvAdjustment`, `napAdjustment`, `trainingFeedback` (INCREASED/DECREASED/…) | code | `metric_sleep_need_*` notes; unknown → no note |
 | `sleepAlignment.status` | code | `sleep_coach_timing_*`; unknown → hidden |
 | Body Battery event `eventType` (SLEEP/RECOVERY/ACTIVITY/NAP) | code | `metric_event_*`; unknown → "Event" |

@@ -68,8 +68,8 @@
     <string name="unit_vo2max">ml/kg/min</string>
 
     <!-- Garmin HRV status -->
-    <string name="hrv_balanced">Zrównoważony</string>
-    <string name="hrv_unbalanced">Niezrównoważony</string>
+    <string name="hrv_balanced">Równowaga</string>
+    <string name="hrv_unbalanced">Dysbalans</string>
     <string name="hrv_low">Niski</string>
     <string name="hrv_poor">Słaby</string>
     <string name="hrv_building">Ustalanie wartości bazowej</string>

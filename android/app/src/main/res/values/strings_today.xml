@@ -71,10 +71,6 @@
     <string name="hint_sleep_title">Sleep</string>
 
     <!-- Reason lines under a "—" (docs/ux-empty-states.md section 4.2) -->
-    <string name="reason_not_synced">Not synced</string>
-    <string name="reason_no_reading">No reading</string>
-    <string name="reason_offline">Offline</string>
-    <string name="reason_not_loaded">Not loaded</string>
     <string name="ring_reason_not_synced">not synced</string>
     <string name="ring_reason_no_reading">no reading</string>
     <string name="ring_reason_offline">offline</string>
@@ -141,11 +137,16 @@
     <string name="today_vitals_below_usual">%1$s below usual</string>
     <string name="today_vitals_above_usual">%1$s above usual</string>
     <string name="today_vitals_about_usual">about usual</string>
-    <string name="today_vitals_last_night">Last night</string>
-    <!-- %1$s: 7. %2$s: Garmin's HRV status word, e.g. "Balanced" (hrv_balanced).
-         Android does not break a line after a hyphen: keep hyphenated words short -->
+    <!-- Lines under a number in a third of a 360 dp row (VitalsRowRenderTest): the next four, the
+         words hrv_balanced to hrv_poor and today_stress_* fit 86 dp on one line at 14 sp.
+         That night: the page of an earlier day. Learning: Garmin has no HRV status yet (hrv_building). -->
+    <string name="today_vitals_last_night">last night</string>
+    <string name="today_vitals_that_night">that night</string>
+    <string name="today_vitals_seven_days">%1$s-day avg.</string>
+    <string name="today_vitals_hrv_learning">Learning</string>
+    <!-- TalkBack. %1$s: 7. %2$s: Garmin's HRV status word, e.g. "Balanced" (hrv_balanced) -->
     <string name="today_vitals_hrv_average">%1$s-day average: %2$s</string>
-    <!-- Next to the stress number: "23 of 100", 100 being the top of the scale, not a goal -->
+    <!-- Under the stress number: 100 is the top of the scale, not a goal -->
     <string name="today_vitals_of_max">of %1$s</string>
     <string name="today_vitals_of_max_spoken">%1$s of %2$s</string>
 

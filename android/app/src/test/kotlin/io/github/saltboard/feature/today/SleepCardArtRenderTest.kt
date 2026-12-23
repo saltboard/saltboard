@@ -63,7 +63,6 @@ class SleepCardArtRenderTest {
     private val sleep = SleepModel(
         score = 82,
         qualifier = "GOOD",
-        scoreTrend = null,
         sleepSeconds = 26_160,
         deepSeconds = 6_240,
         lightSeconds = 14_100,

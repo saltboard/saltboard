@@ -156,9 +156,6 @@ class TodayInsightsTest {
         assertEquals(TrendDirection.Up, rhrUp.direction)
         val same = Trends.compare(56.0, 54.0, 3.0)!!
         assertEquals(TrendDirection.Same, same.direction)
-        val steps = Trends.comparePercent(11_500.0, 10_000.0, 10.0)!!
-        assertEquals(TrendDirection.Up, steps.direction)
-        assertEquals(15.0, steps.delta, 1e-9)
         assertNull(Trends.compare(null, 54.0, 3.0))
     }
 }

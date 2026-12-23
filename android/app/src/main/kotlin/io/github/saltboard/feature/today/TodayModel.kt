@@ -129,43 +129,11 @@ object TodayModelBuilder {
                 },
             )
         }
-        val bbHighBaseline = if (context ==
-            null
-        ) {
-            null
-        } else {
-            Baselines.mean(
-                before.map {
-                    v2(it)?.bodyBattery?.maxValue?.positiveOrNull()?.toDouble()
-                },
-            )
-        }
-        val stepsBaseline = if (context ==
-            null
-        ) {
-            null
-        } else {
-            Baselines.mean(
-                before.map {
-                    v2(it)?.movement?.steps?.value?.takeIf { s ->
-                        s >
-                            0
-                    }
-                },
-            )
-        }
 
         val sleepByDate = context?.sleep.orEmpty().filter { it.hasData }
             .mapNotNull { s ->
                 s.calendarDate?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.to(s) }
             }.toMap()
-        val sleepScoreBaseline = if (context ==
-            null
-        ) {
-            null
-        } else {
-            Baselines.mean(before.map { sleepByDate[it]?.score?.toDouble() })
-        }
 
         // ---- hero
         val weekIntensity: Int? = if (context == null) {
@@ -193,11 +161,6 @@ object TodayModelBuilder {
         val hero = HeroModel(
             steps = steps,
             stepGoal = summary?.dailyStepGoal?.positiveOrNull() ?: latestGoal,
-            stepsTrend = Trends.comparePercent(
-                summary?.totalSteps?.toDouble(),
-                stepsBaseline,
-                10.0,
-            ),
             intensityMinutes =
                 weekIntensity ?: summary?.intensityMinutes ?: if (loaded) 0 else null,
             intensityGoal =
@@ -233,11 +196,6 @@ object TodayModelBuilder {
                     SleepModel(
                         score = n.score,
                         qualifier = n.scoreQualifier,
-                        scoreTrend = Trends.compare(
-                            n.score?.toDouble(),
-                            sleepScoreBaseline,
-                            5.0,
-                        ),
                         sleepSeconds = n.sleepTimeSeconds ?: 0,
                         deepSeconds = n.deepSleepSeconds ?: 0,
                         lightSeconds = n.lightSleepSeconds ?: 0,
@@ -277,11 +235,6 @@ object TodayModelBuilder {
                 low = bbLow,
                 charged = summary?.bodyBatteryChargedValue ?: bbDay?.charged,
                 drained = summary?.bodyBatteryDrainedValue ?: bbDay?.drained,
-                highTrend = Trends.compare(
-                    bbHigh?.toDouble(),
-                    bbHighBaseline,
-                    10.0,
-                ),
             )
         }
         val stressAvg = summary?.averageStressLevel?.nonNegativeOrNull()
@@ -475,7 +428,6 @@ object TodayModelBuilder {
         hero = HeroModel(
             steps = null,
             stepGoal = null,
-            stepsTrend = null,
             intensityMinutes = null,
             intensityGoal = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES,
             intensityIsWeekly = true,

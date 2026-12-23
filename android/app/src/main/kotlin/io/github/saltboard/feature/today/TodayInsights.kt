@@ -196,11 +196,4 @@ object Trends {
         }
         return Trend(direction, delta)
     }
-
-    /** Relative comparison (e.g. steps, ±10%): [Trend.delta] is the change in percent. */
-    fun comparePercent(value: Double?, baseline: Double?, thresholdPercent: Double): Trend? {
-        if (value == null || baseline == null || baseline <= 0.0) return null
-        val percent = (value - baseline) / baseline * 100.0
-        return compare(percent, 0.0, thresholdPercent)
-    }
 }

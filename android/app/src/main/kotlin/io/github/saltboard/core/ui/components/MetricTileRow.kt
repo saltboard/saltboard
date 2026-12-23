@@ -47,8 +47,9 @@ class TileRowScope internal constructor(internal val form: TileForm) {
 /**
  * Tiles of equal width and height side by side, as tall as the tallest needs. They stand one under
  * the other, each as tall as its own content, when the window is narrow for its text size
- * ([CompactLayout.tileForm]), or when a word of a tile is wider than its share of the row: a long
- * word ("Сбалансированный") gets a wider tile instead of a break inside the word.
+ * ([CompactLayout.tileForm]), or when a word of a tile is wider than its share of the row, which
+ * the system's bold text or a wider system font can cause: the word gets a wider tile instead of a
+ * break inside it.
  */
 @Composable
 fun MetricTileRow(modifier: Modifier = Modifier, content: @Composable TileRowScope.() -> Unit) {

@@ -130,7 +130,6 @@ class HeroRingRefillTest {
         val HERO = HeroModel(
             steps = 8_412,
             stepGoal = 10_000,
-            stepsTrend = null,
             intensityMinutes = 90,
             intensityGoal = 150,
             intensityIsWeekly = true,

@@ -55,7 +55,6 @@ class SleepStageLegendRenderTest {
     private val sleep = SleepModel(
         score = 82,
         qualifier = "GOOD",
-        scoreTrend = null,
         sleepSeconds = 23_400,
         deepSeconds = 4_260,
         lightSeconds = 13_560,

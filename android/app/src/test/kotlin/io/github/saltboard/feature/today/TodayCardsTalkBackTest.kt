@@ -75,7 +75,6 @@ class TodayCardsTalkBackTest {
         val hero = HeroModel(
             steps = 8_412,
             stepGoal = 10_000,
-            stepsTrend = null,
             intensityMinutes = 90,
             intensityGoal = 150,
             intensityIsWeekly = true,
@@ -134,7 +133,7 @@ class TodayCardsTalkBackTest {
         val tiles = show { VitalsRow(vitals, onOpen = { opened += it }) }
         val spoken = listOf(
             "Resting HR, 52 beats per minute, 3 below usual",
-            "HRV, 42 milliseconds, Last night, 7-day average: Balanced",
+            "HRV, 42 milliseconds, last night, 7-day average: Balanced",
             "Stress, 28 of 100, Low",
         )
         assertEquals(spoken, tiles.map { it.talkBackText() })
@@ -173,6 +172,16 @@ class TodayCardsTalkBackTest {
     }
 
     @Test
+    fun anEarlierDayAndAMissingStatusAreSaid() {
+        val vitals = VitalsModel(52, null, null, HrvTile(42, null, null, null, null), null)
+        val tile = show { VitalsRow(vitals, isToday = false) }[1]
+        assertEquals(
+            "HRV, 42 milliseconds, that night, Building baseline",
+            tile.talkBackText(),
+        )
+    }
+
+    @Test
     fun aTapOnAVitalsTileClicks() {
         val vitals = VitalsModel(52, null, 53, null, null)
         val tile = show { VitalsRow(vitals, onOpen = { opened += it }) }.first()
@@ -187,7 +196,6 @@ class TodayCardsTalkBackTest {
         val sleep = SleepModel(
             score = 82,
             qualifier = "GOOD",
-            scoreTrend = null,
             sleepSeconds = 26_160,
             deepSeconds = 6_240,
             lightSeconds = 14_100,
@@ -219,7 +227,6 @@ class TodayCardsTalkBackTest {
             low = 31,
             charged = 60,
             drained = 45,
-            highTrend = null,
         )
         val model = BodyBatteryStressModel(bodyBattery = tile, stress = null)
         val half = show { BodyBatteryStressCard(model) { opened += it } }.single()

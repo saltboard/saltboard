@@ -26,13 +26,14 @@ import kotlin.math.abs
  * Vitals row (docs/ux-home.md section 5.4): resting HR, HRV and stress as equal tiles, each its own
  * tap target with a verdict in words under the number. All three tiles always stay
  * (docs/ux-empty-states.md section 4): a missing value shows "—" with the [missing] reason, and
- * still opens its metric.
+ * still opens its metric. [isToday] false names an earlier night "that night".
  */
 @Composable
 internal fun VitalsRow(
     vitals: VitalsModel,
     onOpen: (DetailMetric) -> Unit = {},
     missing: MissingReason = MissingReason.NoReading,
+    isToday: Boolean = true,
 ) {
     // A part that failed reads "Not loaded" (or "Offline") instead of the day's reason.
     val failedReason = if (missing == MissingReason.Offline) missing else MissingReason.NotLoaded
@@ -50,7 +51,7 @@ internal fun VitalsRow(
             topic = Topic.Heart,
             glyph = MetricGlyph.Hrv,
             label = stringResource(R.string.today_vitals_hrv),
-            reading = vitals.hrv?.let { hrvReading(it) },
+            reading = vitals.hrv?.let { hrvReading(it, isToday) },
             missing = reason,
             onClick = { onOpen(DetailMetric.Hrv) },
         )
@@ -80,27 +81,34 @@ internal fun VitalsSkeleton(modifier: Modifier = Modifier) {
         MetricTileSkeleton(
             stringResource(R.string.today_vitals_hrv),
             stringResource(R.string.unit_ms),
-            hrvVerdict(hasLastNight = true, status = "BALANCED"),
+            listOf(
+                stringResource(R.string.today_vitals_last_night),
+                hrvStatusWord("BALANCED"),
+            ),
         )
         MetricTileSkeleton(
             stringResource(R.string.today_vitals_stress),
-            stringResource(R.string.today_vitals_of_max, Format.integer(STRESS_MAX)),
-            listOf(stressBandLabel(StressBand.Low)),
+            unit = null,
+            listOf(
+                stringResource(R.string.today_vitals_of_max, Format.integer(STRESS_MAX)),
+                stressBandLabel(StressBand.Low),
+            ),
         )
     }
 }
 
 /**
- * What a tile shows for a value.
+ * What a tile shows and says for a value.
  *
- * @property spoken [number] and [unit] in words.
- * @property verdict what the number means, one statement per entry; empty while nothing is known.
+ * @property verdict the lines under the number, at most two; empty while nothing is known.
+ * @property spoken [number], [unit] and [verdict] for TalkBack: units in words, and in full what
+ *   the lines shorten.
  */
 private class Reading(
     val number: String,
-    val unit: String,
-    val spoken: String,
+    val unit: String?,
     val verdict: List<String>,
+    val spoken: List<String>,
 )
 
 /** One tile of the row; a null [reading] shows "—" with the [missing] reason under it. */
@@ -114,11 +122,7 @@ private fun TileRowScope.VitalTile(
     onClick: () -> Unit,
 ) {
     val statements = reading?.verdict ?: listOf(reasonText(missing))
-    val read = if (reading == null) {
-        listOf(spokenReasonText(missing))
-    } else {
-        listOf(reading.spoken) + reading.verdict
-    }
+    val read = reading?.spoken ?: listOf(spokenReasonText(missing))
     MetricTile(
         topic = topic,
         glyph = glyph,
@@ -149,53 +153,53 @@ private fun restingHrReading(bpm: Int, trend: Trend?): Reading {
     return Reading(
         number = Format.integer(bpm),
         unit = stringResource(R.string.unit_bpm),
-        spoken = spokenBpm(bpm),
         verdict = listOfNotNull(verdict),
-    )
-}
-
-/** Last night's HRV, else Garmin's 7-day average; null when Garmin has neither. */
-@Composable
-private fun hrvReading(hrv: HrvTile): Reading? {
-    val number = (hrv.lastNight ?: hrv.weeklyAvg)?.let { Format.integer(it) } ?: return null
-    return Reading(
-        number = number,
-        unit = stringResource(R.string.unit_ms),
-        spoken = spokenWhole(R.plurals.unit_spoken_ms, number),
-        verdict = hrvVerdict(hrv.lastNight != null, hrv.status),
+        spoken = listOfNotNull(spokenBpm(bpm), verdict),
     )
 }
 
 /**
- * Names which value the number is and Garmin's status, which always speaks of the 7-day average:
- * "Last night" and "7-day average: Balanced". Without a [status] Garmin is still learning the
- * person's usual ("Building baseline").
+ * Last night's HRV, else Garmin's 7-day average; null when Garmin has neither. The first line names
+ * which of the two the number is, the second is Garmin's status. The status speaks of the 7-day
+ * average, not of the night: TalkBack and the detail say so, the tile has no room for it. Without
+ * a status Garmin is still learning the person's usual.
  */
 @Composable
-private fun hrvVerdict(hasLastNight: Boolean, status: String?): List<String> {
+private fun hrvReading(hrv: HrvTile, isToday: Boolean): Reading? {
+    val number = (hrv.lastNight ?: hrv.weeklyAvg)?.let { Format.integer(it) } ?: return null
     val days = GuideNumbers.hrvAverageDays()
-    val word = hrvStatusWord(status)
-    val average = stringResource(R.string.today_vitals_hrv_average, days, word)
-    return when {
-        hasLastNight -> listOf(
-            stringResource(R.string.today_vitals_last_night),
-            if (status == null) word else average,
-        )
-
-        else -> listOf(average)
-    }
+    val night = stringResource(
+        if (isToday) R.string.today_vitals_last_night else R.string.today_vitals_that_night,
+    ).takeIf { hrv.lastNight != null }
+    val status = hrvStatusWord(hrv.status)
+    val average = stringResource(R.string.today_vitals_hrv_average, days, status)
+    val learning = status == stringResource(R.string.hrv_building)
+    return Reading(
+        number = number,
+        unit = stringResource(R.string.unit_ms),
+        verdict = listOf(
+            night ?: stringResource(R.string.today_vitals_seven_days, days),
+            if (learning) stringResource(R.string.today_vitals_hrv_learning) else status,
+        ),
+        spoken = listOfNotNull(
+            spokenWhole(R.plurals.unit_spoken_ms, number),
+            night,
+            if (learning && night != null) status else average,
+        ),
+    )
 }
 
-/** `23 of 100` with Garmin's word for the band. */
+/** `23`, "of 100" and Garmin's word for the band. */
 @Composable
 private fun stressReading(stress: StressTile): Reading {
     val average = Format.integer(stress.average)
     val max = Format.integer(STRESS_MAX)
+    val band = stressBandLabel(stress.band)
     return Reading(
         number = average,
-        unit = stringResource(R.string.today_vitals_of_max, max),
-        spoken = stringResource(R.string.today_vitals_of_max_spoken, average, max),
-        verdict = listOf(stressBandLabel(stress.band)),
+        unit = null,
+        verdict = listOf(stringResource(R.string.today_vitals_of_max, max), band),
+        spoken = listOf(stringResource(R.string.today_vitals_of_max_spoken, average, max), band),
     )
 }
 

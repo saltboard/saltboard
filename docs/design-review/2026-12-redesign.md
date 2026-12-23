@@ -69,9 +69,10 @@ doing over the years).
 ## Wording of the vitals
 
 - Resting heart rate: "53 bpm", "about usual".
-- HRV: "44 ms", "Last night", "7-day average: Balanced", because Garmin's status belongs to the average, not to the
-  night.
-- Stress: "23 of 100" and the word of Garmin's band.
+- HRV: "44 ms", "last night", "Balanced". Garmin's status belongs to the 7-day average, not to the night; the detail and
+  TalkBack say so, a third of the row has no room for it.
+- Stress: "23", "of 100" and the word of Garmin's band.
+- At most two lines under a number in a third of a 360 dp row, in every language: status words are short ("Баланс").
 - A comparison never sounds medical: Polish uses "niżej niż zwykle", not "poniżej normy".
 
 ## Objections and answers
@@ -82,7 +83,7 @@ doing over the years).
 | Drawings that are not about my session | One scene in the app; activities open with the track or the numbers |
 | The VO2max chart flatters: filled hill, cut axis, first estimate against the best | Labelled axis, no fill, one dot per estimate, medians against medians, running and cycling never mixed |
 | "34 % lower" counts an unfinished day | Completed days against the same days before |
-| Two HRV values under one name | Each is named, and the status goes with the average |
+| Two HRV values under one name | Each is named; the detail and TalkBack say that the status goes with the average |
 | Values without a time or a verdict | Body Battery names the time of an old sample; every number has its word |
 | A new user finds an empty Me | It shows what exists first and says when the rest comes |
 | Metrics are not explained | A plain subtitle on the tile where there is room; "About this metric" moves up in the detail |
@@ -108,7 +109,7 @@ doing over the years).
 
 | Image | Differences from the decision |
 |---|---|
-| [Today](2026-12-redesign/today.webp) | Stress shows its band word; HRV also names the 7-day average; sleep speaks of the last 7 nights |
+| [Today](2026-12-redesign/today.webp) | Stress shows "of 100" and its band word; HRV also shows its status; sleep speaks of the last 7 nights |
 | [Trends](2026-12-redesign/trends.webp) | No "Year" segment; the daily average counts completed days only |
 | [Activities and a joined session](2026-12-redesign/activities.webp) | "Longest wave" is a distance; "Keep separate" is a text button |
 | [Me](2026-12-redesign/me.webp) | VO2max is a whole number; neutral bars in the third week |

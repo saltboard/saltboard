@@ -54,7 +54,7 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
 **Brand seed: `#0E7C6B` "Lagoon".** It is a deep teal. It reads as water (wakesurfing, open water) and health without
 borrowing Garmin's blue or the clichéd fitness red/green. It also generates a calm neutral palette that suits dense data.
 Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `AppPreferences.DEFAULT_DYNAMIC_COLOR`; a
-stored choice is kept) and changes only the page, bars and buttons. The app's own schemes below follow M3
+stored choice is kept) and changes only the page, bars, buttons and the cards that have not moved to topic colours yet. The app's own schemes below follow M3
 tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
 
 | Role | Light | Dark |
@@ -416,7 +416,7 @@ ACTIVITY DETAIL                     SETTINGS
 - *Card without data:* it depends on the card (`docs/ux-empty-states.md` §2, §4–6). A **counter** (steps,
   distance, floors, active kilocalories, intensity minutes, activity count and time, period totals) shows `0` when
   Garmin answered for the day. An **unknown value** (not synced, no reading, failed, offline with no cache) shows
-  `—` in the number's slot, with no unit and a reason line ("Not synced", "No reading", "Offline", "Not loaded"); the
+  `—` in the number's slot, with no unit and a reason line ("not synced", "no reading", "offline", "not loaded"); the
   Today rings and vitals tiles, the Week/Month totals, sleep and recovery cards and the metric detail hero keep their
   frames this way. Cards that have nothing to show at all (Highlights, More vitals, Weight, Fitness, Insights and
   the like) are hidden. On screens `docs/ux-empty-states.md` does not cover (activity detail), a missing stat or
@@ -433,7 +433,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 |---|---|
 | Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. In the M3E short bar a label is never cut: one that does not fit its tab (at 200 % on a 360 dp phone the selected label of most languages, such as "Aujourd’hui" or "アクティビティ") shrinks with `TextAutoSize` until it fits, never below its size at 100 % font (`NavBarLabel`, `ShortNavBarLabelsRenderTest` in every shipped language, #247). |
 | Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
-| Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). A word wider than its tile's share ("Сбалансированный") sends the tiles into rows of their own too: never a cut, and a break inside a word only when it is wider than the whole screen. Heights are minimums: tiles side by side are as tall as the tallest needs. |
+| Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). Texts in a shared row are worded to fit it: a label on one line, at most two lines under the number. A word that is still wider than its tile's share (bold text of the system) sends the tiles into rows of their own too: never a cut or a break inside a word. Heights are minimums: tiles side by side are as tall as the tallest needs. |
 | Tile grids of the other cards | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |

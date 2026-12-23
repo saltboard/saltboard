@@ -103,7 +103,7 @@ internal fun HeroCard(
 ) {
     // A "—" reads its reason; a 0 on a day without data adds "Not synced yet." (ux-empty-states.md
     // 7).
-    val ringReason = ringReasonText(missing)
+    val ringReason = reasonText(missing)
     val spokenReason = spokenReasonText(missing)
     val zeroSentence = if (zeroDay) zeroSentenceText(missing) else null
     val series = SaltboardTheme.colors
@@ -286,9 +286,9 @@ internal fun HeroCard(
     }
 }
 
-/** The unit line of a ring that shows "—" (docs/ux-empty-states.md section 4.2). */
+/** The line under a "—" in a ring or a vitals tile (docs/ux-empty-states.md section 4.2). */
 @Composable
-private fun ringReasonText(reason: MissingReason): String = stringResource(
+internal fun reasonText(reason: MissingReason): String = stringResource(
     when (reason) {
         MissingReason.NotSynced -> R.string.ring_reason_not_synced
         MissingReason.NoReading -> R.string.ring_reason_no_reading
@@ -305,17 +305,6 @@ internal fun spokenReasonText(reason: MissingReason): String = stringResource(
         MissingReason.NoReading -> R.string.reason_a11y_no_reading
         MissingReason.Offline -> R.string.reason_a11y_offline
         MissingReason.NotLoaded -> R.string.reason_a11y_not_loaded
-    },
-)
-
-/** The visible reason line under a "—" in a tile (docs/ux-empty-states.md section 4.2). */
-@Composable
-internal fun reasonText(reason: MissingReason): String = stringResource(
-    when (reason) {
-        MissingReason.NotSynced -> R.string.reason_not_synced
-        MissingReason.NoReading -> R.string.reason_no_reading
-        MissingReason.Offline -> R.string.reason_offline
-        MissingReason.NotLoaded -> R.string.reason_not_loaded
     },
 )
 

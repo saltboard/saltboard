@@ -63,12 +63,12 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | gap | 12 | |
 | **Sleep card** | 176 | |
 | gap | 12 | |
-| **Vitals row** | ≈ 165 | 3 tiles; the HRV verdict decides the height |
+| **Vitals row** | ≈ 144 | 3 tiles; at most two lines under the number |
 | gap | 12 | |
 | **Activities card** | first row fully visible, then it peeks under the bar | the peek says "there's more" |
 | Short navigation bar + gesture inset | 64 + 24 | the fold is at y = 827 |
 
-Total to the end of the vitals row ≈ 760 dp, so the activities card peeks above the 827 dp fold with its title and its
+Total to the end of the vitals row ≈ 740 dp, so the activities card peeks above the 827 dp fold with its title and its
 first row is one short scroll away, until the hero and the sleep card take their new, lower form
 (`design-review/2026-12-redesign.md`). On a 360 × 780 dp phone the activities card falls below the fold; that is
 accepted. At font scale ≥ 1.3 the hero and the sleep card grow, and the vitals row and activities move below the fold.
@@ -102,10 +102,9 @@ Nothing truncates (§9).
 │╰────────────────────────────────────────╯│
 │╭ ♥         › ╮╭ ∿         › ╮╭ ◔       › ╮│ 3 neutral tiles, TopicBadge
 ││ Resting HR  ││ HRV         ││ Stress    ││ label on its own line
-││ 52 bpm      ││ 61 ms       ││ 28 of 100 ││ headlineMedium.metricNumber
-││ 3 below     ││ Last night  ││ Low       ││ the verdict in words
-││ usual       ││ 7-day avg.: ││           ││ in full: "7-day average: Balanced"
-││             ││ Balanced    ││           ││
+││ 52 bpm      ││ 61 ms       ││ 28        ││ headlineMedium.metricNumber
+││ 3 below     ││ last night  ││ of 100    ││ at most two lines: which value it is
+││ usual       ││ Balanced    ││ Low       ││ and what it means
 │╰─────────────╯╰─────────────╯╰───────────╯│
 │╭ Activities  Newest first ──────────────╮│
 ├┼────────────────── fold ───────────────┼┤
@@ -216,19 +215,19 @@ Three neutral tiles (`MetricTileRow`, `MetricTile`; `android/docs/design.md` §2
 | Tile | Badge | Value | Verdict under it |
 |---|---|---|---|
 | Resting HR | `MetricGlyph.HeartRate`, heart (red) | `53 bpm` | "about usual", "3 below usual" or "5 above usual" (health.md §2); nothing while the usual is unknown |
-| HRV | `MetricGlyph.Hrv`, heart (red) | `44 ms` | "Last night", then "7-day average: Balanced": Garmin's status belongs to the average. While Garmin has no status yet: "Last night", "Building baseline". Without a value for the night the tile shows the 7-day average and only the second line |
-| Stress | `MetricGlyph.Stress`, energy (blue) | `23 of 100` | Garmin's word for the band: "Rest", "Low", "Medium" or "High" (health.md §2) |
+| HRV | `MetricGlyph.Hrv`, heart (red) | `44 ms` | "last night" ("that night" on an earlier day), then Garmin's status: "Balanced". The status belongs to the 7-day average; the tile has no room to say so, TalkBack and the HRV detail do. Without a status yet: "Learning". Without a value for the night the tile shows the 7-day average and says "7-day avg." |
+| Stress | `MetricGlyph.Stress`, energy (blue) | `23` | "of 100", then Garmin's word for the band: "Rest", "Low", "Medium" or "High" (health.md §2) |
 
 - **Layout:** the badge on the first line, the label on its own line, then the number and the verdict in words, without
   arrows or status colours. Side by side the tiles have one height, and labels and numbers line up (all labels
   take the height of the tallest).
 - **Width** (effective width = window ÷ font scale): from 400 dp the first line ends in a chevron; below 340 dp the
-  tiles stand one under the other with the label beside the badge; below 240 dp the label is under the badge again. They
-  also stand one under the other when a word does not fit a third of the row, as Russian "Сбалансированный".
-- **Nothing is cut:** a verdict takes the lines it needs and breaks only between words, except a word wider than the
-  whole screen (Russian "Несбалансированный" at 200 % on 320 dp) (`VitalsRowRenderTest`: every
-  language at 320, 360 and 411 dp and 100, 130 and 200 % font).
-- **TalkBack** reads a tile once: "HRV, 44 milliseconds, Last night, 7-day average: Balanced". A tap plays one click.
+  tiles stand one under the other with the label beside the badge; below 240 dp the label is under the badge again.
+  The words are chosen so that nothing else sends the tiles there; only a font wider than the app's own (bold text
+  of the system) can.
+- **Nothing is cut:** side by side a label takes one line and a verdict at most two; text breaks only between words
+  (`VitalsRowRenderTest`: every language at 320, 360 and 411 dp and 100, 115, 130 and 200 % font).
+- **TalkBack** reads a tile once: "HRV, 44 milliseconds, last night, 7-day average: Balanced". A tap plays one click.
 
 SpO2 sits below the fold (§5.6). The row always keeps its three tiles: a missing value shows `—` with its reason
 and still opens its metric (`ux-empty-states.md` §4). The loading row has the height of the row it stands for.

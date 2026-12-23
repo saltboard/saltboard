@@ -139,7 +139,7 @@ internal fun DayCards(
             if (model.vitalsLoading) {
                 VitalsSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_vitals)))
             } else {
-                VitalsRow(model.vitals, onOpen, missing)
+                VitalsRow(model.vitals, onOpen, missing, isToday)
             }
         }
         val latest = state.latestActivity

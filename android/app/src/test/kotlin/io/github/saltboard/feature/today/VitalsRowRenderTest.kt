@@ -53,10 +53,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The vitals row in every shipped language on 320, 360 and 411 dp windows at 100, 130 and 200 %
- * font, measured in the real fonts: nothing is cut, no word breaks inside, tiles side by side have
- * one height and their labels and numbers line up, and the loading row has the loaded row's height.
- * Synthetic values.
+ * The vitals row in every shipped language on 320, 360 and 411 dp windows at 100, 115, 130 and
+ * 200 % font, measured in the real fonts: nothing is cut, no word breaks inside, tiles side by side
+ * have one height and their labels and numbers line up, and the loading row has the loaded row's
+ * height. The tiles share the row wherever [CompactLayout.tileForm] says so, with at most two lines
+ * under each number. Synthetic values.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -85,6 +86,7 @@ class VitalsRowRenderTest(private val language: String) {
         "below" to vitals(47, TrendDirection.Down, "LOW", StressBand.Rest),
         "learning" to vitals(47, null, null, StressBand.High),
         "poor" to vitals(47, null, "POOR", StressBand.High),
+        "weekly" to vitals(47, null, "UNBALANCED", StressBand.Rest, lastNight = null),
         "missing" to VitalsModel(null, null, null, null, null),
     )
 
@@ -100,8 +102,14 @@ class VitalsRowRenderTest(private val language: String) {
             rows.forEach { (name, vitals) ->
                 Box(Modifier.testTag(name)) { VitalsRow(vitals) }
             }
+            Box(Modifier.testTag("notSynced")) {
+                VitalsRow(rows.getValue("missing"), missing = MissingReason.NotSynced)
+            }
+            Box(Modifier.testTag("earlier")) { VitalsRow(usual, isToday = false) }
         }
-        SIZES.forEach { size -> rows.keys.forEach { checkRow(size, it) } }
+        SIZES.forEach { size ->
+            (rows.keys + "notSynced" + "earlier").forEach { checkRow(size, it) }
+        }
     }
 
     @Test
@@ -129,12 +137,10 @@ class VitalsRowRenderTest(private val language: String) {
         val where = "$language $size $name"
         assertEquals(where, setOf(0, 1, 2), texts.keys)
         val form = CompactLayout.tileForm(size.widthDp.toFloat(), size.fontScale)
-        texts.values.flatten().forEach { (node, layout) ->
-            checkText(node, layout, where, mayBeWiderThanTheScreen = form.ownRow)
-        }
+        texts.values.flatten().forEach { (node, layout) -> checkText(node, layout, where) }
 
         val sideBySide = tiles.map { it.positionInRoot.y }.distinct().size == 1
-        if (form.ownRow) assertFalse(where, sideBySide)
+        assertEquals("$where: side by side", !form.ownRow, sideBySide)
         if (sideBySide) {
             assertEquals("$where: heights", 1, tiles.map { it.size.height }.distinct().size)
             assertEquals("$where: widths", 1, tiles.map { it.size.width }.distinct().size)
@@ -142,22 +148,20 @@ class VitalsRowRenderTest(private val language: String) {
                 val tops = texts.values.map { it[index].first.positionInRoot.y }
                 assertEquals("$where: $what", 1, tops.distinct().size)
             }
-        } else if (!form.ownRow) {
-            // Only a word too wide for a third of the row sends the tiles into rows of their own.
-            val share = (size.widthDp - 2 * SaltboardSpacing.gutter.value - 2 * GAP) / 3 - 2 * GAP
-            val longest = texts.values.flatten()
-                .maxOf { (_, layout) -> layout.multiParagraph.intrinsics.minIntrinsicWidth }
-            assertTrue("$where: $longest of $share", longest > share - 2)
+            texts.values.forEach { tile ->
+                val label = tile.first().second
+                assertEquals("$where: ${label.layoutInput.text}", 1, label.lineCount)
+                val verdict = tile.drop(2).map { it.second }
+                assertTrue(
+                    "$where: " + verdict.map { "${it.layoutInput.text}: ${it.lineCount}" },
+                    verdict.sumOf { it.lineCount } <= 2,
+                )
+            }
         }
     }
 
     /** The text's own size holds every line ([isInside] then keeps it in its tile). */
-    private fun checkText(
-        node: SemanticsNode,
-        layout: TextLayoutResult,
-        where: String,
-        mayBeWiderThanTheScreen: Boolean,
-    ) {
+    private fun checkText(node: SemanticsNode, layout: TextLayoutResult, where: String) {
         val what = "$where: \"${layout.layoutInput.text}\""
         val lines = 0 until layout.lineCount
         val width = lines.maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
@@ -167,9 +171,6 @@ class VitalsRowRenderTest(private val language: String) {
             "$what: ${layout.multiParagraph.height} in ${node.size}",
             layout.multiParagraph.height <= node.size.height + 0.5f,
         )
-        // "Несбалансированный" at 200 % is wider than a whole 320 dp phone: only then it wraps.
-        val longestWord = layout.multiParagraph.intrinsics.minIntrinsicWidth
-        if (mayBeWiderThanTheScreen && longestWord > node.size.width) return
         assertTrue(
             "$what breaks inside a word: " + lines.map {
                 layout.layoutInput.text.substring(layout.getLineStart(it), layout.getLineEnd(it))
@@ -235,11 +236,10 @@ class VitalsRowRenderTest(private val language: String) {
 
     companion object {
         private const val ROOT = "root"
-        private val GAP = SaltboardSpacing.xs.value
         private val HAS_LAYOUT =
             SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
         private val SIZES = listOf(320, 360, 411).flatMap { width ->
-            listOf(1f, 1.3f, 2f).map { Size(width, it) }
+            listOf(1f, 1.15f, 1.3f, 2f).map { Size(width, it) }
         }
 
         private fun vitals(
@@ -247,12 +247,13 @@ class VitalsRowRenderTest(private val language: String) {
             trend: TrendDirection?,
             hrvStatus: String?,
             band: StressBand,
+            lastNight: Int? = 44,
         ) = VitalsModel(
             restingHr = restingHr,
             restingHrTrend = trend?.let { Trend(it, delta = 12.0) },
             restingHr7DayAvg = null,
             hrv = HrvTile(
-                lastNight = 44,
+                lastNight = lastNight,
                 weeklyAvg = 50,
                 status = hrvStatus,
                 balancedLow = null,
