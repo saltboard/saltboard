@@ -247,20 +247,7 @@ internal fun ChartCanvas(
         }
 
         // X labels (clamped inside the plot, thinned out to fit) and the highlight dot.
-        val placed = xLabelLayouts
-            .filter { (label, layout) ->
-                label.room == null || label.room * span.width >= layout.size.width
-            }
-            .map { (label, layout) ->
-                val maxLeft = (plot.right - layout.size.width).coerceAtLeast(plot.left)
-                val left = (span.xAt(label.at) - layout.size.width / 2f)
-                    .coerceIn(plot.left, maxLeft)
-                layout to left..left + layout.size.width
-            }
-        fittingLabels(placed.map { it.second }, gapPx).forEach { i ->
-            val (layout, box) = placed[i]
-            drawText(layout, topLeft = Offset(box.start, plot.bottom + gapPx))
-        }
+        drawXLabels(xLabelLayouts, span, top = plot.bottom + gapPx, gap = gapPx)
         if (dotUnderLabelAt != null) {
             val cx = span.xAt(dotUnderLabelAt)
             drawCircle(
@@ -381,6 +368,28 @@ internal fun DrawScope.drawReferenceLines(
             radius = 4.dp.toPx(),
         )
         drawText(layout, topLeft = origins[i] + Offset(padH, padV))
+    }
+}
+
+/** Draws [labels] below the plot of [span] at [top], thinned out by [fittingLabels]. */
+private fun DrawScope.drawXLabels(
+    labels: List<Pair<AxisLabel, TextLayoutResult>>,
+    span: PlotSpan,
+    top: Float,
+    gap: Float,
+) {
+    val placed = labels
+        .filter { (label, layout) ->
+            label.room == null || label.room * span.width >= layout.size.width
+        }
+        .map { (label, layout) ->
+            val maxLeft = (span.right - layout.size.width).coerceAtLeast(span.left)
+            val left = (span.xAt(label.at) - layout.size.width / 2f).coerceIn(span.left, maxLeft)
+            layout to left..left + layout.size.width
+        }
+    fittingLabels(placed.map { it.second }, gap).forEach { i ->
+        val (layout, box) = placed[i]
+        drawText(layout, topLeft = Offset(box.start, top))
     }
 }
 
