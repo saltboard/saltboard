@@ -85,6 +85,8 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 @Composable
 fun TodayScreen(
     onOpenActivity: (Long) -> Unit,
+    onShareActivity: (Long) -> Unit,
+    onOpenDayActivities: (LocalDate) -> Unit,
     onOpenSettings: () -> Unit,
     initialDate: LocalDate? = null,
     onBack: (() -> Unit)? = null,
@@ -171,18 +173,25 @@ fun TodayScreen(
                 state = state,
                 scrollMemory = scrollMemory,
                 topBarScroll = topBarScroll,
-                // Today's tiles open their metric at 30D, keeping the shown date (docs/ux-metric-detail.md).
-                onOpenMetric = { metric ->
-                    onOpenMetric(
-                        metric,
-                        state.date,
-                        if (metric.isFitnessEstimate) DetailRange.D90 else DetailRange.D30,
-                    )
-                },
+                actions = DayActions(
+                    // Today's cards open their metric at 30D, keeping the shown date
+                    // (docs/ux-metric-detail.md).
+                    open = { metric ->
+                        onOpenMetric(
+                            metric,
+                            state.date,
+                            if (metric.isFitnessEstimate) DetailRange.D90 else DetailRange.D30,
+                        )
+                    },
+                    activity = ActivityActions(
+                        open = onOpenActivity,
+                        share = onShareActivity,
+                        openDay = { onOpenDayActivities(state.date) },
+                    ),
+                    refresh = viewModel::refresh,
+                    today = viewModel::goToToday,
+                ),
                 onShowDate = viewModel::showDate,
-                onRefresh = viewModel::refresh,
-                onOpenActivity = onOpenActivity,
-                onToday = viewModel::goToToday,
                 // The update card (ADR 0011) only on the Today tab, never on a pushed day.
                 updateBanner = if (onBack == null) updateBanner else null,
             )
@@ -220,22 +229,19 @@ private fun DayPager(
     state: TodayUiState,
     scrollMemory: PagedScrollMemory,
     topBarScroll: TopAppBarScrollBehavior?,
-    onOpenMetric: (DetailMetric) -> Unit,
+    actions: DayActions,
     onShowDate: (LocalDate) -> Unit,
-    onRefresh: () -> Unit,
-    onOpenActivity: (Long) -> Unit,
-    onToday: () -> Unit,
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
-    // The rings fill once per day: on the first show of today, not on swipes, scroll-back or refresh.
-    var ringsFilledOn by rememberSaveable { mutableStateOf("") }
+    // The goal bar fills once per day: on the first show of today, not on swipes, scroll-back or refresh.
+    var filledOn by rememberSaveable { mutableStateOf("") }
     val today = state.today
     fun pageOf(date: LocalDate) =
         ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, MAX_DAYS_BACK)
 
     SaltboardPullToRefreshBox(
         isRefreshing = state.content.isRefreshing && state.isUserRefresh,
-        onRefresh = onRefresh,
+        onRefresh = actions.refresh,
         modifier = Modifier.fillMaxSize(),
         topBarScroll = topBarScroll,
     ) {
@@ -253,12 +259,9 @@ private fun DayPager(
                     state,
                     pageListState,
                     scrollMemory,
-                    onOpenMetric,
-                    onRefresh,
-                    onOpenActivity,
-                    onToday,
-                    ringsFilledOn = ringsFilledOn,
-                    onRingsFilled = { ringsFilledOn = it },
+                    actions,
+                    filledOn = filledOn,
+                    onFilled = { filledOn = it },
                     updateBanner = updateBanner,
                 )
             } else {
@@ -270,15 +273,12 @@ private fun DayPager(
                         state.neighbourPage(pageDate, neighbour),
                         pageListState,
                         null,
-                        onOpenMetric,
-                        onRefresh,
-                        onOpenActivity,
-                        onToday,
-                        ringsFilledOn = ringsFilledOn,
-                        onRingsFilled = { ringsFilledOn = it },
+                        actions,
+                        filledOn = filledOn,
+                        onFilled = { filledOn = it },
                     )
                 } else {
-                    TodayLoading(isToday = pageDate == today, onRefresh)
+                    TodayLoading(isToday = pageDate == today, actions.refresh)
                 }
             }
         }
@@ -296,12 +296,9 @@ private fun DayContent(
     state: TodayUiState,
     listState: LazyListState,
     scrollMemory: PagedScrollMemory?,
-    onOpenMetric: (DetailMetric) -> Unit,
-    onRefresh: () -> Unit,
-    onOpenActivity: (Long) -> Unit,
-    onToday: () -> Unit,
-    ringsFilledOn: String,
-    onRingsFilled: (String) -> Unit,
+    actions: DayActions,
+    filledOn: String,
+    onFilled: (String) -> Unit,
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
     // Re-read on every composition: the morning card and the evening line depend on the wall clock.
@@ -315,7 +312,7 @@ private fun DayContent(
             TodayModelBuilder.unknown(state.date, it)
         }
     if (model == null) {
-        TodayLoading(state.isToday, onRefresh)
+        TodayLoading(state.isToday, actions.refresh)
         return
     }
     // Only real cards record the position: the one-card skeleton above would clamp it to 0.
@@ -323,8 +320,8 @@ private fun DayContent(
     val day = state.date.toString()
     // Decided once per composition of this day's cards, so marking it played does not stop the
     // fill.
-    val animateFill = remember(day) { state.isToday && ringsFilledOn != day }
-    LaunchedEffect(day) { if (animateFill) onRingsFilled(day) }
+    val fill = remember(day) { state.isToday && filledOn != day }
+    LaunchedEffect(day) { if (fill) onFilled(day) }
     TodayUpdatedAnnouncement(day, dayState.hint)
     val countUp = rememberHintReplaced(day, dayState.hint)
     DayCards(
@@ -332,20 +329,16 @@ private fun DayContent(
         state,
         dayState,
         now,
-        animateFill,
-        countUp,
+        HeroMotion(fill, countUp),
         listState,
-        onOpenMetric,
-        onRefresh,
-        onOpenActivity,
-        onToday,
+        actions,
         updateBanner = updateBanner,
     )
 }
 
 /**
  * True once a refresh has replaced the hint card of [day] with data ([CountUp.replacesHint]): the
- * hero's numbers count up. Decided during composition, so the first frame without the hint already
+ * steps count up. Decided during composition, so the first frame without the hint already
  * starts from 0. Stays true until the hint state of the day changes again; a new day starts false.
  */
 @Composable
@@ -380,7 +373,7 @@ private fun TodayUpdatedAnnouncement(day: String, hint: DayHint?) {
 /**
  * The skeleton in the final layout (docs/ux-home.md section 7, docs/ux-empty-states.md section 2):
  * the same list padding, the same attribution line and the same gaps as
- * [DayCards], so the rings do not move when the data arrives. [isToday] picks the TalkBack label of
+ * [DayCards], so the cards do not move when the data arrives. [isToday] picks the TalkBack label of
  * the one loading node.
  */
 @Composable
@@ -389,10 +382,10 @@ private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = dayListPadding(),
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+        verticalArrangement = Arrangement.spacedBy(DAY_CARD_GAP),
     ) {
         item(key = "source") { DataSourceLine(status = null, onRefresh) }
-        item(key = "skeleton") { TodaySkeleton(Modifier.loadingCard(label)) }
+        item(key = "skeleton") { TodaySkeleton(isToday, Modifier.loadingCard(label)) }
     }
 }
 
