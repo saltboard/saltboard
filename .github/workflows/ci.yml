@@ -18,10 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {id: full, tasks: "spotlessCheck detekt lintRelease koverXmlReportDebug koverHtmlReportDebug assembleDebug assembleRelease"}
-          - {id: help, tasks: "help"}
-          - {id: cheap, tasks: "help spotlessCheck :app:processDebugResources"}
+        script: [old, new]
+        change: [none, libraries, agp]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,34 +32,33 @@ jobs:
         with:
           gradle-version: "9.6.1"
           cache-disabled: true
-      - name: Write from an empty list
+      - name: Write
         env:
-          TASKS: ${{ matrix.tasks }}
-        working-directory: android
+          SCRIPT: ${{ matrix.script }}
+          CHANGE: ${{ matrix.change }}
         run: |
-          cat > /tmp/list.py <<'PY'
-          import re, sys, xml.etree.ElementTree as ET
-          ns = '{https://schema.gradle.org/dependency-verification}'
-          for c in ET.parse(sys.argv[1]).getroot().iter(ns + 'component'):
-              for a in c.iter(ns + 'artifact'):
-                  print(c.get('group'), c.get('name'), c.get('version'), a.get('name'), ','.join(s.get('value') for s in a.iter(ns + 'sha256')))
-          PY
-          f=gradle/verification-metadata.xml
-          cp "$f" /tmp/committed.xml
-          python3 - "$f" <<'PY'
+          f=android/gradle/verification-metadata.xml
+          t=android/gradle/libs.versions.toml
+          case "$CHANGE" in
+            none)
+              python3 - "$f" <<'PY'
           import re, sys
           p = sys.argv[1]
           s = open(p).read()
           open(p, 'w').write(re.sub(r'<components>.*</components>', '<components>\n   </components>', s, flags=re.S))
           PY
+              ;;
+            libraries) sed -i 's/^ktlint = .*/ktlint = "1.7.1"/; s/^detekt = .*/detekt = "1.23.7"/; s/^browser = .*/browser = "1.9.0"/; s/^okhttp = .*/okhttp = "5.3.0"/' "$t" ;;
+            agp) sed -i 's/^agp = .*/agp = "9.5.2"/' "$t" ;;
+          esac
+          git diff --stat
+          cp "$f" /tmp/before.xml
           start=$(date +%s)
-          # shellcheck disable=SC2086
-          gradle --no-daemon --no-build-cache --continue --write-verification-metadata sha256 $TASKS > /tmp/gradle.log 2>&1 || true
-          tail -5 /tmp/gradle.log
+          "tools/write-$SCRIPT.sh" > /tmp/gradle.log 2>&1 || true
+          grep -E 'BUILD|FAILED|went wrong|Could not' /tmp/gradle.log | head -20
           echo "SECONDS $(( $(date +%s) - start ))"
-          python3 -I /tmp/list.py /tmp/committed.xml | sort > /tmp/a
-          python3 -I /tmp/list.py "$f" | sort > /tmp/b
-          wc -l /tmp/a /tmp/b
-          echo "MISSING from this run:"; comm -23 /tmp/a /tmp/b
-          echo "EXTRA in this run:"; comm -13 /tmp/a /tmp/b
-          cmp "$f" /tmp/committed.xml && echo IDENTICAL || true
+          echo "SHA256 $CHANGE $SCRIPT $(sha256sum < "$f")"
+          echo "ADDED $(diff /tmp/before.xml "$f" | grep -c '^>.*<component ')"
+          diff /tmp/before.xml "$f" | grep '^>.*<component ' | sort > /tmp/added
+          if [ "$CHANGE" != none ]; then cat /tmp/added; fi
+          git diff --stat -- "$f"
