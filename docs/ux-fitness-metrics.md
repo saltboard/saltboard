@@ -108,7 +108,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   "median".
 - **Change over the years** (hero, on All, `Vo2Trend.yearsChange`): the first year's median against the latest year's,
   `↑ 3.7 from 2022 to 2026 (typical value per year)`.
-- **Last change** (hero, below the change lines): the last change of Garmin's integer value (running or cycling,
+- **Last change** (hero, below the change lines; not on All next to those changes): the last change of Garmin's integer value (running or cycling,
   following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
   `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
   line at all when the latest estimate is older than 12 months (`No new estimate since` names its date). The
@@ -127,6 +127,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
   `onSurface` line with a `surface` edge over the dots of that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  Dots that would crowd (more than one per 4 dp) are 3 dp at 80 % instead of 4 dp. Each year's label stands in the middle
+  of its year; where they do not fit, every second or third stays, and a year with a few weeks has none.
   The medians are also written under the chart (`2024 41.2`), one TalkBack stop. A year has a median only with at least
   3 estimates and when all its days from 1 January on were read: the last weeks of a year, or a year with a refused
   request in it, would pass for the whole year. The

@@ -154,22 +154,17 @@ object MetricDetailMath {
         return LevelSeries(points, carry, onlyCarried = false)
     }
 
-    /** The most year labels under a chart of all years ([dayAxisLabels]). */
-    private const val MAX_YEAR_LABELS = 5
-
     /**
      * X labels of a day-axis chart over [window]: every 7th day counted back from the end (≤ 30 days), month
-     * starts (90 days), quarter starts (1Y) or year starts (All, at most [MAX_YEAR_LABELS], so many
-     * years do not overlap at a large font size).
+     * starts (90 days), quarter starts (1Y) or the middle of each year (All, [yearLabels]).
      */
     fun dayAxisLabels(
         window: DateRange,
         range: DetailRange,
         locale: Locale = Format.locale(),
     ): List<ChartLabel> {
+        if (range == DetailRange.All) return yearLabels(window)
         val days = window.days()
-        val lastYear = window.endInclusive.year
-        val yearStep = (lastYear - window.start.year + MAX_YEAR_LABELS - 1) / MAX_YEAR_LABELS
         return days.mapIndexedNotNull { i, d ->
             val text = when (range) {
                 DetailRange.D7, DetailRange.D30 -> if ((days.size - 1 - i) % 7 ==
@@ -196,16 +191,31 @@ object MetricDetailMath {
                     null
                 }
 
-                DetailRange.All ->
-                    if (d.dayOfYear == 1 && (lastYear - d.year) % yearStep.coerceAtLeast(1) == 0) {
-                        Format.digits(d.year.toLong())
-                    } else {
-                        null
-                    }
+                // Returned above.
+                DetailRange.All -> null
             }
             text?.let { ChartLabel(i.toDouble(), it) }
         }
     }
+
+    /**
+     * The years of [window], each label in the middle of its days, under its median. A year with
+     * less than half its days in the window is labelled only if its text fits them.
+     */
+    private fun yearLabels(window: DateRange): List<ChartLabel> =
+        (window.start.year..window.endInclusive.year).map { year ->
+            val first = maxOf(LocalDate.of(year, 1, 1), window.start)
+            val last = minOf(LocalDate.of(year, 12, 31), window.endInclusive)
+            val from = dayIndex(window, first)
+            val days = dayIndex(window, last) - from
+            ChartLabel(
+                x = from + days / 2.0,
+                text = Format.digits(year.toLong()),
+                room = days.toDouble().takeIf { it < HALF_YEAR_DAYS },
+            )
+        }
+
+    private const val HALF_YEAR_DAYS = 182
 
     /**
      * Fetch chunks covering [window], aligned to fixed blocks of [chunkDays] (epoch-day multiples) so that

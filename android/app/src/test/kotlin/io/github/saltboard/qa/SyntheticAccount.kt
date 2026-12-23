@@ -418,9 +418,8 @@ class SyntheticAccount(
 
     /** The VO2max estimates ([SyntheticVo2]); the `vo2max` value replaces every running one. */
     fun maxMetrics(range: DateRange): List<MaxMetDay> =
-        SyntheticVo2(dataSet, today, firstDay, profile.vo2Max, values[QaValue.Vo2Max]) {
-            noise(it, 16)
-        }.days(range)
+        SyntheticVo2(dataSet, today, firstDay, profile.vo2Max, values[QaValue.Vo2Max], ::noise)
+            .days(range)
 
     /** A weigh-in every fourth day; one only, 2.5 years back, for [QaDataSet.WeighInYearsBack]. */
     fun weighIns(range: DateRange): List<WeightEntry> = days(range)

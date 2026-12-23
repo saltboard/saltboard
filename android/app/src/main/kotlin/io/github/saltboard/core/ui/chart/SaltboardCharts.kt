@@ -40,9 +40,12 @@ import kotlin.math.abs
  * tick fires per step; the tooltip hides 2 s after release. No zoom.
  */
 
-/** A label on the X axis at data coordinate [x]. */
+/**
+ * A label on the X axis at data coordinate [x]. With [room] (X units), the stretch it names, it is
+ * left out when its text is wider than that.
+ */
 @Immutable
-data class ChartLabel(val x: Double, val text: String)
+data class ChartLabel(val x: Double, val text: String, val room: Double? = null)
 
 /**
  * A horizontal reference line (goal, average). Dashed 4/4 dp, 1 dp, onSurfaceVariant; [dotted]
@@ -181,7 +184,10 @@ fun SaltboardLineChart(
         yTicks = ticks,
         yFormatter = yFormatter,
         invertY = invertY,
-        xLabels = labels.filter { it.x in xMin..xMax }.map { fraction(it.x) to it.text },
+        xLabels = labels.filter { it.x in xMin..xMax }.map { label ->
+            val room = label.room?.let { (it / (xMax - xMin)).toFloat() }
+            AxisLabel(fraction(label.x), label.text, room)
+        },
         dotUnderLabelAt = null,
         itemCount = count,
         indexAtFraction = { f ->
@@ -231,23 +237,26 @@ fun SaltboardLineChart(
             }
             drawPath(path, secondaryColor, style = stroke)
         }
+        // Hundreds of dots under the lines of their levels: smaller and lighter, so both read.
+        val crowded = levels.isNotEmpty() && count * 4.dp.toPx() > plot.width
         if (showPoints) {
             for (i in 0 until count) {
                 drawCircle(
-                    lineColor,
-                    radius = 2.dp.toPx(),
+                    if (crowded) lineColor.copy(alpha = CROWDED_DOT_ALPHA) else lineColor,
+                    radius = if (crowded) 1.5.dp.toPx() else 2.dp.toPx(),
                     center = Offset(span.xAt(fraction(x[i])), yToPx(y[i])),
                 )
             }
         }
         if (count >= 2) {
+            // With [showPoints] a lone point already has its dot.
             val segments = lineSegments(
                 points = (0 until count).map { Offset(span.xAt(fraction(x[it])), yToPx(y[it])) },
                 breaks = (0 until count).map { i ->
                     i == 0 || (gapThreshold != null && x[i] - x[i - 1] > gapThreshold)
                 },
                 stepped = stepped,
-            )
+            ).filter { it.size >= 2 || !showPoints }
             drawLineSegments(segments, lineColor, areaFill, plot)
         }
         levels.forEach { level ->
@@ -270,6 +279,9 @@ fun SaltboardLineChart(
         }
     }
 }
+
+/** Opacity of the dots of [SaltboardLineChart] when they are many: still 3:1 on a card. */
+private const val CROWDED_DOT_ALPHA = 0.8f
 
 /** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */
 private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color, edge: Color) {

@@ -146,11 +146,17 @@ private fun fitnessHeroContent(
     }
     val vo2 = FitnessMath.vo2Status(estimates, state.date)
     if (vo2 != null) {
+        val changes = vo2Changes(state, estimates, vo2.stale)
         return FitnessHeroContent(
             // Garmin's own integer of the shown sport, the number the watch shows.
             number = Format.integer(vo2.latest.rounded),
-            changes = vo2Changes(state, estimates, vo2.stale),
-            lines = vo2Lines(vo2, state.vo2Sport),
+            changes = changes,
+            // Next to the changes over the years the last step of 1 says little.
+            lines = vo2Lines(
+                vo2,
+                state.vo2Sport,
+                withLastChange = !state.showsAllVo2Years || changes.isEmpty(),
+            ),
             stale = vo2.stale,
         )
     }
@@ -185,12 +191,17 @@ private fun datedLine(@StringRes res: Int, date: LocalDate, vararg values: Strin
 
 /**
  * The VO2max hero's lines (ux-fitness-metrics.md section 3): the last integer change ("Changed
- * from 41 to 42 on 12 Nov", or "No change since" the first estimate within 12 months), then the
+ * from 41 to 42 on 12 Nov", or "No change since" the first estimate within 12 months; only
+ * [withLastChange]), then the
  * estimate's day, or "No new estimate since" when it is more than [FitnessMath.STALE_DAYS] days
  * old.
  */
 @Composable
-internal fun vo2Lines(status: Vo2Status, sport: Vo2Sport): List<HeroLine> {
+internal fun vo2Lines(
+    status: Vo2Status,
+    sport: Vo2Sport,
+    withLastChange: Boolean,
+): List<HeroLine> {
     val lastChange = status.step?.let {
         datedLine(
             R.string.fitness_vo2_changed,
@@ -212,7 +223,7 @@ internal fun vo2Lines(status: Vo2Status, sport: Vo2Sport): List<HeroLine> {
         )
         HeroLine(text, text)
     }
-    return listOfNotNull(lastChange, estimate)
+    return listOfNotNull(lastChange.takeIf { withLastChange }, estimate)
 }
 
 /** The fitness-age hero's line: actual and achievable age from Garmin's response of [date]. */

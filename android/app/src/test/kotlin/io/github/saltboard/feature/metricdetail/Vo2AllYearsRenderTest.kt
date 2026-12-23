@@ -127,6 +127,9 @@ class Vo2AllYearsRenderTest {
                 substring = true,
             ),
         ).assertExists()
+        // The last change of 1 adds nothing to them.
+        compose.onNodeWithContentDescription("Changed from", substring = true)
+            .assertDoesNotExist()
         compose.onNodeWithText(
             "3.0 from 2024 to 2026 (typical value per year)",
             useUnmergedTree = true,
