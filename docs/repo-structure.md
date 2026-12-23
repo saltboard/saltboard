@@ -15,7 +15,7 @@ saltboard/
 │   └── skills/                     pr-review, security-audit, licence-audit, release, issue-triage
 ├── .github/
 │   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks, issue labels,
-│   │                               previews, QA screenshots (callable render: qa-render.yml)
+│   │                               previews, focused tests, QA screenshots (callable render: qa-render.yml)
 │   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
 ├── audits/                         dated AI audit reports (audits/README.md)
 ├── privacy/                        allowed network hosts, links, dependencies, permissions and manifest components, denied SDKs

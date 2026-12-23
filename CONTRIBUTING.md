@@ -272,9 +272,13 @@ Studio) and JDK 21.
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
+| Focused tests script | repo root: `tools/test-run-focused-tests.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
-| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`) | commit the checksums ([Dependency verification](#dependency-verification)) |
+| Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
 | Network hosts, dependencies, permissions and manifest components | repo root: `tools/check-allowlist.sh` (hosts; CI adds dependencies and the merged manifests; tests: `tools/test-check-allowlist.sh`) | add to `privacy/` only with a privacy review ([privacy/README.md](privacy/README.md)) |
+
+The unit tests run in up to four processes; with less than 16 GB of memory, use `gradle --max-workers=2` or
+`org.gradle.workers.max=2` in `~/.gradle/gradle.properties`.
 
 `tools/check-style.sh` needs only git, curl and Java: it downloads ktlint and detekt once from their GitHub
 releases, pinned by version and SHA-256, and reports findings in the files changed since `origin/main` in seconds.
@@ -285,6 +289,26 @@ until they match.
 
 Lint and detekt use **baselines**: issues that existed when the tool was introduced are listed there and do
 not fail the build; every new issue does. Do not add to a baseline to silence a new finding.
+
+### Focused tests
+
+When CI fails in one or a few test classes, check the fix with the **Focused tests** workflow instead of a full CI
+run: **Actions** → **Focused tests** → **Run workflow**, choose the branch and name the classes, separated by spaces
+or commas. It compiles the app and runs only them, in about three minutes.
+
+- **Names**: `LoginViewModelTest`, some methods `ShareCardModelFormatTest.the*`, or several classes `Qa*Test`; at most 20
+  classes. A name that matches no test class fails before the build.
+- **Repeat** (1 to 20) runs the tests that many times and reports how often each one failed: for a test that fails
+  only now and then.
+- The log shows each failure with its stack trace; the job summary lists the failed tests.
+
+```sh
+gh workflow run focused-tests.yml --ref <branch> -f classes="LoginViewModelTest TodayPartsTest" -f repeat=5
+```
+
+It needs write access; on a fork, run it in the fork's Actions. It is not a required check: push the fix as usual, and
+CI, which runs every test, stays the judge. The render tests (share previews, RTL previews, QA screenshots) run only
+in their own workflows. Locally: `TEST_CLASSES="LoginViewModelTest" tools/run-focused-tests.py`.
 
 ## Dependency verification
 
@@ -314,10 +338,12 @@ builds resolve: plugins, the build, release runtime and test classpaths, Robolec
   downloads that remain.
 
 **A pull request that adds or updates a dependency** (also a Dependabot update) fails "Android" until the new
-checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that changes
-the Gradle build or the Gradle version it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home
-and, when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata`
-artifact and fails. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
+checksums are committed. The **Dependency verification** job of `ci.yml` writes them: on a pull request that can
+change the dependencies (`tools/dependency-changes.py`: every file of the Gradle build except comments and test
+settings in the build scripts) it runs `tools/write-verification-metadata.sh` with an empty Gradle User Home and,
+when the file changes, prints the new entries in its log, uploads the file as the `verification-metadata` artifact
+and fails. It also fails when Gradle could not resolve everything, for example after a failed download: run it again
+then. The job runs the pull request's code, so its log and artifact are only as trustworthy as that
 code: use them for Dependabot and maintainers' pull requests; a contributor commits the checksums from their own
 run. Then:
 
@@ -348,7 +374,7 @@ the job runs the pull request's code, so it has a read-only token and never push
 workflow token would not start CI again, so automating it would need a long-lived write token.
 
 **Locally** (JDK 21, Gradle 9.6.1, Android SDK), from the repository root: `tools/write-verification-metadata.sh`
-adds what the CI and release builds resolve; for a task it does not run (for example a build with
+adds what the CI and release builds resolve, without building; for a build it does not cover (for example one with
 `-PfitProductNames=true`, which resolves the Garmin FIT SDK), run that task with
 `gradle --write-verification-metadata sha256 <task>` from `android/`. Gradle only adds entries and keeps the
 `<configuration>` block. To drop entries of versions no longer used, delete the `<component>` elements and run the
