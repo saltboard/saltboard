@@ -67,7 +67,8 @@ import org.robolectric.shadows.ShadowLooper
 /**
  * Renders the screen the "QA screenshots" workflow asked for (android/docs/qa-screenshots.md):
  * the whole app as the phone shows it ([SaltboardRoot]) with a [SyntheticAccount], in every
- * combination of language, font scale, window, theme and scroll position ([QaRequest.cases]),
+ * combination of language, font scale, window, theme and scroll position ([QaRequest.cases]) of
+ * every set of settings ([QaSets]),
  * or the share image alone ([showShareImage]), one PNG each in `app/build/qa-screenshots/`. On
  * the JVM with Robolectric's native graphics, like the share previews. Run on request only, with
  * the inputs in `QA_SCREENSHOT_*` environment variables:
@@ -81,7 +82,7 @@ import org.robolectric.shadows.ShadowLooper
 @Config(sdk = [35], application = android.app.Application::class)
 class ScreenshotRenderTest(private val index: Int, private val name: String) {
     private val out: String? = System.getProperty(OUT)
-    private val case: QaCase? by lazy { out?.let { request().cases()[index] } }
+    private val case: QaCase? by lazy { out?.let { allCases()[index] } }
 
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -156,8 +157,9 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
+            // Another set can fail too: each one adds its line.
             File(checkNotNull(out)).apply { mkdirs() }.resolve("error.txt")
-                .writeText(e.message.orEmpty())
+                .appendText("${case.request.label}${e.message}\n")
             throw e
         }
         return compose.onRoot()
@@ -275,13 +277,15 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             "seed",
             "values",
             "scroll_to",
+            QaSets.INPUT,
         )
 
-        fun request(): QaRequest = QaRequest.parse(
+        /** The screenshots of the run, set by set. */
+        private fun allCases(): List<QaCase> = QaSets.parse(
             INPUTS.associateWith {
                 System.getProperty("qaScreenshots.$it").orEmpty()
             },
-        )
+        ).flatMap { it.cases() }
 
         /**
          * One parameter per screenshot, named by its file. A bad input fails here, before any
@@ -292,7 +296,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         fun cases(): List<Array<Any>> {
             val out = System.getProperty(OUT) ?: return listOf(arrayOf(0, "skipped"))
             val cases = try {
-                request().cases()
+                allCases()
             } catch (e: QaInputException) {
                 File(out).apply { mkdirs() }.resolve("error.txt").writeText(e.message.orEmpty())
                 throw e

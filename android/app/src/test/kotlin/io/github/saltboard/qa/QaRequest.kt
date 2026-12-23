@@ -126,14 +126,16 @@ data class QaCase(
     val share: QaShare? = null,
 ) {
     /**
-     * `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order; a
-     * position other than the top adds `_at-<position>` (`…_dark_at-weight.png`), share choices
-     * add `_at-<choices>` (`…_1080x1920_light_at-run-night-story-map.png`).
+     * `today_typical-day_loaded_ar_fs200_360x800_dark.png`: every choice, in input order; in a
+     * run of several sets the set comes first (`set2_today_…`, [QaRequest.set]); a position
+     * other than the top adds `_at-<position>` (`…_dark_at-weight.png`), share choices add
+     * `_at-<choices>` (`…_1080x1920_light_at-run-night-story-map.png`).
      */
     val fileName: String
         get() {
             val at = listOfNotNull(share?.name, scroll.name).joinToString("-")
-            val parts = listOf(
+            val parts = listOfNotNull(
+                request.set?.let { "set$it" },
                 request.screen.key,
                 request.dataSet.key,
                 request.state.key,
@@ -153,8 +155,11 @@ data class QaCase(
 }
 
 /**
- * Everything one run of the "QA screenshots" workflow asked for, validated: [parse] throws a
- * [QaInputException] naming the bad input and the allowed values.
+ * One set of settings of a "QA screenshots" run, validated: [parse] throws a [QaInputException]
+ * naming the bad input and the allowed values. [QaSets] reads the sets of a run.
+ *
+ * @property set the number of the set in a run of several (from 1), null in a run of one. It
+ * keeps the file names of the sets apart: settings such as `app_settings` are not in a name.
  */
 data class QaRequest(
     val screen: QaScreen,
@@ -167,7 +172,11 @@ data class QaRequest(
     val values: QaValues = QaValues.NONE,
     val scrolls: List<QaScroll> = listOf(QaScroll.Top),
     val shares: List<QaShare?> = listOf(null),
+    val set: Int? = null,
 ) {
+    /** Names the set at the start of a message; empty in a run of one. */
+    val label: String get() = set?.let { "Set $it: " }.orEmpty()
+
     /** One case per language × font scale × window × theme × share choice × scroll position. */
     fun cases(): List<QaCase> = shares.flatMap { casesOf(it) }
 
@@ -224,15 +233,19 @@ data class QaRequest(
                 shares = QaShare.variants(screen, shareChoices),
             )
             QaShare.checkInputs(request)
-            val count = request.cases().size
+            checkCount(request.cases().size)
+            return request
+        }
+
+        /** Fails when a run asks for more than [MAX_CASES] screenshots. */
+        fun checkCount(count: Int) {
             if (count > MAX_CASES) {
                 throw QaInputException(
                     "$count screenshots asked for; at most $MAX_CASES per run. Choose fewer " +
-                        "languages, font scales, screens, themes, share choices or " +
-                        "scroll positions.",
+                        "languages, font scales, screens, themes, share choices, " +
+                        "scroll positions or sets.",
                 )
             }
-            return request
         }
 
         private fun languages(text: String): List<String> {
