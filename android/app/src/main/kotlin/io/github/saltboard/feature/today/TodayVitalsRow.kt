@@ -74,14 +74,17 @@ internal fun VitalsSkeleton(modifier: Modifier = Modifier) {
     MetricTileRow(modifier) {
         MetricTileSkeleton(
             stringResource(R.string.today_vitals_rhr),
+            stringResource(R.string.unit_bpm),
             listOf(stringResource(R.string.today_vitals_about_usual)),
         )
         MetricTileSkeleton(
             stringResource(R.string.today_vitals_hrv),
+            stringResource(R.string.unit_ms),
             hrvVerdict(hasLastNight = true, status = "BALANCED"),
         )
         MetricTileSkeleton(
             stringResource(R.string.today_vitals_stress),
+            stringResource(R.string.today_vitals_of_max, Format.integer(STRESS_MAX)),
             listOf(stressBandLabel(StressBand.Low)),
         )
     }

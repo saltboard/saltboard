@@ -128,7 +128,7 @@ class VitalsRowRenderTest(private val language: String) {
             .groupBy { (node, _) -> tiles.indexOfFirst { node.isInside(it) } }
         val where = "$language $size $name"
         assertEquals(where, setOf(0, 1, 2), texts.keys)
-        texts.values.flatten().forEach { (_, layout) -> checkText(layout, where) }
+        texts.values.flatten().forEach { (node, layout) -> checkText(node, layout, where) }
 
         val sideBySide = tiles.map { it.positionInRoot.y }.distinct().size == 1
         val form = CompactLayout.tileForm(size.widthDp.toFloat(), size.fontScale)
@@ -149,9 +149,17 @@ class VitalsRowRenderTest(private val language: String) {
         }
     }
 
-    private fun checkText(layout: TextLayoutResult, where: String) {
+    /** The text's own size holds every line ([isInside] then keeps it in its tile). */
+    private fun checkText(node: SemanticsNode, layout: TextLayoutResult, where: String) {
         val what = "$where: \"${layout.layoutInput.text}\""
-        assertFalse("$what is cut", layout.hasVisualOverflow)
+        val lines = 0 until layout.lineCount
+        val width = lines.maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
+        assertFalse("$what drops lines", layout.multiParagraph.didExceedMaxLines)
+        assertTrue("$what: $width in ${node.size}", width <= node.size.width + 0.5f)
+        assertTrue(
+            "$what: ${layout.multiParagraph.height} in ${node.size}",
+            layout.multiParagraph.height <= node.size.height + 0.5f,
+        )
         assertTrue(
             "$what breaks inside a word",
             ChoiceLabelFit.fits(layout, Int.MAX_VALUE, QaRequest.systemLocale(language)),

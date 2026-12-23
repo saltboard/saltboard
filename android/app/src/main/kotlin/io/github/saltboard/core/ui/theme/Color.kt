@@ -9,7 +9,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /*
- * Fallback color schemes (used when dynamic color is off or unavailable).
+ * The app's own color schemes, used unless "Use wallpaper colors" is on.
  * Source: android/docs/design.md section 2.1, brand seed #0E7C6B "Lagoon". Roles the spec does not
  * list were derived from the same seed (Material Theme Builder tones). Replace values here only.
  *
