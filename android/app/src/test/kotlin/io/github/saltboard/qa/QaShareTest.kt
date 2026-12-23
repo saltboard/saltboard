@@ -158,20 +158,24 @@ class QaShareTest {
         assertTrue(failure("share-image", "share_styl=night").contains("share_style"))
     }
 
-    /** The other screens with joined sessions take their number alone, and are named by it. */
+    /** The other screens with joined sessions take one number, which the name leaves out. */
     @Test
     fun theListTodayAndTheJoinedViewTakeTheParts() {
         val three = "data_set" to "three-wakesurf-sessions"
         listOf("today", "activities").forEach { screen ->
-            val names = parse(screen, "share_parts=1.3", three, "scroll_to" to "end").cases()
-                .map { it.fileName }
-            assertTrue("$names", names.first().endsWith("_light_at-end.png"))
-            assertTrue("$names", names.last().endsWith("_light_at-3-parts-end.png"))
-            assertTrue("$names", names.all(FILE_NAME::matches))
+            val case = parse(screen, "share_parts=3", three, "scroll_to" to "end").cases().single()
+            assertEquals(3, case.share?.parts)
+            assertTrue(case.fileName, case.fileName.endsWith("_light_at-end.png"))
+            assertTrue(case.fileName, FILE_NAME.matches(case.fileName))
             assertNull(parse(screen, "").cases().single().share)
+            assertNull(parse(screen, "share_parts=1", three).cases().single().share)
+            assertTrue(failure(screen, "share_parts=1.3", three).contains("a set of its own"))
         }
-        assertEquals(2, parse("joined-session", "share_parts=2.3", three).cases().size)
-        listOf("", "share_parts=1", "share_parts=1.2").forEach {
+        assertEquals(
+            2,
+            parse("joined-session", "share_parts=2", three).cases().single().share?.parts,
+        )
+        listOf("", "share_parts=1").forEach {
             val message = failure("joined-session", it, three)
             assertTrue(message, message.contains("share_parts=2"))
         }

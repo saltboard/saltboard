@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.first
  * @property scene the local scene setting; null keeps the sport's own.
  * @property parts how many joined sessions the image has; 1 is a single activity.
  * @property showName "Show activity name".
- * @property image false on the other screens that show joined sessions: only [parts] counts there.
+ * @property image false on the other screens that show joined sessions: only [parts] counts there,
+ *   and like any app setting it is not in the file name.
  */
 data class QaShare(
     val sport: PreviewSport?,
@@ -42,9 +43,9 @@ data class QaShare(
             sport?.let { word(it) },
             "$parts-parts".takeIf { parts > 1 },
             "named".takeIf { showName },
-            word(style).takeIf { image },
-            word(format).takeIf { image },
-            word(background).takeIf { image },
+            word(style),
+            word(format),
+            word(background),
             scene?.let { word(it) },
         ).joinToString("-")
 
@@ -182,20 +183,23 @@ data class QaShare(
             }
         }
 
-        /** The numbers of joined sessions listed; null for sessions that are not joined. */
+        /** The number of joined sessions; null for sessions that are not joined. */
         private fun joined(choices: Map<String, String>): List<QaShare?> {
             val defaults = ShareOptions()
-            return parts(choices).map { parts ->
-                QaShare(
-                    sport = null,
-                    style = defaults.style,
-                    format = defaults.format,
-                    background = defaults.mapMode,
-                    scene = null,
-                    parts = parts,
-                    image = false,
-                ).takeIf { parts > 1 }
-            }
+            val parts = parts(choices).singleOrNull() ?: throw QaInputException(
+                "$PARTS takes one number on this screen, as the file name does not show it; " +
+                    "give each number a set of its own (${QaSets.INPUT}).",
+            )
+            val share = QaShare(
+                sport = null,
+                style = defaults.style,
+                format = defaults.format,
+                background = defaults.mapMode,
+                scene = null,
+                parts = parts,
+                image = false,
+            )
+            return listOf(share.takeIf { parts > 1 })
         }
 
         /** The choices listed for [key], [default] without any; `all` stands for [entries]. */

@@ -115,8 +115,9 @@ without GPS (no lap segment, the route dimmed, "No GPS for this lap") and lap 3 
 
 **Joined sessions.** With `two-wakesurf-sessions` or `three-wakesurf-sessions`, `activities` shows the offer to join
 the newest day's sessions and `today` their rows. The app setting `share_parts=2` (or `3`) joins that many of them
-before: one row on both screens, and the joined view on `joined-session`, which needs it. The file name then has
-`_at-2-parts`. With `state=offline` the parts whose FIT file is not on the phone have their placeholder.
+before: one row on both screens, and the joined view on `joined-session`, which needs it. These three screens take one
+number, which is not in the file name, like any app setting: several numbers are [several sets](#several-sets-in-one-run).
+With `state=offline` the parts whose FIT file is not on the phone have their placeholder.
 
 **Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
 (#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):
