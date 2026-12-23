@@ -4,9 +4,6 @@
 <!-- Spanish (neutral) (es). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="period_day">Día</string>
-    <string name="period_week">Semana</string>
-    <string name="period_month">Mes</string>
     <string name="period_today">Hoy</string>
     <string name="period_yesterday">Ayer</string>
     <string name="period_this_week">Esta semana</string>
@@ -17,16 +14,15 @@
     <string name="period_go_to_today">Ir a hoy</string>
     <string name="period_go_to_this_week">Ir a esta semana</string>
     <string name="period_go_to_this_month">Ir a este mes</string>
-    <string name="period_previous_day">Día anterior</string>
-    <string name="period_next_day">Día siguiente</string>
-    <string name="period_previous_week">Semana anterior</string>
-    <string name="period_next_week">Semana siguiente</string>
-    <string name="period_previous_month">Mes anterior</string>
-    <string name="period_next_month">Mes siguiente</string>
+    <string name="period_previous_day">Día anterior, %1$s</string>
+    <string name="period_next_day">Día siguiente, %1$s</string>
+    <string name="period_previous_week">Semana anterior, %1$s</string>
+    <string name="period_next_week">Semana siguiente, %1$s</string>
+    <string name="period_previous_month">Mes anterior, %1$s</string>
+    <string name="period_next_month">Mes siguiente, %1$s</string>
     <string name="period_choose_day">Elegir un día</string>
     <string name="period_choose_week">Elegir una semana</string>
     <string name="period_choose_month">Elegir un mes</string>
-    <string name="period_more_options">Más opciones</string>
 
     <string name="period_previous_year">Año anterior</string>
     <string name="period_next_year">Año siguiente</string>
@@ -37,13 +33,12 @@
     <string name="period_cell_no_data">%1$s, sin datos</string>
     <string name="period_cell_activity">, actividad</string>
 
+    <string name="activities_newest_first">Más recientes primero</string>
     <string name="activities_show">Mostrar actividades</string>
     <string name="activities_filter_empty">Ninguna actividad coincide con este filtro</string>
 
-    <string name="freshness_just_now">Actualizado ahora mismo</string>
-    <string name="freshness_minutes_ago">Actualizado hace %1$d min</string>
-    <string name="freshness_hours_ago">Actualizado hace %1$d h</string>
-    <string name="freshness_days_ago">Actualizado hace %1$d d</string>
-    <string name="freshness_offline">Sin conexión · actualizado %1$s</string>
+    <string name="freshness_as_of">actualizados: %1$s</string>
+    <string name="freshness_offline">Sin conexión · guardados: %1$s</string>
+    <string name="freshness_online">Conexión recuperada</string>
     <string name="freshness_refresh">Actualizar</string>
 </resources>

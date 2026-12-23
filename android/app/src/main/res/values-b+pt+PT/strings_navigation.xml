@@ -5,7 +5,8 @@
      Portugal says differently from the Brazilian base in values-pt/strings_navigation.xml, which Android shows for every
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="period_next_day">Dia seguinte</string>
+    <string name="period_next_day">Dia seguinte, %1$s</string>
     <string name="period_cell_steps">%1$s, %2$s passos, %3$d por cento do objetivo</string>
-    <string name="freshness_offline">Sem ligação · última atualização: %1$s</string>
+    <string name="freshness_offline">Sem ligação · guardados: %1$s</string>
+    <string name="freshness_online">Ligação recuperada</string>
 </resources>

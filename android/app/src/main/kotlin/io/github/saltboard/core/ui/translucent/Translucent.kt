@@ -169,9 +169,9 @@ data class TranslucentChrome(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
 
 val LocalTranslucentChrome = compositionLocalOf { TranslucentChrome() }
 
-/** How a translucent background is outlined. */
+/** What kind of chrome a translucent background lies behind. */
 enum class TranslucentStyle {
-    /** Full-width bar at the top: a hairline at its bottom edge instead of a rim. */
+    /** Full-width bar at the top: no line divides it from the content. */
     Bar,
 
     /**
@@ -309,21 +309,6 @@ fun TranslucentBackground(
                     }
                 },
         )
-        if (style == TranslucentStyle.Bar) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .drawBehind {
-                        val y = size.height - 0.5.dp.toPx()
-                        drawLine(
-                            colors.outlineVariant.copy(alpha = 0.6f),
-                            Offset(0f, y),
-                            Offset(size.width, y),
-                            1.dp.toPx(),
-                        )
-                    },
-            )
-        }
     }
 }
 

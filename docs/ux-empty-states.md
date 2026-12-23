@@ -25,11 +25,34 @@ your watch; once it syncs with Garmin Connect your data appears here".
    as in `android/docs/design.md` §10.
 6. Week, Month and metric detail follow the same rules: structure stays, empty parts say why.
 7. **The attribution stays.** Every data screen (Today, Week, Month, metric detail, Activities, activity detail)
-   shows `GarminSourceLabel` right under its title in every state: loaded, loading, offline, failed, rate limited
-   and empty; banners and hint cards sit below it. The source is known before any data, so the line never waits
-   for the network: "Data from Garmin" until the device model is known, in the height of that text, so a model
-   that arrives later never moves the screen (a model too long for those lines leaves "Data from Garmin" whole
-   on screen, never cut with "…"; TalkBack still reads the model).
+   shows it right under its title in every state: loaded, loading, offline, failed, rate limited and empty; notes and
+   hint cards sit below it. The source is known before any data, so the line never waits for the network. An
+   activity names its device (`GarminSourceLabel`): "Data from Garmin" until the model is known, in the height of
+   that text, so a model that arrives later never moves the screen (a model too long for those lines leaves "Data
+   from Garmin" whole on screen, never cut with "…"; TalkBack still reads the model).
+
+### 1.1 The state of the data is said once
+
+The attribution line of the other screens (`DataSourceLine`) also says how old the data is. Each state has one place:
+
+| State | What says it |
+|---|---|
+| Up to 30 minutes old (`FreshnessLabel.OLD_DATA_MINUTES`) | nothing: "Data from Garmin" |
+| Older | "Data from Garmin · as of 06:40"; on another day "as of Dec 21, 06:40" |
+| Offline with saved data | "Data from Garmin · Offline · saved 06:40", whatever the age; "Offline · showing saved data" for a past period, which no longer changes, and on a metric detail |
+| A refresh in flight | the pull indicator after a pull, a tap on the line or Retry; the wavy bar for an automatic one |
+| A refresh the person asked for failed, or HTTP 429, with saved data on screen | the snackbar with Retry; the age stays in the line |
+| Nothing to show: offline, failed, HTTP 429 | the hint card (Activities: the full-screen state); the line says only the source, and no snackbar repeats the card |
+| The key was rejected | Login, with its message |
+
+- The age is when Saltboard fetched the data, not when the watch synced. It is settled when data arrives, when a refresh
+  ends and when the screen resumes (`rememberSourceStatus`), never by the passing of time: the line does not change
+  while someone reads.
+- An automatic refresh that fails is silent: the age tells how old the data is.
+- Status and badge move under the source when they do not fit beside it, and long text wraps. The change of height is
+  animated.
+- A tap on the line refreshes, as a pull does (TalkBack: "double-tap to refresh").
+- Today, this week and this month have an age; closed periods are final and have none.
 
 ## 2. Skeleton vs placeholder vs zero
 
@@ -72,8 +95,8 @@ cached activities, and network state.
 A hint card is decided only once the parts its state reads (summary, sleep, the 28-day context, activities) have
 settled (loaded or failed); until then no hint card shows, so a late part never flashes a wrong hint.
 
-With a **cache** and an error, the cached day shows as normal with the existing header ("Offline · updated 14:05")
-and snackbar; no hint card. A refresh that brings data removes the hint card with
+With a **cache** and an error, the cached day shows as normal and section 1.1 says where the
+error shows; no hint card. A refresh that brings data removes the hint card with
 `MaterialTheme.motionScheme.defaultEffectsSpec()` (fade + size), and the cards' numbers count up as on first load.
 
 **Future days** are not reachable: forward is disabled on today, the date picker and Month cells stop at today,
@@ -126,8 +149,7 @@ missing). `TodaySleepMissing` uses the sleep card's own morning variant in the s
 | **Activities** | the day's list | "Latest activity · ‹date›" (as now); `NewUser`: card with "No activities yet. Time to catch a wave?" | hidden (as now) | hidden |
 | Highlights, Heart rate, Body Battery & stress, More vitals, Weight | shown with data | hidden | hidden | hidden |
 | **Fitness** (VO2 max, fitness age) | as now ("as of ‹date›") | as now: last known value with its date; hidden if none | as now | from cache, else hidden |
-| Attribution | "Data from Garmin · ‹device›" | same; plain "Data from Garmin" when the device is unknown | same | "Data from Garmin" |
-| Top-bar subtitle | "Updated 3 min ago" | "Updated just now" (Saltboard's fetch time, not the watch's) | "Day" | "Offline" |
+| Attribution | "Data from Garmin", with the age when it is old (§1.1) | same (Saltboard's fetch time, not the watch's) | "Data from Garmin" | "Data from Garmin" |
 
 A tile or ring with `—` stays tappable and opens its metric detail (history may exist even when today has none).
 The vitals row always keeps its three tiles.
@@ -244,7 +266,9 @@ No full-screen "No data for this period". The period's cards keep their frames:
   ("Not synced yet. Wear your watch — once it syncs with Garmin Connect, your data shows up here."); the button is
   separate: "Open Garmin Connect, opens another app". The caption is part of the merged text.
 - When a refresh replaces the hint with data, a polite announcement: "Today updated." When the hint appears after a
-  failed refresh, the existing snackbar/announcement applies; no double announcement.
+  failed refresh, the reason is announced once instead of a snackbar (`RefreshMessages`).
+- Losing the connection and getting it back are announced once each, politely. A screen opened offline announces
+  nothing: its attribution line says so.
 - Focus order: top bar → attribution → rings → calories → distance → hint card → sleep → tiles → activities.
 - Week charts: "Steps this week. No days with data yet." / "Steps this week, 3 of 7 days with data, total 24,310."
 - Metric chart: "HRV, last 30 days. No readings."

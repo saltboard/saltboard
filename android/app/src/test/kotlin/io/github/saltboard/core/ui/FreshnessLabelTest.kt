@@ -16,36 +16,42 @@ class FreshnessLabelTest {
         FreshnessLabel.of(updated?.let(::at), at(now), offline, zone)
 
     @Test
-    fun nothingWithoutLiveData() {
+    fun currentDataAndFinalDataHaveNoAge() {
         assertNull(label(null, "2026-12-03T14:05:00"))
-        assertNull(label(null, "2026-12-03T14:05:00", offline = true))
+        assertNull(label("2026-12-03T14:05:00", "2026-12-03T14:05:59"))
+        // Up to and with 30 minutes.
+        assertNull(label("2026-12-03T14:05:00", "2026-12-03T14:35:00"))
+        // A clock that went backwards.
+        assertNull(label("2026-12-03T14:10:00", "2026-12-03T14:05:00"))
     }
 
     @Test
-    fun relativeAge() {
-        assertEquals(FreshnessLabel.JustNow, label("2026-12-03T14:05:00", "2026-12-03T14:05:59"))
+    fun olderDataNamesItsMoment() {
         assertEquals(
-            FreshnessLabel.MinutesAgo(3),
-            label("2026-12-03T14:05:00", "2026-12-03T14:08:10"),
+            FreshnessLabel.Old(LocalDateTime.parse("2026-12-03T14:05:00"), sameDay = true),
+            label("2026-12-03T14:05:00", "2026-12-03T14:35:01"),
         )
+        // Just past midnight, too: the time alone would read as today's.
         assertEquals(
-            FreshnessLabel.HoursAgo(2),
-            label("2026-12-03T12:00:00", "2026-12-03T14:30:00"),
+            FreshnessLabel.Old(LocalDateTime.parse("2026-12-02T23:20:00"), sameDay = false),
+            label("2026-12-02T23:20:00", "2026-12-03T00:10:00"),
         )
-        assertEquals(FreshnessLabel.DaysAgo(1), label("2026-12-02T12:00:00", "2026-12-03T14:30:00"))
-        // A clock that went backwards is "just now", never negative.
-        assertEquals(FreshnessLabel.JustNow, label("2026-12-03T14:10:00", "2026-12-03T14:05:00"))
     }
 
     @Test
-    fun offlineShowsTheTime() {
+    fun offlineIsSaidWhateverTheAge() {
         assertEquals(
             FreshnessLabel.Offline(LocalDateTime.parse("2026-12-03T14:05:00"), sameDay = true),
-            label("2026-12-03T14:05:00", "2026-12-03T18:00:00", offline = true),
+            label("2026-12-03T14:05:00", "2026-12-03T14:06:00", offline = true),
         )
         assertEquals(
             FreshnessLabel.Offline(LocalDateTime.parse("2026-12-02T14:05:00"), sameDay = false),
             label("2026-12-02T14:05:00", "2026-12-03T08:00:00", offline = true),
+        )
+        // A past day is final: offline, without a time that would say nothing.
+        assertEquals(
+            FreshnessLabel.Offline(null, sameDay = false),
+            label(null, "2026-12-03T08:00:00", offline = true),
         )
     }
 }

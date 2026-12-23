@@ -46,6 +46,13 @@ class TimeFormatTest {
     }
 
     @Test
+    fun dayMonthTimeFollowsThe24HourSetting() {
+        val evening = LocalDateTime.of(2026, 12, 21, 18, 40)
+        assertEquals("21 Dec, 18:40", Format.dayMonthTime(evening, is24Hour = true))
+        assertEquals("21 Dec, 6:40 PM", Format.dayMonthTime(evening, is24Hour = false).plain())
+    }
+
+    @Test
     fun aTwentyFourHourLocaleCanStillShowTwelveHours() {
         Locale.setDefault(Locale.GERMANY)
         assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))

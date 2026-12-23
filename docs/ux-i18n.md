@@ -95,7 +95,7 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   string (translators get the `<!-- Short: it must fit inside the ring -->` comment); table headers abbreviate
   (`Okr.`, `Dyst.`) rather than truncate. Text never breaks inside a word, and a cut title shows that it is cut: a
   header with a title and a value moves the value under the title when both do not fit (the History card header),
-  and a one-line title that does not fit ends in an ellipsis (the period top bar). A word that does not fit breaks with hyphenation
+  and a title of the main top bar gets smaller, then wraps. A word that does not fit breaks with hyphenation
   (`Hyphens.Auto` on long labels; Android hyphenates German, Polish, Russian).
 
 ### 2.2 Right-to-left (Arabic)

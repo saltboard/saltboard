@@ -106,7 +106,13 @@ fun TileRowScope.MetricTileSkeleton(label: String, unit: String?, status: List<S
         }
         Box(Modifier.clearAndSetSemantics {}) {
             TileNumber(Format.integer(SAMPLE_NUMBER), unit, Color.Transparent, Color.Transparent)
-            Box(Modifier.matchParentSize().clip(MaterialTheme.shapes.extraSmall).background(block))
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .padding(vertical = SKELETON_LINE_INSET)
+                    .clip(SaltboardTheme.corners.capsule)
+                    .background(block),
+            )
         }
         status.forEach { SkeletonText(it, statusLineStyle()) }
     }

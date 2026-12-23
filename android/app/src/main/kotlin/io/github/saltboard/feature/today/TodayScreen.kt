@@ -13,8 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,24 +34,29 @@ import io.github.saltboard.core.time.localTime
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PagedScrollMemory
+import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
-import io.github.saltboard.core.ui.RelativeDay
+import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
+import io.github.saltboard.core.ui.components.BarPeriod
+import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.CountUp
-import io.github.saltboard.core.ui.components.GarminSourceLabel
-import io.github.saltboard.core.ui.components.PeriodBarLabels
-import io.github.saltboard.core.ui.components.PeriodBarState
+import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
+import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
-import io.github.saltboard.core.ui.components.SaltboardPeriodTopBar
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
+import io.github.saltboard.core.ui.components.announcePolitely
+import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.loadingCard
-import io.github.saltboard.core.ui.freshnessText
-import io.github.saltboard.core.ui.messageRes
+import io.github.saltboard.core.ui.components.rememberTopBarScroll
+import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
+import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -69,8 +72,8 @@ private const val MAX_DAYS_BACK = 3 * 366
 private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 
 /**
- * TODAY (product.md "Today", docs/ux-period-navigation.md): pinned period top bar (date title opens the
- * picker, ⟲ ‹ › actions), a day pager (swipe right for earlier days), pull-to-refresh, and the cards in
+ * TODAY (product.md "Today", docs/ux-period-navigation.md): the top bar (its title opens the
+ * picker, ‹ › change the day), a day pager (swipe right for earlier days), pull-to-refresh, and the cards in
  * priority order. Each card loads on its own: its skeleton until its parts arrive, hidden when they have
  * no data, an inline Retry when they failed (android/docs/architecture.md section 3).
  *
@@ -108,23 +111,24 @@ fun TodayScreen(
     // Prefetch the neighbouring days only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
-    val errorText = state.content.error?.let { stringResource(it.messageRes()) }
-    val retryLabel = stringResource(R.string.action_retry)
-    val hasData = state.content.data != null
-    LaunchedEffect(errorText) {
-        if (errorText != null && hasData) {
-            val result = snackbar.showSnackbar(errorText, actionLabel = retryLabel)
-            if (result == SnackbarResult.ActionPerformed) viewModel.refresh()
-        }
-    }
+    val unreachable = state.dayState(LocalAppClock.current.localTime()).isUnreachable
+    RefreshMessages(
+        error = state.content.error,
+        offline = state.offline,
+        explained = unreachable || state.content.data == null,
+        snackbar = snackbar,
+        onRetry = viewModel::refresh,
+    )
     // Swiping or stepping to another day keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     // Only react to taps made while this screen is shown (the counter survives tab switches).
     var handledReselect by rememberSaveable { mutableIntStateOf(reselectSignal) }
+    val topBarScroll = rememberTopBarScroll()
     LaunchedEffect(reselectSignal) {
         if (reselectSignal == handledReselect) return@LaunchedEffect
         handledReselect = reselectSignal
         scrollMemory.reset()
+        topBarScroll?.showBar()
         if (viewModel.state.value.isToday) {
             scrollMemory.current?.animateScrollToItem(0)
         } else {
@@ -132,28 +136,32 @@ fun TodayScreen(
         }
     }
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val oldest = state.today.minusDays(MAX_DAYS_BACK.toLong())
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
-            SaltboardPeriodTopBar(
-                state = dayBarState(state),
-                labels = PeriodBarLabels(
-                    openPicker = stringResource(R.string.period_choose_day),
-                    previous = stringResource(R.string.period_previous_day),
-                    next = stringResource(R.string.period_next_day),
-                    goToCurrent = stringResource(R.string.period_go_to_today),
+            val title = PeriodTitles.dayBar(state.date, state.today)
+            SaltboardMainTopBar(
+                title = title.firstLine(),
+                subtitle = title.detail,
+                period = BarPeriod(
+                    order = state.date.toEpochDay(),
+                    kind = PeriodKind.Day,
+                    isCurrent = state.isToday,
+                    canGoBack = state.date.isAfter(oldest),
+                    canGoForward = state.canGoForward,
+                    labels = dayBarLabels(state.date),
+                    actions = BarPeriodActions(
+                        onOpenPicker = { showPicker = true },
+                        onPrevious = viewModel::previousDay,
+                        onNext = viewModel::nextDay,
+                        onGoToCurrent = viewModel::goToToday,
+                    ),
                 ),
-                onOpenPicker = { showPicker = true },
-                onPrevious = viewModel::previousDay,
-                onNext = viewModel::nextDay,
-                onGoToCurrent = viewModel::goToToday,
                 onBack = onBack,
                 onSettings = if (onBack == null) onOpenSettings else null,
-                scrollBehavior = scrollBehavior,
-                onRefresh = viewModel::refresh,
+                scroll = topBarScroll,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -162,6 +170,7 @@ fun TodayScreen(
             DayPager(
                 state = state,
                 scrollMemory = scrollMemory,
+                topBarScroll = topBarScroll,
                 // Today's tiles open their metric at 30D, keeping the shown date (docs/ux-metric-detail.md).
                 onOpenMetric = { metric ->
                     onOpenMetric(
@@ -189,7 +198,7 @@ fun TodayScreen(
     if (showPicker) {
         SaltboardDatePickerDialog(
             selected = state.date,
-            min = state.today.minusDays(MAX_DAYS_BACK.toLong()),
+            min = oldest,
             max = state.today,
             currentLabel = stringResource(R.string.period_today),
             onPick = {
@@ -205,30 +214,12 @@ fun TodayScreen(
     }
 }
 
-@Composable
-private fun dayBarState(state: TodayUiState): PeriodBarState {
-    val title = PeriodTitles.day(state.date, state.today)
-    val relativeText = when (title.relative) {
-        RelativeDay.Today -> stringResource(R.string.period_today)
-        RelativeDay.Yesterday -> stringResource(R.string.period_yesterday)
-        null -> null
-    }
-    return PeriodBarState(
-        title = relativeText ?: title.date,
-        subtitle = if (relativeText != null) title.date else stringResource(R.string.period_day),
-        order = state.date.toEpochDay(),
-        isCurrent = state.isToday,
-        canGoBack = state.date.isAfter(state.today.minusDays(MAX_DAYS_BACK.toLong())),
-        canGoForward = state.canGoForward,
-        freshness = freshnessText(state.shownUpdatedAtMillis, state.offline),
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DayPager(
     state: TodayUiState,
     scrollMemory: PagedScrollMemory,
+    topBarScroll: TopAppBarScrollBehavior?,
     onOpenMetric: (DetailMetric) -> Unit,
     onShowDate: (LocalDate) -> Unit,
     onRefresh: () -> Unit,
@@ -246,6 +237,7 @@ private fun DayPager(
         isRefreshing = state.content.isRefreshing && state.isUserRefresh,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
+        topBarScroll = topBarScroll,
     ) {
         SaltboardPeriodPager(
             page = pageOf(state.date),
@@ -286,7 +278,7 @@ private fun DayPager(
                         onRingsFilled = { ringsFilledOn = it },
                     )
                 } else {
-                    TodayLoading(isToday = pageDate == today)
+                    TodayLoading(isToday = pageDate == today, onRefresh)
                 }
             }
         }
@@ -323,7 +315,7 @@ private fun DayContent(
             TodayModelBuilder.unknown(state.date, it)
         }
     if (model == null) {
-        TodayLoading(state.isToday)
+        TodayLoading(state.isToday, onRefresh)
         return
     }
     // Only real cards record the position: the one-card skeleton above would clamp it to 0.
@@ -372,39 +364,49 @@ private class HintHolder(var hint: DayHint?)
 /**
  * Says "Today updated." once when a refresh replaces the hint card of [day] with data
  * (docs/ux-empty-states.md section 7). A hint that appears after a failed refresh is announced by
- * the snackbar instead. Uses the deprecated `announceForAccessibility`: there is no replacement for
- * a one-off polite announcement.
+ * [RefreshMessages] instead.
  */
-@Suppress("DEPRECATION")
 @Composable
 private fun TodayUpdatedAnnouncement(day: String, hint: DayHint?) {
     val view = LocalView.current
     val text = stringResource(R.string.today_updated_announcement)
     var shownHint by remember(day) { mutableStateOf(hint) }
     LaunchedEffect(day, hint) {
-        if (shownHint != null && hint == null) view.announceForAccessibility(text)
+        if (shownHint != null && hint == null) view.announcePolitely(text)
         shownHint = hint
     }
 }
 
 /**
  * The skeleton in the final layout (docs/ux-home.md section 7, docs/ux-empty-states.md section 2):
- * the same list padding, the same attribution header (with its surf band) and the same gaps as
+ * the same list padding, the same attribution line and the same gaps as
  * [DayCards], so the rings do not move when the data arrives. [isToday] picks the TalkBack label of
  * the one loading node.
  */
 @Composable
-private fun TodayLoading(isToday: Boolean) {
+private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
     val label = stringResource(if (isToday) R.string.today_loading else R.string.today_loading_day)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = dayListPadding(),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
     ) {
-        item(key = "source") { DaySourceHeader() }
+        item(key = "source") { DataSourceLine(status = null, onRefresh) }
         item(key = "skeleton") { TodaySkeleton(Modifier.loadingCard(label)) }
     }
 }
+
+/**
+ * What the attribution line says about the shown day next to its source; nothing about a day that
+ * could not be loaded, which the hint card explains.
+ */
+@Composable
+internal fun daySourceStatus(state: TodayUiState, dayState: DayDataState): SourceStatus? =
+    rememberSourceStatus(
+        state.shownUpdatedAtMillis,
+        state.offline,
+        refreshing = state.content.isRefreshing,
+    ).takeUnless { dayState.isUnreachable }
 
 /**
  * Content padding of the day list. Shared by [DayCards] and [TodayLoading] so the skeleton and the
@@ -418,15 +420,8 @@ internal fun dayListPadding(): PaddingValues = PaddingValues(
     bottom = SaltboardSpacing.l,
 ).withTranslucentChrome()
 
-/** Space between the top bar and the attribution row. */
-private val DAY_LIST_TOP = SaltboardSpacing.xs
-
 /**
- * The data-source attribution above the fold, under the top bar (Garmin API Brand Guidelines):
- * plain text on `surface`; the surf art lives inside the hero card (docs/ux-art.md §6.1).
- * The one source of this header's height for both the loaded day and the skeleton.
+ * Space between the top bar and the attribution line: the wavy refresh bar runs in it and never
+ * covers the age of the data (Week and Month: the list's own padding).
  */
-@Composable
-internal fun DaySourceHeader() {
-    GarminSourceLabel()
-}
+private val DAY_LIST_TOP = SaltboardSpacing.m

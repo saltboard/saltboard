@@ -153,6 +153,10 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         compose.setContent { SaltboardRoot(container, route) }
         settle()
         try {
+            if (case.request.state.refreshes) {
+                refreshShownPage(compose)
+                settle()
+            }
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {

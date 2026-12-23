@@ -100,7 +100,10 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
 
     /** The top bar's subtitle starts with [word] ("Today · 17 Dec", "Yesterday · 16 Dec"). */
     private fun showsDay(word: Int): Boolean = compose
-        .onAllNodesWithText("${compose.activity.getString(word)} · ", substring = true)
+        .onAllNodesWithContentDescription(
+            "${compose.activity.getString(word)} · ",
+            substring = true,
+        )
         .fetchSemanticsNodes()
         .isNotEmpty()
 
@@ -115,9 +118,9 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
 
     /** Taps the top bar action labelled [label]. */
     private fun tap(label: Int) {
-        compose.onAllNodesWithContentDescription(
-            compose.activity.getString(label),
-        )[0].performClick()
+        // "Previous day, Tuesday 16 December": found by the words before the date.
+        val words = compose.activity.getString(label, "").trimEnd(',', ' ')
+        compose.onAllNodesWithContentDescription(words, substring = true)[0].performClick()
     }
 
     /** A swipe from [from] that moves the finger right by [distance] px. */
