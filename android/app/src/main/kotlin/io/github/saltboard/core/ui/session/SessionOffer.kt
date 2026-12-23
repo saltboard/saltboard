@@ -77,12 +77,20 @@ fun SessionOffer(
                     .clearAndSetSemantics { contentDescription = spoken },
             )
             val keepApart = @Composable { width: Modifier ->
-                TextButton(onClick = onKeepApart, width, shapes = saltboardButtonShapes()) {
+                TextButton(
+                    onClick = onKeepApart,
+                    shapes = saltboardButtonShapes(),
+                    modifier = width,
+                ) {
                     Text(stringResource(R.string.sessions_keep_apart))
                 }
             }
             val join = @Composable { width: Modifier ->
-                FilledTonalButton(onClick = onJoin, width, shapes = saltboardButtonShapes()) {
+                FilledTonalButton(
+                    onClick = onJoin,
+                    shapes = saltboardButtonShapes(),
+                    modifier = width,
+                ) {
                     Icon(
                         Icons.Filled.Link,
                         contentDescription = null,
