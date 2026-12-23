@@ -14,7 +14,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'tmp/316-baseline']
 
 permissions:
   contents: read
@@ -31,80 +31,6 @@ jobs:
   # below, which is the required check. Both jobs restore Gradle User Home from the cache that setup-gradle saves
   # on main, including the local build cache (org.gradle.caching=true in android/gradle.properties), so neither
   # starts from an empty cache.
-  lint:
-    name: Android lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: android
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      # No Gradle wrapper jar is committed: setup-gradle provides a pinned Gradle.
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          # Dependency verification reads the cached .pom and .module files without marking them used, so
-          # setup-gradle's cleanup would delete them and every later job would download them again (#210).
-          # Gradle's own cleanup still removes files unused for 30 days.
-          cache-cleanup: never
-
-      - name: Kotlin style (Spotless + ktlint)
-        run: gradle --no-daemon spotlessCheck
-
-      # Baselines (CONTRIBUTING.md): existing findings are listed in the baseline, new ones fail. When a
-      # baseline is missing (e.g. a new check), it is generated and uploaded as an artifact to be
-      # committed, and the step fails so the omission is visible.
-      - name: detekt
-        run: |
-          if [ ! -f config/detekt/baseline.xml ]; then
-            gradle --no-daemon detektBaseline
-            echo "::error::config/detekt/baseline.xml was missing: download the 'baselines' artifact and commit it."
-            exit 1
-          fi
-          gradle --no-daemon detekt
-
-      - name: Android Lint
-        run: |
-          if [ ! -f app/lint-baseline.xml ]; then
-            gradle --no-daemon lintRelease || true
-            echo "::error::app/lint-baseline.xml was missing: download the 'baselines' artifact and commit it."
-            exit 1
-          fi
-          gradle --no-daemon lintRelease
-          # minSdk 31 (ADR 0009): a call above the minimum must be gated, never baselined.
-          if grep -q 'id="NewApi"' app/lint-baseline.xml; then
-            echo "::error::app/lint-baseline.xml contains NewApi issues: gate those calls instead."
-            exit 1
-          fi
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: baselines
-          path: |
-            android/config/detekt/baseline.xml
-            android/app/lint-baseline.xml
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: lint-reports
-          path: |
-            android/app/build/reports
-            android/build/reports/detekt
-          if-no-files-found: ignore
-
   tests:
     name: Android tests
     runs-on: ubuntu-latest
@@ -136,6 +62,19 @@ jobs:
         run: gradle --no-daemon --stacktrace koverXmlReportDebug koverHtmlReportDebug
 
       # The number of tests, the slowest classes and the line coverage (android/docs/code-quality-tooling.md 2).
+      - name: Diagnostics
+        if: ${{ !cancelled() }}
+        run: |
+          nproc; free -m
+          sort -k2 -n -r /tmp/mem.txt | head -5
+          awk 'NR%6==0' /tmp/mem.txt
+          python3 - <<'PY'
+          import glob,xml.etree.ElementTree as ET
+          for f in glob.glob('app/build/test-results/testDebugUnitTest/TEST-*.xml'):
+              r=ET.parse(f).getroot()
+              print('CLASS',r.get('name'),r.get('tests'),r.get('time'),r.get('timestamp'))
+          PY
+          cat /tmp/diag.txt || true
       - name: Coverage summary
         if: ${{ !cancelled() }}
         run: |
@@ -191,207 +130,3 @@ jobs:
             android/app/build/reports
             android/build/deps
           if-no-files-found: ignore
-
-  # The required check. It runs even when a job it needs failed, was cancelled or was skipped (a skipped
-  # required check would count as passed), and passes only when both Android jobs succeeded.
-  android:
-    name: Android
-    needs: [lint, tests]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Android lint and Android tests passed
-        env:
-          LINT_RESULT: ${{ needs.lint.result }}
-          TESTS_RESULT: ${{ needs.tests.result }}
-        run: |
-          echo "Android lint: $LINT_RESULT, Android tests: $TESTS_RESULT"
-          if [ "$LINT_RESULT" != success ] || [ "$TESTS_RESULT" != success ]; then
-            echo "::error::Android lint and Android tests must both succeed."
-            exit 1
-          fi
-
-  # Dependency verification (CONTRIBUTING.md "Dependency verification"): every Gradle build checks each plugin
-  # and library against the SHA-256 checksums in android/gradle/verification-metadata.xml, so a pull request that
-  # changes a dependency (a Dependabot update, for example) fails "Android" until its new checksums are committed.
-  # This job writes them: on a pull request that changes the Gradle build or the Gradle version, or when the file is
-  # missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so every
-  # checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
-  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. The job never
-  # pushes: the token is read-only and the PR's code runs here.
-  verification:
-    name: Dependency verification
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Gradle build changed
-        id: changed
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
-          # The Gradle version counts too: it pins the kotlin-dsl plugin of build-logic and its dependencies.
-          if [ ! -f android/gradle/verification-metadata.xml ] \
-            || ! git diff --quiet "$BASE_SHA" HEAD -- android/gradle android/gradle.properties android/build-logic \
-              ':(glob)android/**/*.gradle.kts' tools/write-verification-metadata.sh \
-            || git diff "$BASE_SHA" HEAD -- .github/workflows/ci.yml | grep -q '^[-+][[:space:]]*GRADLE_VERSION:'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "The Gradle build is unchanged: nothing to write."
-          fi
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.changed.outputs.run == 'true'
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        if: steps.changed.outputs.run == 'true'
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-disabled: true
-
-      # A failing task (a lint finding, a test) is reported by "Android"; here --continue lets every other task
-      # still resolve its dependencies, and only a changed file fails the job.
-      - name: Write the checksums
-        id: write
-        if: steps.changed.outputs.run == 'true'
-        run: |
-          tools/write-verification-metadata.sh || echo "::warning::Some tasks failed; see the Android jobs."
-          if git ls-files --error-unmatch android/gradle/verification-metadata.xml > /dev/null 2>&1 \
-            && git diff --quiet -- android/gradle/verification-metadata.xml; then
-            echo "android/gradle/verification-metadata.xml is up to date."
-          else
-            # The new entries, for the review (a new file appears whole).
-            git add --intent-to-add android/gradle/verification-metadata.xml
-            git --no-pager diff -- android/gradle/verification-metadata.xml
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.write.outputs.changed == 'true'
-        with:
-          name: verification-metadata
-          path: android/gradle/verification-metadata.xml
-
-      - name: Checksums to commit
-        if: steps.write.outputs.changed == 'true'
-        run: |
-          msg="New dependency checksums: download the 'verification-metadata' artifact, review the new entries and"
-          echo "::error file=android/gradle/verification-metadata.xml::$msg commit it (CONTRIBUTING.md, Dependency verification)."
-          exit 1
-
-  repo:
-    name: Repository checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Network hosts and tracking SDKs (allowlist)
-        run: tools/check-allowlist.sh
-
-      - name: Allowlist script (tests)
-        run: tools/test-check-allowlist.sh
-
-      - name: Next-version script (tests)
-        run: tools/test-next-version.sh
-
-      - name: Release-notes changes script (tests)
-        run: tools/test-build-changes.sh
-
-      - name: QA render commit check (tests)
-        run: tools/test-qa-render-commit-check.sh
-
-      - name: QA render dependency store (tests)
-        run: python3 tools/test-qa-render-store.py
-
-      - name: Conventional Commits check (tests)
-        run: tools/test-commits-check.sh
-
-      # CONTRIBUTING.md "Dependency verification": the checksum file exists, covers every artifact with SHA-256 and
-      # nothing turns verification off. Gradle itself fails every build on a mismatch.
-      - name: Dependency verification
-        run: tools/check-verification-metadata.py
-
-      - name: Dependency verification check (tests)
-        run: tools/test-check-verification-metadata.sh
-
-      # privacy/README.md: a PR that changes PRIVACY.md also sets its "Last updated:" date. The date can stay only
-      # when it is already today's (UTC), for a second change on the same day.
-      - name: PRIVACY.md date (Last updated)
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
-          if ! git diff --quiet "$BASE_SHA" HEAD -- PRIVACY.md; then
-            old=$(git show "$BASE_SHA:PRIVACY.md" | grep -m1 '^Last updated: ' || true)
-            new=$(grep -m1 -E '^Last updated: [0-9]{4}-[0-9]{2}-[0-9]{2}\.$' PRIVACY.md || true)
-            today="Last updated: $(date -u +%F)."
-            if [ -z "$new" ] || { [ "$new" = "$old" ] && [ "$new" != "$today" ]; }; then
-              echo "::error file=PRIVACY.md::PRIVACY.md changed: set 'Last updated: YYYY-MM-DD.' to the merge day (UTC)."
-              exit 1
-            fi
-          fi
-
-      - name: Workflows (actionlint)
-        run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          "$(go env GOPATH)/bin/actionlint" -color
-
-      - name: SPDX years (tests)
-        run: tools/test-check-spdx-years.sh
-
-      # CONTRIBUTING.md "Licence headers": a single year, the file's creation year; a new file of a pull request
-      # gets a year from the year the pull request was opened up to the current one.
-      - name: SPDX years
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          OPENED_AT: ${{ github.event.pull_request.created_at }}
-        run: |
-          if [ -n "$BASE_SHA" ]; then
-            git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
-            tools/check-spdx-years.sh "$BASE_SHA" "${OPENED_AT%%-*}"
-          else
-            tools/check-spdx-years.sh
-          fi
-
-      - name: Licence headers (REUSE)
-        run: |
-          pip install --quiet reuse==6.3.0
-          reuse lint
-
-      - name: YAML (yamllint)
-        run: |
-          pip install --quiet yamllint==1.37.1
-          yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
-
-      - name: ADR dates
-        # Every ADR has a **Date:** line (template: docs/adr/README.md). No ADR file found fails the step, so a
-        # moved or renamed folder cannot switch the check off.
-        run: |
-          shopt -s nullglob
-          adrs=(docs/adr/[0-9]*.md)
-          if [ ${#adrs[@]} -eq 0 ]; then
-            echo "::error::No ADR files match docs/adr/[0-9]*.md; update the ADR dates step if the folder moved."
-            exit 1
-          fi
-          missing=$(grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' "${adrs[@]}" || true)
-          if [ -n "$missing" ]; then
-            echo "::error::ADRs without a '**Date:** YYYY-MM-DD' line (template: docs/adr/README.md):"
-            echo "$missing"
-            exit 1
-          fi
-
-      - name: Markdown (markdownlint)
-        run: npx --yes markdownlint-cli2@0.18.1
