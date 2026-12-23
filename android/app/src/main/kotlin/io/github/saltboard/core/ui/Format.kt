@@ -525,12 +525,14 @@ object Format {
         month.getDisplayName(style, locale())
 
     /**
-     * A short date and time, `04/12/2026, 09:12`, in the phone's 12/24-hour setting ([is24Hour]).
+     * A day of this year and a time, `21 Dec, 09:12`, in the locale's order and the phone's
+     * 12/24-hour setting ([is24Hour]); one isolated run in right-to-left text.
      */
-    fun shortDateTime(dateTime: LocalDateTime, is24Hour: Boolean): String {
-        val pattern =
-            withHourCycle(localizedPattern(FormatStyle.SHORT, FormatStyle.SHORT), is24Hour)
-        return dateTime.format(formatterOf(pattern))
+    fun dayMonthTime(dateTime: LocalDateTime, is24Hour: Boolean): String {
+        val skeleton =
+            if (is24Hour) DateSkeleton.DAY_MONTH_TIME_24 else DateSkeleton.DAY_MONTH_TIME_12
+        val pattern = withHourCycle(datePattern(skeleton), is24Hour)
+        return Bidi.isolate(dateTime.format(formatterOf(pattern)))
     }
 
     /**

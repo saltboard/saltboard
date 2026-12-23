@@ -9,13 +9,16 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.HeldDispatcher
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -88,6 +91,34 @@ class TrendsQaStatesTest {
             // The comparison period's sleep failed too: no change line against it.
             assertNull(s.sleep.durationChange)
             assertFalse(s.sleep.changePending)
+        }
+    }
+
+    /** As on Today (`TodayQaStatesTest`): an old weigh-in found during the first build. */
+    @Test
+    fun anOldWeighInFoundDuringTheFirstBuildKeepsTheRefreshBar() = runTest(dispatcher) {
+        for (period in TrendsPeriod.entries) {
+            val builds = HeldDispatcher()
+            val showWeight = MutableStateFlow(false)
+            val account = SyntheticAccount(QaDataSet.WeighInYearsBack, now, ZoneId.of("UTC"))
+            val vm = TrendsViewModel(
+                period,
+                SyntheticGarminRepository(account, QaState.ColdStart),
+                clock = FakeClock({ today }),
+                compute = builds,
+                showWeight = showWeight,
+            )
+            runCurrent()
+            assertEquals("the first build waits", 1, builds.waiting)
+            showWeight.value = true
+            runCurrent()
+            assertEquals("the build with the weigh-in waits too", 2, builds.waiting)
+            while (builds.waiting > 0) {
+                builds.runAll()
+                runCurrent()
+            }
+            assertNotNull(vm.state.value.content.data)
+            assertTrue(vm.state.value.content.isRefreshing)
         }
     }
 

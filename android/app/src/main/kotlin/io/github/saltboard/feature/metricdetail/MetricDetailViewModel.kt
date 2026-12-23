@@ -126,6 +126,11 @@ class MetricDetailViewModel(
         history.loadHistory(refresh = false)
         vo2Earlier.restore()
         viewModelScope.launch {
+            repository.syncStatus.collect { status ->
+                _state.update { it.copy(offline = status.offline) }
+            }
+        }
+        viewModelScope.launch {
             prefetched.collect { item ->
                 if (item is PrefetchItem.DayPart && item.call == dayCall(metric)) {
                     onPrefetched(item.date)

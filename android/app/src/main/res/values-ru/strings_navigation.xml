@@ -4,9 +4,6 @@
 <!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="period_day">День</string>
-    <string name="period_week">Неделя</string>
-    <string name="period_month">Месяц</string>
     <string name="period_today">Сегодня</string>
     <string name="period_yesterday">Вчера</string>
     <string name="period_this_week">Эта неделя</string>
@@ -17,16 +14,15 @@
     <string name="period_go_to_today">К сегодняшнему дню</string>
     <string name="period_go_to_this_week">К этой неделе</string>
     <string name="period_go_to_this_month">К этому месяцу</string>
-    <string name="period_previous_day">Предыдущий день</string>
-    <string name="period_next_day">Следующий день</string>
-    <string name="period_previous_week">Предыдущая неделя</string>
-    <string name="period_next_week">Следующая неделя</string>
-    <string name="period_previous_month">Предыдущий месяц</string>
-    <string name="period_next_month">Следующий месяц</string>
+    <string name="period_previous_day">Предыдущий день, %1$s</string>
+    <string name="period_next_day">Следующий день, %1$s</string>
+    <string name="period_previous_week">Предыдущая неделя, %1$s</string>
+    <string name="period_next_week">Следующая неделя, %1$s</string>
+    <string name="period_previous_month">Предыдущий месяц, %1$s</string>
+    <string name="period_next_month">Следующий месяц, %1$s</string>
     <string name="period_choose_day">Выберите день</string>
     <string name="period_choose_week">Выберите неделю</string>
     <string name="period_choose_month">Выберите месяц</string>
-    <string name="period_more_options">Другие параметры</string>
 
     <string name="period_previous_year">Предыдущий год</string>
     <string name="period_next_year">Следующий год</string>
@@ -37,13 +33,12 @@
     <string name="period_cell_no_data">%1$s, нет данных</string>
     <string name="period_cell_activity">, занятие</string>
 
+    <string name="activities_newest_first">Сначала новые</string>
     <string name="activities_show">Показать занятия</string>
     <string name="activities_filter_empty">Нет занятий по этому фильтру</string>
 
-    <string name="freshness_just_now">Обновлено только что</string>
-    <string name="freshness_minutes_ago">Обновлено %1$d мин назад</string>
-    <string name="freshness_hours_ago">Обновлено %1$d ч назад</string>
-    <string name="freshness_days_ago">Обновлено %1$d дн. назад</string>
-    <string name="freshness_offline">Нет сети · обновлено %1$s</string>
+    <string name="freshness_as_of">на %1$s</string>
+    <string name="freshness_offline">Нет сети · сохранено %1$s</string>
+    <string name="freshness_online">Сеть снова есть</string>
     <string name="freshness_refresh">Обновить</string>
 </resources>

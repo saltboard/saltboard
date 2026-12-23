@@ -214,11 +214,11 @@ jobs:
   # Dependency verification (CONTRIBUTING.md "Dependency verification"): every Gradle build checks each plugin
   # and library against the SHA-256 checksums in android/gradle/verification-metadata.xml, so a pull request that
   # changes a dependency (a Dependabot update, for example) fails "Android" until its new checksums are committed.
-  # This job writes them: on a pull request that changes the Gradle build or the Gradle version, or when the file is
-  # missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so every
-  # checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
-  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. The job never
-  # pushes: the token is read-only and the PR's code runs here.
+  # This job writes them: on a pull request that can change the dependencies (tools/dependency-changes.py), or when the
+  # file is missing, it runs tools/write-verification-metadata.sh with an empty Gradle User Home (no Actions cache, so
+  # every checksum comes from a fresh download) and, when the file changes, uploads it as the "verification-metadata"
+  # artifact and fails. A maintainer reviews the new entries and commits the file to the branch. It also fails when
+  # Gradle could not resolve everything. The job never pushes: the token is read-only and the PR's code runs here.
   verification:
     name: Dependency verification
     if: github.event_name == 'pull_request'
@@ -229,20 +229,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Gradle build changed
+      - name: Can the dependencies change?
         id: changed
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --quiet --no-tags --depth=1 origin "$BASE_SHA"
-          # The Gradle version counts too: it pins the kotlin-dsl plugin of build-logic and its dependencies.
-          if [ ! -f android/gradle/verification-metadata.xml ] \
-            || ! git diff --quiet "$BASE_SHA" HEAD -- android/gradle android/gradle.properties android/build-logic \
-              ':(glob)android/**/*.gradle.kts' tools/write-verification-metadata.sh \
-            || git diff "$BASE_SHA" HEAD -- .github/workflows/ci.yml | grep -q '^[-+][[:space:]]*GRADLE_VERSION:'; then
+          changes=$(tools/dependency-changes.py "$BASE_SHA")
+          if [ -n "$changes" ] || [ ! -f android/gradle/verification-metadata.xml ]; then
+            printf 'The dependencies can change:\n%s\n' "${changes:-the checksum file is missing}"
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            echo "The Gradle build is unchanged: nothing to write."
+            echo "Nothing that can change the dependencies: nothing to write."
           fi
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -257,16 +255,16 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
 
-      # A failing task (a lint finding, a test) is reported by "Android"; here --continue lets every other task
-      # still resolve its dependencies, and only a changed file fails the job.
+      # An unchanged file means that the checksums are complete only when Gradle resolved everything. --continue lets
+      # the other tasks still resolve their dependencies after a failure, so that the artifact holds what there is.
       - name: Write the checksums
         id: write
         if: steps.changed.outputs.run == 'true'
         run: |
-          tools/write-verification-metadata.sh || echo "::warning::Some tasks failed; see the Android jobs."
+          tools/write-verification-metadata.sh || echo "incomplete=true" >> "$GITHUB_OUTPUT"
           if git ls-files --error-unmatch android/gradle/verification-metadata.xml > /dev/null 2>&1 \
             && git diff --quiet -- android/gradle/verification-metadata.xml; then
-            echo "android/gradle/verification-metadata.xml is up to date."
+            echo "android/gradle/verification-metadata.xml is unchanged."
           else
             # The new entries, for the review (a new file appears whole).
             git add --intent-to-add android/gradle/verification-metadata.xml
@@ -279,6 +277,13 @@ jobs:
         with:
           name: verification-metadata
           path: android/gradle/verification-metadata.xml
+
+      - name: Every dependency resolved
+        if: steps.write.outputs.incomplete == 'true'
+        run: |
+          msg="Gradle could not resolve every dependency (see 'Write the checksums'), so checksums can be missing:"
+          echo "::error::$msg fix the cause or, after a failed download, run the job again."
+          exit 1
 
       - name: Checksums to commit
         if: steps.write.outputs.changed == 'true'
@@ -331,6 +336,9 @@ jobs:
 
       - name: Dependency verification check (tests)
         run: tools/test-check-verification-metadata.sh
+
+      - name: Dependency changes script (tests)
+        run: python3 tools/test-dependency-changes.py
 
       # privacy/README.md: a PR that changes PRIVACY.md also sets its "Last updated:" date. The date can stay only
       # when it is already today's (UTC), for a second change on the same day.

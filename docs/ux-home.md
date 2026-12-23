@@ -57,8 +57,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | Band | Height (dp) | Notes |
 |---|---|---|
 | Status bar | 36 | edge-to-edge |
-| `SaltboardPeriodTopBar` (title + subtitle) | 64 | unchanged (`ux-period-navigation.md`) |
-| Attribution "Data from Garmin · ‹device›" | 16 + 4 | must stay above the fold |
+| Top bar (title and date) | 64 | `SaltboardMainTopBar` (`ux-period-navigation.md` §1) |
+| Attribution "Data from Garmin" | 16 + 16 + 12 | must stay above the fold; the wavy refresh bar runs in the space above it |
 | **Hero card** | 270 | rings 104 + labels 40 + calories block 62 + padding |
 | gap | 12 | |
 | **Sleep card** | 176 | |
@@ -68,7 +68,7 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | **Activities card** | first row fully visible, then it peeks under the bar | the peek says "there's more" |
 | Short navigation bar + gesture inset | 64 + 24 | the fold is at y = 827 |
 
-Total to the end of the vitals row ≈ 740 dp, so the activities card peeks above the 827 dp fold with its title and its
+Total to the end of the vitals row ≈ 750 dp, so the activities card peeks above the 827 dp fold with its title and its
 first row is one short scroll away, until the hero and the sleep card take their new, lower form
 (`design-review/2026-12-redesign.md`). On a 360 × 780 dp phone the activities card falls below the fold; that is
 accepted. At font scale ≥ 1.3 the hero and the sleep card grow, and the vitals row and activities move below the fold.
@@ -78,9 +78,9 @@ Nothing truncates (§9).
 
 ```text
 ┌──────────────────────────────────────────┐
-│ Today ▾                       ‹   ›   ⚙  │ SaltboardPeriodTopBar (pinned)
-│ Thu, 3 Dec · Updated 3 min ago  BETA     │
-│ Data from Garmin · fēnix 7 Pro Solar     │ labelSmall, onSurfaceVariant
+│ Today ▾                       ‹   ›   ⚙  │ SaltboardMainTopBar
+│ Thursday, 3 Dec                          │
+│ Data from Garmin · as of 06:40      BETA │ labelMedium; age only when old
 │╭────────────────────────────────────────╮│ HERO: neutral card, extraLarge (28)
 ││  ╭──────╮✕     ╭──────╮     ╭──────╮   ││ 3 rings, 104 dp, 11 dp stroke
 ││  │ 👣   │      │  ⚡   │     │  ▭   │   ││ icon 20 dp in series colour
@@ -318,7 +318,7 @@ later, so Today briefly shows a new run with the steps from before it.
 | State | What shows | Mockup |
 |---|---|---|
 | First load, no cache | Each card shows its own skeleton **in its final layout** until its own data arrives, then fills in on its own (`ux-empty-states.md` §2): three ring *tracks* in their hues with no progress dot (a 0-length arc draws nothing), grey blocks for the numbers, the calories bar, the sleep card, three tiles and one activity row. No layout shift when a card arrives. | `home-loading-light.png` |
-| Refreshing cached data | The surf-wave bar under the top bar (as now). Numbers do not count up again. | — |
+| Refreshing cached data | The surf-wave bar under the top bar, above the attribution line. Numbers do not count up again. | — |
 | Today, sleep not synced yet (morning) | The sleep slot shows an **outlined** card: "Last night isn't in Garmin yet. Open Garmin Connect to sync your watch, then pull to refresh." plus an `OutlinedButton` **Open Garmin Connect ↗** (launches `com.garmin.android.apps.connectmobile`, or its Play Store page when it is not installed). Shown only for **today** before noon, when `dailySleep` has no data. Later in the day, or on a past day with other data, the compact "No sleep recorded" card takes the slot (`ux-empty-states.md` §4). | `home-morning-dark.png` |
 | A ring value missing | The ring keeps its track with no arc; a counter shows `0` once the day loaded, an unknown value `—` with no unit and its reason on the unit line (`ux-empty-states.md` §2, §4). The row keeps three columns so that the composition does not jump. | — |
 | A section failed | An inline `FailedCard` with the section title + Retry in the same slot; the other cards stay. | — |

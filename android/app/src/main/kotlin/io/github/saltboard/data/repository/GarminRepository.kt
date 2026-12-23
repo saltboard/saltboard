@@ -118,12 +118,12 @@ interface GarminRepository {
 
     // ---------------------------------------------------------------- freshness (smart auto-refresh)
 
-    /** Whether Garmin was reachable on the last request (offline → screens show "Offline · updated 14:05"). */
+    /** Whether Garmin was reachable on the last request (offline → screens show "Offline · saved 14:05"). */
     val syncStatus: StateFlow<SyncStatus>
 
     /**
      * Runs [block] (calls to this repository) and returns its value with the fetch time of the oldest live
-     * data it used (null when everything it used is final). Screens show it as "Updated 3 min ago" and pass it
+     * data it used (null when everything it used is final). Screens show it as "as of 14:05" and pass it
      * to [isStale] to decide whether to refresh on resume.
      */
     suspend fun <T> withDataAge(block: suspend () -> T): Fetched<T>
