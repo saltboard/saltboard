@@ -23,14 +23,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.DateSkeleton
@@ -38,6 +42,32 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+
+/** Height of a line of Roboto, in em: what the layout of the card is measured with. */
+private const val LINE_EM = 1.172f
+
+/**
+ * The style of a text on the card. Every line is as tall as in Latin letters: the image has a fixed
+ * size, and the taller fonts of Arabic would push the attribution out of it.
+ */
+internal fun cardText(
+    fontSize: TextUnit,
+    color: Color,
+    fontWeight: FontWeight? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    fontFeatureSettings: String? = null,
+) = TextStyle(
+    fontSize = fontSize,
+    color = color,
+    fontWeight = fontWeight,
+    letterSpacing = letterSpacing,
+    fontFeatureSettings = fontFeatureSettings,
+    lineHeight = LINE_EM.em,
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    ),
+)
 
 /** The sizes (px) of the text panel: the post, the story, and the story with room to spare. */
 internal enum class SharePanelSize(val heroPx: Int, val gapPx: Int, val verticalPaddingPx: Int) {
@@ -71,7 +101,7 @@ internal fun TextPanel(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     hero.number,
-                    style = TextStyle(
+                    style = cardText(
                         fontSize = size.heroPx.sp,
                         fontWeight = FontWeight.Bold,
                         color = p.ink,
@@ -82,7 +112,7 @@ internal fun TextPanel(
                 )
                 Text(
                     " " + metricUnit(hero),
-                    style = TextStyle(fontSize = 48.sp, color = p.ink),
+                    style = cardText(fontSize = 48.sp, color = p.ink),
                     modifier = Modifier.alignByBaseline(),
                     maxLines = 1,
                 )
@@ -118,7 +148,7 @@ internal fun TextPanel(
                         )
                         Text(
                             metricLabel(metric.kind),
-                            style = TextStyle(fontSize = 28.sp, color = p.inkSecondary),
+                            style = cardText(fontSize = 28.sp, color = p.inkSecondary),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -126,7 +156,7 @@ internal fun TextPanel(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             metric.number,
-                            style = TextStyle(
+                            style = cardText(
                                 fontSize = 56.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = p.ink,
@@ -139,7 +169,7 @@ internal fun TextPanel(
                         if (unit.isNotEmpty()) {
                             Text(
                                 " $unit",
-                                style = TextStyle(fontSize = 26.sp, color = p.inkSecondary),
+                                style = cardText(fontSize = 26.sp, color = p.inkSecondary),
                                 modifier = Modifier.alignByBaseline(),
                                 maxLines = 1,
                             )
@@ -166,7 +196,7 @@ internal fun TextPanel(
                         R.string.share_sweat_line,
                         Format.volumeMeasure(sweat, c.units).text,
                     ),
-                    style = TextStyle(fontSize = 30.sp, color = p.inkSecondary),
+                    style = cardText(fontSize = 30.sp, color = p.inkSecondary),
                     maxLines = 1,
                 )
             }
@@ -205,7 +235,7 @@ private fun OverlineText(
 ) {
     Text(
         texts.joinToString(" · ").uppercase(Format.locale()),
-        style = TextStyle(
+        style = cardText(
             fontSize = 30.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 4.sp,
@@ -282,7 +312,7 @@ internal fun AttributionPill(model: ShareCardModel) {
     if (!attribution.showBrand) {
         Text(
             source,
-            style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Medium, color = p.ink),
+            style = cardText(fontSize = 28.sp, fontWeight = FontWeight.Medium, color = p.ink),
             modifier = Modifier
                 .wrapContentWidth()
                 .clip(SaltboardTheme.corners.capsule)
@@ -328,9 +358,9 @@ internal fun AttributionPill(model: ShareCardModel) {
         Column {
             Text(
                 stringResource(R.string.app_wordmark),
-                style = TextStyle(fontSize = 36.sp, fontWeight = FontWeight.Bold, color = p.ink),
+                style = cardText(fontSize = 36.sp, fontWeight = FontWeight.Bold, color = p.ink),
             )
-            Text(source, style = TextStyle(fontSize = 26.sp, color = p.inkSecondary))
+            Text(source, style = cardText(fontSize = 26.sp, color = p.inkSecondary))
         }
         Spacer(Modifier.width(0.dp))
     }

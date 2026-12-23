@@ -17,7 +17,7 @@ private const val PART_ROW_PX = 90
  * above the story's bottom zone, and in the post the scene keeps its place under the pill.
  */
 fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
-    ShareFormat.Story -> if (parts == 0) 500 else 440 - moreRows(parts) * PART_ROW_PX
+    ShareFormat.Story -> if (parts == 0) 500 else 420 - moreRows(parts) * PART_ROW_PX
     ShareFormat.Post -> if (parts == 0) 520 else 420 - moreRows(parts) * PART_ROW_PX
 }.coerceAtLeast(MIN_MAP_PX)
 
@@ -26,7 +26,7 @@ fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
  * sessions as in [shareMapHeight]. The story's joined card is larger, so it starts higher.
  */
 fun shareSlotHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
-    ShareFormat.Story -> if (parts == 0) 420 else 350 - moreRows(parts) * PART_ROW_PX
+    ShareFormat.Story -> if (parts == 0) 420 else 310 - moreRows(parts) * PART_ROW_PX
     ShareFormat.Post -> 400
 }.coerceAtLeast(MIN_MAP_PX)
 

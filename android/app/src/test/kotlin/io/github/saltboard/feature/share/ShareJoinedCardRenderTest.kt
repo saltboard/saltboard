@@ -55,7 +55,7 @@ class ShareJoinedCardRenderTest {
     private fun checkEveryLayout() {
         val cases = ShareFormat.entries.flatMap { format ->
             listOf(ShareMapMode.Map, ShareMapMode.None).flatMap { map ->
-                listOf(2, 3, 5).map { previewCase(format, map, it) }
+                listOf(1, 2, 3, 5).map { previewCase(format, map, it) }
             }
         }
         var model by mutableStateOf(previewModel(cases.first()))
@@ -78,6 +78,8 @@ class ShareJoinedCardRenderTest {
     ) {
         val f = case.format
         val what = "${case.fileName} with ${case.parts} parts, panel $panel, pill $pill"
+        // The attribution is whole (a column that is too long would squeeze it to nothing).
+        assertTrue(what, pill.height >= PILL_ICON_PX + 2 * PILL_VERTICAL_PX)
         assertTrue(what, pill.bottom - card.top <= f.heightPx - f.safeBottomPx)
         val mapShown = case.mapMode != ShareMapMode.None
         val band = shareFreeBand(f, mapShown, panel.top - card.top, pill.bottom - card.top)
@@ -89,20 +91,20 @@ class ShareJoinedCardRenderTest {
     }
 
     @Test
-    fun theJoinedCardFitsBothFormats() = checkEveryLayout()
+    fun theCardFitsBothFormats() = checkEveryLayout()
 
     /** Taller letters and longer words than in English. */
     @Test
     @Config(qualifiers = "+ar")
-    fun theJoinedCardFitsInArabic() = checkEveryLayout()
+    fun theCardFitsInArabic() = checkEveryLayout()
 
     @Test
     @Config(qualifiers = "+ru")
-    fun theJoinedCardFitsInRussian() = checkEveryLayout()
+    fun theCardFitsInRussian() = checkEveryLayout()
 
     @Test
     @Config(qualifiers = "+ja")
-    fun theJoinedCardFitsInJapanese() = checkEveryLayout()
+    fun theCardFitsInJapanese() = checkEveryLayout()
 
     private val taps = mutableListOf<String>()
 
