@@ -102,7 +102,8 @@ def run(filters: list[str], repeat: int, android: Path) -> list[str]:
         outcome = read_results(results)
         problems = {test: message for test, message in outcome.items() if message is not None}
         if exit_code != 0 and not problems:
-            return [f"Gradle failed in round {number} without a failing test (a compile error, for example); see the log."]
+            return [f"Gradle failed in round {number} without a failing test (a compile error or a method that does not exist, for example); "
+                    "see the log."]
         print(f"Round {number}: {len(outcome)} tests ran, {len(problems)} failed.", flush=True)
         if missing := [f for f in filters if not ran(f, outcome)]:
             return [f"No test ran for {', '.join(missing)}: no such method, all tests skipped, or a render test, which "
