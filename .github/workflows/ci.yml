@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         script: [old, new]
-        change: [none, libraries, agp]
+        change: [libraries]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,14 +48,14 @@ jobs:
           open(p, 'w').write(re.sub(r'<components>.*</components>', '<components>\n   </components>', s, flags=re.S))
           PY
               ;;
-            libraries) sed -i 's/^ktlint = .*/ktlint = "1.7.1"/; s/^detekt = .*/detekt = "1.23.7"/; s/^browser = .*/browser = "1.9.0"/; s/^okhttp = .*/okhttp = "5.3.0"/' "$t" ;;
+            libraries) sed -i 's/^ktlint = "[^"]*"/ktlint = "1.7.1"/; s/^detekt = "[^"]*"/detekt = "1.23.7"/; s/^browser = "[^"]*"/browser = "1.9.0"/; s/^okhttp = "[^"]*"/okhttp = "5.3.0"/' "$t" ;;
             agp) sed -i 's/^agp = .*/agp = "9.5.2"/' "$t" ;;
           esac
           git diff --stat
           cp "$f" /tmp/before.xml
           start=$(date +%s)
           "tools/write-$SCRIPT.sh" > /tmp/gradle.log 2>&1 || true
-          grep -E 'BUILD|FAILED|went wrong|Could not' /tmp/gradle.log | head -20
+          grep -E -A4 'BUILD|FAILED|went wrong|Could not' /tmp/gradle.log | head -40
           echo "SECONDS $(( $(date +%s) - start ))"
           echo "SHA256 $CHANGE $SCRIPT $(sha256sum < "$f")"
           echo "ADDED $(diff /tmp/before.xml "$f" | grep -c '^>.*<component ')"
