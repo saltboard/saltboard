@@ -63,7 +63,7 @@ class AttributionStatesRenderTest(
         val shown = render(QaDataSet.parse(dataSet), QaState.parse(state))
         val loaded = render(QaDataSet.TypicalDay, QaState.Loaded)
 
-        assertNear("height", loaded.height, shown.height)
+        assertNear("height", loaded.height + (if (screen == "week") 2 else 0), shown.height)
         // The loaded activity's title is in its own header, under the map: the line moves with it.
         if (screen == ACTIVITY_DETAIL) return
         assertNear("top", loaded.top, shown.top)

@@ -87,7 +87,7 @@ class ActivityDetailMapRenderTest {
         open(QaDataSet.WalkWithIndoorLaps)
         assertMapReads("Map of the whole walk")
         QaLapSelector(compose, compose::settle).select(1)
-        assertMapReads("Map of lap 1")
+        assertMapReads("Map of lap 9")
     }
 
     /** The map area reads [label] once and still opens the full-screen map. */

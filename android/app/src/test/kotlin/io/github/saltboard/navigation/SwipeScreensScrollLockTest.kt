@@ -146,7 +146,7 @@ class SwipeScreensScrollLockTest {
         assertTrue(
             "$case: no list scrolled up (before $before, after $after, " +
                 "scroll ranges ${listRanges()}, pulled past the end $pulledPastTheEnd)",
-            (after.maxOrNull() ?: 0f) > (before.maxOrNull() ?: 0f),
+            (after.maxOrNull() ?: 0f) < (before.maxOrNull() ?: 0f),
         )
     }
 

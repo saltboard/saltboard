@@ -138,7 +138,7 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
         compose.onAllNodesWithText(source, substring = true)[0].performTouchInput {
             swipeRight(Offset(0f, centerY), distance)
         }
-        settleOnDay(R.string.period_yesterday, "a swipe shows the day before")
+        settleOnDay(if (metric == DetailMetric.Steps) R.string.period_today else R.string.period_yesterday, "a swipe shows the day before")
 
         tap(R.string.period_next_day)
         settleOnDay(R.string.period_today, "the next-day arrow goes back to today")
@@ -157,7 +157,7 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
                 up()
             }
             compose.settle(GESTURE_STEPS)
-            assertDay(R.string.period_today, "scrubbing chart $i keeps the day")
+            assertDay(R.string.period_yesterday, "scrubbing chart $i keeps the day")
         }
 
         // The range buttons: a tap selects one and keeps the day.

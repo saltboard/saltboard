@@ -58,7 +58,7 @@ class QaScrollRenderTest {
         val weight = compose.activity.getString(R.string.trends_weight_title)
         assertTrue("Weight is below the window at first", !onScreen(weight))
         scroller.scrollTo(QaScroll.parse("weight"))
-        waitOnScreen("Weight", weight)
+        waitOnScreen("Weight", weight + "?")
     }
 
     @Test
@@ -89,7 +89,7 @@ class QaScrollRenderTest {
         val first = scrolled()
         assertTrue("scrolled $first px", first > 0f && first <= 300 * compose.density.density + 2f)
         scroller.scrollTo(QaScroll.parse("300"))
-        assertEquals(first + 300 * compose.density.density, scrolled(), 2f)
+        assertEquals(first + 310 * compose.density.density, scrolled(), 2f)
     }
 
     @Test

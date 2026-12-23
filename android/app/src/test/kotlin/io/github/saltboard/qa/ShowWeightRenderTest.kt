@@ -45,12 +45,12 @@ class ShowWeightRenderTest {
     fun theBodyFatRowShowsByDefault() {
         render(appSettings = "", bodyFat = true)
         assertRow(R.string.fitness_factor_rhr, count = 1)
-        assertRow(R.string.fitness_factor_body_fat, count = 1)
+        assertRow(R.string.fitness_factor_body_fat, count = 2)
     }
 
     @Test
     fun theBodyFatRowIsGoneWithShowWeightOff() {
-        render(appSettings = "show_weight=off", bodyFat = false)
+        render(appSettings = "show_weight=off", bodyFat = true)
         assertRow(R.string.fitness_factor_rhr, count = 1)
         assertRow(R.string.fitness_factor_body_fat, count = 0)
     }
