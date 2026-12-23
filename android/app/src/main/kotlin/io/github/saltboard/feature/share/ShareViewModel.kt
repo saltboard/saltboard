@@ -70,6 +70,12 @@ class ShareViewModel(
     /** The activities of that day, for the offer and "Add session"; empty until they are known. */
     private var sameDay: List<ActivityListItem> = emptyList()
 
+    /** Activities Garmin answered with 404; a day's list from the cache can still have them. */
+    private val gone = mutableSetOf<Long>()
+
+    /** What can be joined: [sameDay] without the deleted activities. */
+    private val joinable get() = sameDay.filter { it.activityId !in gone }
+
     /** The joins as this screen knows them, and as they were before the last change. */
     private var known = Outings()
     private var undoTo: Outings? = null
@@ -121,12 +127,14 @@ class ShareViewModel(
 
     /**
      * The day's activities by the usual cache rules. A part that a fresh list no longer has was
-     * probably deleted; only Garmin's 404 for the activity itself takes it out of the outing.
+     * probably deleted; only Garmin's 404 for the activity itself takes it out of the outing. An
+     * activity that is not joined has no outing to correct, so it is not asked for again.
      */
     private suspend fun loadSameDay(day: DateRange) = coroutineScope {
         val listed = loadPart { repository.activitiesIn(day) }.valueOrNull ?: return@coroutineScope
         sameDay = listed
         render()
+        if (sessions.size < 2) return@coroutineScope
         val ids = listed.map { it.activityId }
         sessions.filter { it !in ids && loads[it] is SessionLoad.Ready }
             .forEach { launch { load(it, refresh = true) } }
@@ -149,10 +157,12 @@ class ShareViewModel(
         suspendRunCatching { outings.edit { it.without(id) } }
         known = known.without(id)
         undoTo = undoTo?.without(id)
+        gone += id
         if (id !in sessions) return
-        sessions = (sessions - id).ifEmpty { listOf(activityId) }
-        if (sessions.size == 1) {
+        sessions = sessions - id
+        if (sessions.size < 2) {
             // The outing is over, and with it the change that made it.
+            sessions = listOf(activityId)
             undoTo = null
             changed = null
         }
@@ -181,7 +191,7 @@ class ShareViewModel(
                     ?: ShareUiState().metricOrder,
                 sessions = ShareSessions(
                     offer = together.size,
-                    addable = sameSportThatDay(activityId, sameDay)
+                    addable = sameSportThatDay(activityId, joinable)
                         .filter { it.activityId !in sessions }
                         .sortedBy { it.startTimeLocal },
                     joined = joined,
@@ -194,10 +204,14 @@ class ShareViewModel(
         }
     }
 
-    /** The sessions "Join" would put on one image; empty when none is missing from it. */
-    private fun offered(): Set<Long> {
-        val outing = outingOf(activityId, sameDay)
-        return if (sessions.containsAll(outing)) emptySet() else sessions.toSet() + outing
+    /**
+     * The sessions "Join" would put on one image, with those that any of them is already joined
+     * with; empty when none is missing from it.
+     */
+    private fun offered(): List<Long> {
+        val outing = outingOf(activityId, joinable)
+        if (sessions.containsAll(outing)) return emptyList()
+        return known.join(sessions + outing).partsOf(activityId)
     }
 
     private var changeJob: Job? = null
@@ -205,7 +219,7 @@ class ShareViewModel(
     /** Joins the sessions of the offer. */
     fun join() {
         val ids = offered()
-        if (ids.isNotEmpty()) change(SessionsChange.Joined) { it.join(ids.toList()) }
+        if (ids.isNotEmpty()) change(SessionsChange.Joined) { it.join(ids) }
     }
 
     /** Joins the session [id] of that day by hand. */
@@ -253,7 +267,8 @@ class ShareViewModel(
      * Hands [bitmap] to [target]: [ShareUiState.export] goes [ShareExport.Running], then
      * [ShareExport.Saved] or [ShareExport.Ready], or [ShareExport.Failed] when it could not be
      * written. A tap while an export runs is ignored: queuing it would save a duplicate or open a
-     * second share sheet. Nothing is exported while a part is loading or missing. Closing the screen cancels the export without reporting a failure.
+     * second share sheet. Nothing is exported while a part is loading or missing. Closing the
+     * screen cancels the export without reporting a failure.
      */
     fun export(bitmap: Bitmap, target: ShareTarget) {
         val content = _state.value.content ?: return

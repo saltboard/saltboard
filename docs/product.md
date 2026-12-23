@@ -140,8 +140,9 @@ charts and time in HR zones, laps or wakesurf runs, sweat loss and playful compa
     Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
-- **Clear saved data**, and **Log out**: after a confirm dialog, wipe the key, token and cache, reset the app language
-  to Automatic, then show Login.
+- **Clear saved data**: empties the cache; joined sessions stay, and the snackbar says so (ADR 0018).
+- **Log out**: after a confirm dialog that names the joined sessions, wipe the key, token, cache and joined sessions,
+  reset the app language to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.
 - **About:** "Made by Bartłomiej Krukowski" (the name is never translated) and **Contact & feedback**, a
   link to the repository's Issues page, opened in the browser (no email address). Android: `AboutLinks.CONTACT_URL`.

@@ -8,7 +8,7 @@
     <plurals name="share_title_parts">
         <item quantity="other">%1$s，%2$s 段</item>
     </plurals>
-    <string name="share_sessions">活动段</string>
+    <string name="share_sessions">合并活动</string>
     <string name="share_sessions_offer">一小时内再次进行同一项运动</string>
     <plurals name="share_sessions_join">
         <item quantity="other">合并 %1$s 段活动</item>
@@ -20,6 +20,6 @@
     <string name="share_sessions_undo">撤销</string>
     <string name="share_sessions_add">添加活动</string>
     <string name="share_sessions_separate">拆分活动</string>
-    <string name="share_part_missing">无法加载第 %1$s 段。所有段都加载后才能保存或分享图片。</string>
+    <string name="share_part_missing">无法加载第 %1$s 段。所有分段加载完成后才能保存或分享图片。</string>
     <string name="share_part_not_loaded">未加载</string>
 </resources>

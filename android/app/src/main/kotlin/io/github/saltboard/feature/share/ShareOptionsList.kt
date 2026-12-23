@@ -25,7 +25,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 /**
  * Everything the user can choose about the image, in one scrolling list under the preview (3.1):
  * sessions, format, style, map and what the image gives away. [mapFailed] explains a map that
- * could not be loaded; [sceneChanges] says whether "Surf mode" would change the image.
+ * could not be loaded; [sceneChanges] says whether "Surf mode" would change the image;
+ * [showSessionsBand] puts the [SessionsBand] first, where it has no room above the preview.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -35,6 +36,7 @@ internal fun ShareOptionsList(
     mapFailed: Boolean,
     formatLabels: List<String>,
     sceneChanges: Boolean,
+    showSessionsBand: Boolean,
     onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
     onSurfMode: (Boolean) -> Unit,
     onShowBrand: (Boolean) -> Unit,
@@ -49,6 +51,9 @@ internal fun ShareOptionsList(
             .padding(top = SaltboardSpacing.s),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
+        if (showSessionsBand) {
+            SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
+        }
         SessionsSection(state.sessions, content, sessionActions)
         ConnectedChoice(
             labels = formatLabels,

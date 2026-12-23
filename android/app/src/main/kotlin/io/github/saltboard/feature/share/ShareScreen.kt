@@ -328,13 +328,16 @@ private fun ShareBody(
             }
             val collapse = rememberPreviewCollapse(heights)
             val expandSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+            val sessionsAbove = shareSessionsAbovePreview(maxHeight.value, fontScale)
             Column(Modifier.fillMaxSize()) {
-                SessionsBand(
-                    state.sessions,
-                    parts = content.parts.size,
-                    actions = sessionActions,
-                    modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
-                )
+                if (sessionsAbove) {
+                    SessionsBand(
+                        state.sessions,
+                        parts = content.parts.size,
+                        actions = sessionActions,
+                        modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
+                    )
+                }
                 PreviewStage(
                     model = model,
                     layer = layer,
@@ -353,6 +356,7 @@ private fun ShareBody(
                     mapFailed = mapFailed,
                     formatLabels = formatLabels,
                     sceneChanges = showSurfModeSwitch(model.scene, content.sceneSetting),
+                    showSessionsBand = !sessionsAbove,
                     onOptions = onOptions,
                     onSurfMode = onSurfMode,
                     onShowBrand = onShowBrand,

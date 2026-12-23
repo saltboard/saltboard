@@ -117,6 +117,17 @@ const val SHARE_PREVIEW_MAX_DP = 420f
 /** Never smaller than this, so the image stays recognisable. */
 const val SHARE_PREVIEW_MIN_DP = 160f
 
+/** Viewport height (dp, at font scale 1) from which the sessions' lines fit above the preview. */
+private const val SESSIONS_ABOVE_MIN_DP = 400f
+
+/**
+ * Whether the lines about the sessions (the offer, "Undo", a missing part) stand above the pinned
+ * preview. In a low viewport (landscape) or with a large [fontScale] they would leave no height to
+ * scroll the options in, so there they are the first thing in the options instead.
+ */
+fun shareSessionsAbovePreview(viewportDp: Float, fontScale: Float = 1f): Boolean =
+    viewportDp >= SESSIONS_ABOVE_MIN_DP * fontScale.coerceAtLeast(1f)
+
 /**
  * Preview heights for a [viewportDp]-tall area between the top bar and the action bar. At rest
  * the preview takes up to 62 % of it (at most [SHARE_PREVIEW_MAX_DP]); while the options scroll

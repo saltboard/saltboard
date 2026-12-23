@@ -7,7 +7,7 @@
     <plurals name="share_title_parts">
         <item quantity="zero">&#x200F;%1$s، %2$s جزء</item>
         <item quantity="one">&#x200F;%1$s، %2$s جزء</item>
-        <item quantity="two">&#x200F;%1$s، %2$s جزآن</item>
+        <item quantity="two">&#x200F;%1$s، جزآن</item>
         <item quantity="few">&#x200F;%1$s، %2$s أجزاء</item>
         <item quantity="many">&#x200F;%1$s، %2$s جزءًا</item>
         <item quantity="other">&#x200F;%1$s، %2$s جزء</item>
@@ -15,20 +15,20 @@
     <string name="share_sessions">الجلسات</string>
     <string name="share_sessions_offer">الرياضة نفسها مرة أخرى خلال ساعة</string>
     <plurals name="share_sessions_join">
-        <item quantity="zero">ضم %1$s جلسة</item>
-        <item quantity="one">ضم %1$s جلسة</item>
-        <item quantity="two">ضم %1$s جلستين</item>
-        <item quantity="few">ضم %1$s جلسات</item>
-        <item quantity="many">ضم %1$s جلسة</item>
-        <item quantity="other">ضم %1$s جلسة</item>
+        <item quantity="zero">دمج %1$s جلسة</item>
+        <item quantity="one">دمج %1$s جلسة</item>
+        <item quantity="two">دمج جلستين</item>
+        <item quantity="few">دمج %1$s جلسات</item>
+        <item quantity="many">دمج %1$s جلسة</item>
+        <item quantity="other">دمج %1$s جلسة</item>
     </plurals>
     <plurals name="share_sessions_joined">
-        <item quantity="zero">تم ضم %1$s جلسة</item>
-        <item quantity="one">تم ضم %1$s جلسة</item>
-        <item quantity="two">تم ضم %1$s جلستين</item>
-        <item quantity="few">تم ضم %1$s جلسات</item>
-        <item quantity="many">تم ضم %1$s جلسة</item>
-        <item quantity="other">تم ضم %1$s جلسة</item>
+        <item quantity="zero">تم دمج %1$s جلسة</item>
+        <item quantity="one">تم دمج %1$s جلسة</item>
+        <item quantity="two">تم دمج جلستين</item>
+        <item quantity="few">تم دمج %1$s جلسات</item>
+        <item quantity="many">تم دمج %1$s جلسة</item>
+        <item quantity="other">تم دمج %1$s جلسة</item>
     </plurals>
     <string name="share_sessions_separated">تم فصل الجلسات</string>
     <string name="share_sessions_undo">تراجع</string>

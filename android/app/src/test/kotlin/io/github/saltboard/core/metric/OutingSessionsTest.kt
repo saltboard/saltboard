@@ -11,7 +11,10 @@ import org.junit.Test
 
 /** Which sessions Saltboard offers to join (docs/ux-activity-extras.md 3.5). Made-up times. */
 class OutingSessionsTest {
-    /** A session that starts at [start] (`HH:mm`, UTC and local) and lasts [minutes] with pauses. */
+    /**
+     * A session that starts at [start] (`HH:mm`, UTC) and lasts [minutes] with pauses; the local
+     * time is the same unless [localDay] and [localStart] say otherwise.
+     */
     private fun session(
         id: Long,
         start: String,
@@ -19,10 +22,11 @@ class OutingSessionsTest {
         type: String = "wakesurfing",
         day: String = "2031-03-05",
         localDay: String = day,
+        localStart: String = start,
     ) = ActivityListItem(
         activityId = id,
         activityType = ActivityType(typeKey = type),
-        startTimeLocal = "$localDay $start:00",
+        startTimeLocal = "$localDay $localStart:00",
         startTimeGMT = "$day $start:00",
         duration = minutes?.let { it * 30.0 },
         elapsedDuration = minutes?.let { it * 60.0 },
@@ -72,6 +76,26 @@ class OutingSessionsTest {
         val late = session(1, "23:10", 40)
         val early = session(2, "00:05", 40, day = "2031-03-06")
         assertEquals(emptyList<Long>(), outingOf(1, listOf(late, early)))
+    }
+
+    /** The day is the local one, and the break is measured in UTC: a clock change adds nothing. */
+    @Test
+    fun theDayIsLocalAndTheBreakIsNot() {
+        // UTC+4: midnight in UTC passes between two morning sessions.
+        val first = session(
+            1,
+            "23:10",
+            40,
+            day = "2031-03-04",
+            localDay = "2031-03-05",
+            localStart = "03:10",
+        )
+        val second = session(2, "00:20", 40, localStart = "04:20")
+        assertEquals(listOf(1L, 2L), outingOf(1, listOf(first, second)))
+        // The clock goes forward an hour in the 30 min between them.
+        val before = session(1, "00:00", 45, localStart = "01:00")
+        val after = session(2, "01:15", 45, localStart = "03:15")
+        assertEquals(listOf(1L, 2L), outingOf(2, listOf(before, after)))
     }
 
     @Test

@@ -63,9 +63,10 @@ class ShareSessionActions(
 )
 
 /**
- * The lines above the preview: a part that could not be loaded, with Retry; the last change, with
- * Undo; and the offer to join the sessions of one outing. They stand above the image, so none of
- * their buttons is near "Share…" at the bottom. [parts] is how many sessions the image has.
+ * The lines about the sessions: a part that could not be loaded, with Retry; the last change, with
+ * Undo; and the offer to join the sessions of one outing. They stand above the preview, so none of
+ * their buttons is near "Share…" at the bottom, or first in the options where the screen is too low
+ * ([shareSessionsAbovePreview]). [parts] is how many sessions the image has.
  */
 @Composable
 internal fun SessionsBand(

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import androidx.compose.ui.geometry.Offset
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.model.Activity
@@ -126,6 +127,33 @@ class ShareJoinedTest {
         assertEquals("1:20:00", c.number(ShareMetricKind.Duration))
         assertEquals(listOf("6.00", "40:00"), c.parts.first().metrics.map { it.number })
         assertFalse(c.hasTrack)
+    }
+
+    /** A swim follows its pool; pools in different units add up in meters. */
+    @Test
+    fun poolsInYardsAddUpInYardsAndMixedPoolsInMeters() {
+        fun swim(start: String, pool: LengthUnit): SessionLoad {
+            val swim = activity(start, type = "lap_swimming")
+            return SessionLoad.Ready(
+                swim.copy(summaryDTO = swim.summaryDTO?.copy(distance = 1_371.6)),
+                null,
+                ActivityRuns(poolUnit = pool),
+            )
+        }
+        val yards = content(swim("08:00", LengthUnit.Yards), swim("09:06", LengthUnit.Yards))
+        assertEquals(ShareMetric(ShareMetricKind.Distance, "3,000", "yd"), yards.hero)
+        val mixed = content(swim("08:00", LengthUnit.Yards), swim("09:06", LengthUnit.Meters))
+        assertEquals(ShareMetric(ShareMetricKind.Distance, "2,743", "m"), mixed.hero)
+        assertEquals(listOf("yd", "m"), mixed.parts.map { it.metrics.first().unit })
+    }
+
+    /** A part without GPS keeps its place, so the other tracks keep their numbers and colors. */
+    @Test
+    fun aPartWithoutGpsHasAnEmptyTrack() {
+        val c = content(first.copy(details = null), second)
+        assertEquals(listOf(0, 2), c.tracks.map { it.size })
+        assertTrue(c.hasTrack)
+        assertEquals("17", c.hero?.number)
     }
 
     @Test

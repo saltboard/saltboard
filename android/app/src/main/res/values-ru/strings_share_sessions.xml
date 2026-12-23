@@ -10,24 +10,24 @@
         <item quantity="many">%1$s, %2$s частей</item>
         <item quantity="other">%1$s, %2$s части</item>
     </plurals>
-    <string name="share_sessions">Занятия</string>
+    <string name="share_sessions">Сессии</string>
     <string name="share_sessions_offer">Тот же спорт снова в течение часа</string>
     <plurals name="share_sessions_join">
-        <item quantity="one">Объединить %1$s занятие</item>
-        <item quantity="few">Объединить %1$s занятия</item>
-        <item quantity="many">Объединить %1$s занятий</item>
-        <item quantity="other">Объединить %1$s занятия</item>
+        <item quantity="one">Объединить %1$s сессию</item>
+        <item quantity="few">Объединить %1$s сессии</item>
+        <item quantity="many">Объединить %1$s сессий</item>
+        <item quantity="other">Объединить %1$s сессии</item>
     </plurals>
     <plurals name="share_sessions_joined">
-        <item quantity="one">Объединено %1$s занятие</item>
-        <item quantity="few">Объединено %1$s занятия</item>
-        <item quantity="many">Объединено %1$s занятий</item>
-        <item quantity="other">Объединено %1$s занятия</item>
+        <item quantity="one">Объединена %1$s сессия</item>
+        <item quantity="few">Объединено %1$s сессии</item>
+        <item quantity="many">Объединено %1$s сессий</item>
+        <item quantity="other">Объединено %1$s сессии</item>
     </plurals>
-    <string name="share_sessions_separated">Занятия разделены</string>
+    <string name="share_sessions_separated">Сессии разделены</string>
     <string name="share_sessions_undo">Отменить</string>
-    <string name="share_sessions_add">Добавить занятие</string>
-    <string name="share_sessions_separate">Разделить занятия</string>
+    <string name="share_sessions_add">Добавить сессию</string>
+    <string name="share_sessions_separate">Разделить сессии</string>
     <string name="share_part_missing">Не удалось загрузить часть %1$s. Изображение можно сохранить или отправить, когда загрузятся все части.</string>
     <string name="share_part_not_loaded">Не загружено</string>
 </resources>

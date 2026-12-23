@@ -90,10 +90,10 @@
     <string name="settings_contact">Kontakt &amp; Feedback</string>
     <string name="settings_email">E-Mail an den Entwickler</string>
     <string name="settings_clear_cache">Gespeicherte Daten löschen</string>
-    <string name="settings_cache_cleared">Gespeicherte Daten gelöscht. Verbundene Einheiten bleiben verbunden.</string>
+    <string name="settings_cache_cleared">Gespeicherte Daten gelöscht. Verbundene Sessions bleiben verbunden.</string>
     <string name="settings_log_out">Abmelden</string>
     <string name="settings_log_out_title">Abmelden?</string>
-    <string name="settings_log_out_text">Dein API-Schlüssel, alle gespeicherten Daten und deine verbundenen Einheiten werden von diesem Telefon entfernt. Deine Aktivitäten bleiben in Garmin Connect.</string>
+    <string name="settings_log_out_text">Dein API-Schlüssel, alle gespeicherten Daten und die Verbindungen deiner Sessions werden von diesem Telefon entfernt. Deine Aktivitäten bleiben in Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Garmin Connect öffnen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect öffnen, öffnet eine andere App</string>

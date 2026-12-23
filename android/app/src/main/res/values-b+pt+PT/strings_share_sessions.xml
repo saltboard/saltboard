@@ -7,5 +7,5 @@
 <resources>
     <string name="share_sessions_offer">O mesmo desporto de novo em menos de uma hora</string>
     <string name="share_sessions_undo">Anular</string>
-    <string name="share_part_missing">Não foi possível carregar a parte %1$s. Poderá guardar ou partilhar a imagem quando todas as partes estiverem aqui.</string>
+    <string name="share_part_missing">Não foi possível carregar a parte %1$s. Poderá guardar ou partilhar a imagem quando todas as partes estiverem carregadas.</string>
 </resources>

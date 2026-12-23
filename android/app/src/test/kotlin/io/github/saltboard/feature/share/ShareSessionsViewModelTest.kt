@@ -297,6 +297,42 @@ class ShareSessionsViewModelTest {
         assertEquals(listOf(1L, 2L), outings.stored.partsOf(1))
     }
 
+    /** The day's list from the cache can still have an activity that was deleted since. */
+    @Test
+    fun aDeletedSessionIsNotOfferedAgain() = runTest(dispatcher) {
+        repo.errors[2L] = GarminException.NotFound("activity/2")
+        val vm = open()
+        assertEquals(3, vm.sessions.offer)
+        vm.join()
+        advanceUntilIdle()
+        assertEquals("4", vm.waves)
+        assertFalse(vm.sessions.waiting)
+        assertEquals(0, vm.sessions.offer)
+        assertEquals(listOf(4L), vm.sessions.addable.map { it.activityId })
+        assertEquals(listOf(1L, 3L), outings.stored.partsOf(1))
+    }
+
+    @Test
+    fun theOfferCountsWhatASessionIsAlreadyJoinedWith() = runTest(dispatcher) {
+        outings.stored = Outings().join(listOf(2, 4))
+        repo.starts -= 3L
+        val vm = open()
+        assertEquals(3, vm.sessions.offer)
+        vm.join()
+        advanceUntilIdle()
+        assertEquals(3, vm.state.value.content?.parts?.size)
+        assertEquals("7", vm.waves)
+    }
+
+    /** People who join nothing cause no request beyond those of the activity detail. */
+    @Test
+    fun aSingleActivityIsNeverAskedForAgain() = runTest(dispatcher) {
+        repo.starts -= 1L
+        val vm = open()
+        assertEquals("1", vm.waves)
+        assertEquals(emptyList<Long>(), repo.refreshed)
+    }
+
     @Test
     fun withoutTheDaysListThereIsNoOfferButTheJoinWorks() = runTest(dispatcher) {
         outings.stored = Outings().join(listOf(1, 2))

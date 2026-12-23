@@ -10,12 +10,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import io.github.saltboard.core.ui.art.sportSubject
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import org.junit.Assert.assertEquals
@@ -141,6 +143,16 @@ class ShareJoinedCardRenderTest {
         compose.onNodeWithText("Join 2 sessions").performClick()
         assertEquals(listOf("join"), taps)
         compose.onNodeWithText("Save image").assertIsEnabled()
+    }
+
+    /** In landscape the offer scrolls with the options, and the last option can be reached. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-mdpi")
+    fun theOfferLeavesRoomForTheOptionsInLandscape() {
+        showScreen(ShareUiState(single, NO_MAP, sessions = ShareSessions(offer = 2)))
+        compose.onNodeWithText("Show activity name").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Join 2 sessions").performScrollTo().performClick()
+        assertEquals(listOf("join"), taps)
     }
 
     @Test

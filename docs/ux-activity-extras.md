@@ -388,8 +388,11 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   (`core/metric/outingOf`). Three in a row are one offer. Overlapping sessions (two devices) and missing times give none.
 - **By hand.** "Add session" lists the other sessions of the sport that day with start, time and distance, whatever the
   gap. Only the same sport: the image names one sport, and its numbers mean the same in every part.
+  An activity that Garmin answered with 404 is not offered, even while the day's saved list still has it.
 - **Undo** appears after joining or separating and stays until the next change. It stands above the preview, far from
   "Share…".
+- **Low screens:** in landscape or with a large font (`shareSessionsAbovePreview`) the offer, Undo and the line about a
+  missing part are the first rows of the options, so the options keep room to scroll.
 - **The day's list** is the request the activity detail makes (`activitiesIn` for that day): from the cache with the
   first image, then by the usual cache rules. The activity index holds no start times and is not needed.
 - **The image** says the sport and "2 parts", with the date at the end of the line. Under the metrics a strip shows a bar
