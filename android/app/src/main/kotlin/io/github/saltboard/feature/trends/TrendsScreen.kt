@@ -111,13 +111,6 @@ fun TrendsScreen(
     // Prefetch the previous/next period only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
-    RefreshMessages(
-        error = state.content.error,
-        offline = state.offline,
-        explained = state.content.data == null || PeriodHint.of(state)?.isError == true,
-        snackbar = snackbar,
-        onRetry = viewModel::refresh,
-    )
     // Swiping or stepping to another period keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     // Only react to taps made while this screen is shown (the counter survives tab switches).
@@ -144,6 +137,13 @@ fun TrendsScreen(
         userPull = true
         viewModel.refresh()
     }
+    RefreshMessages(
+        error = state.content.error,
+        offline = state.offline,
+        explained = state.content.data == null || PeriodHint.of(state)?.isError == true,
+        snackbar = snackbar,
+        onRetry = userRefresh,
+    )
 
     Scaffold(
         modifier = Modifier.scrollsTopBar(topBarScroll),

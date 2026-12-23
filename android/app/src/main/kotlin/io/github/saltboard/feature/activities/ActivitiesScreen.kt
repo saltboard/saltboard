@@ -110,13 +110,6 @@ fun ActivitiesScreen(
     var customRange by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val retry = stringResource(R.string.action_retry)
-    RefreshMessages(
-        error = state.error,
-        offline = state.offline,
-        explained = state.items.isEmpty(),
-        snackbar = snackbar,
-        onRetry = viewModel::refresh,
-    )
     val listState = rememberLazyListState()
     val sections = remember(state.items) { groupByMonth(state.items) }
 
@@ -139,6 +132,13 @@ fun ActivitiesScreen(
         userPull = true
         viewModel.refresh()
     }
+    RefreshMessages(
+        error = state.error,
+        offline = state.offline,
+        explained = state.items.isEmpty(),
+        snackbar = snackbar,
+        onRetry = userRefresh,
+    )
 
     Scaffold(
         modifier = Modifier.scrollsTopBar(topBarScroll),

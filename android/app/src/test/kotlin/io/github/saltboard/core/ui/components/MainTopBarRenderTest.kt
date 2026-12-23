@@ -190,7 +190,9 @@ class MainTopBarRenderTest(private val language: String) {
         when (CompactLayout.topBarForm(size.widthDp.toFloat(), size.fontScale)) {
             TopBarForm.OneRow -> {
                 val usual = heights.filterKeys { it != NEW_YEAR && it != NEW_YEAR_CURRENT }
-                assertEquals("$language $size: $heights", 1, usual.values.distinct().size)
+                // Up to a pixel: a smaller title is centred in the line of the full size.
+                val spread = usual.values.max() - usual.values.min()
+                assertTrue("$language $size: $heights", spread <= 1)
                 // At least: Arabic letters need higher lines.
                 assertTrue("$language $size: $heights", usual.values.first() >= ONE_ROW_DP)
             }
