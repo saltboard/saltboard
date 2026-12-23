@@ -73,7 +73,7 @@ fun QuietRow(
             gap = SaltboardSpacing.xs,
             main = {
                 Column {
-                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    WholeWordsText(title, MaterialTheme.typography.titleSmall)
                     details()
                 }
             },

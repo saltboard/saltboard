@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.metricdetail
+package io.github.saltboard.core.ui.components
 
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -31,6 +31,13 @@ class ChoiceLabelFitTest {
     @Test
     fun aBreakAfterAHyphenIsAllowed() {
         assertTrue(ChoiceLabelFit.breaksBetweenWords("Nacht-Ladung", listOf(6), Locale.GERMAN))
+    }
+
+    /** "in 90 days" in Arabic: the direction mark before the number belongs to the space. */
+    @Test
+    fun aBreakBeforeADirectionMarkIsAllowed() {
+        val text = "خلال \u200F٩٠ يومًا"
+        assertTrue(ChoiceLabelFit.breaksBetweenWords(text, listOf(5), Locale.forLanguageTag("ar")))
     }
 
     /** Where a viewport of 300 px scrolled to [scroll] goes to show a button. */

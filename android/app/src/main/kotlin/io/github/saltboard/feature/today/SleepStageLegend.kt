@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SegmentSwatch
 import io.github.saltboard.core.ui.components.EvenColumns
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -101,7 +102,7 @@ private fun StageName(stage: SleepStage, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
         SegmentSwatch(stage.color())
-        Text(stage.label(), style = MaterialTheme.typography.bodyMedium)
+        WholeWordsText(stage.label(), MaterialTheme.typography.bodyMedium)
     }
 }
 

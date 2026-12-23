@@ -32,10 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -49,10 +49,12 @@ import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.spokenDuration
@@ -63,6 +65,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalDateTime
 
 /** What the activity card opens. */
@@ -157,22 +160,22 @@ private fun NewestActivity(
     } else {
         Modifier
     }
-    Row(
+    GlyphAndText(
         modifier
             .clip(MaterialTheme.shapes.large)
             .then(click)
             .padding(SaltboardSpacing.s)
             // After the click, which it would clear: the activity is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        glyph = {
+            ActivityGlyph(
+                activity.group,
+                pressed = pressed,
+                motif = SportMotif.fromTypeKey(activity.typeKey),
+                icon = activityTypeIcon(activity.typeKey),
+            )
+        },
     ) {
-        ActivityGlyph(
-            activity.group,
-            pressed = pressed,
-            motif = SportMotif.fromTypeKey(activity.typeKey),
-            icon = activityTypeIcon(activity.typeKey),
-        )
         val text = @Composable { ActivityText(caption, name, listOfNotNull(start) + facts) }
         if (key == null) {
             text()
@@ -183,6 +186,30 @@ private fun NewestActivity(
                 main = text,
                 aside = { KeyValue(key) },
             )
+        }
+    }
+}
+
+/** The glyph beside the text; above it with very large text, which then has the whole width. */
+@Composable
+private fun GlyphAndText(
+    modifier: Modifier,
+    glyph: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+) {
+    if (CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+            glyph()
+            text()
+        }
+    } else {
+        Row(
+            modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            glyph()
+            text()
         }
     }
 }
@@ -203,17 +230,12 @@ private fun ActivityText(caption: String?, name: String, facts: List<String>) {
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
     Column {
-        if (caption != null) Text(caption, style = style, color = quiet)
-        Text(
-            name,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (caption != null) WholeWordsText(caption, style, color = quiet)
+        WholeWordsText(name, MaterialTheme.typography.titleMedium)
         // The time on its own line, then duration and distance.
-        facts.take(1).forEach { Text(it, style = style, color = quiet) }
+        facts.take(1).forEach { WholeWordsText(it, style, color = quiet) }
         val rest = facts.drop(1).joinToString(" · ")
-        if (rest.isNotEmpty()) Text(rest, style = style, color = quiet)
+        if (rest.isNotEmpty()) WholeWordsText(rest, style, color = quiet)
     }
 }
 

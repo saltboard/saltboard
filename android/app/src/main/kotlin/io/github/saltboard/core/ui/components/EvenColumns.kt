@@ -44,9 +44,14 @@ private data class EvenColumnsPolicy(private val gap: Dp, private val rowGap: Dp
         measurables: List<Measurable>,
         constraints: Constraints,
     ): MeasureResult {
-        val width = constraints.maxWidth
         val gapPx = gap.roundToPx()
         val widths = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        // A parent that asks for the height without a width gets the height of one row.
+        val width = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            widths.sum() + gapPx * (measurables.size - 1)
+        }
         val spare = width - widths.sum()
         val half = (width - gapPx) / 2
         val columns = when {

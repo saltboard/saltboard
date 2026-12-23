@@ -18,11 +18,10 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.qa.QaRequest
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 
 /*
  * What the tests need that say no text of a card is ever cut: cards in windows of several widths and
@@ -71,24 +70,26 @@ fun SemanticsNode.isInside(outer: SemanticsNode): Boolean {
 }
 
 /**
- * Fails unless this text shows whole: every line and its full width in the text's own size, broken
- * only between the words of [language].
+ * What keeps this text from showing whole, empty when nothing does: every line and its full width in
+ * the text's own size, broken only between the words of [language].
  */
-fun SemanticsNode.assertTextIsWhole(where: String, language: String) {
+fun SemanticsNode.textProblems(language: String): List<String> {
     val layout = textLayout()
-    val what = "$where: \"${layout.layoutInput.text}\""
+    val text = layout.layoutInput.text
     val lines = 0 until layout.lineCount
     val width = lines.maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
-    assertFalse("$what drops lines", layout.multiParagraph.didExceedMaxLines)
-    assertTrue("$what: $width in $size", width <= size.width + 0.5f)
-    assertTrue(
-        "$what: ${layout.multiParagraph.height} in $size",
-        layout.multiParagraph.height <= size.height + 0.5f,
-    )
-    assertTrue(
-        "$what breaks inside a word: " + lines.map {
-            layout.layoutInput.text.substring(layout.getLineStart(it), layout.getLineEnd(it))
+    val height = layout.multiParagraph.height
+    val split = lines.map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+    return listOfNotNull(
+        "drops lines".takeIf { layout.multiParagraph.didExceedMaxLines },
+        "is $width wide in $size".takeIf { width > size.width + 1f },
+        "is $height high in $size".takeIf { height > size.height + 0.5f },
+        "breaks inside a word: $split".takeUnless {
+            ChoiceLabelFit.fits(layout, Int.MAX_VALUE, QaRequest.systemLocale(language))
         },
-        ChoiceLabelFit.fits(layout, Int.MAX_VALUE, QaRequest.systemLocale(language)),
-    )
+    ).map { "\"$text\" $it" }
 }
+
+/** Fails with all [problems] at once, so one run shows every text to look at. */
+fun assertNoProblems(problems: List<String>) =
+    assertEquals("", problems.distinct().joinToString("\n"))

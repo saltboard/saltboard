@@ -28,8 +28,8 @@
     <string name="today_intensity_this_week">minutes actives cette semaine</string>
     <string name="today_intensity_that_week">minutes actives cette semaine-là</string>
     <string name="today_intensity_day">minutes actives sur la journée</string>
-    <string name="today_sleep_last_night">Cette nuit : %1$s %2$s</string>
-    <string name="today_sleep_that_night">Cette nuit-là : %1$s %2$s</string>
+    <string name="today_sleep_last_night">Cette nuit : %1$s %2$s</string>
+    <string name="today_sleep_that_night">Cette nuit-là : %1$s %2$s</string>
     <string name="today_sleep_score_only">Score %1$s</string>
     <string name="today_hr_latest">%1$s à %2$s</string>
     <string name="today_bb_high_at">Max %1$s à %2$s</string>
@@ -151,7 +151,7 @@
     <string name="today_insight_r1">Votre FC au repos a augmenté et votre VFC est sous votre niveau habituel. Votre corps est peut-être sous tension : envisagez une journée tranquille.</string>
     <string name="today_insight_r2">Votre FC au repos est plus élevée que d’habitude depuis quelques jours. La chaleur, une semaine chargée ou le manque de repos peuvent jouer.</string>
     <string name="today_insight_r3">Vous avez dormi moins de %1$s heures. Vous coucher plus tôt pourrait aider à récupérer.</string>
-    <string name="today_insight_r4">%1$s dernières nuits : %2$s de moins de %3$s heures</string>
+    <string name="today_insight_r4">%1$s dernières nuits : %2$s de moins de %3$s heures</string>
     <string name="today_insight_r7">Vos signaux de récupération sont stables par rapport à d’habitude.</string>
     <string name="today_insight_r8">La chaleur de l’été à Dubaï augmente la fréquence cardiaque et l’effort. Les séances tôt le matin ou le soir sont plus faciles. Hydratez-vous bien.</string>
     <string name="today_insight_r10">Votre niveau de stress a été plus élevé que d’habitude. Une marche ou un moment au calme peut aider.</string>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.metricdetail
+package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -84,7 +83,7 @@ import kotlinx.coroutines.flow.first
  * (a number and its unit).
  */
 @Composable
-internal fun <T> ConnectedChoiceRow(
+fun <T> ConnectedChoiceRow(
     options: List<T>,
     selected: T,
     label: @Composable (T) -> String,
@@ -305,12 +304,15 @@ internal object ChoiceLabelFit {
     /**
      * Whether every line of [text] that starts at one of [lineStarts] starts at a line break
      * opportunity of [locale] (after a space or a hyphen; anywhere between CJK characters), so no
-     * word is split without a hyphen.
+     * word is split without a hyphen. After a space it always does, also where a direction mark
+     * starts the next word, which the iterator takes as part of the space.
      */
     fun breaksBetweenWords(text: String, lineStarts: List<Int>, locale: Locale): Boolean {
         if (lineStarts.isEmpty()) return true
         val breaks = BreakIterator.getLineInstance(locale).apply { setText(text) }
-        return lineStarts.all { it <= 0 || it >= text.length || breaks.isBoundary(it) }
+        return lineStarts.all {
+            it <= 0 || it >= text.length || text[it - 1].isWhitespace() || breaks.isBoundary(it)
+        }
     }
 
     /**

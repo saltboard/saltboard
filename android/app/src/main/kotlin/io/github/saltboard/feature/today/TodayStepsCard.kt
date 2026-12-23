@@ -47,6 +47,7 @@ import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.GoalBar
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.rememberCountUp
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -193,7 +194,7 @@ private fun GoalLine(steps: StepsModel, missing: MissingReason, syncing: Boolean
         if (steps.goalMet && !syncing) {
             Icon(Icons.Rounded.Check, contentDescription = null, Modifier.size(20.dp))
         }
-        Text(line, style = MaterialTheme.typography.bodyLarge.tabularNumbers())
+        WholeWordsText(line, MaterialTheme.typography.bodyLarge.tabularNumbers())
     }
 }
 

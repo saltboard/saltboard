@@ -23,6 +23,7 @@ import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.QuietRow
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.fitnessAgeDateLine
 import io.github.saltboard.core.ui.components.fitnessAgeLines
 import io.github.saltboard.core.ui.components.fitnessAgeSpoken
@@ -157,5 +158,9 @@ private fun FitnessAgeRow(tile: FitnessAgeTile, onOpen: (DetailMetric) -> Unit) 
 
 @Composable
 private fun DetailLine(text: String) {
-    Text(text, style = quietRowDetailStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    WholeWordsText(
+        text,
+        quietRowDetailStyle(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

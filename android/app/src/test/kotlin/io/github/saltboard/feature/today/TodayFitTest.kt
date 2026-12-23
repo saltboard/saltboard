@@ -15,11 +15,12 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
-import io.github.saltboard.testing.assertTextIsWhole
+import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
 import io.github.saltboard.testing.showInWindows
-import org.junit.Assert.assertEquals
+import io.github.saltboard.testing.textLayout
+import io.github.saltboard.testing.textProblems
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.rules.RuleChain
@@ -47,29 +48,30 @@ abstract class TodayFitTest(private val language: String) {
             cards.forEach { (name, card) -> Box(Modifier.testTag(name)) { card() } }
             skeletons.forEach { (name, card) -> Box(Modifier.testTag("$name loading")) { card() } }
         }
-        WindowSize.PHONES.forEach { size ->
-            cards.keys.forEach { name ->
-                val where = "$language $size $name"
-                val card = node(size, name)
-                val texts = compose.onAllNodes(
-                    size.holds() and hasAnyAncestor(hasTestTag(name)) and HAS_LAYOUT,
-                    useUnmergedTree = true,
-                ).fetchSemanticsNodes()
-                assertTrue("$where has text", texts.isNotEmpty())
-                texts.forEach {
-                    it.assertTextIsWhole(where, language)
-                    assertTrue("$where: ${it.config} leaves the card", it.isInside(card))
+        val problems = WindowSize.PHONES.flatMap { size ->
+            cards.keys.flatMap { name -> textProblems(size, name) } +
+                skeletons.keys.mapNotNull { name ->
+                    val loaded = node(size, name).size.height
+                    val loading = node(size, "$name loading").size.height
+                    "$language $size $name: $loaded high, $loading while it loads"
+                        .takeIf { loaded != loading }
                 }
-            }
-            skeletons.keys.forEach { name ->
-                val loaded = node(size, name).size.height
-                assertEquals(
-                    "$language $size $name",
-                    loaded,
-                    node(size, "$name loading").size.height,
-                )
-            }
         }
+        assertNoProblems(problems)
+    }
+
+    private fun textProblems(size: WindowSize, name: String): List<String> {
+        val where = "$language $size $name"
+        val card = node(size, name)
+        val texts = compose.onAllNodes(
+            size.holds() and hasAnyAncestor(hasTestTag(name)) and HAS_LAYOUT,
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertTrue("$where has text", texts.isNotEmpty())
+        return texts.flatMap {
+            val leaves = "\"${it.textLayout().layoutInput.text}\" leaves the card"
+            it.textProblems(language) + listOfNotNull(leaves.takeUnless { _ -> it.isInside(card) })
+        }.map { "$where: $it" }
     }
 
     private fun node(size: WindowSize, tag: String) =

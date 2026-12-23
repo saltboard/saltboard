@@ -17,7 +17,10 @@ import androidx.compose.ui.unit.Dp
 
 /** Which of the two parts of a [BesideOrBelow] takes the width that is left. */
 enum class WidePart {
-    /** The main part: text, which may wrap between words. The aside keeps its lines whole. */
+    /**
+     * The main part: text, which may wrap between words while it has half the width or its lines
+     * are whole. The aside keeps its lines whole.
+     */
     Main,
 
     /** The aside: a bar with its legend. Both keep their lines whole. */
@@ -54,12 +57,20 @@ private data class BesideOrBelowPolicy(private val wide: WidePart, private val g
     ): MeasureResult {
         val (main, aside) = measurables
         val gapPx = gap.roundToPx()
-        val width = constraints.maxWidth
-        val mainNeeds = when (wide) {
-            WidePart.Main -> main.minIntrinsicWidth(Constraints.Infinity)
-            WidePart.Aside -> main.maxIntrinsicWidth(Constraints.Infinity)
-        }
+        val mainWhole = main.maxIntrinsicWidth(Constraints.Infinity)
         val asideNeeds = aside.maxIntrinsicWidth(Constraints.Infinity)
+        // A parent that asks for the height without a width gets both side by side.
+        val width = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            mainWhole + gapPx + asideNeeds
+        }
+        val mainNeeds = when (wide) {
+            WidePart.Main ->
+                maxOf(main.minIntrinsicWidth(Constraints.Infinity), minOf(mainWhole, width / 2))
+
+            WidePart.Aside -> mainWhole
+        }
         val beside = mainNeeds + gapPx + asideNeeds <= width
         val mainWidth = when {
             !beside -> width

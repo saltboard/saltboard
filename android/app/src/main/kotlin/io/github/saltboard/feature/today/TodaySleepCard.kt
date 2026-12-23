@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TopicBadge
 import io.github.saltboard.core.ui.components.TopicBadgeLargeSize
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -133,13 +134,13 @@ internal fun SleepCard(
 /** Garmin's word and score on the page's colour, so it reads as a label and not as a button. */
 @Composable
 private fun VerdictChip(text: String) {
-    Text(
+    WholeWordsText(
         text,
+        MaterialTheme.typography.labelLarge.tabularNumbers(),
         Modifier
             .clip(SaltboardTheme.corners.capsule)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = SaltboardSpacing.s, vertical = SaltboardSpacing.xxs),
-        style = MaterialTheme.typography.labelLarge.tabularNumbers(),
         color = MaterialTheme.colorScheme.onSurface,
     )
 }
@@ -274,11 +275,11 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
         ) {
             TopicBadge(Topic.Sleep, MetricGlyph.Sleep, size = TopicBadgeLargeSize)
             Column(Modifier.weight(1f)) {
-                Text(
+                WholeWordsText(
                     stringResource(R.string.today_sleep_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    MaterialTheme.typography.titleMedium,
                 )
-                Text(
+                WholeWordsText(
                     stringResource(
                         if (isToday) {
                             R.string.today_sleep_none_last_night
@@ -286,7 +287,7 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
                             R.string.today_sleep_none_night
                         },
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    MaterialTheme.typography.bodyMedium,
                     color = quiet,
                 )
             }

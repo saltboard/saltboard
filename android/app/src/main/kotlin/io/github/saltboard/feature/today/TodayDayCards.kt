@@ -87,7 +87,7 @@ internal fun DayCards(
         item(key = "source") { DataSourceLine(sourceStatus, actions.refresh) }
         // Update recommended / available (ADR 0011): on today's page only, above the day's cards.
         if (day.isToday && updateBanner != null) {
-            item(key = "update") { Box(moving()) { updateBanner() } }
+            item(key = "update") { Box(Modifier.moving(this)) { updateBanner() } }
         }
         steps(day)
         hint(day)
@@ -99,14 +99,14 @@ internal fun DayCards(
                 PairDay(day.isToday, now),
                 day.missing,
                 actions.open,
-                moving(),
+                Modifier.moving(this),
                 model.loading,
             )
         }
         calories(day)
         sleep(day)
         item(key = "vitals") {
-            Box(moving()) {
+            Box(Modifier.moving(this)) {
                 if (DayTile.Vitals in model.loading) {
                     val label = stringResource(R.string.today_loading_vitals)
                     VitalsSkeleton(Modifier.loadingCard(label))
@@ -137,7 +137,7 @@ internal fun DayCards(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = moving().fillMaxWidth().padding(top = SaltboardSpacing.xs),
+                modifier = Modifier.moving(this).fillMaxWidth().padding(top = SaltboardSpacing.xs),
             )
         }
     }
@@ -172,7 +172,7 @@ private fun LazyListScope.hint(day: DayView) {
             onRetry = day.actions.refresh,
             onToday = day.actions.today,
             // It leaves with a fade when a refresh brings the data (ux-empty-states.md section 3).
-            modifier = moving(),
+            modifier = Modifier.moving(this),
         )
     }
 }
@@ -186,11 +186,16 @@ private fun LazyListScope.activity(day: DayView) {
     val activities = day.shown(day.model.activities)
     when {
         day.dayState == DayDataState.NewUser -> item(key = "activities") {
-            Box(moving()) { NoActivitiesYetCard() }
+            Box(Modifier.moving(this)) { NoActivitiesYetCard() }
         }
 
         activities is Section.Hidden && latest != null -> item(key = "activities") {
-            ActivityCard(listOf(latest.row), day.actions.activity, moving(), latest = true)
+            ActivityCard(
+                listOf(latest.row),
+                day.actions.activity,
+                Modifier.moving(this),
+                latest = true,
+            )
         }
 
         else -> section(
@@ -208,13 +213,13 @@ private fun LazyListScope.activity(day: DayView) {
 
 private fun LazyListScope.calories(day: DayView) = item(key = "calories") {
     if (DayTile.Calories in day.model.loading) {
-        CaloriesSkeleton(moving())
+        CaloriesSkeleton(Modifier.moving(this))
     } else {
         val calories = day.model.calories
         CaloriesCard(
             calories,
             day.actions.open,
-            moving(),
+            Modifier.moving(this),
             isToday = day.isToday,
             caption = caloriesCaption(day.dayState, calories, day.isToday),
             missing = day.missing,
@@ -229,13 +234,13 @@ private fun LazyListScope.sleep(day: DayView) {
 
         SleepSlot.MorningCard -> item(key = "sleep") {
             val context = LocalContext.current
-            Box(moving()) { SleepNotSyncedCard { openGarminConnectApp(context) } }
+            Box(Modifier.moving(this)) { SleepNotSyncedCard { openGarminConnectApp(context) } }
         }
 
-        SleepSlot.Skeleton -> item(key = "sleep") { SleepSkeleton(moving()) }
+        SleepSlot.Skeleton -> item(key = "sleep") { SleepSkeleton(Modifier.moving(this)) }
 
         SleepSlot.NoSleep -> item(key = "sleep") {
-            Box(moving()) { NoSleepCard(day.isToday, day.actions.open) }
+            Box(Modifier.moving(this)) { NoSleepCard(day.isToday, day.actions.open) }
         }
 
         SleepSlot.Card -> section(
@@ -295,25 +300,27 @@ private fun <T> LazyListScope.section(
     when (section) {
         Section.Hidden -> Unit
 
-        Section.Loading -> if (loading != null) item(key = key) { loading(moving()) }
+        Section.Loading -> if (loading != null) item(key = key) { loading(Modifier.moving(this)) }
 
         is Section.Failed -> item(key = key) {
-            Box(moving()) { FailedCard(stringResource(titleRes), onRetry) }
+            Box(Modifier.moving(this)) { FailedCard(stringResource(titleRes), onRetry) }
         }
 
-        is Section.Shown -> item(key = key) { content(section.value, moving()) }
+        is Section.Shown -> item(key = key) { content(section.value, Modifier.moving(this)) }
     }
 }
 
-/** How a card comes, goes and moves when one above it changes. */
+/** How a card of the list of [scope] comes, goes and moves when one above it changes. */
 @Composable
-private fun LazyItemScope.moving(): Modifier {
+private fun Modifier.moving(scope: LazyItemScope): Modifier {
     val motion = MaterialTheme.motionScheme
-    return Modifier.animateItem(
-        fadeInSpec = motion.defaultEffectsSpec(),
-        placementSpec = motion.defaultSpatialSpec(),
-        fadeOutSpec = motion.defaultEffectsSpec(),
-    )
+    return with(scope) {
+        animateItem(
+            fadeInSpec = motion.defaultEffectsSpec(),
+            placementSpec = motion.defaultSpatialSpec(),
+            fadeOutSpec = motion.defaultEffectsSpec(),
+        )
+    }
 }
 
 /** Between two cards, and between the tiles of a row: one rhythm for the whole page. */

@@ -113,7 +113,14 @@ class TodayOrderTest {
         val unknown = TodayModelBuilder.unknown(today, error)
             .copy(heartRate = Section.Failed(error), activities = Section.Failed(error))
         val state = state(unknown).copy(fitness = Section.Failed(error))
-        assertCards(listOf("Steps", "You're offline") + always + tiles, state)
+        assertCards(
+            listOf(
+                "Steps",
+                "You're offline Today's numbers load when you're back online",
+            ) + always +
+                tiles,
+            state,
+        )
     }
 
     @Test
@@ -174,7 +181,7 @@ class TodayOrderTest {
         /** The cards this test looks for; other texts of the page are left out. */
         val KNOWN = setOf(
             "Steps",
-            "You're offline",
+            "You're offline Today's numbers load when you're back online",
             "Wakesurf",
             "Share",
             "Body Battery",

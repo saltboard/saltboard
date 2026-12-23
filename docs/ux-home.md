@@ -147,8 +147,8 @@ bar. TalkBack says "Calories so far" on today. A tap opens `DetailMetric.ActiveK
 - **Purple block.** Header: badge, "Sleep", bed and wake time in the Time format setting (`ux-units.md` §6), chevron.
 - The time asleep (`headlineLarge`) and Garmin's verdict in a chip: "Last night: Good 82" ("That night" on a past day).
   Without a word "Score 82"; without a score "No score for this night".
-- **The stages** as one stacked bar, each at its own height as well as its own shade (deep lowest and darkest, awake
-  highest), ordered deep, light, REM, awake: totals, not a timeline (§3: the Personal API has none, and none is
+- **The stages** as one stacked bar, each at its own height as well as its own shade (deep tallest, awake
+  lowest), ordered deep, light, REM, awake: totals, not a timeline (§3: the Personal API has none, and none is
   faked). The legend names each with its time. The minutes are rounded so that deep, light and REM add up to the time
   asleep above them.
 - The night's insight (§5.10), if any, in one line.
@@ -294,5 +294,6 @@ always said a second way: stages by height and name, medium stress by stripes an
     through point by point.
 - **Font scale:** nothing is cut at 320, 360 and 411 dp and at 100, 130 and 200 % in any language
   (`TodayUpperCardsFitTest`, `TodayLowerCardsFitTest`). In this order the page makes room: the hero's scene leaves,
-  labels go under their badge, tiles stand one under the other, legends take one entry per line.
+  labels go under their badge, tiles stand one under the other, legends take one entry per line. A single word that is
+  still wider than its line makes its text smaller, never below its size at 100 % (`WholeWordsText`).
 - Icons are decorative (`contentDescription = null`); labels carry the meaning. Colour is never the only cue.

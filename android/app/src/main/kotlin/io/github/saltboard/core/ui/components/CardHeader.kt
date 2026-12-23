@@ -63,15 +63,15 @@ fun CardHeader(
                 Spacer(Modifier.weight(1f))
             } else {
                 Column(Modifier.weight(1f)) {
-                    Text(title, style = titleStyle)
-                    if (detail != null) Text(detail, style = detailStyle)
+                    WholeWordsText(title, titleStyle)
+                    if (detail != null) WholeWordsText(detail, detailStyle)
                 }
             }
             if (chevron) TrendChevron(tint = chevronTint)
         }
         if (titleBelow) {
-            Text(title, titleModifier, style = titleStyle)
-            if (detail != null) Text(detail, style = detailStyle)
+            WholeWordsText(title, titleStyle, titleModifier)
+            if (detail != null) WholeWordsText(detail, detailStyle)
         }
     }
 }

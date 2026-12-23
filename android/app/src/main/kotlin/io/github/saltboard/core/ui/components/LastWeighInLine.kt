@@ -63,6 +63,6 @@ fun LastWeighInLine(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        WholeWordsText(text, style, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

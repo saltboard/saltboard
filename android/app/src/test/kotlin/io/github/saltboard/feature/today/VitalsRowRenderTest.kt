@@ -17,11 +17,12 @@ import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
-import io.github.saltboard.testing.assertTextIsWhole
+import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
+import io.github.saltboard.testing.textProblems
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,7 +104,10 @@ class VitalsRowRenderTest(private val language: String) {
         val where = "$language $size $name"
         assertEquals(where, setOf(0, 1, 2), texts.keys)
         val form = CompactLayout.tileForm(size.widthDp.toFloat(), size.fontScale)
-        texts.values.flatten().forEach { (node, _) -> node.assertTextIsWhole(where, language) }
+        assertNoProblems(
+            texts.values.flatten().flatMap { (node, _) -> node.textProblems(language) }
+                .map { "$where: $it" },
+        )
 
         val sideBySide = tiles.map { it.positionInRoot.y }.distinct().size == 1
         assertEquals("$where: side by side", !form.ownRow, sideBySide)

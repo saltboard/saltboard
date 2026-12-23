@@ -39,6 +39,7 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.components.BarPeriod
 import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.BarPeriodLabels
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
