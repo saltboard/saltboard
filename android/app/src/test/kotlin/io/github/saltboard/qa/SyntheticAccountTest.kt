@@ -4,8 +4,11 @@
 package io.github.saltboard.qa
 
 import androidx.compose.ui.input.key.type
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.activities.IndexedActivity
+import io.github.saltboard.data.activities.SportsInUse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -264,11 +267,36 @@ class SyntheticAccountTest {
             assertNull(model.locationName)
         }
         assertEquals(
-            SyntheticActivityKind.entries.toSet(),
+            SyntheticActivityKind.ROTATION.toSet(),
             account.activities.map {
                 it.type
             }.toSet(),
         )
+    }
+
+    /** What the list and Me show of these data sets follows from the sports of the last weeks. */
+    @Test
+    fun theSportsOfTheDataSetsAreCurrentOrOver() {
+        fun sports(dataSet: QaDataSet) = account(dataSet).let { account ->
+            val index = account.activities.map { IndexedActivity.from(account.listItem(it)) }
+            SportsInUse.of(index, account.today)
+        }
+        assertEquals(ActivityGroup.entries.toSet(), sports(QaDataSet.EverySport).now.toSet())
+        assertEquals(
+            listOf(ActivityGroup.StrengthCardio, ActivityGroup.Bike),
+            sports(QaDataSet.PastSports).past.map { it.group },
+        )
+        assertTrue(sports(QaDataSet.TypicalDay).past.isEmpty())
+    }
+
+    @Test
+    fun theUnusualActivitiesAreBareShortAndLong() {
+        val account = account(QaDataSet.UnusualActivities)
+        val (bare, short, long) = account.activities.take(3).map(account::listItem)
+        assertNull(bare.activityName)
+        assertNull(bare.duration)
+        assertEquals(25.0, short.duration!!, 0.0)
+        assertTrue(long.duration!! > 24 * 3_600)
     }
 
     @Test
