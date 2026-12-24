@@ -211,7 +211,7 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 
 - `top`: the screen as it opens (the default, and the image without `scroll_to`);
 - `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
-  end of Settings);
+  end of Settings); a list longer than 60 windows fails the run, so `activities` needs a shorter data set (`five-months`);
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with

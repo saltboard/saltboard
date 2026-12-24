@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaScroll
 import io.github.saltboard.qa.QaScroller
 import io.github.saltboard.qa.SyntheticApp
@@ -55,7 +56,8 @@ class TabBarsRenderTest {
 
     private fun checkEveryTab(settings: String) {
         RuntimeEnvironment.setFontScale(2f)
-        val app = SyntheticApp(compose.activity)
+        // Five months: the end of a list of years is too many windows away at this font size.
+        val app = SyntheticApp(compose.activity, QaDataSet.FiveMonths)
         app.applySettings(settings = settings)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container) }
