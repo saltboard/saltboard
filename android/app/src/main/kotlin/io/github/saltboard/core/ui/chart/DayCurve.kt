@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** A level at a time of the day, in hours since midnight (0 to 24). */
 @Immutable
@@ -47,6 +48,10 @@ data class DayCurveColors(val line: Color, val fill: Color, val ink: Color)
  * gestures: the number stands over it, and the metric's detail has the full chart. Drawn from paths
  * that are built once per size. Give it a height; the card says in words what it shows.
  *
+ * It lies along the bottom of a card with the theme's `large` corners. A day that runs up to the
+ * end is drawn as much narrower as its line and dot need to stay clear of the round corner; the
+ * fill still goes on to the card's edge.
+ *
  * @param points ascending in time, at least two.
  * @param marks values written over their points (the highest, the lowest), clear of the line and
  *   within the text margin of the card; one that would run into an earlier one or into the last dot
@@ -61,6 +66,7 @@ fun DayCurve(
 ) {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelMedium.tabularNumbers().copy(color = colors.ink)
+    val corner = MaterialTheme.shapes.large.bottomEnd
     Spacer(
         modifier.fillMaxWidth().drawWithCache {
             // One point is no curve, and an area narrower than the dot has no room for one.
@@ -69,7 +75,7 @@ fun DayCurve(
             }
             val texts = marks.map { it.point to measurer.measure(it.text, style) }
             val top = (texts.maxOfOrNull { it.second.size.height } ?: 0) + 4.dp.toPx()
-            val plot = DayPlot(this, points, top)
+            val plot = DayPlot(this, points, top, corner.toPx(size, this))
             val line = plot.line()
             val area = plot.area()
             val rest = plot.restOfDay()
@@ -91,27 +97,55 @@ fun DayCurve(
     )
 }
 
-/** Where the points of a [DayCurve] lie in the area of [scope], under [top] px for the marks. */
-private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val top: Float) {
+/**
+ * Where the points of a [DayCurve] lie in the area of [scope], under [top] px for the marks, in a
+ * card whose corners have a radius of [corner] px.
+ */
+private class DayPlot(
+    scope: CacheDrawScope,
+    points: List<DayPoint>,
+    private val top: Float,
+    private val corner: Float,
+) {
     private val size: Size = scope.size
     private val rtl = scope.layoutDirection == LayoutDirection.Rtl
-    private val span = PlotSpan(0f, size.width, rtl)
     private val dot = with(scope) { DOT_RADIUS.toPx() }
     private val edge = with(scope) { 4.dp.toPx() }
+    private val gap = with(scope) { CORNER_GAP.toPx() }
     private val margin = with(scope) { SaltboardSpacing.s.toPx() }
     private val low = points.minOf { it.level }
 
     /** A day without ups and downs is a flat line, not a mountain of one point. */
     private val range = maxOf(points.maxOf { it.level } - low, MIN_RANGE)
+
+    /** The width of 24 hours: all of it, or less for a point that would lie in the end corner. */
+    private val dayWidth = points
+        .minOf { (size.width - sideRoom(heightOf(it))).coerceAtLeast(dot) / shareOfDay(it) }
+        .coerceAtMost(size.width)
+    private val span = (if (rtl) size.width - dayWidth else 0f)
+        .let { left -> PlotSpan(left, left + dayWidth, rtl) }
     private val offsets = points.map(::at)
     val last: Offset = offsets.last()
 
-    private fun at(point: DayPoint): Offset {
+    private fun shareOfDay(point: DayPoint): Float = (point.hours / HOURS).toFloat()
+
+    private fun heightOf(point: DayPoint): Float {
         val bottom = size.height - dot - edge
-        val share = ((point.level - low) / range).toFloat()
+        return bottom - ((point.level - low) / range).toFloat() * (bottom - top)
+    }
+
+    private fun at(point: DayPoint): Offset {
         // The dot stays whole at both ends of the day.
-        val x = span.xAt((point.hours / HOURS).toFloat())
-        return Offset(x.coerceIn(dot, size.width - dot), bottom - share * (bottom - top))
+        val x = span.xAt(shareOfDay(point)).coerceIn(dot, size.width - dot)
+        return Offset(x, heightOf(point))
+    }
+
+    /** How far from the card's side the middle of a dot at the height [y] is clear of its corner. */
+    private fun sideRoom(y: Float): Float {
+        val below = y - (size.height - corner)
+        val reach = corner - dot - gap
+        if (below <= 0f || reach <= 0f) return dot + gap
+        return corner - sqrt((reach * reach - below * below).coerceAtLeast(0f))
     }
 
     /**
@@ -127,13 +161,20 @@ private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val
     }
 
     fun area(): Path = line().apply {
-        lineTo(last.x, size.height)
+        val end = when {
+            dayWidth == size.width -> last.x
+            rtl -> 0f
+            else -> size.width
+        }
+        lineTo(end, last.y)
+        lineTo(end, size.height)
         lineTo(offsets.first().x, size.height)
         close()
     }
 
-    /** The hours still to come, along the bottom; null when the day is over. */
+    /** The hours still to come, along the bottom; null when the day is over or nearly so. */
     fun restOfDay(): Path? {
+        if (dayWidth < size.width) return null
         val y = size.height - edge / 2
         val from = if (rtl) last.x - 2 * edge else last.x + 2 * edge
         val to = if (rtl) edge else size.width - edge
@@ -186,6 +227,9 @@ private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val
 }
 
 private val DOT_RADIUS = 4.5.dp
+
+/** Between the dot and the card's outline, which smooth corners draw up to 1 dp further in. */
+private val CORNER_GAP = 2.dp
 
 /** Steps to a place on the line within a thousandth of its piece. */
 private const val HALVINGS = 10

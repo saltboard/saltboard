@@ -23,7 +23,8 @@ import io.github.saltboard.data.model.ColorStyle
  * dynamic color, so cards, rings and charts keep their colors (design.md §2.1, §12).
  *
  * [colorStyle] picks one bundle of all these colors ([LookColors]); with [dynamicColor] the page,
- * bars and buttons follow the wallpaper in either style.
+ * bars and buttons follow the wallpaper in either style, in Calm with less saturated buttons
+ * ([LookColors.ofWallpaper]).
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
  * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.
@@ -48,8 +49,8 @@ fun SaltboardTheme(
     val colors = LookColors.of(colorStyle, darkTheme)
     val colorScheme = when {
         !dynamicColor -> colors.scheme
-        darkTheme -> dynamicDarkColorScheme(context)
-        else -> dynamicLightColorScheme(context)
+        darkTheme -> colors.ofWallpaper(dynamicDarkColorScheme(context))
+        else -> colors.ofWallpaper(dynamicLightColorScheme(context))
     }
 
     val displayCorner = rememberDisplayCornerRadius()
