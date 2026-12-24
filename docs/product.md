@@ -135,7 +135,7 @@ session of the sport, a menu holds **Join with…** and the link.
 ### Settings
 
 - **Key note:** keys expire; create a new one before it does, with a **Create a key** link (same URL) and
-  **Replace key**. The person's glyph stands beside it, or the profile picture.
+  **Replace key**. The person's glyph stands beside it, or the profile picture; above it below an effective width of 340 dp.
 - **Show my Garmin profile picture** (off by default, DataStore `show_profile_picture`, ADR 0022), under the key, with the
   hint "Loads the picture from the server Garmin names for it (today Amazon's), which sees your IP address and the address
   of the picture." On, the picture takes the place of the glyph here, in the top bar of Me and on the Me tab, in
