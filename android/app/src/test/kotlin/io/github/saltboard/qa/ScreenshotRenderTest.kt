@@ -96,6 +96,12 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
     @Test
     fun render() {
         assumeTrue("run with -PqaScreenshots", out != null)
+        if (index == 1) {
+            when (System.getenv("QA_CRASH")) {
+                "halt" -> Runtime.getRuntime().halt(137)
+                "oom" -> generateSequence { LongArray(1 shl 24) }.toList()
+            }
+        }
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)

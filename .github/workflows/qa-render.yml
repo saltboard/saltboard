@@ -419,7 +419,33 @@ jobs:
           if [ -n "$RANDOM_SEED" ]; then
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+          (while sleep 1; do
+            free -m | awk '/Mem/ {print "AVAIL", $7}'
+            ps -eo pid,rss,args | awk '/java/ && !/awk/ {k="other"; if (/Gradle Test Executor/) {k="test"; n++} else if (/[Kk]otlin.*[Dd]aemon/) k="kotlin"; else if (/[Gg]radle/) k="gradle"; print "RSS", k, $1, int($2/1024)} END {print "FORKS", n+0}'
+          done > /tmp/mem.txt) &
+          sampler=$!
+          report() {
+            echo "REVIEW $1 exit=$2 lowest_available=$(awk '/AVAIL/ {print $2}' /tmp/mem.txt | sort -n | head -1) forks=$(awk '/FORKS/ {print $2}' /tmp/mem.txt | sort -n | tail -1)"
+            awk '/RSS/ {k=$2" "$3; if ($4>m[k]) m[k]=$4} END {for (k in m) print "REVIEW peak", k, m[k]}' /tmp/mem.txt
+            grep -h '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml | sed 's/timestamp.*time/time/;s/^/REVIEW /' || true
+            echo "REVIEW pngs=$(ls app/build/qa-screenshots/*.png | wc -l) error_txt=$(test -f app/build/qa-screenshots/error.txt && echo yes || echo no)"
+            : > /tmp/mem.txt
+          }
+          render() { gradle --no-daemon --stacktrace :app:testDebugUnitTest --rerun --tests '*ScreenshotRenderTest*' -PqaScreenshots; }
+          s=0; render || s=$?
+          report full "$s"
+          mkdir -p /tmp/full; mv app/build/qa-screenshots/* /tmp/full/
+          (cd /tmp/full && file -- *.png | sed 's/^/REVIEW image /')
+          export QA_SCREENSHOT_SETS='' QA_SCREENSHOT_SCREEN=today QA_SCREENSHOT_LANGUAGES='en, pl, de, ar, fr, es, ja, ru'
+          export QA_SCREENSHOT_SYSTEM='' QA_SCREENSHOT_APP_SETTINGS=''
+          for crash in halt oom; do
+            c=0; QA_CRASH=$crash render || c=$?
+            report "$crash" "$c"
+            rm -rf app/build/qa-screenshots
+          done
+          kill "$sampler" || true
+          mkdir -p app/build/qa-screenshots; mv /tmp/full/* app/build/qa-screenshots/
+          exit "$s"
 
       - name: Prepare the dependency store
         # What this run downloaded, from an empty Gradle home: the files with a checksum in
