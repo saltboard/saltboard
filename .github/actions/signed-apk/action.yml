@@ -75,7 +75,7 @@ runs:
         trap 'rm -f "$store"' EXIT
         (umask 077; printf '%s' "$KEYSTORE" | base64 --decode > "$store")
         export SIGNING_STORE_FILE="$store"
-        BUILD_TIME_MILLIS="$(date +%s%3N)" VERSION_CODE="$(git rev-list --count HEAD)" \
+        BUILD_TIME_MILLIS="$(date +%s%3N)" VERSION_CODE="$(git rev-list --count HEAD)" GIT_SHA="$GITHUB_SHA" \
           gradle --no-daemon --stacktrace assembleRelease
 
     - name: Verify the signer

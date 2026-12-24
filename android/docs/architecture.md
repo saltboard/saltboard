@@ -394,7 +394,8 @@ Planned structural changes are tracked as GitHub issues.
 - `.github/workflows/ci.yml` (pull requests and `main`): Spotless, detekt, Android Lint (`lintRelease`, with
   baselines), unit tests with Kover, `assembleDebug`, the privacy allowlist (hosts, runtime dependency groups,
   merged manifest permissions and components, tracking SDKs), plus actionlint, yamllint, and markdownlint. JDK 21, Gradle 9.6.1 via
-  `gradle/actions/setup-gradle`, which also restores the local Gradle build cache saved on `main`. The Gradle
+  `gradle/actions/setup-gradle`, which also restores the local Gradle build cache saved on `main` (what one run on
+  `main` built; the unit tests are never taken from it and always run). The Gradle
   checks run as two parallel jobs, "Android lint" and "Android tests", behind the required "Android" check,
   which passes only when both succeed.
 - Build channels (`docs/adr/0012-build-channels.md`, `docs/glossary.md`):
@@ -413,7 +414,9 @@ Planned structural changes are tracked as GitHub issues.
 - `versionName` from CI: the release (`0.1.0-beta.1`) or `tools/next-version.sh --build` (nightly
   `0.1.0-beta.1.nightly.<YYYYMMDD>[.N]`, canary `….canary.<run>`, dev `….dev.pr<N>.<k>`; local builds
   `<version.txt>.dev.local`); the channel badge reads it (`core/platform/BuildChannel.kt`); `versionCode` = number of commits on
-  `main` (`VERSION_CODE`), so later builds always install over earlier ones.
+  `main` (`VERSION_CODE`), so later builds always install over earlier ones. Only the jobs that build an APK to
+  install set these variables and `GIT_SHA`, the commit in Settings → About; other builds have version code 1 and the
+  commit "local", so the build cache can reuse what they compile. A build with the release key fails without them.
 - Signing: the private release key from Actions secrets (`docs/release-signing.md`); no keystore is
   committed. Without the secrets the release APK is unsigned; debug builds use the default debug key.
 - Generated Kotlin (art and tables written by `tools/` and `design/`) lives in `app/src/generated/kotlin`, in the
