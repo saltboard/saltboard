@@ -29,7 +29,6 @@
     <string name="act_splits_computed">GPS から算出（ラップの記録なし）</string>
     <string name="act_laps_workout">ウォッチのワークアウトステップ</string>
     <string name="act_laps_pool">プール %1$s</string>
-    <string name="act_laps_tap_interval">インターバルをタップしてレングスを表示</string>
     <string name="act_laps_faster">速い</string>
     <string name="act_laps_slower">遅い</string>
     <string name="act_laps_elevation_note">網かけ = 標高プロファイル</string>
@@ -76,12 +75,12 @@
     <string name="act_laps_chart_slowest">最遅の%1$s %2$d、%3$s。</string>
     <string name="act_stat_lap_calories">カロリー · ラップ合計</string>
     <string name="act_noun_wave">波</string>
-    <string name="act_noun_run">ライド</string>
+    <string name="act_noun_run">滑走</string>
     <string name="act_noun_lap">ラップ</string>
     <string name="act_noun_split">スプリット</string>
     <string name="act_noun_interval">インターバル</string>
     <string name="act_noun_wave_title">波</string>
-    <string name="act_noun_run_title">ライド</string>
+    <string name="act_noun_run_title">滑走</string>
     <string name="act_noun_lap_title">ラップ</string>
     <string name="act_noun_split_title">スプリット</string>
     <string name="act_noun_interval_title">インターバル</string>
@@ -92,7 +91,7 @@
     <string name="act_map_of_split">スプリット %1$d の地図</string>
     <string name="act_map_of_interval">インターバル %1$d の地図</string>
     <string name="act_map_no_route_wave">波 %1$d のルートは地図に表示されていません</string>
-    <string name="act_map_no_route_run">ライド %1$d のルートは地図に表示されていません</string>
+    <string name="act_map_no_route_run">滑走 %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_lap">ラップ %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_split">スプリット %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_interval">インターバル %1$d のルートは地図に表示されていません</string>
@@ -114,7 +113,7 @@
         <item quantity="other">%1$d 本の波</item>
     </plurals>
     <plurals name="act_count_runs">
-        <item quantity="other">%1$d ライド</item>
+        <item quantity="other">%1$d 本の滑走</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="other">%1$d ラップ</item>
@@ -133,11 +132,11 @@
     <string name="act_fit_title_waves">波を読み込めませんでした</string>
     <string name="act_fit_title_laps">ラップを読み込めませんでした</string>
     <string name="act_fit_title_details">一部の詳細を読み込めませんでした</string>
-    <string name="act_fit_offline">オフラインです。波、ラップ、ウォッチのモデルはアクティビティファイルから取得します。Saltboard はこのファイルを Garmin から一度だけダウンロードします。オンラインに戻ると再試行します。</string>
-    <string name="act_fit_rate_limited">Garmin が混み合っているため、波、ラップ、ウォッチのモデルを含むアクティビティファイルをダウンロードできませんでした。少し時間をおいてもう一度お試しください。</string>
-    <string name="act_fit_failed">波、ラップ、ウォッチのモデルを含むアクティビティファイルを Garmin からダウンロードできませんでした。</string>
-    <string name="act_fit_no_file">Garmin にこのアクティビティのウォッチのファイルがないため、波、ラップ、ウォッチのモデルは表示されません。</string>
-    <string name="act_fit_unreadable">Saltboard はこのアクティビティのウォッチのファイルを読み取れなかったため、波、ラップ、ウォッチのモデルは表示されません。</string>
+    <string name="act_fit_offline">オフラインです。波、滑走、ラップ、ウォッチのモデルはアクティビティファイルから取得します。Saltboard はこのファイルを Garmin から一度だけダウンロードします。オンラインに戻ると再試行します。</string>
+    <string name="act_fit_rate_limited">Garmin が混み合っているため、波、滑走、ラップ、ウォッチのモデルを含むアクティビティファイルをダウンロードできませんでした。少し時間をおいてもう一度お試しください。</string>
+    <string name="act_fit_failed">波、滑走、ラップ、ウォッチのモデルを含むアクティビティファイルを Garmin からダウンロードできませんでした。</string>
+    <string name="act_fit_no_file">Garmin にこのアクティビティのウォッチのファイルがないため、波、滑走、ラップ、ウォッチのモデルは表示されません。</string>
+    <string name="act_fit_unreadable">Saltboard はこのアクティビティのウォッチのファイルを読み取れなかったため、波、滑走、ラップ、ウォッチのモデルは表示されません。</string>
     <string name="act_loading_map">地図を読み込んでいます</string>
     <string name="act_loading_heart_rate_chart">心拍数のグラフを読み込んでいます</string>
     <string name="act_loading_speed_chart">速度のグラフを読み込んでいます</string>

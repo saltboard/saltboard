@@ -32,8 +32,6 @@
     <string name="share_saved">Salva em Fotos</string>
     <string name="share_failed">Não foi possível criar a imagem</string>
     <string name="share_chooser_title">Compartilhar imagem da atividade</string>
-    <string name="share_metric_time">Tempo</string>
-    <string name="share_metric_pace_100">Ritmo</string>
     <string name="share_metric_waves">Ondas</string>
     <string name="share_metric_longest_wave">Onda mais longa</string>
     <string name="share_metric_on_the_water">Na água</string>

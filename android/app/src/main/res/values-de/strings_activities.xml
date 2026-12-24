@@ -60,14 +60,14 @@
     <string name="act_hr_chart_description">Herzfrequenz während der Aktivität: Durchschnitt %1$s, höchste %2$s Schläge pro Minute</string>
     <string name="act_speed_chart_description">Geschwindigkeit während der Aktivität: höchste %1$s</string>
     <string name="act_chart_waves_legend">Schattierte Bereiche sind Wellen</string>
-    <string name="act_chart_runs_legend">Schattierte Bereiche sind Runs</string>
+    <string name="act_chart_runs_legend">Schattierte Bereiche sind Abfahrten</string>
     <plurals name="act_chart_waves_description">
         <item quantity="one">Ein schattierter Bereich markiert %1$d Welle.</item>
         <item quantity="other">Schattierte Bereiche markieren %1$d Wellen.</item>
     </plurals>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">Ein schattierter Bereich markiert %1$d Run.</item>
-        <item quantity="other">Schattierte Bereiche markieren %1$d Runs.</item>
+        <item quantity="one">Ein schattierter Bereich markiert %1$d Abfahrt.</item>
+        <item quantity="other">Schattierte Bereiche markieren %1$d Abfahrten.</item>
     </plurals>
 
     <string name="act_stat_duration">Dauer</string>
@@ -99,21 +99,21 @@
     <string name="act_stat_water_temp">Wassertemp.</string>
 
     <string name="act_waves_title">Wellen</string>
-    <string name="act_stat_longest_run">Längster Run</string>
+    <string name="act_stat_longest_run">Längste Abfahrt</string>
     <string name="act_stat_active_time">Aktiv</string>
-    <string name="act_runs_title">Runs</string>
+    <string name="act_runs_title">Abfahrten</string>
     <string name="act_wave_number">Welle %1$d</string>
-    <string name="act_run_number">Run %1$d</string>
+    <string name="act_run_number">Abfahrt %1$d</string>
     <string name="act_wave_longest">Längste</string>
-    <string name="act_run_longest">Längster</string>
+    <string name="act_run_longest">Längste</string>
     <string name="act_run_avg">Ø %1$s</string>
     <string name="act_run_max">max. %1$s</string>
 
     <string name="act_scope_session_cd">Ganze Session</string>
     <string name="act_map_of_wave">Karte von Welle %1$d</string>
-    <string name="act_map_of_run">Karte von Run %1$d</string>
+    <string name="act_map_of_run">Karte von Abfahrt %1$d</string>
     <string name="act_wave_no_gps">Kein GPS für diese Welle</string>
-    <string name="act_run_no_gps">Kein GPS für diesen Run</string>
+    <string name="act_run_no_gps">Kein GPS für diese Abfahrt</string>
 
     <string name="act_chart_heart_rate">Herzfrequenz</string>
     <string name="act_chart_speed">Geschwindigkeit</string>

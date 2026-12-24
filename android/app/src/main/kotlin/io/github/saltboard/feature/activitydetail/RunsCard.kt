@@ -40,9 +40,8 @@ import io.github.saltboard.core.ui.unbroken
 
 /**
  * The waves, or the runs of a snow sport (both FIT runs), one under the other; the [selected] one is
- * marked. They
- * are read here and chosen with the chips ([ScopeBar]); their count, the longest and the fastest
- * stand on the strong card.
+ * marked. They are read here and chosen with the chips ([ScopeBar]); their count, the longest and
+ * the fastest stand on the strong card.
  */
 @Composable
 internal fun RunsCard(runs: RunsUi, color: Color, selected: Int?, modifier: Modifier = Modifier) {

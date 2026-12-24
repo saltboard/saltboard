@@ -131,6 +131,26 @@ class ShareJoinedCardRenderTest {
         assertFalse(label, layouts.single().isLineEllipsized(0))
     }
 
+    @Test
+    @Config(qualifiers = "+ru")
+    fun theFastestWaveIsNamedInFullInRussian() = assertFastestWaveIsWhole()
+
+    @Test
+    @Config(qualifiers = "+fr")
+    fun theFastestWaveIsNamedInFullInFrench() = assertFastestWaveIsWhole()
+
+    /** In a third of the panel, the narrowest place of a label. */
+    private fun assertFastestWaveIsWhole() {
+        val model = previewModel(previewCase(ShareFormat.Story, ShareMapMode.Map, parts = 1))
+        compose.setContent { ShareCard(model) }
+        val label = compose.activity.getString(R.string.joined_fastest_wave)
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse(label, layouts.single().hasVisualOverflow)
+        assertEquals(label, 1, layouts.single().lineCount)
+    }
+
     private val taps = mutableListOf<String>()
 
     private var fontScale by mutableFloatStateOf(1f)

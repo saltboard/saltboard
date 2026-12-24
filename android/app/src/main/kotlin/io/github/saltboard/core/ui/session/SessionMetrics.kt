@@ -24,7 +24,7 @@ import kotlin.math.roundToLong
  * sessions.
  */
 
-/** A metric of a session; the label comes from string resources by kind ([metricLabel]). */
+/** A metric of a session; the label comes from string resources by kind ([labelWith]). */
 enum class SessionMetricKind {
     Distance,
     Duration,

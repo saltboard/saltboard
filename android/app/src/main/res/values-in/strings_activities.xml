@@ -3,8 +3,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders
-     (%1$s, %2$d…) exactly as in values/. A "run" (active segment of a water or snow session) is "putaran", as
-     in Garmin's Indonesian manuals ("putaran ski", "putaran olahraga air"); "lari" is the Running activity. -->
+     (%1$s, %2$d…) exactly as in values/. A "run" (active segment of a snow session) is "putaran", as in
+     Garmin's Indonesian manuals ("putaran ski"); a water sport has "ombak"; "lari" is the Running activity. -->
 <resources>
     <string name="act_loading_more">Memuat aktivitas lainnya</string>
 

@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
@@ -73,11 +75,13 @@ fun LapsCard(
         ) {
             Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
                 LapsTitle(model)
-                Text(
-                    lapsSubtitle(model),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                lapsSubtitle(model)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (chart != null) {
                 Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
@@ -124,7 +128,11 @@ private fun LapsTitle(model: LapsModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(
             extra,
             style = MaterialTheme.typography.titleMedium.tabularNumbers(),
@@ -171,27 +179,21 @@ internal val LapsModel.lengthUnits: UnitSystem
     get() = if (axis.per != null) UnitSystem.Metric else units
 
 @Composable
-private fun lapsSubtitle(model: LapsModel): String {
-    val source = when {
-        model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
-            stringResource(R.string.act_laps_pool, model.distanceText(it))
-        }
-
-        model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
-
-        model.computed -> stringResource(R.string.act_splits_computed)
-
-        model.autoLapMeters != null -> stringResource(
-            R.string.act_laps_auto,
-            model.distanceText(model.autoLapMeters),
-        )
-
-        else -> stringResource(R.string.act_laps_button)
+private fun lapsSubtitle(model: LapsModel): String? = when {
+    model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
+        stringResource(R.string.act_laps_pool, model.distanceText(it))
     }
-    // An interval's lengths open with the button at the end of its row.
-    val hint = stringResource(R.string.act_laps_tap_interval)
-        .takeIf { model.columns == LapColumns.Pool }
-    return listOfNotNull(source, hint).joinToString(" · ")
+
+    model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
+
+    model.computed -> stringResource(R.string.act_splits_computed)
+
+    model.autoLapMeters != null -> stringResource(
+        R.string.act_laps_auto,
+        model.distanceText(model.autoLapMeters),
+    )
+
+    else -> stringResource(R.string.act_laps_button)
 }
 
 @Composable

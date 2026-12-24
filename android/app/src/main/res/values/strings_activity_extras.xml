@@ -41,7 +41,6 @@
     <string name="act_laps_workout">Workout steps from the watch</string>
     <!-- "Pool 25 m", "Pool 25 yd" -->
     <string name="act_laps_pool">Pool %1$s</string>
-    <string name="act_laps_tap_interval">tap an interval for its lengths</string>
     <string name="act_laps_faster">faster</string>
     <string name="act_laps_slower">slower</string>
     <string name="act_laps_elevation_note">Shaded = elevation profile</string>
@@ -167,15 +166,15 @@
     <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
 
-    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
+    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): waves, runs, laps and the watch model -->
     <string name="act_fit_title_waves">Waves didn\'t load</string>
     <string name="act_fit_title_laps">Laps didn\'t load</string>
     <string name="act_fit_title_details">Some details didn\'t load</string>
-    <string name="act_fit_offline">You\'re offline. Waves, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>
-    <string name="act_fit_rate_limited">Garmin is busy right now, so the activity file with waves, laps and the watch model couldn\'t be downloaded. Try again in a minute.</string>
-    <string name="act_fit_failed">The activity file with waves, laps and the watch model couldn\'t be downloaded from Garmin.</string>
-    <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so waves, laps and the watch model aren\'t shown.</string>
-    <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so waves, laps and the watch model aren\'t shown.</string>
+    <string name="act_fit_offline">You\'re offline. Waves, runs, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>
+    <string name="act_fit_rate_limited">Garmin is busy right now, so the activity file with waves, runs, laps and the watch model couldn\'t be downloaded. Try again in a minute.</string>
+    <string name="act_fit_failed">The activity file with waves, runs, laps and the watch model couldn\'t be downloaded from Garmin.</string>
+    <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so waves, runs, laps and the watch model aren\'t shown.</string>
+    <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so waves, runs, laps and the watch model aren\'t shown.</string>
     <string name="act_loading_map">Loading map</string>
     <string name="act_loading_heart_rate_chart">Loading heart rate chart</string>
     <string name="act_loading_speed_chart">Loading speed chart</string>

@@ -64,7 +64,7 @@
     <string name="act_hr_chart_description">Пульс во время занятия: средний %1$s, максимальный %2$s ударов в минуту</string>
     <string name="act_speed_chart_description">Скорость во время занятия: максимальная %1$s</string>
     <string name="act_chart_waves_legend">Затенённые области — волны</string>
-    <string name="act_chart_runs_legend">Затенённые области — заезды</string>
+    <string name="act_chart_runs_legend">Затенённые области — спуски</string>
     <plurals name="act_chart_waves_description">
         <item quantity="one">Затенённые области отмечают %1$d волну.</item>
         <item quantity="few">Затенённые области отмечают %1$d волны.</item>
@@ -72,10 +72,10 @@
         <item quantity="other">Затенённые области отмечают %1$d волны.</item>
     </plurals>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">Затенённые области отмечают %1$d заезд.</item>
-        <item quantity="few">Затенённые области отмечают %1$d заезда.</item>
-        <item quantity="many">Затенённые области отмечают %1$d заездов.</item>
-        <item quantity="other">Затенённые области отмечают %1$d заезда.</item>
+        <item quantity="one">Затенённые области отмечают %1$d спуск.</item>
+        <item quantity="few">Затенённые области отмечают %1$d спуска.</item>
+        <item quantity="many">Затенённые области отмечают %1$d спусков.</item>
+        <item quantity="other">Затенённые области отмечают %1$d спуска.</item>
     </plurals>
 
     <string name="act_stat_duration">Время</string>
@@ -107,11 +107,11 @@
     <string name="act_stat_water_temp">Темп. воды</string>
 
     <string name="act_waves_title">Волны</string>
-    <string name="act_stat_longest_run">Самый длинный заезд</string>
+    <string name="act_stat_longest_run">Самый длинный спуск</string>
     <string name="act_stat_active_time">Активно</string>
-    <string name="act_runs_title">Заезды</string>
+    <string name="act_runs_title">Спуски</string>
     <string name="act_wave_number">Волна %1$d</string>
-    <string name="act_run_number">Заезд %1$d</string>
+    <string name="act_run_number">Спуск %1$d</string>
     <string name="act_wave_longest">Самая длинная</string>
     <string name="act_run_longest">Самый длинный</string>
     <string name="act_run_avg">сред. %1$s</string>
@@ -119,9 +119,9 @@
 
     <string name="act_scope_session_cd">Вся сессия</string>
     <string name="act_map_of_wave">Карта волны %1$d</string>
-    <string name="act_map_of_run">Карта заезда %1$d</string>
+    <string name="act_map_of_run">Карта спуска %1$d</string>
     <string name="act_wave_no_gps">Нет GPS для этой волны</string>
-    <string name="act_run_no_gps">Нет GPS для этого заезда</string>
+    <string name="act_run_no_gps">Нет GPS для этого спуска</string>
 
     <string name="act_chart_heart_rate">Пульс</string>
     <string name="act_chart_speed">Скорость</string>

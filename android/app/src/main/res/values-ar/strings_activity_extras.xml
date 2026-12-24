@@ -50,7 +50,6 @@
     <string name="act_laps_workout">خطوات التمرين من الساعة</string>
     <!-- "Pool 25 m" -->
     <string name="act_laps_pool">المسبح %1$s</string>
-    <string name="act_laps_tap_interval">النقر على فترة يعرض أطوالها</string>
     <string name="act_laps_faster">أسرع</string>
     <string name="act_laps_slower">أبطأ</string>
     <string name="act_laps_elevation_note">المظلل = مقطع الارتفاع</string>
@@ -187,15 +186,15 @@
     <string name="act_scope_announce_entry">&#x200F;%1$s %2$d من %3$d%4$s. تعرض الإحصاءات هذا الاختيار فقط (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">&#x200F;%1$s، %2$s. تعرض الإحصاءات الكل.</string>
 
-    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
+    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): waves, runs, laps and the watch model -->
     <string name="act_fit_title_waves">لم يتم تحميل الأمواج</string>
     <string name="act_fit_title_laps">لم يتم تحميل اللفات</string>
     <string name="act_fit_title_details">لم يتم تحميل بعض التفاصيل</string>
-    <string name="act_fit_offline">أنت غير متصل. تأتي الأمواج واللفات وطراز الساعة من ملف النشاط الذي ينزّله Saltboard من Garmin مرة واحدة. سيحاول مجددًا عند عودة الاتصال.</string>
-    <string name="act_fit_rate_limited">&#x200F;Garmin مشغول الآن، لذا تعذّر تنزيل ملف النشاط الذي يحتوي على الأمواج واللفات وطراز الساعة. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
-    <string name="act_fit_failed">تعذّر تنزيل ملف النشاط الذي يحتوي على الأمواج واللفات وطراز الساعة من Garmin.</string>
-    <string name="act_fit_no_file">لا يوجد لدى Garmin ملف من الساعة لهذا النشاط، لذا لا تُعرض الأمواج واللفات وطراز الساعة.</string>
-    <string name="act_fit_unreadable">تعذّر على Saltboard قراءة ملف الساعة لهذا النشاط، لذا لا تُعرض الأمواج واللفات وطراز الساعة.</string>
+    <string name="act_fit_offline">أنت غير متصل. تأتي الأمواج والجولات واللفات وطراز الساعة من ملف النشاط الذي ينزّله Saltboard من Garmin مرة واحدة. سيحاول مجددًا عند عودة الاتصال.</string>
+    <string name="act_fit_rate_limited">&#x200F;Garmin مشغول الآن، لذا تعذّر تنزيل ملف النشاط الذي يحتوي على الأمواج والجولات واللفات وطراز الساعة. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
+    <string name="act_fit_failed">تعذّر تنزيل ملف النشاط الذي يحتوي على الأمواج والجولات واللفات وطراز الساعة من Garmin.</string>
+    <string name="act_fit_no_file">لا يوجد لدى Garmin ملف من الساعة لهذا النشاط، لذا لا تُعرض الأمواج والجولات واللفات وطراز الساعة.</string>
+    <string name="act_fit_unreadable">تعذّر على Saltboard قراءة ملف الساعة لهذا النشاط، لذا لا تُعرض الأمواج والجولات واللفات وطراز الساعة.</string>
     <string name="act_loading_map">جارٍ تحميل الخريطة</string>
     <string name="act_loading_heart_rate_chart">جارٍ تحميل مخطط نبض القلب</string>
     <string name="act_loading_speed_chart">جارٍ تحميل مخطط السرعة</string>

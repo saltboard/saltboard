@@ -4,8 +4,8 @@
 <!-- Portuguese (Brazil) (pt-BR), the base of all Portuguese: values-b+pt+PT overrides what Portugal
      says differently. Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
-     exactly as in values/. Strings that combine an act_noun_* (corrida, volta, km, intervalo: mixed genders)
-     use gender-neutral words (anterior, seguinte, veloz) or a colon form. -->
+     exactly as in values/. Strings that combine an act_noun_* (onda, descida, volta, intervalo: mixed genders)
+     use gender-neutral words (veloz) or a colon form. -->
 <resources>
     <string name="settings_surf_art">Ilustrações</string>
     <string name="settings_surf_art_hint">Cenas de esporte e comparações divertidas</string>
@@ -38,7 +38,6 @@
     <string name="act_splits_computed">Calculado pelo GPS (nenhuma volta registrada)</string>
     <string name="act_laps_workout">Etapas do treino do relógio</string>
     <string name="act_laps_pool">Piscina de %1$s</string>
-    <string name="act_laps_tap_interval">toque em um intervalo para ver as extensões</string>
     <string name="act_laps_faster">mais rápido</string>
     <string name="act_laps_slower">mais lento</string>
     <string name="act_laps_elevation_note">Sombreado = perfil de elevação</string>
@@ -86,12 +85,12 @@
     <string name="act_stat_lap_calories">Calorias · total da volta</string>
 
     <string name="act_noun_wave">onda</string>
-    <string name="act_noun_run">corrida</string>
+    <string name="act_noun_run">descida</string>
     <string name="act_noun_lap">volta</string>
     <string name="act_noun_split">parcial</string>
     <string name="act_noun_interval">intervalo</string>
     <string name="act_noun_wave_title">Onda</string>
-    <string name="act_noun_run_title">Corrida</string>
+    <string name="act_noun_run_title">Descida</string>
     <string name="act_noun_lap_title">Volta</string>
     <string name="act_noun_split_title">Parcial</string>
     <string name="act_noun_interval_title">Intervalo</string>
@@ -102,7 +101,7 @@
     <string name="act_map_of_split">Mapa da parcial %1$d</string>
     <string name="act_map_of_interval">Mapa do intervalo %1$d</string>
     <string name="act_map_no_route_wave">Sem percurso no mapa para a onda %1$d</string>
-    <string name="act_map_no_route_run">Sem percurso no mapa para a corrida %1$d</string>
+    <string name="act_map_no_route_run">Sem percurso no mapa para a descida %1$d</string>
     <string name="act_map_no_route_lap">Sem percurso no mapa para a volta %1$d</string>
     <string name="act_map_no_route_split">Sem percurso no mapa para a parcial %1$d</string>
     <string name="act_map_no_route_interval">Sem percurso no mapa para o intervalo %1$d</string>
@@ -126,9 +125,9 @@
         <item quantity="other">%1$d ondas</item>
     </plurals>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d corrida</item>
-        <item quantity="many">%1$d de corridas</item>
-        <item quantity="other">%1$d corridas</item>
+        <item quantity="one">%1$d descida</item>
+        <item quantity="many">%1$d de descidas</item>
+        <item quantity="other">%1$d descidas</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d volta</item>
@@ -154,11 +153,11 @@
     <string name="act_fit_title_waves">As ondas não carregaram</string>
     <string name="act_fit_title_laps">As voltas não carregaram</string>
     <string name="act_fit_title_details">Alguns detalhes não carregaram</string>
-    <string name="act_fit_offline">Você está sem conexão. As ondas, as voltas e o modelo do relógio vêm do arquivo da atividade, que o Saltboard baixa da Garmin uma vez. Ele tenta de novo quando a conexão voltar.</string>
-    <string name="act_fit_rate_limited">A Garmin está ocupada agora, então não foi possível baixar o arquivo da atividade com as ondas, as voltas e o modelo do relógio. Tente de novo em um minuto.</string>
-    <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as ondas, as voltas e o modelo do relógio.</string>
-    <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as ondas, as voltas e o modelo do relógio não aparecem.</string>
-    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as ondas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_offline">Você está sem conexão. As ondas, as descidas, as voltas e o modelo do relógio vêm do arquivo da atividade, que o Saltboard baixa da Garmin uma vez. Ele tenta de novo quando a conexão voltar.</string>
+    <string name="act_fit_rate_limited">A Garmin está ocupada agora, então não foi possível baixar o arquivo da atividade com as ondas, as descidas, as voltas e o modelo do relógio. Tente de novo em um minuto.</string>
+    <string name="act_fit_failed">Não foi possível baixar da Garmin o arquivo da atividade com as ondas, as descidas, as voltas e o modelo do relógio.</string>
+    <string name="act_fit_no_file">A Garmin não tem um arquivo do relógio para esta atividade, então as ondas, as descidas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o arquivo do relógio desta atividade, então as ondas, as descidas, as voltas e o modelo do relógio não aparecem.</string>
     <string name="act_loading_map">Carregando o mapa</string>
     <string name="act_loading_heart_rate_chart">Carregando o gráfico de frequência cardíaca</string>
     <string name="act_loading_speed_chart">Carregando o gráfico de velocidade</string>

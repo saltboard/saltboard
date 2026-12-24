@@ -29,7 +29,6 @@
     <string name="act_splits_computed">根据 GPS 计算（未记录计圈）</string>
     <string name="act_laps_workout">来自手表的训练步骤</string>
     <string name="act_laps_pool">泳池 %1$s</string>
-    <string name="act_laps_tap_interval">点按一个间歇查看其趟长</string>
     <string name="act_laps_faster">更快</string>
     <string name="act_laps_slower">更慢</string>
     <string name="act_laps_elevation_note">阴影 = 海拔剖面</string>
@@ -133,11 +132,11 @@
     <string name="act_fit_title_waves">浪未加载</string>
     <string name="act_fit_title_laps">圈未加载</string>
     <string name="act_fit_title_details">部分详情未加载</string>
-    <string name="act_fit_offline">你处于离线状态。浪、圈和手表型号来自活动文件，Saltboard 只会从 Garmin 下载一次。恢复联网后会重试。</string>
-    <string name="act_fit_rate_limited">Garmin 目前正忙，无法下载包含浪、圈和手表型号的活动文件。请一分钟后重试。</string>
-    <string name="act_fit_failed">无法从 Garmin 下载包含浪、圈和手表型号的活动文件。</string>
-    <string name="act_fit_no_file">Garmin 没有此活动来自手表的文件，因此不显示浪、圈和手表型号。</string>
-    <string name="act_fit_unreadable">Saltboard 无法读取此活动来自手表的文件，因此不显示浪、圈和手表型号。</string>
+    <string name="act_fit_offline">你处于离线状态。浪、趟次、圈和手表型号来自活动文件，Saltboard 只会从 Garmin 下载一次。恢复联网后会重试。</string>
+    <string name="act_fit_rate_limited">Garmin 目前正忙，无法下载包含浪、趟次、圈和手表型号的活动文件。请一分钟后重试。</string>
+    <string name="act_fit_failed">无法从 Garmin 下载包含浪、趟次、圈和手表型号的活动文件。</string>
+    <string name="act_fit_no_file">Garmin 没有此活动来自手表的文件，因此不显示浪、趟次、圈和手表型号。</string>
+    <string name="act_fit_unreadable">Saltboard 无法读取此活动来自手表的文件，因此不显示浪、趟次、圈和手表型号。</string>
     <string name="act_loading_map">正在加载地图</string>
     <string name="act_loading_heart_rate_chart">正在加载心率图表</string>
     <string name="act_loading_speed_chart">正在加载速度图表</string>

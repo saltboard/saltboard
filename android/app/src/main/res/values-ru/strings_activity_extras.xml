@@ -37,7 +37,6 @@
     <string name="act_splits_computed">Рассчитано по GPS (круги не записаны)</string>
     <string name="act_laps_workout">Шаги тренировки с часов</string>
     <string name="act_laps_pool">Бассейн %1$s</string>
-    <string name="act_laps_tap_interval">нажмите на интервал, чтобы увидеть отрезки</string>
     <string name="act_laps_faster">быстрее</string>
     <string name="act_laps_slower">медленнее</string>
     <string name="act_laps_elevation_note">Затенено = профиль высоты</string>
@@ -85,12 +84,12 @@
     <string name="act_stat_lap_calories">Калории · за круг</string>
 
     <string name="act_noun_wave">волна</string>
-    <string name="act_noun_run">заезд</string>
+    <string name="act_noun_run">спуск</string>
     <string name="act_noun_lap">круг</string>
     <string name="act_noun_split">отрезок</string>
     <string name="act_noun_interval">интервал</string>
     <string name="act_noun_wave_title">Волна</string>
-    <string name="act_noun_run_title">Заезд</string>
+    <string name="act_noun_run_title">Спуск</string>
     <string name="act_noun_lap_title">Круг</string>
     <string name="act_noun_split_title">Отрезок</string>
     <string name="act_noun_interval_title">Интервал</string>
@@ -101,7 +100,7 @@
     <string name="act_map_of_split">Карта отрезка %1$d</string>
     <string name="act_map_of_interval">Карта интервала %1$d</string>
     <string name="act_map_no_route_wave">Нет маршрута на карте для волны %1$d</string>
-    <string name="act_map_no_route_run">Нет маршрута на карте для заезда %1$d</string>
+    <string name="act_map_no_route_run">Нет маршрута на карте для спуска %1$d</string>
     <string name="act_map_no_route_lap">Нет маршрута на карте для круга %1$d</string>
     <string name="act_map_no_route_split">Нет маршрута на карте для отрезка %1$d</string>
     <string name="act_map_no_route_interval">Нет маршрута на карте для интервала %1$d</string>
@@ -126,10 +125,10 @@
         <item quantity="other">%1$d волны</item>
     </plurals>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d заезд</item>
-        <item quantity="few">%1$d заезда</item>
-        <item quantity="many">%1$d заездов</item>
-        <item quantity="other">%1$d заезда</item>
+        <item quantity="one">%1$d спуск</item>
+        <item quantity="few">%1$d спуска</item>
+        <item quantity="many">%1$d спусков</item>
+        <item quantity="other">%1$d спуска</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d круг</item>
@@ -158,11 +157,11 @@
     <string name="act_fit_title_waves">Волны не загрузились</string>
     <string name="act_fit_title_laps">Круги не загрузились</string>
     <string name="act_fit_title_details">Некоторые данные не загрузились</string>
-    <string name="act_fit_offline">Нет сети. Волны, круги и модель часов берутся из файла занятия, который Saltboard один раз скачивает из Garmin. Попытка повторится, когда сеть появится.</string>
-    <string name="act_fit_rate_limited">Garmin сейчас перегружен, поэтому файл занятия с волнами, кругами и моделью часов не скачался. Попробуйте через минуту.</string>
-    <string name="act_fit_failed">Файл занятия с волнами, кругами и моделью часов не удалось скачать из Garmin.</string>
-    <string name="act_fit_no_file">У Garmin нет файла с часов для этого занятия, поэтому волны, круги и модель часов не показаны.</string>
-    <string name="act_fit_unreadable">Saltboard не смог прочитать файл с часов для этого занятия, поэтому волны, круги и модель часов не показаны.</string>
+    <string name="act_fit_offline">Нет сети. Волны, спуски, круги и модель часов берутся из файла занятия, который Saltboard один раз скачивает из Garmin. Попытка повторится, когда сеть появится.</string>
+    <string name="act_fit_rate_limited">Garmin сейчас перегружен, поэтому файл занятия с волнами, спусками, кругами и моделью часов не скачался. Попробуйте через минуту.</string>
+    <string name="act_fit_failed">Файл занятия с волнами, спусками, кругами и моделью часов не удалось скачать из Garmin.</string>
+    <string name="act_fit_no_file">У Garmin нет файла с часов для этого занятия, поэтому волны, спуски, круги и модель часов не показаны.</string>
+    <string name="act_fit_unreadable">Saltboard не смог прочитать файл с часов для этого занятия, поэтому волны, спуски, круги и модель часов не показаны.</string>
     <string name="act_loading_map">Загрузка карты</string>
     <string name="act_loading_heart_rate_chart">Загрузка графика пульса</string>
     <string name="act_loading_speed_chart">Загрузка графика скорости</string>

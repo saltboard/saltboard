@@ -120,7 +120,7 @@
     <string name="act_stat_stroke_distance">المسافة لكل ضربة</string>
     <string name="act_stat_water_temp">حرارة الماء</string>
 
-    <!-- Detail: runs (active segments inside one activity, from the FIT file) -->
+    <!-- Detail: waves of a water sport, runs of a snow sport (active segments inside one activity, from the FIT file) -->
     <string name="act_waves_title">الأمواج</string>
     <string name="act_stat_longest_run">أطول جولة</string>
     <string name="act_stat_active_time">نشط</string>

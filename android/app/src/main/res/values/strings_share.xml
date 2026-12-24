@@ -33,8 +33,6 @@
     <string name="share_map_credit" translatable="false">© OpenFreeMap © OpenMapTiles © OpenStreetMap</string>
     <!-- Printed under the map credit on share images: the ODbL reference OpenStreetMap requires on images. -->
     <string name="share_map_licence" translatable="false">openstreetmap.org/copyright</string>
-    <string name="share_metric_time">Time</string>
-    <string name="share_metric_pace_100">Pace</string>
     <string name="share_metric_waves">Waves</string>
     <string name="share_metric_longest_wave">Longest wave</string>
     <string name="share_metric_on_the_water">On the water</string>

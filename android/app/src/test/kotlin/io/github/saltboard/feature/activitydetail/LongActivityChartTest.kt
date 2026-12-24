@@ -41,6 +41,28 @@ class LongActivityChartTest {
         assertTrue(long.toString(), long.all { it.x % 60 == 0.0 && it.x <= 26 * 60 })
     }
 
+    /** Steps that fit a clock: 0, 2, 4, 6 h for seven hours, never 2.5 h. */
+    @Test
+    fun hoursAreReadInWholeSteps() {
+        val lengths = listOf(4.0, 4.2, 5.5, 7.0, 10.0, 13.0, 26.0, 50.0, 100.0, 240.0)
+        val labels = mutableMapOf<Double, List<ChartLabel>>()
+        compose.setContent { lengths.forEach { labels[it] = timeAxisLabels(it * 60) } }
+        compose.waitForIdle()
+        lengths.forEach { hours ->
+            val axis = labels.getValue(hours)
+            assertTrue("$hours: $axis", axis.size in 3..5)
+            assertTrue("$hours: $axis", axis.all { it.x % 60 == 0.0 && it.x <= hours * 60 })
+        }
+        assertEquals(
+            listOf("0", "2", "4", "6 h"),
+            labels.getValue(7.0).map { Bidi.strip(it.text) },
+        )
+        assertEquals(
+            listOf("0", "12", "24 h"),
+            labels.getValue(26.0).map { Bidi.strip(it.text) },
+        )
+    }
+
     /** Garmin sends a day with a point every few minutes: that is no pause. */
     @Test
     fun onlyAGapLongerThanTheUsualStepBreaksTheLine() {

@@ -58,6 +58,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.data.model.HrZoneSource
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /*
@@ -299,25 +300,35 @@ private fun LineFor(
     )
 }
 
-/** [xAxisLabels] of a time axis of [minutes]; in hours from [HOURS_FROM_MINUTES] on. */
+/** The labels of a time axis of [minutes] ([xAxisLabels]); in hours from [HOURS_FROM_MINUTES] on. */
 @Composable
 internal fun timeAxisLabels(minutes: Double): List<ChartLabel> {
     val inHours = minutes >= HOURS_FROM_MINUTES
     val unit = stringResource(if (inHours) R.string.unit_h else R.string.act_chart_time_axis)
     return remember(minutes, unit) {
-        if (inHours) {
-            xAxisLabels(minutes / MINUTES_PER_HOUR, unit).map {
-                it.copy(x = it.x * MINUTES_PER_HOUR)
-            }
-        } else {
-            xAxisLabels(minutes, unit)
-        }
+        if (inHours) hourLabels(minutes, unit) else xAxisLabels(minutes, unit)
     }
 }
 
+/** Three to five labels at whole hours of an axis in minutes: 0, 2, 4, 6 h and never 2.5 h. */
+private fun hourLabels(minutes: Double, unit: String): List<ChartLabel> {
+    val hours = minutes / MINUTES_PER_HOUR
+    val step = HOUR_STEPS.firstOrNull { hours / it <= MAX_HOUR_STEPS }
+        ?: (HOUR_STEPS.last() * ceil(hours / (HOUR_STEPS.last() * MAX_HOUR_STEPS)).toInt())
+    val count = (hours / step).toInt()
+    return (0..count).map {
+        val number = chartAxisNumber((it * step).toDouble())
+        ChartLabel(it * step * MINUTES_PER_HOUR, if (it == count) "$number $unit" else number)
+    }
+}
+
+/** Steps of an axis in hours that fit the day. */
+private val HOUR_STEPS = listOf(1, 2, 3, 6, 12, 24)
+private const val MAX_HOUR_STEPS = 4
+
 private const val MINUTES_PER_HOUR = 60.0
 
-/** Four hours: "1.6k min" says nothing, "26 h" does. */
+/** Four hours: "1.6k min" says nothing, "24 h" does. */
 private const val HOURS_FROM_MINUTES = 240.0
 
 /** About 4 clean X labels from 0 to [xMax]; the last one carries the [unit] ("6 km", "40 min"). */

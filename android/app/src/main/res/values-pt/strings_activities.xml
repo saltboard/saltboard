@@ -4,8 +4,8 @@
 <!-- Portuguese (Brazil) (pt-BR), the base of all Portuguese: values-b+pt+PT overrides what Portugal
      says differently. Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
-     exactly as in values/. A "run" (active segment of a water or snow session) is "corrida", as in Garmin's
-     pt-BR manuals ("corridas de esqui"); "passada" is a stride. -->
+     exactly as in values/. A "run" (active segment of a snow session) is "descida": "corrida" is the
+     Running activity; "passada" is a stride. -->
 <resources>
     <string name="act_loading_more">Carregando mais atividades</string>
 
@@ -67,16 +67,16 @@
     <string name="act_hr_chart_description">Frequência cardíaca durante a atividade: média de %1$s, máxima de %2$s batimentos por minuto</string>
     <string name="act_speed_chart_description">Velocidade durante a atividade: máxima de %1$s</string>
     <string name="act_chart_waves_legend">As áreas sombreadas são ondas</string>
-    <string name="act_chart_runs_legend">As áreas sombreadas são corridas</string>
+    <string name="act_chart_runs_legend">As áreas sombreadas são descidas</string>
     <plurals name="act_chart_waves_description">
         <item quantity="one">A área sombreada marca %1$d onda.</item>
         <item quantity="many">As áreas sombreadas marcam %1$d de ondas.</item>
         <item quantity="other">As áreas sombreadas marcam %1$d ondas.</item>
     </plurals>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">A área sombreada marca %1$d corrida.</item>
-        <item quantity="many">As áreas sombreadas marcam %1$d de corridas.</item>
-        <item quantity="other">As áreas sombreadas marcam %1$d corridas.</item>
+        <item quantity="one">A área sombreada marca %1$d descida.</item>
+        <item quantity="many">As áreas sombreadas marcam %1$d de descidas.</item>
+        <item quantity="other">As áreas sombreadas marcam %1$d descidas.</item>
     </plurals>
 
     <string name="act_stat_duration">Duração</string>
@@ -108,11 +108,11 @@
     <string name="act_stat_water_temp">Temp. da água</string>
 
     <string name="act_waves_title">Ondas</string>
-    <string name="act_stat_longest_run">Corrida mais longa</string>
+    <string name="act_stat_longest_run">Descida mais longa</string>
     <string name="act_stat_active_time">Ativo</string>
-    <string name="act_runs_title">Corridas</string>
+    <string name="act_runs_title">Descidas</string>
     <string name="act_wave_number">Onda %1$d</string>
-    <string name="act_run_number">Corrida %1$d</string>
+    <string name="act_run_number">Descida %1$d</string>
     <string name="act_wave_longest">Mais longa</string>
     <string name="act_run_longest">Mais longa</string>
     <string name="act_run_avg">méd. %1$s</string>
@@ -120,9 +120,9 @@
 
     <string name="act_scope_session_cd">Sessão inteira</string>
     <string name="act_map_of_wave">Mapa da onda %1$d</string>
-    <string name="act_map_of_run">Mapa da corrida %1$d</string>
+    <string name="act_map_of_run">Mapa da descida %1$d</string>
     <string name="act_wave_no_gps">Sem GPS para esta onda</string>
-    <string name="act_run_no_gps">Sem GPS para esta corrida</string>
+    <string name="act_run_no_gps">Sem GPS para esta descida</string>
 
     <string name="act_chart_heart_rate">Frequência cardíaca</string>
     <string name="act_chart_speed">Velocidade</string>

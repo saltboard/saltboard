@@ -31,8 +31,6 @@
     <string name="share_saved">حُفظت في الصور</string>
     <string name="share_failed">تعذّر إنشاء الصورة</string>
     <string name="share_chooser_title">مشاركة صورة النشاط</string>
-    <string name="share_metric_time">الوقت</string>
-    <string name="share_metric_pace_100">الوتيرة</string>
     <string name="share_metric_waves">الأمواج</string>
     <string name="share_metric_longest_wave">أطول موجة</string>
     <string name="share_metric_on_the_water">على الماء</string>

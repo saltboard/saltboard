@@ -246,8 +246,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 - Rows are read, not tapped (the chips choose, §2.3); only a pool interval opens its lengths. They are 48 dp or taller. The row starts with a number disc in the activity color, like run rows; the fastest lap's
   disc uses the longest wave's accent, and the row shows "★ Fastest" as text, whole in
-  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
-  are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The marked row has the inner tone (`SaltboardTopicColors.inner`). Numbers use `tnum`,
+  are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `bodyMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
     km or mile, "Pace /100 m" for swims, and for rowing the split "Split /500 m": rowers call it the split, and
@@ -364,14 +364,17 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 | Sport | Hero | Secondary (default) |
 |---|---|---|
-| Wakesurf / water sports, with waves | waves | Longest wave, Max speed, On the water (active time) |
+| Wakesurf / water sports, with waves | waves | Longest wave, Fastest wave, On the water (active time) |
 | Water sports without waves | duration | Max speed, distance, Avg HR |
-| Run, walk, hike | distance | Time, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
-| Ride | distance | Time, Avg speed, Elev. gain |
-| Pool swim | distance | Time, Pace /100 m or /100 yd, Intervals ("6 × 100 m", "6 × 100 yd"), in the pool's unit (`ux-units.md` §1) |
-| Open water | distance | Time, Pace /100 m or /100 yd, Avg HR, in the person's unit (`ux-units.md` §1) |
-| Rowing (machine, water) | distance | Time, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
+| Run, walk, hike | distance | Duration, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
+| Ride | distance | Duration, Avg speed, Elev. gain |
+| Pool swim | distance | Duration, Avg pace /100 m or /100 yd, Intervals ("6 × 100 m", "6 × 100 yd"), in the pool's unit (`ux-units.md` §1) |
+| Open water | distance | Duration, Avg pace /100 m or /100 yd, Avg HR, in the person's unit (`ux-units.md` §1) |
+| Rowing (machine, water) | distance | Duration, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
 | Strength, cardio | duration | Calories, Avg HR, Max HR |
+
+  A number has one name on the image and on the strong card (`labelWith`): with waves the top speed is "Fastest wave"
+  on both, as "Max speed" on the detail is the whole recording's. A label too long for its third gets smaller letters.
 
 - **Scene composition:** the data panel never covers the subject, and the subject is centred. Each sport scene has a **subject group** (the figure with its boat, rope and wake crest, kite and lines,
   sail, wing, splash or bike, and the scene's palms or local side props and the walk scene's sun, so nothing is cut off at the image edge; `sportSubject`, generated with the scenes as the union

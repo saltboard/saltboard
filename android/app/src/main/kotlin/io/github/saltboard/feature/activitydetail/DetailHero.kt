@@ -21,6 +21,7 @@ import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.heroMetrics
 import io.github.saltboard.core.ui.session.label
+import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.spokenMetric
 
@@ -155,7 +156,7 @@ private fun metricValue(
 /** The label of a number: the stat's own where there is one ("Distance (approx.)"). */
 @StringRes
 private fun heroLabel(kind: SessionMetricKind, stat: StatItem?, waves: Boolean): Int = when {
-    kind == SessionMetricKind.MaxSpeed && waves -> R.string.joined_fastest_wave
+    kind == SessionMetricKind.MaxSpeed -> kind.labelWith(waves)
     kind == SessionMetricKind.LongestWave -> R.string.joined_longest_wave
     kind == SessionMetricKind.Duration -> R.string.act_stat_duration
     else -> stat?.label ?: kind.label

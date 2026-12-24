@@ -3,8 +3,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
-     Lap, run and interval nouns differ in gender in Polish ("następne okrążenie", "następny przejazd"):
-     strings that combine them with an adjective use a colon instead ("Dalej: okrążenie"). -->
+     Lap, run and wave nouns differ in gender in Polish ("to okrążenie", "ten zjazd", "ta fala"):
+     strings that combine them with such a word use a colon instead ("Statystyki tylko dla: okrążenie"). -->
 <resources>
     <!-- Settings → Appearance -->
     <string name="settings_surf_art">Ilustracje</string>
@@ -40,7 +40,6 @@
     <string name="act_splits_computed">Obliczone z GPS (brak zapisanych okrążeń)</string>
     <string name="act_laps_workout">Kroki treningu z zegarka</string>
     <string name="act_laps_pool">Basen %1$s</string>
-    <string name="act_laps_tap_interval">dotknij interwału, aby zobaczyć długości</string>
     <string name="act_laps_faster">szybciej</string>
     <string name="act_laps_slower">wolniej</string>
     <string name="act_laps_elevation_note">Cień = profil wysokości</string>
@@ -91,12 +90,12 @@
     <string name="act_stat_lap_calories">Kalorie · suma okrążeń</string>
     <!-- Scope bar nouns -->
     <string name="act_noun_wave">fala</string>
-    <string name="act_noun_run">przejazd</string>
+    <string name="act_noun_run">zjazd</string>
     <string name="act_noun_lap">okrążenie</string>
     <string name="act_noun_split">odcinek</string>
     <string name="act_noun_interval">interwał</string>
     <string name="act_noun_wave_title">Fala</string>
-    <string name="act_noun_run_title">Przejazd</string>
+    <string name="act_noun_run_title">Zjazd</string>
     <string name="act_noun_lap_title">Okrążenie</string>
     <string name="act_noun_split_title">Odcinek</string>
     <string name="act_noun_interval_title">Interwał</string>
@@ -107,7 +106,7 @@
     <string name="act_map_of_split">Mapa odcinka %1$d</string>
     <string name="act_map_of_interval">Mapa interwału %1$d</string>
     <string name="act_map_no_route_wave">Brak trasy na mapie dla fali %1$d</string>
-    <string name="act_map_no_route_run">Brak trasy na mapie dla przejazdu %1$d</string>
+    <string name="act_map_no_route_run">Brak trasy na mapie dla zjazdu %1$d</string>
     <string name="act_map_no_route_lap">Brak trasy na mapie dla okrążenia %1$d</string>
     <string name="act_map_no_route_split">Brak trasy na mapie dla odcinka %1$d</string>
     <string name="act_map_no_route_interval">Brak trasy na mapie dla interwału %1$d</string>
@@ -132,10 +131,10 @@
         <item quantity="other">%1$d fali</item>
     </plurals>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d przejazd</item>
-        <item quantity="few">%1$d przejazdy</item>
-        <item quantity="many">%1$d przejazdów</item>
-        <item quantity="other">%1$d przejazdu</item>
+        <item quantity="one">%1$d zjazd</item>
+        <item quantity="few">%1$d zjazdy</item>
+        <item quantity="many">%1$d zjazdów</item>
+        <item quantity="other">%1$d zjazdu</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d okrążenie</item>
@@ -166,11 +165,11 @@
     <string name="act_fit_title_waves">Nie wczytano fal</string>
     <string name="act_fit_title_laps">Nie wczytano okrążeń</string>
     <string name="act_fit_title_details">Nie wczytano części szczegółów</string>
-    <string name="act_fit_offline">Brak połączenia. Fale, okrążenia i model zegarka pochodzą z pliku aktywności, który Saltboard pobiera z Garmina jeden raz. Spróbuje ponownie po powrocie do sieci.</string>
-    <string name="act_fit_rate_limited">Garmin jest teraz zajęty, więc nie udało się pobrać pliku aktywności z falami, okrążeniami i modelem zegarka. Spróbuj ponownie za minutę.</string>
-    <string name="act_fit_failed">Nie udało się pobrać z Garmina pliku aktywności z falami, okrążeniami i modelem zegarka.</string>
-    <string name="act_fit_no_file">Garmin nie ma pliku z zegarka dla tej aktywności, więc fale, okrążenia i model zegarka nie są pokazane.</string>
-    <string name="act_fit_unreadable">Saltboard nie mógł odczytać pliku z zegarka dla tej aktywności, więc fale, okrążenia i model zegarka nie są pokazane.</string>
+    <string name="act_fit_offline">Brak połączenia. Fale, zjazdy, okrążenia i model zegarka pochodzą z pliku aktywności, który Saltboard pobiera z Garmina jeden raz. Spróbuje ponownie po powrocie do sieci.</string>
+    <string name="act_fit_rate_limited">Garmin jest teraz zajęty, więc nie udało się pobrać pliku aktywności z falami, zjazdami, okrążeniami i modelem zegarka. Spróbuj ponownie za minutę.</string>
+    <string name="act_fit_failed">Nie udało się pobrać z Garmina pliku aktywności z falami, zjazdami, okrążeniami i modelem zegarka.</string>
+    <string name="act_fit_no_file">Garmin nie ma pliku z zegarka dla tej aktywności, więc fale, zjazdy, okrążenia i model zegarka nie są pokazane.</string>
+    <string name="act_fit_unreadable">Saltboard nie mógł odczytać pliku z zegarka dla tej aktywności, więc fale, zjazdy, okrążenia i model zegarka nie są pokazane.</string>
     <string name="act_loading_map">Wczytywanie mapy</string>
     <string name="act_loading_heart_rate_chart">Wczytywanie wykresu tętna</string>
     <string name="act_loading_speed_chart">Wczytywanie wykresu prędkości</string>

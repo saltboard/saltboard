@@ -31,8 +31,6 @@
     <string name="share_saved">フォトに保存しました</string>
     <string name="share_failed">画像を作成できませんでした</string>
     <string name="share_chooser_title">アクティビティ画像を共有</string>
-    <string name="share_metric_time">タイム</string>
-    <string name="share_metric_pace_100">ペース</string>
     <string name="share_metric_waves">波の数</string>
     <string name="share_metric_longest_wave">最長の波</string>
     <string name="share_metric_on_the_water">水上時間</string>

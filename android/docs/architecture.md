@@ -451,7 +451,7 @@ Planned structural changes are tracked as GitHub issues.
 ## 9. Feature notes
 
 - **Shared UI** (`core/ui/components/Components.kt`): `SaltboardCard` (`surfaceContainerLow`), `SkeletonCards`,
-  `ListSkeleton`, `SaltboardStateView`/`FullScreenState` (icon + text + button), `HrvStatus`, `ChangeIndicator`,
+  `ListSkeleton`, `SaltboardStateView` (icon + text + button), `HrvStatus`, `ChangeIndicator`,
   `numberWithUnit`/`durationText` (unit sized relative to the number) and `AutoSizeNumber` (hero numbers never clip).
   Units live in one `unit_*` string set.
 - **Errors:** `GarminException.Unexpected` wraps everything that is not a Garmin error (Keystore, disk);

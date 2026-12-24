@@ -5,6 +5,8 @@ package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.core.ui.session.label
+import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRun
@@ -183,6 +185,17 @@ class DetailNumbersTest {
         val longest = numbers.metrics.single { it.kind == SessionMetricKind.LongestWave }
         val row = ui("wakesurfing", fit = waves).runs!!.rows.single { it.isLongest }.distance!!
         assertEquals(row.number to row.unit, longest.number to longest.unit)
+    }
+
+    /** The boat's speed is "Max speed" on the detail, so the best one on a wave is not, anywhere. */
+    @Test
+    fun theFastestWaveHasItsOwnName() {
+        val speed = SessionMetricKind.MaxSpeed
+        assertEquals(R.string.joined_fastest_wave, speed.labelWith(waves = true))
+        assertEquals(R.string.act_stat_max_speed, speed.labelWith(waves = false))
+        SessionMetricKind.entries.filter { it != speed }.forEach {
+            assertEquals(it.name, it.label, it.labelWith(waves = true))
+        }
     }
 
     /** One wave: its first numbers on the strong card, the others at the end. */

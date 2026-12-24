@@ -35,7 +35,6 @@
     <string name="act_splits_computed">Calculé à partir du GPS (aucun circuit enregistré)</string>
     <string name="act_laps_workout">Étapes de l’entraînement de la montre</string>
     <string name="act_laps_pool">Bassin de %1$s</string>
-    <string name="act_laps_tap_interval">touchez un intervalle pour voir ses longueurs</string>
     <string name="act_laps_faster">plus rapide</string>
     <string name="act_laps_slower">plus lent</string>
     <string name="act_laps_elevation_note">Ombré = profil d’altitude</string>
@@ -83,12 +82,12 @@
     <string name="act_stat_lap_calories">Calories · total du circuit</string>
 
     <string name="act_noun_wave">vague</string>
-    <string name="act_noun_run">run</string>
+    <string name="act_noun_run">descente</string>
     <string name="act_noun_lap">circuit</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">intervalle</string>
     <string name="act_noun_wave_title">Vague</string>
-    <string name="act_noun_run_title">Run</string>
+    <string name="act_noun_run_title">Descente</string>
     <string name="act_noun_lap_title">Circuit</string>
     <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Intervalle</string>
@@ -99,7 +98,7 @@
     <string name="act_map_of_split">Carte du split %1$d</string>
     <string name="act_map_of_interval">Carte de l’intervalle %1$d</string>
     <string name="act_map_no_route_wave">Aucun tracé sur la carte pour la vague %1$d</string>
-    <string name="act_map_no_route_run">Aucun tracé sur la carte pour le run %1$d</string>
+    <string name="act_map_no_route_run">Aucun tracé sur la carte pour la descente %1$d</string>
     <string name="act_map_no_route_lap">Aucun tracé sur la carte pour le circuit %1$d</string>
     <string name="act_map_no_route_split">Aucun tracé sur la carte pour le split %1$d</string>
     <string name="act_map_no_route_interval">Aucun tracé sur la carte pour l’intervalle %1$d</string>
@@ -123,9 +122,9 @@
         <item quantity="other">%1$d vagues</item>
     </plurals>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d run</item>
-        <item quantity="many">%1$d de runs</item>
-        <item quantity="other">%1$d runs</item>
+        <item quantity="one">%1$d descente</item>
+        <item quantity="many">%1$d de descentes</item>
+        <item quantity="other">%1$d descentes</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d circuit</item>
@@ -151,11 +150,11 @@
     <string name="act_fit_title_waves">Vagues non chargées</string>
     <string name="act_fit_title_laps">Circuits non chargés</string>
     <string name="act_fit_title_details">Certains détails non chargés</string>
-    <string name="act_fit_offline">Vous êtes hors ligne. Les vagues, les circuits et le modèle de montre viennent du fichier d’activité, que Saltboard télécharge une seule fois depuis Garmin. Nouvel essai dès votre retour en ligne.</string>
-    <string name="act_fit_rate_limited">Garmin est occupé, le fichier d’activité avec les vagues, les circuits et le modèle de montre n’a donc pas pu être téléchargé. Réessayez dans une minute.</string>
-    <string name="act_fit_failed">Le fichier d’activité avec les vagues, les circuits et le modèle de montre n’a pas pu être téléchargé depuis Garmin.</string>
-    <string name="act_fit_no_file">Garmin n’a aucun fichier de la montre pour cette activité : les vagues, les circuits et le modèle de montre ne sont pas affichés.</string>
-    <string name="act_fit_unreadable">Saltboard n’a pas pu lire le fichier de la montre pour cette activité : les vagues, les circuits et le modèle de montre ne sont pas affichés.</string>
+    <string name="act_fit_offline">Vous êtes hors ligne. Les vagues, les descentes, les circuits et le modèle de montre viennent du fichier d’activité, que Saltboard télécharge une seule fois depuis Garmin. Nouvel essai dès votre retour en ligne.</string>
+    <string name="act_fit_rate_limited">Garmin est occupé, le fichier d’activité avec les vagues, les descentes, les circuits et le modèle de montre n’a donc pas pu être téléchargé. Réessayez dans une minute.</string>
+    <string name="act_fit_failed">Le fichier d’activité avec les vagues, les descentes, les circuits et le modèle de montre n’a pas pu être téléchargé depuis Garmin.</string>
+    <string name="act_fit_no_file">Garmin n’a aucun fichier de la montre pour cette activité : les vagues, les descentes, les circuits et le modèle de montre ne sont pas affichés.</string>
+    <string name="act_fit_unreadable">Saltboard n’a pas pu lire le fichier de la montre pour cette activité : les vagues, les descentes, les circuits et le modèle de montre ne sont pas affichés.</string>
     <string name="act_loading_map">Chargement de la carte</string>
     <string name="act_loading_heart_rate_chart">Chargement du graphique de fréquence cardiaque</string>
     <string name="act_loading_speed_chart">Chargement du graphique de vitesse</string>

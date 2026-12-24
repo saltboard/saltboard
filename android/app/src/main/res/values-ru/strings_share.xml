@@ -30,8 +30,6 @@
     <string name="share_saved">Сохранено в Фото</string>
     <string name="share_failed">Не удалось создать изображение</string>
     <string name="share_chooser_title">Поделиться изображением занятия</string>
-    <string name="share_metric_time">Время</string>
-    <string name="share_metric_pace_100">Темп</string>
     <string name="share_metric_waves">Волны</string>
     <string name="share_metric_longest_wave">Самая длинная</string>
     <string name="share_metric_on_the_water">На воде</string>

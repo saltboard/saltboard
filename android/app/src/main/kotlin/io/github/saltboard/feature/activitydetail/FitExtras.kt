@@ -38,7 +38,7 @@ sealed interface FitExtrasState {
     }
 }
 
-/** What the missing sections are called in the notice, by sport: wakesurf "Runs", running "Laps", ... */
+/** What the missing sections are called in the notice, by sport: wakesurf "Waves", running "Laps", ... */
 enum class FitSubject {
     /** Wakesurf and other water sports with rides inside one activity. */
     Runs,
