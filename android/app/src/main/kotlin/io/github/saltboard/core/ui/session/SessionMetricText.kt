@@ -53,7 +53,7 @@ val SessionMetricKind.label: Int
         SessionMetricKind.Waves -> R.string.share_metric_waves
         SessionMetricKind.LongestWave -> R.string.share_metric_longest_wave
         SessionMetricKind.MaxSpeed -> R.string.act_stat_max_speed
-        SessionMetricKind.OnTheWater -> R.string.share_metric_on_the_water
+        SessionMetricKind.RidingTime -> R.string.share_metric_riding_time
     }
 
 /**
@@ -73,7 +73,7 @@ fun SessionMetricKind.labelWith(waves: Boolean): Int =
 fun spokenMetric(metric: SessionMetric, numbers: SessionNumbers): String {
     val seconds = when (metric.kind) {
         SessionMetricKind.Duration -> numbers.durationSeconds
-        SessionMetricKind.OnTheWater -> numbers.activeSeconds
+        SessionMetricKind.RidingTime -> numbers.activeSeconds
         else -> null
     }
     if (seconds != null) return spokenDuration(seconds, withSeconds = true)

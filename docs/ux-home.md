@@ -265,8 +265,8 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 ### 5.7 Heart rate, Body Battery change and stress split
 
 - **Heart rate** (neutral): under the title, today, "82 bpm at 14:00", the latest sample with its time; the lowest and
-  highest value, on the same line while they fit; an axis that holds all of them, as Garmin takes the extremes from finer
-  data than the samples of the curve;
+  highest value, on the same line while they fit; an axis at round steps
+  (`curveTicks`) that holds all of them, as Garmin takes the extremes from finer data than the samples of the curve;
   the line of the day with a dot at the last sample and the resting heart rate dashed. A gap in the samples is a gap in the line.
 - **Body Battery, change today**: "+60 charged" and "−45 drained", each over its bar (the longer one is full), then
   "High 88 at 06:00" and "Low 31 at 11:30".

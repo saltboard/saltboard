@@ -116,7 +116,7 @@ class ShareContentTest {
             listOf(
                 SessionMetricKind.LongestWave,
                 SessionMetricKind.MaxSpeed,
-                SessionMetricKind.OnTheWater,
+                SessionMetricKind.RidingTime,
             ),
             c.metrics.take(3).map {
                 it.kind

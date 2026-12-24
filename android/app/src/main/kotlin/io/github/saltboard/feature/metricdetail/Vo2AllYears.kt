@@ -3,10 +3,6 @@
 
 package io.github.saltboard.feature.metricdetail
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -38,15 +34,14 @@ import io.github.saltboard.core.ui.chart.ChartLegendItem
 import io.github.saltboard.core.ui.chart.LegendMark
 import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
+import io.github.saltboard.core.ui.components.Vo2YearList
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.vo2RecentChange
-import io.github.saltboard.core.ui.components.vo2YearText
 import io.github.saltboard.core.ui.components.vo2YearsChange
 import io.github.saltboard.core.ui.components.vo2YearsText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import java.time.LocalDate
 
 /*
@@ -96,35 +91,8 @@ internal fun Vo2YearMedians(years: List<Vo2Year>) {
         ),
     )
     if (years.isEmpty()) return
-    val values = years.map { vo2YearText(it) to Format.decimal(it.median) }
     val spoken = vo2YearsText(years)
-    Column(
-        Modifier.clearAndSetSemantics { contentDescription = spoken },
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
-        Text(
-            medianLabel,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m)) {
-            values.forEach { (year, median) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
-                    Text(
-                        year,
-                        style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                    Text(
-                        median,
-                        style = MaterialTheme.typography.titleSmall.tabularNumbers(),
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
-            }
-        }
-    }
+    Vo2YearList(years, Modifier.clearAndSetSemantics { contentDescription = spoken })
 }
 
 /**

@@ -32,7 +32,7 @@
     <string name="share_chooser_title">Aktivitätsbild teilen</string>
     <string name="share_metric_waves">Wellen</string>
     <string name="share_metric_longest_wave">Längste Welle</string>
-    <string name="share_metric_on_the_water">Auf dem Wasser</string>
+    <string name="share_metric_riding_time">Auf der Welle</string>
     <plurals name="share_unit_waves">
         <item quantity="one">Welle</item>
         <item quantity="other">Wellen</item>

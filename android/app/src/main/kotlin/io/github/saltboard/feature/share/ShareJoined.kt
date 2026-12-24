@@ -102,7 +102,7 @@ private fun partMetrics(part: ShareContent, hero: SessionMetricKind?): List<Sess
     val own = (listOfNotNull(part.hero) + part.metrics).associateBy { it.kind }
     val waves = hero == SessionMetricKind.Waves
     val main = own[hero] ?: if (waves) waveCount(0) else null
-    val time = own[if (waves) SessionMetricKind.OnTheWater else SessionMetricKind.Duration]
+    val time = own[if (waves) SessionMetricKind.RidingTime else SessionMetricKind.Duration]
     return listOfNotNull(main, time).distinct()
 }
 

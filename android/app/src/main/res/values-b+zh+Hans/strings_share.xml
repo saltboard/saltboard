@@ -33,7 +33,7 @@
     <string name="share_chooser_title">分享活动图片</string>
     <string name="share_metric_waves">浪数</string>
     <string name="share_metric_longest_wave">最长一道浪</string>
-    <string name="share_metric_on_the_water">水上时间</string>
+    <string name="share_metric_riding_time">乘浪时间</string>
     <plurals name="share_unit_waves">
         <item quantity="other">道浪</item>
     </plurals>

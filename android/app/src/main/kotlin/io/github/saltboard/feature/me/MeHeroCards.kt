@@ -27,9 +27,13 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Estimate
+import io.github.saltboard.core.metric.Vo2Medians
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
@@ -44,10 +48,11 @@ import io.github.saltboard.core.ui.chart.yearLabels
 import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
+import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.FitnessChange
-import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.Vo2YearList
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
@@ -150,7 +155,7 @@ private fun estimateLine(hero: Vo2Hero, today: LocalDate, long: Boolean = false)
 @Composable
 private fun ChangeText(change: FitnessChange, tone: CardTone) {
     Column(Modifier.padding(top = SaltboardSpacing.xxs)) {
-        FitnessChangeLine(change.change, change.shown, color = tone.content)
+        ChangeLine(change.change, change.shown, color = tone.content)
         change.detail?.let {
             Text(
                 it,
@@ -161,7 +166,10 @@ private fun ChangeText(change: FitnessChange, tone: CardTone) {
     }
 }
 
-/** The estimates of [history] as dots, the typical values of its years as lines, and what is what. */
+/**
+ * The estimates of [history] as dots, the typical values of its years as lines, what is what, and the
+ * values of the years.
+ */
 @Composable
 private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
     val window = history.window
@@ -184,7 +192,7 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         gapThreshold = 0.0,
         showPoints = true,
         yTicks = ticks,
-        levels = yearLevels(history.years, window, labelled = true),
+        levels = yearLevels(history.years, window),
         ink = ChartInk.on(tone),
         scrub = false,
     )
@@ -195,6 +203,13 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(top = SaltboardSpacing.xxs),
     )
+    if (history.years.isNotEmpty()) {
+        Vo2YearList(
+            history.years,
+            Modifier.padding(top = SaltboardSpacing.xs),
+            quiet = tone.secondaryContent,
+        )
+    }
 }
 
 /** The steps a day of the last full days, while there is no VO2max yet. */
@@ -288,16 +303,19 @@ internal fun HeroSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/** A usual hero, for its size alone. */
+/**
+ * A usual hero, for its size alone: both changes, and the three years that are read by themselves
+ * ([DetailRange.All]).
+ */
 private fun usualHero(today: LocalDate): Vo2Hero {
     val window = DateRange.lastDays(today, DetailRange.All.days)
     val latest = Vo2Estimate(today, precise = 45.0, rounded = 45, sport = Vo2Sport.Running)
     val estimates = listOf(latest.copy(date = window.start), latest)
-    val years = listOf(Vo2Year(today.year - 1, 45.0), Vo2Year(today.year, 45.0))
+    val years = (0..2).map { Vo2Year(today.year - 2 + it, 43.0 + it) }
     return Vo2Hero(
         latest = latest,
         stale = false,
-        recent = null,
+        recent = Vo2Medians(45.0, 44.0, Change(1.0, Direction.Up, Tone.Good)),
         history = Vo2Years(
             window,
             estimates,

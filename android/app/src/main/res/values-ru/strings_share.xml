@@ -32,7 +32,7 @@
     <string name="share_chooser_title">Поделиться изображением занятия</string>
     <string name="share_metric_waves">Волны</string>
     <string name="share_metric_longest_wave">Самая длинная</string>
-    <string name="share_metric_on_the_water">На воде</string>
+    <string name="share_metric_riding_time">На волне</string>
     <plurals name="share_unit_waves">
         <item quantity="one">волна</item>
         <item quantity="few">волны</item>

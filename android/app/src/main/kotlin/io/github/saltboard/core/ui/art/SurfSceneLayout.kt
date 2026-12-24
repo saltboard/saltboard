@@ -62,14 +62,15 @@ enum class SurfSceneVariant(internal val spec: SurfSceneSpec) {
 
     /**
      * The steps card of Today: a 112 x 120 dp window with a round top at the card's bottom end
-     * corner, beside the number and never under text.
+     * corner, beside the number and never under text. The island stands near the middle, where
+     * the round top leaves the palm's leaves whole, and the sun beside its trunk.
      */
     Hero(
         SurfSceneSpec(
             SurfArtMode.Full,
             horizon = 0.62f,
-            sunX = 0.30f,
-            islandX = 0.66f,
+            sunX = 0.24f,
+            islandX = 0.48f,
             palmDp = 60f,
         ),
     ),

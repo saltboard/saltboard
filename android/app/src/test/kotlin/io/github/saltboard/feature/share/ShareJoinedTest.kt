@@ -112,7 +112,7 @@ class ShareJoinedTest {
     fun theTotalsLeadAndThePartsAddUpToThem() {
         val c = content(first, second)
         assertEquals(SessionMetric(SessionMetricKind.Waves, "17", count = 17), c.hero)
-        assertEquals("42:17", c.number(SessionMetricKind.OnTheWater))
+        assertEquals("42:17", c.number(SessionMetricKind.RidingTime))
         assertEquals("410", c.number(SessionMetricKind.LongestWave))
         assertEquals("22.3", c.number(SessionMetricKind.MaxSpeed))
         assertEquals(

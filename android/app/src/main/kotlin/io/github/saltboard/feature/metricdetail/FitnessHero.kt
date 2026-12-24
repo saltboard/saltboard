@@ -25,8 +25,8 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Status
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.FitnessChange
-import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
 import io.github.saltboard.core.ui.spokenMetricNumber
@@ -120,7 +120,7 @@ private fun FitnessHeroValue(content: FitnessHeroContent, metric: DetailMetric) 
         )
     }
     content.changes.forEach { change ->
-        FitnessChangeLine(change.change, change.shown)
+        ChangeLine(change.change, change.shown)
         change.detail?.let { HeroText(it) }
     }
     content.lines.forEach { HeroText(it.shown) }

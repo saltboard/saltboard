@@ -52,6 +52,12 @@ internal object MeSamples {
         ),
     )
 
+    /** The usual account: the three years that are read by themselves, with both changes. */
+    val threeYears = years.takeLast(3).let { last ->
+        val history = sixYears.history!!.copy(years = last, change = Vo2Trend.yearsChange(last))
+        sixYears.copy(history = history)
+    }
+
     /** The last estimate, of a ride, is nine months old. */
     val stale = Vo2Hero(
         latest = Vo2Estimate(LocalDate.of(2025, 9, 28), 52.6, 53, Vo2Sport.Cycling),

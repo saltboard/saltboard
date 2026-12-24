@@ -18,11 +18,13 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -100,6 +102,12 @@ class MeCardsTalkBackTest {
             "Typical value per year: 2022, 44.3",
         ).forEach { assertEquals("$it: $spoken", 1, spoken.split(it).size - 1) }
         assertEquals("only the button's own text", listOf("Show earlier"), card.exposedTexts())
+        // The values of the years are written under the chart, and read with the card only.
+        listOf("2022", "44.3", "2023", "45.1", "2024", "46.4").forEach {
+            compose.onAllNodesWithText(it, useUnmergedTree = true).assertCountEquals(1)
+            assertEquals("$it alone", 0, compose.onAllNodesWithText(it).fetchSemanticsNodes().size)
+        }
+        assertEquals(spoken, 1, spoken.split("45.1").size - 1)
         card.click()
         button.click()
         assertEquals(List(2) { DetailMetric.Vo2Max to DetailRange.All }, opened)

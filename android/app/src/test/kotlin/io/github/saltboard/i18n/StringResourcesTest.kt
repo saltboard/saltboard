@@ -36,6 +36,9 @@ import org.w3c.dom.Element
  *   space (U+202F) before `; : ? !` and inside « »;
  * - no text writes a number itself: numbers are placeholders that the code fills through
  *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193);
+ * - no Spanish or Portuguese text puts an article before a placeholder for a time: one o'clock
+ *   takes the singular ("a la 1:10", "à 1:10") and every other hour the plural (#338);
+ * - the time on the waves and the time in the water have different words;
  * - no text contains an emoji: TalkBack reads its name aloud.
  */
 class StringResourcesTest {
@@ -108,6 +111,27 @@ class StringResourcesTest {
             .filter { entry -> entry.items.values.any(EMOJI::containsMatchIn) }
             .map { "${it.file}: ${it.name}" }
         assertEquals("strings with an emoji", emptyList<String>(), found)
+    }
+
+    @Test
+    fun noArticleStandsBeforeATime() {
+        val found = listOf("values-es", "values-pt", "values-b+pt+PT").flatMap(::entries)
+            .filter { entry -> entry.items.values.any(TIME_ARTICLE::containsMatchIn) }
+            .map { "${it.file}: ${it.name}" }
+        assertEquals("an article before a placeholder", emptyList<String>(), found)
+        listOf("a las %1$s", "%1$s às %2$s", "das %1$s às %2$s").forEach {
+            assertTrue(it, TIME_ARTICLE.containsMatchIn(it))
+        }
+    }
+
+    @Test
+    fun ridingTimeIsNotTheTimeInTheWater() {
+        val same = (listOf("values") + (translationFolders.keys - "values-b+pt+PT")).filter {
+            val texts = entries(it).associate { entry -> entry.name to entry.items[""] }
+            val riding = checkNotNull(texts["share_metric_riding_time"]) { it }
+            riding.lowercase() in checkNotNull(texts["act_summary_in_water"]) { it }.lowercase()
+        }
+        assertEquals("the same words", emptyList<String>(), same)
     }
 
     @Test
@@ -362,6 +386,10 @@ class StringResourcesTest {
 
     private companion object {
         val PLACEHOLDER = Regex("""%(?:(\d+)\$)?([-#+ 0,(]*\d*(?:\.\d+)?[sdfx])""")
+
+        /** "a las %1$s", "às %1$s", "das %1$s": an article that depends on the hour. */
+        val TIME_ARTICLE =
+            Regex("""(?<!\p{L})(a las?|às?|das)\s+%""", RegexOption.IGNORE_CASE)
 
         val QUOTED = Regex("\"([^\"]+)\"")
 

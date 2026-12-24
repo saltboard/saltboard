@@ -33,7 +33,7 @@ enum class PreviewSport(
         SessionMetric(SessionMetricKind.Waves, "14", count = 14),
         listOf(
             SessionMetric(SessionMetricKind.LongestWave, "2:41"),
-            SessionMetric(SessionMetricKind.OnTheWater, "1:12:40"),
+            SessionMetric(SessionMetricKind.RidingTime, "1:12:40"),
             SessionMetric(SessionMetricKind.MaxSpeed, "19.8", "km/h"),
         ),
     ),
@@ -55,7 +55,7 @@ enum class PreviewSport(
         SessionMetric(SessionMetricKind.Waves, "11", count = 11),
         listOf(
             SessionMetric(SessionMetricKind.LongestWave, "0:24"),
-            SessionMetric(SessionMetricKind.OnTheWater, "1:48:05"),
+            SessionMetric(SessionMetricKind.RidingTime, "1:48:05"),
             SessionMetric(SessionMetricKind.MaxSpeed, "27.4", "km/h"),
         ),
     ),

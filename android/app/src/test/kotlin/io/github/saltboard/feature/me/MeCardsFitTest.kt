@@ -7,16 +7,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.core.ui.components.WeightRow
 import io.github.saltboard.core.ui.topic
 import io.github.saltboard.feature.today.TodayFitTest
+import io.github.saltboard.testing.FakeClock
 import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +49,17 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             "changes" to { MeChangesCard(MeSamples.changes, open) },
             "reference" to { BelowReferenceCard(MeSamples.belowReference, open) },
             "old weight" to { WeightRow(weight(LocalDate.of(2025, 9, 28)), today, onOpen = {}) },
+        ),
+    )
+
+    /** The usual strong card is as high as what stands for it while it loads. */
+    @Test
+    fun theStrongCardKeepsItsHeight() = assertWhole(
+        cards = mapOf("usual" to { Vo2Card(MeSamples.threeYears, today, open) }),
+        skeletons = mapOf(
+            "usual" to {
+                CompositionLocalProvider(LocalAppClock provides FakeClock(today)) { HeroSkeleton() }
+            },
         ),
     )
 

@@ -59,8 +59,8 @@
     <string name="trends_sleep_title">Sueño</string>
     <string name="trends_avg_per_night">Media por noche</string>
     <string name="trends_sleep_7h">%1$s h</string>
-    <string name="trends_sleep_usual_times">Normalmente %1$s · varía unos %2$s</string>
-    <string name="trends_sleep_usual_times_spoken">Normalmente de %1$s a %2$s, varía unos %3$s</string>
+    <string name="trends_sleep_usual_times">Normalmente %1$s · varía alrededor de %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">Normalmente de %1$s a %2$s, varía alrededor de %3$s</string>
     <string name="trends_sleep_usual_times_steady">Normalmente %1$s</string>
     <string name="trends_sleep_usual_times_steady_spoken">Normalmente de %1$s a %2$s</string>
     <plurals name="trends_short_nights">

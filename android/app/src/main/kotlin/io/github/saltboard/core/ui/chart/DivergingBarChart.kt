@@ -35,6 +35,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -87,7 +88,7 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
 /**
  * Bars that grow up and down from a centred zero line (the average), with three gridlines: +[span], zero, -[span]
  * (design.md 5). Bar width follows [DivergingBar.weight]; a bar that leaves the span ends in a point at its edge. Labels: [upLabel] and
- * [downLabel] at the top and bottom start corners, [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
+ * [downLabel] at the top and bottom start corners, clear of the direct labels ([directionWordX]), [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
  * the bars run right → left ([PlotSpan]).
  *
  * A tap shows a bar's tooltip for a moment; a horizontal drag scrubs with it and a SegmentTick haptic per bar.
@@ -213,6 +214,7 @@ fun SaltboardDivergingBarChart(
         val total = bars.sumOf { it.weight.coerceAtLeast(0.0) }
         val usable = (plot.width - gap * (widthBars - 1).coerceAtLeast(0)).coerceAtLeast(1f)
         hits.clear()
+        val directLabels = mutableListOf<Rect>()
         // Distance from the start edge; each bar's left px comes from xSpan.
         var offset = 0f
         bars.forEachIndexed { index, bar ->
@@ -292,11 +294,12 @@ fun SaltboardDivergingBarChart(
                         (bottom).coerceAtMost(size.height - layout.size.height)
                     }
                     // Clear of the axis, whose numbers stand right beside the plot.
-                    val clear = 8.dp.toPx()
+                    val clear = LABEL_GAP.toPx()
                     val from = plot.left + if (xSpan.rtl) clear else 0f
                     val to = plot.right - layout.size.width - if (xSpan.rtl) 0f else clear
                     val tx = (x + (w - layout.size.width) / 2).coerceIn(from, maxOf(from, to))
                     drawText(layout, topLeft = Offset(tx, ty))
+                    directLabels += Rect(Offset(tx, ty), layout.size.toSize())
                 }
             }
             if (w > 0f) offset += w + gap
@@ -311,21 +314,17 @@ fun SaltboardDivergingBarChart(
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
         )
 
-        // Labels: direction words at the start corners, values at the end edge.
+        // Labels: values at the end edge, direction words in the corners.
         axisTexts.zip(listOf(plot.top, zeroY, plot.bottom)).forEach { (layout, ly) ->
             val axisX = xSpan.axisLabelX(layout.size.width.toFloat(), axisGap)
             drawText(layout, topLeft = Offset(axisX, ly - layout.size.height / 2f))
         }
-        val upLayout = measurer.measure(upLabel, label.copy(color = onVariant))
-        drawText(upLayout, topLeft = Offset(xSpan.startLabelX(upLayout.size.width.toFloat()), 0f))
-        val downLayout = measurer.measure(downLabel, label.copy(color = onVariant))
-        drawText(
-            downLayout,
-            topLeft = Offset(
-                xSpan.startLabelX(downLayout.size.width.toFloat()),
-                size.height - downLayout.size.height,
-            ),
-        )
+        listOf(upLabel to true, downLabel to false).forEach { (word, up) ->
+            val layout = measurer.measure(word, label.copy(color = onVariant))
+            val top = if (up) 0f else size.height - layout.size.height
+            directionWordX(layout.size.toSize(), top, xSpan, directLabels, LABEL_GAP.toPx())
+                ?.let { drawText(layout, topLeft = Offset(it, top)) }
+        }
 
         // Scrub tooltip (design.md 5): a guide and an inverse-surface box above the plot.
         scrub?.let { index ->
@@ -355,6 +354,25 @@ fun SaltboardDivergingBarChart(
     }
 }
 
+/**
+ * The left x of a direction word of [size] at the height [top] that keeps [gap] px from the direct
+ * [labels] of the bars: in the start corner, else in the end corner, as far from the value axis; null
+ * where neither has room, as a word under a label reads as neither.
+ */
+private fun directionWordX(
+    size: Size,
+    top: Float,
+    span: PlotSpan,
+    labels: List<Rect>,
+    gap: Float,
+): Float? {
+    fun isFree(x: Float) = labels.none { it.inflate(gap).overlaps(Rect(Offset(x, top), size)) }
+    val start = span.startLabelX(size.width)
+    val end = if (span.rtl) span.left + gap else span.right - gap - size.width
+    return start.takeIf(::isFree)
+        ?: end.takeIf { it >= span.left && it + size.width <= span.right && isFree(it) }
+}
+
 /** [rect] with a point of [tip] px at its far end: the value lies beyond the axis. */
 private fun pointedBar(rect: Rect, up: Boolean, tip: Float): Path = Path().apply {
     val base = if (up) rect.bottom else rect.top
@@ -370,6 +388,9 @@ private fun pointedBar(rect: Rect, up: Boolean, tip: Float): Path = Path().apply
 
 /** A value this close to the span still lies on it. */
 internal const val SPAN_TOLERANCE = 1e-6
+
+/** Between a bar's direct label and the direction words or the numbers of the axis. */
+private val LABEL_GAP = 8.dp
 
 /** How long the tooltip of a tapped bar stays. */
 private const val TAP_TOOLTIP_MILLIS = 2_000L

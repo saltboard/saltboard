@@ -13,11 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,11 +33,11 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
-import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.glyph
+import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardHintTone
@@ -54,9 +50,7 @@ import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.data.error.GarminException
@@ -246,7 +240,7 @@ private fun Hero(state: MetricDetailUiState) {
             )
         } else if (usualLine != null) {
             if (change != null) {
-                ChangeVsUsual(change, usualLine)
+                ChangeLine(change, usualLine)
             } else {
                 Text(
                     usualLine,
@@ -368,35 +362,3 @@ private fun changeVsUsualText(
     }
     return if (change.direction == Direction.Same) word else "$number · $word"
 }
-
-/** The arrow and the [text] ([changeVsUsualText]) of [change], in its tone's colour. */
-@Composable
-private fun ChangeVsUsual(change: Change, text: String) {
-    val color = when (change.tone) {
-        Tone.Good -> SaltboardTheme.colors.trendGood
-        Tone.Attention -> SaltboardTheme.colors.trendWarn
-        Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-    ) {
-        Icon(
-            when (change.direction) {
-                Direction.Up -> Icons.Filled.ArrowUpward
-                Direction.Down -> Icons.Filled.ArrowDownward
-                Direction.Same -> Icons.Filled.Remove
-            },
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-            color = color,
-        )
-    }
-}
-
-// ---------------------------------------------------------------- day chart

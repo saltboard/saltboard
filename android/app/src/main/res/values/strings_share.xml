@@ -35,7 +35,8 @@
     <string name="share_map_licence" translatable="false">openstreetmap.org/copyright</string>
     <string name="share_metric_waves">Waves</string>
     <string name="share_metric_longest_wave">Longest wave</string>
-    <string name="share_metric_on_the_water">On the water</string>
+    <!-- The time on the waves, as a label over e.g. "14:02"; never the words of "act_summary_in_water", the time in the water -->
+    <string name="share_metric_riding_time">Riding time</string>
     <plurals name="share_unit_waves">
         <item quantity="one">wave</item>
         <item quantity="other">waves</item>
