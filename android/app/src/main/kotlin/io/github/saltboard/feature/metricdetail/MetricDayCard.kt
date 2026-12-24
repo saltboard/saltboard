@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -64,7 +63,7 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
             when (chart) {
                 is DayChart.Line -> {
                     val xMin = if (chart.fullDay) 0.0 else floor(chart.hours.first())
-                    val xMax = if (chart.fullDay) 24.0 else kotlin.math.ceil(chart.hours.last())
+                    val xMax = if (chart.fullDay) 24.0 else ceil(chart.hours.last())
                     val step = if (chart.fullDay) 6 else 2
                     val labels = (xMin.toInt()..xMax.toInt() step step).map { h ->
                         ChartLabel(h.toDouble(), Format.axisHour(h, is24Hour))

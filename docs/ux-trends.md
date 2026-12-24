@@ -67,8 +67,8 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 
 | Tile | Week | Month | Small bars |
 |---|---|---|---|
-| On foot | total distance, "7.1 km per day" | the same | average a day |
-| Active kcal | average a day, "Total 3,412" | the same | average a day |
+| On foot | total distance, "today included so far", "7.1 km per day" | the same | average a day |
+| Active kcal | average a day, "Total 3,412, today included so far" | the same | average a day |
 | Intensity | "123 of 150", "active minutes" or "Goal met" | average a week, "Goal of 150 met" or "Goal 150" | sum |
 | Activity time | recorded time, number of recorded activities | the same | sum |
 
@@ -77,6 +77,9 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   last week of a month are short, so averages, not sums, are drawn where the tile shows an average.
 - The average week of a month is made of its completed days, from the first seven on. Before that the tile shows the
   minutes so far and calls them that.
+- The words about today stand only while it runs and has a value; a period that is over has none.
+- The activity time counts full minutes, as the activity list does. Its distance, time in the water and calories stand in that
+  list's totals line, a tap away (`ux-activity-summaries.md`).
 - Activities count as Garmin recorded them; sessions joined in Saltboard count one by one, as in the activity list's totals.
 
 ## 4. Compared with the period before, and sports
@@ -84,7 +87,10 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 - **At most three rows**, the metrics that moved most against their own threshold (`health.md` §2), always in the same
   order: steps, intensity, activity time, sleep, resting HR, HRV, Body Battery, stress. A row names the days that count and
   both values ("Mon – Tue 8,622, before 13,064") with the difference at its end, and opens the metric.
-- Nothing changed: one quiet sentence, "Mon – Tue: much like the week before". No row is ever red or green.
+- Nothing changed: one quiet sentence, "Mon – Tue: much like the week before", only when every part could be compared. No row
+  is ever red or green.
+- A month compares the intensity of its average week and says so ("355 min a week, before 298 min"), from its first seven
+  completed days on, like the tile.
 - Distance and active calories are not candidates: they move with the steps and would say the same twice. A running
   period's activity time and a running week's intensity are totals and are not compared.
 - The card waits until every part it reads has arrived, so its rows do not change places. It is not there on the first day,

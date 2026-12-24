@@ -53,9 +53,11 @@ each, without colour; a line that has too little data is left out. The day detai
 | "Usually 23:20–07:05 · varies by about 40 min" | Sleep | `health.md` §2, sleep timing |
 | The hot-season note | Resting HR, sleep | `health.md` §2, hot-season note |
 
-For it 30D reads 60 days back, one or two 28-day blocks more than its chart needs. They come after the shown days, Trends and Me
-read the same blocks, and settled ones are read once. 7D needs no more than the 28-day usual.
-While days are loading or failed no line shows: unknown is not empty. On 90D and 1Y the chart itself is the trend.
+The change on 30D needs 60 days, one or two 28-day blocks more than the chart. They are read once the chart is there, in a job
+of their own (`MetricDetailMath.comparedWindow`): neither the chart, the hero nor the refresh indicator waits for them, and
+they are quiet reads (a 429 or a running cooldown fails at once). Without them only the line about the change is missing.
+Trends and Me read the same blocks, and settled ones are read once. 7D needs no more than the 28-day usual.
+While the shown days are loading or failed no line shows: unknown is not empty. On 90D and 1Y the chart itself is the trend.
 
 ## Range selector placement
 
@@ -102,7 +104,7 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 | Stress | stacked bar: rest/low/medium/high durations | daily avg bars | — |
 | SpO2 | 24 hourly bars | avg line, lowest dotted | — (never red) |
 | Sleep | stage bar (primary tones, awake `tertiary`) + bedtime–wake; below it the Garmin Sleep Coach card (`ux-sleep-coach.md`) | 7D/30D: duration bars; 90D/1Y: a line (1Y: weekly means) over the usual band; score line below ([Sleep chart](#sleep-chart)) | dashed "7 h" on every range; dotted "Garmin sleep need" (Garmin's `sleepNeed` of the selected night) on 7D/30D; usual band on 90D/1Y; no label on the chart, a legend under it |
-| Steps | — | bars | dashed goal 10,000 |
+| Steps | — | bars | dashed goal up to 90D: Garmin's goal of the day, else the last one before it; none without a goal |
 | Intensity min | — | bars (1Y: weekly) | "150 / week" in 1Y |
 | Active kcal, distance | — | bars | — |
 | Weight | — | weigh-in dots + solid 14-day average line | — |
@@ -189,7 +191,7 @@ same weigh-in.
 | Show weight | off: no Weight detail entry point, so nothing of it is shown or requested |
 | Metric switch | M3E connected button group **Weight · Body fat · Muscle · Body water** under the range selector; a choice shows only when the loaded history has a value of it, and the switch only with two or more; a long label wraps to two lines between words, and when a label does not fit whole the switch scrolls (`android/docs/design.md` §4.1); not persisted (opens on Weight). |
 | Chart | one metric at a time (no dual y-axis), day axis for every range (7D/30D/90D/1Y): dots = daily weigh-ins (series colour), a **solid** `onSurfaceVariant` line = 14-day average where ≥ 3 weigh-ins fall in those 14 days. Solid, because a dashed line through a dense cluster of weigh-ins (a few weeks on 1Y) breaks into scattered strokes (#136). Legend under the chart: a dot swatch "Weigh-ins" and a line swatch "14-day average", or "The 14-day average line needs 3 weigh-ins within 14 days." without one. x through `PlotSpan` (RTL mirrors). |
-| Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb). |
+| Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb), and under them how many they count ("5 weigh-ins"), not while days are loading or failed. |
 | Empty metric | "No body fat readings in these 30 days" / "Nothing in the last year" + "Body fat, muscle and body water come from a Garmin Index scale. Manual entries have weight only." |
 | Composition change card | ranges 30D, 90D, 1Y: mean of the **first 3** vs the **last 3** weigh-ins with body fat in the range, groups' mean dates **≥ 28 days** apart (else "Needs 6 weigh-ins with body fat, 4 weeks apart"). Rows: Fat mass, Muscle (only when all 6 have muscle), Weight — arrow + signed amount + "lower / higher / about the same" (band **±0.5 kg**), and "‹date› – ‹date›". When weight is about the same, fat mass lower and muscle higher: one more line "Weight about the same, with less fat mass and more muscle". No colour. |
 | About | weight text + "Body fat, muscle and body water are estimates from your scale's bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable." |

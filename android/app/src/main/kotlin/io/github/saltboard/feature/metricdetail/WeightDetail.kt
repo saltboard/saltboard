@@ -364,6 +364,7 @@ internal fun WeightHistoryCard(
                     )
                 },
             )
+            WeighInCount(state, values.size)
         }
     }
 }

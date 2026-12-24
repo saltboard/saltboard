@@ -19,8 +19,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.feature.trends.TrendsSamples.failing
+import io.github.saltboard.feature.trends.TrendsSamples.without
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -123,6 +127,32 @@ class TrendsCardsTextRenderTest {
         assertShown("an activity")
         assertSpoken("with an activity")
         assertSpoken("Wednesday")
+    }
+
+    /** No dot is unknown while the activities load, not "0 days with an activity". */
+    @Test
+    fun theMonthSaysNothingOfActivitiesThatAreLoading() {
+        show(TrendsCard.Steps, summary(TrendsPeriod.Month) { without(TrendsInput.Activities) })
+        assertSpoken("a day")
+        compose.onAllNodes(hasContentDescription("with an activity", substring = true))
+            .assertCountEquals(0)
+    }
+
+    /** A total holds today, its average a day does not. */
+    @Test
+    fun theTotalsOfARunningPeriodSayThatTodayIsIn() {
+        show(TrendsCard.OnFoot, summary())
+        assertShown("today included so far", times = 2)
+        assertShown("per day")
+    }
+
+    @Test
+    fun aMonthComparesItsAverageWeekAndSaysSo() {
+        val month = summary(TrendsPeriod.Month)
+        val change = Change(20.0, Direction.Up, Tone.Neutral, isPercent = true)
+        val row = ComparedRow(ComparedKind.Intensity, 180.0, 150.0, change, month.comparedDays!!)
+        show(TrendsCard.Compared, month.copy(changes = PeriodChanges(listOf(row), row.days)))
+        assertShown("a week, before ")
     }
 
     @Test

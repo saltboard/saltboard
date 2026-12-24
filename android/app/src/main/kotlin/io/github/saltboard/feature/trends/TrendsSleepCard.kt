@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Format
@@ -66,6 +67,8 @@ internal fun SleepCard(
     val tone = topic.block
     val title = stringResource(R.string.today_sleep_title)
     val average = stringResource(R.string.trends_avg_per_night)
+    // Whole minutes, so the number, TalkBack and the comparison say the same.
+    val seconds = MetricChange.wholeMinutes(sleep.meanDurationSeconds ?: 0.0)
     val score = sleep.meanScore?.let {
         stringResource(R.string.trends_average_score, Format.integer(it))
     }
@@ -74,7 +77,7 @@ internal fun SleepCard(
     val none = if (sleep.hasData) null else noNightsText(summary)
     val spoken = if (none == null) {
         spokenSentences(
-            spokenParts(title, average, spokenDuration(sleep.meanDurationSeconds ?: 0.0), score),
+            spokenParts(title, average, spokenDuration(seconds), score),
             nights.short,
             nights.last,
             spokenHighLow(summary.days, sleep.durationPerNight) { spokenDuration(it) },
@@ -104,7 +107,7 @@ internal fun SleepCard(
                 detail = { HeaderDetail(none ?: average) },
             )
             if (none == null) {
-                AverageNight(sleep.meanDurationSeconds ?: 0.0, score)
+                AverageNight(seconds, score)
                 StatusLine(nights.short)
                 nights.last?.let { StatusLine(it) }
                 NightBars(summary)

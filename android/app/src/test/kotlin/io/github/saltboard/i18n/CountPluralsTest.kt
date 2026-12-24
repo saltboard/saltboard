@@ -67,4 +67,15 @@ class CountPluralsTest {
             plural(R.plurals.trends_full_days_at_goal, 2, 1, 2),
         )
     }
+
+    /** The metric details speak of 7 and 30 days, Me of 28 and 90 (#350). */
+    @Test
+    @Config(qualifiers = "ar")
+    fun arabicDaysFollowTheNumber() {
+        fun text(id: Int, count: Int) = plural(id, count, count.toString(), "x", "y")
+        assertEquals("آخر 7 أيام x، وقبلها y", text(R.plurals.me_changes_days, 7))
+        assertEquals("آخر 30 يومًا x، وقبلها y", text(R.plurals.me_changes_days, 30))
+        assertEquals("آخر 7 ليالٍ x، وقبلها y", text(R.plurals.me_changes_nights, 7))
+        assertEquals("آخر 28 ليلة x، وقبلها y", text(R.plurals.me_changes_nights, 28))
+    }
 }

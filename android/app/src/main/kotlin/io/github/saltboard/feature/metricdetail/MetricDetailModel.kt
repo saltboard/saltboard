@@ -104,8 +104,7 @@ object MetricDetailMath {
         DateRange.lastDays(date, range.days)
 
     /**
-     * Days to fetch: the window plus the 28 baseline days before the selected date, and up to 30D the
-     * days before the window that it is compared with ([RangeFacts]). VO2max fetches one extra
+     * Days to fetch: the window plus the 28 baseline days before the selected date. VO2max fetches one extra
      * 28-day block before the window instead: the value before the range starts its line and its change.
      */
     fun fetchWindow(date: LocalDate, range: DetailRange, metric: DetailMetric? = null): DateRange {
@@ -113,13 +112,31 @@ object MetricDetailMath {
         if (metric == DetailMetric.Vo2Max) {
             return DateRange(shown.start.minusDays(TrendMath.BASELINE_DAYS.toLong()), date)
         }
-        val compared = if (RangeFacts.shownFor(range)) RangeFacts.WINDOWS * range.days else 0
-        val baselineStart = date.minusDays(maxOf(compared, TrendMath.BASELINE_DAYS).toLong())
+        val baselineStart = date.minusDays(TrendMath.BASELINE_DAYS.toLong())
         return DateRange(
             if (baselineStart.isBefore(shown.start)) baselineStart else shown.start,
             date,
         )
     }
+
+    /**
+     * The days whose change [RangeFacts] tells: the range, as many days before it, and one more for
+     * a today that does not count yet. Null where nothing is compared. The days before
+     * [fetchWindow] are read after the chart's, for that one line alone.
+     */
+    fun comparedWindow(metric: DetailMetric, date: LocalDate, range: DetailRange): DateRange? =
+        if (RangeFacts.compares(metric, range)) {
+            DateRange.lastDays(date, RangeFacts.WINDOWS * range.days + 1)
+        } else {
+            null
+        }
+
+    /** Whether every day of [comparedWindow] was read, so nothing is compared with unknown days. */
+    fun isComparedRead(state: MetricDetailUiState): Boolean =
+        comparedWindow(state.metric, state.date, state.range)?.let { window ->
+            chunks(window, state.metric.source.chunkDays, state.today)
+                .all { it.start in state.readBlocks }
+        } ?: false
 
     /**
      * The resolved dates of [window] for the History card header (docs/ux-metric-detail.md): `4 Nov – 3 Dec` up
@@ -297,9 +314,9 @@ object MetricDetailMath {
      * line and the band), at least 2 h apart in total, so the axis never repeats a rounded label.
      */
     fun sleepHourTicks(values: List<Double>): List<Double> {
-        val low = kotlin.math.floor(values.minOrNull() ?: SLEEP_GUIDE_HOURS)
-        val high = kotlin.math.ceil(values.maxOrNull() ?: SLEEP_GUIDE_HOURS)
-        val step = kotlin.math.ceil(((high - low) / 2.0).coerceAtLeast(1.0))
+        val low = floor(values.minOrNull() ?: SLEEP_GUIDE_HOURS)
+        val high = ceil(values.maxOrNull() ?: SLEEP_GUIDE_HOURS)
+        val step = ceil(((high - low) / 2.0).coerceAtLeast(1.0))
         return listOf(low, low + step, low + 2 * step)
     }
 

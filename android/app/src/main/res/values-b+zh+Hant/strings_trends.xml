@@ -70,10 +70,14 @@
     <string name="trends_group_strength">肌力和有氧</string>
     <string name="trends_group_other">其他</string>
     <string name="trends_weight_title">體重</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="other">%1$d 次稱重</item>
+    </plurals>
     <string name="trends_chart_desc_empty">%1$s：此時段沒有資料。</string>
     <string name="trends_a_week">/週</string>
     <string name="trends_today_so_far">今天到目前</string>
     <string name="trends_total_so_far">合計 %1$s，含今天到目前的資料</string>
+    <string name="trends_today_included">含今天到目前的資料</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="other">%2$d 個完整日中有 %1$d 天達標</item>
     </plurals>

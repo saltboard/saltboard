@@ -50,33 +50,42 @@ data class RangeFacts(
         /** Ranges of a week and a month: a longer one is a trend of its own, which the chart shows. */
         fun shownFor(range: DetailRange): Boolean = range.days <= DetailRange.D30.days
 
+        /** The weigh-ins compare single readings, and the fitness estimates have rules of their own. */
+        fun compares(metric: DetailMetric, range: DetailRange): Boolean =
+            shownFor(range) && metric != DetailMetric.Weight && !metric.isFitnessEstimate
+
         /**
-         * The facts of [range] ending on [date]. [charge]: the history is the overnight charge of
-         * Body Battery. The history must hold every day of both windows
-         * ([MetricDetailMath.fetchWindow]).
+         * The facts of the range and the day of [state]. [charge]: its history is the overnight
+         * charge of Body Battery. [compared]: every day before the range is in the history too;
+         * without them nothing is said about a change.
          */
         fun of(
-            metric: DetailMetric,
-            history: HistoryData,
-            date: LocalDate,
-            today: LocalDate,
-            range: DetailRange,
-            charge: Boolean = false,
+            state: MetricDetailUiState,
+            charge: Boolean,
+            compared: Boolean = MetricDetailMath.isComparedRead(state),
         ): RangeFacts? {
+            val range = state.range
             if (!shownFor(range)) return null
+            val metric = state.metric
+            val date = state.date
+            val history = state.history
             val nights = charge || metric == DetailMetric.Sleep || metric == DetailMetric.Hrv
             // A day that is not over would read as a fall; a night is over once it has a value.
-            val open = date == today && !(nights && history.primary[today] != null)
+            val open = state.isToday && !(nights && history.primary[date] != null)
             val last = DateRange.lastDays(if (open) date.minusDays(1) else date, range.days)
             val before = DateRange.lastDays(last.start.minusDays(1), range.days)
-            val change = change(metric, history, last, before)
+            val change = if (compared) change(metric, history, last, before) else null
             val warm = metric == DetailMetric.Sleep || metric == DetailMetric.HeartRate
             val shown = MetricDetailMath.window(date, range).days()
             return RangeFacts(
                 days = range.days,
                 nights = nights,
                 change = change,
-                score = if (metric == DetailMetric.Sleep) score(history, last, before) else null,
+                score = if (metric == DetailMetric.Sleep) {
+                    score(history, last, before.takeIf { compared })
+                } else {
+                    null
+                },
                 usualTimes = if (metric == DetailMetric.Sleep) {
                     SleepRegularity.usualTimes(
                         shown.mapNotNull { history.nights[it] },
@@ -111,9 +120,9 @@ data class RangeFacts(
             return MetricChange.of(metric, of(last), of(before))
         }
 
-        private fun score(history: HistoryData, last: DateRange, before: DateRange): ScoreChange? {
+        private fun score(history: HistoryData, last: DateRange, before: DateRange?): ScoreChange? {
             val recent = mean(history.secondary, last)?.let(MetricChange::whole) ?: return null
-            val earlier = mean(history.secondary, before)?.let(MetricChange::whole)
+            val earlier = before?.let { mean(history.secondary, it) }?.let(MetricChange::whole)
             return ScoreChange(
                 recent,
                 earlier,

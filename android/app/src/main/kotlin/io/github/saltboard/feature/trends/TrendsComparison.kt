@@ -205,10 +205,10 @@ data class PeriodChanges(val rows: List<ComparedRow>, val days: DateRange) {
                 ?.let { ComparedRow(kind, it.recent, it.before, it.change, days) }
         }
 
-        /** The activity time in whole minutes, as it is shown. */
+        /** The activity time in full minutes, as it is shown. */
         private fun timeRow(kind: ComparedKind, time: Compared, days: DateRange): ComparedRow? {
-            val recent = time.current?.let(MetricChange::wholeMinutes) ?: return null
-            val before = time.previous?.let(MetricChange::wholeMinutes) ?: return null
+            val recent = time.current?.let(MetricChange::fullMinutes) ?: return null
+            val before = time.previous?.let(MetricChange::fullMinutes) ?: return null
             return TrendMath
                 .change(recent, before, TIME_THRESHOLD, Polarity.Neutral, percent = true)
                 ?.let { ComparedRow(kind, recent, before, it, days) }

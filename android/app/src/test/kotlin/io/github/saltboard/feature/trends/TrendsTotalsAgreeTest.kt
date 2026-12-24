@@ -4,8 +4,10 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.metric.ActivityTotals
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.qa.QaClock
 import io.github.saltboard.qa.QaDataSet
@@ -53,6 +55,19 @@ class TrendsTotalsAgreeTest {
             val dots = account.activities.map { it.start.toLocalDate() }.filter { it in range }
             assertEquals("$range", dots.toSet(), trends.activeDays)
         }
+    }
+
+    /** An activity of 1 h 24 min 45 s is "1h 24m" in the list, on its tile and in the comparison. */
+    @Test
+    fun theActivityTimeCountsFullMinutesLikeTheList() {
+        val seconds = 5_085.0
+        assertEquals(5_040.0, MetricChange.fullMinutes(seconds), EPS)
+        val week = periods.first().second
+        val row = PeriodChanges.of(
+            mapOf(ComparedKind.ActivityTime to Compared(seconds, 3_600.0, week)),
+            week,
+        )!!.rows.single()
+        assertEquals(Format.duration(seconds), Format.duration(row.recent))
     }
 
     /** The bars, the total and the days at goal come from the same days. */

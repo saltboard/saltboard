@@ -90,10 +90,17 @@
     <string name="trends_group_other">Inne</string>
     <!-- Weight -->
     <string name="trends_weight_title">Waga</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d ważenie</item>
+        <item quantity="few">%1$d ważenia</item>
+        <item quantity="many">%1$d ważeń</item>
+        <item quantity="other">%1$d ważenia</item>
+    </plurals>
     <string name="trends_chart_desc_empty">%1$s: brak danych w tym okresie.</string>
     <string name="trends_a_week">tygodniowo</string>
     <string name="trends_today_so_far">dziś do tej pory</string>
     <string name="trends_total_so_far">Łącznie %1$s, z dzisiejszymi do tej pory</string>
+    <string name="trends_today_included">łącznie z dniem dzisiejszym</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="one">Cel osiągnięty: %1$d z %2$d pełnego dnia</item>
         <item quantity="few">Cel osiągnięty: %1$d z %2$d pełnych dni</item>

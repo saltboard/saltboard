@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Format
@@ -190,6 +191,10 @@ private fun TileRowScope.ValueTile(
     }
 }
 
+/** The total holds a today that its average leaves out, so the tile says so. */
+private fun includesToday(summary: TrendsSummary, sum: SumStats): Boolean =
+    sum.headline?.soFar == false && summary.todayIndex()?.let { sum.perDay[it] } != null
+
 @Composable
 private fun TileRowScope.OnFootTile(summary: TrendsSummary, clickable: Boolean) {
     val distance = summary.distance
@@ -207,6 +212,8 @@ private fun TileRowScope.OnFootTile(summary: TrendsSummary, clickable: Boolean) 
             value = measure.number,
             unit = measure.unit.symbol,
             lines = listOfNotNull(
+                stringResource(R.string.trends_today_included)
+                    .takeIf { includesToday(summary, distance) },
                 headline?.let {
                     if (it.soFar) {
                         stringResource(R.string.trends_today_so_far)
@@ -249,7 +256,14 @@ private fun TileRowScope.ActiveKcalTile(summary: TrendsSummary, clickable: Boole
                 if (headline.soFar) {
                     unit
                 } else {
-                    stringResource(R.string.trends_total_value, Format.integer(kcal.total))
+                    stringResource(
+                        if (includesToday(summary, kcal)) {
+                            R.string.trends_total_so_far
+                        } else {
+                            R.string.trends_total_value
+                        },
+                        Format.integer(kcal.total),
+                    )
                 },
             ),
             spokenValue = if (headline.soFar) number else "$number $unit",
@@ -360,7 +374,11 @@ private fun TileRowScope.ActivityTimeTile(summary: TrendsSummary, clickable: Boo
     ) {
         val style = MaterialTheme.typography.displaySmall.metricNumber()
         AutoSizeNumber(
-            durationText(stats.totalSeconds, style, MaterialTheme.typography.bodyLarge),
+            durationText(
+                MetricChange.fullMinutes(stats.totalSeconds),
+                style,
+                MaterialTheme.typography.bodyLarge,
+            ),
             style = style.copy(color = tone.content),
         )
         StatusLine(count)

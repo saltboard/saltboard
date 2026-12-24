@@ -306,10 +306,13 @@ private fun DaysLegend(summary: TrendsSummary, modifier: Modifier) {
     }
 }
 
-/** What the dots of the calendar say together, for TalkBack; null in a week, which has none. */
+/**
+ * What the dots of the calendar say together, for TalkBack; null in a week, which has none, and
+ * while the activities load: no dot is not known to be no activity then.
+ */
 @Composable
 private fun activeDaysText(summary: TrendsSummary): String? = when {
-    summary.period == TrendsPeriod.Week -> null
+    summary.period == TrendsPeriod.Week || TrendsInput.Activities in summary.pending -> null
 
     summary.failed.any(TrendsInput.Activities) -> stringResource(R.string.trends_legend_no_dots)
 

@@ -94,12 +94,19 @@
     <string name="trends_group_other">Другое</string>
 
     <string name="trends_weight_title">Вес</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d взвешивание</item>
+        <item quantity="few">%1$d взвешивания</item>
+        <item quantity="many">%1$d взвешиваний</item>
+        <item quantity="other">%1$d взвешивания</item>
+    </plurals>
 
 
     <string name="trends_chart_desc_empty">%1$s: нет данных за этот период.</string>
     <string name="trends_a_week">в неделю</string>
     <string name="trends_today_so_far">сегодня на данный момент</string>
     <string name="trends_total_so_far">Всего %1$s, включая сегодня на данный момент</string>
+    <string name="trends_today_included">включая сегодня на данный момент</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="one">Полных дней с выполненной целью: %1$d из %2$d</item>
         <item quantity="few">Полных дней с выполненной целью: %1$d из %2$d</item>

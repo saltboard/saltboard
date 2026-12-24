@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,9 +46,14 @@ import io.github.saltboard.core.ui.theme.metricNumber
 internal fun RangeFactsLines(state: MetricDetailUiState, charge: Boolean) {
     // Unknown is not empty: nothing is compared with days that are loading or failed.
     if (state.historyLoading || state.failedChunks > 0) return
-    val facts = remember(state.history, state.date, state.range, charge) {
-        RangeFacts.of(state.metric, state.history, state.date, state.today, state.range, charge)
-    } ?: return
+    val facts = remember(
+        state.history,
+        state.readBlocks,
+        state.date,
+        state.today,
+        state.range,
+        charge,
+    ) { RangeFacts.of(state, charge) } ?: return
     Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
         facts.change?.let { ChangeFact(facts, it) }
         facts.score?.let { ScoreFact(facts, it) }
@@ -65,6 +71,13 @@ internal fun RangeFactsLines(state: MetricDetailUiState, charge: Boolean) {
             )
         }
     }
+}
+
+/** How many weigh-ins the numbers above count; nothing while days are loading or failed. */
+@Composable
+internal fun WeighInCount(state: MetricDetailUiState, count: Int) {
+    if (state.historyLoading || state.failedChunks > 0) return
+    Fact(pluralStringResource(R.plurals.trends_weigh_ins, count, count))
 }
 
 /** [text], with [value] at its end or under it; TalkBack reads [spoken]. */
@@ -112,12 +125,14 @@ private fun ChangeFact(facts: RangeFacts, row: ChangeRow) {
 }
 
 @Composable
-private fun windowText(facts: RangeFacts, recent: String, before: String): String = stringResource(
-    if (facts.nights) R.string.me_changes_nights else R.string.me_changes_days,
-    Format.integer(facts.days),
-    recent,
-    before,
-)
+private fun windowText(facts: RangeFacts, recent: String, before: String): String =
+    pluralStringResource(
+        if (facts.nights) R.plurals.me_changes_nights else R.plurals.me_changes_days,
+        facts.days,
+        Format.integer(facts.days),
+        recent,
+        before,
+    )
 
 /** "Average score 78" with "+6" against the nights before. */
 @Composable

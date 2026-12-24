@@ -9,8 +9,18 @@
     <string name="me_changes_higher">Wyżej niż zwykle</string>
     <string name="me_changes_lower">Niżej niż zwykle</string>
     <string name="me_changes_steady">Bez większych zmian</string>
-    <string name="me_changes_days">ostatnie %1$s dni %2$s, wcześniej %3$s</string>
-    <string name="me_changes_nights">ostatnie %1$s nocy %2$s, wcześniej %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="one">ostatni %1$s dzień %2$s, wcześniej %3$s</item>
+        <item quantity="few">ostatnie %1$s dni %2$s, wcześniej %3$s</item>
+        <item quantity="many">ostatnie %1$s dni %2$s, wcześniej %3$s</item>
+        <item quantity="other">ostatnie %1$s dnia %2$s, wcześniej %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">ostatnia %1$s noc %2$s, wcześniej %3$s</item>
+        <item quantity="few">ostatnie %1$s noce %2$s, wcześniej %3$s</item>
+        <item quantity="many">ostatnie %1$s nocy %2$s, wcześniej %3$s</item>
+        <item quantity="other">ostatnie %1$s nocy %2$s, wcześniej %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">ostatnie %1$s tygodnie %2$s tygodniowo, wcześniej %3$s</string>
     <string name="me_reference_title">Poniżej zaleceń</string>
     <string name="me_reference_intensity_title">Minuty intensywności tygodniowo, ostatnie %1$s tygodnie</string>

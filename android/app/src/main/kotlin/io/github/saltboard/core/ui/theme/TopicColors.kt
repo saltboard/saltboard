@@ -7,7 +7,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.core.ui.components.SaltboardShape
-import io.github.saltboard.data.model.Activity
 
 /** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */
 enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }

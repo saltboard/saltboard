@@ -57,7 +57,6 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.data.model.Activity
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle

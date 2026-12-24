@@ -82,7 +82,7 @@ internal fun CompareCard(
 @Composable
 private fun ComparedRowItem(row: ComparedRow, summary: TrendsSummary, clickable: Boolean) {
     val metric = row.kind.metric
-    val text = if (metric != null) metricText(row, metric) else timeText(row)
+    val text = if (metric != null) metricText(row, metric, summary.period) else timeText(row)
     val openMetric = LocalOpenMetric.current?.takeIf { clickable }
     val openActivities = LocalOpenActivities.current?.takeIf { clickable }
     MetricTextRow(
@@ -118,18 +118,24 @@ private class RowWords(
 )
 
 @Composable
-private fun metricText(row: ComparedRow, metric: DetailMetric): RowText {
+private fun metricText(row: ComparedRow, metric: DetailMetric, period: TrendsPeriod): RowText {
     val change = ChangeRow(metric, row.recent, row.before, row.change)
+    // A month compares its average week, which would read as the sum of the named days.
+    val aWeek = if (metric == DetailMetric.Intensity && period == TrendsPeriod.Month) {
+        stringResource(R.string.trends_a_week)
+    } else {
+        null
+    }
     return RowText(
         shown = RowWords(
             rowTitle(metric),
-            rowValue(metric, row.recent),
+            listOfNotNull(rowValue(metric, row.recent), aWeek).joinToString(" "),
             rowValue(metric, row.before),
             differenceText(change),
         ),
         spoken = RowWords(
             rowTitle(metric, spoken = true),
-            spokenRowValue(metric, row.recent),
+            listOfNotNull(spokenRowValue(metric, row.recent), aWeek).joinToString(" "),
             spokenRowValue(metric, row.before),
             spokenDifference(change),
         ),

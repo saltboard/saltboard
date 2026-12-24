@@ -29,7 +29,8 @@ class RangeFactsTest {
         range: DetailRange = DetailRange.D7,
         date: LocalDate = today,
         charge: Boolean = false,
-    ) = RangeFacts.of(metric, history, date, today, range, charge)
+        compared: Boolean = true,
+    ) = RangeFacts.of(MetricDetailUiState(metric, date, today, range, history), charge, compared)
 
     @Test
     fun theLastFullDaysAreComparedWithAsManyBefore() {
@@ -122,16 +123,43 @@ class RangeFactsTest {
     fun theHotSeasonIsNamedWhenOneSideHasIt() {
         val october = LocalDate.parse("2026-10-07")
         val heartRate = (0L..60L).associate { october.minusDays(it) to 50.0 }
-        fun note(metric: DetailMetric) = RangeFacts.of(
-            metric,
-            HistoryData(primary = heartRate),
-            october,
-            today,
-            DetailRange.D7,
-        )!!.hotSeason
+        fun note(metric: DetailMetric) =
+            facts(metric, HistoryData(primary = heartRate), date = october)!!.hotSeason
         assertTrue(note(DetailMetric.HeartRate))
         assertFalse(note(DetailMetric.Hrv))
         val december = HistoryData(primary = series(14) { 50.0 })
         assertFalse(facts(DetailMetric.HeartRate, december)!!.hotSeason)
+    }
+
+    /** The days before the range come later, or not at all: the rest is said without them. */
+    @Test
+    fun withoutTheDaysBeforeNothingIsSaidAboutAChange() {
+        val nights = HistoryData(
+            primary = series(14) { 7.0 },
+            secondary = series(14) { if (it <= 6) 80.0 else 70.0 },
+        )
+        val facts = facts(DetailMetric.Sleep, nights, compared = false)!!
+        assertNull(facts.change)
+        assertEquals(80.0, facts.score!!.recent, eps)
+        assertNull(facts.score!!.before)
+        assertNull(facts.score!!.change)
+        assertFalse(facts.hotSeason)
+        assertNull(facts(DetailMetric.Steps, nights, compared = false))
+    }
+
+    @Test
+    fun onlyAWeekAndAMonthOfADailyMetricAreCompared() {
+        fun window(metric: DetailMetric, range: DetailRange) =
+            MetricDetailMath.comparedWindow(metric, today, range)
+        // 60 days, and one for a today that does not count yet.
+        assertEquals(today.minusDays(60), window(DetailMetric.Steps, DetailRange.D30)!!.start)
+        // The chart of a week reads its days before it anyway, for the usual.
+        assertTrue(
+            window(DetailMetric.Steps, DetailRange.D7)!!.start >
+                MetricDetailMath.fetchWindow(today, DetailRange.D7).start,
+        )
+        assertNull(window(DetailMetric.Steps, DetailRange.D90))
+        assertNull(window(DetailMetric.Weight, DetailRange.D30))
+        assertNull(window(DetailMetric.Vo2Max, DetailRange.D30))
     }
 }

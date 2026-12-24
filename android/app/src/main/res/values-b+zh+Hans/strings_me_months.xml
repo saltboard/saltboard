@@ -9,8 +9,12 @@
     <string name="me_changes_higher">高于平时</string>
     <string name="me_changes_lower">低于平时</string>
     <string name="me_changes_steady">基本平稳</string>
-    <string name="me_changes_days">最近 %1$s 天 %2$s，之前 %3$s</string>
-    <string name="me_changes_nights">最近 %1$s 晚 %2$s，之前 %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="other">最近 %1$s 天 %2$s，之前 %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="other">最近 %1$s 晚 %2$s，之前 %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">最近 %1$s 周每周 %2$s，之前 %3$s</string>
     <string name="me_reference_title">低于参考值</string>
     <string name="me_reference_intensity_title">每周强度分钟数，最近 %1$s 周</string>

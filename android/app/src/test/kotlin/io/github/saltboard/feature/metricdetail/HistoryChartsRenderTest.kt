@@ -154,6 +154,8 @@ class HistoryChartsRenderTest {
             }
         }
         compose.onNodeWithText(string(R.string.composition_legend_weigh_ins)).assertExists()
+        // How many readings the numbers count.
+        compose.onNodeWithContentDescription("30 weigh-ins").assertExists()
         compose.onNodeWithText(
             string(
                 R.string.composition_legend_average,

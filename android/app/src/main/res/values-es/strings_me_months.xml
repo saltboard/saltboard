@@ -9,8 +9,16 @@
     <string name="me_changes_higher">Más alto de lo habitual</string>
     <string name="me_changes_lower">Más bajo de lo habitual</string>
     <string name="me_changes_steady">Estable</string>
-    <string name="me_changes_days">últimos %1$s días %2$s, antes %3$s</string>
-    <string name="me_changes_nights">últimas %1$s noches %2$s, antes %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="one">último %1$s día %2$s, antes %3$s</item>
+        <item quantity="many">últimos %1$s de días %2$s, antes %3$s</item>
+        <item quantity="other">últimos %1$s días %2$s, antes %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">última %1$s noche %2$s, antes %3$s</item>
+        <item quantity="many">últimas %1$s de noches %2$s, antes %3$s</item>
+        <item quantity="other">últimas %1$s noches %2$s, antes %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">últimas %1$s semanas %2$s por semana, antes %3$s</string>
     <string name="me_reference_title">Por debajo de la referencia</string>
     <string name="me_reference_intensity_title">Minutos de intensidad por semana, últimas %1$s semanas</string>

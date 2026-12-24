@@ -89,12 +89,18 @@
     <string name="trends_group_other">Autres</string>
 
     <string name="trends_weight_title">Poids</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d pesée</item>
+        <item quantity="many">%1$d de pesées</item>
+        <item quantity="other">%1$d pesées</item>
+    </plurals>
 
 
     <string name="trends_chart_desc_empty">%1$s : aucune donnée sur cette période.</string>
     <string name="trends_a_week">par semaine</string>
     <string name="trends_today_so_far">aujourd’hui jusqu’ici</string>
     <string name="trends_total_so_far">Total %1$s, aujourd’hui compris jusqu’ici</string>
+    <string name="trends_today_included">aujourd’hui compris jusqu’ici</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="one">%1$d sur %2$d jour complet à l’objectif</item>
         <item quantity="many">%1$d sur %2$d de jours complets à l’objectif</item>

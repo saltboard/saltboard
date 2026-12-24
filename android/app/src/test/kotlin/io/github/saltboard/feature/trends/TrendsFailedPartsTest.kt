@@ -122,6 +122,15 @@ class TrendsFailedPartsTest {
         assertNotNull(s.restingHr.againstUsual)
     }
 
+    /** "Much like the week before" speaks of everything, so it needs everything. */
+    @Test
+    fun nothingChangedIsNotSaidOfAPeriodThatIsPartlyUnknown() {
+        // Sleep and HRV are about the same; the steps and the rest are unknown.
+        val s = summary(full.failing(TrendsInput.PreviousDays, TrendsInput.PreviousActivities))
+        assertNull(s.changes)
+        assertFalse(s.shows(TrendsCard.Compared, unreachable = false))
+    }
+
     @Test
     fun anUncachedPageShowsEachCardsOwnSkeleton() {
         val pages = listOf(

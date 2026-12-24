@@ -39,7 +39,6 @@ object TrendMath {
 
     /** Days in Garmin's HRV average, the dashed line next to the nightly values. */
     const val HRV_AVERAGE_DAYS = 7
-    const val DEFAULT_STEP_GOAL = 10_000.0
 
     /** Mean of the non-null values, null when there are none. */
     fun mean(values: List<Double?>): Double? {

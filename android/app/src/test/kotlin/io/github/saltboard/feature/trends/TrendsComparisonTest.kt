@@ -238,6 +238,19 @@ class TrendsComparisonTest {
         assertEquals((1.2 / februaryMean - 1) * 100, last.steps.change!!.change.delta, 0.01)
     }
 
+    /** An average week needs seven days: before that the tile shows none, so none is compared. */
+    @Test
+    fun aMonthComparesItsIntensityFromSevenCompletedDaysOn() {
+        val december = DateRange.month(d("2026-12-01"))
+        fun on(today: String) = page(TrendsPeriod.Month, december, d(today))
+        assertNull(on("2026-12-07").row(ComparedKind.Intensity))
+        assertTrue(on("2026-12-07").intensity.perWeek!!.soFar)
+        val eighth = on("2026-12-08")
+        val row = eighth.row(ComparedKind.Intensity)!!
+        assertFalse(eighth.intensity.perWeek!!.soFar)
+        assertEquals(eighth.intensity.perWeek!!.value, row.recent, eps)
+    }
+
     @Test
     fun aPastPeriodComparesWholeWithWhole() {
         // Steps and intensity alone: the card names only the strongest changes.

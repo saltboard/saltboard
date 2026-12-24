@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.me
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -197,15 +199,11 @@ private fun ChangeRowItem(row: ChangeRow, onOpen: ((DetailMetric, DetailRange) -
 @Composable
 private fun windowText(metric: DetailMetric, recent: String, before: String): String =
     when (metric) {
-        DetailMetric.Vo2Max, DetailMetric.FitnessAge -> stringResource(
-            R.string.me_changes_days,
-            Format.integer(Vo2Trend.HALF_DAYS),
-            recent,
-            before,
-        )
+        DetailMetric.Vo2Max, DetailMetric.FitnessAge ->
+            daysText(R.plurals.me_changes_days, Vo2Trend.HALF_DAYS, recent, before)
 
         DetailMetric.Sleep ->
-            stringResource(R.string.me_changes_nights, GuideNumbers.baselineDays(), recent, before)
+            daysText(R.plurals.me_changes_nights, TrendMath.BASELINE_DAYS, recent, before)
 
         DetailMetric.Intensity -> stringResource(
             R.string.me_changes_weeks,
@@ -214,9 +212,12 @@ private fun windowText(metric: DetailMetric, recent: String, before: String): St
             before,
         )
 
-        else ->
-            stringResource(R.string.me_changes_days, GuideNumbers.baselineDays(), recent, before)
+        else -> daysText(R.plurals.me_changes_days, TrendMath.BASELINE_DAYS, recent, before)
     }
+
+@Composable
+private fun daysText(@PluralsRes text: Int, days: Int, recent: String, before: String): String =
+    pluralStringResource(text, days, Format.integer(days), recent, before)
 
 /** [MeChangesCard] while its past loads, in the size of a usual one. */
 @Composable

@@ -60,7 +60,10 @@ internal class MetricHistoryLoader(
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
 
-    /** Weight and VO2max: the backwards search for the hero, apart from the history load. */
+    /**
+     * What is read apart from the history load, one per metric: the backwards search for the hero of
+     * Weight and VO2max, and the compared days of the others.
+     */
     private var searchJob: Job? = null
 
     /** Fetch time of each loaded chunk's / sample's live data (null = final). */
@@ -126,10 +129,39 @@ internal class MetricHistoryLoader(
         }
     }
 
-    /** The hero's backwards search: Weight from [searchEnd], VO2max before the range's chunks. */
+    /**
+     * What waits until the chart is there: the hero's backwards search (Weight from [searchEnd],
+     * VO2max before the range's chunks), or the days the range is compared with.
+     */
     private fun searchOlder(searchEnd: LocalDate, refresh: Boolean) {
         searchOlderWeighIn(searchEnd, refresh)
         searchOlderVo2Change()
+        loadComparedDays()
+    }
+
+    /**
+     * The blocks of [MetricDetailMath.comparedWindow] before the chart's, newest first, in a job of
+     * their own: only the line about the change waits for them. They are settled, so the cache
+     * answers when it can; the others are quiet reads ([GarminRepository.quietly]): a 429, or a
+     * running cooldown, fails at once without a retry or a sync-status message, and any failure
+     * leaves the line out until the next load.
+     */
+    private fun loadComparedDays() {
+        val s = state.value
+        val window = MetricDetailMath.comparedWindow(metric, s.date, s.range) ?: return
+        searchJob?.cancel()
+        val older = MetricDetailMath.chunks(window, metric.source.chunkDays, clock.today())
+            .filter { it !in loadedChunks }
+        if (older.isEmpty()) return
+        searchJob = scope.launch {
+            for (chunk in older) {
+                val loaded = loadPart {
+                    repository.quietly { fetchChunk(chunk, refresh = false) }
+                }.valueOrNull ?: break
+                loadedChunks += chunk
+                addChunk(chunk, loaded)
+            }
+        }
     }
 
     /**
@@ -424,7 +456,10 @@ internal class MetricHistoryLoader(
      */
     suspend fun peekHistory(date: LocalDate) {
         if (metric.source == HistorySource.FitnessAgeWeekly) return
-        val window = MetricDetailMath.fetchWindow(date, state.value.range, metric)
+        val range = state.value.range
+        val shown = MetricDetailMath.fetchWindow(date, range, metric)
+        val compared = MetricDetailMath.comparedWindow(metric, date, range)
+        val window = DateRange(minOf(shown.start, compared?.start ?: shown.start), date)
         val chunks = MetricDetailMath.chunks(window, metric.source.chunkDays, clock.today())
         for (chunk in chunks.filter { it !in loadedChunks }) {
             val fetched = repository.withDataAge {

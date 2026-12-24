@@ -59,6 +59,9 @@ object MetricChange {
 
     fun tenths(value: Double): Double = whole(value * 10) / 10
 
-    /** Seconds in whole minutes, as a duration shows them. */
+    /** Seconds in whole minutes, as an average duration shows them. */
     fun wholeMinutes(seconds: Double): Double = whole(seconds / 60) * 60
+
+    /** The full minutes of an activity's time, as the activity list counts them (`Format.duration`). */
+    fun fullMinutes(seconds: Double): Double = floor(whole(seconds) / 60) * 60
 }

@@ -92,12 +92,18 @@
     <string name="trends_group_other">Outros</string>
 
     <string name="trends_weight_title">Peso</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d pesagem</item>
+        <item quantity="many">%1$d de pesagens</item>
+        <item quantity="other">%1$d pesagens</item>
+    </plurals>
 
 
     <string name="trends_chart_desc_empty">%1$s: sem dados neste período.</string>
     <string name="trends_a_week">por semana</string>
     <string name="trends_today_so_far">hoje até agora</string>
     <string name="trends_total_so_far">Total %1$s, com o de hoje até agora</string>
+    <string name="trends_today_included">com o de hoje até agora</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="one">%1$d de %2$d dia completo com a meta atingida</item>
         <item quantity="many">%1$d de %2$d de dias completos com a meta atingida</item>

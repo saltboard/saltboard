@@ -107,6 +107,30 @@ class MetricDetailHistoryTest {
         assertEquals(0, vm.state.value.failedChunks)
     }
 
+    /** The days a month is compared with hold up only their own line, never the chart (#350). */
+    @Test
+    fun theComparedDaysComeAfterTheChartAndFailQuietly() = runTest(dispatcher) {
+        val repo = MetricDetailFakeRepo()
+        repo.historyStart = MetricDetailMath.fetchWindow(today, DetailRange.D30).start
+        val vm = viewModel(DetailMetric.Steps, repo)
+        advanceUntilIdle()
+        val chart = vm.state.value
+        assertFalse(chart.historyLoading)
+        assertEquals(0, chart.failedChunks)
+        assertNull(chart.error)
+        assertFalse(MetricDetailMath.isComparedRead(chart))
+        val calls = repo.historyCalls.toList()
+        assertEquals("newest first", calls.sortedByDescending { it.start }, calls)
+
+        repo.historyStart = null
+        vm.retry()
+        advanceUntilIdle()
+        assertTrue(MetricDetailMath.isComparedRead(vm.state.value))
+        // Only what was missing is asked for again.
+        assertEquals(calls.last(), repo.historyCalls.drop(calls.size).first())
+        assertTrue(calls.dropLast(1).none { it in repo.historyCalls.drop(calls.size) })
+    }
+
     @Test
     fun aShorterRangeReusesTheLoadedChunks() = runTest(dispatcher) {
         val repo = MetricDetailFakeRepo()

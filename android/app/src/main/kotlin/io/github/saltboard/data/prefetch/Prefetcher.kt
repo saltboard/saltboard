@@ -3,7 +3,6 @@
 
 package io.github.saltboard.data.prefetch
 
-import androidx.compose.runtime.getValue
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange

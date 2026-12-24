@@ -9,6 +9,7 @@ import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 
 /*
@@ -108,8 +109,11 @@ object TrendsAggregator {
             put(ComparedKind.BodyBattery, periodDays.compared { it.bbHighOrNull() })
             put(ComparedKind.Stress, periodDays.compared { it.stressOrNull() })
         }
+        // "Much like the week before" is only said when everything was compared.
+        val unknown = comparedInputs(isComplete).any { parts.part(it) is Part.Failed }
         // An empty period has its hint card; "0 min of activity" would say nothing more.
-        val changes = PeriodChanges.of(compared, completed).takeUnless { summary.isEmpty }
+        val changes = PeriodChanges.of(compared, completed)
+            ?.takeUnless { summary.isEmpty || (unknown && it.rows.isEmpty()) }
         return summary.copy(changes = changes)
     }
 
@@ -144,7 +148,7 @@ object TrendsAggregator {
     /**
      * The intensity minutes that are compared: the totals of two finished weeks (a running week's
      * total is not comparable with a full one), or a month's average per week over its completed
-     * days.
+     * days, from the first seven on, when the tile shows it too.
      */
     private fun intensityCompared(
         period: TrendsPeriod,
@@ -153,6 +157,7 @@ object TrendsAggregator {
     ): Compared? = when {
         period == TrendsPeriod.Month ->
             days.compared({ perWeekAverage(TrendMath.sum(it), it.size) }) { it.intensityOrNull() }
+                .takeIf { it.days != null && it.days.dayCount >= DAYS_A_WEEK }
 
         isComplete -> days.compared(TrendMath::sum) { it.intensityOrNull() }
 

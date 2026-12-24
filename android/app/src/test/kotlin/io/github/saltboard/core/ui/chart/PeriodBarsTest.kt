@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.chart
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -59,5 +60,22 @@ class PeriodBarsTest {
         // A value above the highest bar still stands inside the chart.
         val low = plot(listOf(10_000.0, 100.0))
         assertEquals(true, low.textSpot(1, width = 60, height = 8, pad = 3f)!!.bottom <= 110f)
+    }
+
+    /** The goal line leaves out the value of a day just under it, which stands above its bar. */
+    @Test
+    fun theLineNeverStrikesThroughAValue() {
+        // Bars of 76 px in slots of 100 px: the first passes the line, the second ends just under it.
+        val plot = plot(listOf(9_000.0, 7_500.0, null, null, null, null, null), line = 8_000.0)
+        val y = plot.lineY!!
+        assertEquals(true, plot.bar(0)!!.top < y && plot.bar(1)!!.top > y)
+        val value = Rect(102f, y - 4f, 198f, y + 4f)
+        val pieces = plot.linePieces(listOf(null, value))
+        assertEquals(listOf(null, 0, null, null), pieces.map { it.bar })
+        assertEquals(value.left, pieces[2].to, eps)
+        assertEquals(value.right, pieces[3].from, eps)
+        assertEquals(700f, pieces.last().to, eps)
+        // Without a value in its way the line is whole.
+        assertEquals(3, plot.linePieces(emptyList()).size)
     }
 }

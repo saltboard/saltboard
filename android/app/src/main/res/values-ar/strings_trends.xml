@@ -110,12 +110,21 @@
 
     <!-- Weight -->
     <string name="trends_weight_title">الوزن</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="zero">&#x200F;%1$d قياس وزن</item>
+        <item quantity="one">قياس وزن واحد</item>
+        <item quantity="two">قياسا وزن</item>
+        <item quantity="few">&#x200F;%1$d قياسات وزن</item>
+        <item quantity="many">&#x200F;%1$d قياسًا للوزن</item>
+        <item quantity="other">&#x200F;%1$d قياس وزن</item>
+    </plurals>
 
 
     <string name="trends_chart_desc_empty">&#x200F;%1$s: لا توجد بيانات لهذه الفترة.</string>
     <string name="trends_a_week">أسبوعيًا</string>
     <string name="trends_today_so_far">اليوم حتى الآن</string>
     <string name="trends_total_so_far">المجموع %1$s، ويشمل اليوم حتى الآن</string>
+    <string name="trends_today_included">يشمل اليوم حتى الآن</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="zero">أيام كاملة تحقق فيها الهدف: %1$d من %2$d</item>
         <item quantity="one">أيام كاملة تحقق فيها الهدف: %1$d من %2$d</item>

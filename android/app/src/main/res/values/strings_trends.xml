@@ -97,6 +97,11 @@
 
     <!-- Weight -->
     <string name="trends_weight_title">Weight</string>
+    <!-- Under the lowest, average and highest weight of a range: how many readings they count -->
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d weigh-in</item>
+        <item quantity="other">%1$d weigh-ins</item>
+    </plurals>
 
     <!-- Chart descriptions for TalkBack -->
     <string name="trends_chart_desc_empty">%1$s: no data for this period.</string>
@@ -106,6 +111,8 @@
     <!-- Behind or under today's own number, on the first day of a week or month -->
     <string name="trends_today_so_far">today so far</string>
     <string name="trends_total_so_far">Total %1$s, today included so far</string>
+    <!-- A line of its own right under a total ("16.2 km"), before its average a day -->
+    <string name="trends_today_included">today included so far</string>
     <!-- A full day is over: today is not counted yet. The plural agrees with %2$d -->
     <plurals name="trends_full_days_at_goal">
         <item quantity="one">%1$d of %2$d full day at goal</item>

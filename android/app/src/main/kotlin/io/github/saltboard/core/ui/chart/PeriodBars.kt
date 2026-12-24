@@ -194,7 +194,36 @@ internal class BarPlot(
         }
         return Rect(left, y, left + width, y + height)
     }
+
+    /**
+     * The line from end to end. Over a bar it takes the colour of the bar's text, so it is seen
+     * there too, and it leaves out the values at their [spots], which it would strike through: also
+     * the one above the bar of a day just under the line.
+     */
+    fun linePieces(spots: List<Rect?>): List<LinePiece> {
+        val y = lineY ?: return emptyList()
+        val pieces = mutableListOf<LinePiece>()
+        var x = span.left
+        values.indices.sortedBy(::middle).forEach { i ->
+            val crossed = bar(i)?.takeIf { it.top < y }
+            val spot = spots.getOrNull(i)?.takeIf { y in it.top..it.bottom }
+            if (crossed != null) {
+                pieces += LinePiece(x, crossed.left)
+                pieces += LinePiece(crossed.left, spot?.left ?: crossed.right, i)
+                if (spot != null) pieces += LinePiece(spot.right, crossed.right, i)
+                x = crossed.right
+            } else if (spot != null) {
+                pieces += LinePiece(x, spot.left)
+                x = spot.right
+            }
+        }
+        pieces += LinePiece(x, span.right)
+        return pieces.filter { it.to > it.from }
+    }
 }
+
+/** A part of the line of [PeriodBars]; [bar] is the day whose bar it crosses, null on the card. */
+internal data class LinePiece(val from: Float, val to: Float, val bar: Int? = null)
 
 /** The bars, today's outline, the marks of days without one, the values and the labels. */
 private fun DrawScope.drawDays(
@@ -267,10 +296,7 @@ private fun DrawScope.drawNoBar(
     }
 }
 
-/**
- * The dashed line with its label. It passes over the bars in the colour of their text, so it is seen
- * on them too, and leaves out the values, which it would strike through.
- */
+/** The dashed line in its [BarPlot.linePieces], with its label. */
 private fun DrawScope.drawLine(
     plot: BarPlot,
     data: PeriodBarData,
@@ -279,26 +305,23 @@ private fun DrawScope.drawLine(
 ) {
     val y = plot.lineY ?: return
     val step = 4.dp.toPx()
-    fun piece(from: Float, to: Float, color: Color) {
-        if (to <= from) return
-        // One rhythm of dashes along the whole line.
-        val phase = (from - plot.span.left) % (2 * step)
-        val effect = PathEffect.dashPathEffect(floatArrayOf(step, step), phase)
-        drawLine(color, Offset(from, y), Offset(to, y), 1.5.dp.toPx(), pathEffect = effect)
-    }
-    var x = plot.span.left
-    data.values.indices.sortedBy { plot.middle(it) }.forEach { i ->
-        val bar = plot.bar(i)?.takeIf { it.top < y } ?: return@forEach
-        val color = if (i == data.today) colors.ink else colors.onBar
-        val spot = texts.values.getOrNull(i)
+    val spots = data.values.indices.map { i ->
+        texts.values.getOrNull(i)
             ?.let { plot.textSpot(i, it.size.width, it.size.height, TEXT_PAD.toPx()) }
-            ?.takeIf { y in it.top..it.bottom }
-        piece(x, bar.left, colors.ink)
-        piece(bar.left, spot?.left ?: bar.right, color)
-        if (spot != null) piece(spot.right, bar.right, color)
-        x = bar.right
     }
-    piece(x, plot.span.right, colors.ink)
+    plot.linePieces(spots).forEach { piece ->
+        // One rhythm of dashes along the whole line.
+        val phase = (piece.from - plot.span.left) % (2 * step)
+        val effect = PathEffect.dashPathEffect(floatArrayOf(step, step), phase)
+        val onBar = piece.bar != null && piece.bar != data.today
+        drawLine(
+            if (onBar) colors.onBar else colors.ink,
+            Offset(piece.from, y),
+            Offset(piece.to, y),
+            1.5.dp.toPx(),
+            pathEffect = effect,
+        )
+    }
     texts.line?.let { label ->
         val left = plot.span.axisLabelX(label.size.width.toFloat(), LINE_GAP.toPx())
         drawText(label, colors.ink, Offset(left, (y - label.size.height / 2f).coerceAtLeast(0f)))

@@ -17,7 +17,7 @@ never ellipsizes). Parts are joined with " · " and a part without data is left 
 
 | Place | Set summed | Parts | Shown when |
 |---|---|---|---|
-| Activities tab and a list pushed from Trends, under the filter chips | every activity matching the current Type + Period filter (no filter = the whole history), from the local activity index | count · distance · time · water time · active kcal | the index is complete (a half-built index would show wrong totals) |
+| Activities tab and a list pushed from Trends, under the filter chips | every activity matching the current Type + Period filter (no filter = the whole history), from the local activity index | count · distance · time · water time · active kcal | the index holds every activity of the period: it is complete or, as it is read newest first, reaches back past the period's first day. So a week or month of Trends has its totals after the first page of a new account's index; a half-built index would show wrong totals of the whole history |
 
 Not shown on Today, whose rows say it all, in the sports of Trends, which have a row each, or on the activity detail (it
 has its own stats). Other lists were checked: the Runs list of a wakesurf session has its own summary

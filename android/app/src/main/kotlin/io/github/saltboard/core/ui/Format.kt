@@ -216,7 +216,7 @@ object Format {
 
     /** Signed minutes -> `−20m`, `+1h 05m`, `0m` (a true minus sign, like Garmin Connect). */
     fun signedMinutes(minutes: Int): String {
-        val total = kotlin.math.abs(minutes).toLong()
+        val total = abs(minutes).toLong()
         val magnitude = hoursMinutesRaw(total / 60, total % 60)
         return Bidi.isolate(
             when {

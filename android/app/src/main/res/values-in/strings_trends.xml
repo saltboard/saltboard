@@ -81,12 +81,16 @@
     <string name="trends_group_other">Lainnya</string>
 
     <string name="trends_weight_title">Berat badan</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="other">%1$d penimbangan</item>
+    </plurals>
 
 
     <string name="trends_chart_desc_empty">%1$s: tidak ada data untuk periode ini.</string>
     <string name="trends_a_week">per minggu</string>
     <string name="trends_today_so_far">hari ini sejauh ini</string>
     <string name="trends_total_so_far">Total %1$s, termasuk hari ini sejauh ini</string>
+    <string name="trends_today_included">termasuk hari ini sejauh ini</string>
     <plurals name="trends_full_days_at_goal">
         <item quantity="other">%1$d dari %2$d hari penuh mencapai target</item>
     </plurals>
