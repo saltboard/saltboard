@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,14 +63,14 @@ fun CardHeader(
                 Spacer(Modifier.weight(1f))
             } else {
                 Column(Modifier.weight(1f)) {
-                    WholeWordsText(title, titleStyle, titleModifier)
+                    Box(titleModifier) { WholeWordsText(title, titleStyle) }
                     detail?.invoke()
                 }
             }
             if (chevron) TrendChevron(tint = chevronTint)
         }
         if (titleBelow) {
-            WholeWordsText(title, titleStyle, titleModifier)
+            Box(titleModifier) { WholeWordsText(title, titleStyle) }
             detail?.invoke()
         }
     }

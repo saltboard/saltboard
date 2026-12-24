@@ -4,10 +4,6 @@
 package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.metric.SessionRow
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.Measure
-import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.model.ActivityListItem
 import java.time.YearMonth
 
 /*
@@ -39,4 +35,3 @@ fun groupByMonth(rows: List<SessionRow>): List<MonthSection> {
     if (started) sections += MonthSection(current, bucket)
     return sections
 }
-
