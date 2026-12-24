@@ -100,12 +100,12 @@
         <item quantity="many">%1$d sur %2$d de jours complets à l’objectif</item>
         <item quantity="other">%1$d sur %2$d jours complets à l’objectif</item>
     </plurals>
-    <string name="trends_less_week_days">%1$s : %2$s de moins que la semaine d’avant</string>
-    <string name="trends_more_week_days">%1$s : %2$s de plus que la semaine d’avant</string>
-    <string name="trends_same_week_days">%1$s : à peu près comme la semaine d’avant</string>
-    <string name="trends_less_month_days">%1$s : %2$s de moins que le mois d’avant</string>
-    <string name="trends_more_month_days">%1$s : %2$s de plus que le mois d’avant</string>
-    <string name="trends_same_month_days">%1$s : à peu près comme le mois d’avant</string>
+    <string name="trends_less_week_days">%1$s : %2$s de moins que la semaine d’avant</string>
+    <string name="trends_more_week_days">%1$s : %2$s de plus que la semaine d’avant</string>
+    <string name="trends_same_week_days">%1$s : à peu près comme la semaine d’avant</string>
+    <string name="trends_less_month_days">%1$s : %2$s de moins que le mois d’avant</string>
+    <string name="trends_more_month_days">%1$s : %2$s de plus que le mois d’avant</string>
+    <string name="trends_same_month_days">%1$s : à peu près comme le mois d’avant</string>
     <string name="trends_less_week">%1$s de moins que la semaine d’avant</string>
     <string name="trends_more_week">%1$s de plus que la semaine d’avant</string>
     <string name="trends_same_week">À peu près comme la semaine d’avant</string>

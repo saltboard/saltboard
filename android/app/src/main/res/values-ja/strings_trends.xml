@@ -108,5 +108,5 @@
     <string name="trends_lower_than_usual">普段より低い</string>
     <string name="trends_bb_to">〜 %1$s</string>
     <string name="trends_bb_high_low">最高と最低</string>
-    <string name="trends_bb_highs">1日の最高 %1$s〜%2$s</string>
+    <string name="trends_bb_highs">日ごとの最高 %1$s〜%2$s</string>
 </resources>

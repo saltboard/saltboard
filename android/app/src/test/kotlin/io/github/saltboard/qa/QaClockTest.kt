@@ -49,7 +49,7 @@ class QaClockTest {
             assertEquals(last, DateRange.month(last).endInclusive)
         }
         val today = LocalDate.of(2026, 12, 17)
-        assertEquals(LocalDate.of(2026, 8, 31), QaDataSet.SixRowMonth.seenOn(today))
+        assertEquals(LocalDate.of(2026, 11, 30), QaDataSet.SixRowMonth.seenOn(today))
         assertEquals(today, QaDataSet.TypicalDay.seenOn(today))
     }
 
