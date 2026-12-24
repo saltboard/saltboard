@@ -48,9 +48,13 @@ import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.titleRes
+import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
 

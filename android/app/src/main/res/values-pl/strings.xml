@@ -8,6 +8,7 @@
     <string name="nav_today">Dziś</string>
     <string name="nav_trends">Trendy</string>
     <string name="nav_activities">Aktywności</string>
+    <string name="nav_me">Ja</string>
     <string name="activities_title">Aktywności</string>
 
     <!-- Common actions -->

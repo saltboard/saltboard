@@ -6,6 +6,8 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.CaloriesV2
 import io.github.saltboard.data.model.DailySummaryV2

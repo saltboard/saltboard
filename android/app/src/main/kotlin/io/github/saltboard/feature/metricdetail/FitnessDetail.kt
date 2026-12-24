@@ -43,13 +43,16 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
+import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessPeriodText
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
+import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unitOf
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

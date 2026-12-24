@@ -68,6 +68,7 @@
     <string name="hint_offline_body_day">Liczby z tego dnia wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
     <string name="hint_offline_body_week">Liczby z tego tygodnia wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
     <string name="hint_offline_body_month">Liczby z tego miesiąca wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
+    <string name="hint_offline_body_me">Twoje liczby wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
     <string name="hint_failed_title">Brak połączenia z Garminem</string>
     <string name="hint_failed_body">Garmin nie odpowiedział. Twoje dane są tam bezpieczne — spróbuj ponownie za chwilę.</string>
     <string name="hint_rate_limited_title">Garmin potrzebuje przerwy</string>
@@ -148,7 +149,7 @@
     <string name="today_latest_activity">Ostatnia aktywność</string>
     <string name="today_weight_title">Waga</string>
     <string name="today_weight_body_fat">Tkanka tłuszczowa %1$s%%</string>
-    <string name="today_weight_latest_at">Ostatni pomiar o %1$s</string>
+    <string name="today_vo2_new">Nowy szacunek VO2max</string>
     <!-- Insights -->
     <string name="today_insight_r1">Tętno spoczynkowe jest podwyższone, a HRV niższe niż zwykle. Organizm może być obciążony, więc rozważ lżejszy dzień.</string>
     <string name="today_insight_r2">Od kilku dni tętno spoczynkowe jest wyższe niż zwykle. Może to wynikać z braku odpoczynku, upału albo intensywnego tygodnia.</string>

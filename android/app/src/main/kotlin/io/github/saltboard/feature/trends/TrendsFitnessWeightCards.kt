@@ -88,7 +88,7 @@ internal fun WeightCard(summary: TrendsSummary) {
 }
 
 /**
- * The Weight card of a period without weigh-ins (#143), like Today's Weight card: the latest
+ * The Weight card of a period without weigh-ins (#143), like Me's weight row: the latest
  * weigh-in before it, muted, with "Last weigh-in ‹date›" (the history icon when it is out of
  * date, so the state is never colour alone) and its body fat. No change and no average: the
  * weigh-in is not the period's.

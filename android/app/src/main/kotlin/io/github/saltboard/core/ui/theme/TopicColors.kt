@@ -57,8 +57,13 @@ data class DataTones(
 data class SaltboardTopicColors(
     /** The card without a topic colour; the topic then shows in the badge alone. */
     val neutral: CardTone,
-    /** The screen's one strong card: the steps of Today. Its badge and bar take the text colour. */
+    /**
+     * The strong card of a screen about activity: the steps of Today, and of Me in the first weeks.
+     * Its badge and bar take the text colour.
+     */
     val hero: CardTone,
+    /** The strong card of Me: VO2max. As [hero], in the colour of fitness; never both on a screen. */
+    val fitnessHero: CardTone,
     val data: DataTones,
     private val topics: Map<Topic, TopicColors>,
 ) {
@@ -71,6 +76,7 @@ private val DarkNeutral = CardTone(Color(0xFF1A2630), Color(0xFFE8F0F0), Color(0
 val SaltboardLightTopicColors = SaltboardTopicColors(
     neutral = LightNeutral,
     hero = CardTone(Color(0xFFFFC048), Color(0xFF402800), Color(0xFF5D3F0B)),
+    fitnessHero = CardTone(Color(0xFF88D878), Color(0xFF082808), Color(0xFF1F451B)),
     data = DataTones(
         sleepDeep = Color(0xFF2C1C88),
         sleepLight = Color(0xFF7A62D8),
@@ -122,6 +128,7 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
 val SaltboardDarkTopicColors = SaltboardTopicColors(
     neutral = DarkNeutral,
     hero = CardTone(Color(0xFFF0A838), Color(0xFF301C00), Color(0xFF4D3108)),
+    fitnessHero = CardTone(Color(0xFF7CCB6C), Color(0xFF062006), Color(0xFF1B3E16)),
     data = DataTones(
         sleepDeep = Color(0xFFCFC6FF),
         sleepLight = Color(0xFF8878D8),

@@ -27,7 +27,8 @@ class SyntheticAccountTest {
 
     @Test
     fun everyDataSetLoadsEveryKindOfData() {
-        QaDataSet.entries.filter { it != QaDataSet.EmptyAccount }.forEach { set ->
+        val young = setOf(QaDataSet.EmptyAccount, QaDataSet.NineDays, QaDataSet.ThreeWeeks)
+        QaDataSet.entries.filter { it !in young }.forEach { set ->
             val account = account(set)
             val today = account.today
             assertNotNull(set.key, account.dailySummary(today))
@@ -35,7 +36,7 @@ class SyntheticAccountTest {
             assertEquals(set.key, 365, account.dailySummaries(year).size)
             assertEquals(set.key, 365, account.steps(year).size)
             assertEquals(set.key, 365, account.bodyBattery(year).size)
-            assertTrue(set.key, account.maxMetrics(year).isNotEmpty())
+            assertEquals(set.key, set.hasVo2Max, account.maxMetrics(year).isNotEmpty())
             assertTrue(set.key, account.activities.isNotEmpty())
             account.activities.forEach { assertNotNull(set.key, account.activity(it.id)) }
         }
@@ -69,6 +70,35 @@ class SyntheticAccountTest {
         assertTrue(account.dailySummaries(year).isEmpty())
         assertTrue(account.weighIns(year).isEmpty())
         assertTrue(account.activities.isEmpty())
+    }
+
+    /** What Garmin cannot say in the first weeks, and what a watch without VO2max never says. */
+    @Test
+    fun aYoungAccountHasOnlyItsFirstDays() {
+        fun statuses(account: SyntheticAccount) =
+            account.hrvSummaries(year).mapNotNull { it.status }.toSet()
+
+        val nineDays = account(QaDataSet.NineDays)
+        // Nine full days and today.
+        assertEquals(10, nineDays.dailySummaries(year).size)
+        assertTrue(nineDays.maxMetrics(year).isEmpty())
+        assertNull(nineDays.fitnessAge(nineDays.today))
+        assertEquals(setOf("NONE"), statuses(nineDays))
+
+        val threeWeeks = account(QaDataSet.ThreeWeeks)
+        assertEquals(20, threeWeeks.dailySummaries(year).size)
+        assertTrue(threeWeeks.maxMetrics(year).isNotEmpty())
+        assertNull(threeWeeks.fitnessAge(threeWeeks.today))
+        assertEquals(setOf("NONE"), statuses(threeWeeks))
+
+        val oneYear = account(QaDataSet.OneYear)
+        assertEquals(oneYear.today.minusYears(1), oneYear.firstDay)
+        assertTrue("NONE" !in statuses(oneYear))
+
+        val noVo2Max = account(QaDataSet.NoVo2Max)
+        val all = DateRange(noVo2Max.firstDay, noVo2Max.today)
+        assertTrue(noVo2Max.maxMetrics(all).isEmpty())
+        assertNotNull(noVo2Max.fitnessAge(noVo2Max.today))
     }
 
     @Test

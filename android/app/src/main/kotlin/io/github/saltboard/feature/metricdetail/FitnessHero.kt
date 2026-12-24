@@ -25,11 +25,15 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Status
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.FitnessChangeLine
 import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.titleRes
+import io.github.saltboard.core.ui.unitOf
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -38,7 +42,7 @@ private val DayFormat: DateTimeFormatter get() = Format.formatter(DateSkeleton.D
 /** What [FitnessHero] shows and reads once there is a value. */
 private class FitnessHeroContent(
     val number: String,
-    val changes: List<HeroChange>,
+    val changes: List<FitnessChange>,
     val lines: List<HeroLine>,
     val stale: Boolean,
 )
@@ -166,7 +170,7 @@ private fun fitnessHeroContent(
         number = Format.integer(FitnessMath.roundHalfUp(latestValue)),
         changes = listOfNotNull(
             change?.let {
-                HeroChange(
+                FitnessChange(
                     change = it,
                     shown = fitnessChangeText(it, state.range),
                     spoken = fitnessChangeText(it, state.range, spoken = true),

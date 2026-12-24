@@ -7,6 +7,7 @@
     <string name="nav_today">Сегодня</string>
     <string name="nav_trends">Тренды</string>
     <string name="nav_activities">Занятия</string>
+    <string name="nav_me">Я</string>
     <string name="activities_title">Занятия</string>
 
     <string name="action_back">Назад</string>

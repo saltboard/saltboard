@@ -48,12 +48,16 @@ import io.github.saltboard.core.ui.components.SaltboardHintTone
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
+import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.titleRes
+import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.data.error.GarminException
 import kotlin.math.abs
 

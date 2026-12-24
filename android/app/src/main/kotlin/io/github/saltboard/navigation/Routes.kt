@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.art.MeFilledIcon
+import io.github.saltboard.core.ui.art.MeOutlinedIcon
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.art.TrendsFilledIcon
@@ -32,6 +34,14 @@ data object TrendsRoute
 
 @Serializable
 data object ActivitiesRoute
+
+/** How the person is doing over the years (docs/ux-me.md); the way to the settings. */
+@Serializable
+data object MeRoute
+
+/** The list of every metric with a detail (docs/ux-me.md section 6), pushed from Me. */
+@Serializable
+data object AllMetricsRoute
 
 @Serializable
 data class ActivityDetailRoute(val activityId: Long)
@@ -99,7 +109,7 @@ data object NetworkLogRoute
 data class NetworkLogEntryRoute(val entryId: Long)
 
 /**
- * Destinations of the navigation bar/rail (product.md: Today, Trends, Activities).
+ * Destinations of the navigation bar/rail (product.md: Today, Trends, Activities, Me).
  * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,
  * [icon] (outlined) otherwise.
  */
@@ -117,4 +127,5 @@ enum class TopLevelDestination(
         SurferOutlinedIcon,
         SurferFilledIcon,
     ),
+    Me(MeRoute, R.string.nav_me, MeOutlinedIcon, MeFilledIcon),
 }

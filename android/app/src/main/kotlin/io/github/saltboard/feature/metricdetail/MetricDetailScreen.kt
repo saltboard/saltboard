@@ -62,6 +62,7 @@ import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">Seit %1$s</string>
+    <string name="me_since_day">Seit dem %1$s</string>
+    <string name="me_vo2_running">VO2max, Laufen</string>
+    <string name="me_vo2_cycling">VO2max, Radfahren</string>
+    <string name="me_vo2_estimate">Fitness-Schätzung, %1$s</string>
+    <string name="me_vo2_dots">Punkte sind Schätzungen</string>
+    <string name="me_vo2_dots_and_lines">Punkte sind Schätzungen, Linien der typische Wert pro Jahr</string>
+    <string name="me_steps_a_day">pro Tag</string>
+    <string name="me_course">von %1$s am %2$s auf %3$s am %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="one">Schnitt aus %1$s Tag</item>
+        <item quantity="other">Schnitt aus %1$s Tagen</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">Schnitt aus %1$s ganzem Tag</item>
+        <item quantity="other">Schnitt aus %1$s ganzen Tagen</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">Schnitt aus %1$s Nacht</item>
+        <item quantity="other">Schnitt aus %1$s Nächten</item>
+    </plurals>
+    <string name="me_learning_title">Deine Uhr lernt dich noch kennen</string>
+    <string name="me_learning_usual">Höher oder niedriger als üblich</string>
+    <string name="me_learning_usual_days">Dein üblicher Wert wird ermittelt, %1$s von %2$s Tagen</string>
+    <string name="me_learning_hrv">HFV-Status</string>
+    <string name="me_learning_hrv_nights">Nach etwa drei Wochen mit Nächten, bisher %1$s von %2$s</string>
+    <string name="me_learning_vo2_text">Nach ein paar Läufen oder zügigen Spaziergängen im Freien mit Herzfrequenz</string>
+    <string name="me_learning_age_text">Folgt, sobald Garmin genug Wochen von dir hat</string>
+    <string name="me_all_metrics">Alle Werte</string>
+    <string name="me_all_metrics_detail">Jede Zahl mit ihrem Verlauf</string>
+    <string name="topic_activity">Aktivität</string>
+    <string name="topic_heart">Herz</string>
+    <string name="topic_energy">Energie</string>
+    <string name="topic_body">Körper</string>
+</resources>

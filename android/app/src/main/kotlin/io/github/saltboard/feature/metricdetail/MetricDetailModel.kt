@@ -20,6 +20,8 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLabel
+import io.github.saltboard.core.ui.chart.monthStartLabels
+import io.github.saltboard.core.ui.chart.yearLabels
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.DayOfWeek
@@ -164,6 +166,7 @@ object MetricDetailMath {
         locale: Locale = Format.locale(),
     ): List<ChartLabel> {
         if (range == DetailRange.All) return yearLabels(window)
+        if (range == DetailRange.D90) return monthStartLabels(window, locale)
         val days = window.days()
         return days.mapIndexedNotNull { i, d ->
             val text = when (range) {
@@ -171,14 +174,6 @@ object MetricDetailMath {
                     0
                 ) {
                     Format.digits(d.dayOfMonth.toLong())
-                } else {
-                    null
-                }
-
-                DetailRange.D90 -> if (d.dayOfMonth ==
-                    1
-                ) {
-                    d.month.getDisplayName(TextStyle.SHORT, locale)
                 } else {
                     null
                 }
@@ -192,30 +187,11 @@ object MetricDetailMath {
                 }
 
                 // Returned above.
-                DetailRange.All -> null
+                DetailRange.D90, DetailRange.All -> null
             }
             text?.let { ChartLabel(i.toDouble(), it) }
         }
     }
-
-    /**
-     * The years of [window], each label in the middle of its days, under its median. A year with
-     * less than half its days in the window is labelled only if its text fits them.
-     */
-    private fun yearLabels(window: DateRange): List<ChartLabel> =
-        (window.start.year..window.endInclusive.year).map { year ->
-            val first = maxOf(LocalDate.of(year, 1, 1), window.start)
-            val last = minOf(LocalDate.of(year, 12, 31), window.endInclusive)
-            val from = dayIndex(window, first)
-            val days = dayIndex(window, last) - from
-            ChartLabel(
-                x = from + days / 2.0,
-                text = Format.digits(year.toLong()),
-                room = days.toDouble().takeIf { it < HALF_YEAR_DAYS },
-            )
-        }
-
-    private const val HALF_YEAR_DAYS = 182
 
     /**
      * Fetch chunks covering [window], aligned to fixed blocks of [chunkDays] (epoch-day multiples) so that

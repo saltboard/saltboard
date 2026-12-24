@@ -3,11 +3,11 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
-import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 import java.time.LocalTime
@@ -35,7 +35,7 @@ class TodayCardLoadingTest {
             heartRate = Part.Loaded(null),
             bodyBattery = Part.Loaded(null),
             activities = Part.Loaded(emptyList()),
-            weighIns = Part.Loaded(WeightHistory(emptyList(), null)),
+            vo2Max = Part.Loaded(emptyList()),
             context = Part.Loaded(TodayContext(emptyList(), emptyList())),
         )
         return pending.fold(all) { parts, key ->
@@ -46,7 +46,7 @@ class TodayCardLoadingTest {
                 DayPart.HeartRate -> parts.copy(heartRate = null)
                 DayPart.BodyBattery -> parts.copy(bodyBattery = null)
                 DayPart.Activities -> parts.copy(activities = null)
-                DayPart.WeighIns -> parts.copy(weighIns = null)
+                DayPart.Vo2Max -> parts.copy(vo2Max = null)
                 DayPart.Context -> parts.copy(context = null)
             }
         }
@@ -66,7 +66,6 @@ class TodayCardLoadingTest {
             model.sleep,
             model.heartRate,
             model.activities,
-            model.weight,
             model.bodyBatteryStress,
         )
         assertTrue(sections.none { it is Section.Loading })
@@ -81,10 +80,11 @@ class TodayCardLoadingTest {
         assertFalse(noSleep.hintReady)
         assertEquals(4_200, noSleep.steps.count)
 
-        val noWeight = build(partsWithout(DayPart.WeighIns))
-        assertEquals(Section.Loading, noWeight.weight)
-        assertTrue(noWeight.hintReady)
-        assertFalse(DayTile.Steps in noWeight.loading)
+        // Most days have no new estimate, so its row has no skeleton and holds nothing.
+        val noVo2 = build(partsWithout(DayPart.Vo2Max))
+        assertNull(noVo2.newVo2)
+        assertTrue(noVo2.hintReady)
+        assertFalse(DayTile.Steps in noVo2.loading)
 
         val noActivities = build(partsWithout(DayPart.Activities))
         assertEquals(Section.Loading, noActivities.activities)

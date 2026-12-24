@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.chart.DayPoint
+import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDateTime
@@ -31,7 +32,7 @@ import java.time.LocalTime
  */
 @Composable
 internal fun TodaySkeleton(isToday: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(DAY_CARD_GAP)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP)) {
         StepsSkeleton()
         ActivitySkeleton()
         EnergyAndIntensityRow(
@@ -102,7 +103,7 @@ private fun PreviewDay(dark: Boolean = false) {
     SaltboardTheme(darkTheme = dark, dynamicColor = false) {
         Column(
             Modifier.background(MaterialTheme.colorScheme.surface).padding(SaltboardSpacing.gutter),
-            verticalArrangement = Arrangement.spacedBy(DAY_CARD_GAP),
+            verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP),
         ) {
             StepsCard(StepsModel(4_026, 8_000, 3_100.0), onOpen = {})
             ActivityCard(listOf(PreviewSession, PreviewSession, PreviewSession), PreviewActions)

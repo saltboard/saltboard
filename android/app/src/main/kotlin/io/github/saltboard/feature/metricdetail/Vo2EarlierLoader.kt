@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
@@ -52,7 +53,7 @@ internal class Vo2EarlierLoader(
         restored = true
         job = scope.launch {
             val oldest = depth?.oldestRead() ?: return@launch
-            val blocks = Vo2History.blocksBetween(oldest, Vo2History.readFrom(state.value))
+            val blocks = Vo2Blocks.between(oldest, Vo2History.readFrom(state.value))
             var found: Found? = null
             for (block in blocks) {
                 // A block no longer in the cache ends it: "Show earlier" reads on from there.

@@ -47,6 +47,8 @@ import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activitydetail.ActivityDetailScreen
 import io.github.saltboard.feature.joined.JoinedScreen
 import io.github.saltboard.feature.login.LoginScreen
+import io.github.saltboard.feature.me.AllMetricsScreen
+import io.github.saltboard.feature.me.MeScreen
 import io.github.saltboard.feature.metricdetail.MetricDetailScreen
 import io.github.saltboard.feature.settings.LanguagePickerScreen
 import io.github.saltboard.feature.settings.LicenseTextScreen
@@ -204,7 +206,6 @@ internal fun SaltboardNavHost(
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenMetric = openMetric,
                         reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
                         updateBanner = updateBannerSlot(LocalAppContainer.current.updates),
@@ -214,7 +215,6 @@ internal fun SaltboardNavHost(
                     TrendsScreen(
                         length = trendsLength.value,
                         onLength = { trendsLength.value = it },
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenDay = { date -> navController.navigate(DayRoute(date.toString())) },
                         onOpenMetric = openMetric,
                         onOpenActivities = openActivities,
@@ -234,7 +234,6 @@ internal fun SaltboardNavHost(
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
                         initialDate = date,
                         onBack = { navController.popBackStack() },
                         onOpenMetric = openMetric,
@@ -244,7 +243,22 @@ internal fun SaltboardNavHost(
                     ActivitiesScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
+                    )
+                }
+                destination<MeRoute>(controller) {
+                    MeScreen(
                         onOpenSettings = { navController.navigate(SettingsRoute) },
+                        onOpenAllMetrics = { navController.navigate(AllMetricsRoute) },
+                        onOpenMetric = openMetric,
+                        reselectSignal = reselects[TopLevelDestination.Me] ?: 0,
+                    )
+                }
+                destination<AllMetricsRoute>(controller) {
+                    AllMetricsScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenMetric = { metric, date ->
+                            openMetric(metric, date, metric.defaultRange)
+                        },
                     )
                 }
                 destination<ActivityDetailRoute>(controller) { entry ->
@@ -320,7 +334,6 @@ internal fun SaltboardNavHost(
                     ActivitiesScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
                         filter = ActivityFilter(
                             group = ActivityGroup.entries.firstOrNull { it.name == route.group },
                             range = range,

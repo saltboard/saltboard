@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.AppLocale
@@ -83,7 +84,7 @@ class Vo2AllYearsRenderTest {
                 .associateWith { 40.0 + 1.5 * (it.year - 2024) },
         ),
         historyLoading = false,
-        readBlocks = blocksFrom(Vo2History.usualStart(today, today)),
+        readBlocks = blocksFrom(Vo2Blocks.usualStart(today)),
     )
 
     /** The first days of the blocks from [day] to today. */
@@ -162,13 +163,13 @@ class Vo2AllYearsRenderTest {
     fun afterAnEmptyYearItSaysWhatWasSearchedAndTheSearchCanGoOn() {
         fun date(day: LocalDate) = Format.date(day, DateSkeleton.DAY_MONTH_YEAR)
         val first = date(LocalDate.parse("2024-01-10"))
-        val empty = Vo2History.usualStart(today, today).minusDays(364)
+        val empty = Vo2Blocks.usualStart(today).minusDays(364)
         show(searchedTo(empty))
         compose.onNodeWithText(string(R.string.fitness_vo2_first_estimate, first, date(empty)))
             .assertExists()
         compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertIsEnabled()
 
-        val end = blocksFrom(Vo2History.OLDEST).min()
+        val end = blocksFrom(Vo2Blocks.OLDEST).min()
         shown = searchedTo(end)
         compose.onNodeWithText(string(R.string.fitness_vo2_first_estimate, first, date(end)))
             .assertExists()
@@ -205,7 +206,7 @@ class Vo2AllYearsRenderTest {
         show(state().copy(history = HistoryData()))
         compose.onNodeWithText(string(R.string.fitness_vo2_show_earlier)).assertIsEnabled()
         val searched =
-            Format.date(Vo2History.usualStart(today, today), DateSkeleton.DAY_MONTH_YEAR)
+            Format.date(Vo2Blocks.usualStart(today), DateSkeleton.DAY_MONTH_YEAR)
         compose.onNodeWithText(string(R.string.fitness_vo2_none_found, searched)).assertExists()
     }
 

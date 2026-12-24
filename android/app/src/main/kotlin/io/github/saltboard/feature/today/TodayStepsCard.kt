@@ -56,13 +56,16 @@ import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.rememberCountUp
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.core.ui.withSentence
 
 /** What the steps card moves when it appears or its data arrives. */
 internal data class HeroMotion(

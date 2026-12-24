@@ -5,29 +5,11 @@ package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.ClockWindow
-import io.github.saltboard.core.metric.WeighInAge
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.chart.DayPoint
-import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.repository.LatestWeighIn
-import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-/**
- * One card of the screen: loading, hidden (no data), failed (show inline retry) or shown
- * (android/docs/architecture.md section 3 "Per-card loading").
- */
-sealed interface Section<out T> {
-    /** A part the card reads has not arrived yet: the card's own skeleton in its place. */
-    data object Loading : Section<Nothing>
-
-    data object Hidden : Section<Nothing>
-    data class Failed(val error: GarminException) : Section<Nothing>
-    data class Shown<T>(val value: T) : Section<T>
-
-    val valueOrNull: T? get() = (this as? Shown<T>)?.value
-}
 
 /**
  * Calories of the day (docs/ux-home.md section 5.4). [total] is what the card shows;
@@ -195,24 +177,5 @@ data class HeartRateModel(
     val resting: Int?,
 )
 
-internal fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)
-
-/**
- * Today's Weight card (docs/ux-home.md §5.8): the latest weigh-in on or before the shown day
- * ([LatestWeighIn]), taken on [date]. [time] is its local clock time, set only when it is from the
- * shown day and that day has two or more weigh-ins, so the card says which one it shows.
- */
-@Immutable
-data class WeightModel(
-    val kg: Double,
-    val bodyFatPercent: Double?,
-    val date: LocalDate,
-    val time: LocalTime? = null,
-    /**
-     * Taken before the shown day: the card says "Last weigh-in ‹date›" and mutes the value, so it
-     * never reads as that day's weigh-in.
-     */
-    val earlier: Boolean = false,
-    /** Out of date for the shown day ([WeighInAge]): the history icon marks the date line. */
-    val outOfDate: Boolean = false,
-)
+/** A VO2max estimate of the shown day itself (docs/ux-home.md section 5.8): Garmin's whole number. */
+data class NewVo2Model(val value: Int, val sport: Vo2Sport)

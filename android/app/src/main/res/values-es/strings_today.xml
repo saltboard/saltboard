@@ -65,6 +65,7 @@
     <string name="hint_offline_body_day">Los datos de este día se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_offline_body_week">Los datos de esta semana se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_offline_body_month">Los datos de este mes se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
+    <string name="hint_offline_body_me">Tus datos se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_failed_title">No se pudo conectar con Garmin</string>
     <string name="hint_failed_body">Garmin no respondió. Tus datos están a salvo allí; inténtalo de nuevo en un momento.</string>
     <string name="hint_rate_limited_title">Garmin necesita una pausa</string>
@@ -145,7 +146,7 @@
     <string name="today_latest_activity">Última actividad</string>
     <string name="today_weight_title">Peso</string>
     <string name="today_weight_body_fat">Grasa corporal %1$s%%</string>
-    <string name="today_weight_latest_at">Último pesaje a las %1$s</string>
+    <string name="today_vo2_new">Nueva estimación de VO2 máx.</string>
 
     <string name="today_insight_r1">Tu FC en reposo ha subido y tu VFC está por debajo de lo habitual. Tu cuerpo puede estar bajo esfuerzo: plantéate un día suave.</string>
     <string name="today_insight_r2">Tu FC en reposo lleva unos días más alta de lo habitual. El calor, una semana intensa o la falta de descanso pueden influir.</string>

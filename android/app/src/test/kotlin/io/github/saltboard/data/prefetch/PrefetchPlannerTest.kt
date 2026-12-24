@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.PeriodKind
@@ -329,5 +330,25 @@ class PrefetchPlannerTest {
             PrefetchPlanner.plan(PrefetchFocus.MetricDay(d, DayCalls.summary), today, false, rules)
                 .map { (it as PrefetchItem.DayPart).date },
         )
+    }
+
+    /**
+     * Behind Me the rest of the usual years of VO2max is one item, newest block first, so the chart
+     * grows once; nothing on mobile data, and nothing when the years are read.
+     */
+    @Test
+    fun meReadsTheRestOfTheUsualYearsOnWifiOnly() {
+        val readFrom = Vo2Blocks.startOf(today.minusDays(200))
+        val focus = PrefetchFocus.Vo2Years(readFrom)
+        val item = PrefetchPlanner.plan(focus, today, metered = false).single()
+        val blocks = (item as PrefetchItem.Vo2Years).blocks
+        assertEquals(readFrom.minusDays(1), blocks.first().endInclusive)
+        assertEquals(Vo2Blocks.usualStart(today), blocks.last().start)
+        blocks.zipWithNext { newer, older ->
+            assertEquals(newer.start.minusDays(1), older.endInclusive)
+        }
+        assertEquals(emptyList<PrefetchItem>(), PrefetchPlanner.plan(focus, today, metered = true))
+        val read = PrefetchFocus.Vo2Years(Vo2Blocks.usualStart(today))
+        assertEquals(emptyList<PrefetchItem>(), PrefetchPlanner.plan(read, today, metered = false))
     }
 }

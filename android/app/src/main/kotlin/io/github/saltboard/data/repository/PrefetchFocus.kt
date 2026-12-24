@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,12 @@ sealed interface PrefetchFocus {
      * history it has loaded (the Day card's, or the fitness age of the day).
      */
     data class MetricDay(val date: LocalDate, val call: DayCall<*>) : PrefetchFocus
+
+    /**
+     * Me shows the VO2max history read back to [readFrom]: the rest of the usual years, which its
+     * chart draws and the detail it opens reads too, is still missing.
+     */
+    data class Vo2Years(val readFrom: LocalDate) : PrefetchFocus
 }
 
 enum class PeriodKind {
@@ -59,6 +66,9 @@ sealed interface PrefetchItem {
 
     /** One request of a day, [call] of [date] (a metric detail's neighbouring day). */
     data class DayPart(val date: LocalDate, val call: DayCall<*>) : PrefetchItem
+
+    /** The VO2max [blocks] of the usual years ([Vo2Blocks]), newest first, one request each. */
+    data class Vo2Years(val blocks: List<DateRange>) : PrefetchItem
 }
 
 /**

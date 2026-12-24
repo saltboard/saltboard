@@ -66,6 +66,7 @@
     <string name="hint_offline_body_day">Данные за этот день загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_offline_body_week">Данные за эту неделю загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_offline_body_month">Данные за этот месяц загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_offline_body_me">Ваши данные загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_failed_title">Не удалось связаться с Garmin</string>
     <string name="hint_failed_body">Garmin не ответил. Ваши данные там в безопасности — попробуйте чуть позже.</string>
     <string name="hint_rate_limited_title">Garmin нужна пауза</string>
@@ -146,7 +147,7 @@
     <string name="today_latest_activity">Последнее занятие</string>
     <string name="today_weight_title">Вес</string>
     <string name="today_weight_body_fat">Жир %1$s%%</string>
-    <string name="today_weight_latest_at">Последнее взвешивание в %1$s</string>
+    <string name="today_vo2_new">Новая оценка VO2max</string>
 
     <string name="today_insight_r1">Пульс покоя повышен, а ВСР ниже обычного. Возможно, организм под нагрузкой — подумайте о лёгком дне.</string>
     <string name="today_insight_r2">Пульс покоя уже несколько дней выше обычного. На это могут влиять жара, напряжённая неделя или нехватка отдыха.</string>

@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+import java.time.LocalDate
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** [Format.monthYearInText]: the month as it stands behind "Since". */
+class MonthYearInTextTest {
+    private val day = LocalDate.parse("2022-05-07")
+
+    private fun text(language: String) =
+        Format.monthYearInText(day, Locale.forLanguageTag(language))
+
+    @Test
+    fun theMonthTakesTheFormItHasInASentence() {
+        assertEquals("May 2022", text("en-US"))
+        // Not the form of a title, "maj 2022" and "май 2022".
+        assertEquals("maja 2022", text("pl"))
+        assertEquals("мая 2022", text("ru").removeSuffix(" г.").removeSuffix("\u00A0г."))
+        assertEquals("Mai 2022", text("de"))
+        assertEquals("2022年5月", text("ja"))
+    }
+
+    @Test
+    fun itIsOneIsolatedRunInRightToLeftText() {
+        val arabic = text("ar")
+        assertEquals(Bidi.FSI, arabic.first())
+        assertEquals(Bidi.PDI, arabic.last())
+    }
+}

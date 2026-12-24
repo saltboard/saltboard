@@ -64,6 +64,7 @@
     <string name="hint_offline_body_day">Angka hari tersebut dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_offline_body_week">Angka minggu ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_offline_body_month">Angka bulan ini dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
+    <string name="hint_offline_body_me">Angka Anda dimuat saat Anda kembali online. Belum ada data di ponsel ini.</string>
     <string name="hint_failed_title">Tidak dapat menghubungi Garmin</string>
     <string name="hint_failed_body">Garmin tidak merespons. Data Anda aman di sana — coba lagi sebentar lagi.</string>
     <string name="hint_rate_limited_title">Garmin perlu jeda</string>
@@ -144,7 +145,7 @@
     <string name="today_latest_activity">Aktivitas terakhir</string>
     <string name="today_weight_title">Berat badan</string>
     <string name="today_weight_body_fat">Lemak tubuh %1$s%%</string>
-    <string name="today_weight_latest_at">Penimbangan terakhir pukul %1$s</string>
+    <string name="today_vo2_new">Perkiraan VO2max baru</string>
 
     <string name="today_insight_r1">Denyut jantung istirahat Anda naik dan HRV di bawah biasanya. Tubuh Anda mungkin sedang terbebani, jadi pertimbangkan hari yang ringan.</string>
     <string name="today_insight_r2">Denyut jantung istirahat Anda lebih tinggi dari biasanya dalam beberapa hari terakhir. Kurang istirahat, panas, atau minggu yang sibuk bisa berpengaruh.</string>

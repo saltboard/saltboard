@@ -12,7 +12,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.sync.FreshDataRefresher.Outcome
 import io.github.saltboard.testing.FakeClock
@@ -60,14 +60,14 @@ class FreshDataRefresherTest {
             "hr 2026-05-10",
             "bb 2026-05-10..2026-05-10",
             "activities 2026-05-10..2026-05-10",
-            "weight 2026-05-10..2026-05-10",
+            "vo2 2026-05-10..2026-05-10",
             "summary 2026-05-09",
             "sleep 2026-05-09",
             "hrv 2026-05-09",
             "hr 2026-05-09",
             "bb 2026-05-09..2026-05-09",
             "activities 2026-05-09..2026-05-09",
-            "weight 2026-05-09..2026-05-09",
+            "vo2 2026-05-09..2026-05-09",
             "context-days 2026-04-12..2026-05-10",
             "context-sleep 2026-04-12..2026-05-10",
         ).map { "$it refresh=false" }
@@ -78,7 +78,7 @@ class FreshDataRefresherTest {
     @Test
     fun requestsAreTheDayCallsOfTodayAndYesterdayThenTodaysContext() {
         val yesterday = today.minusDays(1)
-        val names = listOf("summary", "sleep", "hrv", "hr", "bb", "activities", "weight")
+        val names = listOf("summary", "sleep", "hrv", "hr", "bb", "activities", "vo2")
         assertEquals(
             names.map { it to today } + names.map { it to yesterday } +
                 listOf("context-days" to today, "context-sleep" to today),
@@ -129,7 +129,7 @@ class FreshDataRefresherTest {
     @Test
     fun otherErrorsAreDoneUntilTheNextRun() = runTest {
         repository.failures["bb"] = GarminException.Http(500, "/wellness-api/rest/dailies")
-        repository.failures["weight"] = GarminException.Parse("/weight", IllegalStateException())
+        repository.failures["vo2"] = GarminException.Parse("/maxmet", IllegalStateException())
         repository.failures["activities"] = GarminException.NotFound("/activities")
         assertEquals(Outcome.Done, refresher().refresh())
         assertEquals(0, signOutWaits)
@@ -192,9 +192,9 @@ class FreshDataRefresherTest {
             return fake.activitiesIn(range, refresh)
         }
 
-        override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
-            record("weight", range, refresh)
-            return fake.weightHistory(range, refresh)
+        override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> {
+            record("vo2", range, refresh)
+            return fake.maxMetrics(range, refresh)
         }
 
         override suspend fun dailySummaries(

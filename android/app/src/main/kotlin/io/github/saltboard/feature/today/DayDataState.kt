@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2

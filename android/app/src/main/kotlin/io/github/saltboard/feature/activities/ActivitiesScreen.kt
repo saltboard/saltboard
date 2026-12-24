@@ -90,7 +90,6 @@ import java.time.YearMonth
 fun ActivitiesScreen(
     onOpenActivity: (Long) -> Unit,
     onOpenJoined: (Long) -> Unit,
-    onOpenSettings: () -> Unit,
     filter: ActivityFilter? = null,
     onBack: (() -> Unit)? = null,
 ) {
@@ -157,7 +156,6 @@ fun ActivitiesScreen(
                 title = stringResource(R.string.activities_title),
                 subtitle = stringResource(R.string.activities_newest_first),
                 onBack = onBack,
-                onSettings = if (onBack == null) onOpenSettings else null,
                 scroll = topBarScroll,
             )
         },

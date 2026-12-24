@@ -26,7 +26,9 @@ import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
+import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.unitOf
 import java.time.format.TextStyle
 
 /**

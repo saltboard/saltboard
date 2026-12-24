@@ -80,6 +80,7 @@
     <string name="hint_offline_body_day">This day\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
     <string name="hint_offline_body_week">This week\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
     <string name="hint_offline_body_month">This month\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_offline_body_me">Your numbers load when you\'re back online. Nothing on this phone yet.</string>
     <string name="hint_failed_title">Couldn\'t reach Garmin</string>
     <string name="hint_failed_body">Garmin didn\'t answer. Your data is safe there — try again in a moment.</string>
     <string name="hint_rate_limited_title">Garmin needs a pause</string>
@@ -172,11 +173,12 @@
     <string name="today_hr_max">Max</string>
     <string name="today_hr_a11y">Heart rate over the day: lowest %1$s, highest %2$s beats per minute</string>
 
-    <!-- Activities and weight -->
+    <!-- Activities and the weight, which Me shows -->
     <string name="today_latest_activity">Latest activity</string>
     <string name="today_weight_title">Weight</string>
     <string name="today_weight_body_fat">Body fat %1$s%%</string>
-    <string name="today_weight_latest_at">Latest weigh-in at %1$s</string>
+    <!-- A row on the day Garmin made the estimate -->
+    <string name="today_vo2_new">New VO2max estimate</string>
 
     <!-- Insights (health.md section 4) -->
     <string name="today_insight_r1">Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day.</string>

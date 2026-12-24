@@ -25,6 +25,7 @@ import io.github.saltboard.feature.share.ShareCard
 import io.github.saltboard.feature.share.previewModel
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.ActivityDetailRoute
+import io.github.saltboard.navigation.AllMetricsRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
 import io.github.saltboard.navigation.FilteredActivitiesRoute
@@ -116,11 +117,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             share = case.share,
         )
         runBlocking { container.applySettings(request.appSettings, start(request.screen)) }
-        if (request.screen.kind in DEVELOPER_SCREENS) {
-            runBlocking {
-                SyntheticNetworkLog.prepare(container.developerOptions, request.screen.kind)
-            }
-        }
+        runBlocking { prepare(request.screen.kind, container) }
         case.share?.let { joinSessions(it, request, account, container) }
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
@@ -134,6 +131,19 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+        }
+    }
+
+    /**
+     * What the phone has when the screen of [kind] opens: the developer options' log, or for Me the
+     * activity index that Activities has read, in the states that have cached data.
+     */
+    private suspend fun prepare(kind: QaScreen.Kind, container: QaContainer) {
+        if (kind in DEVELOPER_SCREENS) {
+            SyntheticNetworkLog.prepare(container.developerOptions, kind)
+        }
+        if (kind == QaScreen.Kind.Me) {
+            container.repository.cachedOnly { container.activityIndex.sync() }
         }
     }
 
@@ -357,6 +367,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.ShareScreen,
             -> QaStart(TopLevelDestination.Activities)
 
+            QaScreen.Kind.Me, QaScreen.Kind.AllMetrics, QaScreen.Kind.Settings ->
+                QaStart(TopLevelDestination.Me)
+
             else -> QaStart()
         }
 
@@ -399,6 +412,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
 
         /** The screens pushed without arguments, by their kind. */
         private val PUSHED_SCREENS: Map<QaScreen.Kind, Any> = mapOf(
+            QaScreen.Kind.AllMetrics to AllMetricsRoute,
             QaScreen.Kind.Settings to SettingsRoute,
             QaScreen.Kind.Language to LanguageRoute,
             QaScreen.Kind.Licences to LicensesRoute,

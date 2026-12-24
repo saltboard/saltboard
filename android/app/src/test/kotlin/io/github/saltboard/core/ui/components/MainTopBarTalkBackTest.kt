@@ -27,7 +27,6 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertReadsOnly
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,7 +75,6 @@ class MainTopBarTalkBackTest {
                             onGoToCurrent = { done += "current" },
                         ),
                     ),
-                    onSettings = { done += "settings" },
                 )
             }
         }
@@ -165,16 +163,16 @@ class MainTopBarTalkBackTest {
     fun aScreenWithoutPeriodsHasAHeadingAndNoButtonOnIt() {
         compose.setContent {
             InWindow(PHONE) {
-                SaltboardMainTopBar("Activities", "Newest first", onSettings = {})
+                SaltboardMainTopBar("Me", "Since May 2022", onSettings = { done += "settings" })
             }
         }
         val heading = headings().single()
-        heading.assertReadsOnly("Activities, Newest first")
+        heading.assertReadsOnly("Me, Since May 2022")
         assertNull(heading.config.getOrNull(SemanticsActions.OnClick))
         assertNull(heading.config.getOrNull(SemanticsProperties.LiveRegion))
-        assertNotNull(
-            compose.onNodeWithContentDescription(string(R.string.settings_title)).assertIsEnabled(),
-        )
+        compose.onNodeWithContentDescription(string(R.string.settings_title))
+            .assertIsEnabled().performClick()
+        assertEquals(listOf("settings"), done)
     }
 
     private companion object {

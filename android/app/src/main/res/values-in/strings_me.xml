@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">Sejak %1$s</string>
+    <string name="me_since_day">Sejak %1$s</string>
+    <string name="me_vo2_running">VO2max, lari</string>
+    <string name="me_vo2_cycling">VO2max, bersepeda</string>
+    <string name="me_vo2_estimate">perkiraan kebugaran, %1$s</string>
+    <string name="me_vo2_dots">Titik adalah perkiraan</string>
+    <string name="me_vo2_dots_and_lines">Titik adalah perkiraan, garis adalah nilai tipikal per tahun</string>
+    <string name="me_steps_a_day">per hari</string>
+    <string name="me_course">dari %1$s pada %2$s ke %3$s pada %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="other">rata-rata %1$s hari</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="other">rata-rata %1$s hari penuh</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="other">rata-rata %1$s malam</item>
+    </plurals>
+    <string name="me_learning_title">Jam tangan Anda masih mengenali Anda</string>
+    <string name="me_learning_usual">Lebih tinggi atau lebih rendah dari biasanya</string>
+    <string name="me_learning_usual_days">Mempelajari kebiasaan Anda, %1$s dari %2$s hari</string>
+    <string name="me_learning_hrv">Status HRV</string>
+    <string name="me_learning_hrv_nights">Setelah sekitar tiga minggu data malam, sejauh ini %1$s dari %2$s</string>
+    <string name="me_learning_vo2_text">Setelah beberapa kali lari atau jalan cepat di luar ruangan dengan denyut jantung</string>
+    <string name="me_learning_age_text">Menyusul setelah Garmin memiliki cukup data mingguan Anda</string>
+    <string name="me_all_metrics">Semua metrik</string>
+    <string name="me_all_metrics_detail">Setiap angka beserta riwayatnya</string>
+    <string name="topic_activity">Aktivitas</string>
+    <string name="topic_heart">Jantung</string>
+    <string name="topic_energy">Energi</string>
+    <string name="topic_body">Tubuh</string>
+</resources>

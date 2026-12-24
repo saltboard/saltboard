@@ -24,18 +24,18 @@ import java.time.LocalDate
 
 /*
  * The "Last weigh-in ‹date›" line under a weight that is not the shown day's own: the Weight
- * detail hero and Today's weight row (docs/ux-metric-detail.md "Weight", docs/ux-home.md §5.8).
+ * detail hero and Me's weight row (docs/ux-metric-detail.md "Weight", docs/ux-me.md section 2).
  */
 
 /**
- * "Last weigh-in 14 Jan": the weigh-in's own day ([Format.weighInDate]: its year when not
+ * "Last weigh-in 14 Jan": the weigh-in's own day ([Format.shortDate]: its year when not
  * [today]'s), never the shown day. [long] spells the month out for TalkBack ("14 January").
  */
 @Composable
 fun lastWeighInText(weighIn: LocalDate, today: LocalDate, long: Boolean = false): String =
     stringResource(
         R.string.composition_last_weigh_in,
-        Format.weighInDate(weighIn, today, long = long),
+        Format.shortDate(weighIn, today, long = long),
     )
 
 /**

@@ -29,7 +29,8 @@ class TopicColorsTest {
     @Test
     fun textReachesItsContrastOnEveryCard() = sets.forEach { (name, colors) ->
         val tones = Topic.entries.associate { it.name to colors.of(it).block } +
-            ("neutral" to colors.neutral) + ("hero" to colors.hero)
+            ("neutral" to colors.neutral) + ("hero" to colors.hero) +
+            ("fitness hero" to colors.fitnessHero)
         tones.forEach { (tone, card) ->
             assertContrast(7.0, card.content, card.container, "$name $tone content")
             assertContrast(4.5, card.secondaryContent, card.container, "$name $tone secondary")
@@ -48,12 +49,14 @@ class TopicColorsTest {
         }
     }
 
-    /** The badge and the bar of the hero card take its text colour; the bar's empty part shows. */
+    /** The badge and the bar of a strong card take its text colour; the bar's empty part shows. */
     @Test
-    fun theHerosShapesReadOnIt() = sets.forEach { (name, colors) ->
-        val track = lerp(colors.hero.container, colors.hero.content, 0.24f)
-        assertContrast(3.0, colors.hero.content, track, "$name filled part")
-        assertContrast(4.5, colors.hero.container, colors.hero.content, "$name glyph")
+    fun theShapesOfTheStrongCardsReadOnThem() = sets.forEach { (name, colors) ->
+        listOf(colors.hero, colors.fitnessHero).forEach { hero ->
+            val track = lerp(hero.container, hero.content, 0.24f)
+            assertContrast(3.0, hero.content, track, "$name filled part")
+            assertContrast(4.5, hero.container, hero.content, "$name glyph")
+        }
     }
 
     @Test

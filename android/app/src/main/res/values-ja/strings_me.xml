@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">%1$sから</string>
+    <string name="me_since_day">%1$sから</string>
+    <string name="me_vo2_running">VO2 Max（ランニング）</string>
+    <string name="me_vo2_cycling">VO2 Max（サイクリング）</string>
+    <string name="me_vo2_estimate">フィットネスの推定値、%1$s</string>
+    <string name="me_vo2_dots">点は推定値</string>
+    <string name="me_vo2_dots_and_lines">点は推定値、線は年ごとの代表的な値</string>
+    <string name="me_steps_a_day">/日</string>
+    <string name="me_course">%2$sの %1$s から %4$sの %3$s へ</string>
+    <plurals name="me_average_days">
+        <item quantity="other">%1$s 日間の平均</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="other">終わった %1$s 日間の平均</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="other">%1$s 夜の平均</item>
+    </plurals>
+    <string name="me_learning_title">ウォッチはまだあなたのことを学習中です</string>
+    <string name="me_learning_usual">普段より高いか低いか</string>
+    <string name="me_learning_usual_days">普段の値を学習中、%2$s 日のうち %1$s 日</string>
+    <string name="me_learning_hrv">HRV ステータス</string>
+    <string name="me_learning_hrv_nights">約三週間分の夜のデータのあとに表示されます。現在 %2$s 夜のうち %1$s 夜</string>
+    <string name="me_learning_vo2_text">心拍計測ありの屋外ランニングや早歩きを数回したあとに表示されます</string>
+    <string name="me_learning_age_text">Garmin に十分な週のデータがたまると表示されます</string>
+    <string name="me_all_metrics">すべての指標</string>
+    <string name="me_all_metrics_detail">すべての数値とその履歴</string>
+    <string name="topic_activity">活動</string>
+    <string name="topic_heart">心臓</string>
+    <string name="topic_energy">エネルギー</string>
+    <string name="topic_body">からだ</string>
+</resources>

@@ -18,6 +18,7 @@
     <string name="nav_today">Today</string>
     <string name="nav_trends">Trends</string>
     <string name="nav_activities">Activities</string>
+    <string name="nav_me">Me</string>
     <!-- Activities as a title, on their screen and on Today: the full word where the tab needs a
          shorter one (ja). -->
     <string name="activities_title">Activities</string>

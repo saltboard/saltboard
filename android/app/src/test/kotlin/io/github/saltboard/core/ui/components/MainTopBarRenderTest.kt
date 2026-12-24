@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.components
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.BarTitle
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TopBarForm
@@ -97,6 +99,16 @@ class MainTopBarRenderTest(private val language: String) {
                             SaltboardMainTopBar(
                                 stringResource(R.string.activities_title),
                                 stringResource(R.string.activities_newest_first),
+                            )
+                        }
+                        Box(Modifier.testTag(ME)) {
+                            SaltboardMainTopBar(
+                                stringResource(R.string.nav_me),
+                                stringResource(
+                                    R.string.me_since_month,
+                                    Format.monthYearInText(LocalDate.parse("2022-09-01")),
+                                ),
+                                picture = { Box(Modifier.size(PICTURE_SIZE)) },
                                 onSettings = {},
                             )
                         }
@@ -106,8 +118,8 @@ class MainTopBarRenderTest(private val language: String) {
         }
         compose.waitForIdle()
         WindowSize.PHONES.forEach { size ->
-            (periods.keys + ACTIVITIES).forEach { checkBar(size, it) }
-            checkHeights(size, periods.keys + ACTIVITIES)
+            (periods.keys + TITLES).forEach { checkBar(size, it) }
+            checkHeights(size, periods.keys + TITLES)
             periods.keys.groupBy(::kindsOf)
                 .forEach { (kinds, names) -> checkForm(size, kinds, names) }
         }
@@ -132,7 +144,6 @@ class MainTopBarRenderTest(private val language: String) {
                     onGoToCurrent = {},
                 ),
             ),
-            onSettings = {},
         )
     }
 
@@ -141,7 +152,9 @@ class MainTopBarRenderTest(private val language: String) {
         val bar = node(size, name)
         val texts = compose.onAllNodes(inBar(size, name) and HAS_LAYOUT, useUnmergedTree = true)
             .fetchSemanticsNodes()
-        assertTrue("$where: ${texts.size} texts", texts.size in 1..2)
+        // Me names the build's channel, too.
+        val most = if (name == ME) 3 else 2
+        assertTrue("$where: ${texts.size} texts", texts.size in 1..most)
         texts.forEach { text ->
             val layout = text.layout()
             checkWhole("$where: \"${layout.layoutInput.text}\"", text, layout)
@@ -156,19 +169,23 @@ class MainTopBarRenderTest(private val language: String) {
         val back = compose.onAllNodes(inBar(size, name) and hasContentDescription(GO_TO_CURRENT))
             .fetchSemanticsNodes().map { GO_TO_CURRENT }
         assertTrue("$where: $back", back.isEmpty() || name !in CURRENT)
-        val labels = listOf(settings) + if (name == ACTIVITIES) emptyList() else STEPS + back
+        val labels = when (name) {
+            ME -> listOf(settings)
+            ACTIVITIES -> emptyList()
+            else -> STEPS + back
+        }
         val buttons = labels.map { it to button(size, name, it).wholeBounds }
         buttons.forEach { (label, box) ->
             assertInside("$where: $label", box, bar.wholeBounds)
             texts.forEach { assertFalse("$where: $label", it.wholeBounds.overlaps(box)) }
         }
-        val steps = buttons.drop(1).map { it.second }
+        val steps = buttons.filter { it.first in STEPS }.map { it.second }
         // A title that says everything has no date under it.
         val date = texts.getOrNull(1)?.wholeBounds
         checkSteps(where, size, bar.wholeBounds, date, steps)
     }
 
-    /** The arrows stand where the bar's form puts them; [steps] is empty on Activities. */
+    /** The arrows stand where the bar's form puts them; [steps] is empty without a period. */
     private fun checkSteps(
         where: String,
         size: WindowSize,
@@ -194,10 +211,10 @@ class MainTopBarRenderTest(private val language: String) {
      * languages write a week, or a day of another year, too long for a 320 dp phone.
      */
     private fun checkForm(size: WindowSize, kinds: List<PeriodKind>, names: List<String>) {
-        val settings = compose.activity.getString(R.string.settings_title)
         val beside = names.associateWith {
-            val gear = button(size, it, settings).wholeBounds
-            STEPS.all { step -> button(size, it, step).wholeBounds.overlapsRowOf(gear) }
+            val title = compose.onAllNodes(inBar(size, it) and HAS_LAYOUT, useUnmergedTree = true)
+                .fetchSemanticsNodes().first().wholeBounds
+            STEPS.all { step -> button(size, it, step).wholeBounds.overlapsRowOf(title) }
         }
         val what = "$language $size $kinds: beside the title $beside"
         assertEquals(what, 1, beside.values.toSet().size)
@@ -222,7 +239,7 @@ class MainTopBarRenderTest(private val language: String) {
             }
 
             TopBarForm.DateBelow -> if (size.fontScale == 1f) {
-                val usual = heights - setOf(NEW_YEAR, NEW_YEAR_CURRENT, ACTIVITIES)
+                val usual = heights - setOf(NEW_YEAR, NEW_YEAR_CURRENT) - TITLES
                 usual.entries.groupBy({ kindOf(it.key) }, { it.value }).values.forEach {
                     assertTrue("$language $size: $heights", it.max() - it.min() <= 1)
                 }
@@ -284,6 +301,10 @@ class MainTopBarRenderTest(private val language: String) {
 
     companion object {
         private const val ACTIVITIES = "activities"
+        private const val ME = "me"
+
+        /** The bars without a period. */
+        private val TITLES = setOf(ACTIVITIES, ME)
         private const val NEW_YEAR = "newYear"
         private const val NEW_YEAR_CURRENT = "newYearCurrent"
         private const val PICK = "pick"

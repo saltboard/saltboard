@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -59,6 +62,10 @@ import kotlinx.coroutines.launch
  * Shared chart frame: Y gridlines + axis labels at the end edge, X labels, the scrub gesture and
  * the marker. X positions are fractions (0..1) of the time axis, mapped through a [PlotSpan] so
  * that RTL layouts mirror them; [drawData] draws the series into the plot rect with `span.xAt`.
+ *
+ * @param ink the colours of the axis, for the card the chart lies on.
+ * @param scrub false for a picture of the data on a card that opens the metric: no gestures and no
+ *   TalkBack actions, so the tap goes to the card.
  */
 @Composable
 internal fun ChartCanvas(
@@ -75,6 +82,8 @@ internal fun ChartCanvas(
     tooltipText: (Int) -> String,
     contentDescription: String?,
     onSelect: ((Int) -> Unit)? = null,
+    ink: ChartInk = chartInk(),
+    scrub: Boolean = true,
     drawData: DrawScope.(
         plot: Rect,
         span: PlotSpan,
@@ -84,9 +93,7 @@ internal fun ChartCanvas(
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val colors = MaterialTheme.colorScheme
-    val gridColor = colors.outlineVariant.copy(alpha = 0.5f)
-    val labelColor = colors.onSurfaceVariant
-    val labelStyle = MaterialTheme.typography.labelSmall.tabularNumbers().copy(color = labelColor)
+    val labelStyle = MaterialTheme.typography.labelSmall.tabularNumbers().copy(color = ink.label)
     val tooltipStyle = MaterialTheme.typography.labelMedium.tabularNumbers().copy(
         color = colors.inverseOnSurface,
     )
@@ -165,6 +172,25 @@ internal fun ChartCanvas(
         }
     }
 
+    val scrubbing = Modifier
+        .pointerInput(itemCount, axisWidth, rtl) {
+            detectTapGestures(onTap = { offset ->
+                select(offset.x, size.width)
+                scheduleHide()
+            })
+        }
+        .pointerInput(itemCount, axisWidth, rtl) {
+            detectHorizontalDragGestures(
+                onDragStart = { offset -> select(offset.x, size.width) },
+                onDragEnd = { scheduleHide() },
+                onDragCancel = { scheduleHide() },
+                onHorizontalDrag = { change, _ ->
+                    change.consume()
+                    select(change.position.x, size.width)
+                },
+            )
+        }
+
     Canvas(
         modifier
             .fillMaxWidth()
@@ -179,7 +205,7 @@ internal fun ChartCanvas(
                 },
             )
             .then(
-                if (itemCount > 0) {
+                if (scrub && itemCount > 0) {
                     Modifier.semantics {
                         current?.let { stateDescription = tooltipText(it) }
                         customActions = listOf(
@@ -191,23 +217,7 @@ internal fun ChartCanvas(
                     Modifier
                 },
             )
-            .pointerInput(itemCount, axisWidth, rtl) {
-                detectTapGestures(onTap = { offset ->
-                    select(offset.x, size.width)
-                    scheduleHide()
-                })
-            }
-            .pointerInput(itemCount, axisWidth, rtl) {
-                detectHorizontalDragGestures(
-                    onDragStart = { offset -> select(offset.x, size.width) },
-                    onDragEnd = { scheduleHide() },
-                    onDragCancel = { scheduleHide() },
-                    onHorizontalDrag = { change, _ ->
-                        change.consume()
-                        select(change.position.x, size.width)
-                    },
-                )
-            },
+            .then(if (scrub) scrubbing else Modifier),
     ) {
         // The value axis sits at the end edge; time runs from the start edge (PlotSpan).
         val span = PlotSpan.of(size.width, axisWidth, rtl)
@@ -230,7 +240,7 @@ internal fun ChartCanvas(
         yTicks.forEachIndexed { i, tick ->
             val py = yToPx(tick)
             drawLine(
-                gridColor,
+                ink.grid,
                 Offset(plot.left, py),
                 Offset(plot.right, py),
                 strokeWidth = gridStroke,
@@ -286,6 +296,40 @@ internal fun ChartCanvas(
             drawText(tooltipLayout, topLeft = Offset(left + padH, padV))
         }
     }
+}
+
+/**
+ * The colours of a chart's axis and levels on its card: the theme's on a neutral card
+ * ([chartInk]), those of the card's own [CardTone] on a coloured one ([on]).
+ *
+ * @property level a value that holds over a stretch ([ChartLevel]), with its label.
+ * @property card what lies behind the chart: the edge around a [level].
+ */
+@Immutable
+data class ChartInk(val label: Color, val grid: Color, val level: Color, val card: Color) {
+    companion object {
+        /** On a card of [tone]. */
+        fun on(tone: CardTone): ChartInk = ChartInk(
+            label = tone.content,
+            grid = tone.content.copy(alpha = GRID_ON_TONE_ALPHA),
+            level = tone.content,
+            card = tone.container,
+        )
+
+        private const val GRID_ON_TONE_ALPHA = 0.28f
+    }
+}
+
+/** [ChartInk] of the current theme, for a neutral card. */
+@Composable
+@ReadOnlyComposable
+fun chartInk(): ChartInk = MaterialTheme.colorScheme.let {
+    ChartInk(
+        label = it.onSurfaceVariant,
+        grid = it.outlineVariant.copy(alpha = 0.5f),
+        level = it.onSurface,
+        card = it.surface,
+    )
 }
 
 /**

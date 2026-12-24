@@ -26,6 +26,8 @@ data class QaScreen(
         Day("day"),
         Activities("activities"),
         ActivitiesFiltered("activities-filtered"),
+        Me("me"),
+        AllMetrics("all-metrics"),
         ActivityDetail("activity-detail"),
         ActivityDetailLap("activity-detail-lap"),
         JoinedSession("joined-session"),
@@ -92,6 +94,18 @@ enum class QaDataSet(val key: String) {
 
     /** A signed-in account without any data. */
     EmptyAccount("empty-account"),
+
+    /** An account of nine full days: no usual, HRV status, VO2max or fitness age yet. */
+    NineDays("nine-days"),
+
+    /** An account of 20 nights: a usual and VO2max estimates, no HRV status or fitness age yet. */
+    ThreeWeeks("three-weeks"),
+
+    /** One year of typical data. */
+    OneYear("one-year"),
+
+    /** Typical data of a watch that does not estimate VO2max. */
+    NoVo2Max("no-vo2max"),
 
     /**
      * Typical data, but the sleep and HRV requests are not cached and never answer: their cards

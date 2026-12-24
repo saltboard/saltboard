@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -194,9 +195,6 @@ private fun FitnessAgeTileContent(
     modifier: Modifier,
 ) {
     val lines = fitnessAgeLines(tile)
-    // A value of an earlier day: its day, short on screen and with the month spelled out for
-    // TalkBack, so it never reads as the shown day's.
-    val dateLine = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH) }
     FitnessTile(
         label = stringResource(R.string.fitness_age),
         glyph = MetricGlyph.FitnessAge,
@@ -212,15 +210,10 @@ private fun FitnessAgeTileContent(
                 style,
                 unitStyle = MaterialTheme.typography.labelLarge,
             ),
-            style = if (dateLine != null) {
-                style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                style
-            },
+            style = style,
         )
         // No colour: the comparison with the actual age is a fact, not a grade (ux-fitness-metrics.md 2.1).
         lines.forEachIndexed { i, line -> TileLine(line, small = i > 0) }
-        dateLine?.let { TileLine(it, small = true) }
     }
 }
 
@@ -278,11 +271,17 @@ private fun TileLine(text: String, small: Boolean = false) {
 
 /**
  * A fitness change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral grey);
- * the text always carries the number and the period, so colour is never the only cue.
+ * the text always carries the number and the period, so colour is never the only cue. On a coloured
+ * card, and where a change is not judged, it takes the card's own [color].
  */
 @Composable
-fun FitnessChangeLine(change: Change, text: String, modifier: Modifier = Modifier) {
-    val color = when (change.tone) {
+fun FitnessChangeLine(
+    change: Change,
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+) {
+    val ink = color ?: when (change.tone) {
         Tone.Good -> SaltboardTheme.colors.trendGood
         Tone.Attention -> SaltboardTheme.colors.trendWarn
         Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -292,7 +291,7 @@ fun FitnessChangeLine(change: Change, text: String, modifier: Modifier = Modifie
         Direction.Down -> ChangeDirection.Down
         Direction.Same -> ChangeDirection.Same
     }
-    ChangeIndicator(direction, text, color, modifier)
+    ChangeIndicator(direction, text, ink, modifier)
 }
 
 /**

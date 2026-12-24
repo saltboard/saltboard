@@ -128,7 +128,7 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * "Show weight" (docs/product.md §3 Settings): off hides every weigh-in in the app (Today,
+     * "Show weight" (docs/product.md §3 Settings): off hides every weigh-in in the app (Me,
      * Trends, the Weight detail entry points, shared images). On by default.
      */
     val showWeight: Flow<Boolean> = store.data.map { it[KEY_SHOW_WEIGHT] ?: true }

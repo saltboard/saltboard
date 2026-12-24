@@ -60,6 +60,7 @@
     <string name="hint_offline_body_day">オンラインに戻るとこの日の数値を読み込みます。このスマートフォンにはまだデータがありません。</string>
     <string name="hint_offline_body_week">オンラインに戻ると今週の数値を読み込みます。このスマートフォンにはまだデータがありません。</string>
     <string name="hint_offline_body_month">オンラインに戻ると今月の数値を読み込みます。このスマートフォンにはまだデータがありません。</string>
+    <string name="hint_offline_body_me">オンラインに戻ると数値を読み込みます。このスマートフォンにはまだデータがありません。</string>
     <string name="hint_failed_title">Garmin に接続できませんでした</string>
     <string name="hint_failed_body">Garmin から応答がありません。データは Garmin に安全に保管されています。しばらくしてからもう一度お試しください。</string>
     <string name="hint_rate_limited_title">Garmin が一休み中です</string>
@@ -132,7 +133,7 @@
     <string name="today_latest_activity">最新のアクティビティ</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂肪率 %1$s%%</string>
-    <string name="today_weight_latest_at">最新の計測 %1$s</string>
+    <string name="today_vo2_new">VO2 Max の新しい推定値</string>
     <string name="today_insight_r1">安静時心拍数が上がり、HRV が普段より低くなっています。体に負担がかかっているかもしれないので、軽めの日にすることを検討してください。</string>
     <string name="today_insight_r2">ここ数日、安静時心拍数が普段より高めです。休息不足、暑さ、忙しい一週間などが影響している可能性があります。</string>
     <string name="today_insight_r3">睡眠が %1$s 時間未満でした。早めに寝ると回復に役立ちます。</string>

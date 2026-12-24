@@ -60,6 +60,7 @@
     <string name="hint_offline_body_day">恢復連線後將載入這一天的資料。這部手機上還沒有資料。</string>
     <string name="hint_offline_body_week">恢復連線後將載入本週的資料。這部手機上還沒有資料。</string>
     <string name="hint_offline_body_month">恢復連線後將載入本月的資料。這部手機上還沒有資料。</string>
+    <string name="hint_offline_body_me">恢復連線後將載入你的資料。這部手機上還沒有資料。</string>
     <string name="hint_failed_title">無法連接 Garmin</string>
     <string name="hint_failed_body">Garmin 沒有響應。你的資料在那里很安全——請稍後重試。</string>
     <string name="hint_rate_limited_title">Garmin 需要休息一下</string>
@@ -132,7 +133,7 @@
     <string name="today_latest_activity">最近活動</string>
     <string name="today_weight_title">體重</string>
     <string name="today_weight_body_fat">體脂率 %1$s%%</string>
-    <string name="today_weight_latest_at">最近一次量體重 %1$s</string>
+    <string name="today_vo2_new">新的最大攝氧量估算</string>
     <string name="today_insight_r1">你的靜止心率上升，HRV 低於平時。身體可能處於壓力之下，可以考慮輕鬆一天。</string>
     <string name="today_insight_r2">這幾天你的靜止心率一直高於平時。休息不足、炎熱或忙碌的一週都可能有影響。</string>
     <string name="today_insight_r3">你的睡眠不到 %1$s 小時。早點睡有助於恢復。</string>

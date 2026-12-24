@@ -84,7 +84,7 @@ internal class MetricHistoryLoader(
         val allChunks = MetricDetailMath.chunks(window, metric.source.chunkDays, today)
         val chunks = allChunks.filter { refresh || it !in loadedChunks }
         // Weight: where the backwards search starts when the chunks hold no weigh-in for the hero:
-        // the same end as Today's Weight card for the day, so the two share their blocks.
+        // the same end as Me's weight row for the day, so the two share their blocks.
         val searchEnd = WeighInSearch.endBefore(s.date)
         if (chunks.isEmpty()) {
             if (!quiet) {
@@ -135,8 +135,8 @@ internal class MetricHistoryLoader(
     /**
      * Weight: Garmin's `previousDateWeight` reaches only ~31 days before the loaded chunks, so when
      * the loaded weigh-ins have none on or before the selected day, an older one comes from the
-     * [WeighInSearch] up to [end] (the day before the selected day's 28-day bucket, as on Today's
-     * Weight card, so either screen finds the other's blocks in the cache), in its own job: the
+     * [WeighInSearch] up to [end] (the day before the selected day's 28-day bucket, as on Me's
+     * weight row, so either screen finds the other's blocks in the cache), in its own job: the
      * chart, the range's numbers and the refresh indicator never wait for it, only the hero
      * updates when it answers. A search that answered
      * ([searchAnswers]) is not asked again unless [refresh]; its blocks are settled, so even a

@@ -66,8 +66,8 @@ class MainTopBarScrollTest {
                 Scaffold(
                     topBar = {
                         SaltboardMainTopBar(
-                            "Activities",
-                            "Newest first",
+                            "Me",
+                            "Since May 2022",
                             Modifier.testTag(BAR),
                             onSettings = {},
                             scroll = behavior,

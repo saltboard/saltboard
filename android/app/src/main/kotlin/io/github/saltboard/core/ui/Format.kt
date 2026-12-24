@@ -394,24 +394,34 @@ object Format {
         formatter(skeleton, locale).format(date)
 
     /**
-     * The day of a weigh-in, as the Weight detail hero and Today's Weight card write it:
-     * `14 Jan` in [today]'s year, `14 Jan 2025` otherwise, so an old weigh-in never reads as this
-     * year's; [long] spells the month out (`14 January`) for TalkBack. One isolated run in
-     * right-to-left text (Bidi).
+     * `May 2022` inside a sentence ("Since May 2022"), the month in the form it takes there
+     * (Polish `maja 2022`); [DateSkeleton.MONTH_YEAR] gives that of a title (`maj 2022`). One
+     * isolated run in right-to-left text (Bidi).
      */
-    fun weighInDate(
-        weighIn: LocalDate,
+    fun monthYearInText(date: LocalDate, locale: Locale = locale()): String {
+        // L is the month standing alone, M the month with other words.
+        val pattern = datePattern(DateSkeleton.MONTH_YEAR, locale).replace('L', 'M')
+        return Bidi.isolate(formatterOf(pattern, locale).format(date), locale)
+    }
+
+    /**
+     * A day that may be of another year: `14 Jan` in [today]'s year, `14 Jan 2025` otherwise, so an
+     * old weigh-in or estimate never reads as this year's; [long] spells the month out
+     * (`14 January`) for TalkBack. One isolated run in right-to-left text (Bidi).
+     */
+    fun shortDate(
+        day: LocalDate,
         today: LocalDate,
         locale: Locale = locale(),
         long: Boolean = false,
     ): String {
         val skeleton = when {
-            weighIn.year == today.year && long -> DateSkeleton.DAY_MONTH_LONG
-            weighIn.year == today.year -> DateSkeleton.DAY_MONTH
+            day.year == today.year && long -> DateSkeleton.DAY_MONTH_LONG
+            day.year == today.year -> DateSkeleton.DAY_MONTH
             long -> DateSkeleton.DAY_MONTH_YEAR_LONG
             else -> DateSkeleton.DAY_MONTH_YEAR
         }
-        return Bidi.isolate(date(weighIn, skeleton, locale), locale)
+        return Bidi.isolate(date(day, skeleton, locale), locale)
     }
 
     /**

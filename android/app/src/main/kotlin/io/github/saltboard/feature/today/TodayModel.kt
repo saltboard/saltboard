@@ -4,12 +4,16 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.SleepCoachMath
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.Part
 import java.time.Instant
@@ -44,11 +48,12 @@ data class TodayModel(
     val vitals: VitalsModel,
     val heartRate: Section<HeartRateModel>,
     val activities: Section<List<ActivityRowModel>>,
-    val weight: Section<WeightModel>,
     /** What the insight rules say, each line in the card it concerns. */
     val insights: DayInsights = DayInsights(),
     val bodyBatteryStress: Section<BodyBatteryStressModel> = Section.Hidden,
     val spo2: Section<Spo2Model> = Section.Hidden,
+    /** Garmin's VO2max estimate made on the day; null on a day without one. */
+    val newVo2: NewVo2Model? = null,
     /** True when the sleep request worked but Garmin has no night yet (the morning "not synced" card). */
     val sleepMissing: Boolean = false,
     /** The day's summary request failed: the counters are unknown ("—"), not 0. */
@@ -85,9 +90,8 @@ object TodayModelBuilder {
      * shows a half-built value: steps, Body Battery, intensity, calories and vitals as
      * [loadingTiles] says; sleep = sleep, context; heart rate = heart rate, summary; Body Battery
      * change & stress = summary, Body Battery; blood oxygen = summary; activities = its own part;
-     * weight = its own part and, without a weigh-in in it, the backwards search ([weight]). The
-     * insight lines read the same parts as their cards. [joins] make one row of joined sessions and
-     * change nothing else.
+     * a new VO2max estimate = its own part. The insight lines read the same parts as their cards.
+     * [joins] make one row of joined sessions and change nothing else.
      *
      * @param nowMillis the time now: no measurement is dated later.
      */
@@ -279,9 +283,6 @@ object TodayModelBuilder {
             }
         }
 
-        // ---- weight
-        val weight = weight(parts.weighIns, parts.weighInSearch, date)
-
         // ---- insights
         val sleepLast7 =
             (6 downTo 1).mapNotNull { sleepByDate[date.minusDays(it.toLong())]?.sleepTimeSeconds } +
@@ -330,10 +331,10 @@ object TodayModelBuilder {
             vitals = vitals,
             heartRate = heartRate,
             activities = activities,
-            weight = weight,
             insights = TodayInsights.evaluate(insightInput),
             bodyBatteryStress = bodyBatteryStress,
             spo2 = spo2Row,
+            newVo2 = newVo2(parts.vo2Max?.valueOrNull.orEmpty(), date),
             sleepMissing = parts.sleep is Part.Loaded && sleepNight == null,
             summaryError = summaryPart?.errorOrNull,
             hasWellness = hasWellness,
@@ -342,6 +343,15 @@ object TodayModelBuilder {
             hintReady = hintReady,
         )
     }
+
+    /**
+     * The estimate Garmin made on [date], the running one where the day has both; null on a day
+     * without an estimate.
+     */
+    fun newVo2(days: List<MaxMetDay>, date: LocalDate): NewVo2Model? =
+        Vo2Sport.entries.firstNotNullOfOrNull { sport ->
+            FitnessMath.vo2Estimates(days, sport).lastOrNull { it.date == date }
+        }?.let { NewVo2Model(it.rounded, it.sport) }
 
     /**
      * A day the app knows nothing about: the load failed with [error] and nothing is cached. Every
@@ -361,7 +371,6 @@ object TodayModelBuilder {
         vitals = VitalsModel(null, null, null, null, null, failed = true),
         heartRate = Section.Hidden,
         activities = Section.Hidden,
-        weight = Section.Hidden,
         summaryError = error,
     )
 
