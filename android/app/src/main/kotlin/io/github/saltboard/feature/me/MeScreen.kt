@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
@@ -78,6 +79,7 @@ import java.time.temporal.ChronoUnit
 internal class MeActions(
     val open: (DetailMetric, DetailRange) -> Unit,
     val allMetrics: () -> Unit,
+    val openSport: (ActivityGroup) -> Unit,
     val refresh: () -> Unit,
     val near: (MeCard) -> Unit = {},
 )
@@ -85,8 +87,8 @@ internal class MeActions(
 /**
  * ME (docs/ux-me.md): how the person is doing over the years. VO2max with its chart, fitness age
  * and resting heart rate, what the last weeks changed, what lies below a reference, the last month
- * among the person's own, the weight, the way to every metric, and in the first weeks what the
- * watch still has to learn. The settings and the build's channel are in its top bar, and only
+ * among the person's own, the weight, the way to every metric, the sports of earlier times, and in
+ * the first weeks what the watch still has to learn. The settings and the build's channel are in its top bar, and only
  * there. Tapping the selected tab again ([reselectSignal] changes) scrolls to the top.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +97,7 @@ fun MeScreen(
     onOpenSettings: () -> Unit,
     onOpenAllMetrics: () -> Unit,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit,
+    onOpenSport: (ActivityGroup) -> Unit,
     reselectSignal: Int = 0,
 ) {
     val viewModel = saltboardViewModel {
@@ -124,6 +127,7 @@ fun MeScreen(
         actions = MeActions(
             open = { metric, range -> onOpenMetric(metric, state.today, range) },
             allMetrics = onOpenAllMetrics,
+            openSport = onOpenSport,
             refresh = viewModel::refresh,
             near = viewModel::onNear,
         ),
@@ -221,6 +225,15 @@ internal fun MeScreenContent(
                             actions.allMetrics,
                             Modifier.moving(this),
                         )
+                    }
+                    if (state.model.pastSports.isNotEmpty()) {
+                        item(key = "not-recently") {
+                            PastSportsRows(
+                                state.model.pastSports,
+                                actions.openSport,
+                                Modifier.moving(this),
+                            )
+                        }
                     }
                     item(key = "disclaimer") { DisclaimerLine(Modifier.moving(this)) }
                 }

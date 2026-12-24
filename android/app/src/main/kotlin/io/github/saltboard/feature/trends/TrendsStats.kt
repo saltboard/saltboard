@@ -3,8 +3,8 @@
 
 package io.github.saltboard.feature.trends
 
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ChangeRow
+import io.github.saltboard.core.metric.SportTotal
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.comparableDays
 import io.github.saltboard.core.time.DateRange
@@ -106,13 +106,11 @@ data class BodyBatteryStats(val high: MeanSeries, val low: Headline?) {
     val hasData: Boolean get() = high.headline != null && low != null
 }
 
-data class ActivityTypeTotal(val group: ActivityGroup, val count: Int, val seconds: Double)
-
 /** The recorded activities of a period; joined sessions count one by one, as Garmin has them. */
 data class ActivityStats(
     val count: Int,
     val totalSeconds: Double,
-    val byType: List<ActivityTypeTotal>,
+    val byType: List<SportTotal>,
     /** Seconds of activity per day of the period; null = none that day. */
     val secondsPerDay: List<Double?>,
     val activeDays: Set<LocalDate>,

@@ -76,6 +76,23 @@ class ActivityListModelTest {
         assertEquals(emptyList<MonthSection>(), groupByMonth(emptyList()))
     }
 
+    /** An item without a start time parts a month; the keys of the list stay apart and stable. */
+    @Test
+    fun everyMonthHasAKeyOfItsOwn() {
+        val rows = listOf(
+            item(4, "walking", "2031-03-04 18:06:51"),
+            item(3, "running", null),
+            item(2, "running", "2031-03-01 07:00:00"),
+            item(1, "running", "2031-02-01 07:00:00"),
+        ).map(SessionRow::Single)
+        val keys = groupByMonth(rows).map { it.key }
+        val expected = listOf("month-2031-03", "month-null", "month-2031-03-1", "month-2031-02")
+        assertEquals(expected, keys)
+        val newer = SessionRow.Single(item(5, "walking", "2031-04-01 08:00:00"))
+        val withNewer = groupByMonth(listOf(newer) + rows).map { it.key }
+        assertEquals(listOf("month-2031-04") + expected, withNewer)
+    }
+
     @Test
     fun keyMetricPerType() {
         assertEquals(

@@ -168,7 +168,10 @@ class MeViewModel(
         viewModelScope.launch {
             // The Activities tab may have read the index since.
             val index = past.activities()
-            if (index != parts.activities) arrive { it.copy(activities = index) }
+            val sports = withContext(compute) { repository.pastSports(index, clock.today()) }
+            if (index != parts.activities || sports != parts.pastSports) {
+                arrive { it.copy(activities = index, pastSports = sports) }
+            }
         }
         asked.clear()
         if (loadJob?.isActive != true) viewModelScope.launch { reportFocus() }

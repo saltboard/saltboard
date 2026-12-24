@@ -12,6 +12,7 @@ import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.cachedActivitiesOn
 import java.time.LocalDateTime
+import kotlin.math.roundToInt
 
 /** One row of the day's activities: an activity, or joined sessions; [id] is the newest one. */
 @Immutable
@@ -69,7 +70,7 @@ internal fun activityRow(item: ActivityListItem) = ActivityRowModel(
     start = item.startLocalDateTime,
     durationSeconds = item.duration,
     distanceMeters = item.distance?.takeIf { it > 0.0 },
-    averageHr = item.averageHR?.toInt()?.takeIf { it > 0 },
+    averageHr = item.averageHR?.roundToInt()?.takeIf { it > 0 },
     averageSpeedMps = item.averageSpeed,
     maxSpeedMps = item.maxSpeed,
 )

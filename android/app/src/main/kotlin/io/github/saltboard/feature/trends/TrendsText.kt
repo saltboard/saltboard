@@ -15,7 +15,7 @@ import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.components.unbroken
+import io.github.saltboard.core.ui.unbroken
 import java.time.LocalDate
 import java.time.format.TextStyle
 import kotlin.math.abs

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.me
 
 import io.github.saltboard.data.activities.ActivityIndex
+import io.github.saltboard.data.activities.PastSport
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
@@ -36,6 +37,7 @@ enum class MePart {
  * @property months the person's own months ([MonthsRead]).
  * @property pastAges the fitness ages of half a year that are on the phone ([PastAges]).
  * @property activities the activity index as it lies on the phone; null when there is none.
+ * @property pastSports the sports that are over, as far as the phone knows ([pastSports]).
  * @property fetchedAt when the live data of each part was fetched (epoch millis).
  */
 data class MeParts(
@@ -51,6 +53,7 @@ data class MeParts(
     val months: Part<MonthsRead>? = null,
     val pastAges: Map<LocalDate, Double> = emptyMap(),
     val activities: ActivityIndex? = null,
+    val pastSports: List<PastSport> = emptyList(),
     val fetchedAt: Map<MePart, Long> = emptyMap(),
 ) {
     private val all

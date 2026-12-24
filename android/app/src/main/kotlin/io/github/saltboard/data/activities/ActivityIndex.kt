@@ -4,10 +4,12 @@
 package io.github.saltboard.data.activities
 
 import io.github.saltboard.core.metric.ActivityTotals
+import io.github.saltboard.core.metric.SummaryActivity
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.GarminLimits
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /**
  * One activity in the local type/year index: just enough to list the user's own types and years, count them
@@ -25,7 +27,17 @@ data class IndexedActivity(
     /** Active calories (total minus resting) in kcal; null when Garmin gave no valid split. */
     val activeKcal: Double? = null,
 ) {
-    val localDate: LocalDate? get() = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    /** [date] as a day, read once: the lists and totals of thousands of activities go by it. */
+    @Transient
+    val localDate: LocalDate? = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    /** This entry as a [SummaryActivity]. */
+    fun toSummaryActivity(): SummaryActivity = SummaryActivity(
+        typeKey = type,
+        durationS = durationS,
+        distanceM = distanceM,
+        activeKcal = activeKcal,
+    )
 
     companion object {
         fun from(item: ActivityListItem) = IndexedActivity(
@@ -54,14 +66,15 @@ data class ActivityIndex(
     val entries: List<IndexedActivity> = emptyList(),
     val readOn: String? = null,
 ) {
+    /** The day of [readOn], once the whole history has been read; else null. */
+    val wholeOn: LocalDate?
+        get() = readOn?.takeIf { complete }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
     /**
      * True when every activity up to [day] is here: the whole history was read, and once more after
      * that day was over.
      */
-    fun covers(day: LocalDate): Boolean {
-        val read = readOn?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return false
-        return complete && read.isAfter(day)
-    }
+    fun covers(day: LocalDate): Boolean = wholeOn?.isAfter(day) == true
 
     companion object {
         /**

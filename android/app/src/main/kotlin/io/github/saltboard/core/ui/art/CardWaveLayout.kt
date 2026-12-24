@@ -19,13 +19,6 @@ import kotlin.math.roundToInt
 enum class CardWaveSize(val widthRatio: Float, val minDp: Float, val maxDp: Float) {
     /** The activity stats card: about 23 dp on a 380 dp card, 20..26 dp. */
     Stats(widthRatio = 0.06f, minDp = 20f, maxDp = 26f),
-
-    /**
-     * An activity list row of a water sport (a delicate wave background on
-     * the list row): a very faint, low band, 10..12 dp, inside the row's bottom padding; two
-     * translucent layers ([cardWaveRowColors]), no foam, no roll-in.
-     */
-    Row(widthRatio = 0.03f, minDp = 10f, maxDp = 12f),
 }
 
 /** Height (dp) of the wave band on a card [cardWidthDp] wide. */
@@ -202,50 +195,4 @@ fun cardWaveColors(roles: CardWaveRoles, dark: Boolean): List<Int> {
         blendArgb(front, 0xFFFFFFFF.toInt(), CARD_WAVE_FOAM_WHITE_LIGHT)
     }
     return layers + foam
-}
-
-/**
- * Target contrast (against the row) of the row wave's back layer and of its front layer over the
- * back, light theme: clearly fainter than the stats card's wave (1.15 / 1.70), so the row reads
- * as a list row with a hint of water, never as a picture.
- */
-val CardWaveRowTargetsLight: List<Float> = listOf(1.10f, 1.22f)
-
-/** Dark-theme row targets (night water is a little lighter than the row, still faint). */
-val CardWaveRowTargetsDark: List<Float> = listOf(1.14f, 1.30f)
-
-/** The layers of [CardWaveLayers] the row wave draws: the far swell and the near one. */
-internal val CardWaveRowLayers: List<CardWaveLayer> = listOf(CardWaveLayers[0], CardWaveLayers[2])
-
-/**
- * The row wave's two layers, back then front, as (opaque colour, alpha) to draw *over* the row
- * (translucent, so anything in the strip stays visible): the card wave's back and front tones
- * ([cardWaveColors]), each at the alpha that lands its target ([CardWaveRowTargetsLight] /
- * [CardWaveRowTargetsDark]) against what is under it: the row for the back layer, the back layer
- * over the row for the front one.
- */
-fun cardWaveRowColors(roles: CardWaveRoles, dark: Boolean): List<Pair<Int, Float>> {
-    val wave = cardWaveColors(roles, dark)
-    val targets = if (dark) CardWaveRowTargetsDark else CardWaveRowTargetsLight
-    val back = wave[0]
-    val front = wave[2]
-    val backAlpha = alphaForContrast(roles.card, back, roles.card, targets[0])
-    val underFront = blendArgb(roles.card, back, backAlpha)
-    val frontAlpha = alphaForContrast(underFront, front, roles.card, targets[1])
-    return listOf(back to backAlpha, front to frontAlpha)
-}
-
-/**
- * The alpha (0..1) at which [over] composited on [base] reaches [target] contrast against
- * [reference]; 1 when even the opaque colour stays below it.
- */
-internal fun alphaForContrast(base: Int, over: Int, reference: Int, target: Float): Float {
-    if (contrastRatio(blendArgb(base, over, 1f), reference) < target) return 1f
-    var lo = 0f
-    var hi = 1f
-    repeat(30) {
-        val mid = (lo + hi) / 2f
-        if (contrastRatio(blendArgb(base, over, mid), reference) < target) lo = mid else hi = mid
-    }
-    return hi
 }

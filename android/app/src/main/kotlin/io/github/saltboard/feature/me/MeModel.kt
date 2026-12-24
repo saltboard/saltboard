@@ -19,6 +19,7 @@ import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.components.WeightModel
+import io.github.saltboard.data.activities.PastSport
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.Part
@@ -42,6 +43,7 @@ import java.time.LocalDate
  * @property belowReference what lies below the reference for adults; empty when nothing does.
  * @property ownMonths the last month among the person's own.
  * @property learning what the watch still has to learn; null once it knows the person.
+ * @property pastSports the sports without an activity in the last weeks; empty while not known.
  */
 @Immutable
 data class MeModel(
@@ -55,6 +57,7 @@ data class MeModel(
     val ownMonths: Section<OwnMonths> = Section.Loading,
     val learning: Learning? = null,
     val weight: Section<WeightModel> = Section.Loading,
+    val pastSports: List<PastSport> = emptyList(),
 ) {
     private val cards: List<Section<*>>
         get() = listOf(hero, fitnessAge, restingHr, sleep, weight)
@@ -179,6 +182,7 @@ object MeModelBuilder {
             ownMonths = OwnMonthsBuilder.build(parts),
             learning = learning(parts, hasVo2 = vo2?.hasEstimate, fitnessAge),
             weight = if (showWeight) weight(parts) else Section.Hidden,
+            pastSports = parts.pastSports,
         )
     }
 

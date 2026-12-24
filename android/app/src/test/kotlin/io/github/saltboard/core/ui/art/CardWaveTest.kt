@@ -233,31 +233,4 @@ class CardWaveTest {
         // Enough padding of its own needs no inset.
         assertEquals(0f, cardWaveInsetDp(380f, CardWaveSize.Stats, 60f), 0f)
     }
-
-    @Test
-    fun rowWaveIsLowAndClearlyFainterThanTheStatsWave() {
-        assertEquals(10f, cardWaveHeightDp(300f, CardWaveSize.Row), 0f)
-        assertEquals(11.4f, cardWaveHeightDp(380f, CardWaveSize.Row), 0.01f)
-        assertEquals(12f, cardWaveHeightDp(900f, CardWaveSize.Row), 0f)
-        schemes.forEach { (roles, isDark) ->
-            val (back, front) = cardWaveRowColors(roles, isDark)
-            val overBack = blendArgb(roles.card, back.first, back.second)
-            val overFront = blendArgb(overBack, front.first, front.second)
-            val strongest = contrastRatio(overFront, roles.card)
-            val cap = if (isDark) 1.35 else 1.25
-            assertTrue("row wave $strongest", strongest <= cap)
-            assertTrue("row wave $strongest", strongest >= 1.08)
-            assertTrue(contrastRatio(overBack, roles.card) < strongest)
-            // Clearly fainter than the stats card's front layer.
-            val stats = contrastRatio(cardWaveColors(roles, isDark)[2], roles.card)
-            assertTrue(strongest < stats - 0.3)
-        }
-        // Text that ends up in the strip still reads.
-        val (lb, lf) = cardWaveRowColors(light, dark = false)
-        val lightStrip = blendArgb(blendArgb(light.card, lb.first, lb.second), lf.first, lf.second)
-        assertTrue(contrastRatio(lightOnSurfaceVariant, lightStrip) >= 4.5)
-        val (db, df) = cardWaveRowColors(dark, dark = true)
-        val darkStrip = blendArgb(blendArgb(dark.card, db.first, db.second), df.first, df.second)
-        assertTrue(contrastRatio(darkOnSurfaceVariant, darkStrip) >= 4.5)
-    }
 }

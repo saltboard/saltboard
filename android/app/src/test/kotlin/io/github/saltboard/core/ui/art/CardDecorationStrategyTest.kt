@@ -123,26 +123,6 @@ class CardDecorationStrategyTest {
     }
 
     @Test
-    fun listRowsGetTheFaintWaveOnlyForWaterSportsWithSurfArt() {
-        SportMotif.entries.forEach { motif ->
-            val expected = if (motif in water) {
-                CardDecoration.Wave(CardWaveSize.Row)
-            } else {
-                CardDecoration.None
-            }
-            assertEquals(motif.name, expected, CardDecorationStrategy.forActivityRow(motif, true))
-            assertEquals(
-                motif.name,
-                CardDecoration.None,
-                CardDecorationStrategy.forActivityRow(motif, false),
-            )
-        }
-        assertEquals(CardDecoration.None, CardDecorationStrategy.forActivityRow(null, true))
-        // Inside the row's own padding: the row keeps its height.
-        assertEquals(0f, CardDecoration.Wave(CardWaveSize.Row).bottomInsetDp(380f, 0f), 0f)
-    }
-
-    @Test
     fun snowSportsGetTheSnowRidgeNotAWave() {
         val winter = SportMotif.entries.filter { it.isWinter }
         assertTrue(SportMotif.AlpineSki in winter && SportMotif.Snowboard in winter)
@@ -156,11 +136,6 @@ class CardDecorationStrategyTest {
                     surfArt = false,
                     showsHeaderCard = false,
                 ),
-            )
-            assertEquals(
-                motif.name,
-                CardDecoration.None,
-                CardDecorationStrategy.forActivityRow(motif, true),
             )
         }
         // The ridge owns an inset that clears its highest peak, like the stats wave.

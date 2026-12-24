@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.HrvStatusMath
@@ -18,6 +19,7 @@ import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.activities.PastSport
 import java.time.LocalDate
 
 /** Synthetic values for the cards of Me. */
@@ -127,4 +129,8 @@ internal object MeSamples {
     )
 
     val months = monthsEndingWith(9_803.0)
+
+    /** Every sport by name, over for a while. */
+    val pastSports = ActivityGroup.entries.filter { it != ActivityGroup.Other }
+        .mapIndexed { i, sport -> PastSport(sport, LocalDate.of(2025, 9 - i, 14)) }
 }

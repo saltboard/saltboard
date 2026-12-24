@@ -79,6 +79,7 @@ import io.github.saltboard.core.ui.art.SurfWave
 import io.github.saltboard.core.ui.art.SurfWaveStyle
 import io.github.saltboard.core.ui.art.drawGlyphAccent
 import io.github.saltboard.core.ui.art.typeIcon
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
@@ -276,6 +277,8 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
  *   design.md 10.2) instead of [icon].
  * @param icon the type's Material icon (`activityTypeIcon` where the type is known), else the
  *   group's.
+ * @param card the sport's own card under the glyph (`SaltboardTopicColors.of`): the shape is then
+ *   filled with the activity color and the icon has the card's color.
  */
 @Composable
 fun ActivityGlyph(
@@ -286,17 +289,12 @@ fun ActivityGlyph(
     contentDescription: String? = null,
     motif: SportMotif? = null,
     icon: ImageVector = group.icon(),
+    card: CardTone? = null,
 ) {
-    val color = SaltboardTheme.colors.forActivity(group)
-    val foam = Color.White.copy(
-        alpha = if (MaterialTheme.colorScheme.surface.luminance() <
-            0.5f
-        ) {
-            0.6f
-        } else {
-            0.9f
-        },
-    )
+    val sport = SaltboardTheme.colors.forActivity(group)
+    val color = card?.container ?: sport
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val foam = card?.container ?: Color.White.copy(alpha = if (dark) 0.6f else 0.9f)
     val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
     val morphProgress by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
@@ -310,7 +308,7 @@ fun ActivityGlyph(
                 shape = MorphShape(morph, morphProgress)
                 clip = true
             }
-            .background(color.copy(alpha = 0.16f)),
+            .background(if (card != null) sport else sport.copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center,
     ) {
         if (motif !=

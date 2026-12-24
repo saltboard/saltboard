@@ -6,8 +6,6 @@ package io.github.saltboard.feature.today
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -26,42 +24,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasurePolicy
-import androidx.compose.ui.layout.MeasureResult
-import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.ui.Bidi
-import io.github.saltboard.core.ui.CompactLayout
-import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.RowMetric
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.components.ActivityGlyph
-import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.ActivityLine
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TrendChevron
-import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.activityContainerKey
-import io.github.saltboard.core.ui.components.numberWithUnit
+import io.github.saltboard.core.ui.components.durationFact
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
-import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.components.startFact
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.rowMetric
@@ -74,11 +59,8 @@ import io.github.saltboard.core.ui.spokenRowMetric
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.activityTypeIcon
-import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.windowWidthDp
+import io.github.saltboard.core.ui.unbroken
 import java.time.LocalDateTime
-import kotlin.math.roundToLong
 
 /** What the activity card opens. */
 internal data class ActivityActions(
@@ -158,16 +140,17 @@ private fun NewestActivity(
     val distance = activity.distanceMeters?.let { Format.distanceMeasure(it, units) }
     val duration = activity.durationSeconds?.let { durationFact(it) }
     // "7:30 AM, 1h 11m" over "1.5 km"; an earlier day's date takes a line of its own.
+    val far = distance?.let { unbroken(it.text) }
     val facts = if (latest) {
-        listOf(listOfNotNull(start), listOfNotNull(duration, distance?.text))
+        listOf(listOfNotNull(start), listOfNotNull(duration, far))
     } else {
-        listOf(listOfNotNull(start, duration), listOfNotNull(distance?.text))
+        listOf(listOfNotNull(start, duration), listOfNotNull(far))
     }
     val caption = stringResource(R.string.today_latest_activity).takeIf { latest }
     val spoken = spokenParts(
         caption,
         name,
-        start,
+        activity.start?.let { startFact(it, latest, is24Hour, spoken = true) },
         // Read as shown: minutes, no seconds.
         activity.durationSeconds?.let { spokenDuration(it) },
         distance?.let { spokenMeasure(it) },
@@ -181,213 +164,27 @@ private fun NewestActivity(
     } else {
         Modifier
     }
-    GlyphAndText(
-        modifier
+    ActivityLine(
+        title = name,
+        facts = facts.filter { it.isNotEmpty() }.map { spokenList(it) },
+        key = key,
+        quiet = SaltboardTheme.topics.neutral.secondaryContent,
+        modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .then(click)
             .padding(vertical = SaltboardSpacing.s)
             .padding(start = SaltboardSpacing.s, end = SaltboardSpacing.xs)
             // After the click, which it would clear: the activity is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
-        glyph = {
-            ActivityGlyph(
-                activity.group,
-                pressed = pressed,
-                motif = SportMotif.fromTypeKey(activity.typeKey),
-                icon = activityTypeIcon(activity.typeKey),
-            )
-        },
+        caption = caption,
     ) {
-        val lines = facts.filter { it.isNotEmpty() }.map { spokenList(it) }
-        Layout(
-            content = {
-                Column {
-                    if (caption != null) FactLine(caption)
-                    WholeWordsText(name, MaterialTheme.typography.titleMedium)
-                }
-                Column { lines.forEach { FactLine(it) } }
-                if (key != null) {
-                    KeyNumber(key)
-                    FactLine(stringResource(key.label))
-                }
-            },
-            measurePolicy = ActivityTextPolicy,
+        ActivityGlyph(
+            activity.group,
+            pressed = pressed,
+            motif = SportMotif.fromTypeKey(activity.typeKey),
+            icon = activityTypeIcon(activity.typeKey),
         )
     }
-}
-
-/**
- * The texts of an activity: its title, its facts and, where it has one, the number of its key value
- * and that number's name. The value stands at the end beside title and facts; a title too long for
- * that goes over both, so the card stays low on a narrow phone. Only where large text leaves the
- * facts no room for a duration and a little more does the value go under them.
- */
-private object ActivityTextPolicy : MeasurePolicy {
-    override fun MeasureScope.measure(
-        measurables: List<Measurable>,
-        constraints: Constraints,
-    ): MeasureResult {
-        val gap = SaltboardSpacing.xs.roundToPx()
-        val title = measurables[0]
-        val facts = measurables[1]
-        val value = measurables.drop(2)
-        // The name of the value may wrap between its words, its number stays whole.
-        val number = value.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-        val word = value.lastOrNull()?.minIntrinsicWidth(Constraints.Infinity) ?: 0
-        val name = value.lastOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-        val factsWidth = facts.maxIntrinsicWidth(Constraints.Infinity)
-        val titleWidth = title.maxIntrinsicWidth(Constraints.Infinity)
-        // A parent that asks for the height without a width gets everything on whole lines.
-        val width = if (constraints.hasBoundedWidth) {
-            constraints.maxWidth
-        } else {
-            maxOf(titleWidth, factsWidth) + gap + maxOf(number, name)
-        }
-        val needed = maxOf(
-            facts.minIntrinsicWidth(Constraints.Infinity),
-            minOf(factsWidth, (FactsTextSize.toPx() * FACTS_CHARACTERS).toInt()),
-        )
-        val valueWidth = maxOf(number, minOf(name, width - gap - needed), word)
-        val rest = if (value.isEmpty()) width else width - gap - valueWidth
-        val beside = needed <= rest
-        val over = beside && titleWidth > rest
-        val first = title.measure(Constraints(maxWidth = if (over || !beside) width else rest))
-        val second = facts.measure(Constraints(maxWidth = if (beside) rest else width))
-        val shown = value.map {
-            it.measure(Constraints(maxWidth = if (beside) valueWidth else width))
-        }
-        return if (beside) {
-            placeBeside(width, first, second, shown, over)
-        } else {
-            placeBelow(width, listOf(first, second), shown, gap)
-        }
-    }
-
-    /** [value] at the end, in the middle of title and facts, or of the facts under a title [over]. */
-    private fun MeasureScope.placeBeside(
-        width: Int,
-        title: Placeable,
-        facts: Placeable,
-        value: List<Placeable>,
-        over: Boolean,
-    ): MeasureResult {
-        val above = if (over) title.height else 0
-        val texts = title.height + facts.height - above
-        val valueHeight = value.sumOf { it.height }
-        val row = maxOf(texts, valueHeight)
-        return layout(width, above + row) {
-            val top = if (over) 0 else (row - texts) / 2
-            title.placeRelative(0, top)
-            facts.placeRelative(0, top + title.height)
-            var y = above + (row - valueHeight) / 2
-            value.forEach {
-                it.placeRelative(width - it.width, y)
-                y += it.height
-            }
-        }
-    }
-
-    private fun MeasureScope.placeBelow(
-        width: Int,
-        texts: List<Placeable>,
-        value: List<Placeable>,
-        gap: Int,
-    ): MeasureResult {
-        val top = texts.sumOf { it.height } + gap
-        return layout(width, top + value.sumOf { it.height }) {
-            var y = 0
-            texts.forEach {
-                it.placeRelative(0, y)
-                y += it.height
-            }
-            y = top
-            value.forEach {
-                it.placeRelative(0, y)
-                y += it.height
-            }
-        }
-    }
-}
-
-/** The size of the facts' text, and how much of it they keep beside the value: about "7:30 AM,". */
-private val FactsTextSize = 14.sp
-private const val FACTS_CHARACTERS = 4.6f
-
-/** The glyph beside the text; above it with very large text, which then has the whole width. */
-@Composable
-private fun GlyphAndText(
-    modifier: Modifier,
-    glyph: @Composable () -> Unit,
-    text: @Composable () -> Unit,
-) {
-    if (CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-            glyph()
-            text()
-        }
-    } else {
-        Row(
-            modifier,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            glyph()
-            text()
-        }
-    }
-}
-
-/**
- * `12:41 PM`; for the latest activity its date and time (`Wed 23 Dec · 8:50 PM`). The time stays
- * on one line: the line may break after the date, never inside "8:50 PM".
- */
-internal fun startFact(start: LocalDateTime, latest: Boolean, is24Hour: Boolean): String {
-    val time = unbroken(Format.timeOfDay(start.toLocalTime(), is24Hour))
-    if (!latest) return time
-    return listOf(Format.date(start, DateSkeleton.DAY_TITLE), time).joinToString(" · ")
-}
-
-/**
- * An activity's duration in hours and minutes (`22m`, `1h 05m`), never `22:26`: beside a start
- * time, `mm:ss` reads like a 24-hour time of day (#354). Under a minute it is `<1m`, not `0m`.
- * One line, like the start time.
- */
-internal fun durationFact(seconds: Double): String {
-    val text = if (seconds.roundToLong() < SECONDS_PER_MINUTE) {
-        Bidi.isolate("<${Bidi.strip(Format.hoursMinutesText(0, 1))}")
-    } else {
-        Format.duration(seconds)
-    }
-    return unbroken(text)
-}
-
-/** [text] with no-break spaces, so a line never ends inside it. */
-private fun unbroken(text: String): String = text.replace(' ', '\u00A0')
-
-private const val SECONDS_PER_MINUTE = 60L
-
-/** A line of quieter text: "12:41 PM, 58m". */
-@Composable
-private fun FactLine(text: String) = WholeWordsText(
-    text,
-    MaterialTheme.typography.bodyMedium.tabularNumbers(),
-    color = SaltboardTheme.topics.neutral.secondaryContent,
-)
-
-/** `22.4 km/h`, the unit small and light beside the number. */
-@Composable
-private fun KeyNumber(key: RowMetric) {
-    val style = MaterialTheme.typography.titleLarge.metricNumber()
-    AutoSizeNumber(
-        numberWithUnit(
-            key.number,
-            key.unit,
-            style,
-            unitStyle = MaterialTheme.typography.bodyMedium,
-            unitColor = SaltboardTheme.topics.neutral.secondaryContent,
-        ),
-        style = style,
-    )
 }
 
 /** "+2 more" across the card's bottom edge, opening the list of the day. */

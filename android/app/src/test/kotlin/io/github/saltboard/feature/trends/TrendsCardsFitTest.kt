@@ -6,6 +6,7 @@ package io.github.saltboard.feature.trends
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.SportTotal
 import io.github.saltboard.feature.today.TodayFitTest
 import io.github.saltboard.feature.trends.TrendsSamples.failing
 import org.junit.Test
@@ -46,7 +47,7 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
                 count = 28,
                 totalSeconds = 45 * 3_600.0 + 50 * 60,
                 byType = ActivityGroup.entries.map {
-                    ActivityTypeTotal(it, count = 12, seconds = 12 * 3_600.0 + 45 * 60)
+                    SportTotal(it, count = 12, seconds = 12 * 3_600.0 + 45 * 60)
                 },
             ),
             sleep = summary.sleep.copy(meanDurationSeconds = 10.75 * 3_600),

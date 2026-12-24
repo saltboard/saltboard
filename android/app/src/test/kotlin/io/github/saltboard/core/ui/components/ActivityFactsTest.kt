@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.today
+package io.github.saltboard.core.ui.components
 
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
@@ -15,11 +15,11 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The start time and the duration on Today's activity card (#354): the duration is written in
+ * The start time and the duration of an activity on Today and in the list (#354): the duration is in
  * hours and minutes, so beside a 12-hour start time it never reads like a 24-hour time of day,
  * and neither breaks across lines. Synthetic values.
  */
-class TodayActivityFactsTest {
+class ActivityFactsTest {
     private lateinit var saved: Locale
 
     @Before
@@ -51,26 +51,26 @@ class TodayActivityFactsTest {
 
     @Test
     fun aTwelveHourStartTimeAndTheDurationAreDistinct() {
-        assertEquals("8:50 PM", startFact(evening, latest = false, is24Hour = false).plain())
-        val latest = startFact(evening, latest = true, is24Hour = false).plain()
+        assertEquals("8:50 PM", startFact(evening, dated = false, is24Hour = false).plain())
+        val latest = startFact(evening, dated = true, is24Hour = false).plain()
         assertTrue(latest, latest.endsWith(" · 8:50 PM"))
         assertEquals("22m", durationFact(1_346.0))
     }
 
     @Test
     fun aTwentyFourHourStartTimeAndTheDurationAreDistinct() {
-        assertEquals("20:50", startFact(evening, latest = false, is24Hour = true))
-        val latest = startFact(evening, latest = true, is24Hour = true)
+        assertEquals("20:50", startFact(evening, dated = false, is24Hour = true))
+        val latest = startFact(evening, dated = true, is24Hour = true)
         assertTrue(latest, latest.endsWith(" · 20:50"))
         assertEquals("22m", durationFact(1_346.0))
     }
 
     @Test
     fun theStartTimeAndTheDurationStayOnOneLine() {
-        assertFalse(' ' in startFact(evening, latest = false, is24Hour = false))
+        assertFalse(' ' in startFact(evening, dated = false, is24Hour = false))
         assertFalse(' ' in durationFact(3_600 + 5 * 60.0))
         // The latest activity's line may break after its date, before the time.
-        val latest = startFact(evening, latest = true, is24Hour = false)
+        val latest = startFact(evening, dated = true, is24Hour = false)
         assertFalse(latest.substringAfterLast("· ").contains(' '))
     }
 
@@ -80,5 +80,15 @@ class TodayActivityFactsTest {
         val text = durationFact(25.0)
         assertEquals(1, text.count { it == '\u2068' })
         assertTrue(text, Bidi.strip(text).startsWith("<"))
+    }
+
+    /** TalkBack gets the text without the marks and joiners that only the line breaking needs. */
+    @Test
+    fun theSpokenStartIsPlain() {
+        for (tag in listOf("ja", "zh-Hans", "ar", "pl")) {
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            val spoken = startFact(evening, dated = true, is24Hour = false, spoken = true)
+            assertFalse("$tag $spoken", spoken.any { it in "\u2060\u00A0" })
+        }
     }
 }

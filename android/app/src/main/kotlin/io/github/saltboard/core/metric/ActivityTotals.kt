@@ -144,3 +144,7 @@ fun ActivityListItem.toSummaryActivity(): SummaryActivity = SummaryActivity(
     distanceM = distance,
     activeKcal = ActivityTotals.activeCalories(calories, bmrCalories),
 )
+
+/** The totals of these activities as the search lists them. */
+fun List<ActivityListItem>.activityTotals(): ActivityTotals =
+    ActivityTotals.of(map { it.toSummaryActivity() })

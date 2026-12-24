@@ -9,9 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import io.github.saltboard.R
@@ -102,15 +101,15 @@ class ActivityRowTalkBackTest {
             val units = if ("run" in item.typeKey) UnitSystem.Imperial else UnitSystem.Metric
             CompositionLocalProvider(LocalUnitSystem provides units) {
                 MaterialTheme {
-                    Column { ActivityRow(item, index = 0, count = 1, onClick = {}) }
+                    Column { ActivityRow(item, onClick = {}) }
                 }
             }
         }
         val row = compose.onAllNodes(
-            hasClickAction() and hasAnyDescendant(hasText(item.activityName!!)),
+            hasClickAction() and hasContentDescription(item.activityName!!, substring = true),
             useUnmergedTree = true,
         ).onFirst().fetchSemanticsNode()
-        // The row stays one tappable item: clearing the pace's semantics keeps the row's click.
+        // The row stays one tappable item: clearing the texts' semantics keeps the row's click.
         assertNotNull(row.config.getOrNull(SemanticsActions.OnClick))
         val announced = row.talkBackText()
         assertTrue(announced, spoken in announced)
@@ -123,8 +122,8 @@ class ActivityRowTalkBackTest {
     }
 
     /**
-     * The glyph names the type in words, once: "Rowing" for a named activity (never the raw key
-     * "rowing v2"), and nothing for an unnamed one, whose headline already is the type's name.
+     * The type is read in words, once: after the name of a named activity ("Rowing", never the raw
+     * key "rowing v2"), and as the name of an unnamed one.
      */
     @Test
     fun theTypeIsReadOnceByItsName() {
@@ -133,8 +132,8 @@ class ActivityRowTalkBackTest {
         compose.setContent {
             MaterialTheme {
                 Column {
-                    ActivityRow(named, index = 0, count = 2, onClick = {})
-                    ActivityRow(unnamed, index = 1, count = 2, onClick = {})
+                    ActivityRow(named, onClick = {})
+                    ActivityRow(unnamed, onClick = {})
                 }
             }
         }

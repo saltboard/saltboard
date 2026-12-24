@@ -285,30 +285,6 @@ fun SkeletonCards(modifier: Modifier = Modifier) {
     }
 }
 
-/** First load of a list without cache: [rows] list-row skeletons (48 dp glyph block + 2 text bars). */
-@Composable
-fun ListSkeleton(modifier: Modifier = Modifier, rows: Int = 6) {
-    val block = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shape = MaterialTheme.shapes.extraSmall
-    Column(
-        modifier.fillMaxWidth().padding(SaltboardSpacing.gutter),
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-    ) {
-        repeat(rows) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-            ) {
-                Box(Modifier.size(48.dp).clip(MaterialTheme.shapes.medium).background(block))
-                Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-                    Box(Modifier.width(180.dp).height(16.dp).clip(shape).background(block))
-                    Box(Modifier.width(120.dp).height(12.dp).clip(shape).background(block))
-                }
-            }
-        }
-    }
-}
-
 /**
  * Empty / error state used on every screen: the icon in an expressive shape container ([SaltboardStateIcon]),
  * bodyLarge text and an optional button that morphs on press.

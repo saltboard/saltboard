@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.core.ui
+
+/**
+ * [value], a formatted number with its unit, with its parts held together in a sentence: on one
+ * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
+ * spaces; Chinese and Japanese lines may end between any two characters ("1時 / 間11分"), so there
+ * a word joiner stands between all of them. For the eye only: TalkBack reads the plain value.
+ */
+fun unbroken(value: String): String {
+    val spaced = value.replace(' ', NO_BREAK_SPACE)
+    val joined = spaced.any(::endsLinesAnywhere)
+    val held = if (joined) spaced.toList().joinToString(WORD_JOINER) else spaced
+    return Bidi.inSentence(held)
+}
+
+/** Whether a line may end before and after [char], as in Chinese and Japanese. */
+private fun endsLinesAnywhere(char: Char): Boolean =
+    Character.UnicodeScript.of(char.code) in SCRIPTS_WITHOUT_SPACES
+
+private val SCRIPTS_WITHOUT_SPACES = setOf(
+    Character.UnicodeScript.HAN,
+    Character.UnicodeScript.HIRAGANA,
+    Character.UnicodeScript.KATAKANA,
+)
+
+private const val NO_BREAK_SPACE = '\u00A0'
+private const val WORD_JOINER = "\u2060"

@@ -26,6 +26,11 @@ class TopicColorsTest {
         "dark" to SaltboardDarkTopicColors,
     )
 
+    private val badges = mapOf(
+        "light" to SaltboardLightExtendedColors,
+        "dark" to SaltboardDarkExtendedColors,
+    )
+
     @Test
     fun textReachesItsContrastOnEveryCard() = sets.forEach { (name, colors) ->
         val tones = Topic.entries.associate { it.name to colors.of(it).block } +
@@ -47,6 +52,18 @@ class TopicColorsTest {
                 assertContrast(3.0, tokens.series, card.container, "$name $topic series")
             }
             assertContrast(4.5, tokens.onAccent, tokens.accent, "$name $topic glyph")
+        }
+    }
+
+    /** A row of the activity list: its texts, its badge and the glyph in the badge's middle. */
+    @Test
+    fun everySportReadsOnItsOwnRow() = sets.forEach { (name, colors) ->
+        ActivityGroup.entries.forEach { sport ->
+            val row = colors.of(sport)
+            assertContrast(7.0, row.content, row.container, "$name $sport content")
+            assertContrast(4.5, row.secondaryContent, row.container, "$name $sport secondary")
+            val badge = badges.getValue(name).forActivity(sport)
+            assertContrast(3.0, badge, row.container, "$name $sport badge")
         }
     }
 

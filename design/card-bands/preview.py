@@ -211,71 +211,8 @@ def share_sheet():
     return img
 
 
-ROWS_LIST = [('Evening wakesurf', 'Sun 2 Mar, 18:25', '1:12:40 · 18.4 km', '132 bpm', True),
-             ('Morning run', 'Sun 2 Mar, 07:12', '52:18 · 10.24 km', '152 bpm', False),
-             ('Kite session', 'Sat 1 Mar, 15:40', '1:31:20 · 34.6 km', '129 bpm', True),
-             ('Strength', 'Sat 1 Mar, 08:00', '55:00', '112 bpm', False),
-             ('SUP tour', 'Fri 28 Feb, 09:30', '1:22:30 · 7.84 km', '118 bpm', True)]
-
-
-def rows_png(theme, width=380):
-    """Activity list rows (segmented list item mock, 72 dp tall, 2 dp gaps): the faint row wave on water sports."""
-    s = paint.SCHEMES[theme]
-    cols = paint.row_colors(s, theme == 'dark')
-    row_h, gap = 72, 2
-    h = len(ROWS_LIST) * (row_h + gap)
-    body = ''
-    for i, (_, _, _, _, water) in enumerate(ROWS_LIST):
-        y = i * (row_h + gap)
-        r_top = 20 if i == 0 else 4
-        r_bot = 20 if i == len(ROWS_LIST) - 1 else 4
-        d = ('M0,%d Q0,%d %d,%d L%d,%d Q%d,%d %d,%d L%d,%d Q%d,%d %d,%d L%d,%d Q0,%d 0,%d Z' % (
-            y + r_top, y, r_top, y, width - r_top, y, width, y, width, y + r_top, width, y + row_h - r_bot,
-            width, y + row_h, width - r_bot, y + row_h, r_bot, y + row_h, y + row_h, y + row_h - r_bot))
-        body += '<clipPath id="r%d"><path d="%s"/></clipPath><path d="%s" fill="%s"/>' % (i, d, d, s['tile'])
-        if water:
-            band = paint.row_height(width)
-            for (c, a), layer in zip(cols, paint.ROW_LAYERS):
-                pts = ['%.1f,%.2f' % (x, y + row_h - band + paint.wave_y(layer, x, width) * band)
-                       for x in range(0, width + 1, 2)]
-                body += '<path clip-path="url(#r%d)" d="M%sL%d,%dL0,%dZ" fill="%s" fill-opacity="%.3f"/>' % (
-                    i, 'L'.join(pts), width, y + row_h, y + row_h, hexc(c), a)
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>'
-           % (width * DPR, h * DPR, width, h, body))
-    img = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert('RGBA')
-    d = ImageDraw.Draw(img)
-    for i, (name, when, facts, hr, _) in enumerate(ROWS_LIST):
-        y = i * (row_h + gap)
-        d.rounded_rectangle([16 * DPR, (y + 16) * DPR, 56 * DPR, (y + 56) * DPR], radius=12 * DPR,
-                            fill=s['primary'])
-        d.text((72 * DPR, (y + 12) * DPR), name, fill=s['on'], font=font(16, 500))
-        d.text((72 * DPR, (y + 34) * DPR), when, fill=s['onv'], font=font(13))
-        d.text((72 * DPR, (y + 51) * DPR), facts, fill=s['onv'], font=font(13))
-        d.text(((width - 70) * DPR, (y + 26) * DPR), hr, fill=s['on'], font=font(15, 500))
-    return img
-
-
-def rows_sheet():
-    parts = []
-    for theme in ('light', 'dark'):
-        s = paint.SCHEMES[theme]
-        im = rows_png(theme)
-        bg = Image.new('RGBA', (im.width + 48 * DPR, im.height + 64 * DPR), paint.rgb(s['surface']) + (255,))
-        ImageDraw.Draw(bg).text((24 * DPR, 14 * DPR), 'List rows, %s: the faint wave on water sports only' % theme,
-                                fill=s['on'], font=font(14, 600))
-        bg.alpha_composite(im, (24 * DPR, 44 * DPR))
-        parts.append(bg)
-    out = Image.new('RGB', (sum(p.width for p in parts), max(p.height for p in parts)))
-    x = 0
-    for p in parts:
-        out.paste(p.convert('RGB'), (x, 0))
-        x += p.width
-    return out
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
-    rows_sheet().save(os.path.join(OUT, 'list-rows.png'), optimize=True)
     share_sheet().save(os.path.join(OUT, 'share-scenes.png'), optimize=True)
     for theme in ('light', 'dark'):
         sheet(theme).convert('RGB').save(os.path.join(OUT, 'bands-%s.png' % theme), optimize=True)

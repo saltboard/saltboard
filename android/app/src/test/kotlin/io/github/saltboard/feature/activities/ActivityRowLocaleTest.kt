@@ -7,9 +7,8 @@ import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import io.github.saltboard.core.ui.AppLocale
@@ -94,9 +93,7 @@ class ActivityRowLocaleTest(
         compose.setContent {
             MaterialTheme {
                 Column {
-                    rows.forEachIndexed { i, item ->
-                        ActivityRow(item, index = i, count = rows.size, onClick = {})
-                    }
+                    rows.forEach { ActivityRow(it, onClick = {}) }
                 }
             }
         }
@@ -123,7 +120,7 @@ class ActivityRowLocaleTest(
 
     /** The row of the activity [name], as accessibility gets it. */
     private fun rowNode(name: String) = compose.onAllNodes(
-        hasClickAction() and hasAnyDescendant(hasText(name)),
+        hasClickAction() and hasContentDescription(name, substring = true),
         useUnmergedTree = true,
     ).onFirst().fetchSemanticsNode()
 
