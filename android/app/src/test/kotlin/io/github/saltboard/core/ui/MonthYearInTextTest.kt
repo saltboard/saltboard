@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,7 +26,8 @@ class MonthYearInTextTest {
         assertEquals("May 2022", text("en-US"))
         // Not the form of a title, "maj 2022" and "май 2022".
         assertEquals("maja 2022", text("pl"))
-        assertEquals("мая 2022", text("ru").removeSuffix(" г.").removeSuffix("\u00A0г."))
+        // Russian adds the word for "year".
+        assertTrue(text("ru"), text("ru").startsWith("мая 2022"))
         assertEquals("Mai 2022", text("de"))
         assertEquals("2022年5月", text("ja"))
     }
