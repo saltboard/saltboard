@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.CompactLayout
@@ -212,7 +213,7 @@ private fun NewestActivity(
  * The texts of an activity: its title, its facts and, where it has one, the number of its key value
  * and that number's name. The value stands at the end beside title and facts; a title too long for
  * that goes over both, so the card stays low on a narrow phone. Only where large text leaves the
- * facts less than [FACTS_SHARE] of the width does the value go under them.
+ * facts no room for a duration and a little more does the value go under them.
  */
 private object ActivityTextPolicy : MeasurePolicy {
     override fun MeasureScope.measure(
@@ -237,7 +238,7 @@ private object ActivityTextPolicy : MeasurePolicy {
         }
         val needed = maxOf(
             facts.minIntrinsicWidth(Constraints.Infinity),
-            minOf(factsWidth, (width * FACTS_SHARE).toInt()),
+            minOf(factsWidth, (FactsTextSize.toPx() * FACTS_CHARACTERS).toInt()),
         )
         val valueWidth = maxOf(number, minOf(name, width - gap - needed), word)
         val rest = if (value.isEmpty()) width else width - gap - valueWidth
@@ -301,8 +302,9 @@ private object ActivityTextPolicy : MeasurePolicy {
     }
 }
 
-/** The part of the width that the facts keep beside the key value. */
-private const val FACTS_SHARE = 0.4f
+/** The size of the facts' text, and how much of it they keep beside the value: about "7:30 AM,". */
+private val FactsTextSize = 14.sp
+private const val FACTS_CHARACTERS = 4.6f
 
 /** The glyph beside the text; above it with very large text, which then has the whole width. */
 @Composable
