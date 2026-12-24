@@ -8,7 +8,7 @@
      as in Garmin's Indonesian swim terminology. -->
 <resources>
     <string name="settings_surf_art">Ilustrasi</string>
-    <string name="settings_surf_art_hint">Ilustrasi olahraga, gambar kartu, dan perbandingan seru</string>
+    <string name="settings_surf_art_hint">Ilustrasi olahraga dan perbandingan seru</string>
 
     <string name="act_sweat_loss">Keringat yang hilang</string>
     <string name="act_sweat_garmin_estimate">Perkiraan Garmin</string>

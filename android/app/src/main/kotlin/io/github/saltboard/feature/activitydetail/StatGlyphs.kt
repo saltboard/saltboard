@@ -9,9 +9,8 @@ import io.github.saltboard.core.ui.art.MetricGlyph
 
 /**
  * The metric icon of a stat tile, by its label (design.md 10.1): every `act_stat_*` label and the
- * sweat-loss tile have one, so the stats grid, the runs summary and the lap scope all show the same
- * glyphs. Null only for a
- * label that is not a stat (never shown with an icon).
+ * sweat-loss tile have one, for the whole activity and for one lap or wave. Null only for a label
+ * that is not a stat (never shown with an icon).
  */
 fun statGlyph(@StringRes label: Int): MetricGlyph? = when (label) {
     R.string.act_stat_duration,

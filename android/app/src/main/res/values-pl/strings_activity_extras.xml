@@ -8,7 +8,7 @@
 <resources>
     <!-- Settings → Appearance -->
     <string name="settings_surf_art">Ilustracje</string>
-    <string name="settings_surf_art_hint">Sceny sportowe, grafiki na kartach i zabawne porównania</string>
+    <string name="settings_surf_art_hint">Sceny sportowe i zabawne porównania</string>
     <!-- Sweat loss tile -->
     <string name="act_sweat_loss">Utrata potu</string>
     <string name="act_sweat_garmin_estimate">Szacunek Garmina</string>

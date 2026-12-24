@@ -168,6 +168,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
     @Composable
     fun Sticky(content: @Composable () -> Unit) {
         var home by remember { mutableIntStateOf(0) }
+        val scroll = page.scroll
         val density = LocalDensity.current
         val chrome = with(density) { LocalTranslucentChrome.current.top.roundToPx() }
         Box(
@@ -184,7 +185,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
                 Modifier
                     .fillMaxWidth()
                     .offset {
-                        IntOffset(0, (page.scroll.value + chrome - home).coerceAtLeast(0))
+                        IntOffset(0, (scroll.value + chrome - home).coerceAtLeast(0))
                     }
                     .background(MaterialTheme.colorScheme.background),
             ) { content() }

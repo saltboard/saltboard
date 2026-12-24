@@ -8,7 +8,7 @@
      use gender-neutral words (anterior, seguinte, veloz) or a colon form. -->
 <resources>
     <string name="settings_surf_art">Ilustrações</string>
-    <string name="settings_surf_art_hint">Cenas de esporte, arte nos cards e comparações divertidas</string>
+    <string name="settings_surf_art_hint">Cenas de esporte e comparações divertidas</string>
 
     <string name="act_sweat_loss">Perda de suor</string>
     <string name="act_sweat_garmin_estimate">Estimativa da Garmin</string>

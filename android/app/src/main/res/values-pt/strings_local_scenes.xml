@@ -9,7 +9,7 @@
     <string name="surf_mode">Modo surfe</string>
     <string name="share_surf_mode_hint_off">A cena combina com o lugar onde você estava: %1$s. Ative para a cena de surfe tropical, agora e nos próximos compartilhamentos.</string>
     <string name="share_surf_mode_hint_on">Cena de surfe tropical, onde quer que você estivesse. Também usada nos próximos compartilhamentos.</string>
-    <string name="settings_surf_mode_hint">Sempre cenas de surfe tropicais nas imagens compartilhadas e na arte das atividades. Desativado: a cena combina com o lugar onde a atividade começou, definido neste celular.</string>
+    <string name="settings_surf_mode_hint">Sempre cenas de surfe tropicais nas imagens compartilhadas. Desativado: a cena combina com o lugar onde a atividade começou, definido neste celular.</string>
     <string name="scene_setting_tropical">um litoral tropical</string>
     <string name="scene_setting_coast">um litoral frio</string>
     <string name="scene_setting_countryside">o campo</string>

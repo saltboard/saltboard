@@ -5,7 +5,7 @@
      Portugal says differently from the Brazilian base in values-pt/strings_activity_extras.xml, which Android shows for every
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="settings_surf_art_hint">Cenas de desporto, arte nos cartões e comparações divertidas</string>
+    <string name="settings_surf_art_hint">Cenas de desporto e comparações divertidas</string>
     <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que perdeu nesta atividade. A Garmin não publica como é calculada, por isso use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
     <string name="act_splits_computed">Calculado pelo GPS (nenhuma volta registada)</string>
     <string name="act_laps_tap_interval">toque num intervalo para ver os comprimentos</string>

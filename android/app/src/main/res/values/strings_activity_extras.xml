@@ -5,7 +5,7 @@
 <resources>
     <!-- Settings → Appearance (docs/ux-art.md §4) -->
     <string name="settings_surf_art">Illustrations</string>
-    <string name="settings_surf_art_hint">Sport scenes, card art and playful comparisons</string>
+    <string name="settings_surf_art_hint">Sport scenes and playful comparisons</string>
 
     <!-- Sweat loss tile (1.2) -->
     <string name="act_sweat_loss">Sweat loss</string>

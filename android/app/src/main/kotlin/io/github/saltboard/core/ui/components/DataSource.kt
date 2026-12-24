@@ -10,8 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,17 +37,15 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * model, once.
  *
  * [viaConnectOnly] = the item was recorded by a non-Garmin device or entered by hand, so it is attributed to
- * Garmin Connect (where it came from) rather than to a Garmin device. [color] overrides the
- * `onSurfaceVariant` ink, e.g. on the fixed dark sea of the sport header card.
+ * Garmin Connect (where it came from) rather than to a Garmin device.
  */
 @Composable
 fun GarminSourceLabel(
     modifier: Modifier = Modifier,
     deviceModel: String? = null,
     viaConnectOnly: Boolean = false,
-    color: Color = Color.Unspecified,
 ) {
-    val ink = color.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
     val generic = stringResource(R.string.source_garmin)
     val text = sourceText(deviceModel, viaConnectOnly)
     // Before the model is known the line is the generic text: its lines are the line's height.

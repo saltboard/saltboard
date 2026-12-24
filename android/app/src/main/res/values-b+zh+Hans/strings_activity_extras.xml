@@ -6,7 +6,7 @@
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="settings_surf_art">插图</string>
-    <string name="settings_surf_art_hint">运动场景、卡片插图和趣味对比</string>
+    <string name="settings_surf_art_hint">运动场景和趣味对比</string>
     <string name="act_sweat_loss">出汗量</string>
     <string name="act_sweat_garmin_estimate">Garmin 估算</string>
     <string name="act_sweat_info_text">出汗量是 Garmin 对你在此活动中流失水分的估算。Garmin 未公开计算方法，请仅作粗略参考。这不是饮水建议。</string>

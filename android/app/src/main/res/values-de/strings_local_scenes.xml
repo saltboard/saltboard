@@ -7,7 +7,7 @@
     <string name="surf_mode">Surfmodus</string>
     <string name="share_surf_mode_hint_off">Die Szene passt zu deinem Ort: %1$s. Einschalten für die tropische Surfszene, jetzt und für spätere Bilder.</string>
     <string name="share_surf_mode_hint_on">Tropische Surfszene, egal wo du warst. Gilt auch für spätere Bilder.</string>
-    <string name="settings_surf_mode_hint">Immer tropische Surfszenen in geteilten Bildern und Aktivitätsillustrationen. Aus: Die Szene passt zum Startort der Aktivität, ermittelt auf diesem Telefon.</string>
+    <string name="settings_surf_mode_hint">Immer tropische Surfszenen in geteilten Bildern. Aus: Die Szene passt zum Startort der Aktivität, ermittelt auf diesem Telefon.</string>
     <string name="scene_setting_tropical">tropische Küste</string>
     <string name="scene_setting_coast">kühle Küste</string>
     <string name="scene_setting_countryside">Land</string>

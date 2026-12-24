@@ -6,7 +6,7 @@
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="settings_surf_art">イラスト</string>
-    <string name="settings_surf_art_hint">スポーツのシーン、カードのイラスト、楽しい比較</string>
+    <string name="settings_surf_art_hint">スポーツのシーンと楽しい比較</string>
     <string name="act_sweat_loss">発汗量</string>
     <string name="act_sweat_garmin_estimate">Garmin の推定値</string>
     <string name="act_sweat_info_text">発汗量は、このアクティビティ中に失われた水分を Garmin が推定したものです。計算方法は公開されていないため、目安としてお使いください。飲水量の推奨ではありません。</string>

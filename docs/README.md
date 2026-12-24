@@ -29,7 +29,7 @@ repository root.
 | [ux-sleep-coach.md](ux-sleep-coach.md) | Garmin Sleep Coach card |
 | [ux-activities.md](ux-activities.md) | The activity list: rows, months, chips, sports that are over, totals |
 | [ux-activity-extras.md](ux-activity-extras.md) | Activity detail: sweat loss, laps, share image, charts, HR zones, calories, wakesurf runs |
-| [ux-art.md](ux-art.md) | Illustrations: background art, card art, Login, local scenes |
+| [ux-art.md](ux-art.md) | Illustrations: background art, Login, local scenes |
 | [ux-units.md](ux-units.md) | Metric / imperial units and 12/24-hour time |
 | [ux-i18n.md](ux-i18n.md) | Languages, RTL, formatting |
 | [developer-options.md](developer-options.md) | How-to for people: the hidden developer options and the network log |

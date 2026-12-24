@@ -6,7 +6,7 @@
 <resources>
     <!-- Settings → Appearance (docs/ux-art.md §4) -->
     <string name="settings_surf_art">الرسوم التوضيحية</string>
-    <string name="settings_surf_art_hint">مشاهد رياضية ورسوم للبطاقات ومقارنات طريفة</string>
+    <string name="settings_surf_art_hint">مشاهد رياضية ومقارنات طريفة</string>
 
     <!-- Sweat loss tile (1.2) -->
     <string name="act_sweat_loss">فقدان العرق</string>

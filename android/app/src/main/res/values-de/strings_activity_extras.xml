@@ -5,7 +5,7 @@
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="settings_surf_art">Illustrationen</string>
-    <string name="settings_surf_art_hint">Sportszenen, Kartenbilder und spielerische Vergleiche</string>
+    <string name="settings_surf_art_hint">Sportszenen und spielerische Vergleiche</string>
 
     <string name="act_sweat_loss">Schweißverlust</string>
     <string name="act_sweat_garmin_estimate">Garmin-Schätzung</string>

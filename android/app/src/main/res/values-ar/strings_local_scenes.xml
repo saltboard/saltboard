@@ -8,7 +8,7 @@
     <!-- %1$s = where the scene is set, e.g. "snow" -->
     <string name="share_surf_mode_hint_off">يطابق المشهد المكان الذي كنت فيه: %1$s. التشغيل يعرض مشهد ركوب الأمواج الاستوائي، الآن وفي المشاركات اللاحقة.</string>
     <string name="share_surf_mode_hint_on">مشهد ركوب أمواج استوائي أينما كنت. يُستخدم أيضًا للمشاركات اللاحقة.</string>
-    <string name="settings_surf_mode_hint">مشاهد ركوب أمواج استوائية دائمًا في الصور المشتركة ورسوم الأنشطة. عند الإيقاف: يطابق المشهد مكان بدء النشاط، ويُحدَّد على هذا الهاتف.</string>
+    <string name="settings_surf_mode_hint">مشاهد ركوب أمواج استوائية دائمًا في الصور المشتركة. عند الإيقاف: يطابق المشهد مكان بدء النشاط، ويُحدَّد على هذا الهاتف.</string>
     <string name="scene_setting_tropical">ساحل استوائي</string>
     <string name="scene_setting_coast">ساحل بارد</string>
     <string name="scene_setting_countryside">الريف</string>
