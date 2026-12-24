@@ -6,7 +6,6 @@ package io.github.saltboard.feature.activitydetail
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityLap
@@ -102,7 +101,7 @@ class DetailCardsFitTest(language: String) : TodayFitTest(language) {
             cards[name] = {
                 Column {
                     LapsHeading(model)
-                    HeaderRow(model, LocalDensity.current.fontScale > LARGE_FONT)
+                    HeaderRow(model, wrapsRows())
                 }
             }
         }

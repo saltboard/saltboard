@@ -19,13 +19,17 @@ fun unbroken(value: String): String {
 
 /**
  * [label], which ends in a unit with a slash, with that unit held together as by [unbroken]: a
- * header "Pace /100 yd" may only break before "/100 yd". Unchanged without a slash.
+ * header "Pace /100 yd" may only break before "/100 yd". A line never ends before a slash of its own
+ * accord, not even after a space, so a space without a width stands there and allows it. Unchanged
+ * without a slash.
  */
 fun unbrokenUnit(label: String): String {
     val slash = label.indexOf('/')
     if (slash < 0) return label
     val unit = label.lastIndexOf(' ', slash) + 1
-    return label.substring(0, unit) + unbroken(label.substring(unit))
+    val held = unbroken(label.substring(unit))
+    val before = if (unit > 0 && held.startsWith('/')) BREAK else ""
+    return label.substring(0, unit) + before + held
 }
 
 /** Whether a line may end before and after [char], as in Chinese and Japanese. */
@@ -45,3 +49,6 @@ private const val NO_BREAK_SPACE = '\u00A0'
  * to the `java.text.BreakIterator` of the JVM, with which the tests measure the narrowest width.
  */
 private const val JOINER = "\uFEFF"
+
+/** U+200B, a space without a width: a line may end here. */
+private const val BREAK = "\u200B"

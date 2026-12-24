@@ -23,18 +23,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.session.SESSION_PAGE_WIDTH
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.unbrokenUnit
+import io.github.saltboard.core.ui.windowWidthDp
 
 /** A table cell: text, weight and whether it is the row's main value. */
 internal data class Cell(val text: String, val weight: Float = 1f)
@@ -151,7 +154,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
 internal fun LapTable(model: LapsModel, color: Color, accent: Color, selected: Int?) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf<Int?>(null) }
-    val large = LocalDensity.current.fontScale > LARGE_FONT
+    val large = wrapsRows()
     val head = headers(model)
     val poolLeading = poolLeadingWidth(model)
     val folded = !showAll && model.segments.size > COLLAPSE_ABOVE
@@ -206,8 +209,8 @@ internal fun selectedRowColor(isSelected: Boolean): Color =
     if (isSelected) SaltboardTheme.topics.inner.container else Color.Transparent
 
 /**
- * The column labels ([headers]); hidden from TalkBack, which reads each row in full. At a [large] font
- * a row shows its first two columns on the first line and wraps the others under it with their labels
+ * The column labels ([headers]); hidden from TalkBack, which reads each row in full. A [large] row
+ * shows its first two columns on the first line and wraps the others under it with their labels
  * ([LapRow]), so the header names only those two.
  */
 @Composable
@@ -255,8 +258,16 @@ internal const val COLLAPSE_ABOVE = 12
 
 private const val COLLAPSED_ROWS = 10
 
-/** Above this font scale a row of the table takes more than one line. */
-internal const val LARGE_FONT = 1.3f
+/**
+ * Whether a row takes more than one line: where the columns would be too narrow for their words, with
+ * large text or on a small phone.
+ */
+@Composable
+internal fun wrapsRows(): Boolean {
+    val page = minOf(windowWidthDp(), SESSION_PAGE_WIDTH.value)
+    return CompactLayout.effectiveWidthDp(page, currentFontScale()) <
+        CompactLayout.SHARED_ROW_FROM_DP
+}
 
 /** The first [rows] of a long table, and the marked one also when it comes later. */
 internal fun <T> foldedRows(rows: List<T>, isMarked: (T) -> Boolean): List<T> =

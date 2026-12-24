@@ -64,7 +64,7 @@ import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import kotlin.math.roundToInt
 
 /** Wider than this (dp) the cards stand in the middle: lines stay readable on a tablet. */
-private val MAX_CONTENT_WIDTH = 640.dp
+internal val SESSION_PAGE_WIDTH = 640.dp
 
 /** The bar at the top of a [SessionPage]; [menu] is one button. */
 class SessionPageBar(
@@ -136,7 +136,7 @@ fun SessionPage(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Column(
-                        Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxWidth(),
+                        Modifier.widthIn(max = SESSION_PAGE_WIDTH).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
                     ) {
                         remember(page) { SessionPageScope(this, page) }.content()
@@ -222,7 +222,7 @@ private fun ShareBar(onShare: () -> Unit) {
                 onClick = onShare,
                 shapes = saltboardButtonShapes(),
                 modifier = Modifier
-                    .widthIn(max = MAX_CONTENT_WIDTH)
+                    .widthIn(max = SESSION_PAGE_WIDTH)
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
             ) {

@@ -251,6 +251,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   disc uses the longest wave's accent, and the row shows "★ Fastest" as text, whole in
   every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The marked row has the inner tone (`SaltboardTopicColors.inner`). A unit never parts from its number or its slash (`unbroken`, `unbrokenUnit`). Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `bodyMedium` in `onSurfaceVariant`.
+- Below an effective width of 340 dp (a small phone, large text) a row keeps its first two columns on the first line and
+  wraps the others under it, each with its label.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
     km or mile, "Pace /100 m" for swims, and for rowing the split "Split /500 m": rowers call it the split, and
