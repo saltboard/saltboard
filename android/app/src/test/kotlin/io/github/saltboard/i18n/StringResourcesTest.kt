@@ -119,7 +119,7 @@ class StringResourcesTest {
             .filter { entry -> entry.items.values.any(TIME_ARTICLE::containsMatchIn) }
             .map { "${it.file}: ${it.name}" }
         assertEquals("an article before a placeholder", emptyList<String>(), found)
-        listOf("a las %1$s", "%1$s às %2$s", "das %1$s às %2$s").forEach {
+        listOf("a las %1\$s", "%1\$s às %2\$s", "das %1\$s às %2\$s").forEach {
             assertTrue(it, TIME_ARTICLE.containsMatchIn(it))
         }
     }
