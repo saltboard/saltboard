@@ -9,6 +9,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.map.TrackRun
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
@@ -27,13 +28,10 @@ data class RunRow(
     val avgSpeed: StatValue?,
     val maxSpeed: StatValue?,
     val isLongest: Boolean,
-    /** Whether the map can draw the run: it has a valid GPS point. */
-    val hasGps: Boolean,
 )
 
-/** The "Runs" section: summary tiles, one row per run and the segments for the map. */
+/** The "Waves" section: one row per wave (FIT run) and the segments for the map. */
 data class RunsUi(
-    val summary: List<StatItem>,
     val rows: List<RunRow>,
     val mapRuns: List<TrackRun>,
     /** One entry per run, in run order: what the screen shows in that run's scope (ux-activity-extras.md §7). */
@@ -143,12 +141,18 @@ data class LapsUi(val model: LapsModel, val scopes: List<RunScope>, val mapRuns:
 data class ChartSeries(val x: List<Double>, val y: List<Double>) {
     val average: Double get() = if (y.isEmpty()) 0.0 else y.average()
     val max: Double get() = y.maxOrNull() ?: 0.0
+
+    /**
+     * Points further apart than this break the line: a minute, or more where Garmin thins out a
+     * recording of many hours to points that far apart.
+     */
+    val gapMinutes: Double
+        get() = if (x.size < 2) 1.0 else maxOf(1.0, 3 * (x.last() - x.first()) / (x.size - 1))
 }
 
-/** Runs section from the FIT runs; null when there are none. [sessionSeconds] = the activity's duration. */
+/** The waves section from the FIT runs; null when there are none. */
 fun buildRunsUi(
     runs: ActivityRuns?,
-    sessionSeconds: Double?,
     details: ActivityDetails? = null,
     water: Boolean = true,
     utcOffsetSeconds: Long? = null,
@@ -157,18 +161,6 @@ fun buildRunsUi(
     if (runs == null || runs.count == 0) return null
     val f = ActivityFormat
     val longest = runs.longest?.number
-    val summary = listOfNotNull(
-        StatItem(R.string.act_stat_total_runs, StatValue(Format.integer(runs.count))),
-        runs.longest?.distanceMeters?.let {
-            StatItem(
-                R.string.act_stat_longest_run,
-                f.distance(it, units) ?: return@let null,
-            )
-        },
-        f.speed(runs.maxSpeed, units)?.let { StatItem(R.string.act_stat_max_speed, it) },
-        f.duration(runs.activeSeconds)?.let { StatItem(R.string.act_stat_active_time, it) },
-        f.duration(sessionSeconds)?.let { StatItem(R.string.act_stat_session_time, it) },
-    )
     val rows = runs.runs.map { run ->
         RunRow(
             number = run.number,
@@ -177,7 +169,6 @@ fun buildRunsUi(
             avgSpeed = f.speed(run.avgSpeed, units),
             maxSpeed = f.speed(run.maxSpeed, units),
             isLongest = run.number == longest,
-            hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
         )
     }
     val mapRuns = runs.runs.map { run ->
@@ -190,57 +181,44 @@ fun buildRunsUi(
     }
     val series = ScopeSeriesSource(details, runs)
     val scopes = runs.runs.map { run ->
-        val startMs = run.startEpochSeconds?.times(1000)
-        val endMs = run.endEpochSeconds?.times(1000)
-            ?: run.elapsedSeconds?.let { e -> startMs?.plus((e * 1000).toLong()) }
-        val toLocal = { epoch: Long? ->
-            if (epoch == null || utcOffsetSeconds == null) {
-                null
-            } else {
-                LocalDateTime.ofEpochSecond(
-                    epoch + utcOffsetSeconds,
-                    0,
-                    ZoneOffset.UTC,
-                ).toLocalTime()
-            }
-        }
-        RunScope(
-            number = run.number,
-            isLongest = run.number == longest,
-            stats = runStats(run, water, units),
-            heartRate = if (startMs != null && endMs != null) {
-                series.window(
-                    ActivityDetails.KEY_HEART_RATE,
-                    startMs,
-                    endMs,
-                    scale = 1.0,
-                    positiveOnly = true,
-                )
-            } else {
-                null
-            },
-            speed = if (startMs != null && endMs != null) {
-                series.window(
-                    ActivityDetails.KEY_SPEED,
-                    startMs,
-                    endMs,
-                    scale = units.speed(1.0),
-                    positiveOnly = false,
-                )
-            } else {
-                null
-            },
-            hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
-            startLocal = toLocal(run.startEpochSeconds),
-            endLocal = toLocal(
-                run.endEpochSeconds
-                    ?: run.startEpochSeconds?.let { st ->
-                        run.elapsedSeconds?.let { st + it.toLong() }
-                    },
-            ),
-        )
+        runScope(run, runStats(run, water, units), series, utcOffsetSeconds, units)
+            .copy(isLongest = run.number == longest)
     }
-    return RunsUi(summary, rows, mapRuns, scopes, runChartBands(runs, details))
+    return RunsUi(rows, mapRuns, scopes, runChartBands(runs, details))
+}
+
+/** What the screen shows while the wave [run] is chosen: its numbers, its part of the charts, its time. */
+private fun runScope(
+    run: ActivityRun,
+    stats: List<StatItem>,
+    series: ScopeSeriesSource,
+    utcOffsetSeconds: Long?,
+    units: UnitSystem,
+): RunScope {
+    val startMs = run.startEpochSeconds?.times(1000)
+    val endMs = run.endEpochSeconds?.times(1000)
+        ?: run.elapsedSeconds?.let { e -> startMs?.plus((e * 1000).toLong()) }
+    fun window(yKey: String, scale: Double, positiveOnly: Boolean): ChartSeries? {
+        if (startMs == null || endMs == null) return null
+        return series.window(yKey, startMs, endMs, scale, positiveOnly)
+    }
+    return RunScope(
+        number = run.number,
+        isLongest = false,
+        stats = stats,
+        heartRate = window(ActivityDetails.KEY_HEART_RATE, scale = 1.0, positiveOnly = true),
+        speed = window(ActivityDetails.KEY_SPEED, units.speed(1.0), positiveOnly = false),
+        hasGps = TrackGeometry.validPoints(run.lats, run.lons).isNotEmpty(),
+        startLocal = localTime(run.startEpochSeconds, utcOffsetSeconds),
+        endLocal = localTime(endMs?.div(1000), utcOffsetSeconds),
+    )
+}
+
+/** [epochSeconds] on the clock of the place; null while either is not known. */
+private fun localTime(epochSeconds: Long?, utcOffsetSeconds: Long?): LocalTime? {
+    if (epochSeconds == null || utcOffsetSeconds == null) return null
+    return LocalDateTime.ofEpochSecond(epochSeconds + utcOffsetSeconds, 0, ZoneOffset.UTC)
+        .toLocalTime()
 }
 
 /**
@@ -318,13 +296,6 @@ fun buildLapsUi(
     units: UnitSystem = model?.units ?: UnitSystem.Metric,
 ): LapsUi? {
     if (model == null) return null
-    val toLocal = { epoch: Long? ->
-        if (epoch == null || utcOffsetSeconds == null) {
-            null
-        } else {
-            LocalDateTime.ofEpochSecond(epoch + utcOffsetSeconds, 0, ZoneOffset.UTC).toLocalTime()
-        }
-    }
     // A lap's points are the FIT records inside its start..end window (FitLaps), so a lap with any
     // fix, indoor drift included, has GPS, and one without has none (#274).
     val mapRuns = model.selectable.map { seg ->
@@ -367,12 +338,28 @@ fun buildLapsUi(
                 null
             },
             hasGps = mapRun.points.isNotEmpty(),
-            startLocal = toLocal(seg.startEpochSeconds),
-            endLocal = toLocal(seg.endEpochSeconds),
+            startLocal = localTime(seg.startEpochSeconds, utcOffsetSeconds),
+            endLocal = localTime(seg.endEpochSeconds, utcOffsetSeconds),
         )
     }
     return LapsUi(model, scopes, mapRuns)
 }
+
+/**
+ * How far a lap went, as the whole activity says it: a swim in its own unit ([swimDistance]), rowing
+ * in meters, everything else in the user's units. Null without a distance.
+ */
+internal fun LapsModel.lapLength(meters: Double?): StatValue? = when (sport) {
+    LapSport.PoolSwim, LapSport.OpenWater ->
+        ActivityFormat.swim(meters, swimUnit, openWater = sport == LapSport.OpenWater)
+
+    LapSport.Rowing -> ActivityFormat.length(meters, LengthUnit.Meters)
+
+    else -> ActivityFormat.distance(meters, units)
+}
+
+/** The unit of a swim, by the pace of its laps. */
+private val LapsModel.swimUnit: LengthUnit get() = axis.per?.unit ?: LengthUnit.Meters
 
 /**
  * Stats grid of one lap (docs/ux-activity-extras.md 2.3): Distance, Time, Pace (or Speed), Avg/Max HR, then
@@ -386,11 +373,8 @@ fun lapStats(
 ): List<StatItem> {
     val f = ActivityFormat
     val swim = model.sport == LapSport.PoolSwim || model.sport == LapSport.OpenWater
-    // Swims and rowing keep their own unit in both unit systems, like their paces.
-    val distance = model.axis.per?.let { f.length(seg.distanceMeters, it.unit) }
-        ?: f.distance(seg.distanceMeters, units)
     return listOfNotNull(
-        distance?.let { StatItem(R.string.act_stat_distance, it) },
+        model.lapLength(seg.distanceMeters)?.let { StatItem(R.string.act_stat_distance, it) },
         f.duration(seg.seconds)?.let { StatItem(R.string.act_stat_duration, it) },
         when (model.axis) {
             LapAxis.Pace -> f.pace(seg.speed, units)?.let {

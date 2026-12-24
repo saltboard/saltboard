@@ -64,9 +64,9 @@ enum class LapColumns { UniformPace, MixedPace, Cycling, WalkHike, Pool, Workout
 
 /**
  * Unit of the chart and the "vs avg" column: seconds per km or mile ([Pace]), km/h or mph
- * ([Speed]) in the user's units, or seconds per a fixed length ([per]) in both unit systems: per
- * 100 m or 100 yd for swims by the pool's unit ([PacePer100m], [PacePer100yd]), per 500 m for
- * rowing ([PacePer500m], the split).
+ * ([Speed]) in the user's units, or seconds per a fixed length ([per]): per 100 m or 100 yd for
+ * swims, by the pool's unit or, in open water, the user's ([PacePer100m], [PacePer100yd]), per
+ * 500 m for rowing in both unit systems ([PacePer500m], the split).
  */
 enum class LapAxis(val per: PaceLength? = null) {
     Pace,
@@ -233,7 +233,7 @@ fun buildLapsModel(
 
     val axis = when {
         sport == LapSport.PoolSwim || sport == LapSport.OpenWater ->
-            when (ActivityRuns.swimUnit(typeKey, fit)) {
+            when (ActivityRuns.swimUnit(typeKey, fit, units)) {
                 LengthUnit.Meters -> LapAxis.PacePer100m
                 LengthUnit.Yards -> LapAxis.PacePer100yd
             }

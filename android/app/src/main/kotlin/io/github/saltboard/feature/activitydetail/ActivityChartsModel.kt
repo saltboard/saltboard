@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityStreams
@@ -46,7 +47,7 @@ enum class ChartXAxis {
 
 /**
  * One chart: [series] (x in the axis unit, y in the display unit; pace in decimal minutes per km
- * or mile), its fixed [yTicks] (pace only, clean m:ss steps; null = the chart picks), [invertY]
+ * or mile), its [yTicks] (clean m:ss steps for a pace, else steps a reader counts in), [invertY]
  * (pace: faster on top), the line breaks ([gapThreshold], x units) and the [min]/[avg]/[max]
  * summary in the display unit (for pace [min] is the fastest). [expanded] = open by default.
  */
@@ -57,7 +58,7 @@ data class ActivityChart(
     val avg: Double,
     val max: Double,
     val expanded: Boolean,
-    val yTicks: List<Double>? = null,
+    val yTicks: List<Double>,
     val invertY: Boolean = false,
     val gapThreshold: Double? = null,
 )
@@ -365,6 +366,7 @@ object ActivityCharts {
                 avg = values.average(),
                 max = values.max(),
                 expanded = expanded,
+                yTicks = roundTicks(values.min(), values.max()),
                 gapThreshold = gap,
             )
         }

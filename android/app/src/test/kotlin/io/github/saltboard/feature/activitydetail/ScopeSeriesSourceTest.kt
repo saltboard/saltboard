@@ -38,7 +38,7 @@ class ScopeSeriesSourceTest {
     @Test
     fun withoutDetailsTheRunChartsAndBandsComeFromTheFitStreams() {
         val runs = ActivityRuns(listOf(run), streams = streams)
-        val ui = requireNotNull(buildRunsUi(runs, 180.0, details = null))
+        val ui = requireNotNull(buildRunsUi(runs, details = null))
         val scope = requireNotNull(ui.scope(1))
         // Inside [start + 30, start + 120], x in minutes from the run start; HR 0 is no reading.
         assertEquals(listOf(0.0, 1.0, 1.5), scope.heartRate!!.x)
@@ -107,7 +107,7 @@ class ScopeSeriesSourceTest {
     @Test
     fun neitherDetailsNorStreamsMeansNoChartAndNoBands() {
         val bare = ActivityRuns(listOf(run))
-        assertNull(requireNotNull(buildRunsUi(bare, 180.0)).scope(1)!!.heartRate)
+        assertNull(requireNotNull(buildRunsUi(bare)).scope(1)!!.heartRate)
         assertTrue(runChartBands(bare, null).isEmpty())
         assertNull(
             ScopeSeriesSource(null, null).window(

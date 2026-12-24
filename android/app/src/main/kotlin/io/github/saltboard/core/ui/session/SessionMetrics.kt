@@ -8,9 +8,12 @@ import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.SessionNumbers
 import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.metric.isRowing
+import io.github.saltboard.core.metric.sessionNumbers
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.swimDistance
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRuns
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -61,6 +64,38 @@ data class SessionMetrics(val hero: SessionMetric?, val others: List<SessionMetr
 }
 
 /**
+ * The metrics of one [activity], in [units]: the one source of the share image and of the strong
+ * card of the activity's own screen, so both choose and write the same numbers. [fit] adds the
+ * waves, the intervals and the pool's unit.
+ */
+fun activityMetrics(activity: Activity, fit: ActivityRuns?, units: UnitSystem): SessionMetrics {
+    val swimUnit = ActivityRuns.swimUnit(activity.typeKey, fit, units)
+    val pool = SessionSport.of(activity.typeKey) == SessionSport.PoolSwim
+    return sessionMetrics(
+        activity.typeKey,
+        sessionNumbers(activity, fit),
+        swimUnit,
+        units,
+        intervals = if (pool) intervals(fit, swimUnit) else null,
+    )
+}
+
+/** How many numbers stand under the large one of the strong card. */
+internal const val HERO_VALUES = 4
+
+/**
+ * The metrics of the strong card: the large one, then those the share image chooses and as many
+ * more as fill its two rows. The maxima come last: that of joined sessions names its part.
+ */
+fun SessionMetrics.heroMetrics(): List<SessionMetric> =
+    listOfNotNull(hero) + others.take(HERO_VALUES).sortedBy { it.kind.isMaximum }
+
+/** A maximum comes from one moment, and with joined sessions from one part. */
+val SessionMetricKind.isMaximum: Boolean
+    get() = this == SessionMetricKind.MaxSpeed || this == SessionMetricKind.MaxHr ||
+        this == SessionMetricKind.LongestWave
+
+/**
  * [numbers] as the metrics of a session of [typeKey]: distances in [swimUnit] for a swim, else in
  * [units]. [intervals] are a pool swim's, which have no total over several sessions.
  */
@@ -101,7 +136,14 @@ private fun basicMetrics(
     val swim = sport == SessionSport.PoolSwim || sport == SessionSport.OpenWater
     val climbs = !swim && sport != SessionSport.WaterSport
     return listOf(
-        distanceMetric(numbers.distanceMeters, swimUnit.takeIf { swim }, units),
+        numbers.distanceMeters.positive()?.let {
+            if (swim) {
+                val far = swimDistance(it, swimUnit, sport == SessionSport.OpenWater, digits = 2)
+                SessionMetric(SessionMetricKind.Distance, far.number, far.unit.symbol)
+            } else {
+                distanceMetric(SessionMetricKind.Distance, it, units)
+            }
+        },
         numbers.durationSeconds.positive()
             ?.let { SessionMetric(SessionMetricKind.Duration, clock(it)) },
         numbers.averageHr.positive()
@@ -144,10 +186,9 @@ private fun speedMetrics(
 
 private fun waveMetrics(numbers: SessionNumbers, units: UnitSystem): List<SessionMetric?> = listOf(
     waveCount(numbers.waves ?: 0),
-    numbers.longestWaveMeters?.let {
-        val longest = Format.elevationMeasure(it, units)
-        SessionMetric(SessionMetricKind.LongestWave, longest.number, longest.unit.symbol)
-    },
+    // As in the table of the waves, where a long one is "1.20 km" and not "1,200 m".
+    numbers.longestWaveMeters.positive()
+        ?.let { distanceMetric(SessionMetricKind.LongestWave, it, units) },
     numbers.activeSeconds.positive()
         ?.let { SessionMetric(SessionMetricKind.OnTheWater, clock(it)) },
 )
@@ -247,31 +288,19 @@ private fun unsuitableKinds(sport: SessionSport, rowing: Boolean): Set<SessionMe
 /** Seconds -> `m:ss` or `h:mm:ss`. */
 private fun clock(seconds: Double): String = Format.clock(seconds.roundToLong())
 
-/**
- * Distance hero: swims in whole [swimUnit] (null for other sports), short distances in m or ft,
- * otherwise km or mi with two decimals (none from 100 up).
- */
+/** [meters]: short distances in m or ft, else km or mi with two decimals (none from 100 up). */
 private fun distanceMetric(
-    meters: Double?,
-    swimUnit: LengthUnit?,
+    kind: SessionMetricKind,
+    meters: Double,
     units: UnitSystem,
-): SessionMetric? {
-    val m = meters?.takeIf { it > 0.0 } ?: return null
-    if (swimUnit != null) {
-        val length = Format.lengthMeasure(m, swimUnit)
-        return SessionMetric(SessionMetricKind.Distance, length.number, length.unit.symbol)
+): SessionMetric {
+    if (meters < units.shortDistanceBelowMeters) {
+        val short = Format.elevationMeasure(meters, units)
+        return SessionMetric(kind, short.number, short.unit.symbol)
     }
-    if (m < units.shortDistanceBelowMeters) {
-        val short = Format.elevationMeasure(m, units)
-        return SessionMetric(SessionMetricKind.Distance, short.number, short.unit.symbol)
-    }
-    val value = units.distance(m)
+    val value = units.distance(meters)
     val digits = if (value >= 100) 0 else 2
-    return SessionMetric(
-        SessionMetricKind.Distance,
-        Format.decimal(value, digits),
-        units.distanceUnit.symbol,
-    )
+    return SessionMetric(kind, Format.decimal(value, digits), units.distanceUnit.symbol)
 }
 
 /** A pace of [mps] per [length] ([LengthPace]): `3:31 /100 m`, the split `2:05 /500 m`. */

@@ -123,6 +123,17 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `one-sport` | Typical data of somebody who only wakesurfs: a list in one colour |
 | `past-sports` | The last time in the gym was five months ago and the last ride 16 months ago: on `activities` both wait under "More sports", on `me` they stand under "Not recently" |
 | `unusual-activities` | The newest activity has no name and no number, the one before took 25 seconds, the one before that 26 hours and has a long name |
+| `pool-swim` | The newest activity is a swim in a 25 m pool with intervals |
+| `open-water-swim` | The newest activity is a swim in open water with laps and a track |
+| `road-ride` | The newest activity is a ride with laps |
+| `hike-with-splits` | The newest activity is a hike without laps, so the app counts splits |
+| `strength-workout` | The newest activity is a strength workout: no distance, no track |
+| `skiing-day` | The newest activity is a sport the app has no group for |
+| `short-activity` | The newest activity took 25 seconds |
+| `long-activity` | The newest activity is a walk of 26 hours with a long name |
+| `no-heart-rate` | The newest activity is a ride without a heart rate, and Garmin has no file of it |
+| `bare-activity` | The newest activity has no name and no number |
+| `file-not-saved` | The newest activity is a wakesurf session whose FIT file is not on the phone: it is still loading, and with `offline` it fails |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 

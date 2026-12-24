@@ -52,17 +52,17 @@
     <string name="act_session_of">Session %1$d von %2$d an diesem Tag</string>
     <string name="act_water_hr_note">Die Herzfrequenz am Handgelenk ist im Wasser ungenauer</string>
     <string name="act_water_hr_sheet">Wasser und schnelle Armbewegungen stören den optischen Herzfrequenzsensor der Uhr, daher können Werte im Wasser zu niedrig sein oder springen. Ein mit der Uhr gekoppelter Brustgurt ist genauer.</string>
-    <string name="act_hr_avg_max_sheet">Ø HF ist der Durchschnitt über die Aktivität, den Run oder die Runde, die du ansiehst; Max. HF ist der höchste Wert.</string>
+    <string name="act_hr_avg_max_sheet">Ø HF ist der Durchschnitt über die Aktivität, die Welle oder die Runde, die du ansiehst; Max. HF ist der höchste Wert.</string>
     <string name="act_hr_not_recorded">Herzfrequenz: von diesem Gerät nicht aufgezeichnet</string>
     <string name="act_hot_season_note">Lauf in der heißen Jahreszeit. Pace und HF sind nicht direkt mit kühleren Monaten vergleichbar.</string>
     <string name="act_gps_approx_note">GPS driftet im Wasser, daher ist die Distanz nur ungefähr.</string>
     <string name="act_elevation_unreliable_note">Die Uhr hat ungültige Höhenwerte aufgezeichnet, daher ist der Anstieg unzuverlässig.</string>
     <string name="act_hr_chart_description">Herzfrequenz während der Aktivität: Durchschnitt %1$s, höchste %2$s Schläge pro Minute</string>
     <string name="act_speed_chart_description">Geschwindigkeit während der Aktivität: höchste %1$s</string>
-    <string name="act_chart_runs_legend">Schattierte Bereiche sind Runs</string>
+    <string name="act_chart_runs_legend">Schattierte Bereiche sind Wellen</string>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">Ein schattierter Bereich markiert %1$d Run.</item>
-        <item quantity="other">Schattierte Bereiche markieren %1$d Runs.</item>
+        <item quantity="one">Ein schattierter Bereich markiert %1$d Welle.</item>
+        <item quantity="other">Schattierte Bereiche markieren %1$d Wellen.</item>
     </plurals>
 
     <string name="act_stat_duration">Dauer</string>
@@ -92,20 +92,16 @@
     <string name="act_stat_stroke_rate">Zugfrequenz</string>
     <string name="act_stat_stroke_distance">Distanz pro Zug</string>
     <string name="act_stat_water_temp">Wassertemp.</string>
-    <string name="act_stat_total_runs">Runs gesamt</string>
-    <string name="act_stat_longest_run">Längster Run</string>
-    <string name="act_stat_active_time">Aktiv</string>
 
-    <string name="act_runs_title">Runs</string>
-    <string name="act_runs_hint">Tippe auf einen Run, um ihn auf der Karte zu zeigen</string>
-    <string name="act_run_number">Run %1$d</string>
-    <string name="act_run_longest">Längster</string>
+    <string name="act_runs_title">Wellen</string>
+    <string name="act_run_number">Welle %1$d</string>
+    <string name="act_run_longest">Längste</string>
     <string name="act_run_avg">Ø %1$s</string>
     <string name="act_run_max">max. %1$s</string>
 
     <string name="act_scope_session_cd">Ganze Session</string>
-    <string name="act_map_of_run">Karte von Run %1$d</string>
-    <string name="act_run_no_gps">Kein GPS für diesen Run</string>
+    <string name="act_map_of_run">Karte von Welle %1$d</string>
+    <string name="act_run_no_gps">Kein GPS für diese Welle</string>
 
     <string name="act_chart_heart_rate">Herzfrequenz</string>
     <string name="act_chart_speed">Geschwindigkeit</string>

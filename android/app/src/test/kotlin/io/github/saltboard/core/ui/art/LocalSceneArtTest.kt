@@ -111,17 +111,4 @@ class LocalSceneArtTest {
             }
         }
     }
-
-    @Test
-    fun headerCardInkKeepsSevenToOneOnEveryWaterPalette() {
-        SceneWater.entries.forEach { water ->
-            listOf(false, true).forEach { dark ->
-                val background = sportHeaderTextBackground(dark, water = water)
-                val secondary = contrastRatio(SPORT_HEADER_INK_SECONDARY, background)
-                assertTrue("$water dark=$dark $secondary", secondary >= 7.0)
-                val bare = contrastRatio(SPORT_HEADER_INK_SECONDARY, sportHeaderSea(dark, water))
-                assertTrue("$water dark=$dark bare $bare", bare >= 4.5)
-            }
-        }
-    }
 }

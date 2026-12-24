@@ -4,8 +4,8 @@
 package io.github.saltboard.core.units
 
 /**
- * The unit of the lengths that never follow [UnitSystem] (docs/ux-units.md 1): a swim is measured
- * in its pool's unit, open water and rowing in meters.
+ * The unit of swims and rowing (docs/ux-units.md 1): a swim is measured in its pool's unit, one in
+ * open water in the person's, rowing in meters.
  *
  * @property measureUnit the unit as the app writes and speaks it.
  * @property meters meters in one unit.

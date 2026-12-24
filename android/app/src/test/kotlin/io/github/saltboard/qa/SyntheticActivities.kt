@@ -29,6 +29,8 @@ data class SyntheticActivity(
     val name: String? = type.title,
     /** False: started and stopped without a duration, a speed or a heart rate. */
     val measured: Boolean = true,
+    /** False: recorded without a sensor for it. */
+    val heartRate: Boolean = true,
 ) {
     /** The activity as Garmin's activity list answers it, started in [zone]. */
     fun listItem(zone: ZoneId): ActivityListItem =
@@ -46,8 +48,8 @@ data class SyntheticActivity(
         movingDuration = durationSeconds - 60,
         distance = distanceMeters,
         calories = durationSeconds / 6,
-        averageHR = 138.0,
-        maxHR = ACTIVITY_MAX_HR.toDouble(),
+        averageHR = 138.0.takeIf { heartRate },
+        maxHR = ACTIVITY_MAX_HR.toDouble().takeIf { heartRate },
         averageSpeed = distanceMeters?.let { it / durationSeconds },
         maxSpeed = distanceMeters?.let { 1.6 * it / durationSeconds },
         elevationGain = distanceMeters?.let { 40.0 },
@@ -89,7 +91,7 @@ data class SyntheticActivity(
                 calories = calories,
                 averageHR = averageHR,
                 maxHR = maxHR,
-                minHR = 92.0,
+                minHR = 92.0.takeIf { heartRate },
                 trainingEffect = aerobicTrainingEffect,
                 anaerobicTrainingEffect = anaerobicTrainingEffect,
                 moderateIntensityMinutes = moderateIntensityMinutes,
@@ -136,7 +138,14 @@ enum class SyntheticActivityKind(
     /** A rowing machine session: indoor, without GPS, with 500 m laps in its FIT file. */
     IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
 
-    /** Only in the data sets that name it ([shownSports], [sportOn]). */
+    /** Only in the data sets that name it, as the two after it ([newestKind], [shownSports], [sportOn]). */
+    OpenWater(
+        "open_water_swimming",
+        28,
+        "Open water swim",
+        "fit_walk_laps_synthetic.zip",
+        strokeMeters = 2.1,
+    ),
     Cycling("road_biking", 10, "Road ride", "fit_run_laps_synthetic.zip"),
 
     /** A sport outside the app's groups; only in the data sets that name it. */
@@ -150,7 +159,7 @@ enum class SyntheticActivityKind(
 
     companion object {
         /** The sports that take turns in every account. */
-        val ROTATION = entries - Cycling - Skiing
+        val ROTATION = entries - OpenWater - Cycling - Skiing
     }
 }
 
@@ -159,15 +168,28 @@ fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
     QaDataSet.RunWithLaps -> SyntheticActivityKind.Running
 
     QaDataSet.WakesurfSession,
+    QaDataSet.FileNotSaved,
     QaDataSet.TwoWakesurfSessions,
     QaDataSet.ThreeWakesurfSessions,
     -> SyntheticActivityKind.Wakesurfing
 
     QaDataSet.RowingWithLaps -> SyntheticActivityKind.IndoorRowing
 
-    QaDataSet.WalkWithIndoorLaps -> SyntheticActivityKind.Walking
+    QaDataSet.WalkWithIndoorLaps, QaDataSet.LongActivity -> SyntheticActivityKind.Walking
 
-    QaDataSet.YardPoolSwim -> SyntheticActivityKind.LapSwimming
+    QaDataSet.YardPoolSwim, QaDataSet.PoolSwim -> SyntheticActivityKind.LapSwimming
+
+    QaDataSet.OpenWaterSwim -> SyntheticActivityKind.OpenWater
+
+    QaDataSet.RoadRide, QaDataSet.NoHeartRate -> SyntheticActivityKind.Cycling
+
+    QaDataSet.HikeWithSplits -> SyntheticActivityKind.Hiking
+
+    QaDataSet.StrengthWorkout -> SyntheticActivityKind.Strength
+
+    QaDataSet.SkiingDay, QaDataSet.BareActivity -> SyntheticActivityKind.Skiing
+
+    QaDataSet.ShortActivity -> SyntheticActivityKind.Running
 
     else -> null
 }

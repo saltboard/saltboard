@@ -52,16 +52,16 @@
     <string name="act_session_of">Sesi %1$d dari %2$d hari itu</string>
     <string name="act_water_hr_note">Denyut jantung di pergelangan kurang akurat di dalam air</string>
     <string name="act_water_hr_sheet">Air dan gerakan lengan yang cepat mengganggu sensor optik denyut jantung pada jam tangan, sehingga pembacaan di dalam air bisa terlalu rendah atau melonjak-lonjak. Sabuk dada yang dipasangkan dengan jam tangan lebih akurat.</string>
-    <string name="act_hr_avg_max_sheet">HR rata-rata adalah rata-rata selama aktivitas, putaran, atau lap yang sedang Anda lihat; HR maks. adalah pembacaan tertingginya.</string>
+    <string name="act_hr_avg_max_sheet">HR rata-rata adalah rata-rata selama aktivitas, ombak, atau lap yang sedang Anda lihat; HR maks. adalah pembacaan tertingginya.</string>
     <string name="act_hr_not_recorded">Denyut jantung: tidak direkam oleh perangkat ini</string>
     <string name="act_hot_season_note">Lari di musim panas. Pace dan HR tidak bisa langsung dibandingkan dengan bulan-bulan yang lebih sejuk.</string>
     <string name="act_gps_approx_note">GPS bergeser di dalam air, jadi jaraknya hanya perkiraan.</string>
     <string name="act_elevation_unreliable_note">Jam tangan merekam ketinggian yang tidak valid, jadi total pendakian tidak dapat diandalkan.</string>
     <string name="act_hr_chart_description">Denyut jantung selama aktivitas: rata-rata %1$s, tertinggi %2$s denyut per menit</string>
     <string name="act_speed_chart_description">Kecepatan selama aktivitas: tertinggi %1$s</string>
-    <string name="act_chart_runs_legend">Area berarsir adalah putaran</string>
+    <string name="act_chart_runs_legend">Area berarsir adalah ombak</string>
     <plurals name="act_chart_runs_description">
-        <item quantity="other">Area berarsir menandai %1$d putaran.</item>
+        <item quantity="other">Area berarsir menandai %1$d ombak.</item>
     </plurals>
 
     <string name="act_stat_duration">Durasi</string>
@@ -91,20 +91,16 @@
     <string name="act_stat_stroke_rate">Tingkat stroke</string>
     <string name="act_stat_stroke_distance">Jarak per stroke</string>
     <string name="act_stat_water_temp">Suhu air</string>
-    <string name="act_stat_total_runs">Total putaran</string>
-    <string name="act_stat_longest_run">Putaran terpanjang</string>
-    <string name="act_stat_active_time">Aktif</string>
 
-    <string name="act_runs_title">Putaran</string>
-    <string name="act_runs_hint">Ketuk putaran untuk menampilkannya di peta</string>
-    <string name="act_run_number">Putaran %1$d</string>
+    <string name="act_runs_title">Ombak</string>
+    <string name="act_run_number">Ombak %1$d</string>
     <string name="act_run_longest">Terpanjang</string>
     <string name="act_run_avg">rata-rata %1$s</string>
     <string name="act_run_max">maks. %1$s</string>
 
     <string name="act_scope_session_cd">Seluruh sesi</string>
-    <string name="act_map_of_run">Peta putaran %1$d</string>
-    <string name="act_run_no_gps">Tidak ada GPS untuk putaran ini</string>
+    <string name="act_map_of_run">Peta ombak %1$d</string>
+    <string name="act_run_no_gps">Tidak ada GPS untuk ombak ini</string>
 
     <string name="act_chart_heart_rate">Denyut jantung</string>
     <string name="act_chart_speed">Kecepatan</string>

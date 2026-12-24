@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.activitydetail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,16 +23,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -43,7 +39,6 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
-import io.github.saltboard.core.ui.map.TrackGeometry
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
@@ -73,9 +68,7 @@ internal fun LapRow(
     large: Boolean,
     expanded: Boolean,
     onToggleLengths: () -> Unit,
-    onSelect: (Int) -> Unit,
 ) {
-    val number = seg.number
     val work = seg.role.isWork
     val workout = model.columns == LapColumns.Workout
     val values = valueCells(model, seg)
@@ -97,29 +90,12 @@ internal fun LapRow(
         MaterialTheme.colorScheme.onSurface
     }
     val spoken = rowDescription(model, seg)
-    val hasGps = remember(seg) { TrackGeometry.validPoints(seg.lats, seg.lons).isNotEmpty() }
-    val clickLabel = scopeRowClickLabel(isSelected, hasGps)
     // At a large font the leading cell's text wraps instead of being cut.
     val maxLines = if (large) Int.MAX_VALUE else 1
     Row(
         Modifier
             .fillMaxWidth()
-            .background(
-                if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
-            )
-            .then(
-                if (number !=
-                    null
-                ) {
-                    Modifier
-                        .clickable(onClickLabel = clickLabel, role = Role.Button) {
-                            onSelect(number)
-                        }
-                        .semantics { selected = isSelected }
-                } else {
-                    Modifier
-                },
-            )
+            .background(selectedRowColor(isSelected))
             .heightIn(min = if (workout && !work) 36.dp else 48.dp)
             .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +144,10 @@ internal fun LapRow(
                 if (markBelow) FastestMark(maxLines)
             }
         }
-        val cellsModifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken }
+        val cellsModifier = Modifier.weight(1f).clearAndSetSemantics {
+            contentDescription = spoken
+            if (isSelected) selected = true
+        }
         if (pool || (marked && !large)) {
             BoxWithConstraints(cellsModifier) {
                 val leading = leadingWidth(maxWidth, head, if (large) 1 else values.size)
@@ -197,19 +176,6 @@ internal fun LapRow(
         }
     }
 }
-
-/**
- * What a tap on a lap or run row does, for TalkBack: shows it on the map (only its details when it
- * has no GPS point to draw), or shows the whole activity again when it [isSelected].
- */
-@Composable
-internal fun scopeRowClickLabel(isSelected: Boolean, hasGps: Boolean): String = stringResource(
-    when {
-        isSelected -> R.string.act_lap_show_whole
-        hasGps -> R.string.act_lap_show_on_map
-        else -> R.string.act_stat_info_action
-    },
-)
 
 /**
  * The wrapped values of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header

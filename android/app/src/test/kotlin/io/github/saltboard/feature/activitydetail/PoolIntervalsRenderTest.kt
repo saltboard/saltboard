@@ -140,7 +140,7 @@ class PoolIntervalsRenderTest(private val language: String, private val width: I
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 Column(Modifier.padding(horizontal = SaltboardSpacing.gutter)) {
-                    LapsCard(laps, Color.Blue, Color.Red, selected = selected, onSelect = {})
+                    LapsCard(laps, Color.Blue, Color.Red, selected = selected)
                 }
             }
         }

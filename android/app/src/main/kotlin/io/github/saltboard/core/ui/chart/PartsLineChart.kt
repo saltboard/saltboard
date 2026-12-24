@@ -37,7 +37,7 @@ data class ChartPart(
 data class ChartPause(val range: ClosedFloatingPointRange<Double>, val seconds: Double)
 
 /**
- * Line chart of [parts] recorded one after the other: a line per part in its own [color] and line
+ * Line chart of a heart rate in [parts] recorded one after the other: a line per part in its own [color] and line
  * style, never across a [pauses], which has a dotted base line with its [pauseLabel] where that
  * fits. The frame, the scrub marker and the TalkBack steps are those of [SaltboardLineChart].
  *
@@ -62,7 +62,7 @@ fun PartsLineChart(
     val points = remember(parts) { parts.flatMap { part -> part.x.indices.map { part to it } } }
     val ticks = remember(parts) {
         val values = parts.flatMap { it.y }
-        niceTicks(values.minOrNull() ?: 0.0, values.maxOrNull() ?: 1.0)
+        roundTicks(values.minOrNull() ?: 0.0, values.maxOrNull() ?: 1.0)
     }
     val style = rememberRefLineStyle()
     val labels = remember(pauses, style) {

@@ -215,6 +215,45 @@ enum class QaDataSet(val key: String) {
      * and the one before that 26 hours, with a long name.
      */
     UnusualActivities("unusual-activities"),
+
+    /** Typical data; the newest activity is a swim in a 25 m pool with intervals. */
+    PoolSwim("pool-swim"),
+
+    /** Typical data; the newest activity is a swim in open water with laps and a track. */
+    OpenWaterSwim("open-water-swim"),
+
+    /** Typical data; the newest activity is a ride with laps. */
+    RoadRide("road-ride"),
+
+    /** Typical data; the newest activity is a hike without laps, so the app counts splits. */
+    HikeWithSplits("hike-with-splits"),
+
+    /** Typical data; the newest activity is a strength workout: no distance, no track. */
+    StrengthWorkout("strength-workout"),
+
+    /** Typical data; the newest activity is a sport the app has no group for. */
+    SkiingDay("skiing-day"),
+
+    /** Typical data; the newest activity took 25 seconds. */
+    ShortActivity("short-activity"),
+
+    /** Typical data; the newest activity is a walk of 26 hours with a long name. */
+    LongActivity("long-activity"),
+
+    /**
+     * Typical data; the newest activity is a ride without a heart rate, and Garmin has no file of
+     * it.
+     */
+    NoHeartRate("no-heart-rate"),
+
+    /** Typical data; the newest activity has no name and no number. */
+    BareActivity("bare-activity"),
+
+    /**
+     * Typical data; the newest activity is a wakesurf session whose FIT file is not on the phone:
+     * it is still loading, and with [QaState.Offline] it fails.
+     */
+    FileNotSaved("file-not-saved"),
     ;
 
     companion object {

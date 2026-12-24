@@ -35,7 +35,6 @@ class ActivityDetailScreenContentTest {
                 ActivityDetailScreenContent(
                     state = UiState(error = GarminException.Network(IOException("offline"))),
                     revalidating = false,
-                    surfMode = false,
                     onBack = { backs++ },
                     onShare = null,
                     onOpenInConnect = {},

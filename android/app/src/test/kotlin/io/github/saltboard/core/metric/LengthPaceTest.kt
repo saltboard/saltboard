@@ -4,6 +4,7 @@
 package io.github.saltboard.core.metric
 
 import io.github.saltboard.core.units.LengthUnit
+import io.github.saltboard.core.units.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,12 +25,19 @@ class LengthPaceTest {
 
     @Test
     fun swimsPer100mAndRowingPer500m() {
-        assertEquals(PaceLength.Swim100m, PaceLength.of("lap_swimming"))
-        assertEquals(PaceLength.Swim100m, PaceLength.of("open_water_swimming"))
-        assertEquals(PaceLength.Rowing500m, PaceLength.of("indoor_rowing"))
-        assertEquals(PaceLength.Rowing500m, PaceLength.of("rowing_v2"))
-        assertNull(PaceLength.of("running"))
-        assertNull(PaceLength.of(null))
+        assertEquals(PaceLength.Swim100m, PaceLength.of("lap_swimming", UnitSystem.Metric))
+        assertEquals(PaceLength.Swim100m, PaceLength.of("open_water_swimming", UnitSystem.Metric))
+        assertEquals(PaceLength.Rowing500m, PaceLength.of("indoor_rowing", UnitSystem.Metric))
+        assertEquals(PaceLength.Rowing500m, PaceLength.of("rowing_v2", UnitSystem.Metric))
+        assertNull(PaceLength.of("running", UnitSystem.Metric))
+        // Of the four only open water, which has no pool, follows a person who uses miles.
+        val imperial = listOf("lap_swimming", "open_water_swimming", "indoor_rowing", "running")
+            .map { PaceLength.of(it, UnitSystem.Imperial) }
+        assertEquals(
+            listOf(PaceLength.Swim100m, PaceLength.Swim100yd, PaceLength.Rowing500m, null),
+            imperial,
+        )
+        assertNull(PaceLength.of(null, UnitSystem.Metric))
     }
 
     @Test

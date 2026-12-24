@@ -37,7 +37,6 @@ class MetricGlyphsTest {
         statLabels.forEach { (name, id) -> assertNotNull("$name has no icon", statGlyph(id)) }
         assertEquals(MetricGlyph.Speed, statGlyph(R.string.act_stat_avg_pace))
         assertEquals(MetricGlyph.Steps, statGlyph(R.string.act_stat_cadence))
-        assertEquals(MetricGlyph.Waves, statGlyph(R.string.act_stat_total_runs))
         assertEquals(MetricGlyph.SweatLoss, statGlyph(R.string.act_sweat_loss))
         assertNull(statGlyph(R.string.act_laps_title))
     }

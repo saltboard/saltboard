@@ -190,7 +190,7 @@ fun withCaloriesTile(stats: List<StatItem>, calories: CaloriesBreakdown?): List<
  * of runs, walks, hikes and rides carries a palm comparison, the distance of an [openWater] swim a pool-length one
  * (docs/ux-activity-extras.md 1.4). With [elevationUnreliable] the gain is dimmed and gets no comparison:
  * it is Garmin's value, but built on invalid altitude. A swim's distance, pace and stroke distance
- * are in [swimUnit] whatever [units] is.
+ * are in [swimUnit] ([ActivityRuns.swimUnit]).
  */
 fun statsFor(
     kind: DetailKind,
@@ -285,7 +285,7 @@ fun statsFor(
             add(
                 // Only open water is measured by GPS; a pool counts lengths.
                 if (openWater) R.string.act_stat_distance_approx else R.string.act_stat_distance,
-                f.length(s.distance, swimUnit),
+                f.swim(s.distance, swimUnit, openWater),
                 comparison = if (openWater) {
                     Comparison.of(
                         s.distance,

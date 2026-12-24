@@ -215,8 +215,12 @@ class SyntheticGarminRepository(
     /** The activity's synthetic FIT file from the test fixtures (`fixtures/fit/`). */
     override suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload {
         // Offline only the newest file of an outing is on the phone.
-        val notSaved = state == QaState.Offline && newestSessions(account.dataSet) > 1 &&
-            id != account.activities.firstOrNull()?.id
+        val newest = id == account.activities.firstOrNull()?.id
+        val notSaved = if (account.dataSet == QaDataSet.FileNotSaved) {
+            newest
+        } else {
+            state == QaState.Offline && newestSessions(account.dataSet) > 1 && !newest
+        }
         val activity = answer("/download/{id}", refresh = false, notSaved) { account.activity(id) }
             ?: return ActivityFileDownload.NoFile
         val fixture = javaClass.classLoader?.getResource("fixtures/${activity.fitFixture}")

@@ -4,13 +4,11 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.metric.SessionSport
-import io.github.saltboard.core.metric.sessionNumbers
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.session.SessionMetric
-import io.github.saltboard.core.ui.session.intervals
-import io.github.saltboard.core.ui.session.sessionMetrics
+import io.github.saltboard.core.ui.session.activityMetrics
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
@@ -58,7 +56,8 @@ data class ShareContent(
 /**
  * Builds the share content of one activity; [fit] adds the device model (named by [productNames]),
  * wakesurf runs, pool intervals and the track when [details] have none. The image follows the
- * units setting ([units]), like the screens; a swim follows its pool ([ActivityRuns.swimUnit]).
+ * units setting ([units]), like the screens; a swim in a pool follows the pool
+ * ([ActivityRuns.swimUnit]).
  */
 fun buildShareContent(
     activity: Activity,
@@ -69,14 +68,7 @@ fun buildShareContent(
 ): ShareContent {
     val s = activity.summaryDTO ?: ActivitySummary()
     val sport = SessionSport.of(activity.typeKey)
-    val swimUnit = ActivityRuns.swimUnit(activity.typeKey, fit)
-    val metrics = sessionMetrics(
-        activity.typeKey,
-        sessionNumbers(activity, fit),
-        swimUnit,
-        units,
-        intervals = if (sport == SessionSport.PoolSwim) intervals(fit, swimUnit) else null,
-    )
+    val metrics = activityMetrics(activity, fit, units)
     val track = trackOf(details, fit)
     val notFromGarmin =
         activity.metadataDTO?.manufacturer?.let { !it.equals("GARMIN", ignoreCase = true) } ?: false

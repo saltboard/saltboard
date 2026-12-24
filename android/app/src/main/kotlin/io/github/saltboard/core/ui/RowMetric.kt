@@ -25,8 +25,11 @@ private fun paceClock(seconds: Double): String = Format.minutesSeconds(seconds.r
  * The [LengthPace] of a swim or a rowing session ([PaceLength.of]); null for other types and
  * without a speed.
  */
-internal fun lengthPace(typeKey: String, averageSpeed: Double?): LengthPace? =
-    PaceLength.of(typeKey)?.let { LengthPace.of(averageSpeed, it) }
+internal fun lengthPace(
+    typeKey: String,
+    averageSpeed: Double?,
+    units: UnitSystem = UnitSystem.Metric,
+): LengthPace? = PaceLength.of(typeKey, units)?.let { LengthPace.of(averageSpeed, it) }
 
 /**
  * The key value of an activity: [text] as drawn in one size, or its [number] and [unit] in two, the
@@ -67,7 +70,7 @@ internal fun rowMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Me
     rowMetric(item.typeKey, item.averageSpeed, item.maxSpeed, item.averageHR, units)
 
 /**
- * The key value by type, in [units]: a [LengthPace] for swims (`/100 m`) and rowing (`/500 m`), pace
+ * The key value by type, in [units]: a [LengthPace] for swims (`/100 m`, `/100 yd`) and rowing (`/500 m`), pace
  * for runs and walks, max speed for water sports ([ActivityGroup.WaterSports]) and average speed for
  * rides, otherwise average HR (indoor cardio machines, and a swim or rowing session without a
  * speed). Speeds in m/s. Null when not available.
@@ -81,7 +84,7 @@ internal fun rowMetric(
 ): RowMetric? {
     val key = typeKey.lowercase()
     val value = when {
-        PaceLength.of(key) != null -> null
+        PaceLength.of(key, units) != null -> null
 
         ActivityGroup.fromTypeKey(key) == ActivityGroup.WaterSports ->
             maxSpeed.speed(units)?.let { RowMetric.Value(it, R.string.act_stat_max_speed) }
@@ -95,7 +98,7 @@ internal fun rowMetric(
 
         else -> null
     }
-    return lengthPace(typeKey, averageSpeed)?.let(RowMetric::PerLength)
+    return lengthPace(typeKey, averageSpeed, units)?.let(RowMetric::PerLength)
         ?: value
         ?: averageHr?.takeIf { it > 0.0 }?.let(RowMetric::HeartRate)
 }

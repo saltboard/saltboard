@@ -113,12 +113,6 @@ internal fun sceneRoadColor(setting: SceneSetting, dark: Boolean): Long = when (
 /** The scene ink a person is painted in, ARGB with its opacity: the contrast test lays it over the road. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) 0xEBCFE6F2L else 0xF20B3550L
 
-/** The nearest sea band (`w4`) of [water]: the header card continues it under its text. */
-internal fun sceneWaterSea(water: SceneWater, dark: Boolean): Long = when (water) {
-    SceneWater.Cool -> if (dark) 0xFF082535L else 0xFF1F5573L
-    SceneWater.Cold -> if (dark) 0xFF0E2132L else 0xFF355E7AL
-}
-
 /** Run in a temperate coast: a road bending away to the sun (22 layers). */
 private fun localRunCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f, anchor = ArtAnchor.Center,

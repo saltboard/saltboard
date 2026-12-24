@@ -3,69 +3,50 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import kotlin.math.min
 
 /**
- * Accent of the longest run on the map and in the list: amber, distinct from every activity color and
+ * Accent of the longest wave on the map and in the list: amber, distinct from every activity color and
  * visible on both the light and the dark basemap (always paired with the "Longest" label).
  */
 internal val LONGEST_RUN_ACCENT = Color(0xFFE38A00)
 
-/** Words of a [ScopeSet]: lowercase and title-case noun, the whole-scope chip and its full name, the star word. */
+/** Words of a [ScopeSet]: its noun in both cases, the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
     val noun: String,
     val nounTitle: String,
@@ -136,18 +117,54 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
     )
 }
 
+/** What the strong card says about its scope: two lines, and one text for TalkBack. */
+internal data class ScopeText(val title: String, val detail: String?, val spoken: String)
+
+/** "Whole run · 9 laps", or "Lap 3 of 9 · Fastest" with "7:12 – 7:19 AM" for the [selected] entry. */
+@Composable
+internal fun scopeText(scopes: ScopeSet, selected: RunScope?): ScopeText {
+    val words = scopeWords(scopes)
+    if (selected == null) {
+        return ScopeText(
+            title = "${words.wholeName} · ${words.count}",
+            detail = null,
+            spoken = stringResource(
+                R.string.act_scope_announce_whole,
+                words.wholeName,
+                words.count,
+            ),
+        )
+    }
+    val place = scopes.entries.indexOf(selected) + 1
+    val entry =
+        stringResource(R.string.act_scope_entry_of, words.nounTitle, place, scopes.count)
+    return ScopeText(
+        title = if (selected.isLongest) "$entry · ${words.star}" else entry,
+        detail = selected.clockText(is24HourClock()),
+        spoken = stringResource(
+            R.string.act_scope_announce_entry,
+            words.nounTitle,
+            place,
+            scopes.count,
+            if (selected.isLongest) ", " + words.star.lowercase() else "",
+            words.noun,
+            // An entry without GPS says so, as its note does: the map draws no route for it.
+            if (selected.hasGps) "" else " " + stringResource(scopes.noun.noGps),
+        ),
+    )
+}
+
+/** Test tag of the row of chips, and with the place of an entry (from 1) after it, of its chip. */
+const val SCOPE_CHIPS_TAG = "scope-chips"
+
 /**
- * Whole-activity / entry scope (ux-activity-extras.md §7, docs/ux-activity-extras.md 2.3): a row of single-select chips
- * ("Session" or "Whole run", then 1..n, a star on the longest run or fastest lap). Drives the map, stats and charts.
- * Opaque surface so it can stick under the top bar. The "‹ label ›" stepper lives in a floating toolbar ([RunStepper]).
+ * The one selector of a lap, wave, split or interval (docs/ux-activity-extras.md 2.3): a row of chips,
+ * the whole activity, then 1 to n with a star on the longest wave or the fastest lap. The strong
+ * card, the map, the charts and the marked row of the table follow it. The chosen chip is scrolled
+ * into view and has a cross: a second tap shows the whole activity again.
  */
 @Composable
-internal fun ScopeBar(
-    scopes: ScopeSet,
-    selected: Int?,
-    onSelect: (Int?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit) {
     val chipState = rememberLazyListState()
     // A drag against either end of the row: one "wall" double click (design.md §8) and the
     // pager's stretch and spring-back (§2.4).
@@ -164,160 +181,82 @@ internal fun ScopeBar(
         }
         if (!fullyVisible) chipState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0))
     }
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = SaltboardSpacing.xs),
+    LazyRow(
+        modifier = Modifier.edgeSpring(edge, edgeHaptics).testTag(SCOPE_CHIPS_TAG),
+        state = chipState,
+        contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        overscrollEffect = null,
     ) {
-        LazyRow(
-            modifier = Modifier.edgeSpring(edge, edgeHaptics),
-            state = chipState,
-            contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-            overscrollEffect = null,
-        ) {
-            item(key = "whole") {
-                FilterChip(
-                    selected = selected == null,
-                    onClick = { onSelect(null) },
-                    // The label is read by the full name alone, never "Whole session, Session".
-                    label = {
-                        Text(
-                            words.wholeChip,
-                            modifier = Modifier.clearAndSetSemantics {
-                                contentDescription = words.wholeName
-                            },
-                        )
-                    },
-                )
-            }
-            items(scopes.entries, key = { it.number }) { entry ->
-                val cd = if (entry.isLongest) {
-                    stringResource(
-                        R.string.act_scope_entry_starred,
-                        words.nounTitle,
-                        entry.number,
-                        words.star.lowercase(),
+        item(key = "whole") {
+            FilterChip(
+                selected = selected == null,
+                onClick = { onSelect(null) },
+                // The label is read by the full name alone, never "Whole session, Session".
+                label = {
+                    Text(
+                        words.wholeChip,
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription = words.wholeName
+                        },
                     )
-                } else {
-                    stringResource(R.string.act_scope_entry, words.nounTitle, entry.number)
-                }
-                FilterChip(
-                    selected = selected == entry.number,
-                    onClick = { onSelect(entry.number) },
-                    label = {
-                        Text(
-                            Format.integer(entry.number),
-                            modifier = Modifier.clearAndSetSemantics { contentDescription = cd },
-                            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-                        )
-                    },
-                    leadingIcon = if (entry.isLongest) {
-                        {
-                            Icon(
-                                Icons.Filled.Star,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                )
-            }
+                },
+            )
+        }
+        itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
+            EntryChip(
+                entry,
+                words,
+                chosen = selected == entry.number,
+                onSelect = onSelect,
+                modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
+            )
         }
     }
 }
 
-/** Test tag of the stepper's "next" button: the QA renders step to a lap with it, as a finger. */
-const val SCOPE_NEXT_TAG = "scope-next"
-
-/** "‹ Lap 3 of 9 ›" in the floating toolbar: steps through the whole activity and its entries. */
+/** The chip of one [entry]; while it is [chosen] a tap goes back to the whole activity. */
 @Composable
-internal fun RunStepper(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit) {
-    val count = scopes.count
-    val numbers = scopes.entries.map { it.number }
-    val words = scopeWords(scopes)
-    val motion = MaterialTheme.motionScheme
-    val position = selected?.let { numbers.indexOf(it) } ?: -1
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(
-            onClick = { onSelect(if (position <= 0) null else numbers[position - 1]) },
-            shapes = saltboardIconButtonShapes(),
-            enabled = selected != null,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = stringResource(R.string.act_scope_previous, words.noun),
-            )
-        }
-        val current = scopes.scope(selected)
-        val is24Hour = is24HourClock()
-        val wholeLabel = "${words.wholeName} · ${words.count}"
-        val announcement = if (current == null) {
-            stringResource(R.string.act_scope_announce_whole, words.wholeName, words.count)
-        } else {
-            stringResource(
-                R.string.act_scope_announce_entry,
-                words.nounTitle,
-                position + 1,
-                count,
-                if (current.isLongest) ", " + words.star.lowercase() else "",
-                words.noun,
-                // An entry without GPS says so, as its note does: the map draws no route for it.
-                if (current.hasGps) "" else " " + stringResource(scopes.noun.noGps),
-            )
-        }
-        val entryLabel = current?.let { entry ->
-            listOfNotNull(
-                stringResource(R.string.act_scope_entry_of, words.nounTitle, position + 1, count),
-                if (entry.isLongest) words.star else null,
-                entry.clockText(is24Hour),
-            ).joinToString(" · ")
-        }
-        AnimatedContent(
-            targetState = selected,
-            transitionSpec = {
-                val direction = if ((targetState ?: 0) >= (initialState ?: 0)) 1 else -1
-                (
-                    slideInHorizontally(motion.fastSpatialSpec()) { w -> direction * w / 3 } +
-                        fadeIn(motion.defaultEffectsSpec())
-                    ) togetherWith
-                    (
-                        slideOutHorizontally(motion.fastSpatialSpec()) { w -> -direction * w / 3 } +
-                            fadeOut(motion.defaultEffectsSpec())
-                        )
-            },
-            contentAlignment = Alignment.Center,
-            label = "scope-label",
-            modifier = Modifier
-                .widthIn(min = 120.dp, max = 220.dp)
-                // The announcement stands for the visible label, which would be read after it.
-                .clearAndSetSemantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = announcement
-                },
-        ) { sel ->
-            Text(
-                if (sel == null) wholeLabel else entryLabel ?: wholeLabel,
-                style = MaterialTheme.typography.titleSmall.tabularNumbers(),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        IconButton(
-            onClick = { onSelect(if (position < 0) numbers.first() else numbers[position + 1]) },
-            shapes = saltboardIconButtonShapes(),
-            enabled = numbers.isNotEmpty() && position < numbers.lastIndex,
-            modifier = Modifier.testTag(SCOPE_NEXT_TAG),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = stringResource(R.string.act_scope_next, words.noun),
-            )
-        }
+private fun EntryChip(
+    entry: RunScope,
+    words: ScopeWords,
+    chosen: Boolean,
+    onSelect: (Int?) -> Unit,
+    modifier: Modifier,
+) {
+    val description = if (entry.isLongest) {
+        stringResource(
+            R.string.act_scope_entry_starred,
+            words.nounTitle,
+            entry.number,
+            words.star.lowercase(),
+        )
+    } else {
+        stringResource(R.string.act_scope_entry, words.nounTitle, entry.number)
     }
+    val showWhole = stringResource(R.string.act_lap_show_whole)
+    FilterChip(
+        selected = chosen,
+        onClick = { onSelect(entry.number.takeUnless { chosen }) },
+        label = {
+            Text(
+                Format.integer(entry.number),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+                style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+            )
+        },
+        // The label of the tap alone: its action is the chip's own.
+        modifier = if (chosen) {
+            modifier.semantics { onClick(label = showWhole, action = null) }
+        } else {
+            modifier
+        },
+        leadingIcon = chipIcon(Icons.Filled.Star).takeIf { entry.isLongest },
+        trailingIcon = chipIcon(Icons.Filled.Close).takeIf { chosen },
+    )
+}
+
+/** Decorative: the chip's description and the label of its tap say what it means. */
+private fun chipIcon(icon: ImageVector): @Composable () -> Unit = {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
 }

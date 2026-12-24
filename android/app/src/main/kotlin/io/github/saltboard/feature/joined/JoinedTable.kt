@@ -50,10 +50,10 @@ internal fun tableFits(width: Float, parts: Int): Boolean =
  * each number gets a line of its own under the row's label. TalkBack reads a row at a time.
  */
 @Composable
-internal fun JoinedTable(ui: JoinedUi) {
+internal fun JoinedTable(ui: JoinedUi, modifier: Modifier = Modifier) {
     val width = CompactLayout.effectiveWidthDp(windowWidthDp(), currentFontScale())
     val wide = tableFits(width, ui.parts.size)
-    SaltboardCard {
+    SaltboardCard(modifier) {
         Column(
             Modifier.padding(
                 horizontal = SaltboardSpacing.cardPadding,
@@ -171,9 +171,9 @@ private fun spokenRow(row: JoinedRow): String {
 
 /** The breaks and the time from the first start to the last end, with their clock times. */
 @Composable
-internal fun BreakCard(ui: JoinedUi) {
+internal fun BreakCard(ui: JoinedUi, modifier: Modifier = Modifier) {
     val elapsed = ui.elapsedSeconds ?: return
-    SaltboardCard {
+    SaltboardCard(modifier) {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),

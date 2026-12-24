@@ -8,10 +8,8 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.spokenMetric
 import io.github.saltboard.core.ui.spokenDuration
-import io.github.saltboard.data.repository.PartState
 import java.time.LocalDateTime
 
 /** [value] for screen readers; "Not loaded" while it is not known. */

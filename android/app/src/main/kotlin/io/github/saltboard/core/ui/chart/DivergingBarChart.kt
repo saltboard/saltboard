@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,9 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -39,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** How a [DivergingBar] is painted (docs/ux-activity-extras.md 2.4). */
 enum class DivergingBarStyle {
@@ -87,9 +89,8 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
  * [downLabel] at the top and bottom start corners, [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
  * the bars run right → left ([PlotSpan]).
  *
- * Tap selects a bar ([onSelect], index into [bars]); a horizontal drag scrubs with a tooltip and a SegmentTick
- * haptic per bar. [description] is the TalkBack summary; [actions] are custom accessibility actions such as
- * "Next lap" / "Previous lap".
+ * A tap shows a bar's tooltip for a moment; a horizontal drag scrubs with it and a SegmentTick haptic per bar.
+ * [description] is the TalkBack summary.
  */
 @Composable
 fun SaltboardDivergingBarChart(
@@ -105,8 +106,6 @@ fun SaltboardDivergingBarChart(
     modifier: Modifier = Modifier,
     height: Dp = 170.dp,
     backdrop: ChartBackdrop? = null,
-    onSelect: (Int) -> Unit = {},
-    actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val haptics = LocalHapticFeedback.current
@@ -117,8 +116,9 @@ fun SaltboardDivergingBarChart(
     val inverseSurface = MaterialTheme.colorScheme.inverseSurface
     val inverseOn = MaterialTheme.colorScheme.inverseOnSurface
     val currentBars by rememberUpdatedState(bars)
-    val select by rememberUpdatedState(onSelect)
     var scrub by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    var hide by remember { mutableStateOf<Job?>(null) }
     // Bar geometry of the last draw, used to hit-test taps and drags.
     val hits = remember { mutableListOf<ClosedFloatingPointRange<Float>>() }
     val corners = SaltboardTheme.corners
@@ -131,14 +131,23 @@ fun SaltboardDivergingBarChart(
         modifier
             .fillMaxWidth()
             .height(height)
-            .semantics {
-                contentDescription = description
-                if (actions.isNotEmpty()) customActions = actions
+            .semantics { contentDescription = description }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    scrub = hit(offset.x)
+                    hide?.cancel()
+                    hide = scope.launch {
+                        delay(TAP_TOOLTIP_MILLIS)
+                        scrub = null
+                    }
+                }
             }
-            .pointerInput(Unit) { detectTapGestures { offset -> hit(offset.x)?.let(select) } }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
-                    onDragStart = { scrub = hit(it.x) },
+                    onDragStart = {
+                        hide?.cancel()
+                        scrub = hit(it.x)
+                    },
                     onDragEnd = { scrub = null },
                     onDragCancel = { scrub = null },
                 ) { change, _ ->
@@ -343,3 +352,6 @@ fun SaltboardDivergingBarChart(
         }
     }
 }
+
+/** How long the tooltip of a tapped bar stays. */
+private const val TAP_TOOLTIP_MILLIS = 2_000L

@@ -9,37 +9,38 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
-import io.github.saltboard.feature.activitydetail.SCOPE_NEXT_TAG
+import io.github.saltboard.feature.activitydetail.SCOPE_CHIPS_TAG
 
 /**
- * Selects a lap on the activity detail before the capture, the way a finger does: from the whole
- * activity it taps the scope stepper's "next" button ([SCOPE_NEXT_TAG]) once per lap, so lap n
- * is the n-th entry of the scope bar (a lap, split, interval or wakesurf run). [settle] lets the
+ * Selects a lap on the activity detail before the capture, the way a finger does: it brings the chip
+ * of the n-th lap, split, interval or wave into view ([SCOPE_CHIPS_TAG]) and taps it. [settle] lets the
  * screen settle for a number of its steps (the test's clock). An activity without such an entry
  * fails the run with a [QaInputException].
  */
 class QaLapSelector(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {
-    /** Steps from the whole activity to entry [lap] (1 = the first). */
+    /** Shows entry [lap] (1 = the first); the chip before it is the whole activity's. */
     fun select(lap: Int) {
-        repeat(lap) { stepped -> next(stepped, lap) }
-    }
-
-    /** One step forward; [stepped] entries are behind, [lap] is the one asked for. */
-    private fun next(stepped: Int, lap: Int) {
-        val button = compose.onAllNodesWithTag(SCOPE_NEXT_TAG).fetchSemanticsNodes().firstOrNull()
+        val row = compose.onAllNodesWithTag(SCOPE_CHIPS_TAG).fetchSemanticsNodes().firstOrNull()
             ?: throw QaInputException(
-                "Lap $lap: the activity has no laps, splits or runs to select. Choose a data set " +
+                "Lap $lap: the activity has no laps, splits or waves to select. Choose a data set " +
                     "whose newest activity has laps (walk-with-indoor-laps, run-with-laps).",
             )
-        if (SemanticsProperties.Disabled in button.config) {
-            throw QaInputException("Lap $lap: the activity has only $stepped laps.")
+        // The key of a chip is the number of its lap.
+        val place = row.config[SemanticsProperties.IndexForKey]
+        if (place(lap) < 0) {
+            val laps = generateSequence(1) { it + 1 }.takeWhile { place(it) >= 0 }.count()
+            throw QaInputException("Lap $lap: the activity has only $laps laps.")
         }
-        compose.onNodeWithTag(SCOPE_NEXT_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(SCOPE_CHIPS_TAG)
+            .performSemanticsAction(SemanticsActions.ScrollToIndex) { it(place(lap)) }
+        settle(STEP_SETTLE)
+        compose.onNodeWithTag("$SCOPE_CHIPS_TAG$lap")
+            .performSemanticsAction(SemanticsActions.OnClick)
         settle(STEP_SETTLE)
     }
 
     private companion object {
-        /** Settle steps after a tap: the map, stats and charts cross-fade to the lap. */
+        /** Settle steps after a scroll and after a tap: the charts cross-fade to the lap. */
         const val STEP_SETTLE = 20
     }
 }

@@ -54,18 +54,18 @@
     <string name="act_session_of">Séance %1$d sur %2$d ce jour-là</string>
     <string name="act_water_hr_note">La fréquence cardiaque au poignet est moins précise dans l’eau</string>
     <string name="act_water_hr_sheet">L’eau et les mouvements rapides des bras perturbent le capteur optique de fréquence cardiaque de la montre : dans l’eau, les mesures peuvent être trop basses ou sauter. Une ceinture cardio couplée à la montre est plus précise.</string>
-    <string name="act_hr_avg_max_sheet">La FC moy. est la moyenne sur l’activité, le run ou le circuit affiché ; la FC max. est sa mesure la plus haute.</string>
+    <string name="act_hr_avg_max_sheet">La FC moy. est la moyenne sur l’activité, la vague ou le circuit affiché ; la FC max. est sa mesure la plus haute.</string>
     <string name="act_hr_not_recorded">Fréquence cardiaque : non enregistrée par cet appareil</string>
     <string name="act_hot_season_note">Course en saison chaude. L’allure et la FC ne sont pas directement comparables aux mois plus frais.</string>
     <string name="act_gps_approx_note">Le GPS dérive dans l’eau, la distance est donc approximative.</string>
     <string name="act_elevation_unreliable_note">La montre a enregistré une altitude invalide, le dénivelé positif n’est donc pas fiable.</string>
     <string name="act_hr_chart_description">Fréquence cardiaque pendant l’activité : moyenne %1$s, maximum %2$s battements par minute</string>
     <string name="act_speed_chart_description">Vitesse pendant l’activité : maximum %1$s</string>
-    <string name="act_chart_runs_legend">Les zones ombrées sont des runs</string>
+    <string name="act_chart_runs_legend">Les zones ombrées sont des vagues</string>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">La zone ombrée marque %1$d run.</item>
-        <item quantity="many">Les zones ombrées marquent %1$d de runs.</item>
-        <item quantity="other">Les zones ombrées marquent %1$d runs.</item>
+        <item quantity="one">La zone ombrée marque %1$d vague.</item>
+        <item quantity="many">Les zones ombrées marquent %1$d de vagues.</item>
+        <item quantity="other">Les zones ombrées marquent %1$d vagues.</item>
     </plurals>
 
     <string name="act_stat_duration">Durée</string>
@@ -95,20 +95,16 @@
     <string name="act_stat_stroke_rate">Cadence de nage</string>
     <string name="act_stat_stroke_distance">Dist. par mouvement</string>
     <string name="act_stat_water_temp">Temp. de l’eau</string>
-    <string name="act_stat_total_runs">Runs au total</string>
-    <string name="act_stat_longest_run">Plus long run</string>
-    <string name="act_stat_active_time">Actif</string>
 
-    <string name="act_runs_title">Runs</string>
-    <string name="act_runs_hint">Touchez un run pour l’afficher sur la carte</string>
-    <string name="act_run_number">Run %1$d</string>
-    <string name="act_run_longest">Le plus long</string>
+    <string name="act_runs_title">Vagues</string>
+    <string name="act_run_number">Vague %1$d</string>
+    <string name="act_run_longest">La plus longue</string>
     <string name="act_run_avg">moy. %1$s</string>
     <string name="act_run_max">max %1$s</string>
 
     <string name="act_scope_session_cd">Séance entière</string>
-    <string name="act_map_of_run">Carte du run %1$d</string>
-    <string name="act_run_no_gps">Pas de GPS pour ce run</string>
+    <string name="act_map_of_run">Carte de la vague %1$d</string>
+    <string name="act_run_no_gps">Pas de GPS pour cette vague</string>
 
     <string name="act_chart_heart_rate">Fréquence cardiaque</string>
     <string name="act_chart_speed">Vitesse</string>

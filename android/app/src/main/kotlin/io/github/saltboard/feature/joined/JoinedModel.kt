@@ -12,9 +12,11 @@ import io.github.saltboard.core.metric.outingBests
 import io.github.saltboard.core.metric.outingTotals
 import io.github.saltboard.core.metric.sessionNumbers
 import io.github.saltboard.core.ui.map.TrackGeometry
+import io.github.saltboard.core.ui.session.HERO_VALUES
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.SessionMetrics
+import io.github.saltboard.core.ui.session.isMaximum
 import io.github.saltboard.core.ui.session.sessionMetrics
 import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.LengthUnit
@@ -124,9 +126,6 @@ internal fun JoinedPart.metric(like: SessionMetric, waves: Boolean): SessionMetr
         ?: like.copy(number = NO_VALUE)
 }
 
-/** How many numbers stand under the large one. */
-private const val HERO_VALUES = 4
-
 /** The joined view of [sessions], in the order they were recorded. */
 fun joinedUi(
     sessions: List<JoinedSession>,
@@ -135,7 +134,8 @@ fun joinedUi(
 ): JoinedUi {
     val typeKey = sessions.firstNotNullOfOrNull { it.typeKey } ?: "other"
     val parts = sessions.map { joinedPart(it, typeKey, units, productNames) }
-    val unit = parts.mapNotNull { it.swimUnit }.distinct().singleOrNull() ?: LengthUnit.Meters
+    val unit = parts.mapNotNull { it.swimUnit }.distinct().singleOrNull()
+        ?: ActivityRuns.swimUnit(typeKey, null, units)
     val totals = outingTotals(parts.map { it.numbers })
     // While a part is missing, the others say which numbers the whole will have.
     val counted = parts.filter { it.state == PartState.Ready }.ifEmpty { parts }
@@ -156,7 +156,7 @@ fun joinedUi(
         parts = parts,
         totals = totals,
         // Sums and averages first, then the maxima, which also name their part.
-        whole = all.take(1) + all.drop(1).take(HERO_VALUES).sortedBy { bestKind(it.metric.kind) },
+        whole = all.take(1) + all.drop(1).take(HERO_VALUES).sortedBy { it.metric.kind.isMaximum },
         rows = joinedRows(all, parts, totals),
         breaks = breaks(parts),
         elapsedSeconds = elapsed(parts),
@@ -176,7 +176,7 @@ private fun joinedPart(
     val ready = session.load as? SessionLoad.Ready
     val summary = ready?.activity?.summaryDTO
     val numbers = numbersOf(session, typeKey)
-    val swimUnit = ready?.let { ActivityRuns.swimUnit(typeKey, it.fit) }
+    val swimUnit = ready?.let { ActivityRuns.swimUnit(typeKey, it.fit, units) }
     val start = summary?.startLocalDateTime ?: session.listed?.startLocalDateTime
     val notFromGarmin = ready?.activity?.metadataDTO?.manufacturer
         ?.let { !it.equals("GARMIN", ignoreCase = true) } ?: false
@@ -191,7 +191,12 @@ private fun joinedPart(
         end = session.span?.let { start?.plusSeconds(it.elapsedSeconds.toLong()) },
         span = session.span,
         numbers = numbers,
-        metrics = sessionMetrics(typeKey, numbers, swimUnit ?: LengthUnit.Meters, units),
+        metrics = sessionMetrics(
+            typeKey,
+            numbers,
+            swimUnit ?: ActivityRuns.swimUnit(typeKey, null, units),
+            units,
+        ),
         points = TrackGeometry.of(track).points,
         hasGps = summary?.startLatitude != null || session.listed?.startLatitude != null,
         heartRate = PartHeartRate.of(ready),
@@ -221,9 +226,6 @@ private fun OutingBests.partOf(kind: SessionMetricKind): Int? = when (kind) {
     SessionMetricKind.LongestWave -> longestWave
     else -> null
 }
-
-private fun bestKind(kind: SessionMetricKind): Boolean = kind == SessionMetricKind.MaxSpeed ||
-    kind == SessionMetricKind.MaxHr || kind == SessionMetricKind.LongestWave
 
 private fun breaks(parts: List<JoinedPart>): List<JoinedBreak> =
     parts.zipWithNext().mapNotNull { (before, after) ->

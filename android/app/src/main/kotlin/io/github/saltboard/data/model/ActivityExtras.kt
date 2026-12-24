@@ -3,7 +3,9 @@
 
 package io.github.saltboard.data.model
 
+import io.github.saltboard.core.metric.isOpenWater
 import io.github.saltboard.core.units.LengthUnit
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.json.GarminJson
 import kotlinx.serialization.Serializable
@@ -138,13 +140,16 @@ data class ActivityRuns(
         private const val VERSION_WITHOUT_POOL_UNIT = 8
 
         /**
-         * The unit a swim of [typeKey] is shown in: the one its FIT file ([runs]) records for the
-         * pool. Meters in open water and whenever the unit is not known (no file yet, no file at
-         * all, not recorded): it is never guessed from the pool's length.
+         * The unit a swim of [typeKey] is shown in (docs/ux-units.md 1). In a pool the one its FIT
+         * file ([runs]) records, and meters while that is not known (no file yet, no file at all,
+         * not recorded): it is never guessed from the pool's length. Open water has no unit of its
+         * own, so it follows the person's [units].
          */
-        fun swimUnit(typeKey: String?, runs: ActivityRuns?): LengthUnit =
-            runs?.poolUnit?.takeIf { "open_water" !in typeKey.orEmpty().lowercase() }
-                ?: LengthUnit.Meters
+        fun swimUnit(typeKey: String?, runs: ActivityRuns?, units: UnitSystem): LengthUnit = when {
+            !isOpenWater(typeKey) -> runs?.poolUnit ?: LengthUnit.Meters
+            units == UnitSystem.Imperial -> LengthUnit.Yards
+            else -> LengthUnit.Meters
+        }
 
         /**
          * The GPS track to draw for an activity: the details' polyline when it has at least 2

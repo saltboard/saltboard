@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -19,11 +20,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonText
@@ -97,7 +101,7 @@ internal fun ChartPlaceholder(label: String, title: String, note: String?) {
     val typography = MaterialTheme.typography
     ChartCardFrame(
         title = { SkeletonText(title, typography.titleMedium) },
-        note = note?.let { { SkeletonText(it, typography.labelMedium) } },
+        note = note?.let { { SkeletonText(it, typography.bodyMedium) } },
         modifier = Modifier.loadingCard(label),
     ) {
         ChartSkeleton()
@@ -108,12 +112,18 @@ internal fun ChartPlaceholder(label: String, title: String, note: String?) {
 @Composable
 internal fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
     ChartCardFrame(
-        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        },
         note = note?.let {
             {
                 Text(
                     it,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -209,11 +219,13 @@ private fun HeartRateCard(
             x = series.x,
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
+            xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
+            yTicks = remember(series) { roundTicks(series.y.min(), series.y.max()) },
             // Dim only the line, not the axis labels (contrast).
             color = if (dimmed) color.copy(alpha = 0.6f) else color,
             areaFill = true,
             unit = stringResource(R.string.unit_bpm),
-            gapThreshold = 1.0,
+            gapThreshold = series.gapMinutes,
             contentDescription = description,
             xBands = runBands,
             xBandColor = color.copy(alpha = RUN_BAND_ALPHA),
@@ -239,9 +251,11 @@ private fun SpeedCard(
             x = series.x,
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
+            xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
+            yTicks = remember(series) { roundTicks(series.y.min(), series.y.max()) },
             color = color,
             unit = units.speedUnit.symbol,
-            gapThreshold = 1.0,
+            gapThreshold = series.gapMinutes,
             contentDescription = description,
             xBands = runBands,
             xBandColor = color.copy(alpha = RUN_BAND_ALPHA),

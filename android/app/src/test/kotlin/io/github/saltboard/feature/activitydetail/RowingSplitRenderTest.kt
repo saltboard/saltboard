@@ -25,7 +25,6 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.FormatSymbols
-import io.github.saltboard.core.ui.art.CardDecoration
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -149,7 +148,7 @@ class RowingSplitRenderTest(private val language: String) {
                         .padding(horizontal = SaltboardSpacing.gutter),
                 ) {
                     cards.forEach {
-                        LapsCard(it, Color.Blue, Color.Red, selected = null, onSelect = {})
+                        LapsCard(it, Color.Blue, Color.Red, selected = null)
                     }
                 }
             }
@@ -175,7 +174,7 @@ class RowingSplitRenderTest(private val language: String) {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 Column(Modifier.padding(horizontal = SaltboardSpacing.gutter)) {
-                    LapsCard(card, Color.Blue, Color.Red, selected = null, onSelect = {})
+                    LapsCard(card, Color.Blue, Color.Red, selected = null)
                 }
             }
         }
@@ -240,8 +239,8 @@ class RowingSplitRenderTest(private val language: String) {
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = SaltboardSpacing.gutter),
                     ) {
-                        StatsGrid(stats, null, Color.Blue, false, CardDecoration.None)
-                        LapsCard(laps, Color.Blue, Color.Red, selected = null, onSelect = {})
+                        StatsGrid(stats, null, Color.Blue, false)
+                        LapsCard(laps, Color.Blue, Color.Red, selected = null)
                     }
                 }
             }

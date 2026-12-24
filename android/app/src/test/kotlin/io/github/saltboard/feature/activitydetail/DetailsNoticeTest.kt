@@ -51,7 +51,9 @@ class DetailsNoticeTest {
         session = ActivityChartsUi(
             axis = ChartXAxis.Distance,
             xMax = 1.0,
-            charts = metrics.map { ActivityChart(it, series, 1.0, 2.0, 3.0, expanded = true) },
+            charts = metrics.map {
+                ActivityChart(it, series, 1.0, 2.0, 3.0, expanded = true, yTicks = TICKS)
+            },
         ),
         byScope = emptyMap(),
     )
@@ -125,5 +127,9 @@ class DetailsNoticeTest {
             R.string.error_rate_limited,
             DetailsNotice.of(limited, promised.copy(track = track))!!.bodyRes,
         )
+    }
+
+    private companion object {
+        val TICKS = listOf(1.0, 3.0)
     }
 }

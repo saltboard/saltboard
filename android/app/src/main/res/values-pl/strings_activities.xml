@@ -58,19 +58,19 @@
     <string name="act_session_of">Sesja %1$d z %2$d tego dnia</string>
     <string name="act_water_hr_note">Tętno z nadgarstka jest w wodzie mniej dokładne</string>
     <string name="act_water_hr_sheet">Woda i szybkie ruchy rąk zakłócają optyczny czujnik tętna w zegarku, więc odczyty w wodzie mogą być zaniżone lub skakać. Pas na klatkę piersiową sparowany z zegarkiem jest dokładniejszy.</string>
-    <string name="act_hr_avg_max_sheet">Śr. tętno to średnia z oglądanej aktywności, przejazdu lub okrążenia; maks. tętno to najwyższy odczyt.</string>
+    <string name="act_hr_avg_max_sheet">Śr. tętno to średnia z oglądanej aktywności, fali lub okrążenia; maks. tętno to najwyższy odczyt.</string>
     <string name="act_hr_not_recorded">Tętno: to urządzenie go nie zapisuje</string>
     <string name="act_hot_season_note">Bieg w gorącym sezonie. Tempa i tętna nie da się wprost porównać z chłodniejszymi miesiącami.</string>
     <string name="act_gps_approx_note">GPS na wodzie dryfuje, więc dystans jest przybliżony.</string>
     <string name="act_elevation_unreliable_note">Zegarek zapisał nieprawidłową wysokość, więc suma podejść jest niewiarygodna.</string>
     <string name="act_hr_chart_description">Tętno podczas aktywności: średnio %1$s, najwyżej %2$s uderzeń na minutę</string>
     <string name="act_speed_chart_description">Prędkość podczas aktywności: najwyżej %1$s</string>
-    <string name="act_chart_runs_legend">Zacienione obszary to przejazdy</string>
+    <string name="act_chart_runs_legend">Zacienione obszary to fale</string>
     <plurals name="act_chart_runs_description">
-        <item quantity="one">Zacieniony obszar oznacza %1$d przejazd.</item>
-        <item quantity="few">Zacienione obszary oznaczają %1$d przejazdy.</item>
-        <item quantity="many">Zacienione obszary oznaczają %1$d przejazdów.</item>
-        <item quantity="other">Zacienione obszary oznaczają %1$d przejazdu.</item>
+        <item quantity="one">Zacieniony obszar oznacza %1$d falę.</item>
+        <item quantity="few">Zacienione obszary oznaczają %1$d fale.</item>
+        <item quantity="many">Zacienione obszary oznaczają %1$d fal.</item>
+        <item quantity="other">Zacienione obszary oznaczają %1$d fali.</item>
     </plurals>
     <!-- Detail: stat labels -->
     <string name="act_stat_duration">Czas</string>
@@ -100,20 +100,16 @@
     <string name="act_stat_stroke_rate">Tempo ruchów</string>
     <string name="act_stat_stroke_distance">Dystans na ruch</string>
     <string name="act_stat_water_temp">Temp. wody</string>
-    <string name="act_stat_total_runs">Przejazdy</string>
-    <string name="act_stat_longest_run">Najdłuższy</string>
-    <string name="act_stat_active_time">Aktywnie</string>
     <!-- Detail: runs (active segments inside one activity: a wakesurf ride, a ski run) -->
-    <string name="act_runs_title">Przejazdy</string>
-    <string name="act_runs_hint">Dotknij przejazdu, aby pokazać go na mapie</string>
-    <string name="act_run_number">Przejazd %1$d</string>
-    <string name="act_run_longest">Najdłuższy</string>
+    <string name="act_runs_title">Fale</string>
+    <string name="act_run_number">Fala %1$d</string>
+    <string name="act_run_longest">Najdłuższa</string>
     <string name="act_run_avg">śr. %1$s</string>
     <string name="act_run_max">maks. %1$s</string>
     <!-- Detail: session / single-run scope -->
     <string name="act_scope_session_cd">Cała sesja</string>
-    <string name="act_map_of_run">Mapa przejazdu %1$d</string>
-    <string name="act_run_no_gps">Brak GPS dla tego przejazdu</string>
+    <string name="act_map_of_run">Mapa fali %1$d</string>
+    <string name="act_run_no_gps">Brak GPS dla tej fali</string>
     <!-- Detail: chart titles -->
     <string name="act_chart_heart_rate">Tętno</string>
     <string name="act_chart_speed">Prędkość</string>

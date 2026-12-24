@@ -16,6 +16,7 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.RecordingDispatcher
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -25,7 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -266,16 +267,14 @@ class ActivityDetailFitAndReturnTest {
         assertEquals(loads, repo.activityRefreshes.size)
     }
 
-    /** "Surf mode" comes from the setting and follows its changes. */
+    /** With a dispatcher to build on, the screen gets the same data with its model built. */
     @Test
-    fun surfModeFollowsTheSetting() = runTest(dispatcher) {
-        val setting = MutableStateFlow(false)
-        val vm = ActivityDetailViewModel(7L, DetailRepository(), FakeOutings(), surfMode = setting)
-        val seen = mutableListOf<Boolean>()
-        val job = launch { vm.surfMode.collect { seen += it } }
-        setting.value = true
-        assertEquals(listOf(false, true), seen)
-        job.cancel()
+    fun theModelIsBuiltOnTheGivenDispatcher() = runTest(dispatcher) {
+        val compute = RecordingDispatcher(StandardTestDispatcher(testScheduler))
+        val vm = ActivityDetailViewModel(7L, DetailRepository(), FakeOutings(), compute = compute)
+        val shown = vm.state.first { it.data != null }
+        assertEquals("wakesurfing", shown.data!!.ui.typeKey)
+        assertTrue("nothing was built there", compute.dispatches > 0)
     }
 
     /** The FIT extras come from the extras repository alone: the screen never downloads a file. */

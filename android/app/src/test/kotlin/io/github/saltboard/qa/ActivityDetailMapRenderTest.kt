@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,7 +20,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
 import io.github.saltboard.di.AppContainer
-import io.github.saltboard.feature.activitydetail.SCOPE_NEXT_TAG
+import io.github.saltboard.feature.activitydetail.SCOPE_CHIPS_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
@@ -39,9 +41,9 @@ import org.robolectric.annotation.Config
 /**
  * Activity detail of an activity with a GPS track (the synthetic run's FIT file), drawn as the QA
  * job draws it (#234): the whole app ([SaltboardRoot]) over a [QaContainer]. MapLibre's native
- * library does not load on the JVM, so a MapLibre call would crash the render; the map header
- * shows the stand-in instead, exactly over the map area (the window over the header that opens
- * the full-screen map), so the screen keeps the layout it has with the real map. The job's lap
+ * library does not load on the JVM, so a MapLibre call would crash the render; the map card shows
+ * the stand-in instead, exactly over the area that opens the full-screen map, so the screen keeps
+ * the layout it has with the real map. The job's lap
  * screens select a lap with [QaLapSelector]; a lap without GPS labels the map for TalkBack (#274).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -55,24 +57,48 @@ class ActivityDetailMapRenderTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun theMapHeaderShowsTheStandInOverTheMapArea() {
+    fun theMapCardShowsTheStandInOverTheMapArea() {
         open(QaDataSet.RunWithLaps)
         val map = compose.onNodeWithTag(TRACK_MAP_STAND_IN_TAG).fetchSemanticsNode().boundsInRoot
-        // The transparent window over the header that opens the full-screen map: the map area.
+        // The whole map opens it in full screen.
         val openMap = compose.activity.getString(R.string.act_open_map)
-        val opensMap = SemanticsMatcher("opens the full-screen map") {
-            it.config.getOrNull(SemanticsActions.OnClick)?.label == openMap
+        val target = compose.onNode(
+            SemanticsMatcher("opens the full-screen map") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == openMap
+            },
+        ).fetchSemanticsNode().boundsInRoot
+        assertNear(target.left, map.left)
+        assertNear(target.top, map.top)
+        assertNear(target.right, map.right)
+        assertNear(target.bottom, map.bottom)
+        assertTrue("the map is ${map.height} px tall", map.height > 200 * compose.density.density)
+    }
+
+    /** The chips stay under the top bar while the page scrolls, and say what is shown. */
+    @Test
+    fun theChipsStayInSight() {
+        open(QaDataSet.RunWithLaps)
+        QaLapSelector(compose, compose::settle).select(3)
+        QaScroller(compose, compose::settle).scrollTo(QaScroll.End)
+        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val chips = compose.onNodeWithTag(SCOPE_CHIPS_TAG).fetchSemanticsNode().boundsInRoot
+        assertTrue("$chips in $window", chips.height > 0f && chips.bottom < window.height / 4)
+        compose.onNodeWithTag("${SCOPE_CHIPS_TAG}3").assertIsSelected()
+        // A second tap clears the choice.
+        QaLapSelector(compose, compose::settle).select(3)
+        compose.onNodeWithTag("${SCOPE_CHIPS_TAG}3").assertIsNotSelected()
+    }
+
+    /** Every part of the page can be scrolled to, for the renders. */
+    @Test
+    fun thePartsOfThePageHaveKeys() {
+        open(QaDataSet.RunWithLaps)
+        val scroller = QaScroller(compose, compose::settle)
+        listOf("map", "charts", "zones", "laps", "more", "numbers").forEach {
+            scroller.scrollTo(QaScroll.parse(it))
         }
-        val window = compose.onAllNodes(opensMap)
-            .fetchSemanticsNodes()
-            .map { it.boundsInRoot }
-            .first { abs(it.top - map.top) <= 1f }
-        assertNear(window.left, map.left)
-        assertNear(window.right, map.right)
-        assertNear(window.bottom, map.bottom)
-        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        assertNear(root.width, map.width)
-        assertTrue("the header is ${map.height} of ${root.height}", map.height > root.height / 4)
+        val error = runCatching { scroller.scrollTo(QaScroll.parse("break")) }.exceptionOrNull()
+        assertTrue("$error", error is QaInputException)
     }
 
     @Test
@@ -104,7 +130,7 @@ class ActivityDetailMapRenderTest {
         compose.onNodeWithTag(TRACK_MAP_STAND_IN_TAG).assertExists()
 
         // Lap 3 has three drifting fixes: its map is the lap's, without the notice.
-        QaLapSelector(compose, compose::settle).select(1)
+        QaLapSelector(compose, compose::settle).select(3)
         compose.onNodeWithContentDescription(
             compose.activity.getString(R.string.act_map_of_lap, 3),
         ).assertExists()
@@ -113,16 +139,16 @@ class ActivityDetailMapRenderTest {
     }
 
     @Test
-    fun theStepperAnnouncesALapWithoutGps() {
-        // The polite live region of the scope stepper says what the note under the header says.
+    fun theStrongCardAnnouncesALapWithoutGps() {
+        // The polite live region of the strong card says what the note under the map says.
         open(QaDataSet.WalkWithIndoorLaps)
         val noGps = compose.activity.getString(R.string.act_lap_no_gps)
         QaLapSelector(compose, compose::settle).select(2)
-        val lap2 = stepperAnnouncement(2)
-        assertTrue(lap2, lap2.endsWith(" $noGps"))
+        val lap2 = announcement(2)
+        assertTrue(lap2, " $noGps" in lap2)
 
-        QaLapSelector(compose, compose::settle).select(1)
-        val lap3 = stepperAnnouncement(3)
+        QaLapSelector(compose, compose::settle).select(3)
+        val lap3 = announcement(3)
         assertFalse(lap3, noGps in lap3)
     }
 
@@ -149,15 +175,15 @@ class ActivityDetailMapRenderTest {
         compose.setContent { SaltboardRoot(app.container, route) }
         // The map and the laps come from the FIT file, read and parsed on real threads.
         compose.settleUntil(SETTLE_STEPS, "${dataSet.key}: the map and the laps") {
-            hasTag(TRACK_MAP_STAND_IN_TAG) && hasTag(SCOPE_NEXT_TAG) && !compose.showsLoading()
+            hasTag(TRACK_MAP_STAND_IN_TAG) && hasTag(SCOPE_CHIPS_TAG) && !compose.showsLoading()
         }
     }
 
     private fun hasTag(tag: String): Boolean =
         compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
-    /** The scope stepper's live-region announcement of lap [lap] of the walk's 4. */
-    private fun stepperAnnouncement(lap: Int): String {
+    /** What the strong card's live region says of lap [lap] of the walk's 4. */
+    private fun announcement(lap: Int): String {
         val entry = compose.activity.getString(
             R.string.act_scope_entry_of,
             compose.activity.getString(R.string.act_noun_lap_title),

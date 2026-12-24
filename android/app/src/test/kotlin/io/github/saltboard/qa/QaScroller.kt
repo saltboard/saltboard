@@ -11,6 +11,8 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
+import io.github.saltboard.core.ui.session.PAGE_PART_TAG
+import io.github.saltboard.core.ui.session.pagePart
 
 /**
  * Scrolls a rendered screen to a [QaScroll] position before the capture, through the
@@ -37,10 +39,16 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
             is QaScroll.Item -> {
                 val indexForKey = list.fetchSemanticsNode().config
                     .getOrNull(SemanticsProperties.IndexForKey)
-                    ?: throw QaInputException(
+                if (indexForKey == null && scrollToPart(list, scroll.key)) {
+                    settle(SETTLE_STEPS)
+                    return
+                }
+                if (indexForKey == null) {
+                    throw QaInputException(
                         "scroll_to=${scroll.key}: this screen's list has no card keys; use end " +
                             "or an offset in dp.",
                     )
+                }
                 val index = QaScroll.candidateKeys(scroll.key).map(indexForKey)
                     .firstOrNull { it >= 0 }
                     ?: throw QaInputException(
@@ -51,6 +59,33 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
             }
         }
         settle(SETTLE_STEPS)
+    }
+
+    /**
+     * Scrolls [list], a page of cards that are all composed ([pagePart]), until the part [key] stands
+     * at its top, under the chips where they stay there. False when the page has no parts; a part it
+     * does not show fails.
+     */
+    private fun scrollToPart(list: SemanticsNodeInteraction, key: String): Boolean {
+        val parts = compose.onAllNodes(
+            SemanticsMatcher("a part of a page") {
+                it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(PAGE_PART_TAG) == true
+            },
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes().associateBy {
+            it.config[SemanticsProperties.TestTag].removePrefix(PAGE_PART_TAG)
+        }
+        if (parts.isEmpty()) return false
+        // A part without anything to show has no height.
+        val part = parts[key]?.takeIf { it.size.height > 0 } ?: throw QaInputException(
+            "scroll_to=$key: no part with this key on this screen in this state. Parts here: " +
+                "${parts.keys.joinToString()}.",
+        )
+        val chips = parts["chips"]?.takeIf { it.positionInRoot.y < part.positionInRoot.y }
+        val top = list.fetchSemanticsNode().positionInRoot.y + (chips?.size?.height ?: 0)
+        val pixels = part.positionInRoot.y - top
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, pixels) }
+        return true
     }
 
     /** Scrolls [list] a window's height at a time until it reaches its end. */

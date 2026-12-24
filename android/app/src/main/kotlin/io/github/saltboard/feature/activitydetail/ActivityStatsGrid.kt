@@ -3,17 +3,11 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,18 +39,20 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.art.CardDecoration
-import io.github.saltboard.core.ui.art.CardDecorationStrategy
-import io.github.saltboard.core.ui.art.cardDecoration
+import io.github.saltboard.core.ui.chart.SaltboardStackSegment
+import io.github.saltboard.core.ui.chart.SaltboardStackedBar
+import io.github.saltboard.core.ui.chart.SegmentSwatch
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.EvenColumns
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.numberWithUnit
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
@@ -65,11 +60,12 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.windowWidthDp
 
 /**
- * 3-column grid of stat tiles (2 columns at large font scales, design.md 8). [decoration] is drawn
- * along the card's bottom edge with its own inset below the last row (docs/ux-art.md §6.1):
- * the wave for water sports, nothing otherwise ([CardDecorationStrategy]).
+ * The numbers that are not on the strong card, in a neutral card: a grid of stat tiles by the width
+ * that text really has, three in a row, two, or one with very large text, and the calories across the
+ * whole card at the end.
  */
 @Composable
 internal fun StatsGrid(
@@ -77,21 +73,13 @@ internal fun StatsGrid(
     calories: CaloriesBreakdown?,
     activityColor: Color,
     surfArt: Boolean,
-    decoration: CardDecoration,
+    modifier: Modifier = Modifier,
 ) {
     if (stats.isEmpty() && calories == null) return
-    val columns = if (LocalDensity.current.fontScale > 1.3f) 2 else 3
-    SaltboardCard {
+    val columns = statColumns(CompactLayout.effectiveWidthDp(windowWidthDp(), currentFontScale()))
+    SaltboardCard(modifier) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .cardDecoration(
-                    decoration,
-                    MaterialTheme.shapes.large,
-                    SaltboardTheme.topics.neutral.container,
-                    contentBottomPadding = SaltboardSpacing.xs,
-                )
-                .padding(SaltboardSpacing.xs),
+            Modifier.fillMaxWidth().padding(SaltboardSpacing.xs),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
         ) {
             statRows(stats, columns).forEach { row ->
@@ -109,13 +97,20 @@ internal fun StatsGrid(
     }
 }
 
-/** Full-width Calories tile: total as the hero, a two-segment active/resting bar and a legend (ux-activity-extras.md §6). */
-@OptIn(ExperimentalLayoutApi::class)
+/** How many stat tiles share a row at an effective width of [width] dp ([CompactLayout]). */
+internal fun statColumns(width: Float): Int = when {
+    width < CompactLayout.SIDE_BY_SIDE_FROM_DP -> 1
+    width < CompactLayout.TILE_CHEVRON_FROM_DP -> 2
+    else -> 3
+}
+
+/** Full-width Calories tile: the total, a bar of its active and resting parts and their legend (ux-activity-extras.md §6). */
 @Composable
 private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
     val active = calories.active ?: return
     val resting = calories.resting ?: return
-    val restingColor = MaterialTheme.colorScheme.outlineVariant
+    val restingColor = SaltboardTheme.topics.data.caloriesResting
+    val quiet = SaltboardTheme.topics.neutral.secondaryContent
     val description = stringResource(
         R.string.act_calories_description,
         Format.integer(calories.total),
@@ -127,80 +122,54 @@ private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
             .fillMaxWidth()
             .padding(SaltboardSpacing.xs)
             .clearAndSetSemantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {
-        Row {
-            Text(
-                Format.integer(calories.total),
-                style = MaterialTheme.typography.titleLarge.metricNumber(),
-                maxLines = 1,
-                modifier = Modifier.alignByBaseline(),
+        Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
+            val numberStyle = MaterialTheme.typography.titleLarge.metricNumber()
+            AutoSizeNumber(
+                numberWithUnit(
+                    Format.integer(calories.total),
+                    Format.kcalSymbol(),
+                    numberStyle,
+                    MaterialTheme.typography.bodyMedium,
+                    quiet,
+                ),
+                numberStyle,
             )
             Text(
-                " " + Format.kcalSymbol(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.alignByBaseline(),
+                stringResource(R.string.act_stat_calories),
+                style = MaterialTheme.typography.bodyMedium,
+                color = quiet,
             )
         }
-        Spacer(Modifier.height(SaltboardSpacing.numberToLabel))
-        Text(
-            stringResource(R.string.act_stat_calories),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        SaltboardStackedBar(
+            listOf(
+                SaltboardStackSegment(active.toDouble(), activeColor),
+                SaltboardStackSegment(resting.toDouble(), restingColor, level = 0.6f),
+            ),
         )
-        Spacer(Modifier.height(SaltboardSpacing.xs))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
-            val gap = 2.dp
-            val barShape = SaltboardTheme.corners.shape(4.dp)
-            val available = (maxWidth - gap).coerceAtLeast(0.dp)
-            val total = (active + resting).toFloat()
-            val restingWidth = (available * (resting / total)).coerceAtLeast(
-                4.dp,
-            ).coerceAtMost(available)
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                Box(
-                    Modifier.width(
-                        available - restingWidth,
-                    ).fillMaxHeight().clip(barShape).background(activeColor),
-                )
-                Box(
-                    Modifier.width(
-                        restingWidth,
-                    ).fillMaxHeight().clip(barShape).background(restingColor),
-                )
-            }
-        }
-        Spacer(Modifier.height(SaltboardSpacing.xxs))
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            LegendEntry(
-                active,
-                stringResource(R.string.act_calories_active),
-                activeColor,
-                Modifier.padding(end = SaltboardSpacing.m),
-            )
+        EvenColumns(gap = SaltboardSpacing.m, rowGap = SaltboardSpacing.xxs) {
+            LegendEntry(active, stringResource(R.string.act_calories_active), activeColor)
             LegendEntry(resting, stringResource(R.string.act_calories_resting), restingColor)
         }
     }
 }
 
 @Composable
-private fun LegendEntry(value: Long, word: String, swatch: Color, modifier: Modifier = Modifier) {
-    val numberColor = MaterialTheme.colorScheme.onSurface
-    val wordColor = MaterialTheme.colorScheme.onSurfaceVariant
+private fun LegendEntry(value: Long, word: String, color: Color) {
+    val quiet = SaltboardTheme.topics.neutral.secondaryContent
     Row(
-        modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
-        Box(Modifier.size(8.dp).clip(SaltboardTheme.corners.shape(2.dp)).background(swatch))
+        SegmentSwatch(color)
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(color = numberColor)) { append(Format.integer(value)) }
+                append(Format.integer(value))
                 append(" ")
-                withStyle(SpanStyle(color = wordColor)) { append(word) }
+                withStyle(SpanStyle(color = quiet)) { append(word) }
             },
-            style = MaterialTheme.typography.labelMedium.tabularNumbers(),
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
         )
     }
 }
@@ -216,13 +185,7 @@ private fun LegendEntry(value: Long, word: String, swatch: Color, modifier: Modi
 @Composable
 internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Boolean = false) {
     val label = stringResource(item.label)
-    // The caveat is read with the tile; the sheet behind the tap explains it.
-    val note = when (item.info) {
-        StatInfo.WaterHeartRate -> stringResource(R.string.act_water_hr_note)
-        StatInfo.UnreliableElevation -> stringResource(R.string.act_elevation_unreliable_note)
-        else -> null
-    }
-    val valueSpoken = spokenStat(item)
+    val spoken = spokenTile(item)
     val hasSheet = item.hasInfoSheet(surfArt)
     var showSheet by rememberSaveable(item.label) { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -244,7 +207,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
             // children's text is cleared, so TalkBack never reads the visible symbols ("/100 m")
             // after it (#260). Keep it after clickable: semantics after it on this node are lost.
             .clearAndSetSemantics {
-                contentDescription = listOfNotNull(label, valueSpoken, note).joinToString(", ")
+                contentDescription = spoken
             },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
     ) {
@@ -259,7 +222,7 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
                 item.value.number,
                 item.value.unit.replace(' ', '\u00A0'),
                 numberStyle,
-                MaterialTheme.typography.labelMedium,
+                MaterialTheme.typography.bodyMedium,
             ),
             numberStyle,
         )
@@ -278,16 +241,28 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
                     }
                 },
                 inlineContent = if (hasSheet) infoMarkContent(muted) else emptyMap(),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 color = muted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).padding(top = 1.dp),
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
     }
     if (showSheet) StatInfoSheet(item, surfArt) { showSheet = false }
 }
+
+/** What there is to know before trusting [item]; the sheet behind its tap explains it. */
+@Composable
+internal fun statCaveat(item: StatItem): String? = when (item.info) {
+    StatInfo.WaterHeartRate -> stringResource(R.string.act_water_hr_note)
+    StatInfo.UnreliableElevation -> stringResource(R.string.act_elevation_unreliable_note)
+    StatInfo.SweatLoss, null -> null
+}
+
+/** [item] as TalkBack reads it: its label, the value in words and the caveat. */
+@Composable
+internal fun spokenTile(item: StatItem): String =
+    listOfNotNull(stringResource(item.label), spokenStat(item), statCaveat(item))
+        .joinToString(", ")
 
 /**
  * The value of [item] in words. "spm" is steps or strokes per minute, which only the tile knows.

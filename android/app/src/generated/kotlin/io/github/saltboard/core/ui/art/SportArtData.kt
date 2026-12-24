@@ -63,21 +63,6 @@ internal fun sportSubjectBox(motif: SportMotif): SceneBox = when (motif) {
     else -> checkNotNull(familySubjectBox(motif)) { "No scene for $motif" }
 }
 
-/** Header card (docs/ux-art.md §6.3): the scenes' nearest wave band (`w4`), continued under the text. */
-internal const val SCENE_SEA_LIGHT = 0xFF0A5A86L
-
-internal const val SCENE_SEA_DARK = 0xFF052B4EL
-
-/** Sea-ink scrim over the header card's text area (opacity ramp in SportHeader.kt). */
-internal const val SCENE_SCRIM_LIGHT = 0xFF032A40L
-
-internal const val SCENE_SCRIM_DARK = 0xFF021426L
-
-/** Fixed ink on the header card's dark sea, in both themes: the title, then the date and attribution. */
-internal const val SCENE_INK = 0xFFFFFFFFL
-
-internal const val SCENE_INK_SECONDARY = 0xFFDCE8EEL
-
 /** Wakesurf: a wake boat heading left and the board riding the face of its wake (27 layers). */
 private fun sceneWakesurf(): ArtScene = ArtScene(
     width = 600f, height = 216f, anchor = ArtAnchor.Center,

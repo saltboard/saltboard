@@ -74,11 +74,15 @@ data class SaltboardTopicColors(
     val data: DataTones,
     private val topics: Map<Topic, TopicColors>,
     private val sports: Map<ActivityGroup, CardTone>,
+    private val sportHeroes: Map<ActivityGroup, CardTone>,
 ) {
     fun of(topic: Topic): TopicColors = topics.getValue(topic)
 
     /** The card of an activity of [sport] in the activity list, where the colour names the sport. */
     fun of(sport: ActivityGroup): CardTone = sports.getValue(sport)
+
+    /** The strong card of the screen of one activity of [sport], or of joined ones. */
+    fun heroOf(sport: ActivityGroup): CardTone = sportHeroes.getValue(sport)
 }
 
 private val LightNeutral = CardTone(Color(0xFFFFFFFF), Color(0xFF182028), Color(0xFF485058))
@@ -140,6 +144,7 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
         ),
     ),
     sports = LightSportTones,
+    sportHeroes = LightSportHeroes,
 )
 
 val SaltboardDarkTopicColors = SaltboardTopicColors(
@@ -195,6 +200,7 @@ val SaltboardDarkTopicColors = SaltboardTopicColors(
         ),
     ),
     sports = DarkSportTones,
+    sportHeroes = DarkSportHeroes,
 )
 
 /** A light topic: a white glyph on the dark accent. */
