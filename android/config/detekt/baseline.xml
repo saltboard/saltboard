@@ -31,7 +31,6 @@
     <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable internal fun FitnessHero(state: MetricDetailUiState)</ID>
     <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable internal fun FitnessHistoryCard( state: MetricDetailUiState, onRange: (DetailRange) -&gt; Unit, onSport: (Vo2Sport) -&gt; Unit, onShowDay: (LocalDate) -&gt; Unit, onShowEarlier: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:FitnessDetail.kt$@Composable private fun FactorRow(factor: FitnessAgeFactor)</ID>
-    <ID>CyclomaticComplexMethod:FloatingTabBar.kt$@Composable internal fun FloatingTabBar( current: TopLevelDestination?, minimized: Boolean, onSelect: (TopLevelDestination) -&gt; Unit, onExpand: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
     <ID>CyclomaticComplexMethod:GitHubReleases.kt$GitHubReleases$private fun versionOf( tag: String, preRelease: Boolean, title: String?, ): Pair&lt;ReleaseChannel, SemVer&gt;?</ID>
     <ID>CyclomaticComplexMethod:HistoryMappers.kt$HistoryMappers$fun fromDailySummaries(metric: DetailMetric, days: List&lt;DailySummaryV2&gt;): HistoryData</ID>
@@ -57,7 +56,6 @@
     <ID>CyclomaticComplexMethod:SurfWave.kt$fun DrawScope.drawSurfWave( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
     <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
     <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build( parts: TodayParts, zone: ZoneId, joins: Outings = Outings(), nowMillis: Long = Long.MAX_VALUE, ): TodayModel</ID>
-    <ID>CyclomaticComplexMethod:Translucent.kt$@Composable fun TranslucentBackground( shape: Shape, modifier: Modifier = Modifier, style: TranslucentStyle = TranslucentStyle.Floating, )</ID>
     <ID>CyclomaticComplexMethod:TrendCharts.kt$@Composable fun TrendBarChart( values: List&lt;Double?&gt;, xLabels: List&lt;String?&gt;, description: String, tooltip: (Int) -&gt; String?, formatTick: (Double) -&gt; String, modifier: Modifier = Modifier, color: Color = SaltboardTheme.colors.seriesSteps, barColors: List&lt;Color?&gt;? = null, highlightIndex: Int? = null, goal: Double? = null, goalLabel: String? = null, height: Dp = SaltboardSizes.chartInCard, zeroTicks: List&lt;Boolean&gt;? = null, futureFrom: Int? = null, )</ID>
     <ID>CyclomaticComplexMethod:TrendsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrendsScreen( period: TrendsPeriod, onOpenSettings: () -&gt; Unit, onOpenDay: (LocalDate) -&gt; Unit = {}, reselectSignal: Int = 0, onOpenMetric: (DetailMetric, LocalDate, DetailRange) -&gt; Unit = { _, _, _ -&gt; }, onOpenActivities: (ActivityGroup, DateRange) -&gt; Unit = { _, _ -&gt; }, )</ID>
     <ID>CyclomaticComplexMethod:TypeFilterSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun TypeFilterSheet( filter: ActivityFilter, facets: ActivityFacets?, onToggleGroup: (ActivityGroup) -&gt; Unit, onToggleType: (String) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
@@ -96,7 +94,6 @@
     <ID>LongParameterList:PredictiveBackTransform.kt$PredictiveBackTransform$( progress: Float, commit: Float, fade: Float, edge: SwipeEdge, width: Float, height: Float, touchDeltaY: Float, minMargin: Float, maxOffsetY: Float, maxCorner: Float, )</ID>
     <ID>LongParameterList:ShareCard.kt$ShareCardModel$( val content: ShareContent, val format: ShareFormat, val palette: SharePalette, val mapMode: ShareMapMode, /** * The privacy-trimmed tracks (or the whole ones when "Hide start and end" is off): one for an * activity, one per part for joined sessions, empty for a part without GPS. */ val routes: List&lt;List&lt;LatLon&gt;&gt;, /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */ val runMarkers: List&lt;Int&gt;, val mapImage: ShareMapImage?, val showPlace: Boolean, val secondary: List&lt;SessionMetric&gt;, /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */ val showSweat: Boolean, /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */ val scene: SportMotif? = null, /** How [scene] is painted for the chosen style. */ val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null), /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */ val sceneSetting: SceneSetting = SceneSetting.Tropical, /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */ val showBrand: Boolean = true, /** "Show activity name": the activity's own name instead of its sport. */ val showName: Boolean = false, )</ID>
     <ID>LongParameterList:SurfWave.kt$( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
-    <ID>LongParameterList:Translucent.kt$( layer: GraphicsLayer, sources: List&lt;TranslucentSource&gt;, origin: Offset, size: IntSize, density: Density, layoutDirection: LayoutDirection, background: Color, )</ID>
     <ID>LongParameterList:TrendChartFrame.kt$( frame: Frame, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, xLabels: List&lt;String?&gt;, highlightIndex: Int?, measurer: TextMeasurer, style: TextStyle, gridColor: Color, highlightColor: Color, futureFrom: Int? = null, )</ID>
     <ID>LongParameterList:TrendChartFrame.kt$( measurer: TextMeasurer, style: TextStyle, tooltipStyle: TextStyle, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, count: Int, )</ID>
     <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats?, sleep: SleepStats?, vo2: Vo2MaxStats?, )</ID>
@@ -112,8 +109,6 @@
     <ID>NestedBlockDepth:FitParser.kt$FitParser$private fun readData( bytes: ByteArray, start: Int, end: Int, def: Definition, ): Pair&lt;Message, Int&gt;</ID>
     <ID>NestedBlockDepth:FitStreams.kt$FitStreams$internal fun pauses(messages: List&lt;FitParser.Message&gt;): List&lt;LongRange&gt;</ID>
     <ID>NestedBlockDepth:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$@Test fun everySubjectIsWholeAndClearOfThePanelAndPill()</ID>
-    <ID>NestedBlockDepth:TranslucentMaterialTest.kt$TranslucentMaterialTest$@Test fun lensIsASoftButVisiblePillOverCalmContent()</ID>
-    <ID>NestedBlockDepth:TranslucentPolicy.kt$TranslucentMaterial$fun sampleBackdrop(pixels: IntArray, width: Int, height: Int, dark: Boolean): BackdropSample?</ID>
     <ID>ReturnCount:ActivityExtras.kt$ActivityStreams$fun distanceAt(epochSeconds: Long): Double?</ID>
     <ID>ReturnCount:CardDecoration.kt$CardDecorationStrategy$fun forActivityStats( motif: SportMotif?, surfArt: Boolean, showsHeaderCard: Boolean, ): CardDecoration</ID>
     <ID>ReturnCount:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
@@ -141,7 +136,6 @@
     <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
     <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
-    <ID>SwallowedException:Translucent.kt$e: Exception</ID>
     <ID>SwallowedException:TrendsViewModel.kt$TrendsViewModel$e: GarminException</ID>
     <ID>ThrowsCount:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
     <ID>ThrowsCount:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
@@ -156,7 +150,6 @@
     <ID>TooGenericExceptionCaught:Prefetcher.kt$Prefetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ShareFiles.kt$ShareFiles$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Translucent.kt$e: Exception</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("Keystore unavailable")</ID>
     <ID>UseCheckOrError:FakeKeyBackend.kt$FakeKeyBackend$throw IllegalStateException("StrongBox unavailable")</ID>
   </CurrentIssues>

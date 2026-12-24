@@ -173,7 +173,6 @@
     <string name="today_hr_a11y">Heart rate over the day: lowest %1$s, highest %2$s beats per minute</string>
 
     <!-- Activities and weight -->
-    <string name="today_activities_title">Activities</string>
     <string name="today_latest_activity">Latest activity</string>
     <string name="today_weight_title">Weight</string>
     <string name="today_weight_body_fat">Body fat %1$s%%</string>

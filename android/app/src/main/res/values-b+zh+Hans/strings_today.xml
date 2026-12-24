@@ -129,7 +129,6 @@
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
     <string name="today_hr_a11y">全天心率：最低 %1$s，最高 %2$s 次/分钟</string>
-    <string name="today_activities_title">活动</string>
     <string name="today_latest_activity">最近活动</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂率 %1$s%%</string>

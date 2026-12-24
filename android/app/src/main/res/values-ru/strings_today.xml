@@ -143,7 +143,6 @@
     <string name="today_hr_max">Макс.</string>
     <string name="today_hr_a11y">Пульс за день: минимум %1$s, максимум %2$s ударов в минуту</string>
 
-    <string name="today_activities_title">Занятия</string>
     <string name="today_latest_activity">Последнее занятие</string>
     <string name="today_weight_title">Вес</string>
     <string name="today_weight_body_fat">Жир %1$s%%</string>

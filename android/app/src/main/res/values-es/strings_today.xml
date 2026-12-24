@@ -142,7 +142,6 @@
     <string name="today_hr_max">Máx.</string>
     <string name="today_hr_a11y">Frecuencia cardiaca durante el día: mínima %1$s, máxima %2$s pulsaciones por minuto</string>
 
-    <string name="today_activities_title">Actividades</string>
     <string name="today_latest_activity">Última actividad</string>
     <string name="today_weight_title">Peso</string>
     <string name="today_weight_body_fat">Grasa corporal %1$s%%</string>

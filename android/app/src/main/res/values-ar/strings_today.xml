@@ -160,7 +160,6 @@
     <string name="today_hr_a11y">نبض القلب خلال اليوم: الأدنى %1$s، والأعلى %2$s نبضة في الدقيقة</string>
 
     <!-- Activities and weight -->
-    <string name="today_activities_title">الأنشطة</string>
     <string name="today_latest_activity">أحدث نشاط</string>
     <string name="today_weight_title">الوزن</string>
     <string name="today_weight_body_fat">دهون الجسم %1$s%%</string>

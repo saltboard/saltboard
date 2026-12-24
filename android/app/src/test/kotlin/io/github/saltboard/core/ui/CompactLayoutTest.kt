@@ -19,32 +19,6 @@ class CompactLayoutTest {
     }
 
     @Test
-    fun navLabelsAllShownOnRegularPhonesAtNormalFont() {
-        assertTrue(CompactLayout.showAllNavLabels(360f, 1f, TABS))
-        assertTrue(CompactLayout.showAllNavLabels(412f, 1.1f, TABS))
-    }
-
-    @Test
-    fun navLabelsOnlySelectedOnNarrowPhones() {
-        assertFalse(CompactLayout.showAllNavLabels(320f, 1f, TABS))
-        assertTrue(CompactLayout.showNavLabel(selected = true, 320f, 1f, TABS))
-        assertFalse(CompactLayout.showNavLabel(selected = false, 320f, 1f, TABS))
-    }
-
-    @Test
-    fun navLabelsOnlySelectedAtLargeFont() {
-        assertFalse(CompactLayout.showAllNavLabels(412f, 2f, TABS))
-        assertFalse(CompactLayout.showAllNavLabels(360f, 1.3f, TABS))
-        assertTrue(CompactLayout.showNavLabel(selected = true, 412f, 2f, TABS))
-    }
-
-    @Test
-    fun fewerTabsKeepLabelsLonger() {
-        assertTrue(CompactLayout.showAllNavLabels(412f, 2f, 2))
-        assertTrue(CompactLayout.showAllNavLabels(412f, 1f, 0))
-    }
-
-    @Test
     fun fourFloatingTabsKeepTouchTargetsAt320dp() {
         val inset = CompactLayout.floatingTabBarSideInsetDp(320f)
         assertEquals(CompactLayout.FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP, inset)

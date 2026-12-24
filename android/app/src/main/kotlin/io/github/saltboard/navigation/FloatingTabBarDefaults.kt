@@ -3,25 +3,30 @@
 
 package io.github.saltboard.navigation
 
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardCorners
-import kotlin.math.abs
-import kotlin.math.sqrt
+import io.github.saltboard.core.ui.windowWidthDp
 
 /** Sizes of the floating tab bar (docs/translucent-bars.md). */
 internal object FloatingTabBarDefaults {
-    /** Bar height when expanded: icon + label. */
-    val Height = 64.dp
+    /** Least height of the bar: icon and label at 100 % font. It grows with the label. */
+    val MinHeight = 64.dp
+
+    /** Space above the icon and below the label inside the pill. */
+    private val PillPadding = 8.dp
 
     /**
-     * The corners of the bar: its capsule (expanded and minimised, with its shadow and clip), the
+     * The corners of the bar: its capsule (with its shadow, edge and clip), the
      * selection lens and each tab's pill. Always circular ends, whatever the corner style
      * ("Smooth corners" in Settings, android/docs/design.md §2.3): on a capsule only 64 dp tall
      * the smooth outline eases the long sides into the ends, so the middle of the bar reads thick
@@ -31,14 +36,11 @@ internal object FloatingTabBarDefaults {
      */
     val Corners: SaltboardCorners = SaltboardCorners.Circular
 
-    /** The bar's capsule and each tab's pill: a stadium with circular ends ([Corners]). */
-    val CapsuleShape: CornerBasedShape = Corners.capsule
-
-    /** Bar height when minimised: the selected icon only. */
-    val MinimizedHeight = 52.dp
-
-    /** Width of the single item shown when minimised. */
-    val MinimizedItemWidth = 60.dp
+    /**
+     * The bar: a capsule at its least height. A taller bar keeps this radius, so its ends leave the
+     * labels the same room.
+     */
+    val BarShape: CornerBasedShape = Corners.shape(MinHeight / 2)
 
     /** Gap between the bar and the navigation bar (gesture handle). */
     val BottomGap = 8.dp
@@ -49,40 +51,36 @@ internal object FloatingTabBarDefaults {
      */
     val InnerPadding = 4.dp
 
-    /** Height of the selection pill: the bar minus its inner padding (a capsule, radius half). */
-    val LensHeight = Height - InnerPadding * 2
+    /** Radius of the selection pill's ends, concentric with [BarShape]. */
+    val PillRadius = MinHeight / 2 - InnerPadding
+
+    /** Each tab's own area, as the selection pill lies on it. */
+    val PillShape: CornerBasedShape = Corners.shape(PillRadius)
+
+    /**
+     * Width of the bar's edge in `outline`, over the material: 3:1 against the bar or against the
+     * content beside it, whatever that is (TranslucentMaterialTest).
+     */
+    val EdgeWidth = 1.dp
 
     /** Size of a tab's icon, above its label. */
     val IconSize = 24.dp
 
-    /** Least room between a label and each end of its pill, whatever the end's shape. */
-    val LabelMinInset = 4.dp
-
     /**
-     * Most room between a label and each end of its pill. At large fonts the label reaches the
-     * pill's top or bottom, where the curve is the whole radius deep; clearing it there would leave
-     * a 360 dp phone's tab only a few dp for the label (just "…"), so the label keeps some room and
-     * may touch the curve slightly instead.
+     * Room on each side of a label. The pill's ends are this deep where the letters stand, at the
+     * label's baseline 12 dp above the pill's bottom: `r − sqrt(r² − 16²)` for a radius of 28 dp.
      */
-    val LabelMaxInset = 12.dp
+    val LabelInset = 5.dp
 
-    /**
-     * Room on each side of a label so that it clears the circular ends of a capsule pill of
-     * [radius] ([CapsuleShape]): the end's depth `r − sqrt(r² − d²)` at whichever of the label's
-     * top or bottom edge is farther from the pill's centre line, the whole radius when that edge is
-     * at or past the pill's top or bottom, kept between [LabelMinInset] and [LabelMaxInset]. A
-     * label that does not fit in the rest of the tab ellipsizes; it never widens the pill.
-     *
-     * @param labelOffset the label's top edge relative to the pill's centre line (dp, positive
-     *   below it).
-     * @param labelHeight the label's line height.
-     */
-    fun labelInset(radius: Dp, labelOffset: Dp, labelHeight: Dp): Dp {
-        val r = radius.value
-        val d = maxOf(abs(labelOffset.value), abs((labelOffset + labelHeight).value))
-        val curve = if (d >= r) r else r - sqrt(r * r - d * d)
-        return curve.dp.coerceIn(LabelMinInset, LabelMaxInset)
-    }
+    /** Room between the bar and the end of the content above it. */
+    private val TopGap = 8.dp
+
+    /** The bar's height with labels [labelHeight] high. */
+    fun height(labelHeight: Dp): Dp =
+        maxOf(MinHeight, InnerPadding * 2 + PillPadding * 2 + IconSize + labelHeight)
+
+    /** Room screens keep free above the navigation bar for a bar [height] high, gaps included. */
+    fun clearance(height: Dp): Dp = height + BottomGap + TopGap
 
     /**
      * The wide, soft part of the capsule's shadow (#43): visible all around the capsule (its blur
@@ -107,7 +105,7 @@ internal object FloatingTabBarDefaults {
 
     /**
      * The tight part of the capsule's shadow: a short contact shadow just under its edge that
-     * gives the capsule a crisp outline over light content without a rim ([ambientShadow]).
+     * lifts its edge off light content ([ambientShadow]).
      */
     fun keyShadow(dark: Boolean): Shadow = Shadow(
         radius = KeyShadowRadius,
@@ -146,7 +144,36 @@ internal object FloatingTabBarDefaults {
     /** Width of each of [count] tabs in a bar with [available] width (at most [MaxWidth]). */
     fun itemWidth(available: Dp, count: Int): Dp =
         (minOf(available, MaxWidth) - InnerPadding * 2) / count.coerceAtLeast(1)
+}
 
-    /** Room screens keep free above the navigation bar: bar + gap below + gap above. */
-    val Clearance = Height + BottomGap + 8.dp
+/**
+ * What the floating tab bar takes in the current window and font: worked out by the shell, so the
+ * screens leave exactly the room the bar is drawn in.
+ *
+ * @property labelStyle the style of all four labels ([rememberTabLabelStyle]).
+ * @property height the bar's height, with a whole label under each icon.
+ * @property sideInset the bar's distance from the sides of the window.
+ */
+@Immutable
+internal data class FloatingTabBarLayout(
+    val labelStyle: TextStyle,
+    val height: Dp,
+    val sideInset: Dp,
+) {
+    /** Room screens keep free above the navigation bar. */
+    val clearance: Dp get() = FloatingTabBarDefaults.clearance(height)
+}
+
+/** The [FloatingTabBarLayout] for the current window, font and language. */
+@Composable
+internal fun rememberFloatingTabBarLayout(): FloatingTabBarLayout {
+    val window = windowWidthDp()
+    val sideInset = CompactLayout.floatingTabBarSideInsetDp(window).dp
+    val item = FloatingTabBarDefaults.itemWidth(
+        window.dp - sideInset * 2,
+        TopLevelDestination.entries.size,
+    )
+    val style = rememberTabLabelStyle(room = item - FloatingTabBarDefaults.LabelInset * 2)
+    val labelHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    return FloatingTabBarLayout(style, FloatingTabBarDefaults.height(labelHeight), sideInset)
 }

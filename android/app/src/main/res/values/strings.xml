@@ -13,13 +13,15 @@
     <string name="channel_canary" translatable="false">CANARY</string>
     <string name="channel_dev" translatable="false">DEV</string>
 
-    <!-- Navigation -->
+    <!-- Navigation: the tabs' labels. One short word, at most about 11 letters: they are always shown
+         whole, and the longest one decides the size of all four at a large font. -->
     <string name="nav_today">Today</string>
     <string name="nav_week">Week</string>
     <string name="nav_month">Month</string>
     <string name="nav_activities">Activities</string>
-    <!-- Action of the minimised floating tab bar's one tab: expands the bar. -->
-    <string name="nav_show_tabs">Show all tabs</string>
+    <!-- Activities as a title, on their screen and on Today: the full word where the tab needs a
+         shorter one (ja). -->
+    <string name="activities_title">Activities</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -93,7 +95,7 @@
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_translucent_bars">Translucent bars (experimental)</string>
-    <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred; the bottom bar shrinks while you scroll. Less see-through while Battery Saver or reduced transparency is on.</string>
+    <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred. Less see-through while Battery Saver or reduced transparency is on.</string>
     <string name="settings_smooth_corners">Smooth corners (experimental)</string>
     <string name="settings_smooth_corners_hint">Rounded corners curve gradually into the straight edges instead of following a circular arc.</string>
     <string name="settings_show_weight">Show weight</string>

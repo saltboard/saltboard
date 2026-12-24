@@ -4,148 +4,84 @@
 package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.CompactLayout
-import io.github.saltboard.core.ui.theme.SaltboardTheme
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.math.ceil
+import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.testing.InWindow
+import io.github.saltboard.testing.ShippedLanguageRule
+import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.wholeBounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.w3c.dom.Element
 
 /**
- * Every shipped language's tab labels fit their inset box on a 360 dp phone: measured in the app's
- * emphasized label style (Roboto Flex, native graphics) at 100 % and 200 % font, and stretched to
- * pseudo-locale length (+40 %), each label laid out in its tab minus the inset of
- * [FloatingTabBarDefaults.labelInset] on both sides stays within that width on one line whose
- * height is not cut. A long label may ellipsize (at 360 dp several do, e.g. "Aktivitäten",
- * "Aujourd’hui"). The labels are read from each `values*` folder's `strings*.xml`.
+ * The floating tab bar shows every tab's whole label ([TabLabelChecks]) inside its pill, in every
+ * shipped language, drawn in the real fonts on Android 12 (the minSdk), at 320, 360 and 411 dp and
+ * 100, 130 and 200 % font. It is exactly as high as the screens leave room for.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [31], application = android.app.Application::class)
-class FloatingTabBarLabelsRenderTest {
-    @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+class FloatingTabBarLabelsRenderTest(private val language: String) {
+    private val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** One label (with its font scale in [name]) laid out in its tab. */
-    private class Fitted(
-        val name: String,
-        val inset: Float,
-        val room: Float,
-        val layout: TextLayoutResult,
-    ) {
-        override fun toString() = "$name: inset $inset, room $room, laid out ${layout.size}"
-    }
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     @Test
-    fun eachLabelFitsItsInsetBoxOnOneLine() {
-        val shipped = shippedLabels()
-        // Pseudo-locale length: about 40 % longer than the real label.
-        val stretched = shipped.map { it + it.take(ceil(it.length * STRETCH).toInt()) }
-        val outside = fitAll(shipped + stretched, listOf(1f, 2f)).filter {
-            val layout = it.layout
-            it.room <= 0f ||
-                layout.lineCount != 1 ||
-                layout.size.height < layout.multiParagraph.height ||
-                layout.size.width > it.room
-        }
-        assertTrue("Outside the inset box: $outside", outside.isEmpty())
-    }
-
-    private fun fitAll(labels: List<String>, fontScales: List<Float>): List<Fitted> {
-        val tabs = TopLevelDestination.entries.size
-        val sideInset = CompactLayout.floatingTabBarSideInsetDp(WIDTH_DP)
-        val tab = FloatingTabBarDefaults.itemWidth((WIDTH_DP - 2 * sideInset).dp, tabs)
-        val fitted = mutableListOf<Fitted>()
+    fun everyTabShowsItsWholeLabel() {
+        val layouts = mutableMapOf<WindowSize, FloatingTabBarLayout>()
         compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                val measurer = rememberTextMeasurer()
-                val style = MaterialTheme.typography.labelMediumEmphasized
-                fontScales.forEach { fontScale ->
-                    // 1 px = 1 dp, so the sizes below are in dp.
-                    val density = Density(1f, fontScale)
-                    for (label in labels) {
-                        val measured = measurer.measure(label, style, density = density)
-                        val height = measured.size.height.dp
-                        val inset = FloatingTabBarDefaults.labelInset(
-                            radius = FloatingTabBarDefaults.LensHeight / 2,
-                            labelOffset = (FloatingTabBarDefaults.IconSize - height) / 2,
-                            labelHeight = height,
-                        )
-                        val room = tab - inset * 2
-                        val maxWidth = room.value.toInt().coerceAtLeast(0)
-                        val layout = measurer.measure(
-                            label,
-                            style,
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            constraints = Constraints(maxWidth = maxWidth),
-                            density = density,
-                        )
-                        val name = "\"$label\" at ${fontScale}x"
-                        fitted += Fitted(name, inset.value, room.value, layout)
+            // A phone's density: at 1 px to the dp, rounding would decide.
+            CompositionLocalProvider(LocalDensity provides Density(DENSITY)) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    WindowSize.PHONES.forEach { size ->
+                        InWindow(size) {
+                            val layout = rememberFloatingTabBarLayout()
+                            layouts[size] = layout
+                            val current = TopLevelDestination.entries.last()
+                            FloatingTabBar(current, layout, onSelect = {})
+                        }
                     }
                 }
             }
         }
         compose.waitForIdle()
-        return fitted
-    }
-
-    private fun shippedLabels(): List<String> {
-        val names = TopLevelDestination.entries.map {
-            compose.activity.resources.getResourceEntryName(it.label)
+        val checks = TabLabelChecks(compose, compose.activity)
+        WindowSize.PHONES.forEach { size ->
+            val where = "$language $size"
+            checks.check(where, "$size", gap = FloatingTabBarDefaults.LabelInset.value)
+            val tabs = checks.tabs("$size").map { it.wholeBounds }
+            assertHeight(where, checkNotNull(layouts[size]), tabs)
         }
-        val labels = labelsByFolder(names)
-        assertEquals(SHIPPED_FOLDERS, labels.keys)
-        return labels.values.flatten().distinct()
     }
 
-    /** The [names]d strings of every `values*` folder that has them all, by folder. */
-    private fun labelsByFolder(names: List<String>): Map<String, List<String>> {
-        val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
-        return res.listFiles().orEmpty()
-            .filter { it.isDirectory && it.name.startsWith("values") }
-            .mapNotNull { folder ->
-                val byName = folder.listFiles().orEmpty()
-                    .filter { it.name.startsWith("strings") && it.extension == "xml" }
-                    .flatMap { file -> stringsOf(file).toList() }
-                    .toMap()
-                names.mapNotNull { byName[it] }.takeIf { it.size == names.size }
-                    ?.let { folder.name to it }
-            }
-            .toMap()
+    /** The tabs fill the height the layout promises, less the bar's inner padding. */
+    private fun assertHeight(where: String, layout: FloatingTabBarLayout, tabs: List<Rect>) {
+        val inner = layout.height - FloatingTabBarDefaults.InnerPadding * 2
+        tabs.forEach { assertEquals("$where: height", inner.value * DENSITY, it.height, 1.5f) }
+        assertTrue("$where: clearance", layout.clearance > layout.height)
     }
 
-    /** The `<string>` resources of [file], by name. */
-    private fun stringsOf(file: File): Map<String, String> {
-        val strings = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-            .documentElement.getElementsByTagName("string")
-        return (0 until strings.length).map { strings.item(it) as Element }
-            .associate { it.getAttribute("name") to it.textContent }
-    }
+    companion object {
+        private const val DENSITY = 3f
 
-    private companion object {
-        const val WIDTH_DP = 360f
-        const val STRETCH = 0.4
-        val SHIPPED_FOLDERS = setOf(
-            "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
-            "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-pt", "values-in",
-        )
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
     }
 }

@@ -9,7 +9,7 @@
     <string name="nav_week">周</string>
     <string name="nav_month">月</string>
     <string name="nav_activities">活动</string>
-    <string name="nav_show_tabs">显示所有标签页</string>
+    <string name="activities_title">活动</string>
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
     <string name="action_retry">重试</string>
@@ -63,7 +63,7 @@
     <string name="settings_section_appearance">外观</string>
     <string name="settings_dynamic_color">使用壁纸颜色</string>
     <string name="settings_translucent_bars">半透明栏（实验性）</string>
-    <string name="settings_translucent_bars_hint">导航栏和顶部栏悬浮在内容上方，呈半透明模糊效果；滚动时底部栏会缩小。开启省电模式或降低透明度时，透明感会减弱。</string>
+    <string name="settings_translucent_bars_hint">导航栏和顶部栏悬浮在内容上方，呈半透明模糊效果。开启省电模式或降低透明度时，透明感会减弱。</string>
     <string name="settings_smooth_corners">平滑圆角（实验性）</string>
     <string name="settings_smooth_corners_hint">圆角以连续曲线逐渐过渡到直边，而不是沿圆弧弯曲。</string>
     <string name="settings_show_weight">显示体重</string>

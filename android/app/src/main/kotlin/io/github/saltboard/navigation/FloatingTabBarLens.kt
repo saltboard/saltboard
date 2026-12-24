@@ -5,8 +5,6 @@ package io.github.saltboard.navigation
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -40,17 +38,14 @@ internal data class LensLimits(
     val releaseMinSpeed: Float,
 )
 
-/** What the lens's width follows: the bar minimised or not, and the tab width in px. */
-internal data class LensLayout(val minimized: Boolean, val itemPx: Float)
-
 /** How the lens gets to a new target. */
 internal enum class LensMove {
     /** Reduced motion: it jumps. */
     Snap,
 
     /**
-     * The bar minimises, expands or resizes: both edges on `defaultSpatialSpec`, as the tab widths
-     * and the bar height, and drawn as they are, so the lens stays on its tab.
+     * The window and with it the tabs' width changed: both edges on `defaultSpatialSpec`, drawn as
+     * they are, so the lens stays on its tab.
      */
     Resize,
 
@@ -68,7 +63,7 @@ internal enum class LensMove {
  * [SelectionLens.shaped] while travelling.
  */
 @Stable
-internal class LensMotion(initial: LensSpan, private var layout: LensLayout) {
+internal class LensMotion(initial: LensSpan, private var itemPx: Float) {
     private val start = Animatable(initial.start)
     private val end = Animatable(initial.end)
     private var target by mutableStateOf(initial)
@@ -85,10 +80,10 @@ internal class LensMotion(initial: LensSpan, private var layout: LensLayout) {
         return SelectionLens.shaped(raw, target, direction, overshootCap, maxStretch)
     }
 
-    /** Records [next]; true when it differs from the last one (the next move is a resize). */
-    fun relayout(next: LensLayout): Boolean {
-        val changed = next != layout
-        layout = next
+    /** Records the tabs' width [next] (px); true when it changed (the next move is a resize). */
+    fun relayout(next: Float): Boolean {
+        val changed = next != itemPx
+        itemPx = next
         return changed
     }
 
@@ -150,12 +145,13 @@ internal class LensMotion(initial: LensSpan, private var layout: LensLayout) {
 }
 
 /**
- * The flat selection lens: a tonal [fill] capsule [start] px from the left, [width] px wide, with
- * the bar's circular ends ([FloatingTabBarDefaults.Corners]).
+ * The flat selection lens: a pill in [fill], [start] px from the left and [width] px wide, as high
+ * as the tabs ([FloatingTabBarDefaults.PillRadius]).
  */
-internal fun DrawScope.drawLensCapsule(start: Float, width: Float, fill: Color) {
+internal fun DrawScope.drawLens(start: Float, width: Float, fill: Color) {
     if (width <= 0f) return
     val lensSize = Size(width, size.height)
-    val radius = minOf(lensSize.width, lensSize.height) / 2
+    val radius =
+        minOf(FloatingTabBarDefaults.PillRadius.toPx(), lensSize.width / 2, lensSize.height / 2)
     FloatingTabBarDefaults.Corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
 }

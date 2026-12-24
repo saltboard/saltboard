@@ -141,7 +141,6 @@
     <string name="today_hr_max">Max.</string>
     <string name="today_hr_a11y">Herzfrequenz über den Tag: niedrigste %1$s, höchste %2$s Schläge pro Minute</string>
 
-    <string name="today_activities_title">Aktivitäten</string>
     <string name="today_latest_activity">Letzte Aktivität</string>
     <string name="today_weight_title">Gewicht</string>
     <string name="today_weight_body_fat">Körperfett %1$s%%</string>

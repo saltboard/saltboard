@@ -74,8 +74,8 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * Experimental "Translucent bars" look (docs/translucent-bars.md). On by default
-     * ([DEFAULT_TRANSLUCENT_BARS]); a stored choice, off included, is kept.
+     * Experimental "Translucent bars" look (docs/translucent-bars.md). Off by default
+     * ([DEFAULT_TRANSLUCENT_BARS]); only a stored choice turns it on, and it is kept.
      */
     val useTranslucentBars: Flow<Boolean> =
         store.data.map { it[KEY_TRANSLUCENT_BARS] ?: DEFAULT_TRANSLUCENT_BARS }
@@ -213,7 +213,7 @@ class AppPreferences internal constructor(
          * DataStore answers, so a cold start draws the default look from the first frame.
          */
         const val DEFAULT_DYNAMIC_COLOR = false
-        const val DEFAULT_TRANSLUCENT_BARS = true
+        const val DEFAULT_TRANSLUCENT_BARS = false
         const val DEFAULT_SMOOTH_CORNERS = true
 
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")

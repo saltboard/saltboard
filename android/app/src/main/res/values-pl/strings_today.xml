@@ -145,7 +145,6 @@
     <string name="today_hr_max">Maks.</string>
     <string name="today_hr_a11y">Tętno w ciągu dnia: najniższe %1$s, najwyższe %2$s uderzeń na minutę</string>
     <!-- Activities and weight -->
-    <string name="today_activities_title">Aktywności</string>
     <string name="today_latest_activity">Ostatnia aktywność</string>
     <string name="today_weight_title">Waga</string>
     <string name="today_weight_body_fat">Tkanka tłuszczowa %1$s%%</string>

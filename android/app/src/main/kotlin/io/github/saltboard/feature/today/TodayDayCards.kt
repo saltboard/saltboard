@@ -201,7 +201,7 @@ private fun LazyListScope.activity(day: DayView) {
         else -> section(
             "activities",
             activities,
-            R.string.today_activities_title,
+            R.string.activities_title,
             day.actions.refresh,
             loading = { ActivitySkeleton(it) },
         ) { rows, modifier ->

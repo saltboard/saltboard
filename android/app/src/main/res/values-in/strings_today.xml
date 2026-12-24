@@ -141,7 +141,6 @@
     <string name="today_hr_max">Maks.</string>
     <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s denyut per menit</string>
 
-    <string name="today_activities_title">Aktivitas</string>
     <string name="today_latest_activity">Aktivitas terakhir</string>
     <string name="today_weight_title">Berat badan</string>
     <string name="today_weight_body_fat">Lemak tubuh %1$s%%</string>

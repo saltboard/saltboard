@@ -30,7 +30,7 @@ screen, which the design relies on; below 31 the app would need a second look an
   - Kotlin `List.reversed()` can resolve to Java 21's `SequencedCollection.reversed()` (API 35): use `asReversed()`.
 - Android Lint's `NewApi` check guards new code; CI fails if `app/lint-baseline.xml` ever contains a `NewApi` issue,
   so a call above 31 is gated, never baselined.
-- The unit tests render the navigation bars on API 31 with Robolectric (`CompactNavRenderTest`); at least one
+- The unit tests render the navigation bars on API 31 with Robolectric (`ShortNavBarLabelsRenderTest`); at least one
   Android 12 device or emulator is checked before a stable release.
 - Android 10–11 (API 29–30) may follow later; it would need a fixed colour scheme instead of dynamic colour, a dark
   theme fallback and a non-blurred translucent bars look.

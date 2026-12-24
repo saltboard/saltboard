@@ -56,12 +56,11 @@ class FloatingTabBarDragTest {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
                         FloatingTabBar(
                             current = current,
-                            minimized = false,
+                            layout = rememberFloatingTabBarLayout(),
                             onSelect = {
                                 current = it
                                 selected = it
                             },
-                            onExpand = {},
                         )
                     }
                 }
@@ -77,7 +76,7 @@ class FloatingTabBarDragTest {
         val item = FloatingTabBarDefaults.itemWidth(bar.dp, TopLevelDestination.entries.size).value
         val x = side + FloatingTabBarDefaults.InnerPadding.value + (index + 0.5f) * item
         val y = rootHeight - FloatingTabBarDefaults.BottomGap.value -
-            FloatingTabBarDefaults.Height.value / 2
+            FloatingTabBarDefaults.MinHeight.value / 2
         return Offset(x, y)
     }
 

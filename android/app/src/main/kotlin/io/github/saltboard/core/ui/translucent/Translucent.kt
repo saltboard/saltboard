@@ -4,14 +4,12 @@
 package io.github.saltboard.core.ui.translucent
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.Shader
 import android.os.PowerManager
 import android.provider.Settings
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,15 +19,12 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -49,33 +44,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
-import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.rememberDisplayCornerRadius
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.delay
 
 /*
  * Translucent bars (experimental look, docs/translucent-bars.md). A backdrop blur without a
@@ -87,7 +71,7 @@ import kotlinx.coroutines.delay
  * - Chrome (top bars, the floating tab bar) draws a translucent *background*
  *   ([TranslucentBackground]): it records the sources of its own destination again, shifted to its
  *   own position, into its own backdrop layer with a blur + colour (saturation, luminosity)
- *   RenderEffect, then a tint on top (flat: no rim or bevel on the floating tab bar).
+ *   RenderEffect, then a tint on top.
  *
  * Chrome never sits inside a source (top bars are Scaffold siblings of the content, the tab bar is
  * outside the NavHost), so nothing draws itself. With the Expressive look none of this exists:
@@ -175,9 +159,8 @@ enum class TranslucentStyle {
     Bar,
 
     /**
-     * Floating element (tab bar, toolbar): a flat milky capsule, no rim or sheen. Its soft shadow
-     * is the element's own (the floating tab bar's `FloatingTabBarDefaults.ambientShadow`), drawn
-     * outside the capsule.
+     * Floating element (tab bar, toolbar): a flat milky capsule without a sheen. Its edge and its
+     * soft shadow are the element's own (`FloatingTabBarDefaults`).
      */
     Floating,
 }
@@ -186,12 +169,10 @@ enum class TranslucentStyle {
  * The translucent material behind chrome: a blurred, saturated, luminosity-compressed copy of the
  * content underneath ([TranslucentMaterial]) under a surface tint. Top bars are "regular" material:
  * strong blur, a calm tint and a sheen. Floating elements are a flat milky material (Material 3
- * Expressive: no rim, bevel, sheen or refraction): a 24 dp blur under a translucent milky `surface`
- * tint ([TranslucentPalette.tint]) that rises where the labels need it
- * ([TranslucentMaterial.floatingTint], read from a coarse sample of the content every
- * [SAMPLE_INTERVAL_MS] while the app is resumed). Give it the chrome's size (e.g.
- * `Modifier.matchParentSize()`) and draw the chrome's content on top. Falls back to a frosted tint
- * ([TranslucentQuality.Frosted]) when blur is off or there is no backdrop.
+ * Expressive: no bevel, sheen or refraction): a 24 dp blur under a dense milky `surface` tint
+ * ([TranslucentMaterial.FLOATING_TINT]), dense enough for the labels over any content. Give it the
+ * chrome's size (e.g. `Modifier.matchParentSize()`) and draw the chrome's content on top. Falls
+ * back to a frosted tint ([TranslucentQuality.Frosted]) when blur is off or there is no backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
  * shifted to this element's position), and the `RenderEffect` is set on that layer, so the blur
@@ -207,62 +188,21 @@ fun TranslucentBackground(
     val scope = LocalTranslucentScope.current
     val quality = LocalTranslucentQuality.current
     val colors = MaterialTheme.colorScheme
-    val motion = MaterialTheme.motionScheme
     val dark = colors.surface.luminance() < 0.5f
     val blur = quality == TranslucentQuality.Blur && backdrop != null
     val floating = style == TranslucentStyle.Floating
     val surface = colors.surface
-    // Milky `surface` tint on every kind of translucent material.
-    val tintColor = surface
-    val palette = TranslucentPalette(
-        surface = surface.toArgb() and 0xFFFFFF,
-        onSurface = colors.onSurface.toArgb() and 0xFFFFFF,
-        tint = tintColor.toArgb() and 0xFFFFFF,
-        lens = colors.secondaryContainer.toArgb() and 0xFFFFFF,
-        onLens = colors.onSecondaryContainer.toArgb() and 0xFFFFFF,
-    )
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val backdropLayer = rememberGraphicsLayer()
-    val sampleLayer = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Zero) }
-    var elementSize by remember { mutableStateOf(IntSize.Zero) }
-    var sample by remember(dark) { mutableStateOf<BackdropSample?>(null) }
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val sampling = blur && floating && elementSize != IntSize.Zero &&
-        lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
-    // The destination this element samples: a new one restarts the loop, so the adaptive tint reads
-    // the new screen at once instead of keeping the previous screen's sample for up to
-    // SAMPLE_INTERVAL_MS.
-    val sampled = scope ?: backdrop?.current
-    LaunchedEffect(sampling, backdrop, sampled, dark, elementSize) {
-        if (!sampling || backdrop == null) return@LaunchedEffect
-        while (true) {
-            captureBackdrop(
-                layer = sampleLayer,
-                sources = backdrop.sourcesFor(scope),
-                origin = origin,
-                size = elementSize,
-                density = density,
-                layoutDirection = layoutDirection,
-                background = surface,
-            )?.let {
-                sample = TranslucentMaterial.sampleBackdrop(it, SAMPLE_WIDTH, SAMPLE_HEIGHT, dark)
-            }
-            delay(SAMPLE_INTERVAL_MS)
-        }
-    }
-    val targetTint = when {
-        !blur -> TranslucentMaterial.tintAlpha(TranslucentQuality.Frosted, dark, floating)
-        floating -> TranslucentMaterial.floatingTint(sample, palette, dark)
-        else -> TranslucentMaterial.tintAlpha(TranslucentQuality.Blur, dark, floating = false)
-    }
-    val tintAlpha by animateFloatAsState(
-        targetTint,
-        motion.slowEffectsSpec(),
-        label = "translucentTint",
+    val tint = surface.copy(
+        alpha = TranslucentMaterial.tintAlpha(
+            if (blur) TranslucentQuality.Blur else TranslucentQuality.Frosted,
+            dark,
+            floating,
+        ),
     )
     // Rebuilt only when the element's size changes.
+    val density = LocalDensity.current
     val effects = remember(density, dark, floating) { TranslucentEffectCache() }
 
     Box(modifier.clip(shape)) {
@@ -270,10 +210,7 @@ fun TranslucentBackground(
             Box(
                 Modifier
                     .matchParentSize()
-                    .onGloballyPositioned {
-                        origin = it.positionInRoot()
-                        elementSize = it.size
-                    }
+                    .onGloballyPositioned { origin = it.positionInRoot() }
                     .drawBehind {
                         val effect = effects.get(size) {
                             translucentRenderEffect(
@@ -301,7 +238,7 @@ fun TranslucentBackground(
             Modifier
                 .matchParentSize()
                 .drawBehind {
-                    drawRect(tintColor.copy(alpha = tintAlpha))
+                    drawRect(tint)
                     if (!floating) {
                         // Sheen on top bars: light falls from the top. The floating tab bar stays
                         // flat (M3E).
@@ -309,59 +246,6 @@ fun TranslucentBackground(
                     }
                 },
         )
-    }
-}
-
-/** Size of the coarse capture the adaptive tint reads, px (each pixel a few dp of the bar). */
-private const val SAMPLE_WIDTH = 64
-private const val SAMPLE_HEIGHT = 10
-
-/** How often the adaptive tint re-reads the content under the material, ms. */
-private const val SAMPLE_INTERVAL_MS = 400L
-
-/**
- * Records the content under a translucent element of [size] px at [origin] (root px) into [layer],
- * scaled down to [SAMPLE_WIDTH] × [SAMPLE_HEIGHT] px, and reads it back as ARGB pixels; null when
- * the capture fails (the tint then keeps its last value).
- */
-private suspend fun captureBackdrop(
-    layer: GraphicsLayer,
-    sources: List<TranslucentSource>,
-    origin: Offset,
-    size: IntSize,
-    density: Density,
-    layoutDirection: LayoutDirection,
-    background: Color,
-): IntArray? {
-    if (size.width <= 0 || size.height <= 0) return null
-    return try {
-        val scaleX = SAMPLE_WIDTH / size.width.toFloat()
-        val scaleY = SAMPLE_HEIGHT / size.height.toFloat()
-        layer.record(density, layoutDirection, IntSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)) {
-            drawRect(background)
-            scale(scaleX, scaleY, pivot = Offset.Zero) {
-                sources.forEach { source ->
-                    val shift = source.positionInRoot - origin
-                    translate(shift.x, shift.y) { drawLayer(source.layer) }
-                }
-            }
-        }
-        val bitmap = layer.toImageBitmap().asAndroidBitmap()
-        val readable = if (bitmap.config == Bitmap.Config.HARDWARE) {
-            bitmap.copy(Bitmap.Config.ARGB_8888, false)
-        } else {
-            bitmap
-        }
-        val width = minOf(SAMPLE_WIDTH, readable.width)
-        val height = minOf(SAMPLE_HEIGHT, readable.height)
-        if (width < SAMPLE_WIDTH || height < SAMPLE_HEIGHT) return null
-        IntArray(SAMPLE_WIDTH * SAMPLE_HEIGHT).also {
-            readable.getPixels(it, 0, SAMPLE_WIDTH, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
     }
 }
 
@@ -486,34 +370,6 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         )
         content()
     }
-}
-
-/**
- * Bottom sheet container color: M3 default, or a frosted surface with the translucent bars look.
- * Sheets are separate windows, so they cannot sample the app content; the scrim behind them
- * already dims it.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun saltboardSheetContainerColor(): Color = if (LocalSaltboardLook.current.isTranslucentBars) {
-    MaterialTheme.colorScheme.surfaceContainerLow.copy(
-        alpha = TranslucentMaterial.FROSTED_ALPHA,
-    )
-} else {
-    BottomSheetDefaults.ContainerColor
-}
-
-/**
- * Bottom sheet shape: M3 default, or concentric with the display corners with the translucent bars
- * look (larger radius).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun saltboardSheetShape(): Shape = if (LocalSaltboardLook.current.isTranslucentBars) {
-    val corner = rememberDisplayCornerRadius()
-    SaltboardTheme.corners.shape(corner, corner, 0.dp, 0.dp)
-} else {
-    BottomSheetDefaults.ExpandedShape
 }
 
 /**

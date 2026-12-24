@@ -8,7 +8,7 @@
     <string name="nav_week">Semaine</string>
     <string name="nav_month">Mois</string>
     <string name="nav_activities">Activités</string>
-    <string name="nav_show_tabs">Afficher tous les onglets</string>
+    <string name="activities_title">Activités</string>
 
     <string name="action_back">Retour</string>
     <string name="action_cancel">Annuler</string>
@@ -71,7 +71,7 @@
     <string name="settings_section_appearance">Apparence</string>
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
     <string name="settings_translucent_bars">Barres translucides (expérimental)</string>
-    <string name="settings_translucent_bars_hint">La barre de navigation et les barres du haut flottent au-dessus du contenu, translucides et floutées ; la barre du bas se réduit pendant le défilement. Moins transparentes quand l’économiseur de batterie ou la transparence réduite est activé.</string>
+    <string name="settings_translucent_bars_hint">La barre de navigation et les barres du haut flottent au-dessus du contenu, translucides et floutées. Moins transparentes quand l’économiseur de batterie ou la transparence réduite est activé.</string>
     <string name="settings_smooth_corners">Coins adoucis (expérimental)</string>
     <string name="settings_smooth_corners_hint">Les coins arrondis rejoignent progressivement les bords droits au lieu de suivre un arc de cercle.</string>
     <string name="settings_show_weight">Afficher le poids</string>
