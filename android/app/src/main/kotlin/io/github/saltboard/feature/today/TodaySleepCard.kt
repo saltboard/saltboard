@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
@@ -46,6 +47,7 @@ import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -53,6 +55,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalTime
 
 /**
@@ -64,7 +67,6 @@ import java.time.LocalTime
  * @param isToday false names an earlier night "that night".
  * @param onOpen null = not tappable (the shape of the loading card).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SleepCard(
     sleep: SleepModel,
@@ -103,23 +105,7 @@ internal fun SleepCard(
             Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
-            WideCardHeader(
-                topic = Topic.Sleep,
-                glyph = MetricGlyph.Sleep,
-                title = stringResource(R.string.today_sleep_title),
-                tone = tone,
-                detail = times?.let { { HeaderDetail(it) } },
-            )
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                val style = MaterialTheme.typography.headlineLarge.metricNumber()
-                AutoSizeNumber(durationText(sleep.sleepSeconds, style), style = style)
-                VerdictChip(verdict)
-            }
+            SleepHeader(sleep.sleepSeconds, times, verdict)
             if (stages.isNotEmpty()) {
                 SaltboardStackedBar(stageSegments(stages), height = 28.dp)
                 StageLegend(stages)
@@ -129,6 +115,62 @@ internal fun SleepCard(
                 tonightText(sleep, is24Hour) { minutesText(it) }?.let { TonightLine(it) }
             }
         }
+    }
+}
+
+/**
+ * The badge with "Sleep 10:57 PM – 6:04 AM" beside it and the time asleep under that, so the night
+ * starts high on the first view of Today. Where the window is narrow for its text size, the time
+ * asleep stands under the header, with the whole width of the card.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SleepHeader(sleepSeconds: Int, times: String?, verdict: String) {
+    val tone = SaltboardTheme.topics.of(Topic.Sleep).block
+    val title = stringResource(R.string.today_sleep_title)
+    if (CompactLayout.tileForm(windowWidthDp(), currentFontScale()).ownRow) {
+        WideCardHeader(
+            topic = Topic.Sleep,
+            glyph = MetricGlyph.Sleep,
+            title = title,
+            tone = tone,
+            detail = times?.let { { HeaderDetail(it) } },
+        )
+        TimeAsleep(sleepSeconds, verdict)
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        TopicBadge(Topic.Sleep, MetricGlyph.Sleep, size = TopicBadgeLargeSize)
+        Column(Modifier.weight(1f)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                WholeWordsText(title, MaterialTheme.typography.titleMedium)
+                if (times != null) HeaderDetail(times)
+            }
+            TimeAsleep(sleepSeconds, verdict)
+        }
+        TrendChevron(tint = tone.secondaryContent)
+    }
+}
+
+/** The time asleep with the [verdict] at the end of its line, or under it where both do not fit. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TimeAsleep(sleepSeconds: Int, verdict: String) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        val style = MaterialTheme.typography.headlineLarge.metricNumber()
+        AutoSizeNumber(durationText(sleepSeconds, style), style = style)
+        VerdictChip(verdict)
     }
 }
 

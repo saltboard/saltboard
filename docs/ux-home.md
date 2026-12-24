@@ -147,8 +147,11 @@ bar. TalkBack says "Calories so far" on today. A tap opens `DetailMetric.ActiveK
 
 ### 5.5 Sleep
 
-- **Purple block.** Header: badge, "Sleep", bed and wake time in the Time format setting (`ux-units.md` §6), chevron.
-- The time asleep (`headlineLarge`) and Garmin's verdict in a chip: "Last night: Good 82" ("That night" on a past day).
+- **Purple block.** The badge, beside it "Sleep" with bed and wake time in the Time format setting (`ux-units.md` §6),
+  a chevron.
+- Under that line, still beside the badge, the time asleep (`headlineLarge`) and at its end Garmin's verdict in a chip:
+  "Last night: Good 82" ("That night" on a past day); the chip goes under the time where both do not fit. Below an
+  effective width of 340 dp the time asleep stands under the header instead.
   Without a word "Score 82"; without a score "Score not recorded by this device".
 - **The stages** as one stacked bar, each at its own height as well as its own shade (deep tallest, awake
   lowest), ordered deep, light, REM, awake: totals, not a timeline (§3: the Personal API has none, and none is
@@ -186,7 +189,8 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 
 ### 5.7 Heart rate, Body Battery change and stress split
 
-- **Heart rate** (neutral): today "82 bpm at 14:00", the latest sample with its time; the lowest and highest value;
+- **Heart rate** (neutral): under the title, today, "82 bpm at 14:00", the latest sample with its time; the lowest and
+  highest value, on the same line while they fit;
   the line of the day with a dot at the last sample and the resting heart rate dashed. A gap in the samples is a gap in the line.
 - **Body Battery, change today**: "+60 charged" and "−45 drained", each over its bar (the longer one is full), then
   "High 88 at 06:00" and "Low 31 at 11:30".

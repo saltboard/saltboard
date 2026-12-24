@@ -26,7 +26,6 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.is24HourClock
@@ -84,9 +83,8 @@ internal fun HeartRateCard(
                 tone = tone,
                 // The visible "bpm" is never read: the chart's text says it in words.
                 modifier = Modifier.clearAndSetSemantics { contentDescription = title },
-                detail = latest?.let { { HeaderDetail(it) } },
+                detail = { HeartRateFacts(latest, hr) },
             )
-            HeartRateRange(hr)
             SaltboardLineChart(
                 x = hr.hours,
                 y = hr.bpm,
@@ -109,16 +107,18 @@ internal fun HeartRateCard(
     }
 }
 
-/** "Min 50" and "Max 150", side by side while they fit. */
+/** The [latest] value, "Min 50" and "Max 150", on one line while they fit. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HeartRateRange(hr: HeartRateModel) {
-    FlowRow(
-        Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-    ) {
-        hr.min?.let { StatusLine("${stringResource(R.string.today_hr_min)} ${Format.integer(it)}") }
-        hr.max?.let { StatusLine("${stringResource(R.string.today_hr_max)} ${Format.integer(it)}") }
+private fun HeartRateFacts(latest: String?, hr: HeartRateModel) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
+        if (latest != null) HeaderDetail(latest)
+        hr.min?.let {
+            HeaderDetail("${stringResource(R.string.today_hr_min)} ${Format.integer(it)}")
+        }
+        hr.max?.let {
+            HeaderDetail("${stringResource(R.string.today_hr_max)} ${Format.integer(it)}")
+        }
     }
 }
 
