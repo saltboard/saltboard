@@ -41,7 +41,7 @@ import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.durationFact
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
-import io.github.saltboard.core.ui.components.startFact
+import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.rowDistance
@@ -94,7 +94,7 @@ internal fun ActivityRow(
         title,
         // The sport is seen in the badge; many names hold it already.
         type.takeUnless { name.contains(it, ignoreCase = true) },
-        start?.let { startFact(it, dated = true, is24Hour, spoken = true) },
+        start?.let { spokenList(startFacts(it, dated = true, is24Hour, spoken = true)) },
         // Read as shown: minutes, no seconds.
         duration?.let { spokenDuration(it) },
         distance?.let { spokenMeasure(it) },
@@ -125,7 +125,7 @@ internal fun ActivityRow(
             ActivityLine(
                 title = title,
                 facts = listOf(
-                    listOfNotNull(start?.let { startFact(it, dated = true, is24Hour) }),
+                    start?.let { startFacts(it, dated = true, is24Hour) }.orEmpty(),
                     listOfNotNull(duration?.let(::durationFact), far),
                 ).filter { it.isNotEmpty() }.map { spokenList(it) },
                 key = key,

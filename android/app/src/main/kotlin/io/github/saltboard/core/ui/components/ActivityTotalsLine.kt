@@ -3,8 +3,8 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -19,11 +19,13 @@ import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unbroken
 
 /**
- * The one-line totals above an activity list (docs/ux-activities.md), e.g.
- * "8 activities · 24.6 km · 6h 40m · 2h 10m in the water · 1,240 active kcal". Wraps to at most
- * two lines; TalkBack reads one description with the units spelled out.
+ * The totals above an activity list (docs/ux-activities.md), e.g.
+ * "8 activities · 24.6 km · 6h 40m · 2h 10m in the water · 1,240 active kcal", on as many lines as
+ * they need. No line ends inside a value ([unbroken]) or starts with a dot. TalkBack reads one
+ * description with the units spelled out.
  *
  * @param totals the set's totals; nothing is drawn when it has no part to show.
  */
@@ -31,19 +33,22 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 fun ActivityTotalsLine(totals: ActivityTotals, modifier: Modifier = Modifier) {
     val parts = totals.parts()
     if (parts.isEmpty()) return
-    val text = parts.map { shownText(it) }.joinToString(" · ")
+    val text = parts.map { shownText(it) }.joinToString(SEPARATOR)
     val spoken = stringResource(
         R.string.act_summary_cd,
         parts.map { spokenText(it) }.joinToString(", "),
     )
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        modifier = modifier.clearAndSetSemantics { contentDescription = spoken },
-    )
+    Box(modifier.clearAndSetSemantics { contentDescription = spoken }) {
+        WholeWordsText(
+            text,
+            MaterialTheme.typography.bodyMedium.tabularNumbers(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
+
+/** Held to the part before it, so it never starts a line. */
+private const val SEPARATOR = "\u00A0· "
 
 @Composable
 private fun shownText(part: SummaryPart): String = when (part) {
@@ -53,13 +58,14 @@ private fun shownText(part: SummaryPart): String = when (part) {
         Format.integer(part.count),
     )
 
-    is SummaryPart.Distance -> Format.distance(part.meters, LocalUnitSystem.current)
+    is SummaryPart.Distance ->
+        unbroken(Format.distance(part.meters, LocalUnitSystem.current))
 
-    is SummaryPart.Time -> Format.duration(part.seconds)
+    is SummaryPart.Time -> unbroken(Format.duration(part.seconds))
 
     is SummaryPart.WaterTime -> stringResource(
         R.string.act_summary_in_water,
-        Format.duration(part.seconds),
+        unbroken(Format.duration(part.seconds)),
     )
 
     is SummaryPart.ActiveKcal -> stringResource(

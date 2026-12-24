@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.core.ui.Bidi
@@ -38,7 +39,8 @@ import kotlin.math.roundToLong
  * An activity as one line of a card or list, the same on Today and in the activity list: its
  * [glyph], the [title] over the [facts] (start, duration, distance), and the [key] value of its
  * sport with the value's name at the end. Built from the width that text really has: with large text
- * the value goes under the facts, with very large text the glyph over the title.
+ * the value goes under the facts where it does not fit beside them, with very large text every item
+ * has the whole width: the glyph, the title, each line of the facts, the value and its name.
  *
  * @param facts one line of text each.
  * @param quiet the card's quieter text colour, for the facts and units.
@@ -53,30 +55,36 @@ internal fun ActivityLine(
     modifier: Modifier = Modifier,
     caption: String? = null,
     glyph: @Composable () -> Unit,
-) = GlyphAndText(modifier, glyph) {
-    Layout(
-        content = {
-            Column {
-                if (caption != null) FactLine(caption, quiet)
-                WholeWordsText(title, MaterialTheme.typography.titleMedium)
-            }
-            Column { facts.forEach { FactLine(it, quiet) } }
-            if (key != null) {
-                KeyNumber(key, quiet)
-                FactLine(stringResource(key.label), quiet)
-            }
-        },
-        measurePolicy = ActivityTextPolicy,
-    )
+) {
+    val onePerLine = CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())
+    GlyphAndText(onePerLine, modifier, glyph) {
+        Layout(
+            content = {
+                Column {
+                    if (caption != null) FactLine(caption, quiet)
+                    WholeWordsText(title, MaterialTheme.typography.titleMedium)
+                }
+                Column { facts.forEach { FactLine(it, quiet) } }
+                if (key != null) {
+                    KeyNumber(key, quiet)
+                    // On two lines it ends where its number does.
+                    FactLine(stringResource(key.label), quiet, TextAlign.End)
+                }
+            },
+            measurePolicy = ActivityTextPolicy(onePerLine),
+        )
+    }
 }
 
 /**
  * The texts of an activity: its title, its facts and, where it has one, the number of its key value
  * and that number's name. The value stands at the end beside title and facts; a title too long for
- * that goes over both, so the card stays low on a narrow phone. Only where large text leaves the
- * facts no room for a duration and a little more does the value go under them.
+ * that goes over both, so the card stays low on a narrow phone. The facts go first: the name of the
+ * value takes a second line before one of them does. Only where large text leaves the facts no room
+ * for a date, or for a duration and a little more, does the value go under them, and always with
+ * [onePerLine].
  */
-private object ActivityTextPolicy : MeasurePolicy {
+private data class ActivityTextPolicy(private val onePerLine: Boolean) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
@@ -101,9 +109,10 @@ private object ActivityTextPolicy : MeasurePolicy {
             facts.minIntrinsicWidth(Constraints.Infinity),
             minOf(factsWidth, (FactsTextSize.toPx() * FACTS_CHARACTERS).toInt()),
         )
-        val valueWidth = maxOf(number, minOf(name, width - gap - needed), word)
+        val narrowest = maxOf(number, word)
+        val valueWidth = (width - gap - factsWidth).coerceIn(narrowest, maxOf(narrowest, name))
         val rest = if (value.isEmpty()) width else width - gap - valueWidth
-        val beside = needed <= rest
+        val beside = value.isEmpty() || (!onePerLine && needed <= rest)
         val over = beside && titleWidth > rest
         val first = title.measure(Constraints(maxWidth = if (over || !beside) width else rest))
         val second = facts.measure(Constraints(maxWidth = if (beside) rest else width))
@@ -167,14 +176,15 @@ private object ActivityTextPolicy : MeasurePolicy {
 private val FactsTextSize = 14.sp
 private const val FACTS_CHARACTERS = 4.6f
 
-/** The glyph beside the text; above it with very large text, which then has the whole width. */
+/** The glyph beside the text; above it with [onePerLine], where the text has the whole width. */
 @Composable
 private fun GlyphAndText(
+    onePerLine: Boolean,
     modifier: Modifier,
     glyph: @Composable () -> Unit,
     text: @Composable () -> Unit,
 ) {
-    if (CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())) {
+    if (onePerLine) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
             glyph()
             text()
@@ -192,21 +202,18 @@ private fun GlyphAndText(
 }
 
 /**
- * `12:41 PM`; when [dated] with the day before it (`Wed 23 Dec · 8:50 PM`). The line may end after
- * the date, never inside "8:50 PM" ([unbroken]); [spoken] is the same text for TalkBack.
+ * `12:41 PM`; when [dated] after its day (`Wed, Dec 23`). A line may end between the two, never
+ * inside one of them ([unbroken]); [spoken] are the same texts for TalkBack.
  */
-internal fun startFact(
+internal fun startFacts(
     start: LocalDateTime,
     dated: Boolean,
     is24Hour: Boolean,
     spoken: Boolean = false,
-): String {
-    val time = Format.timeOfDay(start.toLocalTime(), is24Hour).let {
-        if (spoken) it else unbroken(it)
-    }
-    if (!dated) return time
-    return listOf(Format.date(start, DateSkeleton.DAY_TITLE), time).joinToString(" · ")
-}
+): List<String> = listOfNotNull(
+    Format.date(start, DateSkeleton.DAY_TITLE).takeIf { dated },
+    Format.timeOfDay(start.toLocalTime(), is24Hour),
+).map { if (spoken) it else unbroken(it) }
 
 /**
  * An activity's duration in hours and minutes (`22m`, `1h 05m`), never `22:26`: beside a start
@@ -226,8 +233,12 @@ private const val SECONDS_PER_MINUTE = 60L
 
 /** A line of quieter text: "12:41 PM, 58m". */
 @Composable
-private fun FactLine(text: String, color: Color) =
-    WholeWordsText(text, MaterialTheme.typography.bodyMedium.tabularNumbers(), color = color)
+private fun FactLine(text: String, color: Color, align: TextAlign = TextAlign.Unspecified) =
+    WholeWordsText(
+        text,
+        MaterialTheme.typography.bodyMedium.tabularNumbers().copy(textAlign = align),
+        color = color,
+    )
 
 /** `22.4 km/h`, the unit small and light beside the number. */
 @Composable

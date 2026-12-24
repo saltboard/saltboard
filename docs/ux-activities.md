@@ -12,10 +12,10 @@ Newest first
 312 activities · 1,240 km · 312h 05m · 96h 10m in the water · 98,450 active kcal
 December 2026                                  13 activities, 13h 21m
 ╭ ✿ Pool swim                                          5:17 /100 m  › ╮  the swim's colour
-│   Wed, Dec 23 · 7:30 AM                                Avg pace     │
+│   Wed, Dec 23, 7:30 AM                                 Avg pace     │
 ╰   1h 19m, 1,500 m                                                   ╯
 ╭ ✿ Wakesurf                                           22.4 km/h    › ╮
-│   Sat, Dec 19 · 5:24 PM                               Max speed     │
+│   Sat, Dec 19, 5:24 PM                                Max speed     │
 ╰   40m, 10.1 km                                                      ╯
   ⋮ 2 wakesurf sessions, 30 min apart
   ⋮                      Keep separate   ( Join )
@@ -32,10 +32,12 @@ December 2026                                  13 activities, 13h 21m
   speed for water sports, pace for swims, runs and walks, split for rowing, average speed for rides, average heart rate
   for the others and wherever the first is missing (`RowMetric`). A value that Garmin did not send is left out, never "–".
 - **The duration is in hours and minutes** ("22m", "1h 05m", "<1m"), as on Today: "22:26" beside a start time reads like
-  a time of day. The seconds stand in the detail. A start time, a duration and a distance never break across two lines, in
+  a time of day. The seconds stand in the detail. A date, a start time, a duration and a distance never break across two lines, in
   Japanese and Chinese either (`unbroken`).
 - **Laid out by the width that text really has** (window ÷ font scale): under 340 dp the chevron goes and the value stands under the
-  facts where it does not fit beside them; under 240 dp the badge stands above the name and every item has its own line.
+  facts where it does not fit beside them; under 240 dp the badge stands above the name and nothing stands beside anything:
+  date and time, duration and distance, the value, its name, each across the whole card. The facts go first: the name of the
+  value takes a second line before a fact does, so the rows of a list have about one height.
 - **Joined sessions** are one row with a double badge; **the offer to join** stands between its two rows without a card of
   its own, tied to both by a dotted line in the sport's colour. With an activity of another sport between the two it is a card.
 - One TalkBack stop: name, sport, start, duration, distance, value, all in words.
@@ -74,13 +76,13 @@ One quiet line above the first month says "how much" before the rows:
 8 activities · 24.6 km · 6h 40m · 2h 10m in the water · 1,240 active kcal
 ```
 
-It is a sentence, not a card: `bodyMedium`, `onSurfaceVariant`, tabular numbers, at most two lines (it wraps,
-never ellipsizes). Parts are joined with " · " and a part without data is left out, never shown as 0 or "—". It sums
+It is a sentence, not a card: `bodyMedium`, `onSurfaceVariant`, tabular numbers, on as many lines as it needs, never cut.
+No line ends inside a value (`unbroken`) or starts with a dot. Parts are joined with " · " and a part without data is left out, never shown as 0 or "—". It sums
 every activity that matches the filter, and scrolls away with the rows.
 
 **When totals show.** All totals come from the local activity index. While it is still being read (newest first), a total
 shows once every activity it needs is there: a month or a period once the index reaches back past its first day, the
-whole history once it was read to its end. Until then the place of the line stays empty and nothing moves when it comes.
+whole history once it was read to its end. Until then one empty line keeps its place.
 
 **One count everywhere.** The chips, the months, this line, the sports and the calendar of Trends add up the same way
 (`ActivityTotals`, `sportTotals`; `SportTotalsAgreeTest`): the same sport and period have the same number and time.

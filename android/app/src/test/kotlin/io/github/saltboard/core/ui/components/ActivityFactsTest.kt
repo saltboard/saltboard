@@ -51,27 +51,28 @@ class ActivityFactsTest {
 
     @Test
     fun aTwelveHourStartTimeAndTheDurationAreDistinct() {
-        assertEquals("8:50 PM", startFact(evening, dated = false, is24Hour = false).plain())
-        val latest = startFact(evening, dated = true, is24Hour = false).plain()
-        assertTrue(latest, latest.endsWith(" · 8:50 PM"))
+        assertEquals(
+            "8:50 PM",
+            startFacts(evening, dated = false, is24Hour = false).single().plain(),
+        )
+        val latest = startFacts(evening, dated = true, is24Hour = false).map { it.plain() }
+        assertEquals(2, latest.size)
+        assertEquals("8:50 PM", latest.last())
         assertEquals("22m", durationFact(1_346.0))
     }
 
     @Test
     fun aTwentyFourHourStartTimeAndTheDurationAreDistinct() {
-        assertEquals("20:50", startFact(evening, dated = false, is24Hour = true))
-        val latest = startFact(evening, dated = true, is24Hour = true)
-        assertTrue(latest, latest.endsWith(" · 20:50"))
+        assertEquals("20:50", startFacts(evening, dated = false, is24Hour = true).single())
+        assertEquals("20:50", startFacts(evening, dated = true, is24Hour = true).last())
         assertEquals("22m", durationFact(1_346.0))
     }
 
     @Test
     fun theStartTimeAndTheDurationStayOnOneLine() {
-        assertFalse(' ' in startFact(evening, dated = false, is24Hour = false))
+        // The line may break after the date, never inside the date or the time.
+        startFacts(evening, dated = true, is24Hour = false).forEach { assertFalse(it, ' ' in it) }
         assertFalse(' ' in durationFact(3_600 + 5 * 60.0))
-        // The latest activity's line may break after its date, before the time.
-        val latest = startFact(evening, dated = true, is24Hour = false)
-        assertFalse(latest.substringAfterLast("· ").contains(' '))
     }
 
     @Test
@@ -87,8 +88,8 @@ class ActivityFactsTest {
     fun theSpokenStartIsPlain() {
         for (tag in listOf("ja", "zh-Hans", "ar", "pl")) {
             Locale.setDefault(Locale.forLanguageTag(tag))
-            val spoken = startFact(evening, dated = true, is24Hour = false, spoken = true)
-            assertFalse("$tag $spoken", spoken.any { it in "\uFEFF\u00A0" })
+            val spoken = startFacts(evening, dated = true, is24Hour = false, spoken = true)
+            assertFalse("$tag $spoken", spoken.any { text -> text.any { it in "\uFEFF\u00A0" } })
         }
     }
 }

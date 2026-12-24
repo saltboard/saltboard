@@ -46,7 +46,7 @@ import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.durationFact
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
-import io.github.saltboard.core.ui.components.startFact
+import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.rowDistance
@@ -137,21 +137,21 @@ private fun NewestActivity(
         units,
     )
     val is24Hour = is24HourClock()
-    val start = activity.start?.let { startFact(it, latest, is24Hour) }
+    val start = activity.start?.let { startFacts(it, latest, is24Hour) }.orEmpty()
     val distance = rowDistance(activity.typeKey, activity.distanceMeters, units)
     val duration = activity.durationSeconds?.let { durationFact(it) }
     // "7:30 AM, 1h 11m" over "1.5 km"; an earlier day's date takes a line of its own.
     val far = distance?.let { unbroken(it.text) }
     val facts = if (latest) {
-        listOf(listOfNotNull(start), listOfNotNull(duration, far))
+        listOf(start, listOfNotNull(duration, far))
     } else {
-        listOf(listOfNotNull(start, duration), listOfNotNull(far))
+        listOf(start + listOfNotNull(duration), listOfNotNull(far))
     }
     val caption = stringResource(R.string.today_latest_activity).takeIf { latest }
     val spoken = spokenParts(
         caption,
         name,
-        activity.start?.let { startFact(it, latest, is24Hour, spoken = true) },
+        activity.start?.let { spokenList(startFacts(it, latest, is24Hour, spoken = true)) },
         // Read as shown: minutes, no seconds.
         activity.durationSeconds?.let { spokenDuration(it) },
         distance?.let { spokenMeasure(it) },

@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -98,6 +99,8 @@ internal fun ActivityFilterBar(
     val chosen = remember { BringIntoViewRequester() }
     val chipScroll = rememberScrollState()
     LaunchedEffect(filter, facets == null) {
+        // The chips of this composition have their places only after its layout.
+        withFrameNanos {}
         if (filter.hasTypes) chosen.bringIntoView() else chipScroll.animateScrollTo(0)
     }
     // A drag against either end of the row: one "wall" double click (design.md §8) and the

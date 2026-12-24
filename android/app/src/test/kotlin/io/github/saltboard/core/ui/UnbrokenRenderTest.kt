@@ -10,9 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.metric.ActivityTotals
+import io.github.saltboard.core.ui.components.ActivityTotalsLine
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.durationFact
-import io.github.saltboard.core.ui.components.startFact
+import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
@@ -50,7 +52,7 @@ class UnbrokenRenderTest(private val language: String) {
     @Test
     fun aValueStaysOnOneLineAndInItsOrder() {
         val values = listOf(
-            startFact(start, dated = false, is24Hour = false),
+            startFacts(start, dated = false, is24Hour = false).single(),
             durationFact(3_600 + 11 * 60.0),
             unbroken(Format.distanceMeasure(1_500.0, UnitSystem.Metric).text),
         )
@@ -66,6 +68,24 @@ class UnbrokenRenderTest(private val language: String) {
                 }
             }
         }
+        assertUnbroken(values)
+    }
+
+    /** The totals above the list, in every size of window and font. */
+    @Test
+    fun theTotalsOfAListKeepTheirValuesWholeAndInTheirOrder() {
+        compose.showInWindows(WindowSize.PHONES) { ActivityTotalsLine(TOTALS) }
+        assertUnbroken(
+            listOf(
+                Format.distance(TOTALS.distanceM, UnitSystem.Metric),
+                Format.duration(TOTALS.durationS),
+                Format.duration(TOTALS.waterS),
+            ).map(::unbroken),
+        )
+    }
+
+    /** Every shown text holds each of [values] on one line, and Arabic ones in their order. */
+    private fun assertUnbroken(values: List<String>) {
         val layouts = compose.onAllNodes(HAS_LAYOUT, useUnmergedTree = true)
             .fetchSemanticsNodes().map { it.textLayout() }
         assertTrue("some lines wrap", layouts.any { it.lineCount > 1 })
@@ -83,6 +103,15 @@ class UnbrokenRenderTest(private val language: String) {
     companion object {
         /** Wide enough for the widest value, up to all three on one line. */
         private val WIDTHS = 100..260 step 10
+
+        private val TOTALS = ActivityTotals(
+            count = 552,
+            durationS = 558 * 3_600.0 + 30 * 60,
+            waterS = 162 * 3_600.0 + 6 * 60,
+            allInWater = false,
+            distanceM = 2_333_000.0,
+            activeKcal = 98_450.0,
+        )
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
