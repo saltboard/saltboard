@@ -94,7 +94,7 @@ class MeTabTest {
     fun offlineTheSavedNumbersStay() {
         open(QaDataSet.TypicalDay, QaState.Offline)
         waitFor("VO2max, running")
-        assertTrue(compose.shows("offline", substring = true))
+        assertTrue(compose.shows("Offline", substring = true))
     }
 
     @Test

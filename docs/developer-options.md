@@ -6,7 +6,7 @@ to see which request failed, without a computer. It works in every build, includ
 
 ## Turn them on
 
-1. Open **Settings** (the gear on any tab).
+1. Open **Settings** (the gear on Me).
 2. Scroll down to **About** and tap the row with the version (**Saltboard x.y.z (build n)**) **7 times**.
 3. A message at the bottom says "Developer options are on". A **Developer options** section now appears in
    Settings, under About.

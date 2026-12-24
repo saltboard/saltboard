@@ -7,8 +7,13 @@ import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-/** [Format.monthYearInText]: the month as it stands behind "Since". */
+/** [Format.monthYearInText] with Android's own date data: the month as it stands behind "Since". */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
 class MonthYearInTextTest {
     private val day = LocalDate.parse("2022-05-07")
 

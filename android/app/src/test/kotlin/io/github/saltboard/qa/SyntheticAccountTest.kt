@@ -93,7 +93,9 @@ class SyntheticAccountTest {
 
         val oneYear = account(QaDataSet.OneYear)
         assertEquals(oneYear.today.minusYears(1), oneYear.firstDay)
-        assertTrue("NONE" !in statuses(oneYear))
+        // Only its first weeks were without a status.
+        val whole = DateRange(oneYear.firstDay, oneYear.today)
+        assertEquals(20, oneYear.hrvSummaries(whole).count { it.status == "NONE" })
 
         val noVo2Max = account(QaDataSet.NoVo2Max)
         val all = DateRange(noVo2Max.firstDay, noVo2Max.today)

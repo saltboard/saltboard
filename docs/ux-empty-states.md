@@ -49,7 +49,7 @@ The attribution line of the other screens (`DataSourceLine`) also says how old t
   ends and when the screen resumes (`rememberSourceStatus`), never by the passing of time: the line does not change
   while someone reads.
 - An automatic refresh that fails is silent: the age tells how old the data is.
-- Status and badge move under the source when they do not fit beside it, and long text wraps. The change of height is
+- The status moves under the source when it does not fit beside it, and long text wraps. The change of height is
   animated.
 - A tap on the line refreshes, as a pull does (TalkBack: "double-tap to refresh").
 - Today, this week and this month have an age; closed periods are final and have none.

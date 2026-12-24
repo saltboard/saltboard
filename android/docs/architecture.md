@@ -100,6 +100,7 @@ io.github.saltboard
     ├── today/        the day: cards, insights, steps sync check
     ├── trends/       Week + Month (TrendsPeriod), aggregation
     ├── activities/   paging list with filters and the activity index
+    ├── me/           VO2max over the years, fitness age, weight, the first weeks, the list of all metrics
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
     ├── joined/       joined sessions as one: numbers, map, heart rate and a table of the parts
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
@@ -123,7 +124,8 @@ Rules:
   - `data.cache.CachePolicy`, the freshness rules a screen's auto-refresh follows;
   - `data.fit.GarminProducts` (a `GarminProductNames`), the device model names of the attribution line.
   `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
-  of `data.activities` (the activity index behind its filters); `feature.settings` and `feature.devoptions` use
+  of `data.activities` (the activity index behind its filters), as does `feature.me`, which only reads the index that is on the
+  phone; `feature.settings` and `feature.devoptions` use
   the public API of `data.devlog` (the developer options and their network log); Today gets its update card as a
   slot from `navigation`.
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
@@ -472,16 +474,15 @@ Planned structural changes are tracked as GitHub issues.
   settled; the hint card, and the sleep slot until then, wait for summary, sleep, context and activities. On a day
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
-  The Weight card reads its part's `WeightHistory` (the `weight/range` request of the day, `DayCalls.weighIns`): the
-  day's weigh-in, else the one Garmin names before it (no extra request). With neither, and only while "Show weight"
-  is on, `QuietWeighInSearch` runs the Weight detail's `WeighInSearch` for the day in its own job (the day's load,
-  its refresh indicator and the other cards never wait for it): from the cache alone during the cache peek, then
-  after the swipe debounce as quiet reads (§10.2 rule 5); its answer is kept with the day's parts
-  (`TodayParts.weighInSearch`), is not asked again, and a failure keeps an answer. The Fitness card (`TodayFitness`)
-  loads beside the parts, on its own: from the cache at once (`cachedOnly`), then after the swipe debounce through
-  the normal cache rules (the day's fitness age, else the latest of the 7 days before it, and the VO2max estimates of
-  the 90 days up to it, the year before only when those hold none); a failure keeps the card already shown, else the
-  card shows Retry and the next automatic refresh loads it again.
+  The VO2max of the day is one of the parts, for the row of a new estimate alone: nothing waits for it, and its failure is
+  not reported (`TodayParts.SILENT`).
+- **Me** (`feature/me`): `MeViewModel` launches each request of `MeRequests` (over `MeLoader`, `DayCalls` and `Vo2Blocks`)
+  on its own and merges each arrival into one `MeParts`; `MeModelBuilder` (pure) builds the cards on the compute
+  dispatcher. The cache answers first, a failure keeps the value, and a part that failed is asked again by the next
+  automatic refresh. The weight has a job of its own, which exists only while "Show weight" is on. The older years of
+  VO2max are read from the cache alone, newest block first up to the first that is missing. The activity index is only
+  read (`MePast`), never synced. `AllMetricsViewModel` peeks the same requests in the cache and asks Garmin nothing.
+  What each opening costs: §10.1.
 - **Share** (`feature/share`): `ShareViewModel` loads the opened activity and, each on its own, the sessions it is joined
   with (`loadSession`: summary, details, FIT file; `ActivityRunsStore` locks per activity, so a slow download holds up
   only its own part) and rebuilds the image on each arrival (`buildShareContent`, `joinedShareContent`, both pure over
@@ -517,7 +518,7 @@ Planned structural changes are tracked as GitHub issues.
   Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
   `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
   parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
-  (`hintReady`). The Weight card of a period without weigh-ins runs the same `QuietWeighInSearch` as Today, for the
+  (`hintReady`). The Weight card of a period without weigh-ins runs the same `QuietWeighInSearch` as Me, for the
   period's first day, in its own job and only while "Show weight" is on (from the cache during the cache peek, then
   as quiet reads once the period's weight part has arrived); its answer is kept with the period's parts
   (`TrendsParts.weighInSearch`, not a `TrendsInput`, so nothing waits for it). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`); a page of which
@@ -577,8 +578,9 @@ This section is platform-neutral. Why: `docs/adr/0016-prefetch-metric-detail-nei
 
 Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
 Trends, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
-previous month; Trends prefetches the neighbours of the shown period and the period of its other length; a metric detail prefetches its one request of the neighbouring
-days. Today, Trends and the metric details report focus after their load and clear it when hidden; focus counts
+previous month; Trends prefetches the neighbours of the shown period and the period of its other length; Me the usual
+years of VO2max behind its chart; a metric detail its one request of the neighbouring
+days. Today, Trends, Me and the metric details report focus after their load and clear it when hidden; focus counts
 only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
 wait that cache hits skip and a new focus or foreground request ends; **no request budget** by default (a 429 is the
 throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
@@ -596,15 +598,28 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
-| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
+| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, VO2max (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
+| Me, once a VO2max estimate is known (`Vo2Years`) | the 28-day blocks of VO2max between those Me has read and the start of the usual three years, newest first, as one item: the chart grows once, when all are there | one per block, about 33 in all, **once**: settled blocks are final. Never on a metered network |
 | Activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
 The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
 fetches the per-day endpoints. An item prefetches **everything its page is built from** (the ranges are defined once, in
 `DayCalls`, `PeriodCalls` and `ScreenRequests`, for the screens and prefetch), so the page can be built from the cache alone.
+
+**Me is not warmed up** from Today: it loads when it is opened. What it asks Garmin for, beyond the cache:
+
+| Me | Opened after Today | The first time ever | A pull |
+|---|---|---|---|
+| Daily summaries and nights of 28 days (Today's context) | 0 | 0 after Today, else 2 to 4 | 2 (yesterday and today) |
+| HRV of the same days, only for its status | 0 once a status is known | 1 or 2 | 0, or 1 without a status |
+| VO2max of 180 days | 0 or 1 (yesterday and today) | 7 or 8 blocks; without any estimate 7 more, once | 1 |
+| Fitness age | 1 | 1, up to 8 when Garmin has none for the last days | 1 |
+| Weigh-in, only with "Show weight" | 1 | 1 or 2, and up to 6 search blocks when the last one is old | 1 |
+
+So an ordinary opening costs 2 or 3 requests. The list of all metrics costs none.
 
 **The rules are a configuration in code, not a setting**: `PrefetchRules` (`data/prefetch/`) holds every
 knob, and `PrefetchRules.App` is what the app runs with. To change the scope, change the
@@ -618,6 +633,7 @@ defaults there and this table, together:
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | lengths of Trends that prefetch their previous/next period (on metered: the previous one only) |
 | `otherLength` / `meteredOtherLength` | yes / no | whether Trends prefetches the period of its other length, after the neighbours. For the current week and month it is a cache hit: they are warmed on every network |
+| `vo2Years` / `meteredVo2Years` | yes / no | whether the usual years of VO2max are read behind Me |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
@@ -643,7 +659,7 @@ Trends), because mobile data costs the user money.
    after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
    a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
    fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the older weigh-in
-   of the Weight detail hero and Today's weight row (`ux-metric-detail.md` "Weight", `ux-home.md` §5.8), or
+   of the Weight detail hero and Me's weight row (`ux-metric-detail.md` "Weight", `ux-me.md` §2), or
    the earlier years the user asks for there with "Show earlier" (`ux-fitness-metrics.md` §3). It
    reads the cache first like any request; a request
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
@@ -691,7 +707,7 @@ Trends), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero keeps what it has; Today's Weight card shows its inline Retry card; the Weight
+   failure shows (the VO2max hero keeps what it has; Me's weight row shows its inline Retry card; the Weight
    hero says "Couldn't load weigh-ins" with
    Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
@@ -723,6 +739,6 @@ Trends), because mobile data costs the user money.
   `PrefetchFocusReporter` holds a screen's visibility and last focus (only a visible screen reports, leaving
   clears only its own focus; `PrefetchFocusReporterTest`). Features never import `data.prefetch`.
 - Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus), `MetricDetailViewModel` (metric
-  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), each with a `PrefetchFocusReporter` and a
-  `core.ui.PageCache` of the pages it has built (bounded, newest last) for the pager's neighbours. ViewModels
+  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), `MeViewModel` (`PrefetchFocus.Vo2Years`), each with a `PrefetchFocusReporter` and a
+  `core.ui.PageCache` of the pages it has built (bounded, newest last) for the pager's neighbours (Me has no pager). ViewModels
   only report focus; they never prefetch themselves.

@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as "Activities by type" on Trends opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as "Activities by type" on Trends opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
@@ -94,9 +94,13 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 |---|---|
 | `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's included |
 | `empty-account` | A signed-in account without any data |
+| `nine-days` | An account of nine full days and today: the usual is still being learned; no VO2max, no fitness age, no HRV status |
+| `three-weeks` | An account of 20 nights: a usual and the first VO2max estimates; no fitness age and no HRV status yet |
+| `one-year` | One year of typical data |
+| `no-vo2max` | Typical data of a watch that does not estimate VO2max |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
-| `vo2max-six-years` | VO2max estimates since 1 March five calendar years back, about 45 a year at uneven distances, rising by about 6 with ups and downs, and four cycling estimates two and a half years back only. With `metric-vo2-max-all`: the three usual years and "Show earlier"; with the app setting `vo2_history_from=2015-01-01` (how far back the history was read, any day more than a year before the first estimate): all six years, "First estimate found" and "Show earlier"; with `vo2_history_from=2011-12-01`: the same at the end of the search, without the button |
+| `vo2max-six-years` | VO2max estimates since 1 March five calendar years back, about 45 a year at uneven distances, rising by about 6 with ups and downs, and four cycling estimates two and a half years back only. With `metric-vo2-max-all`, and on `me`: the three usual years and "Show earlier"; with the app setting `vo2_history_from=2015-01-01` (how far back the history was read, any day more than a year before the first estimate): all six years, "First estimate found" and "Show earlier"; with `vo2_history_from=2011-12-01`: the same at the end of the search, without the button |
 | `resting-hr-insight` | The resting heart rate is 8 bpm above usual for the last three days |
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |
@@ -199,7 +203,8 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
-  `hr`, `bb-stress`, `spo2`, `weight`, `fitness`, `disclaimer`. `week` and `month`: `length` (the choice between them), `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
+  `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `weight`,
+  `all-metrics`, `disclaimer`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `length` (the choice between them), `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
   `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
   run; screens without card keys (Settings, an activity detail) take `end` or an offset.
@@ -269,7 +274,7 @@ one image. Saving, the share sheet and swiping between the formats stay checks o
 | `refresh-failed` | The cached data from three hours ago; the job then refreshes the screen as a pull does, and Garmin answers HTTP 500: the snackbar and the age |
 | `refresh-429` | The same, but Garmin answers the refresh with HTTP 429 |
 
-The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities and the
+The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities, Me and the
 metric details; another screen fails the run.
 
 ## Destinations
@@ -462,7 +467,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
 - **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours;
   `use_dynamic_color=on` uses Robolectric's default system palette.
-- **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
+- **Channel badge**: Me and the screens with a top bar of their own show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
 - **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is

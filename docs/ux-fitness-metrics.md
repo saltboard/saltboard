@@ -22,14 +22,17 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   All = 157), plus the last day of the range. One request at a time, newest first, drawn as they arrive. Past days are cached
   forever, so a range is only ever fetched once. 1Y and All are fetched lazily, and a 429 stops the fill (the chart shows what
   it has + "Some weeks couldn't load · Retry"). This follows the prefetch/budget rules in `AGENTS.md`.
-- Today and Trends need only the **latest** values: VO2max from the days Trends already fetches, and
-  on Today from the 90 days up to the shown day (the year before only when those hold no estimate, §2.1); fitness age
-  from the day's call (`fitnessage/day`, already in the repository), and on Today, when Garmin has none for the day,
-  from the days before it (at most 7, §2.1).
+- Trends needs only the **latest** values: VO2max from the days it already fetches and the fitness age at the period's
+  end. Today reads the VO2max of its day alone, for the row of a new estimate (`ux-home.md` §5.8).
+- Me (`ux-me.md`) reads the VO2max of the last 180 days, the rest of the last 12 months only when those hold no
+  estimate, and shows the older years that are on the phone; the fitness age of today, else of the days before it, newest
+  first and stopping at the first value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers
+  one day per request; a day without a value is cached like one with it, so each costs a request once). The requests:
+  `android/docs/architecture.md` §10.1.
 
 ## 2. Cards
 
-### 2.1 "Fitness" card (Today below the fold, Trends)
+### 2.1 "Fitness" card (Trends)
 
 ```text
 ╭ ↗ Fitness   Garmin estimates ───────────────────╮
@@ -41,23 +44,13 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 ╰─────────────────────────────────────────────────╯
 ```
 
-- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Trends; Today shows the same two
-  values as quiet rows at its end (`ux-home.md` §5.8).
-- **Today shows it every day** with the latest values as of the shown day: the latest VO2max estimate on or
-  before it (its own date on the last line, so it never reads as that day's estimate) and the latest fitness age on
-  or before it. On a past day "latest" means the latest as of that day. Requests (`TodayFitness`): the day's fitness
-  age and the VO2max estimates of the 90 days up to the day, and only when those hold none the year before them;
-  when Garmin has no fitness age for the day, the days before it one at a time, newest first, stopping at the first
-  value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers one day per request; a day
-  without a value is cached like one with it, so each day costs a request once). Every request reads the cache
-  first, so days already seen cost nothing, and settled days never again. The card shows its cached value at once;
-  a failure keeps it, and with nothing cached the card shows Retry and the next automatic refresh loads it again.
-  Trends always keeps the card.
+- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Trends; Me has a card and a tile of its
+  own for the two values (`ux-me.md` §3, §4).
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:
-  `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). On Trends the change is "this period vs the
-  previous one", as `TrendsAggregation` does.
+  `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). The change is "this period vs the previous one", as
+  `TrendsAggregation` does.
 - **Stale VO2max** (no estimate for more than 60 days before the shown date, `FitnessMath.STALE_DAYS`; 60 days is
   not stale, 61 is): the number in `onSurfaceVariant`, no change line, and `No new estimate since 26 Sep`, the
   VO2max detail's wording. An ⓘ button ("Why VO2max is not updating", ≥ 48 dp) at the end of the card's title row
@@ -66,12 +59,10 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   nagging, no colour.
 - **Fitness age tile:** `fitnessAge` rounded to an integer + `years`. The line `Actual age 35` (`chronologicalAge`) is plain.
   `Achievable 31` (`achievableFitnessAge`, rounded) is plain too. No colour on the tile: the comparison with actual age is a
-  fact, not a grade. A value of an earlier day (Today, when Garmin has none for the shown day) has its number in
-  `onSurfaceVariant` and a last line `Updated 30 Nov` (`fitness_age_updated`, the day the value is from), like the
-  VO2max tile's date line, so it never reads as the shown day's; the line wraps at large font sizes. The shown day's
-  own value has no date line. With no value in the look-back the tile is left out.
+  fact, not a grade. A value of an earlier day (on Me, when Garmin has none for today) is muted and has a last line
+  `Updated 30 Nov` (`fitness_age_updated`), so it never reads as today's.
 - A missing tile is dropped (the other takes the full width), and the card hides when both are missing.
-- Each tile is its own clickable (≥ 48 dp) and opens its detail at **90D** (Today) or at the period's range (Week 30D,
+- Each tile is its own clickable (≥ 48 dp) and opens its detail at the period's range (Week 30D,
   Month 90D; 7D is not offered for these metrics).
 
 ## 3. VO2max detail
@@ -265,4 +256,4 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
    (`fixtures/fitness_age_day.json`).
 4. Weekly-sample loader with sequential requests, newest first, cancellable, cached forever for past days. Unit tests
    for sample dates, carry-forward and the change line.
-5. Replace the VO2max card with the shared Fitness card. Add it to Today below the fold.
+5. Replace the VO2max card with the shared Fitness card.

@@ -5,15 +5,15 @@ weeks and months.
 
 ## 1. The top bar (`SaltboardMainTopBar`)
 
-One bar for Today, Trends and Activities, and for the screens pushed on them that show a day (Day, metric
+One bar for Today, Trends, Activities and Me, and for the screens pushed on them that show a day (Day, metric
 details). It lies on the page's colour, without a divider.
 
 ```text
 ┌──────────────────────────────────────────┐
-│ Today ▾                        ‹   ›   ⚙ │
+│ Today ▾                            ‹   › │
 │ Wednesday, Dec 23                        │
 └──────────────────────────────────────────┘
-  ⌚ Data from Garmin · as of 06:40     DEV
+  ⌚ Data from Garmin · as of 06:40
 ```
 
 The title is the period's name when it has one, with the whole date under it. An older period has its date as the
@@ -30,6 +30,7 @@ title, and the second line holds what the title leaves out. The year is in the t
 | Trends, month | "This month", "Last month" | "December 2026" |
 | | "October" | "2025" |
 | Activities | "Activities", no ▾ | "Newest first" |
+| Me | "Me", no ▾ | "Since May 2022" (`ux-me.md` §2) |
 | Metric detail | the metric | "Today · Wed, Dec 23" |
 
 Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start with a capital letter in every language.
@@ -43,14 +44,15 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
   beside it at its full size, with the date where the date stands beside the buttons too ("Dec 21" does, a long week
   range does not). Where the arrows stand under the date, it follows them. Elsewhere the way back is the picker's
   "Today", a tap on the selected tab, and an action of the title for TalkBack.
-- **`⚙`** "Settings", at every size; a screen with a back arrow has none.
+- **`⚙`** "Settings", on Me only, at every size, with the badge of a build that is not a stable release before it. Beside
+  the person's glyph the texts of Me wrap in every form.
 
 **Form**, by effective width (window width ÷ font scale, `CompactLayout.topBarForm`):
 
 | Effective width | Form |
 |---|---|
 | from 340 dp | One row of 64 dp, the same height for every period, and taller with larger text. It stays. |
-| 240 to 340 dp | Title, arrows and `⚙` share the first row; the date has the whole width under it. It stays. |
+| 240 to 340 dp | Title and arrows share the first row; the date has the whole width under it. It stays. |
 | below 240 dp | The same, but the bar scrolls away with the content and is back at the top of the list, before a pull refreshes (also after a tap on the selected tab, and when a keyboard moves the focus to it). |
 
 Below 340 dp the arrows go under the date only where a title of the screen does not fit beside them on one line, at its
@@ -62,7 +64,7 @@ Nothing is cut: a long title gets smaller, from `titleLarge` to `titleMedium`, a
 wraps.
 
 **The age of the data** is not in the bar but in the attribution line under it (`DataSourceLine`,
-`ux-empty-states.md` §1.1), with the channel badge of a build that is not a stable release.
+`ux-empty-states.md` §1.1).
 
 - **Reselect:** tapping the active nav tab jumps to the current period. If already there, it scrolls to the top.
 
@@ -101,7 +103,7 @@ The app opens the tab that was open last, always at the current period, and keep
 
 | Case | Behaviour | Why |
 |---|---|---|
-| **Cold start** (launcher icon after the app was closed or killed) | Opens the tab shown last, at its **current** period: Today on today, Trends on the current week or month, whichever length was shown last, Activities with its stored filter. Screens pushed on a tab (details, Day, Settings) are not restored; their tab opens instead. | The owner's rule. The period is never stored, so a relaunch can never land on a stale day; a detail screen days later is out of context. |
+| **Cold start** (launcher icon after the app was closed or killed) | Opens the tab shown last, at its **current** period: Today on today, Trends on the current week or month, whichever length was shown last, Activities with its stored filter, Me. Screens pushed on a tab (details, Day, Settings) are not restored; their tab opens instead. | The owner's rule. The period is never stored, so a relaunch can never land on a stale day; a detail screen days later is out of context. |
 | **First launch, unknown tab** (a tab renamed or removed in a later build) | Today. | Safe default. |
 | **The tab of a build with a tab for weeks and one for months** (stored as `Week` or `Month`) | Trends with that length. | The names are the lengths' names, so one tolerant read is enough: the first start stores `Trends` and the length. |
 | **Recreation** (rotation, language change, process death while in Recents) | The system restores the back stack exactly; the launch rule is not asked. | Android norm: process death must be invisible. The period lives in each ViewModel, so even then Today shows today. |

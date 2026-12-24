@@ -10,10 +10,11 @@ import io.github.saltboard.data.network.QuietRequest
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.WeighInSearch
-import io.github.saltboard.feature.today.TodayViewModel
+import io.github.saltboard.feature.me.FixedDepth
+import io.github.saltboard.feature.me.MePast
+import io.github.saltboard.feature.me.MeViewModel
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
-import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
@@ -143,11 +144,18 @@ class TrendsWeighInSearchTest {
     }
 
     @Test
-    fun todaysSearchFillsTheCacheForTheMonth() = runTest(dispatcher) {
+    fun theSearchOfMeFillsTheCacheForTheMonth() = runTest(dispatcher) {
         val repo = Repo()
         repo.fake.weights = listOf(weighIn("2025-06-01", 80.0))
         // Today and the month's first day share their 28-day bucket: the same search.
-        TodayViewModel(repo, FakeOutings(), clock = FakeClock({ today }), compute = dispatcher)
+        MeViewModel(
+            repo,
+            MePast(FixedDepth(), activities = { null }),
+            clock = FakeClock({ today }),
+            prefetcher = null,
+            compute = dispatcher,
+            showWeight = flowOf(true),
+        )
         advanceUntilIdle()
         val searched = repo.blockRequests()
         assertTrue(searched.isNotEmpty())

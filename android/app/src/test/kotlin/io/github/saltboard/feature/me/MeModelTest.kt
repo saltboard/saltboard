@@ -66,7 +66,7 @@ class MeModelTest {
         assertEquals(today.minusDays(5), hero.latest.date)
         assertTrue(hero.history!!.estimates.all { it.precise == 46.0 })
         assertEquals(46.0, hero.recent!!.recent, 0.0)
-        assertEquals(46.0, hero.recent!!.before, 0.0)
+        assertEquals(46.0, hero.recent.before, 0.0)
     }
 
     @Test

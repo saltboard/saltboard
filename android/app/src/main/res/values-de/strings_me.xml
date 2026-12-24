@@ -3,9 +3,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
      The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="me_since_month">Seit %1$s</string>
-    <string name="me_since_day">Seit dem %1$s</string>
+    <!-- Lint takes "Seit dem" for a misspelt "Seitdem"; before a day it is two words -->
+    <string name="me_since_day" tools:ignore="Typos">Seit dem %1$s</string>
     <string name="me_vo2_running">VO2max, Laufen</string>
     <string name="me_vo2_cycling">VO2max, Radfahren</string>
     <string name="me_vo2_estimate">Fitness-Schätzung, %1$s</string>

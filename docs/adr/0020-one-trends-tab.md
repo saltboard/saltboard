@@ -1,6 +1,6 @@
 # 0020. One Trends tab for weeks and months
 
-**Status:** Accepted
+**Status:** Accepted; the list of tabs superseded by [0021](0021-me-tab.md)
 
 **Date:** 2026-12-24
 

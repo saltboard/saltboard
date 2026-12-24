@@ -26,7 +26,7 @@ activity, including the track on a map.
   a tooltip or footnote. Use the full name "Garmin Connect". No Garmin logo, Garmin colours as a brand or Garmin
   product photos, and never "Garmin" in the app name, icon, package id or domain. Store listings and websites put
   "Unofficial, not affiliated with Garmin" in the first paragraph.
-- **Channel label.** A build that is not a stable release says so in the attribution line of the main screens and in the other top bars: "BETA" (every release before
+- **Channel label.** A build that is not a stable release says so beside the settings on Me and in the top bars of Login, the settings and an activity: "BETA" (every release before
   1.0.0, `0.1.0-beta.1`), "NIGHTLY", "CANARY" or "DEV", from the version name (`BuildChannel.kt`,
   [glossary](glossary.md)); a stable release (`1.0.0`) shows no badge. Settings shows the full version name. The
   app is called "Saltboard" (launcher label and running text), never "Garmin".
@@ -38,16 +38,16 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Trends (weeks and months) and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Trends (weeks and months), Activities and Me tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
 ### Navigation
 
 The Material 3 navigation suite (short bar on phones, wide rail on large screens) with
-**Today · Trends · Activities** ([ADR 0020](adr/0020-one-trends-tab.md)). Slow signals (VO2max, HRV, resting HR, sleep regularity, weight and body
-composition) sit on Trends and in the metric details, compared with the person's own usual
-([ADR 0015](adr/0015-four-tabs.md)). Settings is a gear in the top app bar. Activity detail is pushed
+**Today · Trends · Activities · Me** ([ADR 0020](adr/0020-one-trends-tab.md), [ADR 0021](adr/0021-me-tab.md)). Slow
+signals (VO2max, HRV, resting HR, sleep regularity, weight and body composition) sit on Trends, on Me and in the metric
+details, compared with the person's own usual. Settings is a gear in the top bar of Me. Activity detail is pushed
 on top with a back arrow. Login is a separate graph, shown when no key is stored.
 
 ### Common behavior
@@ -81,7 +81,8 @@ Layout and art: `ux-art.md` §5.
 ### Today
 
 Specified in `ux-home.md`: the steps, the day's activity, Body Battery and intensity, calories, sleep, the vitals, heart
-rate and stress over the day, then blood oxygen, weight, VO2max and fitness age. Tapping a metric opens its detail (`ux-metric-detail.md`).
+rate and stress over the day, then blood oxygen and, on the day it was made, a new VO2max estimate. Tapping a metric
+opens its detail (`ux-metric-detail.md`).
 
 ### Trends (priority order)
 
@@ -120,6 +121,12 @@ Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 - Sessions of one sport with short breaks are offered to be joined, in Saltboard only; joined ones are one row with
   their totals and a view of their own (`ux-activity-extras.md` §3.6).
 
+### Me
+
+Specified in `ux-me.md`: VO2max over the years with what changed (the average steps while there is no estimate),
+fitness age, resting heart rate, in the first weeks what the watch still has to learn, the weight, and the list of all
+metrics. The settings are reached from here.
+
 ### Activity detail
 
 Top to bottom: **map** header (if GPS) or the illustrated header card (water sport without GPS, `ux-art.md` §6.3),
@@ -145,7 +152,7 @@ session of the sport, a menu holds **Join with…** and the link.
   rounded corner drawn with continuous curvature, same radii, except the floating tab bar, which always has circular
   ends; `android/docs/design.md` §2.3). A stored choice is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
-    Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Weight card of Trends,
+    Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight card of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
 - **Clear saved data**: empties the cache; joined sessions stay, and the snackbar says so (ADR 0018).
@@ -179,8 +186,8 @@ Paths are shortened (service prefixes dropped). Field names are checked against 
 | Sleep | `sleep/dailySleep?date` → `dailySleepDTO.sleepScores.overall.value/.qualifierKey`, `sleepTimeSeconds`, `deepSleepSeconds`, `lightSleepSeconds`, `remSleepSeconds`, `awakeSleepSeconds` | `dailySleepSummariesByDate` (≤31 d) → per-night score, total, stages (field names TBC; sample uses `values.sleepScore`, `totalSleepTimeInSeconds`, `deepTime`…) |
 | HRV | `hrv/{date}` → `hrvSummary.lastNightAvg`, `.weeklyAvg`, `.status`, `.baseline.balancedLow/Upper` | `hrv/daily/{from}/{to}` → `hrvSummaries[].lastNightAvg`, `.baseline` |
 | Activities | `activities/search/activities?startDate&endDate` → count; `duration` (s) summed per `activityType.typeKey` | same, for the period |
-| VO2max | — | `maxmet/daily/{s}/{e}` → `[].generic.vo2MaxPreciseValue` (+ `.cycling`) |
-| Weight | `weight/range/{d}/{d}?includeAll=true` → `dateWeightList[].weight` (grams), `bodyFat`, `bmi` | `weight/range/{s}/{e}` → first/last, delta |
+| VO2max | `maxmet/daily/{d}/{d}` → `[].generic.vo2MaxValue` (+ `.cycling`), a new estimate only | `maxmet/daily/{s}/{e}` → `[].generic.vo2MaxPreciseValue` (+ `.cycling`); Me: the same, over years |
+| Weight | — (Me: `weight/range/{d}/{d}?includeAll=true` → `dateWeightList[].weight` (grams), `bodyFat`) | `weight/range/{s}/{e}` → first/last, delta |
 
 Today's per-day calls and the shared 28-day ranges, and what is prefetched, are in `android/docs/architecture.md`
 §3 and §10.

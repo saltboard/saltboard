@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -202,6 +203,7 @@ private fun MetricRow(
                             MaterialTheme.typography.bodyMedium,
                         ),
                         style = style,
+                        minFontSize = NUMBER_MIN_SIZE,
                     )
                 }
             },
@@ -237,6 +239,9 @@ private fun shownValue(metric: DetailMetric, value: Double): ShownValue {
         )
     }
 }
+
+/** Under 200 % font a long unit still fits a 320 dp phone, larger than all of it is at 100 %. */
+private val NUMBER_MIN_SIZE = 10.sp
 
 /** The day of a reading: "Today", "Yesterday", "Dec 20"; the heart rate says which one it is. */
 @Composable

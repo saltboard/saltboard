@@ -158,8 +158,10 @@ class MainTopBarRenderTest(private val language: String) {
         texts.forEach { text ->
             val layout = text.layout()
             checkWhole("$where: \"${layout.layoutInput.text}\"", text, layout)
-            val newYear = name == NEW_YEAR || name == NEW_YEAR_CURRENT
-            if (size.fontScale == 1f && !newYear) {
+            // Beside the picture, the badge and the settings a long month may wrap on a small phone.
+            val mayWrap = name == NEW_YEAR || name == NEW_YEAR_CURRENT ||
+                (name == ME && size.widthDp < 360)
+            if (size.fontScale == 1f && !mayWrap) {
                 assertEquals("$where: ${layout.layoutInput.text}", 1, layout.lineCount)
             }
         }
