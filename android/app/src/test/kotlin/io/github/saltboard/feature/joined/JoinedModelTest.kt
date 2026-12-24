@@ -66,7 +66,7 @@ class JoinedModelTest {
         assertEquals(
             listOf(
                 "Waves 17 null",
-                "OnTheWater 28:20 null",
+                "RidingTime 28:20 null",
                 "Distance 12.00 null",
                 "LongestWave 410 0",
                 "MaxSpeed 22.3 1",
@@ -86,7 +86,7 @@ class JoinedModelTest {
         assertEquals(
             listOf(
                 "Waves 8 null",
-                "OnTheWater 13:20 null",
+                "RidingTime 13:20 null",
                 "Distance 6.00 null",
                 "LongestWave 380 null",
                 "MaxSpeed 22.3 null",
@@ -152,7 +152,7 @@ class JoinedModelTest {
         assertEquals(
             listOf(
                 "Waves – null",
-                "OnTheWater – null",
+                "RidingTime – null",
                 "Distance 12.00 null",
                 "LongestWave – null",
                 "MaxSpeed – null",

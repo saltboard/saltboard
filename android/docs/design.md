@@ -514,7 +514,7 @@ the main screens' top bar and the attribution line, in every language at 320, 36
 - **Axes:** the Y axis sits on the right with 3 to 5 labels at round steps (`roundTicks`: 1, 2, 5, 10, 20, 25, 30, 40, 50 or 60, times a power of ten). The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
   hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
 - **Smallest span:** a curve that hardly moves looks calm. The value axis of an activity's curve spans at least 20 bpm
-  (heart rate), 1 min per km or mile (pace), 4 km/h or mph (speed), 30 m or ft (elevation) or 20 per minute (cadence),
+  (heart rate, also that of the day on Today), 1 min per km or mile (pace), 4 km/h or mph (speed), 30 m or ft (elevation) or 20 per minute (cadence),
   centred on the data and never below 0 for it (`CurveSpan`, the one place of these numbers). VO2max has its own in
   `Vo2Trend`.
 - **Color:** data uses the fixed series colors of section 2.1, or its topic's `series` on a card in the new look, at least
@@ -529,6 +529,8 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   TalkBack description ends with "Usual range ‹low› to ‹high›." (`describeUsualRange`). The line on the band is
   7.2:1 (light) and 6.4:1 (dark). Which charts draw it: `docs/ux-metric-detail.md` "Usual band".
   Activity charts use the activity color.
+- **No text on the data:** a value stands where no point, bar or word lies: under the chart (the typical values of the
+  years, `Vo2YearList`), or 8 dp clear of the words in the corners, which give way to it (`SaltboardDivergingBarChart`).
 - **Line:** 2 dp stroke, round joins, no points, area fill gradient from 20% to 0% only for HR.
 - **Bars:** 60% of slot width with 4 dp top corner radius.
 - **Interaction:** tap or drag shows a **marker**: a 1 dp vertical guide and an `extraSmall` tooltip (`inverseSurface`) with the value
@@ -773,7 +775,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 | `Weight` | bathroom scale with a dial and a ripple | Weight |
 | `Vo2Max` | two bold lung lobes on a short windpipe, over a wave line | VO2max |
 | `FitnessAge` | hourglass running into a dune of sand | Fitness age |
-| `Duration` | stopwatch holding a water level | Duration, moving / active / session time, time on the water, intervals |
+| `Duration` | stopwatch holding a water level | Duration, moving / active / session time, riding time, intervals |
 | `Speed` | surfboard with speed lines | Avg/max speed, avg pace, avg split (rowing, also on the share image) |
 | `Elevation` | swell peaking high with an up arrow | Elevation gain |
 | `Power` | bolt in a ring | Avg power |

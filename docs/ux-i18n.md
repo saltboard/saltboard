@@ -272,6 +272,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - Gendered agreement (Polish `to okrążenie` / `ten zjazd` / `ta fala`): strings that combine a noun from
   another string with an adjective use a colon form (`Statystyki tylko dla: %1$s`), and second-person text avoids gendered
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
+- Agreement with a time or a duration: Spanish and Portuguese say `a las 2:10` but `a la 1:10`, so no article stands
+  before a placeholder for a time; the string uses a colon or brackets (`medición: %1$s`, `Máx. %1$s (%2$s)`;
+  `StringResourcesTest`). The words for "about" before a duration are ones that ask for no case or number.
 
 ## 5. Shipping a language (infrastructure)
 

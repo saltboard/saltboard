@@ -33,7 +33,7 @@
     <string name="share_chooser_title">مشاركة صورة النشاط</string>
     <string name="share_metric_waves">الأمواج</string>
     <string name="share_metric_longest_wave">أطول موجة</string>
-    <string name="share_metric_on_the_water">على الماء</string>
+    <string name="share_metric_riding_time">على الموجة</string>
     <plurals name="share_unit_waves">
         <item quantity="zero">موجة</item>
         <item quantity="one">موجة</item>

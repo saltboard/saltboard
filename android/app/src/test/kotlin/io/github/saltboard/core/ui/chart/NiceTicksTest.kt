@@ -70,6 +70,10 @@ class NiceTicksTest {
         assertEquals(listOf(0.0, 2.0, 4.0), curveTicks(0.2, 0.9, CurveSpan.Speed))
         // A wide one keeps its own range, and one below sea level goes below 0.
         assertEquals(roundTicks(48.0, 150.0), curveTicks(48.0, 150.0, CurveSpan.HeartRate))
+        assertEquals(
+            listOf(50.0, 100.0, 150.0, 200.0),
+            curveTicks(50.0, 171.0, CurveSpan.HeartRate),
+        )
         assertTrue(curveTicks(-3.0, 1.0, CurveSpan.Elevation).first() < -10)
         CurveSpan.entries.filter { it != CurveSpan.Pace }.forEach { kind ->
             for (tenths in 0..500 step 7) {

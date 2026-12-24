@@ -33,7 +33,7 @@
     <string name="share_chooser_title">Bagikan gambar aktivitas</string>
     <string name="share_metric_waves">Ombak</string>
     <string name="share_metric_longest_wave">Ombak terpanjang</string>
-    <string name="share_metric_on_the_water">Di atas air</string>
+    <string name="share_metric_riding_time">Di atas ombak</string>
     <plurals name="share_unit_waves">
         <item quantity="other">ombak</item>
     </plurals>

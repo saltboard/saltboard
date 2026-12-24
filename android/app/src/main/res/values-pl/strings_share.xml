@@ -32,7 +32,7 @@
     <string name="share_chooser_title">Udostępnij obraz aktywności</string>
     <string name="share_metric_waves">Fale</string>
     <string name="share_metric_longest_wave">Najdłuższa fala</string>
-    <string name="share_metric_on_the_water">Na wodzie</string>
+    <string name="share_metric_riding_time">Na fali</string>
     <plurals name="share_unit_waves">
         <item quantity="one">fala</item>
         <item quantity="few">fale</item>

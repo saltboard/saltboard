@@ -236,7 +236,9 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   the word, in the chips, the chart and the table. The same holds for the longest wave.
 - **Color:** bars use the activity color. In the whole-activity scope the fastest bar is at 100% and the others at 55%. In lap scope the
   selected bar is at 100% and the others at 28%. Rest, warm-up, recovery and cool-down use `outlineVariant`, and rest between
-  pool intervals is a 2 dp tick on the zero line. The fastest or selected bar gets a direct label ("★ 7:41"). Lap numbers sit under
+  pool intervals is a 2 dp tick on the zero line. The fastest or selected bar gets a direct label ("★ 7:41").
+  A label that comes within 8 dp of "faster" or "slower" moves that word to the end corner of the plot; without room there
+  the word is left out. Lap numbers sit under
   each bar when it is at least 12 dp wide.
 - **Interaction:** a tap on a bar shows its tooltip for two seconds, a drag scrubs through the bars with the
   `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar. The bar of the chosen lap is marked.
@@ -369,7 +371,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 | Sport | Hero | Secondary (default) |
 |---|---|---|
-| Wakesurf / water sports, with waves | waves | Longest wave, Fastest wave, On the water (active time) |
+| Wakesurf / water sports, with waves | waves | Longest wave, Fastest wave, Riding time (active time) |
 | Water sports without waves | duration | Max speed, distance, Avg HR |
 | Run, walk, hike | distance | Duration, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
 | Ride | distance | Duration, Avg speed, Elev. gain |
@@ -447,10 +449,10 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   per part and a dotted line per break, true to scale (a very short part or break stays visible; a break is never
   wider than the longest part), and under it each part's number, its value of the hero metric and its time. There is no
   clock time and no length of a break.
-- **Totals** (`outingTotals`): waves, time on the water, distance, duration, calories and climb are sums, and a sum
+- **Totals** (`outingTotals`): waves, riding time, distance, duration, calories and climb are sums, and a sum
   exists only when every part has the value. Max speed, max heart rate and longest wave are the best of the parts;
   with waves, only parts with waves count for the speed. Average heart rate is weighted by duration, average speed is
-  the whole distance over the whole moving time. The longest wave is a distance, "On the water" the active time of the FIT
+  the whole distance over the whole moving time. The longest wave is a distance, "Riding time" the active time of the FIT
   files, as for one activity. There is no sweat line.
 - **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
   start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
@@ -497,7 +499,7 @@ The bar is that of the main screens: the name, under it the date and the number 
 attribution line under it names the device the parts share, and says how old the data is once it is out of date, or that
 the phone is offline. From top to bottom:
 
-1. The strong card (§1.0) with the double badge; a maximum names the part it comes from ("in part 2"). "On the water" is the active
+1. The strong card (§1.0) with the double badge; a maximum names the part it comes from ("in part 2"). "Riding time" is the active
    time of the FIT files; the sum of the recordings is "Recorded". "Longest wave" is a distance; its time is in the table.
    "Fastest wave" is the top speed on a wave; the row in the list has Garmin's top speed, which can be the boat's, and so
    a part without a wave has none here.
@@ -688,7 +690,7 @@ the screen: the ✕ of the chosen chip and the first chip are the way back.
 
 | Element | Session | Wave N |
 |---|---|---|
-| Strong card | waves, "On the water", longest wave, fastest wave | "Wave 3 of 5 · Longest", its time of day, distance, duration, speeds, heart rate |
+| Strong card | waves, "Riding time", longest wave, fastest wave | "Wave 3 of 5 · Longest", its time of day, distance, duration, speeds, heart rate |
 | Map | grey transit + all waves, numbered markers | **only wave N**, in the activity color, with its start dot and end flag |
 | Camera | fit whole track | fit wave N, same padding |
 | Calories | full-width breakdown (§6) | **plain tile, total only** ("7 kcal", `split.total_calories`) |

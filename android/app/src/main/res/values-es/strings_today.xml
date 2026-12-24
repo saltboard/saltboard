@@ -23,7 +23,7 @@
     <string name="today_goal_met_short">Objetivo cumplido</string>
     <string name="today_a11y_of_goal">%1$s de %2$s</string>
     <string name="today_bb_scale">energía, de %1$s</string>
-    <string name="today_at_time">a las %1$s</string>
+    <string name="today_at_time">medición: %1$s</string>
     <string name="today_intensity_of_goal">de %1$s</string>
     <string name="today_intensity_this_week">minutos activos esta semana</string>
     <string name="today_intensity_that_week">minutos activos esa semana</string>
@@ -31,9 +31,9 @@
     <string name="today_sleep_last_night">Anoche: %1$s %2$s</string>
     <string name="today_sleep_that_night">Esa noche: %1$s %2$s</string>
     <string name="today_sleep_score_only">Puntuación %1$s</string>
-    <string name="today_hr_latest">%1$s a las %2$s</string>
-    <string name="today_bb_high_at">Máx. %1$s a las %2$s</string>
-    <string name="today_bb_low_at">Mín. %1$s a las %2$s</string>
+    <string name="today_hr_latest">%1$s (%2$s)</string>
+    <string name="today_bb_high_at">Máx. %1$s (%2$s)</string>
+    <string name="today_bb_low_at">Mín. %1$s (%2$s)</string>
     <string name="today_bb_change_today">cambio de hoy</string>
     <string name="today_bb_change_day">cambio en el día</string>
     <string name="today_stress_so_far">hoy hasta ahora</string>
@@ -69,7 +69,7 @@
     <string name="hint_failed_title">No se pudo conectar con Garmin</string>
     <string name="hint_failed_body">Garmin no respondió. Tus datos están a salvo allí; inténtalo de nuevo en un momento.</string>
     <string name="hint_rate_limited_title">Garmin necesita una pausa</string>
-    <string name="hint_rate_limited_body">Demasiadas solicitudes por ahora. Saltboard lo volverá a intentar a las %1$s.</string>
+    <string name="hint_rate_limited_body">Demasiadas solicitudes por ahora. Próximo intento de Saltboard: %1$s.</string>
     <string name="hint_rate_limited_body_soon">Demasiadas solicitudes por ahora. Saltboard lo volverá a intentar en un momento.</string>
     <string name="hint_sleep_title">Sueño</string>
 

@@ -24,9 +24,11 @@ people and never advises (`health.md` §1). It has no period to step through and
 │ ↑ 1.2 vs the 90 days before              │
 │   Typical value of the last 90 days …    │
 │ ↑ 3.7 from 2022 to 2026 (typical …)      │
-│  · ·· 44.3 ──  ·45.1·──  ··46.4 ──  48.0 │
+│  · ·· ────  ·──··──  ··─────  ·····────  │
 │  2022    2023    2024    2025    2026    │
 │ Dots are estimates, lines the typical …  │
+│ Typical value per year                   │
+│ 2022 44.3  2023 45.1  2024 46.4  …       │
 │ Show earlier                             │
 ╰──────────────────────────────────────────╯
 ╭ Fitness age ──────╮╭ Resting HR ─────────╮
@@ -109,7 +111,8 @@ in the last 12 months.
 - **Two changes**, by the rules of `health.md` §2.3: the last 90 days against the 90 before, and the first year against
   the last. Each is left out with too few estimates; the first also while the estimate is old. An arrow, a number and
   words in the card's own text colour: no green for up, no red for down.
-- **The chart**: one dot per estimate and the typical value of each year as a line with its number. It starts at the
+- **The chart**: one dot per estimate and the typical value of each year as a line. The values stand under it as a
+  list of years, the same as in the detail (`Vo2YearList`), never on the dots. It starts at the
   first estimate that is on the phone and needs more than 90 days of estimates. Up to 13 months the axis names months, above
   that years. Its axis spans at least 4 ml/kg/min (`health.md` §2.3). It is a picture: values are read off in the detail.
 - **"Show earlier"** opens the detail, whose button of the same name loads a year at a time

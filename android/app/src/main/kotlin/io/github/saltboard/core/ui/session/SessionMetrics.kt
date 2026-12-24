@@ -42,7 +42,9 @@ enum class SessionMetricKind {
     Waves,
     LongestWave,
     MaxSpeed,
-    OnTheWater,
+
+    /** The time on the waves (the active time of the FIT file), not the time in the water. */
+    RidingTime,
 }
 
 /**
@@ -190,7 +192,7 @@ private fun waveMetrics(numbers: SessionNumbers, units: UnitSystem): List<Sessio
     numbers.longestWaveMeters.positive()
         ?.let { distanceMetric(SessionMetricKind.LongestWave, it, units) },
     numbers.activeSeconds.positive()
-        ?.let { SessionMetric(SessionMetricKind.OnTheWater, clock(it)) },
+        ?.let { SessionMetric(SessionMetricKind.RidingTime, clock(it)) },
 )
 
 internal fun waveCount(waves: Int): SessionMetric =
@@ -209,7 +211,7 @@ private fun defaultKinds(
             listOf(
                 SessionMetricKind.LongestWave,
                 SessionMetricKind.MaxSpeed,
-                SessionMetricKind.OnTheWater,
+                SessionMetricKind.RidingTime,
             )
     } else {
         SessionMetricKind.Duration to
@@ -290,7 +292,7 @@ private fun unsuitableKinds(sport: SessionSport, rowing: Boolean): Set<SessionMe
                 SessionMetricKind.Pace100,
                 SessionMetricKind.Waves,
                 SessionMetricKind.LongestWave,
-                SessionMetricKind.OnTheWater,
+                SessionMetricKind.RidingTime,
             )
         }
     }

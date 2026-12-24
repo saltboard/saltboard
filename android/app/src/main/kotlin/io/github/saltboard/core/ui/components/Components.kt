@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -441,7 +442,8 @@ enum class ChangeDirection { Up, Down, Same }
 
 /**
  * Arrow icon + "signed number · Word", in one color (health.md 6: never color alone). The single change
- * indicator of the app, so the same delta looks and reads the same everywhere.
+ * indicator of the app, so the same delta looks and reads the same everywhere. The icon grows with the
+ * font and stands at the first line of a [text] that takes several.
  */
 @Composable
 fun ChangeIndicator(
@@ -455,15 +457,25 @@ fun ChangeIndicator(
         ChangeDirection.Down -> Icons.Filled.ArrowDownward
         ChangeDirection.Same -> Icons.Filled.Remove
     }
+    val style = MaterialTheme.typography.labelLarge.tabularNumbers()
+    val (line, size) = with(LocalDensity.current) {
+        // By the font size, as the text does it: Android scales large sizes less than small ones.
+        style.fontSize.toDp() * (style.lineHeight.value / style.fontSize.value) to
+            CHANGE_ICON.toDp()
+    }
     Row(
         modifier = modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.tabularNumbers(), color = color)
+        Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(size))
+        }
+        Text(text, style = style, color = color)
     }
 }
+
+/** The icon of a [ChangeIndicator], in the unit of its text. */
+private val CHANGE_ICON = 16.sp
 
 /** Garmin's HRV status code as a translated word, never the raw code; "Building" without one. */
 @Composable

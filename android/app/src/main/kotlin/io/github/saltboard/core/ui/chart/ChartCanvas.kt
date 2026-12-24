@@ -301,7 +301,7 @@ internal fun ChartCanvas(
  * The colours of a chart's axis and levels on its card: the theme's on a neutral card
  * ([chartInk]), those of the card's own [CardTone] on a coloured one ([on]).
  *
- * @property level a value that holds over a stretch ([ChartLevel]), with its label.
+ * @property level a value that holds over a stretch ([ChartLevel]).
  * @property card what lies behind the chart: the edge around a [level].
  */
 @Immutable

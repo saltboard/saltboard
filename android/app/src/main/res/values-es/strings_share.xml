@@ -32,7 +32,7 @@
     <string name="share_chooser_title">Compartir imagen de la actividad</string>
     <string name="share_metric_waves">Olas</string>
     <string name="share_metric_longest_wave">Ola más larga</string>
-    <string name="share_metric_on_the_water">En el agua</string>
+    <string name="share_metric_riding_time">En la ola</string>
     <plurals name="share_unit_waves">
         <item quantity="one">ola</item>
         <item quantity="many">de olas</item>

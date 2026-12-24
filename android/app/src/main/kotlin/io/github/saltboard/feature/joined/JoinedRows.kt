@@ -38,7 +38,7 @@ data class JoinedRow(
 /** The rows of the table, in this order. */
 private val TABLE_KINDS = listOf(
     SessionMetricKind.Waves,
-    SessionMetricKind.OnTheWater,
+    SessionMetricKind.RidingTime,
     SessionMetricKind.Duration,
     SessionMetricKind.Distance,
     SessionMetricKind.MaxSpeed,

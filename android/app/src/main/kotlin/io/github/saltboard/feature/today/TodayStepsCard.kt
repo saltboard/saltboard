@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,7 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
@@ -128,8 +130,8 @@ internal fun StepsCard(
                 // Beside the scene, which starts under the header.
                 val beside = if (scene) {
                     Modifier
-                        .heightIn(min = SceneSize.height - SaltboardSpacing.s)
-                        .padding(end = SceneSize.width + SaltboardSpacing.m)
+                        .heightIn(min = StepsSceneSize.height - SaltboardSpacing.s)
+                        .padding(end = StepsSceneSize.width + SaltboardSpacing.m)
                 } else {
                     Modifier
                 }
@@ -141,8 +143,8 @@ internal fun StepsCard(
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = SaltboardSpacing.m)
-                        .size(SceneSize)
-                        .clip(sceneWindow()),
+                        .size(StepsSceneSize)
+                        .clip(stepsSceneWindow(SaltboardTheme.corners)),
                 )
             }
         }
@@ -292,13 +294,13 @@ internal fun StepsSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/** The scene's window: straight sides under a round top. */
-@Composable
-private fun sceneWindow() = (SceneSize.width / 2).let {
-    SaltboardTheme.corners.shape(topStart = it, topEnd = it, bottomEnd = 0.dp, bottomStart = 0.dp)
+/** The scene's window of [StepsSceneSize]: straight sides under a round top, in the style of [corners]. */
+internal fun stepsSceneWindow(corners: SaltboardCorners): Shape = (StepsSceneSize.width / 2).let {
+    corners.shape(topStart = it, topEnd = it, bottomEnd = 0.dp, bottomStart = 0.dp)
 }
 
-private val SceneSize = DpSize(112.dp, 120.dp)
+/** The size of the scene beside the steps. */
+internal val StepsSceneSize = DpSize(112.dp, 120.dp)
 
 /** The smallest height of a tap target. */
 private val MIN_TARGET = 48.dp

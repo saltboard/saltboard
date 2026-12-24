@@ -63,7 +63,7 @@ enum class MetricGlyph {
     /** An hourglass running into a dune of sand (fitness age). */
     FitnessAge,
 
-    /** A stopwatch holding a water level (duration, moving time, time on the water). */
+    /** A stopwatch holding a water level (duration, moving time, riding time). */
     Duration,
 
     /** A surfboard with speed lines (speed and pace). */

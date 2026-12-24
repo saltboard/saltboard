@@ -3,7 +3,15 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.Vo2Medians
@@ -13,10 +21,12 @@ import io.github.saltboard.core.metric.Vo2YearsChange
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /*
- * The changes of VO2max in words (docs/ux-fitness-metrics.md section 3), the same on Me and in the
- * hero of the detail: medians against medians, which the app calls typical values.
+ * The changes of VO2max in words and the values of its years (docs/ux-fitness-metrics.md section 3),
+ * the same on Me and in the detail: medians against medians, which the app calls typical values.
  */
 
 /**
@@ -86,6 +96,43 @@ private fun yearsText(change: Change, first: String, last: String, spoken: Boole
 
 /** The year in the locale's digits, without a thousands separator. */
 fun vo2YearText(year: Vo2Year): String = Format.digits(year.year.toLong())
+
+/**
+ * Under a chart of all years: "Typical value per year", then each year with its value, the values in
+ * the card's text colour and the rest in its [quiet] one. The card says it to TalkBack in one text
+ * ([vo2YearsText]), so the caller clears the texts of the list.
+ */
+@Composable
+fun Vo2YearList(
+    years: List<Vo2Year>,
+    modifier: Modifier = Modifier,
+    quiet: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel)) {
+        Text(
+            stringResource(R.string.fitness_vo2_year_median),
+            style = MaterialTheme.typography.labelMedium,
+            color = quiet,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m)) {
+            years.forEach { year ->
+                Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
+                    Text(
+                        vo2YearText(year),
+                        style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
+                        color = quiet,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                    Text(
+                        Format.decimal(year.median),
+                        style = MaterialTheme.typography.titleSmall.tabularNumbers(),
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
+        }
+    }
+}
 
 /** The typical value of each of [years] for TalkBack: "Typical value per year: 2025, 45.9; …". */
 @Composable

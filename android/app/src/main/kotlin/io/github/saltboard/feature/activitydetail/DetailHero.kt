@@ -82,7 +82,7 @@ private fun SessionMetricKind.statLabels(waves: Boolean): Set<Int> = when (this)
     SessionMetricKind.Intervals,
     SessionMetricKind.Waves,
     SessionMetricKind.LongestWave,
-    SessionMetricKind.OnTheWater,
+    SessionMetricKind.RidingTime,
     -> emptySet()
 }
 

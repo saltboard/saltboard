@@ -63,9 +63,9 @@
     <string name="trends_avg_per_night">Média por noite</string>
     <string name="trends_sleep_7h">%1$s h</string>
     <string name="trends_sleep_usual_times">Em geral %1$s · varia cerca de %2$s</string>
-    <string name="trends_sleep_usual_times_spoken">Em geral das %1$s às %2$s, varia cerca de %3$s</string>
+    <string name="trends_sleep_usual_times_spoken">Em geral de %1$s a %2$s, varia cerca de %3$s</string>
     <string name="trends_sleep_usual_times_steady">Em geral %1$s</string>
-    <string name="trends_sleep_usual_times_steady_spoken">Em geral das %1$s às %2$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Em geral de %1$s a %2$s</string>
     <plurals name="trends_short_nights">
         <item quantity="one">%1$d de %2$d noites com menos de %3$s h</item>
         <item quantity="many">%1$d de %2$d noites com menos de %3$s h</item>

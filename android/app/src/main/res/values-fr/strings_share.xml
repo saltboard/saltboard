@@ -32,7 +32,7 @@
     <string name="share_chooser_title">Partager l’image de l’activité</string>
     <string name="share_metric_waves">Vagues</string>
     <string name="share_metric_longest_wave">Plus longue vague</string>
-    <string name="share_metric_on_the_water">Sur l’eau</string>
+    <string name="share_metric_riding_time">Sur la vague</string>
     <plurals name="share_unit_waves">
         <item quantity="one">vague</item>
         <item quantity="many">de vagues</item>

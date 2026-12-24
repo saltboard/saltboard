@@ -64,7 +64,7 @@
     <string name="trends_avg_per_night">В среднем за ночь</string>
     <string name="trends_sleep_7h">%1$s ч</string>
     <string name="trends_sleep_usual_times">Обычно %1$s · разброс около %2$s</string>
-    <string name="trends_sleep_usual_times_spoken">Обычно с %1$s до %2$s, разброс около %3$s</string>
+    <string name="trends_sleep_usual_times_spoken">Обычно с %1$s до %2$s, разброс примерно %3$s</string>
     <string name="trends_sleep_usual_times_steady">Обычно %1$s</string>
     <string name="trends_sleep_usual_times_steady_spoken">Обычно с %1$s до %2$s</string>
     <plurals name="trends_short_nights">

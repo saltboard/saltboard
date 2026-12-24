@@ -8,9 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -86,54 +83,6 @@ class ChartLevelsRenderTest {
         assertTrue("dots on the card", contrastRatio(light, card.toArgb()) >= 3.0)
     }
 
-    @Test
-    fun aLabelStandsClearOfTheDotsInLight() = assertLabels(dark = false)
-
-    @Test
-    fun aLabelStandsClearOfTheDotsInDark() = assertLabels(dark = true)
-
-    /**
-     * The value at a level lies on dots: an edge in the colour of the card, on a neutral card and on
-     * the strong card of Me, clears them around its digits.
-     */
-    private fun assertLabels(dark: Boolean) {
-        var onHero by mutableStateOf(false)
-        var label by mutableStateOf<String?>(null)
-        var card = Color.Unspecified
-        compose.setContent {
-            SaltboardTheme(darkTheme = dark, dynamicColor = false) {
-                val topics = SaltboardTheme.topics
-                val tone = if (onHero) topics.fitnessHero else topics.neutral
-                card = tone.container
-                Column(Modifier.width(360.dp).background(tone.container)) {
-                    SaltboardLineChart(
-                        x = (0 until CROWD).map { it.toDouble() },
-                        // Dots without a gap where the label goes.
-                        y = (0 until CROWD).map { 45.0 + (it * 37 % 101 - 50) * 0.02 },
-                        modifier = Modifier.testTag(CHART),
-                        color = Color.Red,
-                        showPoints = true,
-                        gapThreshold = 0.0,
-                        levels = listOf(ChartLevel(0.0..CROWD - 1.0, 45.0, label)),
-                        ink = if (onHero) ChartInk.on(tone) else chartInk(),
-                    )
-                }
-            }
-        }
-        listOf(false, true).forEach { hero ->
-            fun cardPixels(text: String?): Int {
-                onHero = hero
-                label = text
-                compose.waitForIdle()
-                val image = compose.onNodeWithTag(CHART).captureToImage()
-                val pixels = IntArray(image.width * image.height).also { image.readPixels(it) }
-                return pixels.count { it == card.toArgb() }
-            }
-            val cleared = cardPixels("47.8") - cardPixels(null)
-            assertTrue("hero $hero: $cleared", cleared > MIN_CLEARED)
-        }
-    }
-
     /** Equal up to the rounding of the blend. */
     private fun near(a: Int, b: Int) = listOf(16, 8, 0).all { shift ->
         abs((a shr shift and 0xFF) - (b shr shift and 0xFF)) <= 2
@@ -142,9 +91,5 @@ class ChartLevelsRenderTest {
     private companion object {
         const val CHART = "chart"
         const val DOTS = 600
-        const val CROWD = 6_000
-
-        /** Pixels around four digits, far fewer than an edge of 2 dp has. */
-        const val MIN_CLEARED = 100
     }
 }

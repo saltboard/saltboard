@@ -24,7 +24,7 @@ import kotlin.math.abs
 
 /*
  * Words of the two fitness estimates, VO2max and fitness age, that Me and the metric details share
- * (docs/ux-fitness-metrics.md).
+ * (docs/ux-fitness-metrics.md), and the line of a change, the same for every metric.
  */
 
 /** The actual and the achievable age, each where Garmin gives it. */
@@ -52,17 +52,12 @@ internal fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
     stringResource(R.string.fitness_age_updated, Format.date(day, skeleton))
 
 /**
- * A fitness change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral grey);
+ * A change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral grey);
  * the text always carries the number and the period, so colour is never the only cue. On a coloured
  * card, and where a change is not judged, it takes the card's own [color].
  */
 @Composable
-fun FitnessChangeLine(
-    change: Change,
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color? = null,
-) {
+fun ChangeLine(change: Change, text: String, modifier: Modifier = Modifier, color: Color? = null) {
     val ink = color ?: when (change.tone) {
         Tone.Good -> SaltboardTheme.colors.trendGood
         Tone.Attention -> SaltboardTheme.colors.trendWarn
@@ -96,7 +91,7 @@ fun fitnessPeriodText(range: DetailRange): String = when (range) {
 
 /**
  * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the arrow is drawn by
- * [FitnessChangeLine]). [spoken] writes it for TalkBack: "1.7 higher in 90 days".
+ * [ChangeLine]). [spoken] writes it for TalkBack: "1.7 higher in 90 days".
  */
 @Composable
 fun fitnessChangeText(change: Change, range: DetailRange, spoken: Boolean = false): String {

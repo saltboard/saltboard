@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -133,23 +134,46 @@ class ShareJoinedCardRenderTest {
 
     @Test
     @Config(qualifiers = "+ru")
-    fun theFastestWaveIsNamedInFullInRussian() = assertFastestWaveIsWhole()
+    fun theFastestWaveIsNamedInFullInRussian() =
+        assertThirdLabelIsWhole(R.string.joined_fastest_wave)
 
     @Test
     @Config(qualifiers = "+fr")
-    fun theFastestWaveIsNamedInFullInFrench() = assertFastestWaveIsWhole()
+    fun theFastestWaveIsNamedInFullInFrench() =
+        assertThirdLabelIsWhole(R.string.joined_fastest_wave)
 
-    /** In a third of the panel, the narrowest place of a label. */
-    private fun assertFastestWaveIsWhole() {
+    /** The label [id] in a third of the panel, the narrowest place of a label. */
+    private fun assertThirdLabelIsWhole(@StringRes id: Int) {
         val model = previewModel(previewCase(ShareFormat.Story, ShareMapMode.Map, parts = 1))
         compose.setContent { ShareCard(model) }
-        val label = compose.activity.getString(R.string.joined_fastest_wave)
+        val label = compose.activity.getString(id)
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         assertFalse(label, layouts.single().hasVisualOverflow)
         assertEquals(label, 1, layouts.single().lineCount)
     }
+
+    /** The words of the riding time are long in Japanese, German and French. */
+    @Test
+    @Config(qualifiers = "+ja")
+    fun theRidingTimeIsNamedInFullInJapanese() =
+        assertThirdLabelIsWhole(R.string.share_metric_riding_time)
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun theRidingTimeIsNamedInFullInGerman() =
+        assertThirdLabelIsWhole(R.string.share_metric_riding_time)
+
+    @Test
+    @Config(qualifiers = "+fr")
+    fun theRidingTimeIsNamedInFullInFrench() =
+        assertThirdLabelIsWhole(R.string.share_metric_riding_time)
+
+    @Test
+    @Config(qualifiers = "+in")
+    fun theRidingTimeIsNamedInFullInIndonesian() =
+        assertThirdLabelIsWhole(R.string.share_metric_riding_time)
 
     private val taps = mutableListOf<String>()
 

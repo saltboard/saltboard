@@ -45,7 +45,6 @@ class DateAxisTest {
         assertEquals(0.0, levels[0].xRange.start, 0.0)
         assertEquals(levels[0].xRange.endInclusive, levels[1].xRange.start, 0.0)
         assertEquals(dayX(window, window.endInclusive), levels[1].xRange.endInclusive, 0.0)
-        assertEquals(listOf(null, null), levels.map { it.label })
-        assertEquals(2, yearLevels(years, window, labelled = true).mapNotNull { it.label }.size)
+        assertEquals(listOf(45.9, 47.6), levels.map { it.value })
     }
 }

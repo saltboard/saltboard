@@ -23,8 +23,9 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
+import io.github.saltboard.core.ui.chart.CurveSpan
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
-import io.github.saltboard.core.ui.chart.niceTicks
+import io.github.saltboard.core.ui.chart.curveTicks
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -100,7 +101,7 @@ internal fun HeartRateCard(
                 xRange = 0.0..24.0,
                 // Garmin takes the extremes from finer data than these samples, so they can lie
                 // outside the curve: the axis holds every number the card names.
-                yTicks = extremes.let { niceTicks(it.min(), it.max(), includeZero = false) },
+                yTicks = curveTicks(extremes.min(), extremes.max(), CurveSpan.HeartRate),
                 xLabels = listOf(0, 6, 12, 18).map {
                     ChartLabel(it.toDouble(), Format.axisHour(it, is24Hour))
                 },

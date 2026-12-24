@@ -30,7 +30,7 @@ targets.
 | Place | Art | Where exactly |
 |---|---|---|
 | Login | full scene | the top ~52 % of the screen, full-bleed under the status bar; the form sits on a sheet below (§5) |
-| Today and Day, steps card | full scene, 112 × 120 dp under a round top (`SurfSceneVariant.Hero`) | the card's bottom end corner, beside the number and never under text; it leaves first in a window narrow for its text size (`ux-home.md` §5.1) |
+| Today and Day, steps card | full scene, 112 × 120 dp under a round top (`SurfSceneVariant.Hero`) | the card's bottom end corner, beside the number and never under text; the island stands near the middle, so the round top cuts no leaf of the palm (`StepsSceneTest`); it leaves first in a window narrow for its text size (`ux-home.md` §5.1) |
 | Empty states (no data, filtered list, first sync) | full "postcard", 300 × 160 dp, `extraLarge` corners | centred above the title, instead of the 96 dp icon |
 | Settings footer | tonal | under the last item and "Made for wakesurf days", 130 dp, to the bottom edge |
 | Activities, end of list | tonal | under "That's every activity since …", 170 dp; on a short list it grows to the bottom of the viewport |
