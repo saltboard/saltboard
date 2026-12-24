@@ -410,9 +410,10 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
 
 An image waits about three seconds for its screen to settle, so the images are dealt out to four subclasses
 (`ScreenshotRenderTestPart1` to `…Part4`, every fourth image each), and Gradle runs each class in a process of its own
-(on a machine with fewer than four cores, some classes share one).
-The processes share only the output folder: every image is a file of its own, and a render that fails adds its line to
-`error.txt`. `ScreenshotPartsTest` checks that every image is in exactly one part.
+(on a machine with fewer than four cores, some classes share one). The processes share only the output folder: every
+image is a file of its own, and a render that fails adds its line to `error.txt`. `ScreenshotPartsTest` checks that
+every image is in exactly one part, and a process that dies, for example because the machine is out of memory, fails
+the run, so no image goes missing unnoticed.
 
 So a screenshot is the real app: the real ViewModels, per-card loading, prefetch, theme and navigation.
 
