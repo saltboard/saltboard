@@ -91,7 +91,7 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   units and time-format toggles), stat tile labels (2 lines max), the tab bar labels, the names on the
   half-width tiles of Today, column headers of the laps table, the share image's metric labels.
 - Rules: never a fixed width for text; labels wrap to two lines before they ellipsize; a button group that
-  does not fit switches to a scrolling row or a menu; a tile puts its
+  does not fit switches to a scrolling row, to buttons under each other or to a menu; a tile puts its
   name under the badge when it does not fit beside it; table headers abbreviate
   (`Okr.`, `Dyst.`) rather than truncate. Text never breaks inside a word, and a cut title shows that it is cut: a
   header with a title and a value moves the value under the title when both do not fit (the History card header),

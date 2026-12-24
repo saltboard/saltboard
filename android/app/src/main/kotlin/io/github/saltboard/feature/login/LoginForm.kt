@@ -5,8 +5,11 @@ package io.github.saltboard.feature.login
 
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalClockFormat
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.components.ClockFormatToggle
@@ -61,8 +65,10 @@ import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
 import io.github.saltboard.core.ui.components.UnitSystemToggle
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
@@ -192,23 +198,8 @@ internal fun ColumnScope.LoginForm(
  * Settings changes it later.
  */
 @Composable
-private fun UnitsRow(onSelect: (UnitSystem) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-    ) {
-        Text(
-            stringResource(R.string.login_units_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        UnitSystemToggle(
-            selected = LocalUnitSystem.current,
-            onSelect = onSelect,
-            modifier = Modifier.weight(1f),
-        )
-    }
+internal fun UnitsRow(onSelect: (UnitSystem) -> Unit) = LabelledChoice(R.string.login_units_label) {
+    UnitSystemToggle(LocalUnitSystem.current, onSelect)
 }
 
 /**
@@ -216,22 +207,38 @@ private fun UnitsRow(onSelect: (UnitSystem) -> Unit) {
  * setting); a tap goes to [onSelect], which saves it at once. Settings changes it later.
  */
 @Composable
-private fun ClockFormatRow(onSelect: (ClockFormat) -> Unit) {
+internal fun ClockFormatRow(onSelect: (ClockFormat) -> Unit) =
+    LabelledChoice(R.string.login_clock_format_label) {
+        ClockFormatToggle(LocalClockFormat.current, onSelect)
+    }
+
+/** [toggle] beside its [label], or under it with very large text, so its labels stay whole. */
+@Composable
+private fun LabelledChoice(@StringRes label: Int, toggle: @Composable () -> Unit) {
+    val name = @Composable {
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())) {
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            name()
+            toggle()
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
     ) {
-        Text(
-            stringResource(R.string.login_clock_format_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        ClockFormatToggle(
-            selected = LocalClockFormat.current,
-            onSelect = onSelect,
-            modifier = Modifier.weight(1f),
-        )
+        name()
+        Box(Modifier.weight(1f)) { toggle() }
     }
 }
 

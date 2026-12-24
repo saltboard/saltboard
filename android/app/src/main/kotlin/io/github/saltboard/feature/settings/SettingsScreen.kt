@@ -57,9 +57,7 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.bleedHorizontally
-import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.components.UnitSystemToggle
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
@@ -156,32 +154,13 @@ fun SettingsScreen(
                 // Applied at once on every screen (LocalUnitSystem), no restart (docs/ux-units.md 3).
                 SectionTitle(stringResource(R.string.units_title))
                 SegmentedGroup {
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(0, 2),
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
-                                Text(stringResource(R.string.settings_units_hint))
-                                UnitSystemToggle(
-                                    state.unitSystem,
-                                    viewModel::setUnitSystem,
-                                    Modifier.fillMaxWidth(),
-                                )
-                            }
-                        },
-                    ) { Text(stringResource(R.string.settings_units_item)) }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(1, 2),
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
-                                Text(stringResource(R.string.settings_clock_format_hint))
-                                ClockFormatToggle(
-                                    state.clockFormat,
-                                    viewModel::setClockFormat,
-                                    Modifier.fillMaxWidth(),
-                                )
-                            }
-                        },
-                    ) { Text(stringResource(R.string.settings_clock_format_item)) }
+                    UnitsRow(state.unitSystem, viewModel::setUnitSystem, index = 0, count = 2)
+                    ClockFormatRow(
+                        state.clockFormat,
+                        viewModel::setClockFormat,
+                        index = 1,
+                        count = 2,
+                    )
                 }
 
                 // The app language (docs/ux-i18n.md 1.1), the AI note and the link to report a
