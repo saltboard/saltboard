@@ -41,8 +41,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The Trends tab in the whole app: its two lengths are one page that changes in place, so TalkBack
  * keeps its focus on the button that was tapped; the length is kept over a tab change and for the
- * next start; the length and the shown period survive a rotation and the end of the process; and
- * the tab names of a build with a tab for each length open Trends with it.
+ * next start; a rotation keeps the length and the period, the end of the process the length; and the
+ * tab names of a build with a tab for each length open Trends with it.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -118,21 +118,37 @@ class TrendsTabTest {
     }
 
     @Test
-    fun aRotationKeepsTheMonth() = keepsAnOlderMonth { app ->
+    fun aRotationKeepsTheMonth() {
+        val app = openAnOlderMonth()
+        val month = previousPeriod()
         RuntimeEnvironment.setQualifiers("+w891dp-h411dp-land")
         compose.activityRule.scenario.recreate()
         show(app)
+        val restored = hasClickAction() and hasContentDescription(month)
+        compose.settleUntil(SETTLE_STEPS, "the month after \"$month\"") {
+            compose.onAllNodes(restored).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForCards()
+        assertMonthsOfTrends()
+        assertEquals("another month", month, previousPeriod())
     }
 
-    /** The system ended the process in Recents: only the saved state is left, no ViewModel. */
+    /**
+     * The system ended the process in Recents: only the saved state is left, no ViewModel. The tab
+     * and the length are back, at the current period (docs/ux-period-navigation.md 6).
+     */
     @Test
-    fun theEndOfTheProcessKeepsTheMonth() = keepsAnOlderMonth { app ->
+    fun theEndOfTheProcessKeepsTheLength() {
+        val app = openAnOlderMonth()
         compose.activityRule.scenario.recreate()
         compose.runOnUiThread { compose.activity.viewModelStore.clear() }
         show(app)
+        waitFor(R.string.period_this_month)
+        assertMonthsOfTrends()
     }
 
-    private fun keepsAnOlderMonth(restart: (SyntheticApp) -> Unit) {
+    /** Trends on the month before the last one, reached from the week. */
+    private fun openAnOlderMonth(): SyntheticApp {
         val app = open { applySettings(QaStart(TrendsPeriod.Week)) }
         waitFor(R.string.period_this_week)
         length(R.string.trends_length_month).performClick()
@@ -142,16 +158,12 @@ class TrendsTabTest {
             compose.settle(SETTLE_STEPS)
         }
         waitForCards()
-        val month = previousPeriod()
-        restart(app)
-        val restored = hasClickAction() and hasContentDescription(month)
-        compose.settleUntil(SETTLE_STEPS, "the month after \"$month\"") {
-            compose.onAllNodes(restored).fetchSemanticsNodes().isNotEmpty()
-        }
-        waitForCards()
+        return app
+    }
+
+    private fun assertMonthsOfTrends() {
         length(R.string.trends_length_month).assertIsSelected()
         tab(R.string.nav_trends).assertIsSelected()
-        assertEquals("another month", month, previousPeriod())
     }
 
     @Test
