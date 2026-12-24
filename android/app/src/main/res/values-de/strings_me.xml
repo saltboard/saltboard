@@ -30,9 +30,9 @@
     <string name="me_learning_usual">Höher oder niedriger als üblich</string>
     <string name="me_learning_usual_days">Dein üblicher Wert wird ermittelt, %1$s von %2$s Tagen</string>
     <string name="me_learning_hrv">HFV-Status</string>
-    <string name="me_learning_hrv_nights">Nach etwa drei Wochen mit Nächten, bisher %1$s von %2$s</string>
-    <string name="me_learning_vo2_text">Nach ein paar Läufen oder zügigen Spaziergängen im Freien mit Herzfrequenz</string>
-    <string name="me_learning_age_text">Folgt, sobald Garmin genug Wochen von dir hat</string>
+    <string name="me_learning_hrv_nights">Nach etwa drei Wochen, bisher %1$s von %2$s Nächten</string>
+    <string name="me_learning_vo2_text">Nach ein paar Läufen oder zügigen Spaziergängen im Freien mit Herzfrequenz, falls deine Uhr das unterstützt</string>
+    <string name="me_learning_age_text">Sobald Garmin genug Wochen von dir hat, falls deine Uhr das unterstützt</string>
     <string name="me_all_metrics">Alle Werte</string>
     <string name="me_all_metrics_detail">Jede Zahl mit ihrem Verlauf</string>
     <string name="topic_activity">Aktivität</string>

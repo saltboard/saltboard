@@ -75,8 +75,9 @@ data class PrefetchRules(
     val meteredOtherLength: Boolean = false,
     /**
      * Whether Me prefetches the VO2max blocks between what it loads itself (half a year) and the
-     * start of the usual history (three years): about 33 requests, once, as settled blocks are
-     * cached for good. Only for a person who has an estimate.
+     * start of the usual history (three years), a year at a time and no further than a year
+     * without an estimate: 13 to 33 requests, once, as settled blocks are cached for good. Only
+     * for a person who has an estimate.
      */
     val vo2Years: Boolean = true,
     /** [vo2Years] on a metered network: no, the chart then shows what is cached. */

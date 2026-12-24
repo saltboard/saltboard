@@ -75,7 +75,7 @@
     <string name="hint_offline_body_day">تُحمَّل أرقام هذا اليوم عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
     <string name="hint_offline_body_week">تُحمَّل أرقام هذا الأسبوع عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
     <string name="hint_offline_body_month">تُحمَّل أرقام هذا الشهر عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
-    <string name="hint_offline_body_me">تُحمَّل أرقامك عند عودة الاتصال. لا شيء على هذا الهاتف بعد.</string>
+    <string name="hint_offline_body_me">تُحمَّل أرقامك عند عودة الاتصال.</string>
     <string name="hint_failed_title">تعذّر الوصول إلى Garmin</string>
     <string name="hint_failed_body">لم تستجب Garmin. بياناتك آمنة هناك — يُرجى المحاولة مرة أخرى بعد لحظة.</string>
     <string name="hint_rate_limited_title">&#x200F;Garmin بحاجة إلى استراحة</string>

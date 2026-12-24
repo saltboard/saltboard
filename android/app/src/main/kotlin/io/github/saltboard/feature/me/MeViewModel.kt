@@ -57,9 +57,9 @@ class MePast(val vo2Depth: Vo2HistoryDepth, val activities: suspend () -> Activi
 /**
  * Me: how the person is doing over the years (docs/ux-me.md). Loads only when the tab is opened,
  * each card on its own (android/docs/architecture.md section 3 "Per-card loading"): what the cache
- * has at once, then what is stale or missing. Once an estimate is there, prefetch reads the rest of
- * the usual VO2max years behind it ([PrefetchFocus.Vo2Years]) and the chart grows when they are
- * complete.
+ * has at once, then what is stale or missing. Once an estimate is there, prefetch reads the usual
+ * VO2max years behind it ([PrefetchFocus.Vo2Years]), one after the other up to the first estimate,
+ * and the chart grows once, when they are complete.
  *
  * @param past what the phone knows of the years before.
  */
@@ -100,13 +100,15 @@ class MeViewModel(
             showWeight.collect { shown ->
                 weightShown = shown
                 weightJob?.cancel()
+                // Neither a hidden value nor its failure may count for the page's state.
+                if (!shown) parts = parts.withoutWeighIn()
                 rebuild()
                 if (shown) loadWeight(refresh = false)
             }
         }
         if (prefetcher != null) {
             viewModelScope.launch {
-                prefetcher.completed.collect { if (it is PrefetchItem.Vo2Years) readVo2Years() }
+                prefetcher.completed.collect { if (it is PrefetchItem.Vo2Years) onYearRead(it) }
             }
         }
         load(refresh = false)
@@ -210,21 +212,31 @@ class MeViewModel(
         }
     }
 
-    /** Prefetch has read the usual years: they are in the cache now. */
-    private suspend fun readVo2Years() {
+    /**
+     * Prefetch has read a [year]: it is in the cache now. The next one follows, or the chart takes
+     * them all. A block that left no answer in the cache ends it: asked again at once it would be
+     * asked for ever.
+     */
+    private suspend fun onYearRead(year: PrefetchItem.Vo2Years) {
         val years = MeRequests.vo2.peek(repository, loader, parts.today) ?: return
-        arrive(years::into)
+        val next = years.into(parts).missingYears()
+            ?.takeIf { !it.readFrom.isAfter(year.blocks.last().start) }
+        if (next != null) focus.report(next) else arrive(years::into)
+    }
+
+    private fun reportFocus() {
+        parts.missingYears()?.let { focus.report(it) }
     }
 
     /**
-     * Prefetch the rest of the usual years: only for a person with an estimate, and not when the
-     * chart has them.
+     * The usual years that these parts do not have yet: null without an estimate, as a watch may
+     * never make one, and once a year without any lies before the first.
      */
-    private fun reportFocus() {
-        val read = parts.vo2?.valueOrNull?.takeIf { it.hasEstimate } ?: return
-        if (read.readFrom.isAfter(Vo2Blocks.usualStart(parts.today))) {
-            focus.report(PrefetchFocus.Vo2Years(read.readFrom))
-        }
+    private fun MeParts.missingYears(): PrefetchFocus.Vo2Years? {
+        val read = vo2?.valueOrNull ?: return null
+        val first = read.firstEstimate ?: return null
+        val missing = read.readFrom.isAfter(Vo2Blocks.usualStart(today)) && !read.isFirstEver(first)
+        return if (missing) PrefetchFocus.Vo2Years(read.readFrom) else null
     }
 
     /** Changes the parts and shows them. */

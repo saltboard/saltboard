@@ -215,13 +215,22 @@ class MeModelTest {
         assertEquals(Progress(21, 21), build(parts().copy(hrv = many)).learning!!.hrvStatus)
     }
 
-    /** Two weeks of nights without one HRV value: this watch never measures it. */
+    /** Three nights without one HRV value: this watch never measures it. */
     @Test
     fun aWatchWithoutHrvGetsNoRowForIt() {
         val none = Part.Loaded(emptyList<HrvSummary>())
         assertNull(build(parts().copy(hrv = none)).learning)
-        val young = build(parts(days = 5).copy(hrv = none)).learning!!
-        assertEquals(Progress(0, 21), young.hrvStatus)
+        assertNull(build(parts(days = 2).copy(hrv = none)).learning!!.hrvStatus)
+        assertEquals(
+            Progress(0, 21),
+            build(parts(days = 1).copy(hrv = none)).learning!!.hrvStatus,
+        )
+        // Without the nights nothing says whether it can: no row that comes and goes.
+        val error = GarminException.Http(500, "/sleep")
+        listOf(null, Part.Failed(error)).forEach { nights ->
+            val unknown = parts(days = 1).copy(hrv = none, nights = nights)
+            assertNull(build(unknown).learning!!.hrvStatus)
+        }
     }
 
     @Test
@@ -307,17 +316,36 @@ class MeModelTest {
             LocalDate.parse("2022-05-07"),
             build(parts().copy(activities = index(complete = true))).since,
         )
-        // The first estimate ever, a year of blocks without one before it.
-        val first = LocalDate.parse("2024-03-02")
-        val known = read(run(first, 44.0), run(yesterday, 48.0), from = first.minusDays(364))
-        assertEquals(first, build(parts(vo2 = known)).since)
-        val unknown = read(run(first, 44.0), run(yesterday, 48.0), from = first.minusDays(363))
-        assertNull(build(parts(vo2 = unknown)).since)
+        // An older watch may have made no estimates: the first one is not the start.
+        val first = LocalDate.parse("2022-03-02")
+        val estimates = read(run(first, 44.0), run(yesterday, 48.0), from = first.minusDays(364))
+        assertNull(build(parts(vo2 = estimates)).since)
+        val both = parts(vo2 = estimates).copy(activities = index(complete = true))
+        assertEquals(first, build(both).since)
+    }
+
+    /** A start within the last weeks counts only after days that were read and had no data. */
+    @Test
+    fun aStartInTheLastWeeksNeedsEmptyDaysBeforeIt() {
+        fun since(days: Int, vararg activities: IndexedActivity) = build(
+            parts(days = days, vo2 = read()).copy(
+                activities = ActivityIndex(complete = true, entries = activities.toList()),
+            ),
+        ).since
+        assertEquals(today.minusDays(9), since(days = 9))
+        assertEquals(today.minusDays(21), since(days = 21))
+        // Worn on every day that was read: it may have been worn for years.
+        assertNull(since(days = 22))
+        assertNull(since(days = 28))
         // The watch was worn before the first activity.
-        val both = index(
-            complete = true,
-        ).copy(entries = listOf(IndexedActivity(1, "yoga", "$today")))
-        assertEquals(today.minusDays(28), build(parts().copy(activities = both)).since)
+        val yoga = IndexedActivity(1, "yoga", "$yesterday")
+        assertEquals(today.minusDays(9), since(days = 9, yoga))
+        assertNull(since(days = 28, yoga))
+        // Days that failed say nothing about a start among them.
+        val error = GarminException.Http(500, "/summaries")
+        val index = ActivityIndex(complete = true, entries = listOf(yoga))
+        val failed = parts(vo2 = read()).copy(days = Part.Failed(error), activities = index)
+        assertNull(build(failed).since)
     }
 
     @Test

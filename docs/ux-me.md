@@ -48,10 +48,10 @@ The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still
   (`product.md` §1, "Channel label") and the settings. This is the only way to the settings and the only main screen
   with the label.
 - **"Since May 2022"** is the earliest activity, VO2max estimate or day of the last weeks that is on the phone. It shows
-  only when one of the two histories is known to its start: the activity list was read to its end, or almost a year
-  without an estimate (13 blocks of 28 days) lies before the first one. Otherwise the line is left out: the oldest day
-  on the phone would pass for the first of all, and Garmin is not asked for it. A start at most 90 days ago names its
-  day ("Since December 8").
+  only when the activity list was read to its end (Activities does that) and, for a start within the last 28 days, when
+  the 7 days before it were read and have no data. Otherwise the line is left out: the oldest day on the phone would pass
+  for the first of all, and Garmin is not asked for it. The first VO2max estimate alone proves nothing, as an older watch
+  may not have made any. A start at most 90 days ago names its day ("Since December 8").
 - **Weight:** the latest weigh-in of any age up to 5 years, always with "Last weigh-in 30 Nov", muted with the history
   icon when it is more than 30 days old (`WeighInAge`), and its body fat. It is a fact without a comparison. With "Show
   weight" off there is no row and no request.
@@ -102,12 +102,13 @@ In the first weeks a card says what is missing and why, so an empty place does n
 |---|---|---|
 | Higher or lower than your usual | fewer than 14 of the last 28 full days have a resting heart rate (`health.md` §1, baseline validity) | "Learning your usual, 9 of 14 days" and a bar |
 | HRV status | no night of the last 28 days has a status from Garmin | "After about three weeks of nights, 9 of 21 so far" and a bar |
-| VO2max | no estimate yet | "After a few outdoor runs or brisk walks with heart rate" |
-| Fitness age | none in the last 8 days | "Follows once Garmin has enough of your weeks" |
+| VO2max | no estimate yet | "After a few outdoor runs or brisk walks with heart rate, if your watch supports it" |
+| Fitness age | none in the last 8 days | "Once Garmin has enough of your weeks, if your watch supports it" |
 
 - Every row comes from data that is there. A request that is running or failed says nothing, so it has no row.
 - **The card goes** once the usual and the HRV status are there, whatever else is missing: a watch without VO2max
-  must not keep it for ever. For the same reason a watch that measured no HRV in 14 nights gets no row for it.
+  must not keep it for ever. Garmin does not say what a watch can do, so these two rows name the condition. HRV is
+  measured every night, so a watch without a value in 3 nights gets no row for it.
 - It never promises a date. The bars are neutral: they are no goal.
 
 ## 6. All metrics

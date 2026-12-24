@@ -145,6 +145,24 @@ class MeWeighInTest {
         assertEquals(Section.Hidden, vm.weight)
     }
 
+    /** With the weight hidden its failure is no reason to load the page again. */
+    @Test
+    fun aFailedWeighInIsForgottenWithShowWeightOff() = runTest(dispatcher) {
+        val repository = repository().apply { blockError = GarminException.RateLimited(60) }
+        val showWeight = MutableStateFlow(true)
+        val vm = viewModel(repository, showWeight)
+        advanceUntilIdle()
+        assertTrue(vm.weight is Section.Failed)
+        showWeight.value = false
+        advanceUntilIdle()
+        vm.refreshIfStale()
+        assertTrue(!vm.state.value.isRefreshing)
+        val asked = repository.fake.network.size
+        advanceUntilIdle()
+        assertEquals(asked, repository.fake.network.size)
+        assertEquals(Section.Hidden, vm.weight)
+    }
+
     /** Never "no weigh-in" for a search that could not look. */
     @Test
     fun aRateLimitStopsTheSearchAtOnceAndRetryRunsItAgain() = runTest(dispatcher) {

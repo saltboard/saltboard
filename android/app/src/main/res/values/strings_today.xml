@@ -80,7 +80,7 @@
     <string name="hint_offline_body_day">This day\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
     <string name="hint_offline_body_week">This week\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
     <string name="hint_offline_body_month">This month\'s numbers load when you\'re back online. Nothing on this phone yet.</string>
-    <string name="hint_offline_body_me">Your numbers load when you\'re back online. Nothing on this phone yet.</string>
+    <string name="hint_offline_body_me">Your numbers load when you\'re back online.</string>
     <string name="hint_failed_title">Couldn\'t reach Garmin</string>
     <string name="hint_failed_body">Garmin didn\'t answer. Your data is safe there — try again in a moment.</string>
     <string name="hint_rate_limited_title">Garmin needs a pause</string>

@@ -602,7 +602,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
-| Me, once a VO2max estimate is known (`Vo2Years`) | the 28-day blocks of VO2max between those Me has read and the start of the usual three years, newest first, as one item: the chart grows once, when all are there | one per block, about 33 in all, **once**: settled blocks are final. Never on a metered network |
+| Me, once a VO2max estimate is known (`Vo2Years`) | the 28-day blocks of VO2max between those Me has read and the start of the usual three years, newest first, a year (13 blocks) per item. Me asks for the next year when one is done, and stops once a year without an estimate lies before the first one; the chart grows once, when all are there | one per block, **once**: 13 for an account of a few months, 26 for one of about a year, about 33 for more; settled blocks are final. Never on a metered network |
 | Activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
 The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
@@ -621,6 +621,13 @@ fetches the per-day endpoints. An item prefetches **everything its page is built
 
 So an ordinary opening costs 2 or 3 requests. The list of all metrics costs none.
 
+The years are read behind Me and not only when the detail is opened, because its card is made of them: the change of the
+typical value per year and a line per year need at least two calendar years, and half a year shows neither. They are the
+same blocks and cache keys that the VO2max detail reads by itself on its range All, so a person who opens it pays for
+them once. For comparison, the first warm-up behind Today is 54 requests for the days alone (§10.2 rule 6). They follow
+the same rules: one at a time after the screen's own requests, ended by a 429, by leaving Me or by the app going to the
+background, and continued from the first missing block at the next opening.
+
 **The rules are a configuration in code, not a setting**: `PrefetchRules` (`data/prefetch/`) holds every
 knob, and `PrefetchRules.App` is what the app runs with. To change the scope, change the
 defaults there and this table, together:
@@ -633,7 +640,7 @@ defaults there and this table, together:
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | lengths of Trends that prefetch their previous/next period (on metered: the previous one only) |
 | `otherLength` / `meteredOtherLength` | yes / no | whether Trends prefetches the period of its other length, after the neighbours. For the current week and month it is a cache hit: they are warmed on every network |
-| `vo2Years` / `meteredVo2Years` | yes / no | whether the usual years of VO2max are read behind Me |
+| `vo2Years` / `meteredVo2Years` | yes / no | whether the usual years of VO2max are read behind Me, one after the other |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |

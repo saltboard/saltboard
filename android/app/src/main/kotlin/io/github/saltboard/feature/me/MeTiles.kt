@@ -204,11 +204,12 @@ private fun AgeScale(tile: FitnessAgeTile) {
         fun at(age: Int) = Offset(span.xAt((age - low).toFloat() / range), size.height / 2)
         val thick = 6.dp.toPx()
         drawLine(track, at(low), at(low + range), strokeWidth = thick, cap = StrokeCap.Round)
+        // The small marks lie on the large one, so ages that are equal all stay visible.
+        drawCircle(fitness.accent, large, at(tile.age))
         val ring = 4.dp.toPx()
         drawCircle(card.container, ring, at(achievable))
         drawCircle(fitness.accent, ring, at(achievable), style = Stroke(2.dp.toPx()))
-        drawCircle(card.content, ring, at(actual))
-        drawCircle(fitness.accent, large, at(tile.age))
+        drawCircle(card.content, if (actual == achievable) ring / 2 else ring, at(actual))
     }
 }
 

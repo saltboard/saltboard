@@ -65,7 +65,7 @@
     <string name="hint_offline_body_day">Les chiffres de ce jour se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
     <string name="hint_offline_body_week">Les chiffres de cette semaine se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
     <string name="hint_offline_body_month">Les chiffres de ce mois se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
-    <string name="hint_offline_body_me">Vos chiffres se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
+    <string name="hint_offline_body_me">Vos chiffres se chargeront dès que vous serez en ligne.</string>
     <string name="hint_failed_title">Impossible de joindre Garmin</string>
     <string name="hint_failed_body">Garmin n’a pas répondu. Vos données y sont en sécurité ; réessayez dans un instant.</string>
     <string name="hint_rate_limited_title">Garmin a besoin d’une pause</string>

@@ -33,8 +33,8 @@
     <string name="me_learning_usual_days">Apprentissage de vos habitudes, %1$s jours sur %2$s</string>
     <string name="me_learning_hrv">Statut de la VFC</string>
     <string name="me_learning_hrv_nights">Après environ trois semaines de nuits, %1$s sur %2$s pour l’instant</string>
-    <string name="me_learning_vo2_text">Après quelques courses ou marches rapides en extérieur avec fréquence cardiaque</string>
-    <string name="me_learning_age_text">Suivra quand Garmin aura assez de vos semaines</string>
+    <string name="me_learning_vo2_text">Après quelques courses ou marches rapides en extérieur avec fréquence cardiaque, si votre montre le permet</string>
+    <string name="me_learning_age_text">Quand Garmin aura assez de vos semaines, si votre montre le permet</string>
     <string name="me_all_metrics">Toutes les mesures</string>
     <string name="me_all_metrics_detail">Chaque chiffre avec son historique</string>
     <string name="topic_activity">Activité</string>

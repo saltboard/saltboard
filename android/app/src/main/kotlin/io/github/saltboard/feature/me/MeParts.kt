@@ -41,6 +41,9 @@ data class MeParts(
     /** A part has loaded: there is something to show. */
     val anyLoaded: Boolean get() = all.any { it is Part.Loaded }
 
+    /** These parts with "Show weight" off. */
+    fun withoutWeighIn(): MeParts = copy(weighIn = null, fetchedAt = fetchedAt - MePart.WeighIn)
+
     /** The errors of the parts that failed with nothing cached. */
     val errors: List<GarminException> get() = all.mapNotNull { it?.errorOrNull }
 

@@ -38,7 +38,16 @@ data class Vo2Read(val days: List<MaxMetDay>, val readFrom: LocalDate) {
 
     /** True with an estimate of either sport. */
     val hasEstimate: Boolean
-        get() = Vo2Sport.entries.any { FitnessMath.vo2Estimates(days, it).isNotEmpty() }
+        get() = firstEstimate != null
+
+    /** The day of the oldest estimate of either sport. */
+    val firstEstimate: LocalDate?
+        get() = Vo2Sport.entries
+            .mapNotNull { FitnessMath.vo2Estimates(days, it).firstOrNull()?.date }.minOrNull()
+
+    /** A year without an estimate was read before the [first] one: it is the first ever. */
+    fun isFirstEver(first: LocalDate): Boolean =
+        !readFrom.plusDays(Vo2Blocks.EMPTY_YEAR_DAYS).isAfter(first)
 
     private companion object {
         /** The length of `YYYY-MM-DD`. */

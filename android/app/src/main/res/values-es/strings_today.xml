@@ -65,7 +65,7 @@
     <string name="hint_offline_body_day">Los datos de este día se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_offline_body_week">Los datos de esta semana se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_offline_body_month">Los datos de este mes se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
-    <string name="hint_offline_body_me">Tus datos se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
+    <string name="hint_offline_body_me">Tus datos se cargarán cuando vuelvas a tener conexión.</string>
     <string name="hint_failed_title">No se pudo conectar con Garmin</string>
     <string name="hint_failed_body">Garmin no respondió. Tus datos están a salvo allí; inténtalo de nuevo en un momento.</string>
     <string name="hint_rate_limited_title">Garmin necesita una pausa</string>

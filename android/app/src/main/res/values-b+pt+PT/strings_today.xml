@@ -24,7 +24,7 @@
     <string name="hint_offline_body_day">Os números deste dia carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
     <string name="hint_offline_body_week">Os números desta semana carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
     <string name="hint_offline_body_month">Os números deste mês carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
-    <string name="hint_offline_body_me">Os seus números carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
+    <string name="hint_offline_body_me">Os seus números carregam quando a ligação voltar.</string>
     <string name="hint_failed_title">Não foi possível aceder à Garmin</string>
     <string name="hint_failed_body">A Garmin não respondeu. Os seus dados estão seguros lá: tente novamente daqui a pouco.</string>
     <string name="hint_rate_limited_body">Demasiados pedidos por agora. O Saltboard tenta novamente às %1$s.</string>

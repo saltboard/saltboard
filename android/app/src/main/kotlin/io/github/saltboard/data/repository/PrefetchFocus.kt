@@ -37,7 +37,8 @@ sealed interface PrefetchFocus {
 
     /**
      * Me shows the VO2max history read back to [readFrom]: the rest of the usual years, which its
-     * chart draws and the detail it opens reads too, is still missing.
+     * chart draws and the detail it opens reads too, is still missing. One focus is good for a
+     * year; Me reports the next one while there can be earlier estimates.
      */
     data class Vo2Years(val readFrom: LocalDate) : PrefetchFocus
 }
@@ -67,7 +68,7 @@ sealed interface PrefetchItem {
     /** One request of a day, [call] of [date] (a metric detail's neighbouring day). */
     data class DayPart(val date: LocalDate, val call: DayCall<*>) : PrefetchItem
 
-    /** The VO2max [blocks] of the usual years ([Vo2Blocks]), newest first, one request each. */
+    /** At most a year of VO2max [blocks] ([Vo2Blocks]), newest first, one request each. */
     data class Vo2Years(val blocks: List<DateRange>) : PrefetchItem
 }
 

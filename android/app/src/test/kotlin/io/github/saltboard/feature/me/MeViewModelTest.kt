@@ -235,25 +235,81 @@ class MeViewModelTest {
         assertEquals(1, repository.requests("maxmet/").size)
     }
 
+    /** Reads the year that [Prefetch.focus] asks for into the cache; returns its blocks. */
+    private suspend fun Prefetch.readYear(repository: MeRepository): List<DateRange> {
+        val from = (focus as PrefetchFocus.Vo2Years).readFrom
+        val year = Vo2Blocks.between(Vo2Blocks.usualStart(today), from).take(Vo2Blocks.YEAR_BLOCKS)
+        repository.fake.cached += year.map { "maxmet/$it" }
+        completed.emit(PrefetchItem.Vo2Years(year))
+        return year
+    }
+
     @Test
-    fun prefetchReadsTheUsualYearsAndTheChartGrows() = runTest(dispatcher) {
+    fun prefetchReadsTheUsualYearsAndTheChartGrowsOnce() = runTest(dispatcher) {
         val repository = repository()
         val prefetch = Prefetch()
         val vm = viewModel(repository, prefetch)
         advanceUntilIdle()
         val recent = Vo2Blocks.startOf(today.minusDays(179))
         assertEquals(PrefetchFocus.Vo2Years(recent), prefetch.focus)
+        val before = vm.vo2.history!!.window
 
-        val blocks = Vo2Blocks.between(Vo2Blocks.usualStart(today), recent)
-        repository.fake.cached += blocks.map { "maxmet/$it" }
-        prefetch.completed.emit(PrefetchItem.Vo2Years(blocks))
+        val usual = Vo2Blocks.usualStart(today)
+        var read = prefetch.readYear(repository)
         advanceUntilIdle()
+        while (read.last().start.isAfter(usual)) {
+            assertEquals("more years follow", before, vm.vo2.history!!.window)
+            assertEquals(PrefetchFocus.Vo2Years(read.last().start), prefetch.focus)
+            read = prefetch.readYear(repository)
+            advanceUntilIdle()
+        }
         assertTrue(vm.vo2.history!!.window.dayCount > 900)
         vm.onHidden()
         assertNull(prefetch.focus)
         vm.onVisible()
         advanceUntilIdle()
         assertNull("the years are read", prefetch.focus)
+    }
+
+    /** A new account: one year without an estimate before the first one is enough. */
+    @Test
+    fun prefetchStopsWhereTheEstimatesBegin() = runTest(dispatcher) {
+        val first = today.minusDays(120)
+        val repository = repository().apply {
+            vo2Days = (0L..120L step 10).map { today.minusDays(it) }.toSet()
+        }
+        val prefetch = Prefetch()
+        val vm = viewModel(repository, prefetch)
+        advanceUntilIdle()
+        val asked = prefetch.focus
+        prefetch.readYear(repository)
+        advanceUntilIdle()
+        assertEquals("no second year", asked, prefetch.focus)
+        assertEquals(first, vm.vo2.history!!.window.start)
+        assertTrue(!vm.vo2.history!!.hasEarlier)
+        vm.onHidden()
+        vm.onVisible()
+        advanceUntilIdle()
+        assertNull(prefetch.focus)
+    }
+
+    /** A block Garmin has no answer for is not in the cache: it is not asked for in a circle. */
+    @Test
+    fun aYearWithAGapIsNotAskedForAgainAtOnce() = runTest(dispatcher) {
+        val repository = repository()
+        val prefetch = Prefetch()
+        val vm = viewModel(repository, prefetch)
+        advanceUntilIdle()
+        val asked = prefetch.focus as PrefetchFocus.Vo2Years
+        val year = Vo2Blocks.between(Vo2Blocks.usualStart(today), asked.readFrom)
+            .take(Vo2Blocks.YEAR_BLOCKS)
+        repository.fake.cached += (year - year[4]).map { "maxmet/$it" }
+        prefetch.completed.emit(PrefetchItem.Vo2Years(year))
+        advanceUntilIdle()
+        assertEquals(asked, prefetch.focus)
+        // The chart takes what is there, up to the gap.
+        val start = vm.vo2.history!!.window.start
+        assertTrue("$start", start in year[3])
     }
 
     @Test

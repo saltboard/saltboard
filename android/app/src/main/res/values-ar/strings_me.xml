@@ -42,8 +42,8 @@
     <string name="me_learning_usual_days">جارٍ التعرّف على المعتاد لديك: %1$s من %2$s يومًا</string>
     <string name="me_learning_hrv">حالة HRV</string>
     <string name="me_learning_hrv_nights">بعد نحو ثلاثة أسابيع من الليالي، %1$s من %2$s حتى الآن</string>
-    <string name="me_learning_vo2_text">بعد بضع مرات من الجري أو المشي السريع في الهواء الطلق مع قياس نبض القلب</string>
-    <string name="me_learning_age_text">يظهر عندما يتوفر لدى Garmin ما يكفي من أسابيعك</string>
+    <string name="me_learning_vo2_text">بعد بضع مرات من الجري أو المشي السريع في الهواء الطلق مع قياس نبض القلب، إذا كانت ساعتك تدعم ذلك</string>
+    <string name="me_learning_age_text">عندما يتوفر لدى Garmin ما يكفي من أسابيعك، إذا كانت ساعتك تدعم ذلك</string>
     <string name="me_all_metrics">كل المقاييس</string>
     <string name="me_all_metrics_detail">كل رقم مع سجلّه</string>
     <string name="topic_activity">النشاط</string>

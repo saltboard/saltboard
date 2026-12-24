@@ -30,7 +30,7 @@ data class Vo2Earlier(
  */
 internal object Vo2History {
     /** Blocks one "Show earlier" reads at most: 13 × 28 = 364 days, one request each. */
-    const val STEP_BLOCKS = 13
+    const val STEP_BLOCKS = Vo2Blocks.YEAR_BLOCKS
 
     private val blockDays = DetailMetric.Vo2Max.source.chunkDays.toLong()
 

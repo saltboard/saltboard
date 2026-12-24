@@ -35,9 +35,9 @@
     <string name="me_learning_usual">Выше или ниже обычного</string>
     <string name="me_learning_usual_days">Определяем, что для вас обычно: %1$s из %2$s дней</string>
     <string name="me_learning_hrv">Статус ВСР</string>
-    <string name="me_learning_hrv_nights">Примерно через три недели ночей, пока %1$s из %2$s</string>
-    <string name="me_learning_vo2_text">После нескольких пробежек или быстрых прогулок на улице с измерением пульса</string>
-    <string name="me_learning_age_text">Появится, когда у Garmin будет достаточно ваших недель</string>
+    <string name="me_learning_hrv_nights">Примерно через три недели, пока ночей: %1$s из %2$s</string>
+    <string name="me_learning_vo2_text">После нескольких пробежек или быстрых прогулок на улице с измерением пульса, если часы это поддерживают</string>
+    <string name="me_learning_age_text">Когда у Garmin будет достаточно ваших недель, если часы это поддерживают</string>
     <string name="me_all_metrics">Все показатели</string>
     <string name="me_all_metrics_detail">Каждое число с его историей</string>
     <string name="topic_activity">Активность</string>

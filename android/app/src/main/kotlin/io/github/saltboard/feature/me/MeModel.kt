@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.ScreenRequests
 import java.time.LocalDate
 
 /*
@@ -151,6 +152,12 @@ object MeModelBuilder {
     /** Garmin gives an HRV status after about three weeks of nights. */
     const val HRV_STATUS_NIGHTS = 21
 
+    /** So many nights without one HRV value: the watch does not measure it. */
+    const val HRV_PROOF_NIGHTS = 3
+
+    /** Days without data that must lie before the first one for it to be the first ever. */
+    const val EMPTY_DAYS_BEFORE_START = 7L
+
     /** Estimates over fewer days than this are a number and a date, not a course over time. */
     const val CHART_FROM_DAYS = Vo2Trend.HALF_DAYS
 
@@ -200,31 +207,23 @@ object MeModelBuilder {
             latest = latest,
             stale = stale,
             recent = if (stale) null else Vo2Trend.recentChange(estimates, today),
-            history = history(estimates, read.readFrom, today),
+            history = history(estimates, read, today),
         )
     }
 
-    private fun history(
-        estimates: List<Vo2Estimate>,
-        readFrom: LocalDate,
-        today: LocalDate,
-    ): Vo2Years? {
+    private fun history(estimates: List<Vo2Estimate>, read: Vo2Read, today: LocalDate): Vo2Years? {
         val first = estimates.first().date
         val window = DateRange(first, today)
         if (window.dayCount <= CHART_FROM_DAYS) return null
-        val years = Vo2Trend.yearMedians(estimates, readFrom, today)
+        val years = Vo2Trend.yearMedians(estimates, read.readFrom, today)
         return Vo2Years(
             window = window,
             estimates = estimates,
             years = years,
             change = Vo2Trend.yearsChange(years),
-            hasEarlier = !isFirstEver(first, readFrom) && readFrom.isAfter(Vo2Blocks.OLDEST),
+            hasEarlier = !read.isFirstEver(first) && read.readFrom.isAfter(Vo2Blocks.OLDEST),
         )
     }
-
-    /** A year without an estimate was read before the [first] one: it is the first ever. */
-    private fun isFirstEver(first: LocalDate, readFrom: LocalDate): Boolean =
-        !readFrom.plusDays(Vo2Blocks.EMPTY_YEAR_DAYS).isAfter(first)
 
     private fun steps(parts: MeParts): Section<StepsHero> {
         val byDay = parts.days?.valueOrNull.orEmpty()
@@ -294,7 +293,8 @@ object MeModelBuilder {
     /**
      * What is still missing, known only from parts that have loaded: a part that is pending or
      * failed has no row. The card is there while the person's usual or the HRV status is missing. A
-     * watch without HRV has nights but not one value: it gets no row that could never go.
+     * watch without HRV has nights but not one value: after [HRV_PROOF_NIGHTS] of them it gets no
+     * row, which could never go.
      */
     private fun learning(
         parts: MeParts,
@@ -307,10 +307,10 @@ object MeModelBuilder {
             .takeIf { parts.days is Part.Loaded && it.done < it.needed }
         val hrv = parts.hrv?.valueOrNull
         val measured = hrv.orEmpty().count { (it.lastNightAvg ?: 0) > 0 }
-        val nights = parts.nights?.valueOrNull.orEmpty().size
-        val noHrvWatch = measured == 0 && nights >= TrendMath.BASELINE_MIN_VALID_DAYS
+        val nights = parts.nights?.valueOrNull?.count { (it.sleepTimeSeconds ?: 0) > 0 }
+        val canMeasure = measured > 0 || (nights != null && nights < HRV_PROOF_NIGHTS)
         val hrvStatus = Progress(minOf(measured, HRV_STATUS_NIGHTS), HRV_STATUS_NIGHTS)
-            .takeIf { hrv != null && !noHrvWatch && hrv.none { it.hasStatus } }
+            .takeIf { hrv != null && canMeasure && hrv.none { it.hasStatus } }
         if (usual == null && hrvStatus == null) return null
         return Learning(
             usual = usual,
@@ -342,22 +342,26 @@ object MeModelBuilder {
     }
 
     /**
-     * The first day with data: the earliest activity, VO2max estimate or day of the last weeks that
-     * is on the phone, but only once one of the two histories is known to its start: the activity
-     * index read to its end, or a year without an estimate before the first one. Else null, as
-     * the earliest day on the phone would pass for the first of all; Garmin is not asked for it.
+     * The first day with data: the earliest activity, VO2max estimate or day of the last weeks. Null
+     * unless it is known, as the earliest day on the phone would pass for the first of all, and
+     * Garmin is not asked for it: the activity index must have been read to its end, and where the
+     * first day lies within the last weeks, days without data must have been seen before it. A
+     * first estimate proves nothing: an older watch may not have made any.
      */
     internal fun since(parts: MeParts): LocalDate? {
-        val read = parts.vo2?.valueOrNull
-        val estimate = read?.let { r ->
-            Vo2Sport.entries.mapNotNull { FitnessMath.vo2Estimates(r.days, it).firstOrNull()?.date }
-                .minOrNull()
-        }
-        val activity = parts.activities?.entries?.mapNotNull { it.localDate }?.minOrNull()
-        val day = parts.days?.valueOrNull.orEmpty().filter { it.hasWellnessData }
+        val index = parts.activities?.takeIf { it.complete }
+        if (index == null || parts.vo2 == null) return null
+        val days = parts.days?.valueOrNull
+        val worn = days.orEmpty().filter { it.hasWellnessData }
             .mapNotNull { TrendMath.parseDate(it.calendarDate) }.minOrNull()
-        val known = parts.activities?.complete == true ||
-            (read != null && estimate != null && isFirstEver(estimate, read.readFrom))
-        return listOfNotNull(estimate, activity, day).minOrNull().takeIf { known }
+        val first = listOfNotNull(
+            index.entries.mapNotNull { it.localDate }.minOrNull(),
+            parts.vo2.valueOrNull?.firstEstimate,
+            worn,
+        ).minOrNull() ?: return null
+        val readFrom = ScreenRequests.dayContext(parts.today).start
+        val known = first.isBefore(readFrom) ||
+            (days != null && !first.isBefore(readFrom.plusDays(EMPTY_DAYS_BEFORE_START)))
+        return first.takeIf { known }
     }
 }

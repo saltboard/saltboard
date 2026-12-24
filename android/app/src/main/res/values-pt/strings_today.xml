@@ -67,7 +67,7 @@
     <string name="hint_offline_body_day">Os números deste dia carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
     <string name="hint_offline_body_week">Os números desta semana carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
     <string name="hint_offline_body_month">Os números deste mês carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
-    <string name="hint_offline_body_me">Seus números carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
+    <string name="hint_offline_body_me">Seus números carregam quando a conexão voltar.</string>
     <string name="hint_failed_title">Não foi possível acessar a Garmin</string>
     <string name="hint_failed_body">A Garmin não respondeu. Seus dados estão seguros lá — tente de novo em instantes.</string>
     <string name="hint_rate_limited_title">A Garmin precisa de uma pausa</string>

@@ -27,8 +27,8 @@
     <string name="me_learning_usual_days">正在了解你的平時水準，%1$s/%2$s 天</string>
     <string name="me_learning_hrv">HRV 狀態</string>
     <string name="me_learning_hrv_nights">大約三週的夜間資料後出現，目前 %1$s/%2$s</string>
-    <string name="me_learning_vo2_text">在幾次佩戴心率的戶外跑步或快走之後</string>
-    <string name="me_learning_age_text">Garmin 累積足夠多週的資料後出現</string>
+    <string name="me_learning_vo2_text">在戶外跑步或快走幾次並測量心率之後出現（需手錶支援）</string>
+    <string name="me_learning_age_text">Garmin 累積足夠多週的資料後出現（需手錶支援）</string>
     <string name="me_all_metrics">所有指標</string>
     <string name="me_all_metrics_detail">每個數值及其歷史</string>
     <string name="topic_activity">活動</string>

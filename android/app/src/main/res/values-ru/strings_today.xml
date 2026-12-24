@@ -66,7 +66,7 @@
     <string name="hint_offline_body_day">Данные за этот день загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_offline_body_week">Данные за эту неделю загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_offline_body_month">Данные за этот месяц загрузятся, когда появится сеть. На телефоне их пока нет.</string>
-    <string name="hint_offline_body_me">Ваши данные загрузятся, когда появится сеть. На телефоне их пока нет.</string>
+    <string name="hint_offline_body_me">Ваши данные загрузятся, когда появится сеть.</string>
     <string name="hint_failed_title">Не удалось связаться с Garmin</string>
     <string name="hint_failed_body">Garmin не ответил. Ваши данные там в безопасности — попробуйте чуть позже.</string>
     <string name="hint_rate_limited_title">Garmin нужна пауза</string>

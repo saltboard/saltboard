@@ -15,9 +15,12 @@ object Vo2Blocks {
     /** "Show earlier" ends with the block of this day, so an empty search has an end. */
     val OLDEST: LocalDate = LocalDate.of(2012, 1, 1)
 
+    /** Blocks of one step back in time: 13 × 28 = 364 days, nearly a year. */
+    const val YEAR_BLOCKS = 13
+
     /**
-     * Days without an estimate before the first one after which it counts as the first ever: 13
-     * blocks, nearly a year. A shorter break is a break.
+     * Days without an estimate before the first one after which it counts as the first ever:
+     * [YEAR_BLOCKS] blocks. A shorter break is a break.
      */
     const val EMPTY_YEAR_DAYS = 364L
 

@@ -40,8 +40,8 @@
     <string name="me_learning_hrv">HRV status</string>
     <!-- %1$s: nights with HRV so far, %2$s: 21 -->
     <string name="me_learning_hrv_nights">After about three weeks of nights, %1$s of %2$s so far</string>
-    <string name="me_learning_vo2_text">After a few outdoor runs or brisk walks with heart rate</string>
-    <string name="me_learning_age_text">Follows once Garmin has enough of your weeks</string>
+    <string name="me_learning_vo2_text">After a few outdoor runs or brisk walks with heart rate, if your watch supports it</string>
+    <string name="me_learning_age_text">Once Garmin has enough of your weeks, if your watch supports it</string>
     <!-- The list of every metric with a detail, by topic -->
     <string name="me_all_metrics">All metrics</string>
     <string name="me_all_metrics_detail">Every number, with its history</string>

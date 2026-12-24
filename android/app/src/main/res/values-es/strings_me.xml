@@ -32,9 +32,9 @@
     <string name="me_learning_usual">Más alto o más bajo de lo habitual</string>
     <string name="me_learning_usual_days">Aprendiendo lo habitual en ti: %1$s de %2$s días</string>
     <string name="me_learning_hrv">Estado de VFC</string>
-    <string name="me_learning_hrv_nights">Tras unas tres semanas de noches, por ahora %1$s de %2$s</string>
-    <string name="me_learning_vo2_text">Tras algunas carreras o caminatas rápidas al aire libre con frecuencia cardiaca</string>
-    <string name="me_learning_age_text">Llega cuando Garmin tenga suficientes semanas tuyas</string>
+    <string name="me_learning_hrv_nights">Tras unas tres semanas, por ahora %1$s de %2$s noches</string>
+    <string name="me_learning_vo2_text">Tras algunas carreras o caminatas rápidas al aire libre con frecuencia cardiaca, si tu reloj lo admite</string>
+    <string name="me_learning_age_text">Cuando Garmin tenga suficientes semanas tuyas, si tu reloj lo admite</string>
     <string name="me_all_metrics">Todas las métricas</string>
     <string name="me_all_metrics_detail">Cada número con su historial</string>
     <string name="topic_activity">Actividad</string>

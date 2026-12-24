@@ -27,8 +27,8 @@
     <string name="me_learning_usual_days">普段の値を学習中、%2$s 日のうち %1$s 日</string>
     <string name="me_learning_hrv">HRV ステータス</string>
     <string name="me_learning_hrv_nights">約三週間分の夜のデータのあとに表示されます。現在 %2$s 夜のうち %1$s 夜</string>
-    <string name="me_learning_vo2_text">心拍計測ありの屋外ランニングや早歩きを数回したあとに表示されます</string>
-    <string name="me_learning_age_text">Garmin に十分な週のデータがたまると表示されます</string>
+    <string name="me_learning_vo2_text">心拍計測ありの屋外ランニングや早歩きを数回したあとに表示されます（対応ウォッチのみ）</string>
+    <string name="me_learning_age_text">Garmin に十分な週のデータがたまると表示されます（対応ウォッチのみ）</string>
     <string name="me_all_metrics">すべての指標</string>
     <string name="me_all_metrics_detail">すべての数値とその履歴</string>
     <string name="topic_activity">活動</string>

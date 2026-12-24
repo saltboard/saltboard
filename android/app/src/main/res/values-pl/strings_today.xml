@@ -68,7 +68,7 @@
     <string name="hint_offline_body_day">Liczby z tego dnia wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
     <string name="hint_offline_body_week">Liczby z tego tygodnia wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
     <string name="hint_offline_body_month">Liczby z tego miesiąca wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
-    <string name="hint_offline_body_me">Twoje liczby wczytają się po powrocie do sieci. Na tym telefonie jeszcze ich nie ma.</string>
+    <string name="hint_offline_body_me">Twoje liczby wczytają się po powrocie do sieci.</string>
     <string name="hint_failed_title">Brak połączenia z Garminem</string>
     <string name="hint_failed_body">Garmin nie odpowiedział. Twoje dane są tam bezpieczne — spróbuj ponownie za chwilę.</string>
     <string name="hint_rate_limited_title">Garmin potrzebuje przerwy</string>

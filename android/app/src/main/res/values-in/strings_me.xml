@@ -27,8 +27,8 @@
     <string name="me_learning_usual_days">Mempelajari kebiasaan Anda, %1$s dari %2$s hari</string>
     <string name="me_learning_hrv">Status HRV</string>
     <string name="me_learning_hrv_nights">Setelah sekitar tiga minggu data malam, sejauh ini %1$s dari %2$s</string>
-    <string name="me_learning_vo2_text">Setelah beberapa kali lari atau jalan cepat di luar ruangan dengan denyut jantung</string>
-    <string name="me_learning_age_text">Menyusul setelah Garmin memiliki cukup data mingguan Anda</string>
+    <string name="me_learning_vo2_text">Setelah beberapa kali lari atau jalan cepat di luar ruangan dengan denyut jantung, jika jam tangan Anda mendukungnya</string>
+    <string name="me_learning_age_text">Setelah Garmin memiliki cukup data mingguan Anda, jika jam tangan Anda mendukungnya</string>
     <string name="me_all_metrics">Semua metrik</string>
     <string name="me_all_metrics_detail">Setiap angka beserta riwayatnya</string>
     <string name="topic_activity">Aktivitas</string>
