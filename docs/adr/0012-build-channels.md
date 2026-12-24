@@ -28,14 +28,17 @@ when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts betw
   diagnosing problems) with the applicationId suffix `.dev` ("Saltboard Dev"), signed with a separate
   stable **dev key** (environment `dev`), so consecutive dev builds install over each other and never over the
   real app. Both keys exist only as Actions secrets (`android/docs/release-signing.md`).
+- Signed builds start from scratch: stable, nightly and canary use no shared cache (`cache-mode: none`), so what is
+  signed takes nothing from earlier runs. The workflow that signs dev builds uses none either. Rules and their check:
+  `android/docs/release-signing.md` "Rules".
 - The moving nightly pointer is `nightly-latest`, not `nightly`: git cannot hold a tag `nightly` next to
   `nightly/…` tags.
 - Dev builds keep PR code and the dev key apart: `dev-build-command.yml` (`issue_comment`,
   never checks out code) accepts `/build` only from repository **admins** (permission `admin` through the
   collaborators API; write and maintain are not enough, because the build is signed) and pins the PR head commit;
   `dev-build.yml` (`workflow_dispatch`) builds exactly that commit with `contents: read`, no secrets and a
-  read-only Gradle cache, and uploads an **unsigned** APK as an intermediate artifact; `dev-build-sign.yml`
-  (`workflow_run`, no checkout at all) checks that the run was started by `/build` on the default branch, takes
+  Gradle cache it can only read (`cache-mode: read`), and uploads an **unsigned** APK as an intermediate artifact;
+  `dev-build-sign.yml` (`workflow_run`, no checkout at all) checks that the run was started by `/build` on the default branch, takes
   the PR, build number and SHA from the run name, verifies the APK (package `.dev`, versionName, unsigned, debuggable only for `/build debug`),
   signs it with `apksigner` (v2 + v3) in environment `dev`, and posts the link from a separate job without
   secrets. CI (`ci.yml`) still builds
@@ -50,6 +53,7 @@ when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts betw
 
 ## Consequences
 
+- A signed build downloads its dependencies and compiles everything, which takes a few minutes longer.
 - No nightly on quiet days; canary costs one signed build per merge; dev builds cost minutes only when asked.
 - Android installs only a higher `versionCode` (number of commits): a canary can replace a nightly of an older
   commit, but going back from a canary to an older nightly needs the next nightly or a reinstall.
