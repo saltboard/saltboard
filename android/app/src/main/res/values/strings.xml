@@ -19,6 +19,8 @@
     <string name="nav_week">Week</string>
     <string name="nav_month">Month</string>
     <string name="nav_activities">Activities</string>
+    <!-- Title of the Activities screen: the full word where the tab needs a shorter one (ja). -->
+    <string name="activities_title">Activities</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>

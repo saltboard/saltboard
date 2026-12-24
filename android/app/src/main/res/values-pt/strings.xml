@@ -10,6 +10,7 @@
     <string name="nav_week">Semana</string>
     <string name="nav_month">Mês</string>
     <string name="nav_activities">Atividades</string>
+    <string name="activities_title">Atividades</string>
 
     <string name="action_back">Voltar</string>
     <string name="action_cancel">Cancelar</string>

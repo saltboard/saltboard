@@ -8,6 +8,7 @@
     <string name="nav_week">Неделя</string>
     <string name="nav_month">Месяц</string>
     <string name="nav_activities">Занятия</string>
+    <string name="activities_title">Занятия</string>
 
     <string name="action_back">Назад</string>
     <string name="action_cancel">Отмена</string>

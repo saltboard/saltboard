@@ -9,6 +9,7 @@
     <string name="nav_week">周</string>
     <string name="nav_month">月</string>
     <string name="nav_activities">活动</string>
+    <string name="activities_title">活动</string>
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
     <string name="action_retry">重试</string>

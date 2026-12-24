@@ -154,7 +154,7 @@ fun ActivitiesScreen(
         contentWindowInsets = saltboardScaffoldInsets(),
         topBar = {
             SaltboardMainTopBar(
-                title = stringResource(R.string.nav_activities),
+                title = stringResource(R.string.activities_title),
                 subtitle = stringResource(R.string.activities_newest_first),
                 onBack = onBack,
                 onSettings = if (onBack == null) onOpenSettings else null,
