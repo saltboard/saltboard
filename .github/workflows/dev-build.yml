@@ -15,9 +15,9 @@ run-name: "Dev build PR #${{ inputs.pr }} (${{ inputs.k }}) ${{ inputs.sha }}${{
 #
 # Threat model: this job runs pull request code (possibly from a fork), and that code controls everything
 # the job does after the checkout (Gradle scripts, plugins, tools/). So it gets nothing worth stealing: a
-# read-only token, NO secrets, NO environment, no signing key and a read-only Gradle cache (no cache
-# poisoning of main). Its only output is the unsigned APK as a short-lived intermediate artifact named
-# "dev-unsigned-pr<N>-<k>-<sha>"; the signing job treats that file as untrusted data. The run name carries
+# read-only token, NO secrets, NO environment, no signing key and a Gradle cache that it can only read
+# (`cache-mode: read`, enforced by GitHub). Its only output is the unsigned APK as a short-lived intermediate
+# artifact named "dev-unsigned-pr<N>-<k>-<sha>"; the signing job treats that file as untrusted data. The run name carries
 # the inputs pinned by dev-build-command.yml (PR, build number, head SHA, " debug" for the debug variant): the
 # signing job reads them from there, never from anything this job writes, and refuses a debug variant that is
 # not debuggable and a release variant with any android:debuggable attribute in its manifest. The workflow
@@ -43,6 +43,9 @@ on:
 
 permissions:
   contents: read
+
+# Restores the Gradle cache of main and never saves one (tools/check-workflow-caches.py).
+cache-mode: read
 
 concurrency:
   group: dev-build-${{ inputs.pr }}-${{ inputs.k }}

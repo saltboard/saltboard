@@ -17,6 +17,9 @@ on:
 permissions:
   contents: read
 
+# Signed builds start from scratch: no shared cache (android/docs/release-signing.md "Rules").
+cache-mode: none
+
 # Only the newest commit matters: a newer push replaces a canary still being built.
 concurrency:
   group: canary
@@ -49,9 +52,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-          # Jobs in the "release" environment hold the signing key: they only read the Gradle cache, never
-          # write it, so nothing from them can reach later runs (fork pull requests included).
-          cache-read-only: true
+          cache-disabled: true
 
       - name: Version
         id: version

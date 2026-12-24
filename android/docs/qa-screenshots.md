@@ -340,14 +340,11 @@ jobs:
       artifact_name: qa-screenshots-${{ github.run_id }}
 ```
 
-- **Security.** The job has `contents: read`, gets no secrets, uses no Gradle cache (code from a fork PR could poison
-  it; the [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by
+- **Security.** The job has `contents: read`, gets no secrets, uses no Actions cache (`cache-mode: none`; the
+  [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by
   SHA. Inside a called workflow `github.*` is the caller's context, so it relies on no event, except to refuse who may
-  write a dependency store. Inputs reach the shell only through environment variables. The rendered code runs in the
-  caller's branch context and could write to that branch's Actions cache whatever the job's permissions. So:
-  - in this repository, whose CI and release jobs restore Gradle caches, `sha` must be the commit of the calling run
-    (`github.sha`): only the code of the branch the run is on renders, never another branch's or a fork's;
-  - a repository that renders code it does not trust (a fork PR) uses no Actions cache in any of its workflows.
+  write a dependency store. Inputs reach the shell only through environment variables. In this repository `sha`
+  must also be the commit of the calling run (`github.sha`), so a run renders only the code of the branch it is on.
 - **Which commits.** Before anything of the commit is checked out, the render checks that it belongs to
   `saltboard/saltboard`, so every caller is protected. Forks share its object store, so a commit that GitHub serves
   under its name proves nothing; the render accepts only:
@@ -397,10 +394,9 @@ removes these downloads:
 - **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
   everything. This repository's own **QA screenshots** workflow uses none.
 
-**Why an artifact and not a cache.** Rendered code can write to the Actions cache of the branch its run is on, whatever
-the job's permissions, and `actions/cache` unpacks an archive with absolute paths, so a poisoned entry could change the
-machine before any check runs. An artifact belongs to one run, so the caller can check who made it: a successful run of
-the store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
+**Why an artifact and not a cache.** A cache belongs to a branch and does not say which run wrote it, and it is
+unpacked before any check. An artifact belongs to one run, so the caller can check who made it: a successful run of the
+store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
 artifact. This relies on GitHub keeping the artifacts of runs apart: that a run cannot add an artifact to another run
 is not tested here, so the caller also requires that the artifact is the only store of its run and was uploaded while
 that run went on.

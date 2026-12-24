@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# actionlint 1.7.12 does not know the key `cache-mode`; tools/check-workflow-caches.py checks its values.
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      - 'unexpected key "cache-mode" for "(workflow|job)" section'
