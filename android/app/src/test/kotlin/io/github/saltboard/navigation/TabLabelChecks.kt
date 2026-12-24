@@ -31,9 +31,10 @@ internal class TabLabelChecks(
 
     /**
      * Four tabs of at least 48 × 48 dp that do not overlap; each shows its whole label on one line
-     * inside itself, all in one size of at least [smallest] dp, and is named by it.
+     * inside itself and at least [gap] dp from its sides, all in one size of at least
+     * [SMALLEST] dp, and is named by it.
      */
-    fun check(where: String, tag: String, smallest: Float) {
+    fun check(where: String, tag: String, gap: Float) {
         val tabs = tabs(tag)
         assertEquals("$where: names", names(), tabs.map { it.name() })
         val sizes = tabs.map { tab ->
@@ -44,11 +45,11 @@ internal class TabLabelChecks(
             assertTrue("$at: target $box", minOf(box.width, box.height) >= TARGET * density - 1f)
             val label = labelOf(tab)
             val layout = label.layout()
-            assertWhole(at, layout, label.wholeBounds, box)
+            assertWhole(at, layout, label.wholeBounds, box, gap * density)
             val size = with(layout.layoutInput.density) {
                 layout.layoutInput.style.fontSize.toPx() / density
             }
-            assertTrue("$at: only $size dp", size >= smallest - TOLERANCE)
+            assertTrue("$at: only $size dp", size >= SMALLEST - TOLERANCE)
             size
         }
         assertEquals("$where: one size, $sizes", sizes.max(), sizes.min(), TOLERANCE)
@@ -58,12 +59,18 @@ internal class TabLabelChecks(
         }
     }
 
-    private fun assertWhole(at: String, layout: TextLayoutResult, label: Rect, tab: Rect) {
+    private fun assertWhole(
+        at: String,
+        layout: TextLayoutResult,
+        label: Rect,
+        tab: Rect,
+        gap: Float,
+    ) {
         val needed = layout.multiParagraph.intrinsics.maxIntrinsicWidth
         val what = "$at: needs $needed px, laid out ${layout.size}, $label in $tab"
         assertEquals("$what: lines", 1, layout.lineCount)
         assertTrue("$what: cut", !layout.isLineEllipsized(0) && !layout.didOverflowWidth)
-        val inside = label.left >= tab.left - 1f && label.right <= tab.right + 1f &&
+        val inside = label.left >= tab.left + gap - 1f && label.right <= tab.right - gap + 1f &&
             label.top >= tab.top - 1f && label.bottom <= tab.bottom + 1f
         assertTrue("$what: outside", inside)
     }
@@ -91,6 +98,9 @@ internal class TabLabelChecks(
         val CONTENT_DESCRIPTION = SemanticsProperties.ContentDescription
         val IS_TAB = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
         const val TARGET = 48f
+
+        /** `labelMedium` at 100 % font, dp: no label is ever smaller. */
+        const val SMALLEST = 12f
         const val TOLERANCE = 0.05f
     }
 }

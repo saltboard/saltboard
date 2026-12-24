@@ -57,7 +57,11 @@ class ShortNavBarLabelsRenderTest(private val language: String) {
         }
         compose.waitForIdle()
         val checks = TabLabelChecks(compose, compose.activity)
-        CASES.keys.forEach { checks.check("$language $it", "$it", smallest = 12f) }
+        CASES.forEach { (size, type) ->
+            val compact = type == NavigationSuiteType.ShortNavigationBarCompact
+            val gap = if (compact) TabLabels.SideGap.value else 0f
+            checks.check("$language $size", "$size", gap)
+        }
     }
 
     /** The bar or rail of [type] as the app draws it, with the last tab selected. */

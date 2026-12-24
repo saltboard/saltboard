@@ -115,7 +115,7 @@ class FloatingTabBarContrastRenderTest {
             TranslucentMaterial.contrast(edge, under),
             TranslucentMaterial.contrast(edge, above),
         )
-        assertTrue("edge ${hex(edge)}, ${hex(under)}, ${hex(above)}: $seen", seen >= 2.8)
+        assertTrue("edge ${hex(edge)}, ${hex(under)}, ${hex(above)}: $seen", seen >= 3.0)
     }
 
     /** Black above, white below, meeting behind the middle of the bar. */

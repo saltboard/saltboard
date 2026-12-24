@@ -31,7 +31,8 @@ class TabLabelsTest {
     fun theRoomIsTheTabsShareOfTheWindow() {
         val compact = NavigationSuiteType.ShortNavigationBarCompact
         val medium = NavigationSuiteType.ShortNavigationBarMedium
-        assertEquals(90.dp, TabLabels.room(compact, 360.dp, count = 4))
+        // 4 dp free on each side.
+        assertEquals(82.dp, TabLabels.room(compact, 360.dp, count = 4))
         // The icon stands beside the label.
         assertEquals(100.dp, TabLabels.room(medium, 640.dp, count = 4))
         // The rail does not grow with the window.

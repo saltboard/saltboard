@@ -19,7 +19,7 @@ colour of the sheets. The look itself is liked and stays.
   either look keeps it, whoever never chose gets the default, and nothing is written for them.
 - **The tabs are always in view, in both looks**: the bar never shrinks and never slides away on a tab.
 - **Every tab always shows its whole label**, all in one size. A label that does not fit at a large font makes all of
-  them smaller, down to their size at 100 % (`android/docs/design.md` §4.1).
+  them smaller, never below their size at 100 % (`android/docs/design.md` §4.1).
 - **"Translucent bars" changes the bars and nothing else**: the tab bar and the top bars. Corners, sheets and colours
   are the same in both looks; the corners of cards and sheets follow the display's corners.
 - **The translucent tab bar holds its contrast over every content**: a dense tint, an opaque pill in `primary` and an
@@ -30,6 +30,8 @@ colour of the sheets. The look itself is liked and stays.
 
 - The standard bar does no work while scrolling; content is recorded and blurred only with the translucent look on.
 - The bar has no state that hides a tab, so the app needs no knowledge of the accessibility services that are on.
+- Cards and sheets look the same as with the translucent look. Whoever had switched that look off keeps the standard
+  bars and gets these rounder corners: cards 24 dp instead of 16 dp where the display reports no corners.
 - A new tab needs a label that fits: about 11 letters in Latin script, checked in every shipped language.
 - The default renders (previews, QA screenshots without `app_settings`) show the standard bars; the translucent look
   needs `use_translucent_bars=on`.

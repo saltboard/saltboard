@@ -64,8 +64,7 @@ class FloatingTabBarLabelsRenderTest(private val language: String) {
         val checks = TabLabelChecks(compose, compose.activity)
         WindowSize.PHONES.forEach { size ->
             val where = "$language $size"
-            // Only a 320 dp phone may need the smallest size.
-            checks.check(where, "$size", smallest = if (size.widthDp < 360) 11f else 12f)
+            checks.check(where, "$size", gap = FloatingTabBarDefaults.LabelInset.value)
             val tabs = checks.tabs("$size").map { it.wholeBounds }
             assertHeight(where, checkNotNull(layouts[size]), tabs)
         }
