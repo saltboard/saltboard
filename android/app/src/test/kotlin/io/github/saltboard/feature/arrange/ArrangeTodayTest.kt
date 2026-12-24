@@ -25,10 +25,12 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import io.github.saltboard.core.ui.AppLocale
@@ -242,6 +244,27 @@ class ArrangeTodayTest {
         assertEquals(TodayCard.BodyBattery, arrangement.order.last())
     }
 
+    /** A mouse wheel, say, takes the row out of the window: its gesture ends without a callback. */
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h600dp-mdpi")
+    fun aRowThatLeavesTheWindowWhileLiftedIsLetGo() {
+        show()
+        handle("Body Battery").performTouchInput {
+            down(center)
+            passSlop(1f)
+        }
+        compose.waitForIdle()
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToIndex(ROWS - 1)
+        compose.waitForIdle()
+        list.performTouchInput { up() }
+        list.performScrollToIndex(0)
+        compose.waitForIdle()
+        assertEquals(TodayArrangement.Default, arrangement)
+        handle("Body Battery").drag(rowPitch() + 10)
+        assertEquals(1, arrangement.order.indexOf(TodayCard.BodyBattery))
+    }
+
     @Test
     fun theDefaultComesBackAndCanBeUndone() {
         show()
@@ -290,6 +313,9 @@ class ArrangeTodayTest {
 
     private companion object {
         const val STEPS = 40
+
+        /** The hint, the two fixed rows, the cards and the button. */
+        val ROWS = 3 + TodayCard.entries.size + 1
         const val LONG_PRESS_MILLIS = 700L
     }
 }

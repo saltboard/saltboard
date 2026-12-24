@@ -270,20 +270,26 @@ private fun Modifier.lifts(
             change.consume()
             drag.moveBy(card, amount.y)
         }
-        if (longPress) {
-            detectDragGesturesAfterLongPress(
-                onDragStart = { lift() },
-                onDragEnd = drop,
-                onDragCancel = drop,
-                onDrag = follow,
-            )
-        } else {
-            detectDragGestures(
-                onDragStart = { lift() },
-                onDragEnd = drop,
-                onDragCancel = drop,
-                onDrag = follow,
-            )
+        try {
+            if (longPress) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { lift() },
+                    onDragEnd = drop,
+                    onDragCancel = drop,
+                    onDrag = follow,
+                )
+            } else {
+                detectDragGestures(
+                    onDragStart = { lift() },
+                    onDragEnd = drop,
+                    onDragCancel = drop,
+                    onDrag = follow,
+                )
+            }
+        } finally {
+            // The row left the window under the finger, which no callback tells: without this it
+            // would stay lifted and no other row could be.
+            drop()
         }
     }
 }

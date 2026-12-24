@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -148,6 +149,22 @@ class TodayHiddenCardsTest {
         stored.tryEmit(hiding(TodayCard.Sleep))
         advanceUntilIdle()
         assertEquals(everything - setOf(sleep, nights), repository.network.toSet())
+    }
+
+    /** Being seen does not cut short the wait that keeps days swiped past from asking. */
+    @Test
+    fun aLoadThatHasNotAskedYetIsLeftAlone() = runTest(dispatcher) {
+        val repository = FakeGarminRepository()
+        DayCalls.sleep.load(repository, day)
+        val before = repository.network.size
+        val vm = viewModel(repository, flowOf(TodayArrangement.Default))
+        advanceTimeBy(PrefetchFocusSink.SETTLE_MILLIS / 2)
+        assertNotNull(vm.state.value.content.data)
+        vm.refreshIfStale()
+        advanceTimeBy(PrefetchFocusSink.SETTLE_MILLIS / 4)
+        assertEquals(before, repository.network.size)
+        advanceUntilIdle()
+        assertEquals(everything, repository.network.toSet())
     }
 
     @Test

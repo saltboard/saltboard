@@ -124,7 +124,7 @@ background refresh follow. Trends, Me and the details ask for their own data, wh
 | Summary | always: steps, hint; Body Battery, intensity, calories, vitals, heart rate, Body Battery change and stress, blood oxygen |
 | Activities | always: the day's activity, hint |
 | Daily summaries of 28 days | always: a missing step goal, hint; intensity of the week, the usual of the vitals |
-| Night | sleep |
+| Night | sleep; the hint, only while sleep is shown |
 | Nights of 28 days | sleep (its insight) |
 | HRV | vitals |
 | Heart rate | heart rate; vitals (the resting HR where the summary has none) |

@@ -4,9 +4,9 @@
 <!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
      The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
 <resources>
-    <string name="arrange_title">Heute anpassen</string>
+    <string name="arrange_title">„Heute“ anpassen</string>
     <string name="arrange_settings_hint">Karten verschieben oder ausblenden</string>
-    <string name="arrange_hint">Zieh die Karten in deine Reihenfolge und schalte aus, was du ausblenden möchtest. Das gilt für jeden Tag. Die Werte bleiben unter Trends und Ich.</string>
+    <string name="arrange_hint">Zieh die Karten in die gewünschte Reihenfolge und schalte aus, was du ausblenden möchtest. Das gilt für jeden Tag. Die Werte bleiben unter „Trends“ und „Ich“.</string>
     <string name="arrange_always_on_top">Immer ganz oben</string>
     <string name="arrange_activity">Aktivität des Tages</string>
     <string name="arrange_vitals">Ruhe-HF, HFV und Stress</string>

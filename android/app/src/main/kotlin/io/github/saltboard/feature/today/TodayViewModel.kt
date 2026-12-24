@@ -94,8 +94,8 @@ class TodayViewModel(
     private var calls: List<DayCall<*>> = emptyList()
     private var wanted: Set<DayPart> = emptySet()
 
-    /** What the load in flight, or the last one, asked for: [wanted] at its start. */
-    private var asked: Set<DayPart> = emptySet()
+    /** What the load in flight asked for; null until it asks, for all that is [wanted] by then. */
+    private var asked: Set<DayPart>? = null
 
     /**
      * The parts of each day in memory: the one copy that loads, cache peeks and the steps
@@ -200,7 +200,7 @@ class TodayViewModel(
             return
         }
         // A load that began before a card was shown again does not bring that card.
-        if (loadJob?.isActive == true && asked.containsAll(wanted)) return
+        if (loadJob?.isActive == true && asked?.containsAll(wanted) != false) return
         val stale = needsRefresh(current.date, current.updatedAtMillis) || !complete(current.date)
         if (current.content.data != null && stale) load(refresh = false, debounce = false)
     }
@@ -247,6 +247,7 @@ class TodayViewModel(
         latestActivityJob?.cancel()
         val date = _state.value.date
         loading = date
+        asked = null
         _state.update {
             // A shown model is refreshed behind the wavy bar only when it needs it; a fresh one
             // (a cached neighbour, a settled day) is re-read from the cache without an indicator.

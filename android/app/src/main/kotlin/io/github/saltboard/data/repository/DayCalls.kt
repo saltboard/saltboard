@@ -87,8 +87,8 @@ object DayCalls {
 
     /**
      * What Today asks for on every day, whichever cards are hidden: the steps and the day's
-     * activity always show, and the hint card reads the same three. The 28 days hold the step goal
-     * of a day without its own.
+     * activity always show, and the hint card reads the same three (and the night, while the sleep
+     * card asks for it). The 28 days hold the step goal of a day without its own.
      */
     private val always: Set<DayCall<*>> = setOf(summary, activities, contextDays)
 

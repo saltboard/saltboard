@@ -6,7 +6,7 @@
 <resources>
     <string name="arrange_title">Ułóż ekran Dziś</string>
     <string name="arrange_settings_hint">Przesuwaj i ukrywaj karty</string>
-    <string name="arrange_hint">Przeciągnij karty w wybranej kolejności i wyłącz te, które chcesz ukryć. Dotyczy to każdego dnia. Ich wartości zostają w zakładkach Trendy i Ja.</string>
+    <string name="arrange_hint">Przeciągaj karty, aby ułożyć je w wybranej kolejności, i wyłącz te, które chcesz ukryć. Dotyczy to każdego dnia. Wartości ukrytych kart znajdziesz nadal w zakładkach Trendy i Ja.</string>
     <string name="arrange_always_on_top">Zawsze na górze</string>
     <string name="arrange_activity">Aktywność dnia</string>
     <string name="arrange_vitals">Tętno spoczynkowe, HRV i stres</string>
