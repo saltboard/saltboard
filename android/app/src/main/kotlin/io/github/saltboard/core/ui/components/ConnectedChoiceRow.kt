@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,9 +69,9 @@ import kotlinx.coroutines.flow.first
 /**
  * A single-select M3E connected button group (android/docs/design.md §12): the History card's range
  * selector (7D · 30D · 90D · 1Y) and its switch between what one chart shows (Weight · Body fat ·
- * Muscle · Body water; Body Battery's Daily range · Overnight charge), and the parts of joined
- * sessions (Whole · Part 1 · Part 2). TalkBack reads the choices
- * as radio buttons; a change plays a `SegmentTick`.
+ * Muscle · Body water; Body Battery's Daily range · Overnight charge), the length of the period
+ * Trends shows (Week · Month), and the parts of joined sessions (Whole · Part 1 · Part 2).
+ * TalkBack reads the choices as radio buttons; a change plays a `SegmentTick`.
  *
  * Every label is shown whole (docs/ux-i18n.md §2.1, §2.8): when each label fits its equal share of
  * the row in at most [maxLines] lines, broken only between words, the buttons share the row and
@@ -81,7 +83,8 @@ import kotlinx.coroutines.flow.first
  *
  * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
  * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
- * (a number and its unit).
+ * (a number and its unit). [buttonHeight] is the least height of the buttons: 40 dp inside a card
+ * (the touch target is 48 dp all the same), more where the group steers a whole screen.
  */
 @Composable
 fun <T> ConnectedChoiceRow(
@@ -91,6 +94,7 @@ fun <T> ConnectedChoiceRow(
     onSelect: (T) -> Unit,
     description: (@Composable (T) -> String)? = null,
     maxLines: Int = 2,
+    buttonHeight: Dp = ToggleButtonDefaults.MinHeight,
 ) {
     val labels = options.map { label(it) }
     val descriptions = description?.let { describe -> options.map { describe(it) } }
@@ -112,9 +116,9 @@ fun <T> ConnectedChoiceRow(
             }
         }
         if (fits || !constraints.hasBoundedWidth) {
-            SharedRow(choices, style, maxLines, onSelect)
+            SharedRow(choices, style, maxLines, buttonHeight, onSelect)
         } else {
-            ScrollingRow(choices, style, onSelect)
+            ScrollingRow(choices, style, buttonHeight, onSelect)
         }
     }
 }
@@ -133,6 +137,7 @@ private fun <T> SharedRow(
     choices: List<Choice<T>>,
     style: TextStyle,
     maxLines: Int,
+    buttonHeight: Dp,
     onSelect: (T) -> Unit,
 ) {
     Row(
@@ -145,7 +150,7 @@ private fun <T> SharedRow(
                 shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SHARED_PADDING_H,
                 onSelect = onSelect,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = buttonHeight),
             ) {
                 Text(
                     choice.label,
@@ -162,7 +167,12 @@ private fun <T> SharedRow(
 
 /** Buttons at their natural one-line width in a row that scrolls when they do not fit. */
 @Composable
-private fun <T> ScrollingRow(choices: List<Choice<T>>, style: TextStyle, onSelect: (T) -> Unit) {
+private fun <T> ScrollingRow(
+    choices: List<Choice<T>>,
+    style: TextStyle,
+    buttonHeight: Dp,
+    onSelect: (T) -> Unit,
+) {
     val scroll = rememberScrollState()
     // A drag against either end: the "wall" haptic (design.md §8) and the edge stretch (§2.4).
     val edgeHaptics = rememberScrollHaptics(scroll.interactionSource)
@@ -197,7 +207,7 @@ private fun <T> ScrollingRow(choices: List<Choice<T>>, style: TextStyle, onSelec
                 shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SCROLLING_PADDING_H,
                 onSelect = onSelect,
-                modifier = Modifier.onPlaced { coordinates ->
+                modifier = Modifier.heightIn(min = buttonHeight).onPlaced { coordinates ->
                     val at = Placement(
                         x = coordinates.positionInParent().x.roundToInt(),
                         width = coordinates.size.width,

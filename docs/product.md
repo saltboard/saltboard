@@ -38,21 +38,21 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Week, Month and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Trends (weeks and months) and Activities tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
 ### Navigation
 
-Material 3 `NavigationSuiteScaffold` (short bar on phones, wide rail on large screens) with
-**Today · Week · Month · Activities**. Slow signals (VO2max, HRV, resting HR, sleep regularity, weight and body
-composition) sit on Week and Month and in the metric details, compared with the person's own usual
+The Material 3 navigation suite (short bar on phones, wide rail on large screens) with
+**Today · Trends · Activities** ([ADR 0020](adr/0020-one-trends-tab.md)). Slow signals (VO2max, HRV, resting HR, sleep regularity, weight and body
+composition) sit on Trends and in the metric details, compared with the person's own usual
 ([ADR 0015](adr/0015-four-tabs.md)). Settings is a gear in the top app bar. Activity detail is pushed
 on top with a back arrow. Login is a separate graph, shown when no key is stored.
 
 ### Common behavior
 
-- **Date navigation:** Today, Week, Month and the metric details have a top bar with arrows and a horizontal swipe
+- **Date navigation:** Today, Trends and the metric details have a top bar with arrows and a horizontal swipe
   (pager), 3 years back; "Next" is disabled for the current period; tapping the title opens a picker
   (`ux-period-navigation.md`).
 - **Weeks** run Monday–Sunday (ISO) and months are calendar months, both by local `calendarDate`.
@@ -83,7 +83,10 @@ Layout and art: `ux-art.md` §5.
 Specified in `ux-home.md`: the steps, the day's activity, Body Battery and intensity, calories, sleep, the vitals, heart
 rate and stress over the day, then blood oxygen, weight, VO2max and fitness age. Tapping a metric opens its detail (`ux-metric-detail.md`).
 
-### Week and Month (priority order)
+### Trends (priority order)
+
+One week or one month, with a choice between the two under the attribution line; the same cards for both
+(`ux-period-navigation.md` §7).
 
 1. **Totals row:** steps, distance, active kcal, intensity minutes (vs. 150 per week goal), activity time.
 2. **Steps bar chart** per day (Month: per day, with a goal line).
@@ -142,7 +145,7 @@ session of the sport, a menu holds **Join with…** and the link.
   rounded corner drawn with continuous curvature, same radii, except the floating tab bar, which always has circular
   ends; `android/docs/design.md` §2.3). A stored choice is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
-    Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Week/Month Weight cards,
+    Your data stays in Garmin Connect." Off hides every weigh-in: Today's Weight card, the Weight card of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
 - **Clear saved data**: empties the cache; joined sessions stay, and the snackbar says so (ADR 0018).
@@ -162,7 +165,7 @@ session of the sport, a menu holds **Join with…** and the link.
 Paths are shortened (service prefixes dropped). Field names are checked against the synthetic fixtures in
 `fixtures/personal-api/`, which mirror live Personal API responses.
 
-| Metric | Today source → field | Week/Month source → field (aggregation) |
+| Metric | Today source → field | Trends source → field (aggregation) |
 |---|---|---|
 | Steps, goal | `usersummary/daily?calendarDate` → `totalSteps`, `dailyStepGoal` | `v2/dailysummaries` → `movement.steps.value` (sum), `.goal` |
 | Distance | → `totalDistanceMeters` | → `movement.steps.distanceInMeters` (sum) |

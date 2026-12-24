@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- VO2max and fitness age (docs/ux-fitness-metrics.md): the shared Fitness card and the two details. English only. -->
 <resources>
-    <!-- Fitness card (Today, Week, Month) -->
+    <!-- Fitness card (Today, Trends) -->
     <string name="fitness_card_title">Fitness</string>
     <string name="fitness_card_subtitle">Garmin estimates</string>
     <string name="fitness_vo2max">VO2max</string>

@@ -37,7 +37,7 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 
   No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges (90D, 1Y), where a
   usual range reads over weeks and months; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a
-  30-day VO2max mean is the line itself. Week/Month draw the same band on the resting HR card (the 28 days before the
+  30-day VO2max mean is the line itself. Trends draws the same band on the resting HR card (the 28 days before the
   period ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
   skeleton keep the band legend's place whenever the baseline is valid or still loading (`restingHrBandFits`), so
   the card does not grow when the baseline arrives.
@@ -105,7 +105,7 @@ Units per health.md §2; colors `primary` only. Fetch newest chunks first within
   TalkBack announces it (metric and day are one polite live region). The arrows, the picker
   and "Show day" spring the pager to their day. A day opens at the reader's place (`PagedScrollMemory`).
 - **Gestures on one page:** a horizontal drag that starts on a chart scrubs the chart and never changes the day (the
-  chart consumes its own drag, as on Week and Month); a drag anywhere else, the range buttons and the Weight metric
+  chart consumes its own drag, as on Trends); a drag anywhere else, the range buttons and the Weight metric
   switch included, changes the day once it passes the touch slop, and a tap on a button still selects it. These rows are
   connected button groups that fit the card and do not scroll; a group whose labels do not fit whole (German, French,
   200 % font; `android/docs/design.md` §4.1) scrolls instead and, like a chip row that scrolls, keeps its own drag and
@@ -144,7 +144,7 @@ the day (the wake-up day) as bars, with its own Min / Avg / Max. The charge is t
 in the daily summaries the card already loads (`dailysummaries`, `bodyBattery.activityEvents`), so the switch costs no
 request; naps (`NAP`) and the day's other charging are left out, and a night without a sleep event is a gap, not 0.
 The switch shows only when a loaded day has a charge. The Personal API gives the Body Battery level at wake-up only in
-the one-day summary (`usersummary/daily`, one request per day), so the detail and Week/Month show the overnight charge,
+the one-day summary (`usersummary/daily`, one request per day), so the detail and Trends show the overnight charge,
 not the wake-up level. No judgement: no "recovered", "fatigue" or colour beyond the series colour; the info text says
 it is Garmin's estimate, not a medical measurement.
 
@@ -181,8 +181,8 @@ same weigh-in.
 
 **The latest weigh-in of any age** is shown here, on Today's weight row (`ux-home.md` §5.8) and on the Week and
 Month Weight card of a period without weigh-ins (#143), each with the same backwards search (`QuietWeighInSearch` on
-Today and Week/Month: the same blocks and cache keys, so one fills the cache for the others) and the same "Last
-weigh-in ‹date›" line and out-of-date rule. On Week and Month that card shows the latest weigh-in on or before the
+Today and Trends: the same blocks and cache keys, so one fills the cache for the others) and the same "Last
+weigh-in ‹date›" line and out-of-date rule. On Trends that card shows the latest weigh-in on or before the
 period's end, muted (`onSurfaceVariant`), with the date line (the history icon when out of date) and its body fat; no
 change line and no average, since it is not the period's. A period with weigh-ins keeps its own card unchanged: its
 latest weigh-in is already the latest on or before its end. The search runs only while "Show weight" is on, in its own

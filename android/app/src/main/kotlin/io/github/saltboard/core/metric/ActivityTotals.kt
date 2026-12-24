@@ -7,7 +7,7 @@ import io.github.saltboard.data.model.ActivityListItem
 
 /*
  * Totals of a set of activities for the one-line summaries above activity lists
- * (docs/ux-activity-summaries.md): the Activities tab, Today's activities and Week/Month
+ * (docs/ux-activity-summaries.md): the Activities tab, Today's activities and Trends
  * "Activities by type". Pure and unit-tested in ActivityTotalsTest; formatting happens in
  * `ActivityTotalsLine`.
  */
@@ -54,7 +54,7 @@ data class ActivityTotals(
      * The parts of the summary line in their order (count, distance, time, water time, active
      * kcal); parts without data are left out, never shown as 0.
      *
-     * @param withCount false where the count is already on screen (Today's rows, the Week/Month
+     * @param withCount false where the count is already on screen (Today's rows, the Trends
      *   card header).
      */
     fun parts(withCount: Boolean): List<SummaryPart> = buildList {

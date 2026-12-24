@@ -155,7 +155,7 @@ fun TodayScreen(
                 subtitle = title.detail,
                 period = BarPeriod(
                     order = state.date.toEpochDay(),
-                    kind = PeriodKind.Day,
+                    kinds = listOf(PeriodKind.Day),
                     isCurrent = state.isToday,
                     canGoBack = state.date.isAfter(oldest),
                     canGoForward = state.canGoForward,
@@ -423,6 +423,6 @@ internal fun dayListPadding(): PaddingValues = PaddingValues(
 
 /**
  * Space between the top bar and the attribution line: the wavy refresh bar runs in it and never
- * covers the age of the data (Week and Month: the list's own padding).
+ * covers the age of the data (Trends: the list's own padding).
  */
 private val DAY_LIST_TOP = SaltboardSpacing.m

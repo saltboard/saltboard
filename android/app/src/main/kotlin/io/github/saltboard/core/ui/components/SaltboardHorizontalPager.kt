@@ -15,10 +15,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -36,7 +41,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
- * The app's only horizontal pager (Today, Week, Month, the metric details, Share;
+ * The app's only horizontal pager (Today, Trends, the metric details, Share;
  * android/docs/design.md §2.4): a
  * foundation [HorizontalPager] that settles on the motion scheme's `fastSpatialSpec` with a small
  * overshoot past the page and one bounce back ([pagerFlingBehavior]), stretches at the ends and
@@ -47,13 +52,15 @@ import kotlin.math.sign
  * touch before the touch slop decides its direction and the pages' lists always get their
  * vertical swipes (#147). `ArchitectureRulesTest` forbids a raw `HorizontalPager` anywhere else.
  *
- * @param reverseLayout page 0 at the end (Today, Week, Month: the newest page on the right in LTR).
+ * @param key a stable key of a page (its index without one).
+ * @param reverseLayout page 0 at the end (Today, Trends: the newest page on the right in LTR).
  */
 @Composable
 fun SaltboardHorizontalPager(
     state: PagerState,
     modifier: Modifier = Modifier,
     reverseLayout: Boolean = false,
+    key: ((page: Int) -> Any)? = null,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val motion = rememberPagerMotion()
@@ -71,13 +78,14 @@ fun SaltboardHorizontalPager(
         reverseLayout = reverseLayout,
         flingBehavior = fling,
         overscrollEffect = null,
+        key = key,
         pageContent = pageContent,
     )
 }
 
 /**
  * The period pager of a screen that steps through days, weeks or months (Today and the pushed Day,
- * Week, Month, the metric details): a [SaltboardHorizontalPager] with page 0, the current period,
+ * Trends, the metric details): a [SaltboardHorizontalPager] with page 0, the current period,
  * at the end and older periods towards the start (`reverseLayout`; RTL mirrors it). The screen's
  * state owns the shown period: a swipe reports the page it settles on through [onSettle], and when
  * [page] changes (arrows, picker, `⟲`, a "Show day" action) the pager springs there on the swipe's
@@ -87,6 +95,9 @@ fun SaltboardHorizontalPager(
  * @param page the page of the period the screen shows.
  * @param pageCount the current period and the older ones the screen can go back to.
  * @param onSettle called with the page a swipe settled on (also once with [page] at the start).
+ * @param series what the pages are, for a screen that can change it (weeks or months). With a new
+ *   series the pager stands on its [page] at once, without a movement, and the composition of the
+ *   shown page stays: its scroll place, and the button TalkBack is on.
  */
 @Composable
 fun SaltboardPeriodPager(
@@ -94,9 +105,18 @@ fun SaltboardPeriodPager(
     pageCount: Int,
     onSettle: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
+    series: Any = Unit,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val state = rememberPagerState(initialPage = page) { pageCount }
+    val keys = remember { PageKeys(series) }
+    // Before the pages compose again: a page whose key the pager cannot find by then is disposed.
+    if (keys.series != series) {
+        Snapshot.withoutReadObservation {
+            keys.changeTo(series, from = state.currentPage, to = page)
+            state.requestScrollToPage(page)
+        }
+    }
     val settled by rememberUpdatedState(onSettle)
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled(it) }
@@ -111,8 +131,39 @@ fun SaltboardPeriodPager(
         state = state,
         modifier = modifier,
         reverseLayout = true,
+        key = keys.key,
         pageContent = pageContent,
     )
+}
+
+/**
+ * The keys of a period pager's pages: a page's index within its [series]. When the series changes,
+ * the page that takes the shown one's place takes over its key, too, so to the pager it is the same
+ * page with other content.
+ */
+@Stable
+private class PageKeys(series: Any) {
+    var series: Any by mutableStateOf(series)
+        private set
+
+    /** How often the series has changed: keys of different series never meet. */
+    private var generation by mutableIntStateOf(0)
+
+    /** The page that took over a key, and that key. */
+    private var kept by mutableStateOf<Pair<Int, String>?>(null)
+
+    /** The key of a page; one instance, so the pager builds its keys again only after a change. */
+    val key: (Int) -> Any = { page -> keyOf(page) }
+
+    private fun keyOf(page: Int): String =
+        kept?.takeIf { it.first == page }?.second ?: "$generation/$page"
+
+    /** Hands the key of page [from] to page [to] of the [next] series. */
+    fun changeTo(next: Any, from: Int, to: Int) {
+        kept = to to keyOf(from)
+        generation++
+        series = next
+    }
 }
 
 /**

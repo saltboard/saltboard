@@ -7,7 +7,7 @@ import io.github.saltboard.core.stats.Polarity
 
 /*
  * Keys of the metric detail screen (docs/ux-metric-detail.md), shared by the screens that open it
- * (Today, Week, Month), the navigation route and feature/metricdetail.
+ * (Today, Trends), the navigation route and feature/metricdetail.
  */
 
 /** Where a metric's daily history comes from (each source has its own maximum range per request). */

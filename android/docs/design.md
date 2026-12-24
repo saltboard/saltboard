@@ -20,7 +20,7 @@ standard bars are the default and the translucent ones an option: `docs/adr/0019
 - **Edge-to-edge is mandatory.** On apps targeting Android 16, `windowOptOutEdgeToEdgeEnforcement` is disabled, and
   **predictive back** system animations are on by default. Apps that target Android 16 no longer receive `onBackPressed`.
   [behavior changes 16](https://developer.android.com/about/versions/16/behavior-changes-16)
-- `NavigationSuiteScaffold` (`material3-adaptive-navigation-suite`) with `NavigationSuiteItem`s shows the M3E **short navigation
+- `NavigationSuite` (`material3-adaptive-navigation-suite`) with `NavigationSuiteItem`s shows the M3E **short navigation
   bar** (`NavigationSuiteType.ShortNavigationBarCompact`) when the window is compact and the **wide navigation rail**
   (`WideNavigationRailCollapsed`) otherwise.
   [adaptive nav](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation)
@@ -106,7 +106,7 @@ by side in the vitals row, stay at least 61 apart.
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
 the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts stay vivid
-in dark mode and with a low-chroma wallpaper. Week, Month and the metric details use one each for steps,
+in dark mode and with a low-chroma wallpaper. Trends and the metric details use one each for steps,
 intensity minutes and Body Battery. `seriesSteps` is the brand teal and is also the default chart series color and the
 "today / selected bar" accent. Charts always carry labels, so color is never alone.
 
@@ -264,7 +264,7 @@ never for body text.
   back into it (`saltboardSharedContainer`, `sharedBounds` on `defaultSpatialSpec`, the content scaled, not re-measured);
   list and detail only cross-fade meanwhile. A predictive back gesture uses the card instead.
 - Press feedback on activity rows: the glyph morphs `Cookie9Sided → Circle` (`fastSpatialSpec`).
-- **Paging** (Today, Week, Month, the metric details, Share's designs): only through `SaltboardHorizontalPager`
+- **Paging** (Today, Trends, the metric details, Share's designs): only through `SaltboardHorizontalPager`
   (`core/ui/components/SaltboardHorizontalPager.kt`; `ArchitectureRulesTest` forbids a raw `HorizontalPager` or a
   hand-written swipe gesture elsewhere). The screens that step through days, weeks or months host it through one
   `SaltboardPeriodPager` (same file): page 0 is the current period at the end, a settled swipe tells the screen
@@ -276,6 +276,8 @@ never for body text.
   page width and at most 12 dp (one clear bounce, close to the limit on a swipe; the swing back is under 1 % of the
   page). Every settle ends exactly on the page, also at the first and last page, where the overshoot runs into the
   end (#147). Arrows, pickers and `⟲` use the same spring (`springToPage`; more than 3 pages away it jumps).
+  Where a screen changes what its pages are (Trends: weeks or months, `series`), the pager stands on the new page in
+  the same frame and the page changes in place.
 - **Edge spring** (`EdgeSpring`, `core/ui/motion/EdgeSpring.kt`; the pager, the scrolling chip rows of Activity
   detail and the Activities filters, and connected button groups that scroll, §4.1): a user drag past either end
   stretches the surface from the end the content ran out at, about 20 % of the pull at first and at most 6 % of its
@@ -292,12 +294,12 @@ never for body text.
 | Need | Compose API | Status |
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
-| App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1); or the floating tab bar (§11) | stable |
-| Top bar (Today, Week, Month, Activities; Day, metric details and joined sessions with a back arrow, the last with a menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
+| App nav (Today · Trends · Activities) | `NavigationSuite` + `NavigationSuiteItem` in the app's own `TabBarShell` (§4): short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1); or the floating tab bar (§11) | stable |
+| Top bar (Today, Trends, Activities; Day, metric details and joined sessions with a back arrow, the last with a menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
 | Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
-| Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week, Month and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
+| Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Trends and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
 | Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop, `CardTap` haptic. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
 | Two tiles side by side | `MetricTilePair`: `MetricTile` or `TopicTile` (a tile with content of its own); the label stands beside the badge while every label of the pair fits there (`CompactLayout.pairForm`) | stable |
 | Goal bar | `GoalBar` (straight) and `WavyGoalBar` (`LinearWavyProgressIndicator`, still) on a track of the same hue | stable / [exp] |
@@ -410,11 +412,11 @@ ACTIVITY DETAIL                     SETTINGS
 
 - *Loading with no cache:* each card shows its own skeleton of its final size (`docs/ux-empty-states.md` §2).
 - *Refreshing:* the surf-wave bar (section 10).
-- *Empty day or period:* Today, Week and Month never show a full-screen message. The cards keep their frames, and
+- *Empty day or period:* Today and Trends never show a full-screen message. The cards keep their frames, and
   only when the **whole** day or period has no data a hint card says why and offers one action (Open Garmin
   Connect, "Go to today" / "Go to this week" / "Go to this month", or Retry) (`docs/ux-empty-states.md` §3–5). On
-  Today it stands right under the steps and in for the sleep card; on Week and Month it sits at the top, under the
-  attribution. A partly empty period shows its empty days as gaps, with no hint card. The centred
+  Today it stands right under the steps and in for the sleep card; on Trends it sits at the top, under the
+  attribution and the length choice. A partly empty period shows its empty days as gaps, with no hint card. The centred
   `SaltboardStateView` is only for the Activities list (empty, a filter with no match, or failed with nothing
   cached) and for an activity detail that failed with nothing cached.
 - *Error:* a snackbar, with cached data kept on screen. Without a cache, a failed value shows `—` with its reason,
@@ -424,10 +426,19 @@ ACTIVITY DETAIL                     SETTINGS
   distance, floors, active kilocalories, intensity minutes, activity count and time, period totals) shows `0` when
   Garmin answered for the day. An **unknown value** (not synced, no reading, failed, offline with no cache) shows
   `—` in the number's slot, with no unit and a reason line ("not synced", "no reading", "offline", "not loaded"); the
-  cards of Today up to the vitals, the Week/Month totals, sleep and recovery cards and the metric detail hero keep their
+  cards of Today up to the vitals, the totals, sleep and recovery cards and the metric detail hero keep their
   frames this way. Cards that have nothing to show at all (heart rate, blood oxygen, weight, VO2max, Insights and
   the like) are hidden. On screens `docs/ux-empty-states.md` does not cover (activity detail), a missing stat or
   chart is hidden, never a `—`.
+
+**The tab bar over the pages** (`navigation/TabBarShell.kt`, both looks): the screens fill the window and the bar (or the
+rail) lies over them. A tab keeps the bar's place free itself: it knows it as `LocalTabBarInsets`, which `saltboardScaffoldInsets()`
+adds to its insets, and its lists run on behind the bar with that much padding at their end (`SaltboardScreenContent`,
+`withTranslucentChrome()`); beside a rail the whole page is narrower. A pushed screen has no such room. The place belongs to the
+kind of screen, not to whether the bar is drawn, and it is measured also while the bar is away. So opening a detail and
+going back, by button or gesture, never changes the height, the padding or the scroll place of the page under it: only
+the bar fades and slides by half its height (`defaultEffectsSpec`, `defaultSpatialSpec`). `TabPageRoomTest` checks every
+frame with both bars and the rail.
 
 ### 4.1 Small screens
 
@@ -438,12 +449,12 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Tab bars (M3E bar and rail, floating tab bar) | Every tab always shows its icon and its whole label, all four labels in one size, so nothing moves or changes when the tab does; the label is also the tab's name. The labels are single words, so a second line cannot help: where the longest one does not fit its tab ("Actividades", "Aktywności", "Aujourd’hui" at a large font), all four first lose the extra space between their letters and then get smaller until it fits: never below 12 dp, their size at 100 %, and never cut (`TabLabels`). In Spanish, the tightest language, at 200 % on a 360 dp phone they are about 1.3 times their size at 100 % in the M3E bar and 1.1 times in the floating bar. The bars grow with the label. The room of a label: a quarter of the window less 4 dp on each side in the M3E bar (72 dp at 320 dp), 60 dp less where it stands beside the icon (a phone on its side), 80 dp in the rail; in the floating bar 10 dp less than its tab, whose ends are round (64 dp at 320 dp, 70 dp at 360 dp). "Actividades" needs 68.5 dp at 100 %, 63 dp without the space between the letters; the Japanese tab says 運動, because アクティビティ, the word everywhere else and the title of the screen, needs 88 dp. |
+| Tab bars (M3E bar and rail, floating tab bar) | Every tab always shows its icon and its whole label, all labels in one size, so nothing moves or changes when the tab does; the label is also the tab's name. The labels are single words, so a second line cannot help: where the longest one does not fit its tab ("Actividades", "Aktywności", "Aujourd’hui" at a large font), all of them first lose the extra space between their letters and then get smaller until it fits: never below 12 dp, their size at 100 %, and never cut (`TabLabels`). With four tabs, in Spanish, the tightest language, at 200 % on a 360 dp phone they are about 1.3 times their size at 100 % in the M3E bar and 1.1 times in the floating bar. The bars grow with the label. The room of a label: a tab's share of the window less 4 dp on each side in the M3E bar (98 dp at 320 dp with three tabs, 72 dp with four), 60 dp less where it stands beside the icon (a phone on its side), 80 dp in the rail; in the floating bar 10 dp less than its tab, whose ends are round (64 dp at 320 dp and 70 dp at 360 dp with four tabs). "Actividades" needs 68.5 dp at 100 %, 63 dp without the space between the letters; the Japanese tab says 運動, because アクティビティ, the word everywhere else and the title of the screen, needs 88 dp. |
 | Floating tab bar | Side inset 8 dp instead of 16 dp below 360 dp. |
 | Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). Texts in a shared row are worded to fit it: a label on one line, at most two lines under the number. A word that is still wider than its tile's share (bold text of the system) sends the tiles into rows of their own too: never a cut or a break inside a word. Heights are minimums: tiles side by side are as tall as the tallest needs. |
 | Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
-| Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
+| Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
 | Main top bar (`SaltboardMainTopBar`) | By **effective width** (`CompactLayout.topBarForm`): from 340 dp one row of 64 dp; below 340 dp the date has the whole width under the row of title, arrows and settings; the arrows go under the date only where the widest title of the screen does not fit beside them, so they never move while the user steps; below 240 dp the bar scrolls away with the content, too (`rememberTopBarScroll`). Heights are minimums. A long title gets smaller down to `titleMedium`, then wraps between words; never an ellipsis. |
 | Other top app bars, dialogs, sheets | M3E components wrap their titles. |
@@ -677,7 +688,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
 - **List-row wave:** "for water activities, a delicate wave background on the list row (a
   full picture would wreck the layout)". `CardDecorationStrategy.forActivityRow` gives an activity row
   `Wave(CardWaveSize.Row)` for a water sport (`SportMotif.isWater`) with "Surf art" on, `None` otherwise; the
-  Activities tab and the Today, Week and Month activity lists use it. The band is 3 % of the row width (10–12 dp)
+  Activities tab and the Today and Trends activity lists use it. The band is 3 % of the row width (10–12 dp)
   inside the row's own bottom padding (no inset, the row keeps its height): two of the card wave's layers (far and
   near swell) in its back and front tones, drawn translucent over the segmented item's container and clipped to its
   shape, at alphas that land 1.10 / 1.22:1 light and 1.14 / 1.30:1 dark against the row (`cardWaveRowColors`,
@@ -780,7 +791,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or a water drop), respiration (a breeze),
 floors (dune steps), training readiness/status (the target).
 
-- **Where:** Today (every card, tile and row, in a `TopicBadge`), the Fitness card tiles of Week and Month, the metric detail hero (`duo` in `onSecondaryContainer`
+- **Where:** Today (every card, tile and row, in a `TopicBadge`), the Fitness card tiles of Trends, the metric detail hero (`duo` in `onSecondaryContainer`
   on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
   label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
   `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the
@@ -788,9 +799,9 @@ floors (dune steps), training readiness/status (the target).
 - The icons do not depend on the "Surf art" switch: they are the app's metric symbols. Only the sweat-loss stat tile
   swaps its full-colour coconut for the mono one when Surf art is off.
 
-### 10.2 Water-sport type icons and the Activities tab surfer
+### 10.2 Water-sport type icons and the icons of the tabs
 
-The water-sport activity glyphs and the Activities tab surfer are drawn for the app (no third-party art, nothing in
+The water-sport activity glyphs and the icons of the Trends and Activities tabs are drawn for the app (no third-party art, nothing in
 `NOTICE`) by the figure rules of `design/sport-art/README.md`: the rider travels right and faces the nose, fins sit under the tail,
 board riders stand upright-ish (chest up, torso over the board, knees slightly bent, hips pushed back toward the tail,
 arms out), towed riders lean back with the handle at the hips. Before/after sheets: `design/icons/sport-types/`.
@@ -807,7 +818,11 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
   70 % of the 24 dp box, centred), riding right with the board
   under the feet, nose a touch down, knees bent, hips back, arms out, over one light wavy water line. Filled (selected):
   solid figure and board; outlined (unselected): the same figure, the board as an outline; the water line is identical
-  in both. Its weight matches the calendar tab icons and Material's runner at 24 dp.
+  in both. Its weight matches the calendar tab icon and Material's runner at 24 dp.
+- **Trends tab** (`core/ui/art/TrendsIcons.kt`, `tools/generate_trends_icon.py`): a line that rises with a dip and ends in
+  an open arrow, 2 units wide, over the same wavy water line. Filled (selected): the area under the line is solid, 1 unit
+  away from it; outlined (unselected): the line and the water alone. The line rises to the right in every language, like
+  Material's own icon, although the charts run the other way in Arabic.
 
 ## 11. Translucent bars (experimental)
 
@@ -875,7 +890,7 @@ The release notes and the API dump disagree on two names; the dump wins:
   `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator`, the `ListItem(onClick, …) { content }` overloads,
   `SegmentedListItem`, `ListItemDefaults.segmentedShapes(index, count)`, `HorizontalCenteredHeroCarousel`,
   `Shapes.largeIncreased`/`extraLargeIncreased`/`extraExtraLarge`, the `Typography.*Emphasized` roles, the
-  `Typography(fontFamily = …)` constructor, `NavigationSuiteScaffold(navigationItems = { NavigationSuiteItem(…) }, …)`,
+  `Typography(fontFamily = …)` constructor, `NavigationSuite(type) { NavigationSuiteItem(…) }`,
   `NavigationSuiteType.ShortNavigationBarCompact`/`ShortNavigationBarMedium`/`WideNavigationRailCollapsed`/
   `WideNavigationRailExpanded`, `DropdownMenuPopup`, `DropdownMenuGroup`, `MenuDefaults.groupShape`/`itemShape`.
   Shared transitions (`SharedTransitionLayout`, `sharedBounds`, `rememberSharedContentState`) are stable in Compose

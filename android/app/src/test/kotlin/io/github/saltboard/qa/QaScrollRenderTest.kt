@@ -133,7 +133,7 @@ class QaScrollRenderTest {
     private fun render(screen: String): SyntheticAccount {
         val qaScreen = QaScreen.parse(screen)
         val app = SyntheticApp(compose.activity)
-        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
+        app.applySettings(ScreenshotRenderTest.start(qaScreen))
         val route = ScreenshotRenderTest.launchRoute(qaScreen, app.account)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container, route) }

@@ -6,8 +6,7 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_today">Dziś</string>
-    <string name="nav_week">Tydzień</string>
-    <string name="nav_month">Miesiąc</string>
+    <string name="nav_trends">Trendy</string>
     <string name="nav_activities">Aktywności</string>
     <string name="activities_title">Aktywności</string>
 

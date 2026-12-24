@@ -6,7 +6,7 @@ package io.github.saltboard.core.metric
 /**
  * The person's usual range, drawn as the baseline band behind a chart (docs/ux-metric-detail.md
  * "Usual band", docs/health.md §2.1): their own mean ± a fixed threshold, or Garmin's own HRV
- * balanced range. Never a population norm. One rule for the metric detail and the Week/Month
+ * balanced range. Never a population norm. One rule for the metric detail and the Trends
  * cards.
  */
 object UsualBand {

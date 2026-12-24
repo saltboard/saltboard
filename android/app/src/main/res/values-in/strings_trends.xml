@@ -6,6 +6,8 @@
      (%1$s, %2$d…) exactly as in values/. The trends_ref_* words fill trends_change_* ("Lebih tinggi dari
      minggu lalu", "… dari biasanya", "… dari sebelumnya"). -->
 <resources>
+    <string name="trends_length_week">Minggu</string>
+    <string name="trends_length_month">Bulan</string>
     <string name="trends_hint_week_not_synced_title">Belum ada yang tersinkron minggu ini</string>
     <string name="trends_hint_month_not_synced_title">Belum ada yang tersinkron bulan ini</string>
     <string name="trends_hint_week_not_synced_body">Pakai jam tangan Anda — setelah tersinkron dengan Garmin Connect, data minggu Anda muncul di sini.</string>

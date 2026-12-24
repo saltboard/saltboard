@@ -70,8 +70,7 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 2. Always prefix "≈" and always add a unit word ("palm trees", "pool lengths").
 3. **Rounding:** below 2 units, round to the nearest ¼. From 2 to 10, round to the nearest ½. Above 10, round to a whole number.
    Below 0.5 units, show no comparison (10 m of climbing shows just "10 m").
-4. Comparisons appear only in the activity detail (and, optionally, on the share image). **Never in charts, tables, lists, Week
-   or Month totals.**
+4. Comparisons appear only in the activity detail (and, optionally, on the share image). **Never in charts, tables, lists or the totals of Trends.**
 5. They are part of the **"Surf art"** setting (`ux-art.md` §4). When it is off, the sheet has no comparison (a
    tile with nothing else to explain is not tappable) and the sweat tile shows the mono coconut instead of the colour one.
 6. No motion beyond the card's own appearance; comparisons do not count up.

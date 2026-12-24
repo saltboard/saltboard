@@ -106,7 +106,7 @@ object ActivityFilterMemory {
  * ([sessionRows]); the rows are built from the loaded activities on [compute], follow [outings],
  * and change neither the paging nor the counts.
  *
- * @param initialFilter the filter of a list pushed from Week/Month; null for the Activities tab, which starts
+ * @param initialFilter the filter of a list pushed from Trends; null for the Activities tab, which starts
  *   with (and remembers) the last filter of the session.
  * @param storeFilter stores the tab's filter for the next launch; called for the tab only,
  *   never for a pushed list. What is stored is decided by [ActivityFilterPersistence].

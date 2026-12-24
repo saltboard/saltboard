@@ -5,7 +5,6 @@ package io.github.saltboard.feature.trends
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -22,8 +21,6 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,100 +42,17 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Week = ISO week (Monday to Sunday), Month = calendar month (product.md "Common behavior"). */
-enum class TrendsPeriod {
-    Week,
-    Month,
-    ;
-
-    fun rangeContaining(date: LocalDate): DateRange = when (this) {
-        Week -> DateRange.isoWeek(date)
-        Month -> DateRange.month(date)
-    }
-
-    fun shift(date: LocalDate, steps: Long): LocalDate = when (this) {
-        Week -> date.plusWeeks(steps)
-        Month -> date.plusMonths(steps)
-    }
-
-    /** The period right before [range] (previous week / previous calendar month). */
-    fun previous(range: DateRange): DateRange = rangeContaining(shift(range.start, -1))
-
-    /** Pager page of [range]: 0 = the period containing [today], 1 = the one before, ... */
-    fun pageOf(range: DateRange, today: LocalDate): Int = when (this) {
-        Week -> ChronoUnit.WEEKS.between(range.start, rangeContaining(today).start)
-        Month -> ChronoUnit.MONTHS.between(YearMonth.from(range.start), YearMonth.from(today))
-    }.toInt()
-
-    /** Last page: the period containing the day 3 years ago (product.md: "Prev/next works for 3 years back"). */
-    fun maxPage(today: LocalDate): Int = pageOf(rangeContaining(minDate(today)), today)
-
-    fun rangeForPage(page: Int, today: LocalDate): DateRange =
-        rangeContaining(shift(today, -page.toLong()))
-
-    companion object {
-        fun minDate(today: LocalDate): LocalDate = today.minusYears(HISTORY_YEARS.toLong())
-    }
-}
-
-data class TrendsUiState(
-    val period: TrendsPeriod,
-    val range: DateRange,
-    val today: LocalDate,
-    val content: UiState<TrendsSummary> = UiState(isLoading = true),
-    /** When the live data of the period (its last two days) was fetched; null for closed periods. */
-    val updatedAtMillis: Long? = null,
-    /** Garmin could not be reached on the last request ("Offline · saved 14:05"). */
-    val offline: Boolean = false,
-    /**
-     * The periods next to [range] whose summaries are already built (shown before, or read from the cache
-     * after prefetch): the pager draws them during a swipe instead of a skeleton.
-     */
-    val neighbours: Map<DateRange, TrendsSummary> = emptyMap(),
-    /** When Garmin's 429 cool-down ends (epoch millis); 0 = none. The rate-limit hint names it. */
-    val rateLimitedUntilMillis: Long = 0,
-    /**
-     * Garmin lists at least one activity (true) or none at all (false); null while not looked up.
-     * Looked up only for an empty current period without watch data before it (the Welcome card).
-     */
-    val anyActivityEver: Boolean? = null,
-) {
-    val canGoForward: Boolean get() = range.endInclusive.isBefore(today)
-    val isCurrent: Boolean get() = today in range
-
-    /**
-     * The fetch time behind "as of 14:05": only for the current period, the one with live data. A
-     * closed week or month is final, so it shows no age even when its last day is still settling.
-     */
-    val shownUpdatedAtMillis: Long? get() = updatedAtMillis.takeIf { isCurrent }
-
-    val page: Int get() = period.pageOf(range, today)
-    val maxPage: Int get() = period.maxPage(today)
-
-    /** docs/product.md: "Prev/next works for 3 years back". */
-    val canGoBack: Boolean get() = page < maxPage
-
-    /**
-     * The state of the neighbouring page of [other], drawn with its [summary] while the user swipes
-     * to it; without one (nothing of it built yet) the page shows its cards' skeletons.
-     */
-    fun neighbourPage(other: DateRange, summary: TrendsSummary?): TrendsUiState = copy(
-        range = other,
-        content = if (summary == null) UiState(isLoading = true) else UiState(data = summary),
-        updatedAtMillis = null,
-        neighbours = emptyMap(),
-    )
-}
-
 /**
- * Week and Month share this ViewModel (one instance per tab). Loads each part of the period, the
- * previous period (for "change vs last week/month"), the 28 days before the period (baseline,
+ * One week or month at a time, with the pages of both lengths in one memory, so changing the length
+ * shows a period that was seen or prefetched at once. Loads each part of the period, the previous
+ * period (for "change vs last week/month"), the 28 days before the period (baseline,
  * health.md) and the fitness age on its own and rebuilds the summary with [TrendsAggregator]
  * (pure, unit-tested) as each part arrives (android/docs/architecture.md section 3 "Per-card
  * loading").
  */
 class TrendsViewModel(
-    private val period: TrendsPeriod,
+    /** The length to open with. */
+    period: TrendsPeriod,
     private val repository: GarminRepository,
     /** Today's date and now (a fake clock in tests). */
     private val clock: AppClock = SystemAppClock,
@@ -166,6 +80,9 @@ class TrendsViewModel(
     val state: StateFlow<TrendsUiState> = _state.asStateFlow()
     private var loadJob: Job? = null
     private var neighboursJob: Job? = null
+
+    /** The week shown last: changing from its month back to weeks returns to it. */
+    private var lastWeek: DateRange? = null
 
     /** Reports the shown period to prefetch while the screen is visible. */
     private val focus = PrefetchFocusReporter(prefetcher)
@@ -257,30 +174,42 @@ class TrendsViewModel(
             (weightShown && parts[range]?.weighInSearch is Part.Failed)
 
     fun previous() {
-        if (_state.value.canGoBack) showContaining(period.shift(_state.value.range.start, -1))
+        val shown = _state.value
+        if (shown.canGoBack) showContaining(shown.period.shift(shown.range.start, -1))
     }
 
     fun next() {
-        if (_state.value.canGoForward) showContaining(period.shift(_state.value.range.start, 1))
+        val shown = _state.value
+        if (shown.canGoForward) showContaining(shown.period.shift(shown.range.start, 1))
     }
 
     fun showToday() = showContaining(clock.today())
 
-    fun showContaining(date: LocalDate) {
-        val today = clock.today()
-        val min = TrendsPeriod.minDate(today)
-        val target = when {
-            date.isAfter(today) -> today
-            date.isBefore(min) -> min
-            else -> date
-        }
-        val range = period.rangeContaining(target)
-        if (range == _state.value.range) return
+    /** Shows the period of the shown length that holds [date]. */
+    fun showContaining(date: LocalDate) = show(_state.value.period.rangeShown(date, clock.today()))
+
+    /**
+     * Changes to weeks or months: the period of that length that belongs to the shown one
+     * ([TrendsPeriod.counterpart]).
+     */
+    fun showLength(period: TrendsPeriod) {
+        val shown = _state.value
+        if (period != shown.period) show(counterpartOf(shown.range))
+    }
+
+    private fun counterpartOf(range: DateRange): DateRange =
+        TrendsPeriod.counterpart(range, clock.today(), lastWeek)
+
+    private fun show(range: DateRange) {
+        val shown = _state.value
+        if (range == shown.range) return
+        if (shown.period == TrendsPeriod.Week) lastWeek = shown.range
         val cached = recent[range]
         _state.update {
             it.copy(
+                period = TrendsPeriod.of(range),
                 range = range,
-                today = today,
+                today = clock.today(),
                 content = UiState(data = cached, isLoading = cached == null),
                 updatedAtMillis = parts[range]?.updatedAtMillis,
             )
@@ -293,7 +222,8 @@ class TrendsViewModel(
     }
 
     /** Pager page -> period (0 = current). */
-    fun showPage(page: Int) = showContaining(period.rangeForPage(page, clock.today()).start)
+    fun showPage(page: Int) =
+        showContaining(_state.value.period.rangeForPage(page, clock.today()).start)
 
     private fun load(refresh: Boolean, debounce: Boolean = false) {
         loadJob?.cancel()
@@ -337,7 +267,7 @@ class TrendsViewModel(
                 }
             }
             recent[range]?.let { checkNewUser(range, it, refresh) }
-            preloadNeighbours(range)
+            preloadNearby(range)
             focus.report(prefetchFocus(range))
         }
     }
@@ -383,7 +313,7 @@ class TrendsViewModel(
 
     /** The parts of [range] in memory; none yet when it was never read. */
     private fun partsOf(range: DateRange): TrendsParts =
-        parts[range] ?: TrendsParts.of(period, range)
+        parts[range] ?: TrendsParts.of(TrendsPeriod.of(range), range)
 
     /** True when every part of [range] is in memory: nothing more to read from the cache. */
     private fun complete(range: DateRange): Boolean = parts[range]?.allSettled == true
@@ -396,8 +326,9 @@ class TrendsViewModel(
     private suspend fun rebuild(range: DateRange, fromCache: Boolean = false) {
         val built = partsOf(range)
         if (!built.anyArrived) return
-        val summary =
-            withContext(compute) { TrendsAggregator.summarize(period, built, clock.today()) }
+        val summary = withContext(compute) {
+            TrendsAggregator.summarize(TrendsPeriod.of(range), built, clock.today())
+        }
         if (parts[range] !== built) return
         remember(range, summary)
         val updatedAt = built.updatedAtMillis
@@ -425,7 +356,7 @@ class TrendsViewModel(
      * replaced. Never goes to Garmin.
      */
     private suspend fun peekInto(range: DateRange) {
-        val empty = TrendsParts.of(period, range)
+        val empty = TrendsParts.of(TrendsPeriod.of(range), range)
         val today = clock.today()
         val cached = coroutineScope {
             TrendsRequests.all.map { async { it.peek(repository, empty, today) } }
@@ -500,10 +431,15 @@ class TrendsViewModel(
 
     /** The previous and (if it has started) the next period of [range]. */
     private fun neighboursOf(range: DateRange): List<DateRange> {
+        val period = TrendsPeriod.of(range)
         val next = period.rangeContaining(period.shift(range.start, 1))
         val started = next.takeIf { !it.start.isAfter(clock.today()) }
         return listOfNotNull(period.previous(range), started)
     }
+
+    /** The periods one gesture away from [range]: a swipe, or a tap on the other length. */
+    private fun nearby(range: DateRange): List<DateRange> =
+        neighboursOf(range) + counterpartOf(range)
 
     /** Puts the summaries of the periods next to the shown one into the state, for the pager. */
     private fun publishNeighbours() {
@@ -513,29 +449,30 @@ class TrendsViewModel(
         }
     }
 
-    /** Reads the periods next to [range] from the cache (no requests) when they are not in memory yet. */
-    private fun preloadNeighbours(range: DateRange) {
+    /** Reads the periods [nearby] [range] from the cache (no requests) when they are not in memory yet. */
+    private fun preloadNearby(range: DateRange) {
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
-            for (other in neighboursOf(range)) {
+            for (other in nearby(range)) {
                 if (!complete(other)) peekInto(other)
             }
         }
     }
 
     /**
-     * Prefetch finished [range]: if it is the shown period or next to it, read the parts not in
-     * memory yet from the cache now.
+     * Prefetch finished [range]: if it is the shown period or [nearby], read the parts not in memory
+     * yet from the cache now.
      */
     private suspend fun onPrefetched(range: DateRange) {
         val shown = _state.value.range
-        if (complete(range) || (range != shown && range !in neighboursOf(shown))) return
+        if (complete(range) || (range != shown && range !in nearby(shown))) return
         peekInto(range)
     }
 
     private fun prefetchFocus(range: DateRange) = PrefetchFocus.Period(
         range,
-        if (period == TrendsPeriod.Week) PeriodKind.Week else PeriodKind.Month,
+        if (TrendsPeriod.of(range) == TrendsPeriod.Week) PeriodKind.Week else PeriodKind.Month,
+        otherLength = counterpartOf(range),
     )
 
     /** The screen is visible again: prefetch around the shown period if it is loaded. */
@@ -553,7 +490,7 @@ class TrendsViewModel(
         repository.syncStatus.value.unreachableError(clock.nowMillis())
 
     private companion object {
-        /** Periods kept in memory: the shown one, its two neighbours and a few seen before. */
-        const val MAX_RECENT = 7
+        /** Periods kept in memory: the shown one, the three [nearby] and a few seen before. */
+        const val MAX_RECENT = 8
     }
 }

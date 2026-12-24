@@ -7,8 +7,7 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_today">اليوم</string>
-    <string name="nav_week">الأسبوع</string>
-    <string name="nav_month">الشهر</string>
+    <string name="nav_trends">الاتجاهات</string>
     <string name="nav_activities">الأنشطة</string>
     <string name="activities_title">الأنشطة</string>
 

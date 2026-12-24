@@ -4,6 +4,8 @@
 <!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
+    <string name="trends_length_week">Неделя</string>
+    <string name="trends_length_month">Месяц</string>
     <string name="trends_hint_week_not_synced_title">За эту неделю ещё ничего не синхронизировано</string>
     <string name="trends_hint_month_not_synced_title">За этот месяц ещё ничего не синхронизировано</string>
     <string name="trends_hint_week_not_synced_body">Наденьте часы — как только они синхронизируются с Garmin Connect, неделя заполнится здесь.</string>

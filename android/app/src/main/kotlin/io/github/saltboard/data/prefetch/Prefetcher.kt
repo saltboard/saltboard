@@ -120,7 +120,7 @@ class RepositoryPrefetchTarget(
  * (a 429 is the throttle). Optional budgets (per session and per rolling minute) are counted only
  * for requests that really go to Garmin, and separately for days and for weeks/months
  * ([BudgetKind]), so one kind never uses up the other's. A cache hit never waits for the per-minute
- * budget, and a new focus ends that wait at once (so Week/Month are still preloaded
+ * budget, and a new focus ends that wait at once (so Trends is still preloaded
  * after a day prefetch).
  *
  * @param clock today and epoch millis (virtual time in tests).

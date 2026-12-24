@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Week/Month Body Battery overnight charge (#48) and the Weight card of a period without
+ * The Trends Body Battery overnight charge (#48) and the Weight card of a period without
  * weigh-ins (#143), from [TrendsAggregator]. Synthetic values.
  */
 class TrendsChargeAndWeighInTest {

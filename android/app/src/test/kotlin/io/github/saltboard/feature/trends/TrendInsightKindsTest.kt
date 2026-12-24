@@ -16,7 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Week/Month insight severities and the per-day readers of the v2 daily summary. */
+/** Trends insight severities and the per-day readers of the v2 daily summary. */
 class TrendInsightKindsTest {
     @Test
     fun goalsArePositiveAndRemindersAreInfo() {

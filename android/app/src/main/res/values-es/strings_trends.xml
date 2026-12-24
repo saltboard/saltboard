@@ -4,6 +4,8 @@
 <!-- Spanish (neutral) (es). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
+    <string name="trends_length_week">Semana</string>
+    <string name="trends_length_month">Mes</string>
     <string name="trends_hint_week_not_synced_title">Aún no hay nada sincronizado esta semana</string>
     <string name="trends_hint_month_not_synced_title">Aún no hay nada sincronizado este mes</string>
     <string name="trends_hint_week_not_synced_body">Ponte el reloj: en cuanto se sincronice con Garmin Connect, tu semana se completará aquí.</string>

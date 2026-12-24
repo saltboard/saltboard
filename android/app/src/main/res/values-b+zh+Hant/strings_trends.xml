@@ -5,6 +5,8 @@
      Missing keys fall back to English. Garmin Connect Taiwan terms
      (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
+    <string name="trends_length_week">週</string>
+    <string name="trends_length_month">月</string>
     <string name="trends_hint_week_not_synced_title">本週還沒有同步任何資料</string>
     <string name="trends_hint_month_not_synced_title">本月還沒有同步任何資料</string>
     <string name="trends_hint_week_not_synced_body">戴上你的手錶——它與 Garmin Connect 同步後，本週的資料就會顯示在這裡。</string>

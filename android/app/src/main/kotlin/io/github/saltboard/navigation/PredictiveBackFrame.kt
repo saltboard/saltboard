@@ -8,7 +8,11 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -34,6 +38,7 @@ import io.github.saltboard.core.ui.components.LocalSaltboardNavAnimatedVisibilit
 import io.github.saltboard.core.ui.components.PredictiveBackTransform
 import io.github.saltboard.core.ui.components.SwipeEdge
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.translucent.LocalTabBarInsets
 import io.github.saltboard.core.ui.translucent.LocalTranslucentScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -179,7 +184,8 @@ private fun Int.toSwipeEdge(): SwipeEdge = when (this) {
 /**
  * Wraps every NavHost destination: provides its animated scope for container transforms
  * (`saltboardSharedContainer`) and its [LocalTranslucentScope] (the entry id, so translucent chrome
- * never samples another destination's content), and draws the predictive-back card (outgoing pushed
+ * never samples another destination's content), keeps the tab bar's place free on a tab
+ * ([TabBarShell]), and draws the predictive-back card (outgoing pushed
  * screen) or the dimmed parallax layer (the screen beneath) while [controller] tracks a gesture.
  *
  * Pushed screens also register a transition animation that does nothing visible but lasts the default
@@ -263,11 +269,26 @@ internal fun AnimatedContentScope.SaltboardDestinationFrame(
 
         else -> Modifier
     }
+    val tabBar = tabBarRoom(entry)
     CompositionLocalProvider(
         LocalSaltboardNavAnimatedVisibilityScope provides this,
         // Translucent bars: this destination's chrome samples only this destination's content.
         LocalTranslucentScope provides id,
+        LocalTabBarInsets provides tabBar,
     ) {
-        Box(Modifier.fillMaxSize().then(modifier)) { content() }
+        Box(Modifier.fillMaxSize().then(modifier).besideRail(tabBar)) { content() }
     }
 }
+
+/**
+ * The place the tab bar takes over the screen of [entry]: on a tab, null on a pushed screen. By the
+ * kind of screen, not by whether the bar is drawn, so the room of a tab under an arriving or leaving
+ * detail never changes.
+ */
+@Composable
+private fun tabBarRoom(entry: NavBackStackEntry): WindowInsets? =
+    LocalTabBarInsets.current.takeIf { entry.destination.topLevel() != null }
+
+/** Starts a tab beside the rail; under a bar the page runs on (`SaltboardScreenContent`). */
+private fun Modifier.besideRail(tabBar: WindowInsets?): Modifier =
+    if (tabBar == null) this else windowInsetsPadding(tabBar.only(WindowInsetsSides.Horizontal))

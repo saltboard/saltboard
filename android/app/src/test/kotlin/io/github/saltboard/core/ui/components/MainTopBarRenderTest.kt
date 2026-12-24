@@ -108,7 +108,8 @@ class MainTopBarRenderTest(private val language: String) {
         WindowSize.PHONES.forEach { size ->
             (periods.keys + ACTIVITIES).forEach { checkBar(size, it) }
             checkHeights(size, periods.keys + ACTIVITIES)
-            periods.keys.groupBy(::kindOf).forEach { (kind, names) -> checkForm(size, kind, names) }
+            periods.keys.groupBy(::kindsOf)
+                .forEach { (kinds, names) -> checkForm(size, kinds, names) }
         }
     }
 
@@ -119,7 +120,7 @@ class MainTopBarRenderTest(private val language: String) {
             subtitle = title.detail,
             period = BarPeriod(
                 order = 0,
-                kind = kindOf(name),
+                kinds = kindsOf(name),
                 isCurrent = name in CURRENT,
                 canGoBack = true,
                 canGoForward = name !in CURRENT,
@@ -188,17 +189,17 @@ class MainTopBarRenderTest(private val language: String) {
     }
 
     /**
-     * The arrows stand in the same place over every period of a kind, whatever its title. English
-     * has room for them beside the title; some languages write a week, or a day of another year, too
-     * long for a 320 dp phone.
+     * The arrows stand in the same place over every period of a screen, whatever its title: every
+     * day, and on Trends every week and month. English has room for them beside the title; some
+     * languages write a week, or a day of another year, too long for a 320 dp phone.
      */
-    private fun checkForm(size: WindowSize, kind: PeriodKind, names: List<String>) {
+    private fun checkForm(size: WindowSize, kinds: List<PeriodKind>, names: List<String>) {
         val settings = compose.activity.getString(R.string.settings_title)
         val beside = names.associateWith {
             val gear = button(size, it, settings).wholeBounds
             STEPS.all { step -> button(size, it, step).wholeBounds.overlapsRowOf(gear) }
         }
-        val what = "$language $size $kind: beside the title $beside"
+        val what = "$language $size $kinds: beside the title $beside"
         assertEquals(what, 1, beside.values.toSet().size)
         if (language == "en" && size.widthDp / size.fontScale >= BESIDE_FROM_DP) {
             assertTrue(what, beside.values.all { it })
@@ -298,6 +299,12 @@ class MainTopBarRenderTest(private val language: String) {
             name.contains("week", ignoreCase = true) -> PeriodKind.Week
             name.contains("month", ignoreCase = true) -> PeriodKind.Month
             else -> PeriodKind.Day
+        }
+
+        /** What the screen of [name] can show: Trends changes between weeks and months. */
+        private fun kindsOf(name: String): List<PeriodKind> = when (kindOf(name)) {
+            PeriodKind.Day -> listOf(PeriodKind.Day)
+            PeriodKind.Week, PeriodKind.Month -> listOf(PeriodKind.Week, PeriodKind.Month)
         }
 
         /** The effective width of a 360 dp phone at 130 % font. */

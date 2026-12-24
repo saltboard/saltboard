@@ -1,10 +1,11 @@
-# Period navigation (Today, Week, Month)
+# Period navigation (Today, Trends)
 
-How Today, Week and Month move between periods: the top bar, swipe, pickers and the Month calendar.
+How Today and Trends move between periods: the top bar, swipe, pickers, the Month calendar, and the change between
+weeks and months.
 
 ## 1. The top bar (`SaltboardMainTopBar`)
 
-One bar for Today, Week, Month and Activities, and for the screens pushed on them that show a day (Day, metric
+One bar for Today, Trends and Activities, and for the screens pushed on them that show a day (Day, metric
 details). It lies on the page's colour, without a divider.
 
 ```text
@@ -23,10 +24,10 @@ title, and the second line holds what the title leaves out. The year is in the t
 |---|---|---|
 | Day | "Today", "Yesterday" | "Wednesday, Dec 23" |
 | | "Dec 21", "Dec 21, 2025" | "Monday" |
-| Week | "This week", "Last week" | "Dec 21 – 27" |
+| Trends, week | "This week", "Last week" | "Dec 21 – 27" |
 | | "Dec 7 – 13" | "2026" |
 | | "Dec 28, 2026 – Jan 3, 2027" | none |
-| Month | "This month", "Last month" | "December 2026" |
+| Trends, month | "This month", "Last month" | "December 2026" |
 | | "October" | "2025" |
 | Activities | "Activities", no ▾ | "Newest first" |
 | Metric detail | the metric | "Today · Wed, Dec 23" |
@@ -54,8 +55,8 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
 
 Below 340 dp the arrows go under the date only where a title of the screen does not fit beside them on one line, at its
 smallest size. The widest title the screen can show decides (its names and a date of every month,
-`PeriodTitles.sampleTitles`; on a metric the metric's name), not the shown one, so the arrows never move while the user
-steps.
+`PeriodTitles.sampleTitles`, on Trends of weeks and months; on a metric the metric's name), not the shown one, so the
+arrows never move while the user steps or changes the length.
 
 Nothing is cut: a long title gets smaller, from `titleLarge` to `titleMedium`, and then wraps between words; the date
 wraps.
@@ -67,7 +68,7 @@ wraps.
 
 ## 2. Swipe
 
-Week, Month and the metric details (`ux-metric-detail.md`) get Today's reversed pager through one host,
+Trends and the metric details (`ux-metric-detail.md`) get Today's reversed pager through one host,
 `SaltboardPeriodPager` (on `SaltboardHorizontalPager`), with older periods on the left. A swipe settles on the motion scheme's spatial spring with a small overshoot; the arrows, picker and ⟲ call `springToPage` on the same spring, so content and title move together and every way of changing period feels the same. Haptics as in `android/docs/design.md` §8. Charts consume their own horizontal drag for scrubbing.
 
 ## 3. Pickers
@@ -86,7 +87,7 @@ Week, Month and the metric details (`ux-metric-detail.md`) get Today's reversed 
 
 ## 5. Tapping a day in the Month calendar
 
-**Push `DayRoute(date)` on the Month stack. Do not switch to the Today tab.**
+**Push `DayRoute(date)` on the stack of Trends. Do not switch to the Today tab.**
 
 - `DayRoute` renders the Today content for that date. Its top bar (section 1) has a back arrow ("Back") and no settings. The nav bar is hidden, as on Activity detail.
 - Back, including predictive back with a preview, returns to the same month and scroll position.
@@ -100,12 +101,14 @@ The app opens the tab that was open last, always at the current period, and keep
 
 | Case | Behaviour | Why |
 |---|---|---|
-| **Cold start** (launcher icon after the app was closed or killed) | Opens the tab shown last, at its **current** period: Today on today, Week on the current week, Month on the current month, Activities with its stored filter. Screens pushed on a tab (details, Day, Settings) are not restored; their tab opens instead. | The owner's rule. The period is never stored, so a relaunch can never land on a stale day; a detail screen days later is out of context. |
+| **Cold start** (launcher icon after the app was closed or killed) | Opens the tab shown last, at its **current** period: Today on today, Trends on the current week or month, whichever length was shown last, Activities with its stored filter. Screens pushed on a tab (details, Day, Settings) are not restored; their tab opens instead. | The owner's rule. The period is never stored, so a relaunch can never land on a stale day; a detail screen days later is out of context. |
 | **First launch, unknown tab** (a tab renamed or removed in a later build) | Today. | Safe default. |
+| **The tab of a build with a tab for weeks and one for months** (stored as `Week` or `Month`) | Trends with that length. | The names are the lengths' names, so one tolerant read is enough: the first start stores `Trends` and the length. |
 | **Recreation** (rotation, language change, process death while in Recents) | The system restores the back stack exactly; the launch rule is not asked. | Android norm: process death must be invisible. The period lives in each ViewModel, so even then Today shows today. |
+| **A saved state of another build** (an update while the app is in Recents) | A cold start: the state is dropped (`SavedByBuild`). | Android normally drops it itself. Where it does not, a back stack with a screen that no longer exists would crash the app. |
 | **Explicit request** (a future widget, notification, shortcut or deep link) | Wins over the stored tab. | The user asked for that screen. None exist yet; the policy takes the request as an input. |
 | **Back stack root** | The tab the app opened on. Back from another tab returns to it; Back on it leaves the app. After a sign-in: Today. | The tab you launch into acts as home for that session; no hidden Today underneath (it would load data for nothing). |
-| **Sign-out** | Forgets the tab and the filter. | The filter names the user's own sports; the next account starts clean on Today. |
+| **Sign-out** | Forgets the tab, the length of Trends and the filter. | The filter names the user's own sports; the next account starts clean on Today. |
 
 **Activities filters across launches:**
 
@@ -114,7 +117,7 @@ The app opens the tab that was open last, always at the current period, and keep
 | Types and groups | yes | A standing preference ("my surf sessions"). |
 | Relative periods: this week, this month, last 30 days, this year | yes | They resolve against today, so they roll over with the calendar (on 1 January "this year" is the new year) and never hide new activities. |
 | A fixed year or a custom range | **no**, app session only | Stored, a past year or range would hide every new activity after the next launch, which reads as "my run did not sync". |
-| A list pushed from Week/Month "Activities by type" | never | It is a view of that period, not the tab's filter. |
+| A list pushed from "Activities by type" on Trends | never | It is a view of that period, not the tab's filter. |
 
 **Visible "filters on" state:** already there and enough: selected type/period chips, the "Clear" chip, the summary
 line of the filtered set and, when nothing matches, the empty state with "Clear filters". No new text, no banner.
@@ -122,4 +125,32 @@ line of the filtered set and, when nothing matches, the empty state with "Clear 
 **Tab changes only from tab roots:** Login and pushed screens never change the stored tab.
 
 **Code (Android):** `navigation/LaunchPolicy.kt` (pure, `LaunchPolicyTest`), `AppPreferences.lastTab` /
-`activitiesFilter`, `feature/activities/ActivityFilterPersistence.kt` (stored form, `ActivityFilterPersistenceTest`).
+`trendsLength` / `activitiesFilter`, `feature/activities/ActivityFilterPersistence.kt` (stored form, `ActivityFilterPersistenceTest`).
+
+## 7. Trends: weeks and months in one tab
+
+Under the attribution line stands a connected button group **Week | Month** (`TrendsLengthChoice`): 48 dp high, over the
+whole width of the cards, and part of the list, so it scrolls away with it. It is there in every state, also while the
+cards load and over the hint card of an empty period.
+
+- **One page that changes in place.** The other length takes the place of the shown page in the same frame: no swipe, no
+  slide, no pages passed over. The list keeps its first card where both lengths have it (the calendar is only in the
+  month). What is not cached yet shows its skeletons, card by card.
+- **The period follows** (`TrendsPeriod.counterpart`):
+
+  | From | To |
+  |---|---|
+  | This week | This month, also when most of the week's days are in the next or the last month |
+  | Another week | The month that holds its Thursday. That is always the month of at least four of its days, and it is how ISO 8601 gives a week to a year |
+  | A month, while it is still the one the last shown week leads to | Back to that week |
+  | This month otherwise | This week |
+  | An older month otherwise | Its last full week (Monday to Sunday inside the month), which leads back to the same month |
+
+- **Everything else acts on the chosen length**: the title and its picker, `‹` `›`, the swipe, `⟲` and a tap on the
+  selected tab ("This week" or "This month"), pull to refresh, the range a card opens its metric with (`ux-metric-detail.md`).
+- **The length is remembered** over tab changes and for the next start (section 6). The period is not.
+- **Prefetch**: the period the other button opens is loaded after the neighbours of the shown one
+  (`android/docs/architecture.md` §10.1), so the change shows data at once.
+- **Haptics**: one `SegmentTick`, as in every group of choices.
+- **TalkBack** reads "Week, selected, 1 of 2" (a radio button in a group of two). After a change the focus stays on the
+  button that was tapped, because it is the same one (`TrendsTabTest`); the new title is announced as in section 1.

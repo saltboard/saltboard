@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Week and Month screens (feature/trends). English only. Wording follows health.md (no medical terms). -->
+<!-- Trends screen (feature/trends). English only. Wording follows health.md (no medical terms). -->
 <resources>
     <!-- Header and states -->
+    <!-- The two buttons that choose how long a period Trends shows. -->
+    <string name="trends_length_week">Week</string>
+    <string name="trends_length_month">Month</string>
     <!-- Empty periods (docs/ux-empty-states.md section 5) -->
     <string name="trends_hint_week_not_synced_title">Nothing synced this week yet</string>
     <string name="trends_hint_month_not_synced_title">Nothing synced this month yet</string>

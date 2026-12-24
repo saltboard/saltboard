@@ -64,7 +64,7 @@ class MainTopBarTalkBackTest {
                     subtitle = "Monday",
                     period = BarPeriod(
                         order = 1,
-                        kind = PeriodKind.Day,
+                        kinds = listOf(PeriodKind.Day),
                         isCurrent = isCurrent,
                         canGoBack = true,
                         canGoForward = !isCurrent,

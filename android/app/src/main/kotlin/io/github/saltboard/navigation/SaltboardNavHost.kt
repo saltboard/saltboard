@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
@@ -65,12 +66,16 @@ import kotlinx.coroutines.withContext
 /**
  * The NavHost inside a `SharedTransitionLayout` (container transforms), with the expressive
  * push / pop transitions and the M3 predictive-back card for pushed screens ([PredictiveBackController]).
+ *
+ * @param reselects how often each tab was tapped while it was shown.
+ * @param trendsLength the length Trends opens with; the screen writes the user's choice back.
  */
 @Composable
 internal fun SaltboardNavHost(
     navController: NavHostController,
     startDestination: Any,
     reselects: Map<TopLevelDestination, Int>,
+    trendsLength: MutableState<TrendsPeriod>,
 ) {
     val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
         navController.navigate(MetricDetailRoute(metric.name, date.toString(), range.name))
@@ -205,23 +210,15 @@ internal fun SaltboardNavHost(
                         updateBanner = updateBannerSlot(LocalAppContainer.current.updates),
                     )
                 }
-                destination<WeekRoute>(controller) {
+                destination<TrendsRoute>(controller) {
                     TrendsScreen(
-                        period = TrendsPeriod.Week,
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenMetric = openMetric,
-                        onOpenActivities = openActivities,
-                        reselectSignal = reselects[TopLevelDestination.Week] ?: 0,
-                    )
-                }
-                destination<MonthRoute>(controller) {
-                    TrendsScreen(
-                        period = TrendsPeriod.Month,
+                        length = trendsLength.value,
+                        onLength = { trendsLength.value = it },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenDay = { date -> navController.navigate(DayRoute(date.toString())) },
                         onOpenMetric = openMetric,
                         onOpenActivities = openActivities,
-                        reselectSignal = reselects[TopLevelDestination.Month] ?: 0,
+                        reselectSignal = reselects[TopLevelDestination.Trends] ?: 0,
                     )
                 }
                 destination<DayRoute>(controller) { entry ->

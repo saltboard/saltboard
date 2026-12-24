@@ -6,7 +6,6 @@ package io.github.saltboard.qa
 import android.content.Context
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
-import io.github.saltboard.navigation.TopLevelDestination
 import java.nio.file.Files
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -37,7 +36,7 @@ class SyntheticApp(
         FormatSymbols.load(context.resources)
     }
 
-    /** Stores [settings] (`key=value` by commas) and the tab the app opens on ([startTab]). */
-    fun applySettings(startTab: String = TopLevelDestination.Today.name, settings: String = "") =
-        runBlocking { container.applySettings(QaAppSettings.parse(settings), startTab) }
+    /** Stores [settings] (`key=value` by commas) and where the app opens ([start]). */
+    fun applySettings(start: QaStart = QaStart(), settings: String = "") =
+        runBlocking { container.applySettings(QaAppSettings.parse(settings), start) }
 }

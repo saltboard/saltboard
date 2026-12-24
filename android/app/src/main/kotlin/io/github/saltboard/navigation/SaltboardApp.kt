@@ -3,24 +3,18 @@
 
 package io.github.saltboard.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -29,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,25 +35,26 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
-import io.github.saltboard.core.ui.translucent.LocalTranslucentBottomBarClearance
 import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
+import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.feature.activities.ActivityFilterMemory
 import io.github.saltboard.feature.activities.ActivityFilterPersistence
+import io.github.saltboard.feature.trends.TrendsPeriod
 import kotlinx.coroutines.flow.first
 
 /**
- * Root composable: M3E short navigation bar / wide rail (only on top-level tabs) + the NavHost, or the floating
- * tab bar when the experimental translucent bars look is on ([TranslucentBarsShell]). Either way the tabs
- * always stay in view, with their labels.
+ * Root composable: the NavHost and, over it on the tabs, the M3E short navigation bar or wide rail
+ * ([StandardShell]), or the floating tab bar when the experimental translucent bars look is on
+ * ([TranslucentBarsShell]). Either way the tabs always stay in view, with their labels.
  * Login is shown whenever no key is stored (SessionManager.authState).
  *
- * A cold start opens the tab shown last, at its current period, with the stored Activities filter
- * ([LaunchPolicy], docs/ux-period-navigation.md 6).
+ * A cold start opens the tab shown last, at its current period, with the stored length of Trends
+ * and the stored Activities filter ([LaunchPolicy], docs/ux-period-navigation.md 6).
  *
  * [launchRoute], when signed in, is pushed once on top of that tab as if the user had opened
  * it there: the JVM screenshot renders (android/docs/qa-screenshots.md) open a detail screen
@@ -69,21 +63,10 @@ import kotlinx.coroutines.flow.first
 @Composable
 fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
     val authState by container.session.authState.collectAsStateWithLifecycle()
-    // The launch tab is saved with the activity, so a recreation (rotation, process death) builds
-    // the same graph as the back stack it restores; only a cold start reads the stored tab.
-    var startTabName by rememberSaveable { mutableStateOf<String?>(null) }
-    // The Activities filter is seeded once per process, before the first screen can read it.
-    var filterRestored by remember { mutableStateOf(ActivityFilterMemory.restored) }
-    LaunchedEffect(Unit) {
-        val prefs = container.preferences
-        if (!ActivityFilterMemory.restored) {
-            val stored = ActivityFilterPersistence.decode(prefs.activitiesFilter.first())
-            ActivityFilterMemory.restore(stored)
-        }
-        filterRestored = true
-        if (startTabName == null) startTabName = LaunchPolicy.startTab(prefs.lastTab.first()).name
-    }
-    if (authState == AuthState.Unknown || startTabName == null || !filterRestored) {
+    // The length Trends shows, and shows again after a tab switch or a recreation.
+    val trendsLength = rememberSaveable { mutableStateOf(TrendsPeriod.Week) }
+    val startTabName = rememberStartTabName(container.preferences, trendsLength)
+    if (authState == AuthState.Unknown || startTabName == null) {
         // DataStore not read yet (a few ms); the window background shows.
         Box(Modifier.fillMaxSize())
         return
@@ -105,6 +88,7 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
             // The next account starts on Today with no filter (it names this user's sports).
             rootTabName = TopLevelDestination.Today.name
             showLoginAfterSignOut(container, navController)
+            trendsLength.value = TrendsPeriod.Week
         }
     }
 
@@ -114,13 +98,13 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTopLevel = backStackEntry?.destination?.topLevel()
-    // Remember the tab for the next cold start; pushed screens and Login keep the stored one.
-    LaunchedEffect(currentTopLevel) {
-        LaunchPolicy.tabToStore(currentTopLevel)?.let { container.preferences.setLastTab(it) }
-    }
-    // M3E navigation from the window size class: the short navigation bar on phones, the wide navigation rail on
-    // wider windows; none on detail screens.
-    val navigationType = navigationTypeFor(currentTopLevel, currentWindowAdaptiveInfo())
+    StoreTabEffect(container.preferences, currentTopLevel, trendsLength.value)
+    // The tab the bar marks: on a pushed screen the one it was pushed on, for the bar that leaves
+    // and returns; also after a rotation on that screen.
+    var tabBelow by rememberSaveable { mutableStateOf(startTab.takeIf { signedIn }) }
+    SideEffect { if (currentTopLevel != null) tabBelow = currentTopLevel }
+    val barTab = currentTopLevel ?: tabBelow
+    val barShown = backStackEntry?.let { currentTopLevel != null }
 
     // Tapping the selected tab again: each screen jumps to its current period, or scrolls to the top.
     val reselects = remember { mutableStateMapOf<TopLevelDestination, Int>() }
@@ -136,23 +120,62 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
     // survive switching translucent bars on or off in Settings.
     val navHost =
         remember(navController) {
-            movableContentOf { SaltboardNavHost(navController, startDestination, reselects) }
+            movableContentOf {
+                SaltboardNavHost(navController, startDestination, reselects, trendsLength)
+            }
         }
 
     if (LocalSaltboardLook.current.isTranslucentBars) {
-        TranslucentBarsShell(
-            currentTopLevel = currentTopLevel,
-            currentEntryId = backStackEntry?.id,
-            onTab = onTab,
-        ) { navHost() }
-        return
+        TranslucentBarsShell(barShown, barTab, backStackEntry?.id, onTab) { navHost() }
+    } else {
+        StandardShell(barShown, barTab, onTab) { navHost() }
     }
+}
 
-    NavigationSuiteScaffold(
-        navigationItems = { SaltboardNavigationItems(currentTopLevel, navigationType, onTab) },
-        navigationSuiteType = navigationType,
-    ) {
-        navHost()
+/**
+ * The name of the tab the app opens on; null until the stored state is read. The tab is saved with
+ * the activity, so a recreation (rotation, process death) builds the same graph as the back stack it
+ * restores; only a cold start reads the stored tab, and with it the stored length of Trends into
+ * [trendsLength].
+ */
+@Composable
+private fun rememberStartTabName(
+    preferences: AppPreferences,
+    trendsLength: MutableState<TrendsPeriod>,
+): String? {
+    var startTabName by rememberSaveable { mutableStateOf<String?>(null) }
+    // The Activities filter is seeded once per process, before the first screen can read it.
+    var filterRestored by remember { mutableStateOf(ActivityFilterMemory.restored) }
+    LaunchedEffect(Unit) {
+        if (!ActivityFilterMemory.restored) {
+            val stored = ActivityFilterPersistence.decode(preferences.activitiesFilter.first())
+            ActivityFilterMemory.restore(stored)
+        }
+        filterRestored = true
+        if (startTabName == null) {
+            val lastTab = preferences.lastTab.first()
+            val length = preferences.trendsLength.first()
+            trendsLength.value = LaunchPolicy.trendsLength(length, lastTab)
+            startTabName = LaunchPolicy.startTab(lastTab).name
+        }
+    }
+    return startTabName.takeIf { filterRestored }
+}
+
+/**
+ * Stores the shown tab and the [length] of Trends for the next cold start; pushed screens and Login
+ * ([tab] is null) keep the stored ones. The length goes first: a stored tab that names it
+ * ([LaunchPolicy.startTab]) is overwritten only after it.
+ */
+@Composable
+private fun StoreTabEffect(
+    preferences: AppPreferences,
+    tab: TopLevelDestination?,
+    length: TrendsPeriod,
+) {
+    LaunchedEffect(tab, length) {
+        if (tab == TopLevelDestination.Trends) preferences.setTrendsLength(length.name)
+        LaunchPolicy.tabToStore(tab)?.let { preferences.setLastTab(it) }
     }
 }
 
@@ -169,16 +192,6 @@ private suspend fun showLoginAfterSignOut(
             launchSingleTop = true
         }
     }
-}
-
-/** The navigation bar or rail for [topLevel]'s window, or none on a pushed screen. */
-private fun navigationTypeFor(
-    topLevel: TopLevelDestination?,
-    adaptiveInfo: WindowAdaptiveInfo,
-): NavigationSuiteType = if (topLevel == null) {
-    NavigationSuiteType.None
-} else {
-    NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
 }
 
 /**
@@ -212,15 +225,41 @@ internal fun SaltboardNavigationItems(
 }
 
 /**
- * Translucent bars shell (docs/translucent-bars.md): content fills the window and the tab bar
- * floats over it as a translucent capsule, always in view on the tabs. Detail screens hide it.
- * Provides the backdrop that the screens record into and the chrome samples; [currentEntryId] (the
- * back stack's top entry) is the destination the tab bar samples. The screens keep as much room free
- * as the bar really takes ([FloatingTabBarLayout.clearance]), which grows with the font.
+ * The M3E navigation: the short navigation bar on phones, the wide navigation rail on wider windows
+ * (by the window size class).
+ */
+@Composable
+private fun StandardShell(
+    shown: Boolean?,
+    tab: TopLevelDestination?,
+    onTab: (TopLevelDestination) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val type = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+    val asRail = type != NavigationSuiteType.ShortNavigationBarCompact &&
+        type != NavigationSuiteType.ShortNavigationBarMedium
+    TabBarShell(
+        shown = shown,
+        asRail = asRail,
+        gap = 0.dp,
+        bar = {
+            if (tab != null) {
+                NavigationSuite(type) { SaltboardNavigationItems(tab, type, onTab) }
+            }
+        },
+        content = content,
+    )
+}
+
+/**
+ * Translucent bars (docs/translucent-bars.md): the tab bar floats over the screens as a translucent
+ * capsule. Provides the backdrop that the screens record into and the chrome samples;
+ * [currentEntryId] (the back stack's top entry) is the destination the tab bar samples.
  */
 @Composable
 private fun TranslucentBarsShell(
-    currentTopLevel: TopLevelDestination?,
+    shown: Boolean?,
+    tab: TopLevelDestination?,
     currentEntryId: String?,
     onTab: (TopLevelDestination) -> Unit,
     content: @Composable () -> Unit,
@@ -229,31 +268,18 @@ private fun TranslucentBarsShell(
     // The tab bar samples only the destination on top of the back stack, from the first frame of a
     // navigation on (the outgoing screen stays composed until its exit animation ends).
     SideEffect { backdrop.current = currentEntryId }
-    val quality = rememberTranslucentQuality()
-    val showBar = currentTopLevel != null
-    val layout = rememberFloatingTabBarLayout()
-    val clearance = if (showBar) layout.clearance else 0.dp
-    val motion = MaterialTheme.motionScheme
     CompositionLocalProvider(
         LocalTranslucentBackdrop provides backdrop,
-        LocalTranslucentQuality provides quality,
-        LocalTranslucentBottomBarClearance provides clearance,
+        LocalTranslucentQuality provides rememberTranslucentQuality(),
     ) {
-        Box(Modifier.fillMaxSize()) {
-            content()
-            AnimatedVisibility(
-                visible = showBar,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter =
-                    fadeIn(motion.defaultEffectsSpec()) +
-                        slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
-                exit =
-                    fadeOut(motion.defaultEffectsSpec()) +
-                        slideOutVertically(motion.defaultSpatialSpec()) { it / 2 },
-            ) {
-                FloatingTabBar(current = currentTopLevel, layout = layout, onSelect = onTab)
-            }
-        }
+        val layout = rememberFloatingTabBarLayout()
+        TabBarShell(
+            shown = shown,
+            asRail = false,
+            gap = FloatingTabBarDefaults.TopGap,
+            bar = { if (tab != null) FloatingTabBar(tab, layout, onSelect = onTab) },
+            content = content,
+        )
     }
 }
 
@@ -262,7 +288,7 @@ internal fun NavDestination.topLevel(): TopLevelDestination? =
         hierarchy.any { it.hasRoute(top.route::class) }
     }
 
-/** A tab root (Today, Week, Month, Activities) rather than a screen pushed on a tab's stack. */
+/** A tab root (Today, Trends, Activities) rather than a screen pushed on a tab's stack. */
 internal fun NavDestination.isTopLevel(): Boolean =
     topLevel() != null || hasRoute(LoginRoute::class)
 

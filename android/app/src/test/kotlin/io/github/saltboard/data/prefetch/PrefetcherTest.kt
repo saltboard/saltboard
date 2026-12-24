@@ -284,7 +284,7 @@ class PrefetcherTest {
     private val pastWeek = PrefetchFocus.Period(DateRange.isoWeek(focusDay), PeriodKind.Week)
 
     /**
-     * Regression: days that use up their session budget leave Week/Month their own, so periods
+     * Regression: days that use up their session budget leave Trends its own, so periods
      * still get neighbours.
      */
     @Test
@@ -385,7 +385,7 @@ class PrefetcherTest {
     }
 
     /**
-     * The Week tab opens on the current week at once after Today. The warmed week comes after
+     * Trends opens on the current week at once after Today. The warmed week comes after
      * the days and has its own budget, so a day prefetch that spent the days' budget still warms it.
      */
     @Test

@@ -31,7 +31,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Week and Month in the states the QA screenshots job renders them in (#144), with the real
+ * Trends in the states the QA screenshots job renders them in (#144), with the real
  * ViewModel over the job's synthetic repository: the `partly-loaded-period` data set loading and
  * offline, and the `failed` state.
  */

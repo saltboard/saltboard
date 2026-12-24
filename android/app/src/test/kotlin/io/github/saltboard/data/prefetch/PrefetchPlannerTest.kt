@@ -88,6 +88,52 @@ class PrefetchPlannerTest {
         )
     }
 
+    /**
+     * Trends also prefetches what a tap on the other length opens, after the neighbours: the month
+     * of the shown week (or the week of the month), with its comparison period. Not on mobile data.
+     */
+    @Test
+    fun trendsPrefetchesTheOtherLengthLast() {
+        val week = PrefetchFocus.Period(
+            week("2026-10-14"),
+            PeriodKind.Week,
+            otherLength = month("2026-10-01"),
+        )
+        assertEquals(
+            listOf(
+                PrefetchItem.Period(week("2026-10-05"), week("2026-09-28")),
+                PrefetchItem.Period(week("2026-10-19"), week("2026-10-12")),
+                PrefetchItem.Period(month("2026-10-01"), month("2026-09-01")),
+            ),
+            PrefetchPlanner.plan(week, today, metered = false),
+        )
+        val month = PrefetchFocus.Period(
+            month("2026-10-01"),
+            PeriodKind.Month,
+            otherLength = week("2026-10-19"),
+        )
+        assertEquals(
+            PrefetchItem.Period(week("2026-10-19"), week("2026-10-12")),
+            PrefetchPlanner.plan(month, today, metered = false).last(),
+        )
+        listOf(week, month).forEach { focus ->
+            val alone = focus.copy(otherLength = null)
+            assertEquals(
+                PrefetchPlanner.plan(alone, today, metered = true),
+                PrefetchPlanner.plan(focus, today, metered = true),
+            )
+            assertEquals(
+                PrefetchPlanner.plan(alone, today, metered = false),
+                PrefetchPlanner.plan(
+                    focus,
+                    today,
+                    metered = false,
+                    PrefetchRules.App.copy(otherLength = false),
+                ),
+            )
+        }
+    }
+
     @Test
     fun scopeIsConfigurable() {
         val d = LocalDate.parse("2026-11-20")

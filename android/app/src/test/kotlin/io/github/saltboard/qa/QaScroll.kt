@@ -22,7 +22,7 @@ sealed class QaScroll(val name: String?) {
 
     /**
      * The item of the screen's lazy list whose key is [key] at the top of the window: the keys
-     * of the Today, Day, Week and Month cards, written in lower case with hyphens (`body-battery`
+     * of the cards of Today, Day and Trends, written in lower case with hyphens (`body-battery`
      * for the card key `BodyBattery`, `weight`, `recovery-title`).
      */
     data class Item(val key: String) : QaScroll(key)

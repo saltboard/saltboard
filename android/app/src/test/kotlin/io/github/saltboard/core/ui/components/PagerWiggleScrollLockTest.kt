@@ -50,7 +50,7 @@ import org.robolectric.annotation.Config
 /**
  * A sideways wiggle (the finger moved left and right several times before it lifts) on
  * [SaltboardHorizontalPager] leaves the vertical lists of all its pages scrolling (#147), in the
- * nesting of Today, Week and Month: a Scaffold with a pinned top bar, pull-to-refresh around a
+ * nesting of Today and Trends: a Scaffold with a pinned top bar, pull-to-refresh around a
  * reversed pager, a list on every page.
  *
  * At the first page the wiggle pulls past the end (the edge double click says so) and stretches
@@ -169,7 +169,7 @@ class PagerWiggleScrollLockTest {
 
     @Test
     fun aWiggleAtTheFirstPageLeavesTheListsScrollingOnEveryPage() {
-        // Today, Week and Month open on their first page (the newest), on the right in LTR.
+        // Today and Trends open on their first page (the newest), on the right in LTR.
         setScreen()
         wiggle(towardsEndPx = -WIGGLE_STEP_PX)
         assertTrue("the wiggle did not pull past the first page", pulledPastTheEnd)

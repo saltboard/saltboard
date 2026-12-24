@@ -10,11 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.navigation.SavedByBuild
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
+        super.onCreate(SavedByBuild.ownOrNull(savedInstanceState))
         val container = (application as SaltboardApplication).container
         // The formatting locale (docs/ux-i18n.md 3.1) and the unit symbols in the app's language
         // for Format (3.2). A per-app language change, and a change of the phone's language without
@@ -24,5 +25,10 @@ class MainActivity : ComponentActivity() {
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(resources)
         setContent { SaltboardRoot(container) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        SavedByBuild.mark(outState)
     }
 }

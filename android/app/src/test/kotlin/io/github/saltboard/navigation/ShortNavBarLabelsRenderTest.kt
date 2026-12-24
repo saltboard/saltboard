@@ -4,11 +4,12 @@
 package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,17 +68,23 @@ class ShortNavBarLabelsRenderTest(private val language: String) {
     /** The bar or rail of [type] as the app draws it, with the last tab selected. */
     @Composable
     private fun Suite(type: NavigationSuiteType) {
-        NavigationSuiteScaffold(
-            navigationItems = {
-                SaltboardNavigationItems(
-                    current = TopLevelDestination.entries.last(),
-                    navigationType = type,
-                    onTab = {},
-                )
-            },
-            modifier = Modifier.height(HEIGHT),
-            navigationSuiteType = type,
-        ) {}
+        Box(Modifier.height(HEIGHT)) {
+            TabBarShell(
+                shown = true,
+                asRail = type == NavigationSuiteType.WideNavigationRailCollapsed,
+                gap = 0.dp,
+                bar = {
+                    NavigationSuite(type) {
+                        SaltboardNavigationItems(
+                            current = TopLevelDestination.entries.last(),
+                            navigationType = type,
+                            onTab = {},
+                        )
+                    }
+                },
+                content = {},
+            )
+        }
     }
 
     companion object {

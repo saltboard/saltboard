@@ -22,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Prefetch asks for exactly what the screens load (regression: Week/Month's fitness age and baseline
+ * Prefetch asks for exactly what the screens load (regression: the fitness age and baseline
  * must be prefetched too, or a swipe shows a skeleton): after the parts of an item ran, the screen's own calls
  * are all answered from the cache, and prefetch sent no request the screen would not send.
  */
@@ -70,7 +70,7 @@ class RepositoryPrefetchTargetTest {
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(week, previous)
         RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item).forEach { it.fetch() }
-        // Week/Month read every PeriodCalls part on its own: the period's and its comparison
+        // Trends reads every PeriodCalls part on its own: the period's and its comparison
         // period's own parts, the baseline and the fitness age.
         val shown = repo.cachedOnly {
             PeriodCalls.own.forEach { it.load(repo, week, today) }

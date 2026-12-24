@@ -42,7 +42,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /*
- * Period charts for Week and Month (design.md section 5), drawn with Compose Canvas:
+ * Period charts for Trends (design.md section 5), drawn with Compose Canvas:
  * bars with a goal line and a highlighted bar, lines with an optional band (HRV baseline), range bars
  * (Body Battery high/low), a horizontal share bar (activities by type) and the Month calendar heat-grid.
  *

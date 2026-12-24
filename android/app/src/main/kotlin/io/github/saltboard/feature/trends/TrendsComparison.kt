@@ -13,7 +13,7 @@ import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate
 
 /*
- * What the change lines of Week and Month compare (docs/health.md section 2, "Comparisons use
+ * What the change lines of Trends compare (docs/health.md section 2, "Comparisons use
  * completed days"). The big numbers and the charts show every day up to today; a change line
  * reads only the days that [comparableDays] allows. Pure Kotlin, tested in TrendsComparisonTest.
  */
@@ -91,7 +91,7 @@ class PeriodComparison(
 }
 
 /**
- * The daily summaries behind a Week/Month page: those of the shown period ([shown]), of the
+ * The daily summaries behind a page of Trends: those of the shown period ([shown]), of the
  * period before it ([before], null while loading) and of the 28-day [baseline].
  */
 internal class PeriodDays(

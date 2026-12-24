@@ -160,7 +160,7 @@ class PagerSnapBackTest {
 
     @Test
     fun aSnapBackOnAReversedPagerLandsOnThePageAndScrollsVertically() {
-        // Today, Week and Month: page 0 on the right, older pages to the left.
+        // Today and Trends: page 0 on the right, older pages to the left.
         setPager(reverseLayout = true)
         shortDrag(stepPx = 4f, steps = 15)
         assertOnThePage("reversed", 0)
@@ -169,7 +169,7 @@ class PagerSnapBackTest {
 
     @Test
     fun aSnapBackRightToLeftLandsOnThePageAndScrollsVertically() {
-        // Today, Week and Month in Arabic: page 0 on the left, older pages to the right.
+        // Today and Trends in Arabic: page 0 on the left, older pages to the right.
         setPager(reverseLayout = true, layoutDirection = LayoutDirection.Rtl)
         shortDrag(stepPx = -4f, steps = 15)
         assertOnThePage("right to left", 0)

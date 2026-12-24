@@ -101,7 +101,8 @@ class QaAppSettingsTest {
         assertTrue(failure("surf_mode=maybe").contains("expected on or off"))
         assertTrue(failure("units=furlongs").contains("expected metric or imperial"))
         assertTrue(failure("clock_format=13h").contains("24h"))
-        assertTrue(failure("last_tab=Home").contains("Week"))
+        assertTrue(failure("last_tab=Home").contains("Trends"))
+        assertTrue(failure("trends_length=Year").contains("Month"))
         assertTrue(failure("units").contains("not key=value"))
         assertTrue(failure("=on").contains("not key=value"))
     }

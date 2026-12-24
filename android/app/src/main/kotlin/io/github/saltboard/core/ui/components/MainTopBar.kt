@@ -58,7 +58,7 @@ import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.roundToInt
 
 /**
- * The top bar of Today, Week, Month and Activities, and of the day and metric screens pushed on
+ * The top bar of Today, Trends and Activities, and of the day and metric screens pushed on
  * them (android/docs/design.md §3): [title] with ▾, which opens the picker, [subtitle] under it,
  * then ‹ › and the settings. It lies on the page's colour, without a divider.
  *
@@ -274,12 +274,12 @@ private fun TitleRowButtons(
  */
 @Composable
 private fun stepsFitBesideTitle(title: String, period: BarPeriod, room: Dp): Boolean {
-    val kind = period.kind
-    val titles = if (kind == null) {
+    val kinds = period.kinds
+    val titles = if (kinds.isEmpty()) {
         listOf(title)
     } else {
-        remember(kind, Format.locale()) { PeriodTitles.sampleTitles(kind) } +
-            kind.words.map { stringResource(it.word) }
+        remember(kinds, Format.locale()) { kinds.flatMap { PeriodTitles.sampleTitles(it) } } +
+            kinds.flatMap { it.words }.map { stringResource(it.word) }
     }
     val width = with(LocalDensity.current) { widestSmallTitle(titles).toDp() }
     return width + PICKER_ICON_SIZE + ROUNDING <= room
@@ -373,7 +373,7 @@ private fun MainTopBarPreviews() {
         subtitle = subtitle,
         period = BarPeriod(
             order = if (current) 1 else 0,
-            kind = PeriodKind.Day,
+            kinds = listOf(PeriodKind.Day),
             isCurrent = current,
             canGoBack = true,
             canGoForward = !current,

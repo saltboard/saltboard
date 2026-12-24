@@ -14,10 +14,9 @@
     <string name="channel_dev" translatable="false">DEV</string>
 
     <!-- Navigation: the tabs' labels. One short word, at most about 11 letters: they are always shown
-         whole, and the longest one decides the size of all four at a large font. -->
+         whole, and the longest one decides the size of all at a large font. -->
     <string name="nav_today">Today</string>
-    <string name="nav_week">Week</string>
-    <string name="nav_month">Month</string>
+    <string name="nav_trends">Trends</string>
     <string name="nav_activities">Activities</string>
     <!-- Activities as a title, on their screen and on Today: the full word where the tab needs a
          shorter one (ja). -->

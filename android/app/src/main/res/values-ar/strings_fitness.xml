@@ -4,7 +4,7 @@
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      VO2max and fitness age. Keep placeholders exactly as in values/. -->
 <resources>
-    <!-- Fitness card (Today, Week, Month) -->
+    <!-- Fitness card (Today, Trends) -->
     <string name="fitness_card_title">اللياقة</string>
     <string name="fitness_card_subtitle">تقديرات Garmin</string>
     <string name="fitness_vo2max">VO2max</string>

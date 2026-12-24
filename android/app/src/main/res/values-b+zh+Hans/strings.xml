@@ -6,8 +6,7 @@
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="nav_today">今天</string>
-    <string name="nav_week">周</string>
-    <string name="nav_month">月</string>
+    <string name="nav_trends">趋势</string>
     <string name="nav_activities">活动</string>
     <string name="activities_title">活动</string>
     <string name="action_back">返回</string>

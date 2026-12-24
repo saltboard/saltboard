@@ -73,12 +73,14 @@ class QaContainer(
     )
 
     /**
-     * Stores [settings] and the tab a cold start opens ([lastTab], a `TopLevelDestination` name).
+     * Stores [settings] and where a cold start opens the app ([start]): the screen input decides
+     * the tab and the length of Trends, not a setting.
      */
-    suspend fun applySettings(settings: QaAppSettings, lastTab: String?) {
+    suspend fun applySettings(settings: QaAppSettings, start: QaStart) {
         store.edit {
             settings.applyTo(it)
-            if (lastTab != null) it[LAST_TAB] = lastTab
+            it[LAST_TAB] = start.tab.name
+            start.length?.let { length -> it[TRENDS_LENGTH] = length.name }
         }
     }
 
@@ -88,10 +90,12 @@ class QaContainer(
     }
 
     private companion object {
-        /** The real key ([PreferenceSchema]): the screen input decides the tab, not a setting. */
-        val LAST_TAB by lazy {
-            @Suppress("UNCHECKED_CAST")
-            (PreferenceSchema.entries.getValue("last_tab").key as Preferences.Key<String>)
-        }
+        /** The app's own keys ([PreferenceSchema]). */
+        val LAST_TAB by lazy { key("last_tab") }
+        val TRENDS_LENGTH by lazy { key("trends_length") }
+
+        @Suppress("UNCHECKED_CAST")
+        private fun key(name: String): Preferences.Key<String> =
+            PreferenceSchema.entries.getValue(name).key as Preferences.Key<String>
     }
 }

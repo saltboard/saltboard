@@ -365,7 +365,7 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK use `FontFamily.Default` for text (§2.2, §2.3).
 5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).
 6. RTL only: charts mirror their x axis, mixed numeric runs are isolated, `ar-XB` pass on every screen.
-7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Week, Month, metric
+7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Trends (both lengths), metric
    detail, Activities (filters), activity detail (stats, laps, charts, zones), Share (all formats), Settings,
    Login; share previews.
 8. The pull request that adds the language lists it in its "Owner check" section; the owner checks the language

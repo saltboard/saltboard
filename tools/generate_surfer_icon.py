@@ -15,8 +15,8 @@ The water line is cut back 1 unit around the surfer and the board, so the figure
 
 Usage: python3 tools/generate_surfer_icon.py [--preview out.png [--compare DIR]]
   (needs shapely; cairosvg for --preview). --compare DIR draws the other tab icons next to it from Material icon
-  SVGs in DIR named <icon>_materialicons.svg and <icon>_materialiconsoutlined.svg (icon = today, date_range,
-  calendar_month, directions_run), e.g. from github.com/google/material-design-icons src/action/<icon>/.
+  SVGs in DIR named <icon>_materialicons.svg and <icon>_materialiconsoutlined.svg (icon = today,
+  directions_run), e.g. from github.com/google/material-design-icons src/action/<icon>/.
 Check the preview at real size (24 and 48 px, the 2x/3x nav bar) in light and dark before shipping a change.
 """
 
@@ -198,7 +198,7 @@ def preview(target: str, filled: str, outlined: str, compare: Path | None) -> No
 
     tabs = []
     if compare:
-        for icon in ["today", "date_range", "calendar_month"]:
+        for icon in ["today"]:
             tabs.append((_material(compare, f"{icon}_materialicons"), _material(compare, f"{icon}_materialiconsoutlined")))
     tabs.append((filled, outlined))
     runner = (

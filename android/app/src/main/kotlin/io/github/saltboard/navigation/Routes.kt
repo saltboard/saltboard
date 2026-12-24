@@ -5,16 +5,14 @@ package io.github.saltboard.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
+import io.github.saltboard.core.ui.art.TrendsFilledIcon
+import io.github.saltboard.core.ui.art.TrendsOutlinedIcon
 import kotlinx.serialization.Serializable
 
 /*
@@ -28,11 +26,9 @@ data object LoginRoute
 @Serializable
 data object TodayRoute
 
+/** One week or one month; which of the two is a choice kept outside the route (`SaltboardApp`). */
 @Serializable
-data object WeekRoute
-
-@Serializable
-data object MonthRoute
+data object TrendsRoute
 
 @Serializable
 data object ActivitiesRoute
@@ -52,7 +48,7 @@ data class JoinedRoute(val activityId: Long)
 data class ShareRoute(val activityId: Long)
 
 /**
- * One day (Today content for [date], ISO `YYYY-MM-DD`), pushed from the Month calendar on the Month stack.
+ * One day (Today content for [date], ISO `YYYY-MM-DD`), pushed from the Month calendar of Trends.
  * Not a top-level destination, so the nav bar is hidden (docs/ux-period-navigation.md section 5).
  */
 @Serializable
@@ -67,7 +63,7 @@ data class MetricDetailRoute(val metric: String, val date: String, val range: St
 
 /**
  * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO dates),
- * pushed from Week/Month "Activities by type" on the current tab's stack. Null = no such filter.
+ * pushed from "Activities by type" on Trends on the current tab's stack. Null = no such filter.
  */
 @Serializable
 data class FilteredActivitiesRoute(val group: String?, val start: String?, val end: String?)
@@ -103,7 +99,7 @@ data object NetworkLogRoute
 data class NetworkLogEntryRoute(val entryId: Long)
 
 /**
- * Destinations of the navigation bar/rail (product.md: Today, Week, Month, Activities).
+ * Destinations of the navigation bar/rail (product.md: Today, Trends, Activities).
  * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,
  * [icon] (outlined) otherwise.
  */
@@ -114,8 +110,7 @@ enum class TopLevelDestination(
     val selectedIcon: ImageVector,
 ) {
     Today(TodayRoute, R.string.nav_today, Icons.Outlined.Today, Icons.Filled.Today),
-    Week(WeekRoute, R.string.nav_week, Icons.Outlined.DateRange, Icons.Filled.DateRange),
-    Month(MonthRoute, R.string.nav_month, Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
+    Trends(TrendsRoute, R.string.nav_trends, TrendsOutlinedIcon, TrendsFilledIcon),
     Activities(
         ActivitiesRoute,
         R.string.nav_activities,

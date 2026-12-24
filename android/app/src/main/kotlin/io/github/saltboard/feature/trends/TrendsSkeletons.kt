@@ -42,7 +42,7 @@ import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
 
 /*
- * Week/Month cards while their own parts load (docs/ux-empty-states.md section 2): grey blocks
+ * Trends cards while their own parts load (docs/ux-empty-states.md section 2): grey blocks
  * in the layout of the loaded card (the same paddings, gaps, text styles and chart height), so
  * nothing shifts when the data arrives. Each skeleton has the lines its card shows when every
  * part has data; TrendsSkeletonRenderTest measures each against its card. The callers give each

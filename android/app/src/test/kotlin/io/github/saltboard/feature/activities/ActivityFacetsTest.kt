@@ -58,7 +58,7 @@ class ActivityFacetsTest {
         val facets = buildFacets(history, complete = true, filter = ActivityFilter(), today = today)
         // Walk and hike holds walking + hiking; Run, Swim and Water sports hold one type each.
         assertEquals(listOf(GroupOption(ActivityGroup.Walk, 11)), facets.groups)
-        // A group from Week/Month stays offered even if it holds one type.
+        // A group from Trends stays offered even if it holds one type.
         val fromWeek =
             buildFacets(history, true, ActivityFilter(groups = setOf(ActivityGroup.Run)), today)
         assertEquals(

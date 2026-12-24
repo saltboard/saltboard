@@ -43,8 +43,7 @@ class RoutesTest {
     fun objectRoutesStaySingletons() {
         assertEquals(LoginRoute, roundTrip(LoginRoute.serializer(), LoginRoute))
         assertEquals(TodayRoute, roundTrip(TodayRoute.serializer(), TodayRoute))
-        assertEquals(WeekRoute, roundTrip(WeekRoute.serializer(), WeekRoute))
-        assertEquals(MonthRoute, roundTrip(MonthRoute.serializer(), MonthRoute))
+        assertEquals(TrendsRoute, roundTrip(TrendsRoute.serializer(), TrendsRoute))
         assertEquals(ActivitiesRoute, roundTrip(ActivitiesRoute.serializer(), ActivitiesRoute))
         assertEquals(SettingsRoute, roundTrip(SettingsRoute.serializer(), SettingsRoute))
         assertEquals(LicensesRoute, roundTrip(LicensesRoute.serializer(), LicensesRoute))
@@ -57,10 +56,10 @@ class RoutesTest {
     }
 
     @Test
-    fun navigationBarHasTheFourProductDestinations() {
+    fun navigationBarHasTheProductDestinations() {
         val bar = TopLevelDestination.entries
         assertEquals(
-            listOf(TodayRoute, WeekRoute, MonthRoute, ActivitiesRoute),
+            listOf(TodayRoute, TrendsRoute, ActivitiesRoute),
             bar.map {
                 it.route
             },

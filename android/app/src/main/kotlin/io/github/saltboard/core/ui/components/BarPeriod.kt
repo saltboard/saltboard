@@ -17,8 +17,8 @@ import java.time.LocalDate
  *
  * @property order orders periods for the title's animation: an older one is smaller (its first
  *   epoch day).
- * @property kind what the title names, so the bar knows how wide it can get; null when the title
- *   does not change with the period (a metric).
+ * @property kinds what the title can name on this screen, so the bar knows how wide it can get;
+ *   empty when the title does not change with the period (a metric).
  * @property isCurrent today, this week or this month: there is nothing to go back to.
  */
 class BarPeriod(
@@ -28,7 +28,7 @@ class BarPeriod(
     val canGoForward: Boolean,
     val labels: BarPeriodLabels,
     val actions: BarPeriodActions,
-    val kind: PeriodKind? = null,
+    val kinds: List<PeriodKind> = emptyList(),
 )
 
 /** What the bar's title and buttons do. */

@@ -48,7 +48,7 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * The shared "Fitness" card of Week and Month (docs/ux-fitness-metrics.md section 2.1):
+ * The shared "Fitness" card of Trends (docs/ux-fitness-metrics.md section 2.1):
  * Garmin's VO2max and fitness age as two tiles, each its own clickable that opens its detail. A missing tile
  * leaves the other the full width; callers hide the card when [FitnessCardModel.isEmpty]. A stale
  * VO2max estimate puts the [Vo2StaleInfoButton] in the card's title row.

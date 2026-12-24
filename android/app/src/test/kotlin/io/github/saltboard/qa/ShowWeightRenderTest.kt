@@ -56,7 +56,7 @@ class ShowWeightRenderTest {
     private fun render(appSettings: String, bodyFat: Boolean) {
         val screen = QaScreen.parse("metric-fitness-age")
         val app = SyntheticApp(compose.activity)
-        app.applySettings(ScreenshotRenderTest.startTab(screen), appSettings)
+        app.applySettings(ScreenshotRenderTest.start(screen), appSettings)
         compose.mainClock.autoAdvance = false
         val route = ScreenshotRenderTest.launchRoute(screen, app.account)
         compose.setContent { SaltboardRoot(app.container, route) }
