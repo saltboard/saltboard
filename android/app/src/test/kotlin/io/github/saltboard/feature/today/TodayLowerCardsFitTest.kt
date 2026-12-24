@@ -58,6 +58,7 @@ class TodayLowerCardsFitTest(language: String) : TodayFitTest(language) {
                 "fitness" to { FitnessRows(TodaySamples.fitness, onOpen = {}) },
             ),
         )
+        assertSideBySide("change and stress", "past change")
     }
 
     companion object {

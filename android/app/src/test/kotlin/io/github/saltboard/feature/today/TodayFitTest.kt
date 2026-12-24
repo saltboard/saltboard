@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -58,6 +60,23 @@ abstract class TodayFitTest(private val language: String) {
                 }
         }
         assertNoProblems(problems)
+    }
+
+    /**
+     * The two tiles of [pairs], shown by [assertWhole], share one row wherever the window is wide
+     * enough for its text: nothing in them asks for more than half of the screen.
+     */
+    internal fun assertSideBySide(vararg pairs: String) {
+        val apart = WindowSize.PHONES
+            .filter { !CompactLayout.tileForm(it.widthDp.toFloat(), it.fontScale).ownRow }
+            .flatMap { size -> pairs.map { size to it } }
+            .filter { (size, name) ->
+                compose.onAllNodes(
+                    size.holds() and hasAnyAncestor(hasTestTag(name)) and hasClickAction(),
+                    useUnmergedTree = true,
+                ).fetchSemanticsNodes().map { it.positionInRoot.y }.distinct().size != 1
+            }
+        assertNoProblems(apart.map { (size, name) -> "$language $size $name: not in one row" })
     }
 
     private fun textProblems(size: WindowSize, name: String): List<String> {

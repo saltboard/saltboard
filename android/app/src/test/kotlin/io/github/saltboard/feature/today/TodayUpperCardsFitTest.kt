@@ -48,31 +48,36 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     )
 
     @Test
-    fun theTilesAndTheCaloriesAreWhole() = assertWhole(
-        cards = mapOf<String, @Composable () -> Unit>(
-            "pair" to { Pair(TodaySamples.bodyBattery, TodaySamples.intensity, today) },
-            "past day" to {
-                Pair(
-                    TodaySamples.bodyBattery.copy(levelAt = 24.0),
-                    TodaySamples.intensity.copy(isWeekly = false),
-                    pastDay,
-                )
-            },
-            "missing pair" to {
-                Pair(BodyBatteryModel(), TodaySamples.intensity.copy(minutes = null), today)
-            },
-            "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
-            "usual calories" to { CaloriesCard(CaloriesModel(2_087, 487, 1_600), onOpen = {}) },
-            "total only" to {
-                CaloriesCard(CaloriesModel(0, null, null), {}, caption = CaloriesCaption.AfterSync)
-            },
-            "missing calories" to { CaloriesCard(null, onOpen = {}) },
-        ),
-        skeletons = mapOf<String, @Composable () -> Unit>(
-            "usual calories" to {
-                CaloriesSkeleton()
-            },
-        ),
+    fun theTilesAndTheCaloriesAreWhole() {
+        assertWhole(tilesAndCalories, caloriesLoading)
+        assertSideBySide("usual pair", "pair", "past day")
+    }
+
+    private val tilesAndCalories = mapOf<String, @Composable () -> Unit>(
+        "usual pair" to {
+            val battery = TodaySamples.bodyBattery.copy(level = 55)
+            Pair(battery, TodaySamples.intensity.copy(minutes = 123), today)
+        },
+        "pair" to { Pair(TodaySamples.bodyBattery, TodaySamples.intensity, today) },
+        "past day" to {
+            Pair(
+                TodaySamples.bodyBattery.copy(levelAt = 24.0),
+                TodaySamples.intensity.copy(isWeekly = false),
+                pastDay,
+            )
+        },
+        "missing pair" to {
+            Pair(BodyBatteryModel(), TodaySamples.intensity.copy(minutes = null), today)
+        },
+        "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
+        "usual calories" to { CaloriesCard(CaloriesModel(2_087, 487, 1_600), onOpen = {}) },
+        "total only" to {
+            CaloriesCard(CaloriesModel(0, null, null), {}, caption = CaloriesCaption.AfterSync)
+        },
+        "missing calories" to { CaloriesCard(null, onOpen = {}) },
+    )
+    private val caloriesLoading = mapOf<String, @Composable () -> Unit>(
+        "usual calories" to { CaloriesSkeleton() },
     )
 
     @Composable

@@ -13,10 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Constraints
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
@@ -27,7 +34,6 @@ import io.github.saltboard.core.ui.chart.SegmentSwatch
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.BesideOrBelow
 import io.github.saltboard.core.ui.components.CardSkeleton
-import io.github.saltboard.core.ui.components.EvenColumns
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TopicBadge
@@ -89,7 +95,7 @@ internal fun CaloriesCard(
                 if (parts != null) {
                     BesideOrBelow(
                         wide = WidePart.Aside,
-                        gap = SaltboardSpacing.s,
+                        gap = SaltboardSpacing.xs,
                         main = { CaloriesTotal(calories.total) },
                         aside = { CaloriesParts(parts) },
                     )
@@ -185,21 +191,67 @@ private fun CaloriesParts(calories: CaloriesModel) {
                 SaltboardStackSegment(maxOf(resting.toDouble(), floor), restingColor),
             ),
         )
-        EvenColumns(gap = SaltboardSpacing.s, rowGap = SaltboardSpacing.xxs) {
-            LegendEntry(activeColor, active, stringResource(R.string.today_calories_active))
-            LegendEntry(restingColor, resting, stringResource(R.string.today_calories_resting))
+        Layout(
+            content = {
+                SegmentSwatch(activeColor)
+                LegendEntry(active, stringResource(R.string.today_calories_active))
+                SegmentSwatch(restingColor)
+                LegendEntry(resting, stringResource(R.string.today_calories_resting))
+            },
+            measurePolicy = PartsLegend,
+        )
+    }
+}
+
+/**
+ * The legend of a bar of two parts, given as swatch, text, swatch, text. While both texts fit on one
+ * line each stands under its end of the bar and needs no swatch, which leaves the card low; else they
+ * stand one under the other, each behind its swatch.
+ */
+private object PartsLegend : MeasurePolicy {
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = measurables[1].maxIntrinsicWidth(height) + SaltboardSpacing.xs.roundToPx() +
+        measurables[3].maxIntrinsicWidth(height)
+
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val gap = SaltboardSpacing.xs.roundToPx()
+        val texts = listOf(measurables[1], measurables[3])
+        val needed = texts.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } + gap
+        // A parent that asks for the height without a width gets the height of one line.
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else needed
+        if (needed <= width) {
+            val (first, second) = texts.map { it.measure(Constraints()) }
+            return layout(width, maxOf(first.height, second.height)) {
+                first.placeRelative(0, 0)
+                second.placeRelative(width - second.width, 0)
+            }
+        }
+        val swatches = listOf(measurables[0], measurables[2]).map { it.measure(Constraints()) }
+        val indent = swatches.first().width + gap / 2
+        val lines = texts.map { it.measure(Constraints(maxWidth = width - indent)) }
+        return layout(width, lines.sumOf { it.height }) {
+            var y = 0
+            lines.zip(swatches).forEach { (line, swatch) ->
+                swatch.placeRelative(0, y + (line.height - swatch.height) / 2)
+                line.placeRelative(indent, y)
+                y += line.height
+            }
         }
     }
 }
 
-/** A swatch, the number and the word: "211 active". */
+/** The number and the word: "211 active". */
 @Composable
-private fun LegendEntry(color: Color, number: Int, word: String) {
+private fun LegendEntry(number: Int, word: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
-        SegmentSwatch(color)
         Text(
             Format.integer(number),
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
