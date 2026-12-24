@@ -7,12 +7,13 @@ package io.github.saltboard.core.ui
  * [value], a formatted number with its unit, with its parts held together in a sentence: on one
  * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
  * spaces; Chinese and Japanese lines may end between any two characters ("1時 / 間11分"), so there
- * a word joiner stands between all of them. For the eye only: TalkBack reads the plain value.
+ * a joiner without a width stands between all of them. For the eye only: TalkBack reads the plain
+ * value.
  */
 fun unbroken(value: String): String {
     val spaced = value.replace(' ', NO_BREAK_SPACE)
     val joined = spaced.any(::endsLinesAnywhere)
-    val held = if (joined) spaced.toList().joinToString(WORD_JOINER) else spaced
+    val held = if (joined) spaced.toList().joinToString(JOINER) else spaced
     return Bidi.inSentence(held)
 }
 
@@ -27,4 +28,9 @@ private val SCRIPTS_WITHOUT_SPACES = setOf(
 )
 
 private const val NO_BREAK_SPACE = '\u00A0'
-private const val WORD_JOINER = "\u2060"
+
+/**
+ * U+FEFF, in the line breaking class of the word joiner (U+2060). Unlike that one it is also known
+ * to the `java.text.BreakIterator` of the JVM, with which the tests measure the narrowest width.
+ */
+private const val JOINER = "\uFEFF"

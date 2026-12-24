@@ -123,8 +123,8 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   ("آخر ٢٨ ليلة ٦س ٤٨د"), `Bidi.inSentence` sets a value of Arabic letters between right-to-left marks instead:
   Android draws the parts of an isolate in the wrong order there.
 - A value that must not break across lines goes through `unbroken`: no-break spaces, `Bidi.inSentence`, and, because a
-  Chinese or Japanese line may end between any two characters ("1時 / 間11分"), a word joiner (U+2060) between all of its
-  characters there. TalkBack gets the plain value.
+  Chinese or Japanese line may end between any two characters ("1時 / 間11分"), a joiner without a width (U+FEFF) between all of
+  its characters there. TalkBack gets the plain value.
 - RTL strings: a translation whose first strong character is Latin or a placeholder (`Garmin …`, `%1$s …`)
   starts with `&#x200F;` (RIGHT-TO-LEFT MARK), so the paragraph still resolves right to left.
 - Text: Arabic is set in the system font (Noto Naskh/Sans Arabic): `typographyFor(locale)` switches the whole

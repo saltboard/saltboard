@@ -88,7 +88,7 @@ class ActivityFactsTest {
         for (tag in listOf("ja", "zh-Hans", "ar", "pl")) {
             Locale.setDefault(Locale.forLanguageTag(tag))
             val spoken = startFact(evening, dated = true, is24Hour = false, spoken = true)
-            assertFalse("$tag $spoken", spoken.any { it in "\u2060\u00A0" })
+            assertFalse("$tag $spoken", spoken.any { it in "\uFEFF\u00A0" })
         }
     }
 }
