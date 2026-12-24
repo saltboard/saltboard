@@ -120,14 +120,16 @@ class TrendsTabTest {
     @Test
     fun aRotationKeepsTheMonth() = keepsAnOlderMonth { app ->
         RuntimeEnvironment.setQualifiers("+w891dp-h411dp-land")
-        recreate(app)
+        compose.activityRule.scenario.recreate()
+        show(app)
     }
 
     /** The system ended the process in Recents: only the saved state is left, no ViewModel. */
     @Test
     fun theEndOfTheProcessKeepsTheMonth() = keepsAnOlderMonth { app ->
+        compose.activityRule.scenario.recreate()
         compose.runOnUiThread { compose.activity.viewModelStore.clear() }
-        recreate(app)
+        show(app)
     }
 
     private fun keepsAnOlderMonth(restart: (SyntheticApp) -> Unit) {
@@ -150,12 +152,6 @@ class TrendsTabTest {
         length(R.string.trends_length_month).assertIsSelected()
         tab(R.string.nav_trends).assertIsSelected()
         assertEquals("another month", month, previousPeriod())
-    }
-
-    /** The system makes the activity again and gives it the state it saved. */
-    private fun recreate(app: SyntheticApp) {
-        compose.activityRule.scenario.recreate()
-        show(app)
     }
 
     @Test
