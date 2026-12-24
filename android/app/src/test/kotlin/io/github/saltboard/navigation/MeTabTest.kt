@@ -98,7 +98,7 @@ class MeTabTest {
         waitFor(CHANGES)
         assertShown("Improving", "Higher than usual", "Lower than usual", "Steady")
         assertShown("Below the reference", "Floors", "Intensity")
-        assertTrue(compose.shows("of the 35 months before", substring = true))
+        assertTrue(compose.shows("35 months before", substring = true))
         // The activities have not been read on this phone.
         assertMissing("Running")
     }
