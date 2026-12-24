@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.feature.today.TodayFitTest
 import io.github.saltboard.feature.trends.TrendsSamples.failing
@@ -52,8 +53,12 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
         )
     }
 
-    private fun card(card: TrendsCard, summary: TrendsSummary): @Composable () -> Unit =
-        { TrendsCardOf(card, summary, TrendsCardActions({}, {})) }
+    /** [card] with what it opens, as on the page: its tiles are found by their click. */
+    private fun card(card: TrendsCard, summary: TrendsSummary): @Composable () -> Unit = {
+        CompositionLocalProvider(LocalOpenMetric provides {}, LocalOpenActivities provides {}) {
+            TrendsCardOf(card, summary, TrendsCardActions({}, {}))
+        }
+    }
 
     private fun assertCards(cards: List<TrendsCard>) = assertWhole(
         cards.associate { "${it.key} week" to card(it, week) } +
