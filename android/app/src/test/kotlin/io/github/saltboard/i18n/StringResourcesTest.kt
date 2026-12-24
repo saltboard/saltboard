@@ -119,7 +119,13 @@ class StringResourcesTest {
             .filter { entry -> entry.items.values.any(TIME_ARTICLE::containsMatchIn) }
             .map { "${it.file}: ${it.name}" }
         assertEquals("an article before a placeholder", emptyList<String>(), found)
-        listOf("a las %1\$s", "%1\$s às %2\$s", "das %1\$s às %2\$s").forEach {
+        listOf(
+            "a las %1\$s",
+            "desde las %1\$s",
+            "%1\$s às %2\$s",
+            "das %1\$s até %2\$s",
+            "entre as %1\$s e %2\$s",
+        ).forEach {
             assertTrue(it, TIME_ARTICLE.containsMatchIn(it))
         }
     }
@@ -389,7 +395,7 @@ class StringResourcesTest {
 
         /** "a las %1$s", "às %1$s", "das %1$s": an article that depends on the hour. */
         val TIME_ARTICLE =
-            Regex("""(?<!\p{L})(a las?|às?|das)\s+%""", RegexOption.IGNORE_CASE)
+            Regex("""(?<!\p{L})(las?|às?|(d|n|pel)?as)\s+%""", RegexOption.IGNORE_CASE)
 
         val QUOTED = Regex("\"([^\"]+)\"")
 

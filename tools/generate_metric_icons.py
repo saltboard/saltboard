@@ -415,7 +415,7 @@ GLYPHS = [
     ("Weight", weight, "A bathroom scale with a ripple on the platform (weight)."),
     ("Vo2Max", vo2max, "Two lung lobes over a wave line (VO2max)."),
     ("FitnessAge", fitness_age, "An hourglass running into a dune of sand (fitness age)."),
-    ("Duration", duration, "A stopwatch holding a water level (duration, moving time, time on the water)."),
+    ("Duration", duration, "A stopwatch holding a water level (duration, moving time, riding time)."),
     ("Speed", speed, "A surfboard with speed lines (speed and pace)."),
     ("Elevation", elevation, "A swell peaking high with an up arrow (elevation gain)."),
     ("Power", power, "A lightning bolt in a ring (power)."),

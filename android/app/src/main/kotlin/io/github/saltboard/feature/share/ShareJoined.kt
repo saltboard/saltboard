@@ -96,7 +96,7 @@ private fun shared(parts: List<ShareContent?>, value: (ShareContent) -> String?)
 
 /**
  * A part's own value of the image's [hero] and the time that goes with it, so the parts add up to
- * the totals above them: the time on the water beside waves, else the duration.
+ * the totals above them: the riding time beside waves, else the duration.
  */
 private fun partMetrics(part: ShareContent, hero: SessionMetricKind?): List<SessionMetric> {
     val own = (listOfNotNull(part.hero) + part.metrics).associateBy { it.kind }
