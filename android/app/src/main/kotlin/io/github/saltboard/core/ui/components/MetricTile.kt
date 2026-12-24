@@ -103,7 +103,8 @@ fun TileRowScope.TopicTile(
             titleBelow = form.titleBelow,
             chevron = form.chevron,
             chevronTint = tone.secondaryContent,
-            titleModifier = Modifier.sharedLabelHeight(),
+            // Only labels on a line of their own differ in height.
+            titleModifier = if (form.titleBelow) Modifier.sharedLabelHeight() else Modifier,
             badgeSize = if (large) TopicBadgeLargeSize else TopicBadgeSize,
         )
         content()

@@ -32,8 +32,8 @@ import io.github.saltboard.core.ui.windowWidthDp
  * @param titleBelow the title takes its own line under the badge: in a narrow tile, and where the
  *   text is so large that a card holds one item per line.
  * @param chevronTint the card's quieter text colour.
- * @param titleModifier for the title on its own line, so the tiles of a row can line up.
- * @param detail a line under the title: what the card's value belongs to ("10:57 PM – 6:04 AM").
+ * @param titleModifier for the title alone, not the badge or the [detail].
+ * @param detail a line under the title: what the card's value belongs to ([HeaderDetail]).
  * @param hero the hero card's tone when the header stands on it ([TopicBadge]).
  */
 @Composable
@@ -48,10 +48,9 @@ fun CardHeader(
     titleModifier: Modifier = Modifier,
     badgeSize: Dp = TopicBadgeSize,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    detail: String? = null,
+    detail: (@Composable () -> Unit)? = null,
     hero: CardTone? = null,
 ) {
-    val detailStyle = MaterialTheme.typography.bodyMedium.tabularNumbers()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -63,18 +62,23 @@ fun CardHeader(
                 Spacer(Modifier.weight(1f))
             } else {
                 Column(Modifier.weight(1f)) {
-                    WholeWordsText(title, titleStyle)
-                    if (detail != null) WholeWordsText(detail, detailStyle)
+                    WholeWordsText(title, titleStyle, titleModifier)
+                    detail?.invoke()
                 }
             }
             if (chevron) TrendChevron(tint = chevronTint)
         }
         if (titleBelow) {
             WholeWordsText(title, titleStyle, titleModifier)
-            if (detail != null) WholeWordsText(detail, detailStyle)
+            detail?.invoke()
         }
     }
 }
+
+/** The line under the title of a [CardHeader]: "10:57 PM – 6:04 AM". */
+@Composable
+fun HeaderDetail(text: String, modifier: Modifier = Modifier) =
+    WholeWordsText(text, MaterialTheme.typography.bodyMedium.tabularNumbers(), modifier)
 
 /**
  * [CardHeader] of a card as wide as the screen: a large badge, a larger title, and always a chevron,
@@ -87,7 +91,8 @@ fun WideCardHeader(
     title: String,
     tone: CardTone,
     modifier: Modifier = Modifier,
-    detail: String? = null,
+    titleModifier: Modifier = Modifier,
+    detail: (@Composable () -> Unit)? = null,
     hero: Boolean = false,
 ) = CardHeader(
     topic = topic,
@@ -97,6 +102,7 @@ fun WideCardHeader(
     chevron = true,
     chevronTint = tone.secondaryContent,
     modifier = modifier,
+    titleModifier = titleModifier,
     badgeSize = TopicBadgeLargeSize,
     titleStyle = MaterialTheme.typography.titleMedium,
     detail = detail,

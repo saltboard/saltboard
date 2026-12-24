@@ -56,7 +56,7 @@
     <!-- Under the steps while today's summary does not count a new activity yet (docs/ux-home.md 5.9) -->
     <string name="today_steps_syncing">الخطوات قيد المزامنة</string>
     <string name="today_now">الآن</string>
-    <string name="today_end_of_day">نهاية اليوم</string>
+    <string name="today_end_of_day">في نهاية اليوم</string>
     <string name="today_bb_high_low">الأعلى %1$s · الأدنى %2$s</string>
     <string name="today_bb_high_low_spoken">الأعلى %1$s، الأدنى %2$s</string>
 

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.WeighInAge
@@ -67,6 +68,7 @@ data class IntensityModel(
  * Body Battery of the day (docs/ux-home.md sections 5.3 and 5.7). A measurement: null means no
  * reading, never 0. Times are local hours since midnight of the day (0..24).
  */
+@Immutable
 data class BodyBatteryModel(
     /** Garmin's latest level of the day. */
     val level: Int? = null,
@@ -91,6 +93,7 @@ data class StageMinutes(val stage: SleepStage, val minutes: Int)
 
 enum class SleepStage { Deep, Light, Rem, Awake }
 
+@Immutable
 data class SleepModel(
     val score: Int?,
     /** EXCELLENT, GOOD, FAIR, POOR (Garmin's qualifier). */
@@ -184,6 +187,7 @@ data class BodyBatteryStressModel(val bodyBattery: BodyBatteryModel?, val stress
 /** Blood oxygen of the day: average and lowest (percent). */
 data class Spo2Model(val average: Int, val lowest: Int?)
 
+@Immutable
 data class HeartRateModel(
     /** Local hours since midnight of the day (0..24). */
     val hours: List<Double>,
@@ -193,6 +197,7 @@ data class HeartRateModel(
     val resting: Int?,
 )
 
+@Immutable
 data class ActivityRowModel(
     val id: Long,
     val name: String?,
@@ -213,6 +218,7 @@ internal fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)
  * ([LatestWeighIn]), taken on [date]. [time] is its local clock time, set only when it is from the
  * shown day and that day has two or more weigh-ins, so the card says which one it shows.
  */
+@Immutable
 data class WeightModel(
     val kg: Double,
     val bodyFatPercent: Double?,

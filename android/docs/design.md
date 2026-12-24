@@ -300,7 +300,7 @@ never for body text.
 | Goal bar | `GoalBar` (straight) and `WavyGoalBar` (`LinearWavyProgressIndicator`, still) on a track of the same hue | stable / [exp] |
 | Parts of one whole | `SaltboardStackedBar`: 2 dp gaps, each part with its colour, height and fill (plain or striped); `SegmentSwatch` in the legend | custom |
 | Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come | custom |
-| Quiet row | `QuietRow`: a low neutral card with badge, name, value and small dated text | stable |
+| Quiet row | `QuietRow`: an outlined row on the page's colour with glyph, name, value and small dated text | stable |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
 | Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `rowMetric`) | stable |

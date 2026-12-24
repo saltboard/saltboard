@@ -31,14 +31,14 @@
     <string name="today_intensity_that_week">aktywne minuty w tamtym tygodniu</string>
     <string name="today_intensity_day">aktywne minuty tego dnia</string>
     <string name="today_sleep_last_night">Ostatnia noc: %1$s %2$s</string>
-    <string name="today_sleep_that_night">Tamta noc: %1$s %2$s</string>
+    <string name="today_sleep_that_night">Tej nocy: %1$s %2$s</string>
     <string name="today_sleep_score_only">Ocena %1$s</string>
     <string name="today_hr_latest">%1$s o %2$s</string>
     <string name="today_bb_high_at">Maks. %1$s o %2$s</string>
     <string name="today_bb_low_at">Min. %1$s o %2$s</string>
     <string name="today_bb_change_today">zmiana dzisiaj</string>
     <string name="today_bb_change_day">zmiana w ciągu dnia</string>
-    <string name="today_stress_so_far">dzisiaj do teraz</string>
+    <string name="today_stress_so_far">dziś do tej pory</string>
     <string name="today_stress_day">w ciągu dnia</string>
     <string name="today_stress_not_measured">Bez pomiaru</string>
     <string name="today_activities_show_day">Pokaż wszystkie aktywności dnia</string>
@@ -136,8 +136,8 @@
     <string name="today_vitals_of_max_spoken">%1$s ze %2$s</string>
     <!-- Below the fold -->
     <string name="today_bb_stress_title">Body Battery i stres</string>
-    <string name="today_bb_charged">Naładowano</string>
-    <string name="today_bb_drained">Zużyto</string>
+    <string name="today_bb_charged">naładowano</string>
+    <string name="today_bb_drained">zużyto</string>
     <string name="today_spo2_lowest">najniżej %1$s%%</string>
     <!-- Heart rate -->
     <string name="today_hr_title">Tętno</string>

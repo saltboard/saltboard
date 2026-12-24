@@ -11,7 +11,7 @@ import java.time.ZoneOffset
 
 /**
  * Whether today's daily summary already counts the newest listed activity (docs/ux-home.md
- * section 5.7). Garmin lists a synced activity at once but recomputes the day's steps, distance
+ * section 5.9). Garmin lists a synced activity at once but recomputes the day's steps, distance
  * and calories a few minutes later, so for a while Today shows the activity with the steps from
  * before it.
  */

@@ -31,6 +31,7 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
         cards = mapOf<String, @Composable () -> Unit>(
             "goal met" to { StepsCard(TodaySamples.steps, onOpen = {}) },
             "on the way" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), onOpen = {}) },
+            "a long day" to { StepsCard(StepsModel(45_678, 8_000, 37_200.0), onOpen = {}) },
             "syncing" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), {}, syncing = true) },
             "no goal" to { StepsCard(StepsModel(0, null, 0.0), onOpen = {}) },
             "missing" to {

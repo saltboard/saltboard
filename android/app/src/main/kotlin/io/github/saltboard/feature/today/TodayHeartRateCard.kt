@@ -24,6 +24,7 @@ import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.components.CardSkeleton
+import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.WideCardHeader
@@ -83,7 +84,7 @@ internal fun HeartRateCard(
                 tone = tone,
                 // The visible "bpm" is never read: the chart's text says it in words.
                 modifier = Modifier.clearAndSetSemantics { contentDescription = title },
-                detail = latest,
+                detail = latest?.let { { HeaderDetail(it) } },
             )
             HeartRateRange(hr)
             SaltboardLineChart(

@@ -33,8 +33,8 @@
     <string name="today_sleep_that_night">Malam itu: %1$s %2$s</string>
     <string name="today_sleep_score_only">Skor %1$s</string>
     <string name="today_hr_latest">%1$s pukul %2$s</string>
-    <string name="today_bb_high_at">Tinggi %1$s pukul %2$s</string>
-    <string name="today_bb_low_at">Rendah %1$s pukul %2$s</string>
+    <string name="today_bb_high_at">Tertinggi %1$s pukul %2$s</string>
+    <string name="today_bb_low_at">Terendah %1$s pukul %2$s</string>
     <string name="today_bb_change_today">perubahan hari ini</string>
     <string name="today_bb_change_day">perubahan hari itu</string>
     <string name="today_stress_so_far">hari ini sejauh ini</string>
@@ -46,7 +46,7 @@
     </plurals>
     <string name="today_steps_syncing">Langkah masih disinkronkan</string>
     <string name="today_now">sekarang</string>
-    <string name="today_end_of_day">akhir hari</string>
+    <string name="today_end_of_day">di akhir hari</string>
     <string name="today_bb_high_low">tinggi %1$s · rendah %2$s</string>
     <string name="today_bb_high_low_spoken">tinggi %1$s, rendah %2$s</string>
 
@@ -132,8 +132,8 @@
     <string name="today_vitals_of_max_spoken">%1$s dari %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery &amp; stres</string>
-    <string name="today_bb_charged">Terisi</string>
-    <string name="today_bb_drained">Terkuras</string>
+    <string name="today_bb_charged">terisi</string>
+    <string name="today_bb_drained">terpakai</string>
     <string name="today_spo2_lowest">terendah %1$s%%</string>
 
     <string name="today_hr_title">Denyut jantung</string>

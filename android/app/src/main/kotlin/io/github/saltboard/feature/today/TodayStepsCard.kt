@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,10 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
@@ -46,7 +48,9 @@ import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.GoalBar
+import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.rememberCountUp
@@ -72,7 +76,8 @@ internal data class HeroMotion(
  * The steps, the one strong card of the screen (docs/ux-home.md section 5.1): the day's largest
  * number, "of 8,000" or "Goal of 8,000 met", the goal bar, the distance on foot, and the app's one
  * scene at the bottom end corner. The scene never stands under text: where the window is narrow for
- * its text size it goes first ([CompactLayout.heroHasScene]).
+ * its text size it goes first ([CompactLayout.heroHasScene]). The card opens the steps, the distance
+ * its own metric ([DistanceLink]): TalkBack stops on both.
  *
  * @param missing why the count is "—".
  * @param zeroDay a day without watch data: a 0 is read with its reason.
@@ -93,15 +98,13 @@ internal fun StepsCard(
     val shape = MaterialTheme.shapes.extraLarge
     val scene = LocalSurfArt.current &&
         CompactLayout.heroHasScene(windowWidthDp(), currentFontScale())
-    val distance = steps.distanceMeters?.takeIf { it > 0 }
-        ?.let { Format.longDistanceMeasure(it, LocalUnitSystem.current) }
-    val spoken = spokenSteps(steps, missing, syncing, distance?.let { spokenMeasure(it) })
+    val spoken = spokenSteps(steps, missing, syncing)
         .withSentence(if (zeroDay && steps.count == 0) zeroSentenceText(missing) else null)
     SaltboardCard(
         modifier
             .viewTrendClickable(shape, onOpen?.let { open -> { open(DetailMetric.Steps) } })
-            // After the click, which it would clear: the card is read once, in words.
-            .clearAndSetSemantics { contentDescription = spoken },
+            // The card's own texts are cleared below; the distance keeps its place in the tree.
+            .semantics { contentDescription = spoken },
         tone = tone,
         shape = shape,
     ) {
@@ -114,7 +117,9 @@ internal fun StepsCard(
                     glyph = MetricGlyph.Steps,
                     title = stringResource(R.string.today_steps_title),
                     tone = tone,
-                    detail = distance?.let { stringResource(R.string.today_on_foot, it.text) },
+                    titleModifier = Modifier.clearAndSetSemantics {},
+                    detail = steps.distanceMeters?.takeIf { it > 0 }
+                        ?.let { { DistanceLink(it, onOpen) } },
                     hero = true,
                 )
                 // Beside the scene, which starts under the header.
@@ -125,7 +130,7 @@ internal fun StepsCard(
                 } else {
                     Modifier
                 }
-                StepsCount(steps, missing, syncing, motion, beside)
+                StepsCount(steps, missing, syncing, motion, beside.clearAndSetSemantics {})
             }
             if (scene) {
                 SurfScene(
@@ -139,6 +144,41 @@ internal fun StepsCard(
             }
         }
     }
+}
+
+/**
+ * "3.1 km on foot", which opens the distance: a line of text with a chevron of its own. Its target
+ * is [MIN_TARGET] high and reaches over the lines around it, which keep their place.
+ */
+@Composable
+private fun DistanceLink(meters: Double, onOpen: ((DetailMetric) -> Unit)?) {
+    val distance = Format.longDistanceMeasure(meters, LocalUnitSystem.current)
+    val spoken = stringResource(R.string.today_on_foot, spokenMeasure(distance))
+    Row(
+        Modifier
+            .overlappingTarget()
+            .viewTrendClickable(
+                MaterialTheme.shapes.small,
+                onOpen?.let { open -> { open(DetailMetric.Distance) } },
+            )
+            // After the click, which it would clear: the line is read once, in words.
+            .clearAndSetSemantics { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HeaderDetail(
+            stringResource(R.string.today_on_foot, distance.text),
+            Modifier.weight(1f, fill = false),
+        )
+        TrendChevron(size = 16.dp, tint = SaltboardTheme.topics.hero.secondaryContent)
+    }
+}
+
+/** At least [MIN_TARGET] high to a finger, but as high as its content to the layout around it. */
+private fun Modifier.overlappingTarget(): Modifier = layout { measurable, constraints ->
+    val height = measurable.minIntrinsicHeight(constraints.maxWidth)
+    val tall = constraints.constrainHeight(maxOf(height, MIN_TARGET.roundToPx()))
+    val target = measurable.measure(constraints.copy(minHeight = tall))
+    layout(target.width, height) { target.place(0, (height - target.height) / 2) }
 }
 
 /** The number, the line about the goal and the bar. */
@@ -218,14 +258,9 @@ private fun rememberFill(target: Float, play: Boolean): Animatable<Float, Animat
     return fill
 }
 
-/** "Steps, 4,026 of 8,000, 3.1 kilometers on foot". */
+/** "Steps, 4,026 of 8,000". */
 @Composable
-private fun spokenSteps(
-    steps: StepsModel,
-    missing: MissingReason,
-    syncing: Boolean,
-    distance: String?,
-): String {
+private fun spokenSteps(steps: StepsModel, missing: MissingReason, syncing: Boolean): String {
     val goal = steps.goal?.takeIf { it > 0 }?.let { Format.integer(it) }
     val count = steps.count?.let { Format.integer(it) }
     return spokenParts(
@@ -237,7 +272,6 @@ private fun spokenSteps(
         },
         goal?.takeIf { steps.goalMet }?.let { stringResource(R.string.today_goal_met, it) },
         stringResource(R.string.today_steps_syncing).takeIf { syncing },
-        distance?.let { stringResource(R.string.today_on_foot, it) },
     )
 }
 
@@ -262,6 +296,9 @@ private fun sceneWindow() = (SceneSize.width / 2).let {
 }
 
 private val SceneSize = DpSize(112.dp, 120.dp)
+
+/** The smallest height of a tap target. */
+private val MIN_TARGET = 48.dp
 
 /** How far the empty part of the bar goes from the card's colour to its text colour. */
 private const val TRACK_STRENGTH = 0.24f

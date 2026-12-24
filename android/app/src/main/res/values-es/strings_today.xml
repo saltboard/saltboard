@@ -133,8 +133,8 @@
     <string name="today_vitals_of_max_spoken">%1$s de %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery y estrés</string>
-    <string name="today_bb_charged">Cargado</string>
-    <string name="today_bb_drained">Agotado</string>
+    <string name="today_bb_charged">cargado</string>
+    <string name="today_bb_drained">gastado</string>
     <string name="today_spo2_lowest">mínima %1$s%%</string>
 
     <string name="today_hr_title">Frecuencia cardiaca</string>

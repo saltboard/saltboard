@@ -34,6 +34,7 @@ import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
+import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
@@ -107,7 +108,7 @@ internal fun SleepCard(
                 glyph = MetricGlyph.Sleep,
                 title = stringResource(R.string.today_sleep_title),
                 tone = tone,
-                detail = times,
+                detail = times?.let { { HeaderDetail(it) } },
             )
             FlowRow(
                 Modifier.fillMaxWidth(),

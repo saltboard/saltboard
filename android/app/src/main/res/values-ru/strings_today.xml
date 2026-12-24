@@ -38,7 +38,7 @@
     <string name="today_bb_change_day">изменение за день</string>
     <string name="today_stress_so_far">сегодня на данный момент</string>
     <string name="today_stress_day">за день</string>
-    <string name="today_stress_not_measured">Без замера</string>
+    <string name="today_stress_not_measured">Не измерено</string>
     <string name="today_activities_show_day">Показать все занятия дня</string>
     <plurals name="today_activities_more">
         <item quantity="one">Ещё %1$s</item>
@@ -134,8 +134,8 @@
     <string name="today_vitals_of_max_spoken">%1$s из %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery и стресс</string>
-    <string name="today_bb_charged">Заряд</string>
-    <string name="today_bb_drained">Расход</string>
+    <string name="today_bb_charged">заряд</string>
+    <string name="today_bb_drained">расход</string>
     <string name="today_spo2_lowest">мин. %1$s%%</string>
 
     <string name="today_hr_title">Пульс</string>

@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -24,6 +25,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -125,6 +127,15 @@ class TodayOrderTest {
         )
     }
 
+    /** A 411 x 914 dp phone has about 690 dp between its bars: the sleep's hours are still in it. */
+    @Test
+    fun theFirstViewReachesTheSleep() {
+        show(state(full.copy(activities = Section.Shown(listOf(surf)))))
+        val sleep = compose.onAllNodes(SemanticsMatcher("sleep") { "Sleep" == it.firstWords() })
+            .fetchSemanticsNodes().single()
+        assertTrue("${sleep.positionInRoot}", sleep.positionInRoot.y < 610)
+    }
+
     @Test
     fun weightIsGoneWithShowWeightOff() {
         show(state(full), showWeight = false)
@@ -175,12 +186,13 @@ class TodayOrderTest {
     private fun cards(): List<String> = compose.onAllNodes(SemanticsMatcher("any node") { true })
         .fetchSemanticsNodes()
         .sortedWith(compareBy({ it.positionInRoot.y }, { it.positionInRoot.x }))
-        .mapNotNull { node ->
-            val config = node.config
-            val text = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
-                ?: config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
-            text?.split(", ", ". ")?.first()
-        }
+        .mapNotNull { it.firstWords() }
+
+    private fun SemanticsNode.firstWords(): String? {
+        val text = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+            ?: config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+        return text?.split(", ", ". ")?.first()
+    }
 
     private companion object {
         /** The cards this test looks for; other texts of the page are left out. */

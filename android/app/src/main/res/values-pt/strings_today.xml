@@ -49,7 +49,7 @@
     </plurals>
     <string name="today_steps_syncing">Passos ainda sincronizando</string>
     <string name="today_now">agora</string>
-    <string name="today_end_of_day">fim do dia</string>
+    <string name="today_end_of_day">no fim do dia</string>
     <string name="today_bb_high_low">máx. %1$s · mín. %2$s</string>
     <string name="today_bb_high_low_spoken">máximo %1$s, mínimo %2$s</string>
 
@@ -135,8 +135,8 @@
     <string name="today_vitals_of_max_spoken">%1$s de %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery e estresse</string>
-    <string name="today_bb_charged">Carregado</string>
-    <string name="today_bb_drained">Descarregado</string>
+    <string name="today_bb_charged">carregado</string>
+    <string name="today_bb_drained">gasto</string>
     <string name="today_spo2_lowest">mínimo %1$s%%</string>
 
     <string name="today_hr_title">Frequência cardíaca</string>

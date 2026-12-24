@@ -15,7 +15,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
 /*
- * Today's Fitness card (docs/ux-fitness-metrics.md §2.1, docs/ux-home.md §5.6): shown every day
+ * Today's fitness rows (docs/ux-fitness-metrics.md §2.1, docs/ux-home.md §5.8): shown every day
  * with the latest VO2max estimate on or before the shown day and the latest fitness age on or
  * before it (the day's own, else one of the [FitnessMath.AGE_LOOK_BACK_DAYS] days before). It
  * loads beside the day's parts, on its own (android/docs/architecture.md §3 "Per-card loading").

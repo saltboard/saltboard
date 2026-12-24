@@ -12,6 +12,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -85,12 +86,24 @@ class TodayCardsTalkBackTest {
     )
 
     @Test
-    fun theStepsReadTheGoalAndTheDistanceOnce() {
+    fun theStepsAndTheDistanceAreReadOnceAndOpenTheirOwnMetric() {
         val steps = StepsModel(count = 8_412, goal = 10_000, distanceMeters = 6_400.0)
-        val card = show { StepsCard(steps, onOpen = { opened += it }) }.single()
+        val (card, distance) = show { StepsCard(steps, onOpen = { opened += it }) }
+        val own = card.config[SemanticsProperties.ContentDescription].single()
+        assertEquals("Steps, 8,412 of 10,000", own)
+        // Nothing else of the card is read but the distance, a stop of its own.
         card.assertReadsOnly("Steps, 8,412 of 10,000, 6.4 kilometers on foot")
-        card.click()
-        assertEquals(listOf(DetailMetric.Steps), opened)
+        distance.assertReadsOnly("6.4 kilometers on foot")
+        assertTrue("${distance.size}", distance.size.height >= 48)
+        listOf(card, distance).forEach { it.click() }
+        assertEquals(listOf(DetailMetric.Steps, DetailMetric.Distance), opened)
+    }
+
+    /** A day without a distance has nothing to open. */
+    @Test
+    fun aDayWithoutADistanceHasOneStop() {
+        val card = show { StepsCard(StepsModel(0, 10_000, 0.0), onOpen = {}) }.single()
+        card.assertReadsOnly("Steps, 0 of 10,000")
     }
 
     @Test
@@ -299,7 +312,7 @@ class TodayCardsTalkBackTest {
         )
         val tiles = show { ChangeAndStressRow(model, isToday = true, { opened += it }) }
         val spoken = listOf(
-            "Body Battery, change today, Charged 60, Drained 45, High 88 at 06:00, " +
+            "Body Battery, change today, charged 60, drained 45, High 88 at 06:00, " +
                 "Low 31 at 11:30",
             "Stress, so far today, Rest 45%, Low 30%, Medium 15%, High 5%, Not measured 5%",
         )

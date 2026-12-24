@@ -83,6 +83,15 @@ class TodayCountersTest {
         assertEquals(listOf(6.0, 24.0), model.curve.map { it.hours })
     }
 
+    /** 79 on the way to 80 is not the highest value yet. */
+    @Test
+    fun anExtremeIsDatedByThePointThatReachesIt() {
+        val day = samples(5.0 to 79, 6.0 to 80, 11.0 to 21, 11.5 to 20)
+        val model = build(summary(55, date.atTime(14, 0)), day, now = 15.0)
+        assertEquals(6.0, model.highAt!!, 1e-9)
+        assertEquals(11.5, model.lowAt!!, 1e-9)
+    }
+
     /** Garmin sends a few points a day: a highest value none of them reaches has no known time. */
     @Test
     fun anExtremeThatNoPointReachesHasNoTime() {

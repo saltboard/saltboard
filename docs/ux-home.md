@@ -64,16 +64,17 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 7. Heart rate over the day, then what Body Battery changed and how the stress splits (§5.7)
 8. Blood oxygen, weight, VO2max, fitness age (§5.8), then the disclaimer line
 
-- On a phone of 412 × 915 dp at 100 % font the steps, an activity, Body Battery and intensity belong above the fold;
-  "Data from Garmin" always does. On a narrower phone or with larger text cards move below it: nothing
-  shrinks or is cut to keep them there (§9).
+- On a phone of 411 × 914 dp at 100 % font the steps, an activity, Body Battery and intensity, calories and the start
+  of sleep belong above the fold; "Data from Garmin" always does. On a narrower phone or with larger text cards move
+  below it: nothing shrinks or is cut to keep them there (§9).
 - One gap, 8 dp, between cards and between tiles.
 - A tablet shows the same single column (`android/docs/design.md` §4).
 
 ## 5. The cards
 
 ```text
-╭ 👣 Steps                    3.1 km on foot › ╮  hero: yellow, extraLarge corners
+╭ 👣 Steps                                   › ╮  hero: yellow, extraLarge corners
+│    3.1 km on foot ›                          │  its own target: opens the distance
 │ 4,026                               ╭─────╮ │  displayLarge
 │ of 8,000                            │scene│ │  beach, end edge, never under text
 │ ▬▬▬▬▬▬▬▬▭▭▭▭▭▭▭▭                    ╰─────╯ │
@@ -84,7 +85,7 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 ╰──────────────────────────────────────────────╯
 ╭ ▯ Body Battery ───╮╭ ⚡ Intensity ───────────╮
 │ 64 now            ││ 90 of 150              │
-│ energy, of 100    ││ active min this week   │
+│ energy, of 100    ││ active minutes this week│
 │ ◜88◝__31__◞●┄┄┄┄┄ ││ ∿∿∿∿∿∿∿∿∿──────        │
 ╰───────────────────╯╰────────────────────────╯
 ╭ 🔥 Calories 1,337 kcal  ▬▬▭▭▭▭▭▭▭ 211 · 1,126 › ╮
@@ -100,6 +101,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 
 - **Hero tone** (`SaltboardTheme.topics.hero`), `extraLarge` corners. The header has the badge, "Steps", the distance on
   foot ("3.1 km on foot") and a chevron; the distance is left out when it is 0 or unknown.
+- **Two targets:** the card opens the steps, the line with the distance, which has a small chevron of its own, opens the
+  distance. The line's target is 48 dp high and reaches over the lines around it, so the card is no taller for it.
 - **The number** (`displayLarge.metricNumber()`) shrinks only where even one line of it does not fit.
 - **The line under it** says one thing: why the value is missing; else "Steps still syncing" (§5.9); else "of 8,000";
   or, once the goal is reached, a check and "Goal of 8,000 met". No confetti, no badge: it is said and the bar is full.
@@ -129,8 +132,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
   the last sample and dots for the hours still to come. The values come from the heart-rate and stress data of the day
   that is already loaded, never from a request of their own. Garmin sends few Body Battery samples a day and none while the
   level stands still, so the level is dated by the end of the day's synced data (§5.9), not by the last sample.
-- **Intensity** (neutral, orange badge): "90 of 150", "active minutes this week" (that week on a past day; "today" when
-  the goal is daily), a wavy bar and, when the goal is reached, "Goal met".
+- **Intensity** (neutral, green badge): "90 of 150", "active minutes this week" ("that week" on a past day; "on the day"
+  when the earlier days of the week could not be loaded), a wavy bar and, when the goal is reached, "Goal met".
 - The names stay whole in every language: beside the badge while they fit, under it otherwise
   (`CompactLayout.pairForm`), and one tile per row when the effective width is below 340 dp.
 
@@ -146,7 +149,7 @@ bar. TalkBack says "Calories so far" on today. A tap opens `DetailMetric.ActiveK
 
 - **Purple block.** Header: badge, "Sleep", bed and wake time in the Time format setting (`ux-units.md` §6), chevron.
 - The time asleep (`headlineLarge`) and Garmin's verdict in a chip: "Last night: Good 82" ("That night" on a past day).
-  Without a word "Score 82"; without a score "No score for this night".
+  Without a word "Score 82"; without a score "Score not recorded by this device".
 - **The stages** as one stacked bar, each at its own height as well as its own shade (deep tallest, awake
   lowest), ordered deep, light, REM, awake: totals, not a timeline (§3: the Personal API has none, and none is
   faked). The legend names each with its time. The minutes are rounded so that deep, light and REM add up to the time
@@ -185,7 +188,7 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 
 - **Heart rate** (neutral): today "82 bpm at 14:00", the latest sample with its time; the lowest and highest value;
   the line of the day with a dot at the last sample and the resting heart rate dashed. A gap in the samples is a gap in the line.
-- **Body Battery, change today**: "+60 Charged" and "−45 Drained", each over its bar (the longer one is full), then
+- **Body Battery, change today**: "+60 charged" and "−45 drained", each over its bar (the longer one is full), then
   "High 88 at 06:00" and "Low 31 at 11:30".
 - **Stress, so far today**: one bar of the shares rest, low, medium and high with "Not measured" for the rest of the
   day. The shares are whole numbers that add up to 100. **Medium is striped**, so it is not told from its neighbours by
@@ -194,7 +197,7 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 
 ### 5.8 Quiet rows
 
-Low neutral rows (`QuietRow`): badge, name, value, and in small text the date or range that belongs to it.
+Outlined rows on the page's colour (`QuietRow`): glyph, name, value, and in small text the date or range that belongs to it.
 
 - **Blood oxygen**: the average, and the lowest reading. Left out when there is none.
 - **Weight**: the latest weigh-in on or before the day (`LatestWeighIn`), of any age up to 5 years. The day's own
@@ -256,7 +259,7 @@ One line in the card an insight is about, at most one per card; the rules are in
 
 - **Tap targets:** every card, tile and row opens its detail (`ux-metric-detail.md` entry points, 30D, the date kept);
   the activity opens the activity (container transform, design.md §2.4). Each target is ≥ 48 dp with a ripple in its
-  shape. Only the activity card has more than one: the activity, share, "+2 more".
+  shape. Two cards have more than one: the steps (the distance, §5.1) and the activity (share, "+2 more").
 - **Swipe** left/right changes the day (pager), **pull** refreshes, and **tapping the Today tab again** scrolls to the top
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
   offset (also Week/Month); only the tab reselect goes back to the top.
@@ -286,11 +289,12 @@ always said a second way: stages by height and name, medium stress by stripes an
 ## 9. Accessibility
 
 - **TalkBack order:** top bar → attribution → the cards in the order of §4, each one stop, read in words:
-  - "Steps, 4,026 of 8,000, 3.1 kilometers on foot"; "Steps, 10,412 of 10,000, Goal of 10,000 met".
+  - "Steps, 4,026 of 8,000", then its second stop "3.1 kilometers on foot"; "Steps, 10,412 of 10,000, Goal of 10,000
+    met".
   - "Body Battery, 64, now, energy, of 100, highest 88, lowest 31"; "Intensity, 90 of 150, active minutes this week".
   - "Calories so far, 1,337 kilocalories: 211 active, 1,126 resting".
   - "Sleep, 7 hours 16 minutes. 23:38 – 07:19. Last night: Good 82. Deep 1 hour 44 minutes, …".
-  - The activity card has three stops: the activity, "Share", "+2 more". The heart-rate chart can also be stepped
+  - The activity card has a stop for the activity, "Share", its insight if it has one, and "+2 more". The heart-rate chart can also be stepped
     through point by point.
 - **Font scale:** nothing is cut at 320, 360 and 411 dp and at 100, 130 and 200 % in any language
   (`TodayUpperCardsFitTest`, `TodayLowerCardsFitTest`). In this order the page makes room: the hero's scene leaves,

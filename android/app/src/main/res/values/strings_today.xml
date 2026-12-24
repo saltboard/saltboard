@@ -16,8 +16,6 @@
     <string name="today_loading_vitals">Loading resting heart rate, HRV and stress</string>
     <string name="today_disclaimer">Saltboard shows trends from your Garmin device, not medical advice. If you feel unwell, talk to a doctor.</string>
 
-    <!-- Units -->
-
     <!-- Hero -->
     <string name="today_steps_title">Steps</string>
     <string name="today_body_battery_title">Body Battery</string>
@@ -118,8 +116,6 @@
     <string name="today_calories_a11y">%1$s, %2$s kilocalories: %3$s active, %4$s resting</string>
     <string name="today_calories_a11y_total">%1$s, %2$s kilocalories</string>
 
-    <!-- Trends (always with an arrow and a signed number) -->
-
     <!-- Sleep -->
     <string name="today_sleep_title">Sleep</string>
     <string name="today_sleep_no_score">Score not recorded by this device</string>
@@ -164,8 +160,9 @@
 
     <!-- Below the fold -->
     <string name="today_bb_stress_title">Body Battery &amp; stress</string>
-    <string name="today_bb_charged">Charged</string>
-    <string name="today_bb_drained">Drained</string>
+    <!-- Behind a number: "+60 charged", "−45 drained" -->
+    <string name="today_bb_charged">charged</string>
+    <string name="today_bb_drained">drained</string>
     <string name="today_spo2_lowest">lowest %1$s%%</string>
 
     <!-- Heart rate -->
@@ -188,7 +185,6 @@
     <string name="today_insight_r3">You slept under %1$s hours. An earlier night could help you recover.</string>
     <!-- %1$s = 7, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="today_insight_r4">Last %1$s nights: %2$s under %3$s hours</string>
-    <!-- %1$s = 150, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="today_insight_r7">Your recovery signals look steady compared with your usual.</string>
     <string name="today_insight_r8">Dubai summer heat raises heart rate and effort. Early morning or evening sessions are easier. Drink well.</string>
     <string name="today_insight_r10">Your stress level has been higher than usual. A walk or some quiet time might help.</string>

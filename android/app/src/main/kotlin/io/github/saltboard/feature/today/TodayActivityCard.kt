@@ -69,7 +69,7 @@ import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalDateTime
 
 /** What the activity card opens. */
-internal class ActivityActions(
+internal data class ActivityActions(
     val open: (Long) -> Unit,
     val share: (Long) -> Unit,
     /** The list of the shown day. */

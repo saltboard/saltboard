@@ -5,7 +5,8 @@ package io.github.saltboard.core.ui.art
 
 /**
  * A decoration drawn inside a card, behind its content (design.md §10, docs/ux-art.md §6): along
- * its bottom edge. Each variant owns the bottom inset it needs, so a card's padding (and its skeleton's) always follows the variant it shows.
+ * its bottom edge. Each variant owns the bottom inset it needs, so a card's padding always follows
+ * the variant it shows.
  *
  * **Adding a variant:** add an implementation here with its [bottomInsetDp] (pure, unit-tested),
  * draw it in `Modifier.cardDecoration` (`CardWave.kt`, one `when` branch: the `when` is

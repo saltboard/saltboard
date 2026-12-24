@@ -116,8 +116,12 @@ internal fun TodayModelBuilder.bodyBattery(
     val curve = samples.filter { latest == null || it.hours < latest.hours } + listOfNotNull(latest)
     val high = summary?.bodyBatteryHighestValue?.takeIf { it >= 0 } ?: day?.highest
     val low = summary?.bodyBatteryLowestValue?.takeIf { it >= 0 } ?: day?.lowest
-    fun timeOf(value: Int?): Double? =
-        value?.let { curve.firstOrNull { point -> abs(point.level - it) <= 1 }?.hours }
+
+    // The first of the points nearest to the value: a point one level away is still that extreme.
+    fun timeOf(value: Int?): Double? = value?.let {
+        curve.filter { point -> abs(point.level - it) <= 1 }
+            .minByOrNull { point -> abs(point.level - it) }?.hours
+    }
     return BodyBatteryModel(
         level = level,
         levelAt = levelAt.takeIf { level != null },
