@@ -29,7 +29,8 @@ class TopicColorsTest {
     @Test
     fun textReachesItsContrastOnEveryCard() = sets.forEach { (name, colors) ->
         val tones = Topic.entries.associate { it.name to colors.of(it).block } +
-            ("neutral" to colors.neutral) + ("hero" to colors.hero) +
+            ("neutral" to colors.neutral) + ("inner" to colors.inner) +
+            ("hero" to colors.hero) +
             ("fitness hero" to colors.fitnessHero)
         tones.forEach { (tone, card) ->
             assertContrast(7.0, card.content, card.container, "$name $tone content")
@@ -75,13 +76,6 @@ class TopicColorsTest {
         assertContrast(3.0, colors.data.heroBar, hero, "$name bar")
         assertContrast(4.5, colors.data.onHeroBar, colors.data.heroBar, "$name value in a bar")
         assertContrast(4.5, hero, colors.hero.content, "$name number of a day at the goal")
-    }
-
-    @Test
-    fun textReadsOnTheTilesInsideANeutralCard() = sets.forEach { (name, colors) ->
-        val neutral = colors.neutral
-        assertContrast(7.0, neutral.content, colors.inner, "$name content")
-        assertContrast(4.5, neutral.secondaryContent, colors.inner, "$name secondary")
     }
 
     /** The values over the curve of Body Battery can stand on its fill. */
