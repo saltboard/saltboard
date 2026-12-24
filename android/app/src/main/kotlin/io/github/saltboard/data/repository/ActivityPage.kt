@@ -49,10 +49,11 @@ internal suspend fun reportingPicture(
     reports: () -> OwnPictureReport,
     load: suspend () -> ActivityPage?,
 ): ActivityPage? {
+    val report = reports()
     val age = DataAgeCollector(outer = currentCoroutineContext()[DataAgeCollector])
     val page = withContext(age) { load() }
     val fetchedAt = age.oldestFetchMillis
-    if (page?.picture != null && fetchedAt != null) reports()(page.picture, fetchedAt)
+    if (page?.picture != null && fetchedAt != null) report(page.picture, fetchedAt)
     return page
 }
 
@@ -64,10 +65,9 @@ internal suspend fun reportingPicture(
 internal suspend fun GarminRepository.rereadSavedActivities(today: LocalDate) {
     val limits = listOf(1, GarminLimits.ACTIVITY_PAGE, GarminLimits.ACTIVITY_SWEEP_PAGE)
     val lists: List<suspend () -> List<ActivityListItem>> =
-        limits.map { limit -> suspend { activities(start = 0, limit = limit) } } +
-            (0L until DAYS_REREAD).map { back ->
-                suspend { activitiesIn(DateRange.day(today.minusDays(back))) }
-            }
+        (0L until DAYS_REREAD).map { back ->
+            suspend { activitiesIn(DateRange.day(today.minusDays(back))) }
+        } + limits.map { limit -> suspend { activities(start = 0, limit = limit) } }
     lists.firstOrNull { !cachedOnly(it).isNullOrEmpty() }
 }
 

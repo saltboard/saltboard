@@ -168,17 +168,18 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
 - **Profile picture** (`data/picture/`, ADR 0022; "Show my Garmin profile picture", off by default). The first page of every
   activity list, from Garmin or from the cache, names the owner's picture (`ownerProfileImageUrlLarge`, else `…Medium`, else
   `…Small`). `ActivityPageSerializer` reads it beside the rows, so the address is in no model, and `DefaultGarminRepository`
-  passes it with the time Garmin sent the list to `ProfilePictureStore.offer`, which returns at once. A list whose rows
+  passes it with the time Garmin sent the list, and the session in which it was asked for, to `ProfilePictureStore.offer`, which returns at once. A list whose rows
   name several owners says nothing, and an activity's own answer is never asked.
   - *When it loads:* only with the setting on. The newest list decides, since the saved lists of settled days keep naming
     earlier pictures. An address already kept costs nothing; another one is loaded; none deletes the kept picture.
     After any request the next one waits an hour, and a week for an address whose server said no (404, not a picture, too
     large, a refused redirect), counted across starts. Turning the setting on reads the saved lists again, without a
     request to Garmin (`rereadSavedActivities`).
+    Only one load runs at a time, and nothing is asked for when the time of the request cannot be saved.
   - *How:* `PictureHttp`, its own OkHttp client without interceptors, cookies or cache: HTTPS on port 443, at most 3
     redirects that pass the same check as the first address, 2 MB counted while streaming, 20 s in total. `PublicDns`
     refuses a name with any address that is not public; OkHttp connects to exactly what it returns.
-    `PictureDecoder` takes PNG, JPEG and WebP by their first bytes, reads the sides first (at most 4096 px) and makes a square
+    `PictureDecoder` takes PNG, JPEG and WebP by their first bytes, reads the sides first (at most 4096 px), refuses a file that is cut off and makes a square
     of at most 192 px.
   - *What is kept:* `filesDir/profile-picture/` with that square, encoded anew, and `record.json` (hashes of addresses and
     two times). The setting, "Clear saved data" (`ProfilePicture.clear`) and sign-out (`LocalDataWiper`) delete it under the

@@ -83,7 +83,7 @@ class ProfilePictureStore(
      */
     fun offer(own: OwnPicture, fetchedAt: Long, session: Long) {
         scope.launch(io) {
-            locked { if (isOn()) consider(own, fetchedAt, session) }
+            locked { if (fence.isCurrent(session) && isOn()) consider(own, fetchedAt, session) }
         }
     }
 
@@ -145,16 +145,20 @@ class ProfilePictureStore(
             }
 
             known.mayAsk(own.address, now) -> {
+                // Only one load at a time, so whoever deletes the picture ends every load.
+                running?.cancel()
                 // Written before the request, so a start that ends in the middle counts too. Where
                 // it cannot be written, asking would start again with every start of the app.
-                write(PictureRecord(known.kept, fetchedAt, askedAt = now))
-                running = scope.launch(io) { load(own.address, fence.generation()) }
+                if (write(PictureRecord(known.kept, fetchedAt, askedAt = now))) {
+                    running = scope.launch(io) { load(own.address, session) }
+                }
             }
         }
     }
 
     /** The account has no picture, or no longer one. */
     private fun removed(known: PictureRecord, fetchedAt: Long) {
+        running?.cancel()
         file.delete()
         _picture.value = null
         val next = PictureRecord(kept = null, seenAt = fetchedAt, askedAt = known.askedAt)

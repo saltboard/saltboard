@@ -52,7 +52,6 @@ internal object PictureDecoder {
             // The largest power of two that leaves at least SIDE px.
             val shorter = min(sides.width, sides.height)
             decoder.setTargetSampleSize(Integer.highestOneBit(max(1, shorter / SIDE)))
-            decoder.setOnPartialImageListener { true }
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
         val side = min(read.width, read.height)

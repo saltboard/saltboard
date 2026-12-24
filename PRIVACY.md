@@ -73,14 +73,17 @@ turn it on, the app shows the picture you chose in Garmin Connect in the top bar
 - **What that server sees:** your IP address, the time and the address of the picture, and so whose picture it is. It gets
   no key, no token, no cookies, no Garmin data and not the app's name: the request has the ordinary User-Agent of the
   networking library (`okhttp/<version>`).
-- **How often:** once, and again when Garmin names another address. If it cannot be loaded, the app tries again at the
+- **How often:** once, and again when Garmin names another address, or after you deleted the picture (the switch, "Clear
+  saved data"). If it cannot be loaded, the app tries again at the
   earliest after an hour, or after a week when the server said no, and only when it reads your activities anyway.
 - **What the app refuses:** connections without HTTPS, addresses inside your phone or your local network, also after a
   redirect, files over 2 MB and anything that is not an ordinary picture. If your phone uses a proxy, the picture is not
   loaded.
 - **What stays on your phone:** a small copy, only in the app's private storage. It is never in a shared image, a
   notification, a log or a backup. Turning the setting off, "Clear saved data" and signing out delete it; signing out also
-  turns the setting off.
+  turns the setting off. Of the address the app remembers a hash. Garmin's saved answers about your activities hold the
+  address itself, with the setting on or off, like everything else Garmin sends; "Clear saved data" and signing out delete
+  them.
 
 ### Updates
 

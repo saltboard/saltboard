@@ -193,7 +193,8 @@ Run the greps, then **read** every hit in context — a grep hit is a lead, not 
   activity list names, only with the setting on (off by default). Check that it stays that narrow: no other package uses
   `PictureHttp` or makes a `PictureAddress` (`OpenHostRulesTest`); no interceptor, key, token, cookie, cache or log; HTTPS
   on port 443, and every redirect and every resolved address checked (`PublicDns`); limits on size, sides, time and
-  redirects; no host of it in `privacy/hosts.txt`; the address never logged, kept or shared; the setting, "Clear saved data"
+  redirects; no host of it in `privacy/hosts.txt`; the address never logged or shared, and kept as a hash only
+  (Garmin's cached answers hold it with the setting on or off); the setting, "Clear saved data"
   and sign-out delete the picture, also during a load. A second open host is **High** until the owner decides.
 - Browser-only links (not fetched by the app): `connect.garmin.com`, the project's GitHub.
   `grep -rnoE 'https?://[A-Za-z0-9.-]+' $SRC app/src/main/res | sort -u` — any new host is a finding
